@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow & Topology Suite - Map Coloring & 4-Color Theorem</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Marked for Markdown Parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Centralized Navigation Component -->
+    <script src="nav.js" defer></script>
+
+    <style>
+        :root {
+            --bg-dark: #0a0e17;
+            --card-bg: rgba(22, 31, 49, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-cyan: #38bdf8;
+            --accent-purple: #a855f7;
+            --accent-pink: #ec4899;
+            --accent-emerald: #10b981;
+            --accent-gold: #fbbf24;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.7;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.12) 0%, transparent 40%);
+            background-attachment: fixed;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1060px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 2.5rem 1.5rem 2rem;
+            margin-bottom: 2rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 760px;
+            margin: 0 auto 1.5rem;
+        }
+
+        /* Navigation Tabs */
+        .tab-nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-top: 1rem;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            color: var(--text-muted);
+            padding: 0.5rem 0.9rem;
+            border-radius: 9999px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            display: inline-block;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+
+        .content-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Typography & Rendered Elements */
+        h1, h2, h3, h4 {
+            font-family: 'Outfit', sans-serif;
+            color: #ffffff;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 0.5rem;
+            color: var(--accent-cyan);
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            color: var(--accent-purple);
+        }
+
+        p {
+            margin-bottom: 1.25rem;
+            font-size: 1.05rem;
+            color: #e5e7eb;
+        }
+
+        ul, ol {
+            margin-bottom: 1.25rem;
+            padding-left: 1.5rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.2rem 0.4rem;
+            border-radius: 6px;
+            font-size: 0.9em;
+            color: var(--accent-cyan);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        pre {
+            background: rgba(5, 8, 15, 0.9);
+            padding: 1.25rem;
+            border-radius: 12px;
+            overflow-x: auto;
+            border: 1px solid var(--card-border);
+            margin-bottom: 1.5rem;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            border: none;
+            color: #f3f4f6;
+        }
+
+        blockquote {
+            border-left: 4px solid var(--accent-purple);
+            background: rgba(168, 85, 247, 0.08);
+            padding: 1rem 1.5rem;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+        }
+
+        th {
+            background: rgba(30, 41, 59, 0.9);
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.75rem 0;
+            margin: 1rem 0;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.15);
+        }
+
+        .katex {
+            font-size: 1.15em;
+            color: #f0f9ff;
+        }
+
+        hr {
+            border: none;
+            height: 1px;
+            background: var(--card-border);
+            margin: 2.5rem 0;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Geometry, Flow & Topology Suite</h1>
+            <p>Interactive Visualizer & Field Guide for Differential Geometry, Kinematics & Topology.</p>
+            <div class="tab-nav" id="tab-nav"></div>
+        </header>
+
+        <main class="content-card" id="content">
+            <!-- Rendered Document Content -->
+            <script type="text/markdown" id="doc-source">
+# Map Coloring & The Four Color Theorem: Visual Proofs & Higher Dimensions
+
+---
+
+## 📜 Francis Guthrie's Question (1852)
+In 1852, while coloring a map of the counties of England, South African mathematician **Francis Guthrie** noticed that he only needed **4 colors** so that no two adjacent counties sharing a border had the same color. He asked his brother Frederick: *"Is this true for ANY planar map?"*
+
+---
+
+## 🎨 1. High-Contrast Visual SVG 2D Map
+
+Below is a 2D planar map showing that 4 distinct colors (Cyan, Purple, Pink, Emerald) are sufficient to color 8 adjacent countries without any shared border colors:
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 500 360" width="460" height="320" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <!-- Country 1 (Central Hub - Cyan) -->
+  <polygon points="180,100 320,100 350,200 250,250 150,200" fill="rgba(56,189,248,0.4)" stroke="#38bdf8" stroke-width="3"/>
+  <text x="250" y="175" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Country A (Color 1)</text>
+
+  <!-- Country 2 (Top North - Purple) -->
+  <polygon points="180,100 320,100 400,20 100,20" fill="rgba(168,85,247,0.4)" stroke="#a855f7" stroke-width="3"/>
+  <text x="250" y="65" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Country B (Color 2)</text>
+
+  <!-- Country 3 (East - Pink) -->
+  <polygon points="320,100 400,20 480,180 350,200" fill="rgba(236,72,153,0.4)" stroke="#ec4899" stroke-width="3"/>
+  <text x="390" y="125" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Country C (Color 3)</text>
+
+  <!-- Country 4 (South East - Emerald) -->
+  <polygon points="350,200 480,180 430,340 250,250" fill="rgba(16,185,129,0.4)" stroke="#10b981" stroke-width="3"/>
+  <text x="375" y="270" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Country D (Color 4)</text>
+
+  <!-- Country 5 (South West - Purple) -->
+  <polygon points="250,250 430,340 70,340 150,200" fill="rgba(168,85,247,0.4)" stroke="#a855f7" stroke-width="3"/>
+  <text x="225" y="300" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Country E (Color 2)</text>
+
+  <!-- Country 6 (West - Pink) -->
+  <polygon points="150,200 70,340 20,180 180,100" fill="rgba(236,72,153,0.4)" stroke="#ec4899" stroke-width="3"/>
+  <text x="100" y="210" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Country F (Color 3)</text>
+
+  <!-- Title Badge -->
+  <rect x="120" y="322" width="260" height="24" rx="12" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="1"/>
+  <text x="250" y="338" fill="#38bdf8" font-family="'Outfit', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">PLANAR DUAL GRAPH: χ(G) ≤ 4</text>
+</svg>
+</div>
+
+---
+
+## 🔗 2. Derivation: Euler's Formula $\leftrightarrow$ Gauss-Bonnet $\leftrightarrow$ Map Coloring
+
+How does continuous curvature integration ($K$) connect to discrete vertex-edge counting ($V-E+F$) and map coloring? Here is the step-by-step mathematical synthesis:
+
+---
+
+### Step A: Triangulating Surface $M$ & Angle Deficit
+Discretize smooth compact 2D surface $M$ into $F$ geodesic triangles, $E$ edges, and $V$ vertices. On a curved surface, interior angles of triangle $j$ sum to:
+
+$$\sum_{\text{angles in } T_j} \alpha = \pi + \iint_{T_j} K \, dA$$
+
+Summing across all $F$ triangles:
+$$\sum_{j=1}^F \sum_{\text{angles}} \alpha = F \cdot \pi + \iint_M K \, dA$$
+
+---
+
+### Step B: Vertex Angle Sum
+Around every vertex $v_i$, surrounding angles must sum to $2\pi$:
+$$\sum_{j=1}^F \sum_{\text{angles}} \alpha = 2\pi V$$
+
+Equating the two expressions for total angle sum:
+$$2\pi V = F \cdot \pi + \iint_M K \, dA \implies \iint_M K \, dA = 2\pi V - F \pi$$
+
+---
+
+### Step C: Edge Constraints & Euler Characteristic
+Since every triangle has 3 edges and each interior edge is shared by 2 triangles:
+$$3F = 2E \implies F\pi = (3F - 2E)\pi = 2\pi(E - F)$$
+
+Substituting $F\pi$ back into our curvature integral yields the **Gauss-Bonnet Theorem**:
+
+$$\iint_M K \, dA = 2\pi(V - E + F) = 2\pi \chi(M)$$
+
+> 📌 **Parameter Index**:
+> * $K$: Intrinsic Gaussian curvature of surface
+> * $dA$: Surface area element
+> * $V, E, F$: Triangulation Vertices, Edges, Faces
+> * $\chi(M) = V - E + F$: Euler characteristic topological invariant ($2 - 2g$)
+
+---
+
+### Step D: Heawood Surface Map Coloring Bound
+Using $\chi(M) = \frac{1}{2\pi}\iint_M K dA$, Percy Heawood proved that the maximum chromatic number $\chi(\text{Surface})$ for any map drawn on surface $M$ is:
+
+$$\chi(\text{Surface}) = \left\lfloor \frac{7 + \sqrt{49 - 24\chi(M)}}{2} \right\rfloor = \left\lfloor \frac{7 + \sqrt{49 - \frac{12}{\pi}\iint_M K dA}}{2} \right\rfloor$$
+
+* **Sphere ($K > 0, \chi = 2$)**: $\chi(\mathbb{S}^2) = 4$ (Four Color Theorem)
+* **Torus ($K = 0, \chi = 0$)**: $\chi(\mathbb{T}^2) = 7$ (Seven Color Theorem)
+* **Double Torus ($K < 0, \chi = -2$)**: $\chi(M_2) = 8$
+
+---
+
+## 📐 3. The 5-Color Theorem: Hand-Calculable Proof
+
+While the **Four Color Theorem** required checking 1,936 configurations on a computer (Appel & Haken, 1976), the **Five Color Theorem** (Heawood, 1890) can be proven rigorously by hand using Euler's formula for planar graphs:
+
+$$V - E + F = 2$$
+
+> 📌 **Parameter Index**:
+> * $V$: Number of vertices (regions / countries) in planar graph $G$
+> * $E$: Number of edges (shared borders) between adjacent regions
+> * $F$: Number of faces (enclosed regions including exterior)
+> * $\deg(v)$: Degree of vertex $v$ (number of neighbors touching country $v$)
+
+---
+
+### Step 1: Every Planar Graph Has a Low-Degree Vertex
+Since every face in a planar graph is bounded by at least 3 edges ($2E \ge 3F$), substituting $F \le \frac{2}{3}E$ into Euler's formula yields:
+
+$$V - E + \frac{2}{3}E \ge 2 \implies 6V - 2E \ge 12 \implies 2E \le 6V - 12$$
+
+Since the sum of vertex degrees $\sum_{v \in V} \deg(v) = 2E$, we get:
+
+$$\sum_{v \in V} \deg(v) \le 6V - 12 < 6V$$
+
+Therefore, the average degree is strictly less than 6! **Every planar map must contain at least one country with 5 or fewer neighbors ($\deg(v) \le 5$).** $\blacksquare$
+
+---
+
+### Step 2: Proof by Mathematical Induction
+1. **Base Case**: A map with $V \le 5$ countries can obviously be colored with $\le 5$ colors.
+2. **Inductive Step**: Assume all planar maps with $V-1$ countries can be 5-colored.
+3. Pick a vertex $v$ with $\deg(v) \le 5$ and temporarily remove it.
+4. Color the remaining $V-1$ map using 5 colors.
+5. Reinsert vertex $v$:
+   * If $\deg(v) \le 4$, at most 4 colors are used by its neighbors, so $v$ gets the 5th unused color!
+   * If $\deg(v) = 5$, use a **Kempe Chain** (swapping colors along alternating paths) to free up one color for $v$. $\quad \blacksquare$
+
+---
+
+## 🌌 4. Higher Dimensions & Surface Teaser
+
+### A. Torus Map Coloring ($\chi(\mathbb{T}^2) = 7$)
+What if countries are drawn on a doughnut (Torus $g=1$)?
+Using Percy Heawood's formula for genus $g$:
+
+$$\chi(\text{Surface}) = \left\lfloor \frac{7 + \sqrt{1 + 48g}}{2} \right\rfloor$$
+
+For a Torus ($g=1$), $\chi(\mathbb{T}^2) = \left\lfloor \frac{7 + \sqrt{49}}{2} \right\rfloor = 7$. **On a donut, you can draw 7 mutually adjacent countries that all touch each other, requiring exactly 7 colors!**
+
+---
+
+Thus, for 3D spatial maps:
+$$\chi(\mathbb{R}^3) = \infty$$
+There is NO upper bound for 3D map coloring!
+            </script>
+        </main>
+
+        <footer>
+            Generated by Antigravity • Rendered with KaTeX & Marked
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const rawMarkdown = document.getElementById('doc-source').textContent.trim();
+            const contentEl = document.getElementById('content');
+            
+            if (typeof marked !== 'undefined' && typeof marked.parse === 'function') {
+                contentEl.innerHTML = marked.parse(rawMarkdown);
+            } else if (typeof marked === 'function') {
+                contentEl.innerHTML = marked(rawMarkdown);
+            }
+
+            function tryRenderMath() {
+                if (typeof renderMathInElement === 'function') {
+                    try {
+                        renderMathInElement(contentEl, {
+                            delimiters: [
+                                {left: '$$', right: '$$', display: true},
+                                {left: '$', right: '$', display: false},
+                                {left: '\\(', right: '\\)', display: false},
+                                {left: '\\[', right: '\\]', display: true}
+                            ],
+                            throwOnError : false
+                        });
+                    } catch (err) {
+                        console.warn('KaTeX render error:', err);
+                    }
+                }
+            }
+
+            tryRenderMath();
+            setTimeout(tryRenderMath, 150);
+            setTimeout(tryRenderMath, 500);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow & Topology Suite - Pursuit & Jacobi Fields</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Marked for Markdown Parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Centralized Navigation Component -->
+    <script src="nav.js" defer></script>
+
+    <style>
+        :root {
+            --bg-dark: #0a0e17;
+            --card-bg: rgba(22, 31, 49, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-cyan: #38bdf8;
+            --accent-purple: #a855f7;
+            --accent-pink: #ec4899;
+            --accent-emerald: #10b981;
+            --accent-gold: #fbbf24;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.7;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.12) 0%, transparent 40%);
+            background-attachment: fixed;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1060px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 2.5rem 1.5rem 2rem;
+            margin-bottom: 2rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 760px;
+            margin: 0 auto 1.5rem;
+        }
+
+        /* Navigation Tabs */
+        .tab-nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-top: 1rem;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            color: var(--text-muted);
+            padding: 0.5rem 0.9rem;
+            border-radius: 9999px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            display: inline-block;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+
+        .content-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Typography & Rendered Elements */
+        h1, h2, h3, h4 {
+            font-family: 'Outfit', sans-serif;
+            color: #ffffff;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 0.5rem;
+            color: var(--accent-cyan);
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            color: var(--accent-purple);
+        }
+
+        p {
+            margin-bottom: 1.25rem;
+            font-size: 1.05rem;
+            color: #e5e7eb;
+        }
+
+        ul, ol {
+            margin-bottom: 1.25rem;
+            padding-left: 1.5rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.2rem 0.4rem;
+            border-radius: 6px;
+            font-size: 0.9em;
+            color: var(--accent-cyan);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        pre {
+            background: rgba(5, 8, 15, 0.9);
+            padding: 1.25rem;
+            border-radius: 12px;
+            overflow-x: auto;
+            border: 1px solid var(--card-border);
+            margin-bottom: 1.5rem;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            border: none;
+            color: #f3f4f6;
+        }
+
+        blockquote {
+            border-left: 4px solid var(--accent-purple);
+            background: rgba(168, 85, 247, 0.08);
+            padding: 1rem 1.5rem;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+        }
+
+        th {
+            background: rgba(30, 41, 59, 0.9);
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.75rem 0;
+            margin: 1rem 0;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.15);
+        }
+
+        .katex {
+            font-size: 1.15em;
+            color: #f0f9ff;
+        }
+
+        hr {
+            border: none;
+            height: 1px;
+            background: var(--card-border);
+            margin: 2.5rem 0;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Geometry, Flow & Topology Suite</h1>
+            <p>Interactive Visualizer & Field Guide for Differential Geometry, Kinematics & Topology.</p>
+            <div class="tab-nav" id="tab-nav"></div>
+        </header>
+
+        <main class="content-card" id="content">
+            <!-- Rendered Document Content -->
+            <script type="text/markdown" id="doc-source">
+# Hyperbolic Pursuit & Exponential Geometry
+
+---
+
+## 📜 The Story of Leibniz & The Pocket Watch (1693)
+In 1693, French architect **Claude Perrault** placed a pocket watch on a table and dragged the chain along a straight edge. He asked **Gottfried Wilhelm Leibniz** to determine the path traced by the watch. Leibniz named it the **Tractrix** (from *trahere*, to drag):
+
+$$\frac{dy}{dx} = -\frac{\sqrt{a^2-x^2}}{x}$$
+
+> 📌 **Parameter Index**:
+> * $a$: Constant chain/leash length connecting pursuer and target
+> * $x$: Distance of pursuer from vertical asymptotic axis
+> * $dy/dx$: Instantaneous tangent slope of the Tractrix curve
+
+When **Eugenio Beltrami (1868)** rotated the Tractrix around its asymptote, he created the **Pseudosphere** ($K = -1/a^2$). Pursuit on this pseudosphere behaves radically different than in Euclidean space!
+
+---
+
+## 🐺 High-Contrast Pursuit Visualizer
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 380" width="460" height="320" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <defs>
+    <marker id="arrow-gold" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981"/>
+    </marker>
+  </defs>
+
+  <!-- 1. Boundary Axis y = 0 -->
+  <line x1="30" y1="320" x2="510" y2="320" stroke="#00f3ff" stroke-width="4" stroke-dasharray="8 4"/>
+  <rect x="150" y="335" width="240" height="24" rx="12" fill="rgba(0,243,255,0.15)" stroke="#00f3ff" stroke-width="1"/>
+  <text x="270" y="351" fill="#00f3ff" font-family="'Outfit', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">BOUNDARY AXIS y = 0 (Infinite Distance)</text>
+
+  <!-- 2. Rabbit Path: Vertical Geodesic Ray -->
+  <line x1="120" y1="320" x2="120" y2="40" stroke="#10b981" stroke-width="4" marker-end="url(#arrow-green)"/>
+  <circle cx="120" cy="100" r="8" fill="#10b981" stroke="#ffffff" stroke-width="2"/>
+  <rect x="25" y="15" width="190" height="26" rx="13" fill="#10b981" stroke="#ffffff" stroke-width="1"/>
+  <text x="120" y="32" fill="#000000" font-family="'Outfit', sans-serif" font-size="12" font-weight="800" text-anchor="middle">🐰 RABBIT Z(t) [Vertical Ray]</text>
+
+  <!-- 3. Tangent Geodesic Arc -->
+  <path d="M 420 320 A 150 150 0 0 0 120 320" fill="none" stroke="#ff007f" stroke-width="3" stroke-dasharray="6 4"/>
+  <rect x="255" y="180" width="170" height="24" rx="12" fill="rgba(255,0,127,0.2)" stroke="#ff007f" stroke-width="1"/>
+  <text x="340" y="196" fill="#ff007f" font-family="'Outfit', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">🎯 Geodesic Arc to Target</text>
+
+  <!-- 4. Wolf Path: Pursuit Curve -->
+  <path d="M 420 320 Q 300 170 180 120" fill="none" stroke="#d946ef" stroke-width="5"/>
+  <circle cx="180" cy="120" r="9" fill="#d946ef" stroke="#ffffff" stroke-width="2"/>
+  <rect x="185" y="75" width="150" height="26" rx="13" fill="#d946ef" stroke="#ffffff" stroke-width="1"/>
+  <text x="260" y="92" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="12" font-weight="800" text-anchor="middle">🐺 WOLF V(t) PATH</text>
+
+  <!-- 5. Exponential Spreading Arrow -->
+  <path d="M 195 140 Q 280 130 360 110" fill="none" stroke="#fbbf24" stroke-width="3" marker-end="url(#arrow-gold)"/>
+  <rect x="220" y="125" width="220" height="24" rx="12" fill="rgba(251,191,36,0.2)" stroke="#fbbf24" stroke-width="1"/>
+  <text x="330" y="141" fill="#fbbf24" font-family="'Outfit', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">⚡ EXPONENTIAL SPREADING d(t) ~ eᵗ/ᵃ</text>
+</svg>
+</div>
+
+---
+
+## ⚡ Exponential Map ($\exp_p$) & Jacobi Field Mechanics
+
+In differential geometry, the **Exponential Map ($\exp_p$)** projects straight tangent vectors from the local tangent space $T_p M$ onto geodesics on the surface. Nearby geodesics diverge along **Jacobi vector fields**, expanding exponentially due to negative curvature!
+
+---
+
+## 🐺 Speed Condition to Catch Rabbit in Hyperbolic Geometry
+
+On a flat Euclidean plane, a wolf only needs a speed ratio $v_v > v_z$ to catch a rabbit running along a straight line. However, in **Hyperbolic Geometry** ($K = -1/a^2$), the constant negative Gaussian curvature stretches spatial distances exponentially along geodesics.
+
+To successfully intercept the rabbit, the wolf's velocity must satisfy the hyperbolic threshold:
+
+$$v_v > v_z \cdot \cosh\left(\frac{d_0}{a}\right)$$
+
+> 📌 **Parameter Index**:
+> * $v_v$: Wolf velocity magnitude
+> * $v_z$: Rabbit velocity magnitude
+> * $d_0$: Initial distance of separation at the start of pursuit
+> * $a$: Characteristic radius of curvature of the hyperbolic pseudosphere ($K = -1/a^2$)
+> * $\cosh(d_0/a)$: Hyperbolic barrier scaling factor reflecting the exponential metric expansion of space
+            </script>
+        </main>
+
+        <footer>
+            Generated by Antigravity • Rendered with KaTeX & Marked
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const rawMarkdown = document.getElementById('doc-source').textContent.trim();
+            const contentEl = document.getElementById('content');
+            
+            if (typeof marked !== 'undefined' && typeof marked.parse === 'function') {
+                contentEl.innerHTML = marked.parse(rawMarkdown);
+            } else if (typeof marked === 'function') {
+                contentEl.innerHTML = marked(rawMarkdown);
+            }
+
+            function tryRenderMath() {
+                if (typeof renderMathInElement === 'function') {
+                    try {
+                        renderMathInElement(contentEl, {
+                            delimiters: [
+                                {left: '$$', right: '$$', display: true},
+                                {left: '$', right: '$', display: false},
+                                {left: '\\(', right: '\\)', display: false},
+                                {left: '\\[', right: '\\]', display: true}
+                            ],
+                            throwOnError : false
+                        });
+                    } catch (err) {
+                        console.warn('KaTeX render error:', err);
+                    }
+                }
+            }
+
+            tryRenderMath();
+            setTimeout(tryRenderMath, 150);
+            setTimeout(tryRenderMath, 500);
+        });
+    </script>
+</body>
+</html>
