@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Covariant Derivative, Parallel Transport & the Riemann Tensor</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="38_dg_covariant_riemann.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🔄 Covariant Derivative, Parallel Transport & the Riemann Tensor
+
+> 🧭 **Part IV · Bridge page** — this page goes beyond Pinkall & Gross: it takes the Levi-Civita connection of [Surfaces & Curvature](35_dg_surfaces_curvature.html) to any dimension and in coordinates. Start at the [map of Part IV](31_dg_map.html).
+
+How do you differentiate a vector field on a curved space? On a sphere the "derivative" of a tangent vector field points partly out of the sphere, and in curvilinear coordinates even the basis vectors change from point to point. The answer is the **covariant derivative** $\nabla$. Once we have it, two ideas follow almost for free: **parallel transport** (moving a vector "without turning it") and the **Riemann curvature tensor**, which measures how much covariant derivatives fail to commute. This is the language of Einstein's general relativity, of Perelman's Ricci flow and — in disguise — of the Berry phase.
+
+## 🧰 0. Math You Will Meet Here
+* **Vector fields as derivations**: a vector field $X$ differentiates functions, $f \mapsto X(f)$.
+* **Lie bracket** $[X, Y]$: the commutator of two vector fields.
+* **Index notation** with the **summation convention**: a repeated index, one up and one down, is summed, e.g. $X^i\partial_i = \sum_i X^i\,\partial/\partial x^i$.
+* **Metric** $g_{ij}$ and its inverse $g^{ij}$: lengths and angles in coordinates.
+* **Christoffel symbols** $\Gamma^k_{ij}$: how the coordinate basis vectors change from point to point.
+* **Tensors**: quantities whose components transform linearly under a change of coordinates — so an equation between tensors holds in all coordinates once it holds in one.
+
+---
+
+## ➡️ 1. Derivative in the Direction of a Vector Field
+
+### A. Functions
+A vector field $X = X^i\partial_i$ assigns an arrow to every point. The derivative of a function $f$ in the direction of $X$ is
+
+$$X(f) = df(X) = X^i\,\frac{\partial f}{\partial x^i}$$
+
+— the rate of change of $f$ as you move with velocity $X$.
+
+> 💡 **Example**: the rotation field $X = -y\,\partial_x + x\,\partial_y$ moves points around circles. For $f = x^2 + y^2$ we get $X(f) = -y\cdot 2x + x\cdot 2y = 0$: the distance from the origin does not change along circles.
+
+### B. Vector Fields in Flat Space
+In $\mathbb{R}^n$ with Cartesian coordinates, a vector field $Y$ is differentiated component by component:
+
+$$D_X Y = X^j\,\frac{\partial Y^i}{\partial x^j}\,e_i$$
+
+For the rotation field, $D_X X = (-x, -y)$: the **centripetal acceleration** pointing to the centre.
+
+### C. The Problem on Curved Spaces
+On a sphere, $D_X Y$ (computed in the surrounding $\mathbb{R}^3$) usually sticks out of the tangent plane, so it is not a tangent vector of the sphere. And in curvilinear coordinates, differentiating only the components forgets that the basis vectors themselves turn. Both problems are solved by the covariant derivative in §3.
+
+---
+
+## 🔁 2. The Commutator: Lie Bracket of Vector Fields
+
+Applying two vector fields to a function in different orders gives different results. Their difference is again a vector field, the **Lie bracket**:
+
+$$[X, Y](f) = X\big(Y(f)\big) - Y\big(X(f)\big), \qquad [X, Y]^i = X^j\,\partial_j Y^i - Y^j\,\partial_j X^i$$
+
+The second derivatives cancel — that is why $[X, Y]$ is a first-order operator, i.e. a vector field.
+
+**Geometric meaning.** Flow a short time $\varepsilon$ along $X$, then along $Y$, then back along $X$, then back along $Y$. The path does not close; the gap is $\varepsilon^2[X, Y] + O(\varepsilon^3)$:
+
+```
+        THE LIE BRACKET: FOUR SHORT FLOWS THAT DO NOT CLOSE UP
+
+               ┌────────── ◄ −εX ────────────┐
+               │                             ▲
+              −εY                           +εY
+               ▼                             │
+           end •  • start ────── +εX ───────►┘
+           gap ≈ ε² [X, Y]
+```
+
+> 🚗 **Parallel parking**: "drive" and "steer" are two vector fields on the configuration space of a car. Neither moves the car sideways, but alternating them does — the sideways motion is their Lie bracket.
+
+**Examples.**
+* Coordinate fields always commute: $[\partial_x, \partial_y] = 0$, and also $[\partial_r, \partial_\theta] = 0$ in polar coordinates.
+* The **unit** polar fields do not: with $e_r = \partial_r$ and $e_\theta = \frac{1}{r}\partial_\theta$,
+
+$$[e_r, e_\theta] = \partial_r\Big(\frac{1}{r}\Big)\partial_\theta = -\frac{1}{r}\,e_\theta$$
+
+* The **Heisenberg** fields $X = \partial_x$ and $Y = \partial_y + x\,\partial_z$ give $[X, Y] = \partial_z$: moving in the $x$ and $y$ directions produces motion in $z$. This is the Lie algebra $[X, Y] = Z$ of the Nil geometry (see [Thurston's geometries](07_thurston_geometries.html)) and the algebraic shape of $[x, p] = i\hbar$ in quantum mechanics.
+
+---
+
+## 🧭 3. The Covariant Derivative (Levi-Civita Connection)
+
+### A. On a Surface: Differentiate, Then Project
+For a surface in $\mathbb{R}^3$ the fix is natural: compute $D_X Y$ in space and keep only its **tangential** part,
+
+$$\nabla_X Y = \big(D_X Y\big)^{\top}$$
+
+This is the Levi-Civita connection of [Surfaces & Curvature](35_dg_surfaces_curvature.html). The discarded normal part is the second fundamental form — it measures how the surface bends in space, not what an inhabitant of the surface can feel.
+
+### B. The Axioms
+Intrinsically, a **covariant derivative** is a rule $(X, Y) \mapsto \nabla_X Y$ that is linear over functions in $X$ and obeys the Leibniz rule in $Y$:
+
+$$\nabla_{fX}Y = f\,\nabla_X Y, \qquad \nabla_X(fY) = X(f)\,Y + f\,\nabla_X Y$$
+
+The **Levi-Civita** connection is singled out by two more requirements — it has no torsion (first) and it is compatible with the metric (second):
+
+$$\nabla_X Y - \nabla_Y X = [X, Y], \qquad X\langle Y, Z\rangle = \langle\nabla_X Y, Z\rangle + \langle Y, \nabla_X Z\rangle$$
+
+> 🎯 **Fundamental theorem of Riemannian geometry**: on every Riemannian manifold there is **exactly one** connection with these properties. Its uniqueness is proved by solving the two conditions for $\langle\nabla_X Y, Z\rangle$ (Koszul's formula); existence follows by using that formula as the definition.
+
+### C. In Coordinates: Christoffel Symbols
+Write $\partial_i = \partial/\partial x^i$. The covariant derivative of a basis vector is again a combination of basis vectors, with coefficients called **Christoffel symbols**:
+
+$$\nabla_{\partial_i}\partial_j = \Gamma^k_{ij}\,\partial_k, \qquad \Gamma^k_{ij} = \frac{1}{2}\,g^{kl}\big(\partial_i g_{jl} + \partial_j g_{il} - \partial_l g_{ij}\big)$$
+
+and for a general field
+
+$$\big(\nabla_X Y\big)^k = X^i\Big(\partial_i Y^k + \Gamma^k_{ij}\,Y^j\Big)$$
+
+The first term differentiates the components; the second accounts for the turning of the basis. The metric alone determines $\Gamma$ — so the covariant derivative belongs to the **intrinsic** geometry, exactly as Gauss found for surfaces.
+
+> 📌 **Parameter Index**:
+> * $g_{ij}$: metric coefficients, $ds^2 = g_{ij}\,dx^i dx^j$; $g^{ij}$: the inverse matrix
+> * $\Gamma^k_{ij} = \Gamma^k_{ji}$: Christoffel symbols (symmetric because the connection is torsion-free)
+> * $\nabla_X Y$: covariant derivative of $Y$ in the direction $X$
+
+### D. Example: the Flat Plane in Polar Coordinates
+With $ds^2 = dr^2 + r^2\,d\theta^2$ the only non-zero Christoffel symbols are
+
+$$\Gamma^r_{\theta\theta} = -r, \qquad \Gamma^\theta_{r\theta} = \Gamma^\theta_{\theta r} = \frac{1}{r}$$
+
+For instance $\Gamma^r_{\theta\theta} = \frac{1}{2}g^{rr}(-\partial_r g_{\theta\theta}) = \frac{1}{2}(-2r)$. The plane is flat, yet $\Gamma \neq 0$: Christoffel symbols describe the **coordinates**, not the curvature.
+
+### E. Example: the Sphere
+For the sphere of radius $R$, $ds^2 = R^2\big(d\theta^2 + \sin^2\theta\,d\varphi^2\big)$ ($\theta$ = angle from the north pole), and
+
+$$\Gamma^\theta_{\varphi\varphi} = -\sin\theta\cos\theta, \qquad \Gamma^\varphi_{\theta\varphi} = \Gamma^\varphi_{\varphi\theta} = \cot\theta$$
+
+all others being zero. Note that $R$ drops out: scaling a metric does not change its connection.
+
+---
+
+## 🧳 4. Parallel Transport Along a Curve and Along a Vector Field
+
+### A. Definition
+A vector field $V(t)$ along a curve $\gamma(t)$ is **parallel** if it does not change from the surface's point of view, $\nabla_{\gamma'}V = 0$. In coordinates this is a linear system of ODEs:
+
+$$\frac{dV^k}{dt} + \Gamma^k_{ij}\,\frac{d\gamma^i}{dt}\,V^j = 0$$
+
+So every starting vector has exactly one parallel continuation, and because $\nabla$ is compatible with the metric, lengths and angles are preserved. **Along a vector field** $X$ one transports along its integral curves; a field $Y$ is parallel along $X$ when $\nabla_X Y = 0$.
+
+### B. Worked Example: Walking Along a Latitude
+Transport a vector around the circle of colatitude $\theta_0$ on the unit sphere, $\gamma(t) = (\theta_0, t)$, $0 \le t \le 2\pi$. With $\gamma' = \partial_\varphi$, the ODEs read
+
+$$\frac{dV^\theta}{dt} = \sin\theta_0\cos\theta_0\,V^\varphi, \qquad \frac{dV^\varphi}{dt} = -\cot\theta_0\,V^\theta$$
+
+In orthonormal components $a = V^\theta$, $b = \sin\theta_0\,V^\varphi$ this becomes $a' = \cos\theta_0\,b$, $b' = -\cos\theta_0\,a$: the vector **rotates** relative to the frame $(e_\theta, e_\varphi)$ with constant speed $\cos\theta_0$. After one loop it has turned, compared with its starting position, by the area of the polar cap $C$:
+
+$$\Delta\alpha = 2\pi\,(1 - \cos\theta_0) = \operatorname{area}(C) = \iint_C K\,dA$$
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="32" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">PARALLEL TRANSPORT ON A LATITUDE</text>
+  <circle cx="172" cy="190" r="116" stroke="rgba(56,189,248,0.55)" stroke-width="2" fill="rgba(56,189,248,0.06)"/>
+  <polygon points="172.0,179.9 178.2,179.8 184.4,179.4 190.5,178.8 196.5,177.9 202.4,176.8 208.1,175.5 213.7,173.9 219.1,172.1 224.2,170.2 229.1,168.0 233.7,165.6 238.0,163.0 242.0,160.3 245.7,157.4 249.0,154.4 251.9,151.3 254.4,148.0 256.5,144.7 258.2,141.3 259.5,137.8 260.4,134.2 260.8,130.7 260.8,127.1 260.4,123.6 259.5,120.1 258.2,116.6 256.5,113.2 254.4,109.8 251.9,106.6 249.0,103.4 245.7,100.4 242.0,97.5 238.0,94.8 233.7,92.3 229.1,89.9 224.2,87.7 219.1,85.7 213.7,83.9 208.1,82.4 202.4,81.0 196.5,79.9 190.5,79.1 184.4,78.4 178.2,78.1 172.0,78.0 165.8,78.1 159.6,78.4 153.5,79.1 147.5,79.9 141.6,81.0 135.9,82.4 130.3,83.9 124.9,85.7 119.8,87.7 114.9,89.9 110.3,92.3 106.0,94.8 102.0,97.5 98.3,100.4 95.0,103.4 92.1,106.6 89.6,109.8 87.5,113.2 85.8,116.6 84.5,120.1 83.6,123.6 83.2,127.1 83.2,130.7 83.6,134.2 84.5,137.8 85.8,141.3 87.5,144.7 89.6,148.0 92.1,151.3 95.0,154.4 98.3,157.4 102.0,160.3 106.0,163.0 110.3,165.6 114.9,168.0 119.8,170.2 124.9,172.1 130.3,173.9 135.9,175.5 141.6,176.8 147.5,177.9 153.5,178.8 159.6,179.4 165.8,179.8" fill="rgba(168,85,247,0.22)"/>
+  <polyline points="243.9,99.0 241.1,96.8 238.0,94.8 234.8,92.9 231.5,91.0 227.9,89.3 224.2,87.7 220.4,86.2 216.4,84.8 212.3,83.5 208.1,82.4 203.8,81.3 199.5,80.4 195.0,79.7 190.5,79.1 185.9,78.6 181.3,78.2 176.7,78.0 172.0,78.0 167.3,78.0 162.7,78.2 158.1,78.6 153.5,79.1 149.0,79.7 144.5,80.4 140.2,81.3 135.9,82.4 131.7,83.5 127.6,84.8 123.6,86.2 119.8,87.7 116.1,89.3 112.5,91.0 109.2,92.9 106.0,94.8 102.9,96.8 100.1,99.0" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.55"/>
+  <polyline points="172.0,179.9 176.7,179.8 181.3,179.6 185.9,179.3 190.5,178.8 195.0,178.2 199.5,177.4 203.8,176.5 208.1,175.5 212.3,174.3 216.4,173.1 220.4,171.7 224.2,170.2 227.9,168.5 231.5,166.8 234.8,165.0 238.0,163.0 241.1,161.0 243.9,158.9 246.5,156.7 249.0,154.4 251.2,152.1 253.2,149.7 255.0,147.2 256.5,144.7 257.8,142.1 258.9,139.5 259.8,136.9 260.4,134.2 260.7,131.6 260.9,128.9 260.7,126.3 260.4,123.6 259.8,120.9 258.9,118.3 257.8,115.7 256.5,113.2 255.0,110.7 253.2,108.2 251.2,105.8 249.0,103.4 246.5,101.2" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+  <polyline points="97.5,101.2 95.0,103.4 92.8,105.8 90.8,108.2 89.0,110.7 87.5,113.2 86.2,115.7 85.1,118.3 84.2,120.9 83.6,123.6 83.3,126.3 83.1,128.9 83.3,131.6 83.6,134.2 84.2,136.9 85.1,139.5 86.2,142.1 87.5,144.7 89.0,147.2 90.8,149.7 92.8,152.1 95.0,154.4 97.5,156.7 100.1,158.9 102.9,161.0 106.0,163.0 109.2,165.0 112.5,166.8 116.1,168.5 119.8,170.2 123.6,171.7 127.6,173.1 131.7,174.3 135.9,175.5 140.2,176.5 144.5,177.4 149.0,178.2 153.5,178.8 158.1,179.3 162.7,179.6 167.3,179.8 172.0,179.9" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+  <circle cx="172.0" cy="95.0" r="3" fill="#e2e8f0"/>
+  <line x1="234.8" y1="165.0" x2="236.5" y2="193.2" stroke="#e2e8f0" stroke-width="2" opacity="1.0"/><polygon points="237.0,202.2 232.0,193.5 240.9,193.0" fill="#e2e8f0" opacity="1.0"/>
+  <line x1="260.9" y1="128.9" x2="270.5" y2="152.0" stroke="#e2e8f0" stroke-width="2" opacity="1.0"/><polygon points="274.0,160.3 266.3,153.7 274.6,150.3" fill="#e2e8f0" opacity="1.0"/>
+  <line x1="234.8" y1="92.9" x2="255.1" y2="104.6" stroke="#e2e8f0" stroke-width="2" opacity="0.35"/><polygon points="262.8,109.2 252.8,108.5 257.3,100.8" fill="#e2e8f0" opacity="0.35"/>
+  <line x1="172.0" y1="78.0" x2="197.6" y2="74.8" stroke="#e2e8f0" stroke-width="2" opacity="0.35"/><polygon points="206.5,73.7 198.1,79.2 197.0,70.3" fill="#e2e8f0" opacity="0.35"/>
+  <line x1="109.2" y1="92.9" x2="131.6" y2="77.5" stroke="#e2e8f0" stroke-width="2" opacity="0.35"/><polygon points="139.0,72.4 134.1,81.2 129.1,73.8" fill="#e2e8f0" opacity="0.35"/>
+  <line x1="83.1" y1="128.9" x2="101.5" y2="109.2" stroke="#e2e8f0" stroke-width="2" opacity="1.0"/><polygon points="107.6,102.6 104.8,112.2 98.2,106.1" fill="#e2e8f0" opacity="1.0"/>
+  <line x1="109.2" y1="165.0" x2="129.1" y2="145.7" stroke="#e2e8f0" stroke-width="2" opacity="1.0"/><polygon points="135.6,139.5 132.2,149.0 126.0,142.5" fill="#e2e8f0" opacity="1.0"/>
+  <line x1="172.0" y1="179.9" x2="172.0" y2="209.0" stroke="#38bdf8" stroke-width="3" opacity="1.0"/><polygon points="172.0,218.0 167.5,209.0 176.5,209.0" fill="#38bdf8" opacity="1.0"/>
+  <line x1="172.0" y1="179.9" x2="194.9" y2="161.7" stroke="#f472b6" stroke-width="3" opacity="1.0"/><polygon points="201.9,156.1 197.7,165.2 192.1,158.2" fill="#f472b6" opacity="1.0"/>
+  <circle cx="172.0" cy="179.9" r="4" fill="#fbbf24"/>
+  <text x="172" y="129.0" fill="#e9d5ff" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">θ₀ = 50°</text>
+  <text x="330" y="78" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">∇<tspan dy="5" font-size="11">γ′</tspan><tspan dy="-5"> V = 0</tspan></text>
+  <line x1="330" y1="104" x2="356" y2="104" stroke="#38bdf8" stroke-width="3"/>
+  <text x="364" y="108" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">start</text>
+  <line x1="330" y1="128" x2="356" y2="128" stroke="#f472b6" stroke-width="3"/>
+  <text x="364" y="132" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">after one loop</text>
+  <rect x="322" y="160" width="196" height="92" rx="12" fill="rgba(251,191,36,0.08)" stroke="rgba(251,191,36,0.45)"/>
+  <text x="420" y="188" fill="#f472b6" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">turned by 129°</text>
+  <text x="420" y="214" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="14" text-anchor="middle">2π(1 − cos θ₀)</text>
+  <text x="420" y="238" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">= area of the cap</text>
+  <text x="420" y="282" fill="#64748b" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">equator: no turn · pole: full turn</text>
+</svg>
+</div>
+
+* **Equator** ($\theta_0 = 90^\circ$): no turn — the equator is a geodesic, and the enclosed hemisphere has area $2\pi \equiv 0$ modulo $2\pi$.
+* **Small circle near the pole**: $\Delta\alpha \approx \pi\theta_0^2$, the area of a small disk — curvature times area.
+* **Foucault's pendulum** at latitude $\lambda$ ($\theta_0 = 90^\circ - \lambda$): relative to the ground, its swing plane turns by $2\pi\sin\lambda$ per day. In Paris ($\lambda \approx 48.9^\circ$) that is about $11.3^\circ$ per hour.
+
+This is the Gauss–Bonnet theorem of [Gauss–Bonnet & Closed Surfaces](36_dg_gauss_bonnet_closed.html) seen through parallel transport, and the classical twin of the quantum [Berry phase](24_qm_born_oppenheimer_berry.html).
+
+### C. Geodesics: Curves That Transport Their Own Velocity
+A curve is a **geodesic** when its velocity is parallel along itself, $\nabla_{\gamma'}\gamma' = 0$:
+
+$$\frac{d^2x^k}{dt^2} + \Gamma^k_{ij}\,\frac{dx^i}{dt}\frac{dx^j}{dt} = 0$$
+
+In polar coordinates of the flat plane this gives $\ddot r - r\dot\theta^2 = 0$ and $\ddot\theta + \frac{2}{r}\dot r\dot\theta = 0$ — the centripetal and Coriolis terms of mechanics, which are nothing but Christoffel symbols. The same equations are the Euler–Lagrange equations of the energy $\frac{1}{2}g_{ij}\dot x^i\dot x^j$ (see [Lagrangian mechanics](17_lagrangian_mechanics_inertia.html)). On the sphere, the geodesics are the great circles.
+
+---
+
+## 🌀 5. The Riemann Tensor: When Covariant Derivatives Do Not Commute
+
+### A. Definition
+In flat space, second derivatives commute. On a curved space they do not, and the defect is the **Riemann curvature tensor**:
+
+$$R(X, Y)Z = \nabla_X\nabla_Y Z - \nabla_Y\nabla_X Z - \nabla_{[X, Y]}Z$$
+
+The last term removes the part of the commutator caused merely by the vector fields not commuting; what remains depends only on the values of $X, Y, Z$ at a single point — $R$ is a **tensor**.
+
+> 💡 **Meaning**: transport $Z$ around a tiny parallelogram spanned by $\varepsilon X$ and $\varepsilon Y$. It comes back changed by an amount $\varepsilon^2 R(X, Y)Z + O(\varepsilon^3)$ (the sign depends on the direction of travel). The Riemann tensor is **infinitesimal holonomy** — the latitude example of §4 in miniature.
+
+### B. In Coordinates
+With $R(\partial_i, \partial_j)\partial_k = R^l{}_{kij}\,\partial_l$,
+
+$$R^l{}_{kij} = \partial_i\Gamma^l_{jk} - \partial_j\Gamma^l_{ik} + \Gamma^l_{im}\Gamma^m_{jk} - \Gamma^l_{jm}\Gamma^m_{ik}$$
+
+Lowering the first index, $R_{lkij} = g_{lm}R^m{}_{kij}$, the tensor has the symmetries
+
+$$R_{lkij} = -R_{lkji} = -R_{klij} = R_{ijlk}, \qquad R(X, Y)Z + R(Y, Z)X + R(Z, X)Y = 0 \ \text{(Bianchi)}$$
+
+so in dimension $n$ it has only $\frac{n^2(n^2 - 1)}{12}$ independent components: $1$ for surfaces, $6$ in dimension 3, $20$ for four-dimensional spacetime.
+
+### C. Sectional Curvature
+For two vectors spanning a plane, the **sectional curvature** is the Gaussian curvature of the surface swept out by geodesics in that plane:
+
+$$K(X, Y) = \frac{\langle R(X, Y)Y, X\rangle}{\lvert X\rvert^2\lvert Y\rvert^2 - \langle X, Y\rangle^2}$$
+
+On a surface there is only one plane at each point, so $R$ is completely determined by the Gaussian curvature: $R(X, Y)Z = K\big(\langle Y, Z\rangle X - \langle X, Z\rangle Y\big)$. That is the book's formula $\nabla_U\nabla_V Z - \nabla_V\nabla_U Z = -K\det(U, V)\,JZ$ from [Surfaces & Curvature](35_dg_surfaces_curvature.html), written without the rotation $J$.
+
+### D. Ricci Tensor and Scalar Curvature
+Averaging the sectional curvatures gives two smaller objects:
+
+$$\operatorname{Ric}_{kj} = R^i{}_{kij}, \qquad S = g^{kj}\operatorname{Ric}_{kj}$$
+
+On a surface, $\operatorname{Ric} = K\,g$ and $S = 2K$. The Ricci tensor drives [Hamilton's and Perelman's Ricci flow](08_perelman_poincare.html), $\partial_t g = -2\operatorname{Ric}$, and appears in [Einstein's field equations](11_schwarzschild_kerr_relativity.html), $\operatorname{Ric} - \frac{1}{2}S\,g = \frac{8\pi G}{c^4}T$.
+
+---
+
+## 🧪 6. Worked Examples
+
+### A. Flat Plane in Polar Coordinates: $\Gamma \neq 0$ but $R = 0$
+Using §3.D,
+
+$$R^r{}_{\theta r\theta} = \partial_r\Gamma^r_{\theta\theta} - \partial_\theta\Gamma^r_{r\theta} + \Gamma^r_{rm}\Gamma^m_{\theta\theta} - \Gamma^r_{\theta m}\Gamma^m_{r\theta} = -1 - 0 + 0 - (-r)\cdot\frac{1}{r} = 0$$
+
+Non-zero Christoffel symbols, zero curvature: the curvature is a property of the **space**, the Christoffel symbols only of the coordinates.
+
+### B. The Sphere of Radius $R$: $K = 1/R^2$
+Using §3.E,
+
+$$R^\theta{}_{\varphi\theta\varphi} = \partial_\theta\Gamma^\theta_{\varphi\varphi} - \Gamma^\theta_{\varphi\varphi}\Gamma^\varphi_{\theta\varphi} = -\cos 2\theta + \sin\theta\cos\theta\cot\theta = \sin^2\theta$$
+
+and the sectional curvature is
+
+$$K = \frac{g_{\theta\theta}\,R^\theta{}_{\varphi\theta\varphi}}{g_{\theta\theta}\,g_{\varphi\varphi}} = \frac{R^2\sin^2\theta}{R^2\cdot R^2\sin^2\theta} = \frac{1}{R^2}$$
+
+— the same at every point, as symmetry demands. Hence $\operatorname{Ric} = \frac{1}{R^2}\,g$ and $S = \frac{2}{R^2}$: small spheres are strongly curved.
+
+### C. The Hyperbolic Plane: $K = -1$
+In the upper half-plane model of [Poincaré's geometry](02_poincare_curves.html), $ds^2 = \frac{dx^2 + dy^2}{y^2}$, the Christoffel symbols are
+
+$$\Gamma^x_{xy} = \Gamma^x_{yx} = -\frac{1}{y}, \qquad \Gamma^y_{xx} = \frac{1}{y}, \qquad \Gamma^y_{yy} = -\frac{1}{y}$$
+
+and the same recipe gives $R^x{}_{yxy} = -\frac{1}{y^2}$, hence
+
+$$K = \frac{g_{xx}\,R^x{}_{yxy}}{g_{xx}\,g_{yy}} = \frac{-1/y^2}{1/y^2} = -1$$
+
+The angle sum of a triangle is less than $\pi$ by exactly its area — the [hyperbolic angle defect](06_gauss_bonnet.html).
+
+### D. Physics: Tidal Forces Are the Riemann Tensor
+Two nearby freely falling particles move on neighbouring geodesics. Their separation $J$ obeys the **geodesic deviation** (Jacobi) equation
+
+$$\frac{D^2 J}{dt^2} = -R(J, \gamma')\,\gamma'$$
+
+In positive curvature neighbouring geodesics converge (meridians meet at the poles), in negative curvature they spread apart. In general relativity this is the **tidal force**: near a mass $M$, two particles separated radially by $\Delta r$ drift apart with relative acceleration about $\frac{2GM}{r^3}\Delta r$ — the "spaghettification" near a [black hole](11_schwarzschild_kerr_relativity.html).
+
+---
+
+## 🌍 7. Worked Example: Deriving the Coriolis Force
+
+The Coriolis force is the most famous "fictitious" force. The tools of this page derive it in a few lines — and explain *why* it is fictitious.
+
+### A. A Rotating Frame Is a Connection
+Let a frame rotate about the $z$-axis with angular velocity $\Omega$. In the plane, write $J$ for the rotation by $90^\circ$ ($Jx = (-x_2, x_1)$, $J^2 = -1$). A point with rotating-frame coordinates $x(t)$ has inertial position $y = R(\Omega t)\,x$, where $R(\Omega t)$ is the rotation matrix. Differentiating with $\dot R = \Omega RJ$:
+
+$$\dot y = R\,\big(\dot x + \Omega J x\big) =: R\,D_t x, \qquad D_t = \frac{d}{dt} + \Omega J$$
+
+$D_t$ is a **covariant time derivative**. Differentiating the components alone, $\frac{d}{dt}$, forgets that the frame's basis vectors turn; the extra term $\Omega J$ restores it — exactly the role played by Christoffel symbols in §3.
+
+### B. Acceleration Is the Covariant Derivative Applied Twice
+The true acceleration is $\ddot y = R\,D_t D_t x$, and
+
+$$D_t D_t x = \ddot x + 2\Omega J\dot x + \Omega^2 J^2 x = \ddot x + 2\Omega J\dot x - \Omega^2 x$$
+
+Newton's law $m\,\ddot y = F$ therefore reads, in the rotating frame, with the **Coriolis** term $-2m\Omega J\dot x$ and the **centrifugal** term $+m\Omega^2 x$:
+
+$$m\,\ddot x = F - 2m\Omega J\dot x + m\Omega^2 x$$
+
+The **factor 2** is no accident: the connection term acts twice, once on the position and once on the velocity. For $\Omega > 0$ the Coriolis acceleration $-2\Omega J\dot x$ is the velocity turned by $90^\circ$ **clockwise**: on a counter-clockwise turning platform (like the northern hemisphere seen from above) moving bodies veer to the **right**.
+
+### C. The Same Thing as Christoffel Symbols in Space–Time
+Treat time as a coordinate, $(x^0, x^1, x^2) = (t, x, y)$, and ask which connection has the free motions as its geodesics $\ddot x^\mu + \Gamma^\mu_{\alpha\beta}\dot x^\alpha\dot x^\beta = 0$. Comparing with §7.B (with $t$ as the curve parameter, so $\dot t = 1$), the only non-zero symbols are
+
+$$\Gamma^a_{tt} = -\Omega^2 x^a, \qquad \Gamma^a_{tb} = \Gamma^a_{bt} = \Omega\,J^a{}_b$$
+
+The geodesic equation gives $\ddot x^a = -\Gamma^a_{tt} - 2\Gamma^a_{tb}\dot x^b = \Omega^2x^a - 2\Omega J^a{}_b\dot x^b$. Here the **2** comes from the two symmetric slots $\Gamma^a_{tb} = \Gamma^a_{bt}$. Centrifugal force lives in $\Gamma^a_{tt}$, Coriolis force in $\Gamma^a_{tb}$.
+
+### D. Zero Riemann Tensor: Why the Force Is "Fictitious"
+Compute the curvature of this connection with the formula of §5.B, for instance
+
+$$R^a{}_{tbt} = \partial_b\Gamma^a_{tt} - \partial_t\Gamma^a_{bt} + \Gamma^a_{bm}\Gamma^m_{tt} - \Gamma^a_{tc}\Gamma^c_{bt} = -\Omega^2\delta^a_b - 0 + 0 - \Omega^2(J^2)^a{}_b = 0$$
+
+and all other components vanish as well. The rotating frame has **Christoffel symbols but no curvature** — just like polar coordinates in §6.A. That is the precise meaning of "fictitious": the Coriolis and centrifugal forces can be removed everywhere at once by changing coordinates (to the inertial frame). Tidal forces of gravity (§6.D) cannot, because their Riemann tensor is not zero; Einstein's equivalence principle only removes gravity **at one point**, by free fall.
+
+### E. Where the Commutator Hides
+* **Curvature is a commutator**: $R(\partial_\mu, \partial_\nu) = [\nabla_\mu, \nabla_\nu]$ on coordinate fields. For the rotating frame these covariant derivatives **commute** — another way to say $R = 0$.
+* **The cross product is a Lie bracket**: in three dimensions $\Omega J$ becomes $v \mapsto \Omega \times v$. Writing $\Omega \times v = (\Omega\cdot L)\,v$ with the rotation generators $L_x, L_y, L_z$ of [Thurston's page](07_thurston_geometries.html), the relation $[L_x, L_y] = L_z$ says exactly
+
+$$\big[a\cdot L,\ b\cdot L\big] = (a \times b)\cdot L$$
+
+The same computation as in §7.B then gives the full three-dimensional law, including the **Euler force** when $\Omega$ changes in time:
+
+$$m\,\ddot x = F - 2m\,\Omega\times\dot x - m\,\Omega\times(\Omega\times x) - m\,\dot\Omega\times x$$
+
+### F. On the Rotating Earth
+The Earth turns with $\Omega = 7.29\times 10^{-5}\ \text{s}^{-1}$. At latitude $\lambda$ the horizontal Coriolis acceleration is $2\Omega v\sin\lambda$: for $v = 10$ m/s at $\lambda = 45^\circ$ that is only about $1.0\times 10^{-3}$ m/s² — negligible for a thrown ball, decisive for winds over hundreds of kilometres. Air flowing into a low-pressure area is deflected to the right and starts circling **counter-clockwise** in the northern hemisphere (clockwise in the southern). And the same term turns the swing plane of **Foucault's pendulum** by $2\pi\sin\lambda$ per day — the result of §4.B, now seen from the rotating Earth instead of through parallel transport on the sphere.
+
+---
+
+## 📊 8. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Directional derivative | $X(f) = X^i\partial_i f$ | rate of change along $X$ |
+| Lie bracket | $[X, Y]^i = X^j\partial_jY^i - Y^j\partial_jX^i$ | gap of a non-closing parallelogram of flows |
+| Covariant derivative | $(\nabla_XY)^k = X^i(\partial_iY^k + \Gamma^k_{ij}Y^j)$ | derivative that stays tangent |
+| Christoffel symbols | $\Gamma^k_{ij} = \frac{1}{2}g^{kl}(\partial_ig_{jl} + \partial_jg_{il} - \partial_lg_{ij})$ | turning of the coordinate basis |
+| Parallel transport | $\nabla_{\gamma'}V = 0$ | moving a vector "without turning it" |
+| Geodesic | $\nabla_{\gamma'}\gamma' = 0$ | straightest curve |
+| Riemann tensor | $R(X, Y)Z = [\nabla_X, \nabla_Y]Z - \nabla_{[X, Y]}Z$ | infinitesimal holonomy |
+| Sectional curvature | $K(X, Y) = \frac{\langle R(X, Y)Y, X\rangle}{\lvert X\rvert^2\lvert Y\rvert^2 - \langle X, Y\rangle^2}$ | Gaussian curvature of a 2D slice |
+| Ricci / scalar curvature | $\operatorname{Ric}_{kj} = R^i{}_{kij}$, $S = g^{kj}\operatorname{Ric}_{kj}$ | averaged curvature (Ricci flow, Einstein) |
+| Rotating frame | $D_t = \frac{d}{dt} + \Omega J$, $\ \Gamma^a_{tb} = \Omega J^a{}_b$ | Coriolis force = connection without curvature |
+
+---
+
+## 🧪 9. Check Your Understanding
+
+* Why is $[X, Y]$ a vector field even though $X(Y(f))$ contains second derivatives? — *The second derivatives of $f$ appear in both orders and cancel.*
+* Polar coordinates have $\Gamma^r_{\theta\theta} = -r \neq 0$. Is the plane curved? — *No: $R = 0$. Christoffel symbols depend on the coordinates, curvature does not.*
+* By how much does a vector turn when transported around the latitude $\theta_0 = 60^\circ$? — *$2\pi(1 - \cos 60^\circ) = \pi$, i.e. it comes back reversed.*
+* Why does the term $\nabla_{[X, Y]}Z$ appear in the definition of $R$? — *It removes the part caused only by $X$ and $Y$ not commuting, making $R$ a tensor.*
+* Why are the Coriolis and centrifugal forces "fictitious" while tidal forces are real? — *The rotating frame has Christoffel symbols but zero Riemann tensor, so a change of coordinates removes them everywhere; tidal forces are curvature.*
+* How many independent components does the Riemann tensor of a surface have? — *One: $\frac{n^2(n^2 - 1)}{12} = 1$ for $n = 2$, namely the Gaussian curvature.*
+
+> 🔗 **Connections on this site**: [Surfaces & Curvature](35_dg_surfaces_curvature.html) (Levi-Civita on surfaces, Theorema Egregium) · [Gauss–Bonnet & Closed Surfaces](36_dg_gauss_bonnet_closed.html) (holonomy) · [Thurston's geometries](07_thurston_geometries.html) (Lie brackets, Nil) · [Perelman & Poincaré](08_perelman_poincare.html) (Ricci flow) · [Schwarzschild & Kerr](11_schwarzschild_kerr_relativity.html) (Einstein equations, tides) · [Berry phase](24_qm_born_oppenheimer_berry.html) (connections in quantum mechanics).
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🔄 Коваријантни извод, паралелни пренос и Риманов тензор
+
+> 🧭 **Део IV · Страница-мост** — ова страница иде даље од књиге Пинкала и Гроса: Леви-Чивитину конексију са странице [Површи и кривина](35_dg_surfaces_curvature.html) преноси у произвољну димензију и у координате. Почните од [мапе дела IV](31_dg_map.html).
+
+Како се диференцира векторско поље на закривљеном простору? На сфери „извод“ тангентног векторског поља делимично штрчи из сфере, а у криволинијским координатама чак и базни вектори се мењају од тачке до тачке. Одговор је **коваријантни извод** $\nabla$. Када га имамо, две идеје следе готово бесплатно: **паралелни пренос** (померање вектора „без окретања“) и **Риманов тензор кривине**, који мери колико коваријантни изводи не комутирају. То је језик Ајнштајнове опште теорије релативности, Перелмановог Ричијевог тока и — прерушено — Беријеве фазе.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Векторска поља као деривације**: векторско поље $X$ диференцира функције, $f \mapsto X(f)$.
+* **Лијева заграда** $[X, Y]$: комутатор два векторска поља.
+* **Индексни запис** са **конвенцијом о сабирању**: индекс који се понавља, једном горе и једном доле, сабира се, нпр. $X^i\partial_i = \sum_i X^i\,\partial/\partial x^i$.
+* **Метрика** $g_{ij}$ и њен инверз $g^{ij}$: дужине и углови у координатама.
+* **Кристофелови (Christoffel) симболи** $\Gamma^k_{ij}$: како се координатни базни вектори мењају од тачке до тачке.
+* **Тензори**: величине чије се компоненте линеарно трансформишу при промени координата — па једначина међу тензорима која важи у једним координатама важи у свима.
+
+---
+
+## ➡️ 1. Извод у правцу векторског поља
+
+### А. Функције
+Векторско поље $X = X^i\partial_i$ свакој тачки придружује стрелицу. Извод функције $f$ у правцу поља $X$ је
+
+$$X(f) = df(X) = X^i\,\frac{\partial f}{\partial x^i}$$
+
+— брзина промене функције $f$ док се крећемо брзином $X$.
+
+> 💡 **Пример**: ротационо поље $X = -y\,\partial_x + x\,\partial_y$ помера тачке по кружницама. За $f = x^2 + y^2$ добијамо $X(f) = -y\cdot 2x + x\cdot 2y = 0$: растојање од координатног почетка се не мења дуж кружница.
+
+### Б. Векторска поља у равном простору
+У $\mathbb{R}^n$ са Декартовим координатама векторско поље $Y$ се диференцира компоненту по компоненту:
+
+$$D_X Y = X^j\,\frac{\partial Y^i}{\partial x^j}\,e_i$$
+
+За ротационо поље $D_X X = (-x, -y)$: то је **центрипетално убрзање** усмерено ка центру.
+
+### В. Проблем на закривљеним просторима
+На сфери $D_X Y$ (израчунат у околном $\mathbb{R}^3$) обично штрчи из тангентне равни, па није тангентни вектор сфере. А у криволинијским координатама диференцирање само компоненти заборавља да се и сами базни вектори окрећу. Оба проблема решава коваријантни извод из §3.
+
+---
+
+## 🔁 2. Комутатор: Лијева заграда векторских поља
+
+Примена два векторска поља на функцију различитим редом даје различите резултате. Њихова разлика је поново векторско поље, **Лијева заграда**:
+
+$$[X, Y](f) = X\big(Y(f)\big) - Y\big(X(f)\big), \qquad [X, Y]^i = X^j\,\partial_j Y^i - Y^j\,\partial_j X^i$$
+
+Други изводи се поништавају — зато је $[X, Y]$ оператор првог реда, тј. векторско поље.
+
+**Геометријско значење.** Пратите ток поља $X$ кратко време $\varepsilon$, затим поља $Y$, затим назад дуж $X$, па назад дуж $Y$. Путања се не затвара; процеп износи $\varepsilon^2[X, Y] + O(\varepsilon^3)$:
+
+```
+        ЛИЈЕВА ЗАГРАДА: ЧЕТИРИ КРАТКА ТОКА КОЈА СЕ НЕ ЗАТВАРАЈУ
+
+               ┌────────── ◄ −εX ────────────┐
+               │                             ▲
+              −εY                           +εY
+               ▼                             │
+          крај •  • почетак ────── +εX ─────►┘
+           процеп ≈ ε² [X, Y]
+```
+
+> 🚗 **Паркирање уназад**: „вожња“ и „скретање“ су два векторска поља на конфигурационом простору аутомобила. Ниједно не помера ауто бочно, али њихово смењивање то чини — бочно кретање је њихова Лијева заграда.
+
+**Примери.**
+* Координатна поља увек комутирају: $[\partial_x, \partial_y] = 0$, а такође и $[\partial_r, \partial_\theta] = 0$ у поларним координатама.
+* **Јединична** поларна поља не комутирају: за $e_r = \partial_r$ и $e_\theta = \frac{1}{r}\partial_\theta$,
+
+$$[e_r, e_\theta] = \partial_r\Big(\frac{1}{r}\Big)\partial_\theta = -\frac{1}{r}\,e_\theta$$
+
+* **Хајзенбергова** поља $X = \partial_x$ и $Y = \partial_y + x\,\partial_z$ дају $[X, Y] = \partial_z$: кретање у правцима $x$ и $y$ производи кретање по $z$. То је Лијева алгебра $[X, Y] = Z$ геометрије Nil (погледајте [Терстонове геометрије](07_thurston_geometries.html)) и алгебарски облик релације $[x, p] = i\hbar$ у квантној механици.
+
+---
+
+## 🧭 3. Коваријантни извод (Леви-Чивитина конексија)
+
+### А. На површи: диференцирај, па пројектуј
+За површ у $\mathbb{R}^3$ решење је природно: израчуна се $D_X Y$ у простору и задржи само његов **тангентни** део,
+
+$$\nabla_X Y = \big(D_X Y\big)^{\top}$$
+
+То је Леви-Чивитина конексија са странице [Површи и кривина](35_dg_surfaces_curvature.html). Одбачени нормални део је друга основна форма — она мери како се површ савија у простору, а не оно што становник површи може да осети.
+
+### Б. Аксиоми
+Унутрашње гледано, **коваријантни извод** је правило $(X, Y) \mapsto \nabla_X Y$ које је линеарно над функцијама по $X$ и задовољава Лајбницово правило по $Y$:
+
+$$\nabla_{fX}Y = f\,\nabla_X Y, \qquad \nabla_X(fY) = X(f)\,Y + f\,\nabla_X Y$$
+
+**Леви-Чивитину** конексију издвајају још два захтева — нема торзију (први) и сагласна је са метриком (други):
+
+$$\nabla_X Y - \nabla_Y X = [X, Y], \qquad X\langle Y, Z\rangle = \langle\nabla_X Y, Z\rangle + \langle Y, \nabla_X Z\rangle$$
+
+> 🎯 **Основна теорема Риманове геометрије**: на свакој Римановој многострукости постоји **тачно једна** конексија са овим особинама. Јединственост се доказује решавањем ова два услова по $\langle\nabla_X Y, Z\rangle$ (Кошулова (Koszul) формула); постојање следи када се та формула узме као дефиниција.
+
+### В. У координатама: Кристофелови симболи
+Пишемо $\partial_i = \partial/\partial x^i$. Коваријантни извод базног вектора је опет комбинација базних вектора, са коефицијентима који се зову **Кристофелови симболи**:
+
+$$\nabla_{\partial_i}\partial_j = \Gamma^k_{ij}\,\partial_k, \qquad \Gamma^k_{ij} = \frac{1}{2}\,g^{kl}\big(\partial_i g_{jl} + \partial_j g_{il} - \partial_l g_{ij}\big)$$
+
+а за опште поље
+
+$$\big(\nabla_X Y\big)^k = X^i\Big(\partial_i Y^k + \Gamma^k_{ij}\,Y^j\Big)$$
+
+Први члан диференцира компоненте; други урачунава окретање базе. Метрика сама одређује $\Gamma$ — па коваријантни извод припада **унутрашњој** геометрији, тачно као што је Гаус открио за површи.
+
+> 📌 **Индекс параметара**:
+> * $g_{ij}$: коефицијенти метрике, $ds^2 = g_{ij}\,dx^i dx^j$; $g^{ij}$: инверзна матрица
+> * $\Gamma^k_{ij} = \Gamma^k_{ji}$: Кристофелови симболи (симетрични јер конексија нема торзију)
+> * $\nabla_X Y$: коваријантни извод поља $Y$ у правцу $X$
+
+### Г. Пример: раван у поларним координатама
+За $ds^2 = dr^2 + r^2\,d\theta^2$ једини Кристофелови симболи различити од нуле су
+
+$$\Gamma^r_{\theta\theta} = -r, \qquad \Gamma^\theta_{r\theta} = \Gamma^\theta_{\theta r} = \frac{1}{r}$$
+
+На пример, $\Gamma^r_{\theta\theta} = \frac{1}{2}g^{rr}(-\partial_r g_{\theta\theta}) = \frac{1}{2}(-2r)$. Раван је равна, а ипак $\Gamma \neq 0$: Кристофелови симболи описују **координате**, а не кривину.
+
+### Д. Пример: сфера
+За сферу полупречника $R$, $ds^2 = R^2\big(d\theta^2 + \sin^2\theta\,d\varphi^2\big)$ ($\theta$ = угао од северног пола), и
+
+$$\Gamma^\theta_{\varphi\varphi} = -\sin\theta\cos\theta, \qquad \Gamma^\varphi_{\theta\varphi} = \Gamma^\varphi_{\varphi\theta} = \cot\theta$$
+
+док су сви остали нула. Приметите да $R$ отпада: скалирање метрике не мења њену конексију.
+
+---
+
+## 🧳 4. Паралелни пренос дуж криве и дуж векторског поља
+
+### А. Дефиниција
+Векторско поље $V(t)$ дуж криве $\gamma(t)$ је **паралелно** ако се не мења са становишта површи, $\nabla_{\gamma'}V = 0$. У координатама то је линеарни систем ОДЈ:
+
+$$\frac{dV^k}{dt} + \Gamma^k_{ij}\,\frac{d\gamma^i}{dt}\,V^j = 0$$
+
+Зато сваки почетни вектор има тачно једно паралелно продужење, а пошто је $\nabla$ сагласан са метриком, дужине и углови се чувају. **Дуж векторског поља** $X$ преноси се дуж његових интегралних кривих; поље $Y$ је паралелно дуж $X$ када је $\nabla_X Y = 0$.
+
+### Б. Решен пример: шетња дуж паралеле
+Пренесимо вектор око кружнице колатитуде $\theta_0$ на јединичној сфери, $\gamma(t) = (\theta_0, t)$, $0 \le t \le 2\pi$. Са $\gamma' = \partial_\varphi$ једначине гласе
+
+$$\frac{dV^\theta}{dt} = \sin\theta_0\cos\theta_0\,V^\varphi, \qquad \frac{dV^\varphi}{dt} = -\cot\theta_0\,V^\theta$$
+
+У ортонормираним компонентама $a = V^\theta$, $b = \sin\theta_0\,V^\varphi$ то постаје $a' = \cos\theta_0\,b$, $b' = -\cos\theta_0\,a$: вектор се **окреће** у односу на репер $(e_\theta, e_\varphi)$ сталном брзином $\cos\theta_0$. После једног круга заокренут је, у односу на почетни положај, за површину поларне капе $C$:
+
+$$\Delta\alpha = 2\pi\,(1 - \cos\theta_0) = \operatorname{area}(C) = \iint_C K\,dA$$
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="32" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">ПАРАЛЕЛНИ ПРЕНОС ДУЖ ПАРАЛЕЛЕ</text>
+  <circle cx="172" cy="190" r="116" stroke="rgba(56,189,248,0.55)" stroke-width="2" fill="rgba(56,189,248,0.06)"/>
+  <polygon points="172.0,179.9 178.2,179.8 184.4,179.4 190.5,178.8 196.5,177.9 202.4,176.8 208.1,175.5 213.7,173.9 219.1,172.1 224.2,170.2 229.1,168.0 233.7,165.6 238.0,163.0 242.0,160.3 245.7,157.4 249.0,154.4 251.9,151.3 254.4,148.0 256.5,144.7 258.2,141.3 259.5,137.8 260.4,134.2 260.8,130.7 260.8,127.1 260.4,123.6 259.5,120.1 258.2,116.6 256.5,113.2 254.4,109.8 251.9,106.6 249.0,103.4 245.7,100.4 242.0,97.5 238.0,94.8 233.7,92.3 229.1,89.9 224.2,87.7 219.1,85.7 213.7,83.9 208.1,82.4 202.4,81.0 196.5,79.9 190.5,79.1 184.4,78.4 178.2,78.1 172.0,78.0 165.8,78.1 159.6,78.4 153.5,79.1 147.5,79.9 141.6,81.0 135.9,82.4 130.3,83.9 124.9,85.7 119.8,87.7 114.9,89.9 110.3,92.3 106.0,94.8 102.0,97.5 98.3,100.4 95.0,103.4 92.1,106.6 89.6,109.8 87.5,113.2 85.8,116.6 84.5,120.1 83.6,123.6 83.2,127.1 83.2,130.7 83.6,134.2 84.5,137.8 85.8,141.3 87.5,144.7 89.6,148.0 92.1,151.3 95.0,154.4 98.3,157.4 102.0,160.3 106.0,163.0 110.3,165.6 114.9,168.0 119.8,170.2 124.9,172.1 130.3,173.9 135.9,175.5 141.6,176.8 147.5,177.9 153.5,178.8 159.6,179.4 165.8,179.8" fill="rgba(168,85,247,0.22)"/>
+  <polyline points="243.9,99.0 241.1,96.8 238.0,94.8 234.8,92.9 231.5,91.0 227.9,89.3 224.2,87.7 220.4,86.2 216.4,84.8 212.3,83.5 208.1,82.4 203.8,81.3 199.5,80.4 195.0,79.7 190.5,79.1 185.9,78.6 181.3,78.2 176.7,78.0 172.0,78.0 167.3,78.0 162.7,78.2 158.1,78.6 153.5,79.1 149.0,79.7 144.5,80.4 140.2,81.3 135.9,82.4 131.7,83.5 127.6,84.8 123.6,86.2 119.8,87.7 116.1,89.3 112.5,91.0 109.2,92.9 106.0,94.8 102.9,96.8 100.1,99.0" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.55"/>
+  <polyline points="172.0,179.9 176.7,179.8 181.3,179.6 185.9,179.3 190.5,178.8 195.0,178.2 199.5,177.4 203.8,176.5 208.1,175.5 212.3,174.3 216.4,173.1 220.4,171.7 224.2,170.2 227.9,168.5 231.5,166.8 234.8,165.0 238.0,163.0 241.1,161.0 243.9,158.9 246.5,156.7 249.0,154.4 251.2,152.1 253.2,149.7 255.0,147.2 256.5,144.7 257.8,142.1 258.9,139.5 259.8,136.9 260.4,134.2 260.7,131.6 260.9,128.9 260.7,126.3 260.4,123.6 259.8,120.9 258.9,118.3 257.8,115.7 256.5,113.2 255.0,110.7 253.2,108.2 251.2,105.8 249.0,103.4 246.5,101.2" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+  <polyline points="97.5,101.2 95.0,103.4 92.8,105.8 90.8,108.2 89.0,110.7 87.5,113.2 86.2,115.7 85.1,118.3 84.2,120.9 83.6,123.6 83.3,126.3 83.1,128.9 83.3,131.6 83.6,134.2 84.2,136.9 85.1,139.5 86.2,142.1 87.5,144.7 89.0,147.2 90.8,149.7 92.8,152.1 95.0,154.4 97.5,156.7 100.1,158.9 102.9,161.0 106.0,163.0 109.2,165.0 112.5,166.8 116.1,168.5 119.8,170.2 123.6,171.7 127.6,173.1 131.7,174.3 135.9,175.5 140.2,176.5 144.5,177.4 149.0,178.2 153.5,178.8 158.1,179.3 162.7,179.6 167.3,179.8 172.0,179.9" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+  <circle cx="172.0" cy="95.0" r="3" fill="#e2e8f0"/>
+  <line x1="234.8" y1="165.0" x2="236.5" y2="193.2" stroke="#e2e8f0" stroke-width="2" opacity="1.0"/><polygon points="237.0,202.2 232.0,193.5 240.9,193.0" fill="#e2e8f0" opacity="1.0"/>
+  <line x1="260.9" y1="128.9" x2="270.5" y2="152.0" stroke="#e2e8f0" stroke-width="2" opacity="1.0"/><polygon points="274.0,160.3 266.3,153.7 274.6,150.3" fill="#e2e8f0" opacity="1.0"/>
+  <line x1="234.8" y1="92.9" x2="255.1" y2="104.6" stroke="#e2e8f0" stroke-width="2" opacity="0.35"/><polygon points="262.8,109.2 252.8,108.5 257.3,100.8" fill="#e2e8f0" opacity="0.35"/>
+  <line x1="172.0" y1="78.0" x2="197.6" y2="74.8" stroke="#e2e8f0" stroke-width="2" opacity="0.35"/><polygon points="206.5,73.7 198.1,79.2 197.0,70.3" fill="#e2e8f0" opacity="0.35"/>
+  <line x1="109.2" y1="92.9" x2="131.6" y2="77.5" stroke="#e2e8f0" stroke-width="2" opacity="0.35"/><polygon points="139.0,72.4 134.1,81.2 129.1,73.8" fill="#e2e8f0" opacity="0.35"/>
+  <line x1="83.1" y1="128.9" x2="101.5" y2="109.2" stroke="#e2e8f0" stroke-width="2" opacity="1.0"/><polygon points="107.6,102.6 104.8,112.2 98.2,106.1" fill="#e2e8f0" opacity="1.0"/>
+  <line x1="109.2" y1="165.0" x2="129.1" y2="145.7" stroke="#e2e8f0" stroke-width="2" opacity="1.0"/><polygon points="135.6,139.5 132.2,149.0 126.0,142.5" fill="#e2e8f0" opacity="1.0"/>
+  <line x1="172.0" y1="179.9" x2="172.0" y2="209.0" stroke="#38bdf8" stroke-width="3" opacity="1.0"/><polygon points="172.0,218.0 167.5,209.0 176.5,209.0" fill="#38bdf8" opacity="1.0"/>
+  <line x1="172.0" y1="179.9" x2="194.9" y2="161.7" stroke="#f472b6" stroke-width="3" opacity="1.0"/><polygon points="201.9,156.1 197.7,165.2 192.1,158.2" fill="#f472b6" opacity="1.0"/>
+  <circle cx="172.0" cy="179.9" r="4" fill="#fbbf24"/>
+  <text x="172" y="129.0" fill="#e9d5ff" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">θ₀ = 50°</text>
+  <text x="330" y="78" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">∇<tspan dy="5" font-size="11">γ′</tspan><tspan dy="-5"> V = 0</tspan></text>
+  <line x1="330" y1="104" x2="356" y2="104" stroke="#38bdf8" stroke-width="3"/>
+  <text x="364" y="108" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">почетак</text>
+  <line x1="330" y1="128" x2="356" y2="128" stroke="#f472b6" stroke-width="3"/>
+  <text x="364" y="132" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">после једног круга</text>
+  <rect x="322" y="160" width="196" height="92" rx="12" fill="rgba(251,191,36,0.08)" stroke="rgba(251,191,36,0.45)"/>
+  <text x="420" y="188" fill="#f472b6" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">заокренут за 129°</text>
+  <text x="420" y="214" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="14" text-anchor="middle">2π(1 − cos θ₀)</text>
+  <text x="420" y="238" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">= површина капе</text>
+  <text x="420" y="282" fill="#64748b" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">екватор: без окрета · пол: пун окрет</text>
+</svg>
+</div>
+
+* **Екватор** ($\theta_0 = 90^\circ$): нема окрета — екватор је геодезијска линија, а ограђена хемисфера има површину $2\pi \equiv 0$ по модулу $2\pi$.
+* **Мала кружница близу пола**: $\Delta\alpha \approx \pi\theta_0^2$, површина малог диска — кривина пута површина.
+* **Фукоово (Foucault) клатно** на географској ширини $\lambda$ ($\theta_0 = 90^\circ - \lambda$): у односу на тло, раван његовог њихања окрене се за $2\pi\sin\lambda$ дневно. У Паризу ($\lambda \approx 48.9^\circ$) то је око $11.3^\circ$ на сат.
+
+Ово је Гаус–Бонеова теорема са странице [Гаус–Боне и затворене површи](36_dg_gauss_bonnet_closed.html) виђена кроз паралелни пренос, и класични близанац квантне [Беријеве фазе](24_qm_born_oppenheimer_berry.html).
+
+### В. Геодезијске линије: криве које преносе сопствену брзину
+Крива је **геодезијска линија** када јој је брзина паралелна дуж ње саме, $\nabla_{\gamma'}\gamma' = 0$:
+
+$$\frac{d^2x^k}{dt^2} + \Gamma^k_{ij}\,\frac{dx^i}{dt}\frac{dx^j}{dt} = 0$$
+
+У поларним координатама равни то даје $\ddot r - r\dot\theta^2 = 0$ и $\ddot\theta + \frac{2}{r}\dot r\dot\theta = 0$ — центрипетални и Кориолисов члан из механике, који нису ништа друго до Кристофелови симболи. Исте једначине су Ојлер–Лагранжеве једначине енергије $\frac{1}{2}g_{ij}\dot x^i\dot x^j$ (погледајте [Лагранжеву механику](17_lagrangian_mechanics_inertia.html)). На сфери геодезијске линије су велике кружнице.
+
+---
+
+## 🌀 5. Риманов тензор: када коваријантни изводи не комутирају
+
+### А. Дефиниција
+У равном простору други изводи комутирају. На закривљеном не комутирају, а тај недостатак је **Риманов тензор кривине**:
+
+$$R(X, Y)Z = \nabla_X\nabla_Y Z - \nabla_Y\nabla_X Z - \nabla_{[X, Y]}Z$$
+
+Последњи члан уклања део комутатора који потиче само од тога што векторска поља не комутирају; оно што остаје зависи само од вредности $X, Y, Z$ у једној тачки — $R$ је **тензор**.
+
+> 💡 **Значење**: пренесите $Z$ око сићушног паралелограма разапетог векторима $\varepsilon X$ и $\varepsilon Y$. Вратиће се промењен за $\varepsilon^2 R(X, Y)Z + O(\varepsilon^3)$ (знак зависи од смера обиласка). Риманов тензор је **инфинитезимална холономија** — пример паралеле из §4 у малом.
+
+### Б. У координатама
+Са $R(\partial_i, \partial_j)\partial_k = R^l{}_{kij}\,\partial_l$,
+
+$$R^l{}_{kij} = \partial_i\Gamma^l_{jk} - \partial_j\Gamma^l_{ik} + \Gamma^l_{im}\Gamma^m_{jk} - \Gamma^l_{jm}\Gamma^m_{ik}$$
+
+Када се спусти први индекс, $R_{lkij} = g_{lm}R^m{}_{kij}$, тензор има симетрије
+
+$$R_{lkij} = -R_{lkji} = -R_{klij} = R_{ijlk}, \qquad R(X, Y)Z + R(Y, Z)X + R(Z, X)Y = 0 \ \text{(Bianchi)}$$
+
+(последња је Бјанкијев (Bianchi) идентитет), па у димензији $n$ има само $\frac{n^2(n^2 - 1)}{12}$ независних компоненти: $1$ за површи, $6$ у димензији 3, $20$ за четвородимензионално простор-време.
+
+### В. Секциона кривина
+За два вектора који разапињу раван, **секциона кривина** је Гаусова кривина површи коју у тој равни формирају геодезијске линије:
+
+$$K(X, Y) = \frac{\langle R(X, Y)Y, X\rangle}{\lvert X\rvert^2\lvert Y\rvert^2 - \langle X, Y\rangle^2}$$
+
+На површи у свакој тачки постоји само једна раван, па је $R$ потпуно одређен Гаусовом кривином: $R(X, Y)Z = K\big(\langle Y, Z\rangle X - \langle X, Z\rangle Y\big)$. То је формула из књиге $\nabla_U\nabla_V Z - \nabla_V\nabla_U Z = -K\det(U, V)\,JZ$ са странице [Површи и кривина](35_dg_surfaces_curvature.html), записана без ротације $J$.
+
+### Г. Ричијев тензор и скаларна кривина
+Усредњавањем секционих кривина добијају се два мања објекта:
+
+$$\operatorname{Ric}_{kj} = R^i{}_{kij}, \qquad S = g^{kj}\operatorname{Ric}_{kj}$$
+
+На површи је $\operatorname{Ric} = K\,g$ и $S = 2K$. Ричијев тензор покреће [Хамилтонов и Перелманов Ричијев ток](08_perelman_poincare.html), $\partial_t g = -2\operatorname{Ric}$, и јавља се у [Ајнштајновим једначинама поља](11_schwarzschild_kerr_relativity.html), $\operatorname{Ric} - \frac{1}{2}S\,g = \frac{8\pi G}{c^4}T$.
+
+---
+
+## 🧪 6. Решени примери
+
+### А. Раван у поларним координатама: $\Gamma \neq 0$, али $R = 0$
+Помоћу §3.Г,
+
+$$R^r{}_{\theta r\theta} = \partial_r\Gamma^r_{\theta\theta} - \partial_\theta\Gamma^r_{r\theta} + \Gamma^r_{rm}\Gamma^m_{\theta\theta} - \Gamma^r_{\theta m}\Gamma^m_{r\theta} = -1 - 0 + 0 - (-r)\cdot\frac{1}{r} = 0$$
+
+Кристофелови симболи различити од нуле, кривина нула: кривина је особина **простора**, а Кристофелови симболи само координата.
+
+### Б. Сфера полупречника $R$: $K = 1/R^2$
+Помоћу §3.Д,
+
+$$R^\theta{}_{\varphi\theta\varphi} = \partial_\theta\Gamma^\theta_{\varphi\varphi} - \Gamma^\theta_{\varphi\varphi}\Gamma^\varphi_{\theta\varphi} = -\cos 2\theta + \sin\theta\cos\theta\cot\theta = \sin^2\theta$$
+
+а секциона кривина је
+
+$$K = \frac{g_{\theta\theta}\,R^\theta{}_{\varphi\theta\varphi}}{g_{\theta\theta}\,g_{\varphi\varphi}} = \frac{R^2\sin^2\theta}{R^2\cdot R^2\sin^2\theta} = \frac{1}{R^2}$$
+
+— иста у свакој тачки, како симетрија и захтева. Отуда $\operatorname{Ric} = \frac{1}{R^2}\,g$ и $S = \frac{2}{R^2}$: мале сфере су јако закривљене.
+
+### В. Хиперболичка раван: $K = -1$
+У моделу горње полуравни [Поенкареове геометрије](02_poincare_curves.html), $ds^2 = \frac{dx^2 + dy^2}{y^2}$, Кристофелови симболи су
+
+$$\Gamma^x_{xy} = \Gamma^x_{yx} = -\frac{1}{y}, \qquad \Gamma^y_{xx} = \frac{1}{y}, \qquad \Gamma^y_{yy} = -\frac{1}{y}$$
+
+а исти рецепт даје $R^x{}_{yxy} = -\frac{1}{y^2}$, па је
+
+$$K = \frac{g_{xx}\,R^x{}_{yxy}}{g_{xx}\,g_{yy}} = \frac{-1/y^2}{1/y^2} = -1$$
+
+Збир углова троугла мањи је од $\pi$ тачно за његову површину — [хиперболички дефект угла](06_gauss_bonnet.html).
+
+### Г. Физика: плимске силе су Риманов тензор
+Две блиске честице у слободном паду крећу се по суседним геодезијским линијама. Њихов размак $J$ задовољава једначину **геодезијске девијације** (Јакобијеву једначину)
+
+$$\frac{D^2 J}{dt^2} = -R(J, \gamma')\,\gamma'$$
+
+При позитивној кривини суседне геодезијске линије се приближавају (меридијани се сустичу на половима), при негативној се разилазе. У општој теорији релативности то је **плимска сила**: близу масе $M$ две честице раздвојене радијално за $\Delta r$ разилазе се релативним убрзањем од око $\frac{2GM}{r^3}\Delta r$ — „шпагетификација“ близу [црне рупе](11_schwarzschild_kerr_relativity.html).
+
+---
+
+## 🌍 7. Решен пример: извођење Кориолисове силе
+
+Кориолисова сила је најпознатија „фиктивна“ сила. Алати са ове странице изводе је у неколико редова — и објашњавају *зашто* је фиктивна.
+
+### А. Ротирајући систем је конексија
+Нека се систем окреће око осе $z$ угаоном брзином $\Omega$. У равни, нека $J$ означава ротацију за $90^\circ$ ($Jx = (-x_2, x_1)$, $J^2 = -1$). Тачка са координатама $x(t)$ у ротирајућем систему има инерцијални положај $y = R(\Omega t)\,x$, где је $R(\Omega t)$ матрица ротације. Диференцирањем, уз $\dot R = \Omega RJ$:
+
+$$\dot y = R\,\big(\dot x + \Omega J x\big) =: R\,D_t x, \qquad D_t = \frac{d}{dt} + \Omega J$$
+
+$D_t$ је **коваријантни временски извод**. Диференцирање само компоненти, $\frac{d}{dt}$, заборавља да се базни вектори система окрећу; додатни члан $\Omega J$ то враћа — тачно улога коју имају Кристофелови симболи у §3.
+
+### Б. Убрзање је коваријантни извод примењен двапут
+Право убрзање је $\ddot y = R\,D_t D_t x$, и
+
+$$D_t D_t x = \ddot x + 2\Omega J\dot x + \Omega^2 J^2 x = \ddot x + 2\Omega J\dot x - \Omega^2 x$$
+
+Њутнов закон $m\,\ddot y = F$ у ротирајућем систему стога гласи, са **Кориолисовим** чланом $-2m\Omega J\dot x$ и **центрифугалним** чланом $+m\Omega^2 x$:
+
+$$m\,\ddot x = F - 2m\Omega J\dot x + m\Omega^2 x$$
+
+**Фактор 2** није случајан: члан конексије делује двапут, једном на положај и једном на брзину. За $\Omega > 0$ Кориолисово убрзање $-2\Omega J\dot x$ је брзина заокренута за $90^\circ$ **у смеру казаљке на сату**: на платформи која се окреће супротно казаљци (као северна хемисфера гледана одозго) тела у покрету скрећу **удесно**.
+
+### В. Исто то као Кристофелови симболи у простор-времену
+Узмимо време као координату, $(x^0, x^1, x^2) = (t, x, y)$, и запитајмо се која конексија има слободна кретања као своје геодезијске линије $\ddot x^\mu + \Gamma^\mu_{\alpha\beta}\dot x^\alpha\dot x^\beta = 0$. Поређењем са §7.Б (са $t$ као параметром криве, па је $\dot t = 1$), једини симболи различити од нуле су
+
+$$\Gamma^a_{tt} = -\Omega^2 x^a, \qquad \Gamma^a_{tb} = \Gamma^a_{bt} = \Omega\,J^a{}_b$$
+
+Једначина геодезијске линије даје $\ddot x^a = -\Gamma^a_{tt} - 2\Gamma^a_{tb}\dot x^b = \Omega^2x^a - 2\Omega J^a{}_b\dot x^b$. Овде **2** долази од два симетрична места $\Gamma^a_{tb} = \Gamma^a_{bt}$. Центрифугална сила живи у $\Gamma^a_{tt}$, Кориолисова у $\Gamma^a_{tb}$.
+
+### Г. Риманов тензор једнак нули: зашто је сила „фиктивна“
+Израчунајмо кривину ове конексије формулом из §5.Б, на пример
+
+$$R^a{}_{tbt} = \partial_b\Gamma^a_{tt} - \partial_t\Gamma^a_{bt} + \Gamma^a_{bm}\Gamma^m_{tt} - \Gamma^a_{tc}\Gamma^c_{bt} = -\Omega^2\delta^a_b - 0 + 0 - \Omega^2(J^2)^a{}_b = 0$$
+
+а нестају и све остале компоненте. Ротирајући систем има **Кристофелове симболе, али не и кривину** — баш као поларне координате у §6.А. То је прецизно значење речи „фиктивна“: Кориолисова и центрифугална сила могу се уклонити свуда одједном променом координата (преласком у инерцијални систем). Плимске силе гравитације (§6.Г) не могу, јер њихов Риманов тензор није нула; Ајнштајнов принцип еквиваленције уклања гравитацију само **у једној тачки**, слободним падом.
+
+### Д. Где се крије комутатор
+* **Кривина је комутатор**: $R(\partial_\mu, \partial_\nu) = [\nabla_\mu, \nabla_\nu]$ на координатним пољима. За ротирајући систем ови коваријантни изводи **комутирају** — то је други начин да се каже $R = 0$.
+* **Векторски производ је Лијева заграда**: у три димензије $\Omega J$ постаје $v \mapsto \Omega \times v$. Ако напишемо $\Omega \times v = (\Omega\cdot L)\,v$ са генераторима ротација $L_x, L_y, L_z$ са [Терстонове странице](07_thurston_geometries.html), релација $[L_x, L_y] = L_z$ каже тачно
+
+$$\big[a\cdot L,\ b\cdot L\big] = (a \times b)\cdot L$$
+
+Исти рачун као у §7.Б тада даје потпуни тродимензионални закон, укључујући и **Ојлерову силу** када се $\Omega$ мења у времену:
+
+$$m\,\ddot x = F - 2m\,\Omega\times\dot x - m\,\Omega\times(\Omega\times x) - m\,\dot\Omega\times x$$
+
+### Ђ. На Земљи која ротира
+Земља се окреће угаоном брзином $\Omega = 7.29\times 10^{-5}\ \text{s}^{-1}$. На географској ширини $\lambda$ хоризонтално Кориолисово убрзање износи $2\Omega v\sin\lambda$: за $v = 10$ m/s на $\lambda = 45^\circ$ то је само око $1.0\times 10^{-3}$ m/s² — занемарљиво за бачену лопту, а пресудно за ветрове на стотинама километара. Ваздух који струји ка области ниског притиска скреће удесно и почиње да кружи **супротно казаљки на сату** на северној хемисфери (у смеру казаљке на јужној). Исти члан окреће раван њихања **Фукоовог клатна** за $2\pi\sin\lambda$ дневно — резултат из §4.Б, сада виђен са Земље која ротира уместо кроз паралелни пренос на сфери.
+
+---
+
+## 📊 8. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Извод у правцу поља | $X(f) = X^i\partial_i f$ | брзина промене дуж $X$ |
+| Лијева заграда | $[X, Y]^i = X^j\partial_jY^i - Y^j\partial_jX^i$ | процеп паралелограма токова који се не затвара |
+| Коваријантни извод | $(\nabla_XY)^k = X^i(\partial_iY^k + \Gamma^k_{ij}Y^j)$ | извод који остаје тангентан |
+| Кристофелови симболи | $\Gamma^k_{ij} = \frac{1}{2}g^{kl}(\partial_ig_{jl} + \partial_jg_{il} - \partial_lg_{ij})$ | окретање координатне базе |
+| Паралелни пренос | $\nabla_{\gamma'}V = 0$ | померање вектора „без окретања“ |
+| Геодезијска линија | $\nabla_{\gamma'}\gamma' = 0$ | најправија крива |
+| Риманов тензор | $R(X, Y)Z = [\nabla_X, \nabla_Y]Z - \nabla_{[X, Y]}Z$ | инфинитезимална холономија |
+| Секциона кривина | $K(X, Y) = \frac{\langle R(X, Y)Y, X\rangle}{\lvert X\rvert^2\lvert Y\rvert^2 - \langle X, Y\rangle^2}$ | Гаусова кривина 2D пресека |
+| Ричијева / скаларна кривина | $\operatorname{Ric}_{kj} = R^i{}_{kij}$, $S = g^{kj}\operatorname{Ric}_{kj}$ | усредњена кривина (Ричијев ток, Ајнштајн) |
+| Ротирајући систем | $D_t = \frac{d}{dt} + \Omega J$, $\ \Gamma^a_{tb} = \Omega J^a{}_b$ | Кориолисова сила = конексија без кривине |
+
+---
+
+## 🧪 9. Проверите разумевање
+
+* Зашто је $[X, Y]$ векторско поље иако $X(Y(f))$ садржи друге изводе? — *Други изводи функције $f$ јављају се у оба редоследа и поништавају се.*
+* Поларне координате имају $\Gamma^r_{\theta\theta} = -r \neq 0$. Да ли је раван закривљена? — *Не: $R = 0$. Кристофелови симболи зависе од координата, кривина не.*
+* За колико се окрене вектор пренесен око паралеле $\theta_0 = 60^\circ$? — *$2\pi(1 - \cos 60^\circ) = \pi$, тј. враћа се окренут у супротном смеру.*
+* Зашто се у дефиницији тензора $R$ јавља члан $\nabla_{[X, Y]}Z$? — *Уклања део који потиче само од тога што $X$ и $Y$ не комутирају, па $R$ постаје тензор.*
+* Зашто су Кориолисова и центрифугална сила „фиктивне“, а плимске силе праве? — *Ротирајући систем има Кристофелове симболе, али Риманов тензор нула, па их промена координата уклања свуда; плимске силе су кривина.*
+* Колико независних компоненти има Риманов тензор површи? — *Једну: $\frac{n^2(n^2 - 1)}{12} = 1$ за $n = 2$, а то је Гаусова кривина.*
+
+> 🔗 **Везе на овом сајту**: [Површи и кривина](35_dg_surfaces_curvature.html) (Леви-Чивита на површима, Theorema Egregium) · [Гаус–Боне и затворене површи](36_dg_gauss_bonnet_closed.html) (холономија) · [Терстонове геометрије](07_thurston_geometries.html) (Лијеве заграде, Nil) · [Перелман и Поенкаре](08_perelman_poincare.html) (Ричијев ток) · [Шварцшилд и Кер](11_schwarzschild_kerr_relativity.html) (Ајнштајнове једначине, плима) · [Беријева фаза](24_qm_born_oppenheimer_berry.html) (конексије у квантној механици).
+</script>
+
+</body>
+</html>
