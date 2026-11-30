@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Soap Films, Bubbles & Willmore Surfaces</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="37_dg_variations_willmore.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🫧 Soap Films, Bubbles & Willmore Surfaces
+
+> 🧭 **Part IV · A Guided Reading of Pinkall & Gross** — book chapters 12–13. Start at the [map of Part IV](31_dg_map.html).
+
+Dip a wire ring into soapy water and the film that forms is a surface that cannot lower its area any further; blow a bubble and it settles into the shape of least area that still holds its air. Chapters 12–13 of Pinkall & Gross turn these two experiments into theorems — area-critical surfaces have mean curvature $H = 0$, volume-constrained ones have constant $H$ — and then ask the surface version of the elastic-curve question that opened Part IV: which surfaces bend as little as possible? The answer is the Willmore functional $\int H^2 \, dA$, an energy so symmetric that it does not even notice inversions in spheres, and whose minimum among tori, $2\pi^2$, was a famous open problem from 1965 until 2012.
+
+> 📌 **Conventions used on this page** (as in the book): $f : M \to \mathbb{R}^3$ is a surface with unit normal $N$; the shape operator $A$ is defined by $dN = df \circ A$; $H = \tfrac12 \operatorname{tr} A = \tfrac12(\kappa_1 + \kappa_2)$ and $K = \det A = \kappa_1 \kappa_2$. With the outward normal a round sphere of radius $r$ has $A = \tfrac1r I$, so $H = 1/r$ and $K = 1/r^2$. We write $dA$ for the area element (the book writes $\det$), and a dot means the time derivative at $t = 0$: $\dot f = \frac{d}{dt}\big\vert_{t=0} f_t$.
+
+## 🧰 0. Math You Will Meet Here
+
+* **Vector calculus on a surface**: gradient, divergence and Laplacian built only from the induced metric, plus the divergence theorem — the surface versions of the tools of multivariable calculus.
+* **Calculus of variations**: one-parameter families of surfaces, the first variation of a functional, critical points, Lagrange multipliers, Euler–Lagrange equations (see [Lagrangian mechanics](17_lagrangian_mechanics_inertia.html) and the [math toolbox](30_qm_math_toolbox.html)).
+* **Curvature of surfaces**: shape operator, principal, mean and Gaussian curvature, the Codazzi equation (from [surfaces & curvature](35_dg_surfaces_curvature.html)).
+* **Global geometry**: the Gauss–Bonnet theorem and the genus of a closed surface (from [Gauss–Bonnet & closed surfaces](36_dg_gauss_bonnet_closed.html)), used to show that three different curvature energies are "the same" for variational purposes.
+* **Nonlinear PDE**: the minimal surface equation $H = 0$ (second order) and the Willmore equation (fourth order).
+* **Conformal geometry**: inversions in spheres and Möbius transformations, under which the Willmore integrand does not change.
+* **Physics touch-points**: surface tension, pressure (Laplace's law), bending energy of membranes.
+
+---
+
+## 🧮 1. Calculus on a Curved Surface (Ch. 12.1–12.2)
+
+### A. The Big Idea
+
+To ask "which surface has the least area?" we must be able to wiggle a surface and differentiate. Section 12.1 supplies the calculus *on* a surface (gradient, divergence, integration by parts) and Section 12.2 the calculus *of* surfaces (families $f_t$, variations, critical points). Both mirror what Chapter 2 did for curves (see [elastic curves](32_dg_curves_elastica.html)).
+
+### B. Gradient, Divergence, Laplacian
+
+Everything here uses only the induced metric $\langle\ ,\ \rangle$, its area form, the $90^\circ$-rotation $J$ and the Levi-Civita connection $\nabla$, so it is intrinsic geometry:
+
+$$dg(X) = \langle \operatorname{grad} g, X \rangle \quad \forall X, \qquad \operatorname{div} Y = \operatorname{tr}(\nabla Y), \qquad \Delta g = \operatorname{div} \operatorname{grad} g$$
+
+The **gradient** of a function $g$ is the tangent vector that represents its differential through the metric: it points uphill, and its length is the steepest slope. The **divergence** of a tangent vector field $Y$ is the trace of $X \mapsto \nabla_X Y$ — how much $Y$ spreads out — and the **Laplacian** (Laplace–Beltrami operator) is the divergence of the gradient; on the flat plane it is the familiar $\partial_x^2 + \partial_y^2$.
+
+> 💡 **Intuition**: rain on a hilly surface runs along $-\operatorname{grad} z$, where $z$ is the height function; the book's Fig. 12.1 colour-codes exactly this field.
+
+A small linear-algebra lemma does most of the computing (Thm 12.3): for any linear map $A$ of a 2-dimensional vector space with a determinant function $\det$,
+
+$$\det(AX, Y) - \det(AY, X) = \operatorname{tr} A \, \det(X, Y)$$
+
+It turns traces into determinants, which is handy because the area form *is* a determinant. With it the book proves the **Leibniz rule** and the surface version of "div curl = 0" (Thm 12.4, 12.6):
+
+$$\operatorname{div}(gZ) = \langle \operatorname{grad} g, Z \rangle + g \operatorname{div} Z, \qquad \operatorname{div}(J \operatorname{grad} g) = 0$$
+
+The rotated gradient $J \operatorname{grad} g$ points along the level curves of $g$, so its flow slides points along contour lines without compressing anything.
+
+### C. The Divergence Theorem
+
+**Theorem 12.7.** If $Y$ is a tangent vector field and $B$ is the outward unit normal along the boundary $\partial M$ (tangent to the surface, perpendicular to the boundary curve), then
+
+$$\int_M \operatorname{div} Y \, dA = \oint_{\partial M} \langle Y, B \rangle \, ds$$
+
+What spreads out inside must flow out through the rim. The proof is Stokes' theorem applied to the 1-form $\omega(X) = \langle JY, X \rangle$, whose exterior derivative is $\operatorname{div} Y \, dA$. Combined with the Leibniz rule it gives **integration by parts on a surface**: if $g$ vanishes near the boundary, then $\int_M g \, \Delta\varphi \, dA = -\int_M \langle \operatorname{grad} g, \operatorname{grad} \varphi \rangle \, dA$. This single move is behind every first-variation formula on this page.
+
+### D. Families, Variations and Critical Points
+
+A **smooth one-parameter family** $t \mapsto f_t$ is a family of surfaces depending smoothly on $(p, t)$ jointly; $t$ is called time. Because partial derivatives commute, time and space derivatives commute (Thm 12.10): $(d_X f_t)^{\boldsymbol{\cdot}} = d_X \dot f_t$. A **variation** of $f$ is such a family for $t \in [-\epsilon, \epsilon]$ with $f_0 = f$, and $\dot f$ is its **variational vector field**. A **smooth functional** $\mathcal{E}$ assigns a number to each surface (area is the model case) so that $t \mapsto \mathcal{E}(f_t)$ is smooth. Then:
+
+* $f$ is a **critical point** of $\mathcal{E}$ if $\frac{d}{dt}\big\vert_{t=0} \mathcal{E}(f_t) = 0$ for every variation with *support in the interior*, i.e. one that keeps the surface fixed near $\partial M$ (Def. 12.14–12.15).
+* $f$ is critical **under the constraint of fixed** $\tilde{\mathcal{E}}$ if every such variation with $\frac{d}{dt}\tilde{\mathcal{E}} = 0$ also has $\frac{d}{dt}\mathcal{E} = 0$ (Def. 12.16).
+
+**Theorem 12.17 (Lagrange multipliers).** Suppose both first variations can be written as integrals against "gradient" maps $G_f, \tilde G_f : M \to \mathbb{R}^3$:
+
+$$\frac{d}{dt}\Big\vert_{t=0} \mathcal{E} = \int_M \langle \dot f, G_f \rangle \, dA, \qquad \frac{d}{dt}\Big\vert_{t=0} \tilde{\mathcal{E}} = \int_M \langle \dot f, \tilde G_f \rangle \, dA$$
+
+Then $f$ is critical for $\mathcal{E}$ under fixed $\tilde{\mathcal{E}}$ if and only if $G_f = \lambda \tilde G_f$ for some constant $\lambda \in \mathbb{R}$.
+
+> 📌 **Parameter Index**:
+> * $G_f$: the gradient of $\mathcal{E}$ with respect to the area-weighted inner product — the direction in which moving the surface increases $\mathcal{E}$ fastest.
+> * $\lambda$: the Lagrange multiplier, the "exchange rate" between the two functionals at the critical point.
+
+This is the infinite-dimensional version of "at a constrained extremum the two gradients are parallel" from multivariable calculus (more in the [math toolbox](30_qm_math_toolbox.html)).
+
+### E. Worked Example: Rain on the Unit Sphere
+
+On the unit sphere with polar angle $\theta$, take the height $z = \cos\theta$. Then $\operatorname{grad} z = -\sin\theta \, e_\theta$ points toward the north pole (rain runs down the meridians), and
+
+$$\Delta z = \frac{1}{\sin\theta}\,\partial_\theta\big(\sin\theta\,\partial_\theta \cos\theta\big) = -2\cos\theta = -2z$$
+
+Check the divergence theorem on the northern hemisphere: the left side is $\int (-2\cos\theta)\, dA = -2\pi$; on the equator $B = e_\theta$ points south and $\langle \operatorname{grad} z, B \rangle = -1$, so the right side is $-1 \cdot 2\pi$ as well. ✓
+
+> 🔗 **Math touch-points**: Riemannian geometry (Laplace–Beltrami operator), Stokes' theorem and differential forms, calculus of variations in infinite dimensions.
+
+---
+
+## 🌀 2. How Curvature Changes: The Variation Formulas (Ch. 12.3)
+
+### A. The Big Idea
+
+Any motion of a surface splits into a **normal speed** $\varphi$ and a **tangential part** $Z$, a tangent vector field (an element of $\Gamma(TM)$):
+
+$$\dot f = \varphi N + df(Z), \qquad \varphi \in C^\infty(M), \quad Z \in \Gamma(TM)$$
+
+The tangential part only slides points along the surface — a reparametrization that changes no shape — so all the genuinely geometric change comes from $\varphi$.
+
+### B. The Master Formulas (Thm 12.18)
+
+With $G := \operatorname{grad}\varphi$ and $W := AZ - G$, the time derivatives at $t = 0$ of the differential, the unit normal, the area element, the shape operator and the mean curvature are
+
+$$\begin{aligned} \dot{(df)}(X) &= -\langle W, X \rangle N + df(\varphi A X + \nabla_X Z), \\ \dot N &= df(W), \\ \dot{(dA)} &= (2\varphi H + \operatorname{div} Z)\, dA, \\ \dot A &= \nabla_Z A - \nabla G - \varphi A^2 + A\,(\nabla Z) - (\nabla Z)\,A, \\ \dot H &= d_Z H - \tfrac12 \Delta\varphi - \varphi\,(2H^2 - K). \end{aligned}$$
+
+> 📌 **Parameter Index**:
+> * $\nabla G$: the endomorphism $X \mapsto \nabla_X \operatorname{grad}\varphi$ (the Hessian of $\varphi$); its trace is $\Delta\varphi$.
+> * $\nabla Z$: the endomorphism $X \mapsto \nabla_X Z$; its trace is $\operatorname{div} Z$.
+> * $d_Z H$: the derivative of $H$ in the direction $Z$ — what a point sees when it slides to a place with a different $H$.
+
+Read the last line term by term: sliding ($d_Z H$) merely transports old values of $H$; a bump in $\varphi$ changes $H$ by $-\tfrac12\Delta\varphi$; uniform normal motion changes it by $-\varphi(2H^2 - K)$. The third line says that pushing along the normal makes area grow at the rate $2\varphi H$.
+
+### C. Methods & Proof Ideas
+
+* **Differentiate the defining identities.** $\langle N, df(X) \rangle = 0$ and $\langle N, N \rangle = 1$ hold for every $t$; differentiating them in time gives $\dot N$.
+* **Swap derivatives** (Thm 12.10): $\dot{(df)} = d\dot f$ and $\dot{(dN)} = d\dot N$, so the identity $dN = df \circ A$ can be differentiated in time.
+* **Codazzi equation** (Ch. 9): $(\nabla_X A)Z = (\nabla_Z A)X$ lets the derivative fall on $A$.
+* **Trace tricks**: the trace of a commutator $A\,\nabla Z - \nabla Z\,A$ vanishes, $\operatorname{tr}(\nabla_Z A) = d_Z(\operatorname{tr} A)$, and diagonalizing $A$ gives $\tfrac12 \operatorname{tr} A^2 = \tfrac12(\kappa_1^2 + \kappa_2^2) = 2H^2 - K$.
+* **Determinant trick** (Thm 12.3) for $\dot{(dA)}$: the area form is $\det(N, df(X), df(Y))$, and differentiating each slot produces a trace.
+
+### D. Worked Example: Inflating a Sphere
+
+Push a sphere of radius $r$ outward at unit speed: $\varphi = 1$, $Z = 0$, $H = 1/r$, $K = 1/r^2$. The formulas give
+
+$$\dot{(dA)} = \frac{2}{r}\, dA, \qquad \dot H = -\Big(\frac{2}{r^2} - \frac{1}{r^2}\Big) = -\frac{1}{r^2}$$
+
+and indeed $\frac{d}{dr} 4\pi r^2 = \frac{2}{r} \cdot 4\pi r^2$ and $\frac{d}{dr}\frac1r = -\frac{1}{r^2}$. ✓ For a flat plane ($A = 0$) pushed up by a bump $\varphi$, only $\dot H = -\tfrac12\Delta\varphi$ survives: the top of the bump, where $\Delta\varphi < 0$, acquires positive mean curvature.
+
+> 🔗 **Math touch-points**: tensor calculus on surfaces, linearization of nonlinear geometric quantities (a first-order perturbation theory of shapes).
+
+---
+
+## 🧼 3. Soap Films and Soap Bubbles (Ch. 12.4–12.5)
+
+### A. First Variation of Area
+
+**Theorem 12.19.** For a variation with $\dot f = \varphi N + df(Z)$, the area $\mathcal{A}(f) = \int_M dA$ changes at the rate
+
+$$\frac{d}{dt}\Big\vert_{t=0} \mathcal{A}(f_t) = 2\int_M \varphi H \, dA + \oint_{\partial M} \langle Z, B \rangle \, ds$$
+
+Proof: integrate $\dot{(dA)} = (2\varphi H + \operatorname{div} Z)\, dA$ and apply the divergence theorem to the $\operatorname{div} Z$ term. The boundary term only records the rim sliding outward. For variations with support in the interior it vanishes, and the formula reads $\int_M \langle \dot f, 2HN \rangle \, dA$ — so the **gradient of area is $2HN$**, the *mean curvature vector*.
+
+### B. Minimal Surfaces: $H = 0$
+
+A **minimal surface** is a critical point of area (Def. 12.20), and **Theorem 12.22** says that $f$ is minimal exactly when
+
+$$H = \tfrac12(\kappa_1 + \kappa_2) = 0 \iff \kappa_1 = -\kappa_2$$
+
+Every point is a perfectly balanced saddle: the surface bends up in one principal direction exactly as much as it bends down in the other. The hard direction is the **bump-function test** (the fundamental lemma of the calculus of variations): if $H(p) > 0$ somewhere, choose $g \ge 0$ with $g(p) = 1$, supported where $H > 0$, and push $f_t = f + t\, g N$; then $\frac{d}{dt}\mathcal{A} = 2\int_M g H \, dA > 0$, a contradiction.
+
+> 🎯 **Why a mathematician cares**: the *Plateau problem* — find a surface of least area spanning a given closed wire — is named after the Belgian physicist Joseph Plateau, who studied soap films experimentally. It was solved independently by Jesse Douglas and Tibor Radó in 1931 (Remark 12.21); Douglas received one of the first two [Fields Medals](15_fields_medal_laureates.html) in 1936 for this work.
+
+The book's gallery of minimal surfaces: the **catenoid** (below), the **Enneper surfaces** of Ch. 6 (Fig. 12.3), and a piece of the triply periodic **Schwarz P surface** spanned by six circles (Fig. 12.2). The **helicoid** — a spiral staircase — is another classic. For a nearly flat film written as a graph $z = u(x, y)$ one has $H \approx \pm\tfrac12 \Delta u$, so to first order a soap film is a harmonic function: a wire bent slightly out of its plane spans the solution of Laplace's equation.
+
+### C. Worked Example: Euler's Catenoid Between Two Rings
+
+Rotate a curve $\rho = \rho(z)$ about the $z$-axis. The area is $2\pi \int \rho \sqrt{1 + \rho'^2}\, dz$, a one-dimensional variational problem whose Lagrangian $L = \rho\sqrt{1 + \rho'^2}$ does not depend on $z$. Exactly as energy is conserved for a time-independent Lagrangian ([Euler–Lagrange mechanics](17_lagrangian_mechanics_inertia.html)), the quantity $\rho' \, \partial L/\partial\rho' - L$ is constant along solutions:
+
+$$\frac{\rho}{\sqrt{1 + \rho'^2}} = a \quad \Longrightarrow \quad \rho(z) = a \cosh\frac{z - z_0}{a}$$
+
+The profile is a catenary and the surface is the **catenoid**, the first non-planar minimal surface, found by Euler in 1744 as the surface of revolution of least area. Its principal curvatures are $\pm 1/(a\cosh^2(z/a))$, so $H = 0$ and $K = -1/(a^2\cosh^4(z/a)) < 0$.
+
+Now hold two coaxial rings of radius $R$ at distance $2h$. The film must satisfy $R = a\cosh(h/a)$, and this equation has **two** solutions $a$ as long as $2h < 1.33\,R$ (the bound comes from $t \tanh t = 1$, $t \approx 1.20$), and none beyond. The figure shows both for $2h = R$:
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270" y="28" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Soap film between two rings, gap = R</text>
+  <line x1="270" y1="52" x2="270" y2="258" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="277" y="47" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">axis</text>
+  <path d="M 100.0 70.0 L 102.6 74.2 L 105.0 78.5 L 107.3 82.7 L 109.5 87.0 L 111.5 91.2 L 113.3 95.5 L 115.1 99.8 L 116.7 104.0 L 118.1 108.2 L 119.5 112.5 L 120.7 116.8 L 121.8 121.0 L 122.7 125.2 L 123.5 129.5 L 124.2 133.8 L 124.8 138.0 L 125.2 142.2 L 125.5 146.5 L 125.7 150.8 L 125.8 155.0 L 125.7 159.2 L 125.5 163.5 L 125.2 167.8 L 124.8 172.0 L 124.2 176.2 L 123.5 180.5 L 122.7 184.8 L 121.8 189.0 L 120.7 193.2 L 119.5 197.5 L 118.1 201.8 L 116.7 206.0 L 115.1 210.2 L 113.3 214.5 L 111.5 218.8 L 109.5 223.0 L 107.3 227.2 L 105.0 231.5 L 102.6 235.8 L 100.0 240.0 L 440.0 240.0 L 437.4 235.8 L 435.0 231.5 L 432.7 227.2 L 430.5 223.0 L 428.5 218.8 L 426.7 214.5 L 424.9 210.2 L 423.3 206.0 L 421.9 201.8 L 420.5 197.5 L 419.3 193.2 L 418.2 189.0 L 417.3 184.8 L 416.5 180.5 L 415.8 176.2 L 415.2 172.0 L 414.8 167.8 L 414.5 163.5 L 414.3 159.2 L 414.2 155.0 L 414.3 150.8 L 414.5 146.5 L 414.8 142.2 L 415.2 138.0 L 415.8 133.8 L 416.5 129.5 L 417.3 125.2 L 418.2 121.0 L 419.3 116.8 L 420.5 112.5 L 421.9 108.2 L 423.3 104.0 L 424.9 99.8 L 426.7 95.5 L 428.5 91.2 L 430.5 87.0 L 432.7 82.7 L 435.0 78.5 L 437.4 74.2 L 440.0 70.0 Z" fill="rgba(56,189,248,0.10)" stroke="none"/>
+  <path d="M 100.0 240.0 L 116.6 235.8 L 131.5 231.5 L 144.9 227.2 L 156.8 223.0 L 167.5 218.8 L 176.9 214.5 L 185.4 210.2 L 192.8 206.0 L 199.4 201.8 L 205.2 197.5 L 210.3 193.2 L 214.7 189.0 L 218.4 184.8 L 221.6 180.5 L 224.3 176.2 L 226.4 172.0 L 228.0 167.8 L 229.1 163.5 L 229.8 159.2 L 230.0 155.0 L 229.8 150.8 L 229.1 146.5 L 228.0 142.2 L 226.4 138.0 L 224.3 133.8 L 221.6 129.5 L 218.4 125.2 L 214.7 121.0 L 210.3 116.8 L 205.2 112.5 L 199.4 108.2 L 192.8 104.0 L 185.4 99.8 L 176.9 95.5 L 167.5 91.2 L 156.8 87.0 L 144.9 82.7 L 131.5 78.5 L 116.6 74.2 L 100.0 70.0" fill="none" stroke="#f472b6" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M 440.0 240.0 L 423.4 235.8 L 408.5 231.5 L 395.1 227.2 L 383.2 223.0 L 372.5 218.8 L 363.1 214.5 L 354.6 210.2 L 347.2 206.0 L 340.6 201.8 L 334.8 197.5 L 329.7 193.2 L 325.3 189.0 L 321.6 184.8 L 318.4 180.5 L 315.7 176.2 L 313.6 172.0 L 312.0 167.8 L 310.9 163.5 L 310.2 159.2 L 310.0 155.0 L 310.2 150.8 L 310.9 146.5 L 312.0 142.2 L 313.6 138.0 L 315.7 133.8 L 318.4 129.5 L 321.6 125.2 L 325.3 121.0 L 329.7 116.8 L 334.8 112.5 L 340.6 108.2 L 347.2 104.0 L 354.6 99.8 L 363.1 95.5 L 372.5 91.2 L 383.2 87.0 L 395.1 82.7 L 408.5 78.5 L 423.4 74.2 L 440.0 70.0" fill="none" stroke="#f472b6" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M 100.0 240.0 L 102.6 235.8 L 105.0 231.5 L 107.3 227.2 L 109.5 223.0 L 111.5 218.8 L 113.3 214.5 L 115.1 210.2 L 116.7 206.0 L 118.1 201.8 L 119.5 197.5 L 120.7 193.2 L 121.8 189.0 L 122.7 184.8 L 123.5 180.5 L 124.2 176.2 L 124.8 172.0 L 125.2 167.8 L 125.5 163.5 L 125.7 159.2 L 125.8 155.0 L 125.7 150.8 L 125.5 146.5 L 125.2 142.2 L 124.8 138.0 L 124.2 133.8 L 123.5 129.5 L 122.7 125.2 L 121.8 121.0 L 120.7 116.8 L 119.5 112.5 L 118.1 108.2 L 116.7 104.0 L 115.1 99.8 L 113.3 95.5 L 111.5 91.2 L 109.5 87.0 L 107.3 82.7 L 105.0 78.5 L 102.6 74.2 L 100.0 70.0" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <path d="M 440.0 240.0 L 437.4 235.8 L 435.0 231.5 L 432.7 227.2 L 430.5 223.0 L 428.5 218.8 L 426.7 214.5 L 424.9 210.2 L 423.3 206.0 L 421.9 201.8 L 420.5 197.5 L 419.3 193.2 L 418.2 189.0 L 417.3 184.8 L 416.5 180.5 L 415.8 176.2 L 415.2 172.0 L 414.8 167.8 L 414.5 163.5 L 414.3 159.2 L 414.2 155.0 L 414.3 150.8 L 414.5 146.5 L 414.8 142.2 L 415.2 138.0 L 415.8 133.8 L 416.5 129.5 L 417.3 125.2 L 418.2 121.0 L 419.3 116.8 L 420.5 112.5 L 421.9 108.2 L 423.3 104.0 L 424.9 99.8 L 426.7 95.5 L 428.5 91.2 L 430.5 87.0 L 432.7 82.7 L 435.0 78.5 L 437.4 74.2 L 440.0 70.0" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <ellipse cx="270" cy="70" rx="170" ry="14" fill="none" stroke="#fbbf24" stroke-width="3"/>
+  <ellipse cx="270" cy="240" rx="170" ry="14" fill="none" stroke="#fbbf24" stroke-width="3"/>
+  <text x="448" y="66" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">ring</text>
+  <text x="424" y="160" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">ρ = a cosh(z/a)</text>
+  <line x1="40" y1="282" x2="70" y2="282" stroke="#38bdf8" stroke-width="3"/>
+  <text x="78" y="286" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12">stable film: neck 0.85 R</text>
+  <line x1="290" y1="282" x2="320" y2="282" stroke="#f472b6" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="328" y="286" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">unstable: neck 0.24 R</text>
+  <text x="270" y="309" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">gap &gt; 1.33 R: no catenoid exists, the film pops</text>
+</svg>
+</div>
+
+* The **fat catenoid** is a local minimum of area — the film you actually see. The **thin** one is also a critical point ($H = 0$!) but a saddle: an unstable film that would collapse. *Critical point* does not mean *minimum*; telling them apart is the job of the second variation and conjugate points ([math toolbox](30_qm_math_toolbox.html)).
+* Pull the rings apart past $2h \approx 1.33\,R$ and no catenoid exists: the film pops and leaves two flat disks. Already beyond $2h \approx 1.06\,R$ the two disks (total area $2\pi R^2$) have *less* area than the stable catenoid, which then survives only as a local minimum.
+
+### D. Volume and Constant Mean Curvature
+
+To describe bubbles we need volume. The book uses the **cone volume** (Def. 12.23)
+
+$$\mathcal{V}(f) = \frac13 \int_M \det(f, f_u, f_v)\, du\, dv = \frac13 \int_M \langle f, N \rangle \, dA$$
+
+Each patch $dA$ is the base of a thin cone with apex at the origin and height $\langle f, N \rangle$, whose volume is "one third of base times height". For a surface with boundary this depends on where the origin is, but for closed oriented surfaces it is translation invariant (Thm 12.24, by Stokes), and for variations with support in the interior its *derivative* is always translation invariant (Thm 12.25). **First variation of cone volume** (Thm 12.26):
+
+$$\frac{d}{dt}\Big\vert_{t=0} \mathcal{V}(f_t) = \int_M \langle \dot f, N \rangle\, dA + \oint_{\partial M} \tfrac13 \det(f, \dot f, df)$$
+
+So the gradient of volume is simply $N$: volume grows at the rate $\varphi$ per unit area. Feeding the two gradients $2HN$ and $N$ into the Lagrange-multiplier theorem 12.17 gives:
+
+**Theorem 12.27.** $f$ is critical for area under fixed cone volume $\iff$ $2H = \lambda$ is constant, i.e. $f$ is a **constant mean curvature (CMC)** surface.
+
+> 💡 **Intuition — the multiplier is the pressure**: a liquid surface with surface tension $\gamma$ enclosing gas at excess pressure $\Delta p$ has energy $\gamma\,\mathcal{A} - \Delta p\,\mathcal{V}$, and criticality gives Laplace's law $\Delta p = 2\gamma H = \gamma(\kappa_1 + \kappa_2)$, so $\lambda = \Delta p / \gamma$. With equal pressure on both sides ($\Delta p = 0$) you get a soap *film* with $H = 0$; with trapped air you get a *bubble* with $H = \text{const}$. (A soap film has two liquid–air faces, so a bubble of radius $R$ has $\Delta p = 4\gamma/R$.)
+
+Check on a sphere: $\frac{d\mathcal{A}}{dR} = 8\pi R = \frac{2}{R}\cdot 4\pi R^2 = \frac{2}{R}\cdot\frac{d\mathcal{V}}{dR}$, so $\lambda = 2/R = 2H$. ✓ Other CMC surfaces are round cylinders ($H = 1/(2r)$) and Delaunay's surfaces of revolution (1841), such as the wavy *unduloids*. Fig. 12.5 shows a CMC surface spanned by the same six circles as the Schwarz P piece.
+
+### E. Must a Closed Bubble Be Round?
+
+Heinz Hopf conjectured that every closed CMC surface in $\mathbb{R}^3$ is a round sphere. This is true for genus $0$ (Hopf) and for embedded surfaces, i.e. without self-intersections (Alexandrov) — but in 1984 Henry Wente found a self-intersecting **CMC torus** (Remark 12.28, Fig. 12.6). A real soap bubble is embedded, so by Alexandrov's theorem it is round.
+
+> 🔗 **Math touch-points**: calculus of variations (first variation, Lagrange multipliers, stability), elliptic PDE (minimal surface equation), mathematical physics of capillarity.
+
+---
+
+## 🫧 4. The Willmore Functional (Ch. 13.1)
+
+### A. The Big Idea
+
+For curves, the bending energy $\int \kappa^2 \, ds$ measures how far a curve is from being straight ([elastic curves](32_dg_curves_elastica.html)). What is its surface analogue? The book offers three natural wishes, which turn out to be interchangeable:
+
+* "as **minimal** as possible" — penalize $H$, since $H = 0$ is the area-critical analogue of a straight line;
+* "as **flat** as possible" — penalize both principal curvatures;
+* "as **round** as possible" — penalize the difference $\kappa_1 - \kappa_2$, which vanishes exactly on pieces of spheres and planes (Umbilic Point Theorem 8.12).
+
+### B. Three Energies, One Variational Problem
+
+$$\mathcal{W}(f) = \int_M H^2 \, dA, \qquad \mathcal{E}(f) = \frac14\int_M (\kappa_1^2 + \kappa_2^2)\, dA = \int_M \Big(H^2 - \frac{K}{2}\Big) dA, \qquad \widetilde{\mathcal{W}}(f) = \frac14\int_M (\kappa_1 - \kappa_2)^2\, dA = \int_M (H^2 - K)\, dA$$
+
+These are the **Willmore functional** (Def. 13.1), the **bending energy** of a surface (Def. 13.2) and the **conformally invariant Willmore functional** (Def. 13.3). The integrands differ only by multiples of $K\, dA$, and by Gauss–Bonnet $\int K\, dA$ does not change when the surface is modified away from its boundary. Hence (Thm 13.4) if $\tilde f = f$ near $\partial M$,
+
+$$\mathcal{W}(\tilde f) - \mathcal{W}(f) = \mathcal{E}(\tilde f) - \mathcal{E}(f) = \widetilde{\mathcal{W}}(\tilde f) - \widetilde{\mathcal{W}}(f)$$
+
+and for a closed surface of genus $g$, where $\int K\, dA = 4\pi(1 - g)$ (Thm 13.5),
+
+$$\mathcal{E} = \mathcal{W} + 2\pi(g - 1), \qquad \widetilde{\mathcal{W}} = \mathcal{W} + 4\pi(g - 1)$$
+
+Same critical points, different constants.
+
+> ⚠️ **Common confusion**: $\mathcal{W}$ measures *shape*, not size. Under a scaling $f \mapsto \lambda f$ the area element gains $\lambda^2$ and $H^2$ gains $\lambda^{-2}$, so every round sphere has $\mathcal{W} = \frac{1}{r^2}\cdot 4\pi r^2 = 4\pi$, big or small.
+
+### C. The Sharp Lower Bounds (Thm 13.6)
+
+For a connected closed surface the book states (without proof):
+
+| Genus $g$ | Optimal shape | Sharp bound | Who |
+| :--- | :--- | :--- | :--- |
+| $0$ (sphere) | round sphere | $\mathcal{W} \ge 4\pi \approx 12.57$ | Willmore, 1965 |
+| $\tfrac12$ (projective plane) | a Boy's surface | $\mathcal{W} \ge 12\pi \approx 37.70$ | Kusner |
+| $1$ (torus) | the $\sqrt2$-torus | $\mathcal{W} \ge 2\pi^2 \approx 19.74$ | conjectured by Willmore, 1965; proved by Marques & Neves, 2012 |
+
+The book counts genus so that $\int K\,dA = 4\pi(1-g)$ also for non-orientable surfaces; that is why Boy's surface has genus $\tfrac12$.
+
+**Proof idea for $\mathcal{W} \ge 4\pi$** (a classical argument, not given in the book): let $M_+$ be the part of an oriented closed surface where $K \ge 0$. For every unit vector $v$ the height $\langle f, v \rangle$ has a maximum and a minimum; at both points the surface lies on one side of its tangent plane, so $K \ge 0$ there, and $N = \pm v$. Hence the Gauss map restricted to $M_+$ hits every pair $\{v, -v\}$ at least twice, and since $K$ is its area-stretching factor, $\int_{M_+} K\, dA \ge 4\pi$. Because $H^2 - K = \tfrac14(\kappa_1 - \kappa_2)^2 \ge 0$,
+
+$$\mathcal{W}(f) \ \ge\ \int_{M_+} H^2\, dA \ \ge\ \int_{M_+} K\, dA \ \ge\ 4\pi$$
+
+and tracing the equality case through the Umbilic Point Theorem leaves only the round sphere.
+
+### D. Worked Example: The Best Doughnut
+
+Take a torus of revolution: a circle of radius $r$ whose center travels on a circle of radius $R = c\,r$, $c > 1$. Its principal curvatures are $1/r$ and $\cos v/(R + r\cos v)$, and integrating $H^2 dA$ gives
+
+$$\mathcal{W}(c) = \frac{\pi^2 c^2}{\sqrt{c^2 - 1}}, \qquad \min_{c > 1} \mathcal{W}(c) = \mathcal{W}(\sqrt2) = 2\pi^2$$
+
+Fat tori ($c \to 1$) and thin rings ($c \to \infty$, where $\mathcal{W} \approx \pi^2 c$) are both expensive; the sweet spot is $R/r = \sqrt2$. Willmore found this in 1965 and conjectured that *no* torus does better. Up to a Möbius transformation (Section 6) the $\sqrt2$-torus is the stereographic image of the **Clifford torus** $\{(z, w) \in \mathbb{C}^2 : \lvert z \rvert = \lvert w \rvert = 1/\sqrt2\}$ in the 3-sphere $S^3$, a minimal surface there with area $(2\pi/\sqrt2)^2 = 2\pi^2$. In 2012 Fernando Marques and André Neves proved the **Willmore conjecture**: every torus in $\mathbb{R}^3$ has $\mathcal{W} \ge 2\pi^2$, with equality only for Möbius images of the Clifford torus. Their tool was min–max theory for minimal surfaces in $S^3$.
+
+> 📜 **Historical Anecdote**: Wilhelm Blaschke and his student Gerhard Thomsen studied these surfaces in the 1920s under the name *Konformminimalflächen* ("conformal minimal surfaces"); Tom Willmore rediscovered the problem in 1965, and his name stuck (Remark 13.7). For genus $2$ and $3$ the conjectured minimizers are Lawson surfaces (Fig. 13.2).
+
+> 🔗 **Math touch-points**: global differential geometry (Gauss–Bonnet, the Gauss map), geometric analysis, min–max theory.
+
+---
+
+## ⚖️ 5. The Willmore Equation (Ch. 13.2)
+
+### A. First Variation of $\mathcal{W}$
+
+A **Willmore surface** is a critical point of $\mathcal{W}$ (Def. 13.8); by Thm 13.4 it does not matter which of the three versions we use. **Theorem 13.9**: for $\dot f = \varphi N + df(Z)$,
+
+$$\frac{d}{dt}\Big\vert_{t=0}\mathcal{W}(f_t) = -\int_M \varphi\,\big(\Delta H + 2H(H^2 - K)\big)\, dA + \oint_{\partial M} \big\langle B,\ H^2 Z - H \operatorname{grad}\varphi + \varphi \operatorname{grad} H \big\rangle\, ds$$
+
+**Proof idea.** Combine $\dot H$ and $\dot{(dA)}$ from Thm 12.18 by the product rule,
+
+$$\dot{(H^2\, dA)} = \big(\operatorname{div}(H^2 Z) - H\Delta\varphi - 2\varphi H(H^2 - K)\big)\, dA$$
+
+then move both derivatives off $\varphi$ by **integrating by parts twice** with the Leibniz rule, $-H\Delta\varphi = -\operatorname{div}(H \operatorname{grad}\varphi) + \operatorname{div}(\varphi\operatorname{grad} H) - \varphi\Delta H$. The divergence theorem turns all divergences into the boundary term.
+
+### B. The Willmore Equation
+
+**Theorem 13.10** (Thomsen): $f$ is a Willmore surface if and only if
+
+$$\Delta H + 2H\,(H^2 - K) = 0$$
+
+> 📌 **Parameter Index**:
+> * $\Delta H$: the Laplacian of the mean curvature on the surface — four derivatives of $f$ in total, so this is a **fourth-order** PDE (the minimal surface equation $H = 0$ is of second order).
+> * $H^2 - K = \tfrac14(\kappa_1 - \kappa_2)^2$: how far the surface is from being umbilic (locally spherical) at each point.
+
+Two families of solutions are immediate:
+
+* **Round spheres**: $H$ is constant, so $\Delta H = 0$, and every point is umbilic, so $H^2 = K$.
+* **Minimal surfaces**: $H = 0$ kills both terms — every soap film is a Willmore surface.
+
+### C. Worked Example: Cylinders over Elastic Curves (Ex. 13.11)
+
+Let $\gamma(u)$ be a unit-speed plane curve with curvature $\kappa(u)$ and build the cylinder $f(u, v) = \gamma(u) + v\, e_3$. It is flat ($K = 0$, $\nabla U = \nabla V = 0$) and
+
+$$H = \frac{\kappa}{2}, \qquad \Delta H = \frac{\kappa''}{2} \qquad \Longrightarrow \qquad \Delta H + 2H(H^2 - K) = \frac12\Big(\kappa'' + \frac{\kappa^3}{2}\Big)$$
+
+So the cylinder is Willmore exactly when $\kappa'' + \tfrac12\kappa^3 = 0$ — the equation of a **free elastic curve** from Chapter 2. The surface theory literally contains the curve theory (Fig. 13.3).
+
+### D. Flows and Membranes
+
+Theorem 13.9 also says how to *lower* $\mathcal{W}$ fastest: move with normal speed $\varphi = \Delta H + 2H(H^2 - K)$, which makes $\frac{d}{dt}\mathcal{W} = -\int \varphi^2 \, dA \le 0$. This **Willmore flow** is a fourth-order cousin of the mean curvature flow $\varphi = -H$ (steepest descent of area) and belongs to the same family of gradient-type geometric flows as the [Ricci flow](08_perelman_poincare.html). In biophysics, the Canham (1970) and Helfrich (1973) model of lipid membranes uses the Willmore-type energy $\int (H - H_0)^2\, dA$; minimizing it under area and volume constraints reproduces the biconcave shape of red blood cells.
+
+> 🔗 **Math touch-points**: higher-order elliptic PDE, gradient flows, mathematical biology.
+
+---
+
+## 🔮 6. Inversions and Möbius Invariance (Ch. 13.3)
+
+### A. Symmetries of $\mathcal{W}$
+
+$\mathcal{W}$ is unchanged by rigid motions and by scalings. The surprise is a much larger symmetry: **inversion in a sphere**. Inversion in the unit sphere, $p \mapsto p/\langle p, p \rangle$, fixes the unit sphere, swaps inside and outside, and maps spheres and planes to spheres and planes. Compositions of isometries, scalings and inversions are the **Möbius transformations**; by Liouville's theorem they are the only angle-preserving maps between domains of $\mathbb{R}^3$.
+
+### B. What an Inversion Does to a Surface (Thm 13.12)
+
+For $\tilde f = f/\langle f, f \rangle$, with the origin not on $f$:
+
+$$d\tilde f = \frac{1}{\langle f, f\rangle}\, R\, df, \qquad R v = v - 2\,\frac{\langle f, v\rangle}{\langle f, f\rangle}\, f, \qquad \tilde N = \frac{2\langle N, f\rangle}{\langle f, f\rangle}\, f - N$$
+
+$$\langle\ ,\ \rangle^{\sim} = \frac{\langle\ ,\ \rangle}{\langle f, f\rangle^2}, \qquad d\tilde A = \frac{dA}{\langle f, f\rangle^2}, \qquad \tilde A = -\langle f, f\rangle A + 2\langle N, f\rangle I$$
+
+$R$ is a reflection, so $d\tilde f$ is a reflection times a scale factor: the inversion is **conformal**. The new shape operator is the old one, rescaled and flipped, plus a multiple of the identity.
+
+### C. The Invariance Theorem (Thm 13.13–13.14)
+
+A multiple of $I$ shifts both principal curvatures equally, so it cancels in their difference:
+
+$$\tilde\kappa_1 - \tilde\kappa_2 = -\langle f, f\rangle(\kappa_1 - \kappa_2) \quad \Longrightarrow \quad (\tilde H^2 - \tilde K)\, d\tilde A = \tfrac14(\tilde\kappa_1 - \tilde\kappa_2)^2 \, \frac{dA}{\langle f, f\rangle^2} = (H^2 - K)\, dA$$
+
+Not just the integral — the integrand itself is invariant. Hence $\widetilde{\mathcal{W}}$ is Möbius invariant, and since $\widetilde{\mathcal{W}}$ and $\mathcal{W}$ have the same critical points, **the image of a Willmore surface under a Möbius transformation is again a Willmore surface** (Thm 13.14). For a closed surface $\mathcal{W} = \widetilde{\mathcal{W}} + 4\pi(1 - g)$, so $\mathcal{W}$ itself is unchanged by every inversion whose center is off the surface.
+
+> ⚠️ **Common confusion**: if the center lies *on* a closed surface, the image runs off to infinity and the bookkeeping changes. Invert a sphere in a point of itself and you get a plane: $\widetilde{\mathcal{W}} = 0$ for both, but $\mathcal{W}$ drops from $4\pi$ to $0$.
+
+### D. Worked Example: Plane to Sphere, and the Inverted Catenoid
+
+The plane $z = 1$ has $A = 0$ and, with $N = e_3$, $\langle N, f \rangle = 1$, so $\tilde A = 2I$: the image is totally umbilic with curvature $2$ — the sphere of radius $\tfrac12$ through the origin, as expected.
+
+The book's catenoid (Fig. 13.6), with $r^2 = u^2 + v^2$,
+
+$$f(u, v) = \Big(\frac{1 + r^2}{r^2}\, u,\ \frac{1 + r^2}{r^2}\, v,\ \log r^2\Big)$$
+
+lies at distance $r + 1/r$ from the axis at height $2\log r$, i.e. it has the profile $\rho = 2\cosh(z/2)$ of Section 3 with $a = 2$. The origin sits in the middle of the neck, off the surface, so the inversion gives a bounded surface whose two ends both close up at the origin. Its mean curvature $\tilde H = -\langle f, f \rangle H + 2\langle N, f \rangle = 2\langle N, f \rangle$ is not zero, so it is a Willmore surface that is *not* minimal. The same trick turns every minimal surface, and the elastic cylinders of Section 5, into new Willmore surfaces (Fig. 13.5).
+
+> 🔗 **Math touch-points**: conformal and Möbius geometry, symmetry methods (new solutions from symmetries of the functional).
+
+---
+
+## 📊 7. Summary Table
+
+| Concept | Mathematical object | Method / theorem | Book |
+| :--- | :--- | :--- | :--- |
+| Calculus on a surface | $\operatorname{grad} g$, $\operatorname{div} Y = \operatorname{tr}\nabla Y$, $\Delta = \operatorname{div}\operatorname{grad}$ | trace–determinant lemma, Leibniz rule | §12.1 |
+| Integration by parts | $\int_M \operatorname{div} Y\, dA = \oint \langle Y, B\rangle \, ds$ | divergence theorem via Stokes | Thm 12.7 |
+| Constrained critical points | $G_f = \lambda \tilde G_f$ | Lagrange multipliers | Thm 12.17 |
+| Variation of curvature | $\dot H = d_Z H - \tfrac12\Delta\varphi - \varphi(2H^2 - K)$ | differentiate $dN = df\circ A$, Codazzi | Thm 12.18 |
+| Soap film | $H = 0$ | first variation of area, bump-function test | Thm 12.19, 12.22 |
+| Catenoid | $\rho = a\cosh(z/a)$ | Euler–Lagrange with a conserved quantity | §12.4, §13.3 |
+| Soap bubble | $H = \text{const}$, $\lambda = 2H = \Delta p/\gamma$ | cone volume + Lagrange multiplier | Thm 12.26, 12.27 |
+| Willmore energy | $\mathcal{W} = \int H^2 \, dA$ | Gauss–Bonnet makes three versions equivalent | Thm 13.4, 13.5 |
+| Sharp bounds | $4\pi$, $12\pi$, $2\pi^2$ | Gauss-map covering; min–max (Marques–Neves) | Thm 13.6 |
+| Willmore equation | $\Delta H + 2H(H^2 - K) = 0$ | first variation, integration by parts twice | Thm 13.9, 13.10 |
+| Elastic cylinder | $\kappa'' + \tfrac12\kappa^3 = 0$ | reduction to curves | Ex. 13.11 |
+| Möbius invariance | $(H^2 - K)\,dA$ invariant | inversion formulas for $\tilde A$ and $d\tilde A$ | Thm 13.12–13.14 |
+
+## 🧪 8. Check Your Understanding
+
+* Why does the tangential part $Z$ of a variation never appear in the interior term of the first variation of area?
+  *It only reparametrizes the surface; its contribution $\operatorname{div} Z\, dA$ integrates to a pure boundary term.*
+* A soap film and a soap bubble are both critical points of area. What distinguishes them mathematically?
+  *The bubble carries a volume constraint; its Lagrange multiplier (pressure jump over surface tension) makes $H$ a nonzero constant instead of $0$.*
+* Two rings of radius $R$ are $1.2\,R$ apart. Does a catenoid film exist, and does it have the least possible area?
+  *It exists, since $1.2 < 1.33$, and the fat catenoid is a stable local minimum; but $1.2 > 1.06$, so two flat disks have less total area.*
+* Why do $\mathcal{W}$, $\mathcal{E}$ and $\widetilde{\mathcal{W}}$ have the same critical points?
+  *Their integrands differ by multiples of $K\, dA$, whose integral is fixed by Gauss–Bonnet under changes supported away from the boundary.*
+* Check that a round sphere of radius $r$ solves the Willmore equation and has $\mathcal{W} = 4\pi$.
+  *$H = 1/r$ is constant and $H^2 = K = 1/r^2$, so both terms vanish; $\mathcal{W} = r^{-2}\cdot 4\pi r^2 = 4\pi$.*
+* Why is the inverted catenoid a Willmore surface?
+  *The catenoid is minimal, hence Willmore, and inversions map Willmore surfaces to Willmore surfaces because $(H^2 - K)\,dA$ is pointwise invariant.*
+
+> 🔗 **Connections on this site**: [bending energy of curves and the elastica](32_dg_curves_elastica.html) · [shape operator, $H$ and $K$](35_dg_surfaces_curvature.html) · [Gauss–Bonnet, genus and Boy's surface](36_dg_gauss_bonnet_closed.html) · [the Gauss–Bonnet theorem](06_gauss_bonnet.html) · [Euler–Lagrange equations](17_lagrangian_mechanics_inertia.html) · [calculus of variations, Lagrange multipliers, second variation](30_qm_math_toolbox.html) · [Ricci flow, another geometric flow](08_perelman_poincare.html) · [Douglas and the Plateau problem](15_fields_medal_laureates.html) · [map of Part IV](31_dg_map.html)
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🫧 Сапунске опне, мехури и Вилморове површи
+
+> 🧭 **Део IV · Вођено читање Пинкала и Гроса (Pinkall & Gross)** — поглавља 12–13 књиге. Почните од [мапе Дела IV](31_dg_map.html).
+
+Уроните жичани прстен у сапуницу и опна која се образује биће површ која више не може да смањи своју површину; издувајте мехур и он ће се умирити у облику најмање површине који још увек задржава свој ваздух. Поглавља 12–13 књиге Пинкала и Гроса претварају ова два огледа у теореме — површи критичне за површину имају средњу кривину $H = 0$, а оне са ограничењем запремине имају константно $H$ — а затим постављају површинску верзију питања о еластичним кривама којим је Део IV почео: које се површи савијају што је могуће мање? Одговор је Вилморов (Willmore) функционал $\int H^2 \, dA$, енергија толико симетрична да чак и не примећује инверзије у сферама, и чији је минимум међу торусима, $2\pi^2$, био чувени отворени проблем од 1965. до 2012. године.
+
+> 📌 **Конвенције на овој страници** (као у књизи): $f : M \to \mathbb{R}^3$ је површ са јединичном нормалом $N$; оператор облика $A$ дефинисан је са $dN = df \circ A$; $H = \tfrac12 \operatorname{tr} A = \tfrac12(\kappa_1 + \kappa_2)$ и $K = \det A = \kappa_1 \kappa_2$. Са спољашњом нормалом округла сфера полупречника $r$ има $A = \tfrac1r I$, па је $H = 1/r$ и $K = 1/r^2$. Елемент површине пишемо као $dA$ (књига пише $\det$), а тачка означава извод по времену у тренутку $t = 0$: $\dot f = \frac{d}{dt}\big\vert_{t=0} f_t$.
+
+## 🧰 0. Математика коју ћете овде срести
+
+* **Векторска анализа на површи**: градијент, дивергенција и лапласијан изграђени само из индуковане метрике, плус теорема о дивергенцији — површинске верзије алата из анализе функција више променљивих.
+* **Варијациони рачун**: једнопараметарске фамилије површи, прва варијација функционала, критичне тачке, Лагранжеви (Lagrange) множиоци, Ојлер–Лагранжеве једначине (Euler–Lagrange) (видети [лагранжевску механику](17_lagrangian_mechanics_inertia.html) и [математичке алате](30_qm_math_toolbox.html)).
+* **Кривина површи**: оператор облика, главне, средња и Гаусова (Gauss) кривина, Кодацијева (Codazzi) једначина (са странице [површи и кривина](35_dg_surfaces_curvature.html)).
+* **Глобална геометрија**: Гаус–Бонеова (Gauss–Bonnet) теорема и род затворене површи (са странице [Гаус–Боне и затворене површи](36_dg_gauss_bonnet_closed.html)), помоћу којих се показује да су три различите енергије кривине „исте“ за потребе варијационог рачуна.
+* **Нелинеарне ПДЈ**: једначина минималних површи $H = 0$ (другог реда) и Вилморова једначина (четвртог реда).
+* **Конформна геометрија**: инверзије у сферама и Мебијусове (Möbius) трансформације, при којима се Вилморов интегранд не мења.
+* **Додирне тачке са физиком**: површински напон, притисак (Лапласов (Laplace) закон), енергија савијања мембрана.
+
+---
+
+## 🧮 1. Рачун на закривљеној површи (гл. 12.1–12.2)
+
+### А. Основна идеја
+
+Да бисмо питали „која површ има најмању површину?“, морамо умети да површ мало померимо и да диференцирамо. Одељак 12.1 даје рачун *на* површи (градијент, дивергенција, парцијална интеграција), а одељак 12.2 рачун *над* површима (фамилије $f_t$, варијације, критичне тачке). Оба прате оно што је глава 2 урадила за криве (видети [еластичне криве](32_dg_curves_elastica.html)).
+
+### Б. Градијент, дивергенција, лапласијан
+
+Све овде користи само индуковану метрику $\langle\ ,\ \rangle$, њену форму површине, ротацију за $90^\circ$ означену са $J$ и Леви-Чивитину (Levi-Civita) конексију $\nabla$, па је ово унутрашња геометрија:
+
+$$dg(X) = \langle \operatorname{grad} g, X \rangle \quad \forall X, \qquad \operatorname{div} Y = \operatorname{tr}(\nabla Y), \qquad \Delta g = \operatorname{div} \operatorname{grad} g$$
+
+**Градијент** функције $g$ је тангентни вектор који преко метрике представља њен диференцијал: показује узбрдо, а његова дужина је највећи нагиб. **Дивергенција** тангентног векторског поља $Y$ је траг пресликавања $X \mapsto \nabla_X Y$ — колико се $Y$ шири — а **лапласијан** (Лаплас–Белтрамијев (Laplace–Beltrami) оператор) је дивергенција градијента; у равни је то добро познати $\partial_x^2 + \partial_y^2$.
+
+> 💡 **Интуиција**: киша на брдовитој површи слива се дуж $-\operatorname{grad} z$, где је $z$ функција висине; слика 12.1 у књизи бојама приказује управо то поље.
+
+Мала лема из линеарне алгебре обавља највећи део рачуна (теор. 12.3): за свако линеарно пресликавање $A$ дводимензионог векторског простора са функцијом детерминанте $\det$ важи
+
+$$\det(AX, Y) - \det(AY, X) = \operatorname{tr} A \, \det(X, Y)$$
+
+Она претвара трагове у детерминанте, што је згодно јер форма површине *јесте* детерминанта. Помоћу ње књига доказује **Лајбницово (Leibniz) правило** и површинску верзију правила „div rot = 0“ (теор. 12.4, 12.6):
+
+$$\operatorname{div}(gZ) = \langle \operatorname{grad} g, Z \rangle + g \operatorname{div} Z, \qquad \operatorname{div}(J \operatorname{grad} g) = 0$$
+
+Ротирани градијент $J \operatorname{grad} g$ показује дуж нивоских линија функције $g$, па његов ток помера тачке дуж изохипси, без икаквог сабијања.
+
+### В. Теорема о дивергенцији
+
+**Теорема 12.7.** Ако је $Y$ тангентно векторско поље, а $B$ спољашња јединична нормала дуж руба $\partial M$ (тангентна на површ, нормална на рубну криву), онда је
+
+$$\int_M \operatorname{div} Y \, dA = \oint_{\partial M} \langle Y, B \rangle \, ds$$
+
+Оно што се унутра шири мора истећи кроз руб. Доказ је Стоксова (Stokes) теорема примењена на 1-форму $\omega(X) = \langle JY, X \rangle$, чији је спољашњи извод $\operatorname{div} Y \, dA$. Заједно са Лајбницовим правилом она даје **парцијалну интеграцију на површи**: ако $g$ ишчезава близу руба, онда је $\int_M g \, \Delta\varphi \, dA = -\int_M \langle \operatorname{grad} g, \operatorname{grad} \varphi \rangle \, dA$. Овај један потез стоји иза сваке формуле прве варијације на овој страници.
+
+### Г. Фамилије, варијације и критичне тачке
+
+**Глатка једнопараметарска фамилија** $t \mapsto f_t$ је фамилија површи која глатко зависи од пара $(p, t)$; $t$ се назива време. Пошто парцијални изводи комутирају, комутирају и временски и просторни изводи (теор. 12.10): $(d_X f_t)^{\boldsymbol{\cdot}} = d_X \dot f_t$. **Варијација** површи $f$ је таква фамилија за $t \in [-\epsilon, \epsilon]$ са $f_0 = f$, а $\dot f$ је њено **варијационо векторско поље**. **Глатки функционал** $\mathcal{E}$ придружује број свакој површи (површина је узорни пример) тако да је $t \mapsto \mathcal{E}(f_t)$ глатка функција. Тада:
+
+* $f$ је **критична тачка** функционала $\mathcal{E}$ ако је $\frac{d}{dt}\big\vert_{t=0} \mathcal{E}(f_t) = 0$ за сваку варијацију са *носачем у унутрашњости*, тј. за сваку која површ држи непомичном близу $\partial M$ (деф. 12.14–12.15).
+* $f$ је критична **уз ограничење фиксираног** $\tilde{\mathcal{E}}$ ако свака таква варијација за коју је $\frac{d}{dt}\tilde{\mathcal{E}} = 0$ има и $\frac{d}{dt}\mathcal{E} = 0$ (деф. 12.16).
+
+**Теорема 12.17 (Лагранжеви множиоци).** Претпоставимо да се обе прве варијације могу записати као интеграли према „градијентним“ пресликавањима $G_f, \tilde G_f : M \to \mathbb{R}^3$:
+
+$$\frac{d}{dt}\Big\vert_{t=0} \mathcal{E} = \int_M \langle \dot f, G_f \rangle \, dA, \qquad \frac{d}{dt}\Big\vert_{t=0} \tilde{\mathcal{E}} = \int_M \langle \dot f, \tilde G_f \rangle \, dA$$
+
+Тада је $f$ критична за $\mathcal{E}$ уз фиксирано $\tilde{\mathcal{E}}$ ако и само ако је $G_f = \lambda \tilde G_f$ за неку константу $\lambda \in \mathbb{R}$.
+
+> 📌 **Индекс параметара**:
+> * $G_f$: градијент функционала $\mathcal{E}$ у односу на скаларни производ отежан површином — правац у коме померање површи најбрже повећава $\mathcal{E}$.
+> * $\lambda$: Лагранжев множилац, „курс размене“ између два функционала у критичној тачки.
+
+Ово је бесконачнодимензиона верзија правила из анализе функција више променљивих „у условном екстремуму два градијента су паралелна“ (више у [математичким алатима](30_qm_math_toolbox.html)).
+
+### Д. Решен пример: киша на јединичној сфери
+
+На јединичној сфери са поларним углом $\theta$ узмимо висину $z = \cos\theta$. Тада $\operatorname{grad} z = -\sin\theta \, e_\theta$ показује ка северном полу (киша се слива низ меридијане), и
+
+$$\Delta z = \frac{1}{\sin\theta}\,\partial_\theta\big(\sin\theta\,\partial_\theta \cos\theta\big) = -2\cos\theta = -2z$$
+
+Проверимо теорему о дивергенцији на северној хемисфери: лева страна је $\int (-2\cos\theta)\, dA = -2\pi$; на екватору $B = e_\theta$ показује ка југу и $\langle \operatorname{grad} z, B \rangle = -1$, па је и десна страна $-1 \cdot 2\pi$. ✓
+
+> 🔗 **Додирне тачке са математиком**: Риманова (Riemann) геометрија (Лаплас–Белтрамијев оператор), Стоксова теорема и диференцијалне форме, варијациони рачун у бесконачној димензији.
+
+---
+
+## 🌀 2. Како се кривина мења: варијационе формуле (гл. 12.3)
+
+### А. Основна идеја
+
+Свако кретање површи распада се на **нормалну брзину** $\varphi$ и **тангентни део** $Z$, тангентно векторско поље (елемент скупа $\Gamma(TM)$):
+
+$$\dot f = \varphi N + df(Z), \qquad \varphi \in C^\infty(M), \quad Z \in \Gamma(TM)$$
+
+Тангентни део само помера тачке по самој површи — то је репараметризација која не мења облик — па сва истински геометријска промена потиче од $\varphi$.
+
+### Б. Главне формуле (теор. 12.18)
+
+Са $G := \operatorname{grad}\varphi$ и $W := AZ - G$, временски изводи у $t = 0$ диференцијала, јединичне нормале, елемента површине, оператора облика и средње кривине су
+
+$$\begin{aligned} \dot{(df)}(X) &= -\langle W, X \rangle N + df(\varphi A X + \nabla_X Z), \\ \dot N &= df(W), \\ \dot{(dA)} &= (2\varphi H + \operatorname{div} Z)\, dA, \\ \dot A &= \nabla_Z A - \nabla G - \varphi A^2 + A\,(\nabla Z) - (\nabla Z)\,A, \\ \dot H &= d_Z H - \tfrac12 \Delta\varphi - \varphi\,(2H^2 - K). \end{aligned}$$
+
+> 📌 **Индекс параметара**:
+> * $\nabla G$: ендоморфизам $X \mapsto \nabla_X \operatorname{grad}\varphi$ (хесијан функције $\varphi$); његов траг је $\Delta\varphi$.
+> * $\nabla Z$: ендоморфизам $X \mapsto \nabla_X Z$; његов траг је $\operatorname{div} Z$.
+> * $d_Z H$: извод од $H$ у правцу $Z$ — оно што тачка види када склизне на место са другачијим $H$.
+
+Прочитајмо последњи ред члан по члан: клизање ($d_Z H$) само преноси старе вредности од $H$; испупчење у $\varphi$ мења $H$ за $-\tfrac12\Delta\varphi$; равномерно нормално кретање мења га за $-\varphi(2H^2 - K)$. Трећи ред каже да гурање дуж нормале повећава површину брзином $2\varphi H$.
+
+### В. Методе и идеје доказа
+
+* **Диференцирати дефинишуће идентитете.** $\langle N, df(X) \rangle = 0$ и $\langle N, N \rangle = 1$ важе за свако $t$; њихово диференцирање по времену даје $\dot N$.
+* **Замена редоследа извода** (теор. 12.10): $\dot{(df)} = d\dot f$ и $\dot{(dN)} = d\dot N$, па се идентитет $dN = df \circ A$ може диференцирати по времену.
+* **Кодацијева једначина** (гл. 9): $(\nabla_X A)Z = (\nabla_Z A)X$ омогућава да извод падне на $A$.
+* **Трикови са трагом**: траг комутатора $A\,\nabla Z - \nabla Z\,A$ је нула, $\operatorname{tr}(\nabla_Z A) = d_Z(\operatorname{tr} A)$, а дијагонализација оператора $A$ даје $\tfrac12 \operatorname{tr} A^2 = \tfrac12(\kappa_1^2 + \kappa_2^2) = 2H^2 - K$.
+* **Трик са детерминантом** (теор. 12.3) за $\dot{(dA)}$: форма површине је $\det(N, df(X), df(Y))$, а диференцирање сваког аргумента даје траг.
+
+### Г. Решен пример: надувавање сфере
+
+Гурнимо сферу полупречника $r$ ка споља јединичном брзином: $\varphi = 1$, $Z = 0$, $H = 1/r$, $K = 1/r^2$. Формуле дају
+
+$$\dot{(dA)} = \frac{2}{r}\, dA, \qquad \dot H = -\Big(\frac{2}{r^2} - \frac{1}{r^2}\Big) = -\frac{1}{r^2}$$
+
+и заиста $\frac{d}{dr} 4\pi r^2 = \frac{2}{r} \cdot 4\pi r^2$ и $\frac{d}{dr}\frac1r = -\frac{1}{r^2}$. ✓ За раван ($A = 0$) коју испупчење $\varphi$ гура навише преживљава само $\dot H = -\tfrac12\Delta\varphi$: врх испупчења, где је $\Delta\varphi < 0$, добија позитивну средњу кривину.
+
+> 🔗 **Додирне тачке са математиком**: тензорски рачун на површима, линеаризација нелинеарних геометријских величина (теорија пертурбација облика првог реда).
+
+---
+
+## 🧼 3. Сапунске опне и сапунски мехури (гл. 12.4–12.5)
+
+### А. Прва варијација површине
+
+**Теорема 12.19.** За варијацију са $\dot f = \varphi N + df(Z)$ површина $\mathcal{A}(f) = \int_M dA$ мења се брзином
+
+$$\frac{d}{dt}\Big\vert_{t=0} \mathcal{A}(f_t) = 2\int_M \varphi H \, dA + \oint_{\partial M} \langle Z, B \rangle \, ds$$
+
+Доказ: интегралимо $\dot{(dA)} = (2\varphi H + \operatorname{div} Z)\, dA$ и на члан $\operatorname{div} Z$ применимо теорему о дивергенцији. Рубни члан само бележи клизање руба ка споља. За варијације са носачем у унутрашњости он ишчезава, и формула гласи $\int_M \langle \dot f, 2HN \rangle \, dA$ — дакле **градијент површине је $2HN$**, *вектор средње кривине*.
+
+### Б. Минималне површи: $H = 0$
+
+**Минимална површ** је критична тачка површине (деф. 12.20), а **теорема 12.22** каже да је $f$ минимална тачно када је
+
+$$H = \tfrac12(\kappa_1 + \kappa_2) = 0 \iff \kappa_1 = -\kappa_2$$
+
+Свака тачка је савршено уравнотежено седло: површ се у једном главном правцу савија навише тачно онолико колико се у другом савија наниже. Тежи смер доказа је **тест функцијом-испупчењем** (основна лема варијационог рачуна): ако је негде $H(p) > 0$, изаберимо $g \ge 0$ са $g(p) = 1$ и носачем тамо где је $H > 0$, и гурнимо $f_t = f + t\, g N$; тада је $\frac{d}{dt}\mathcal{A} = 2\int_M g H \, dA > 0$, што је контрадикција.
+
+> 🎯 **Зашто је ово занимљиво математичару**: *Платоов проблем* — наћи површ најмање површине разапету на дату затворену жицу — носи име белгијског физичара Жозефа Платоа (Joseph Plateau), који је експериментално проучавао сапунске опне. Независно су га решили Џеси Даглас (Jesse Douglas) и Тибор Радо (Tibor Radó) 1931. године (напомена 12.21); Даглас је за тај рад 1936. добио једну од прве две [Филдсове (Fields) медаље](15_fields_medal_laureates.html).
+
+Галерија минималних површи у књизи: **катеноид** (у наставку), **Енеперове (Enneper) површи** из гл. 6 (сл. 12.3) и део троструко периодичне **Шварцове (Schwarz) P површи** разапет на шест кругова (сл. 12.2). **Хеликоид** — спирално степениште — још је један класик. За скоро равну опну записану као график $z = u(x, y)$ важи $H \approx \pm\tfrac12 \Delta u$, па је сапунска опна у првој апроксимацији хармонијска функција: жица мало извијена из своје равни разапиње решење Лапласове једначине.
+
+### В. Решен пример: Ојлеров катеноид између два прстена
+
+Заротирајмо криву $\rho = \rho(z)$ око $z$-осе. Површина је $2\pi \int \rho \sqrt{1 + \rho'^2}\, dz$, једнодимензиони варијациони проблем чији лагранжијан $L = \rho\sqrt{1 + \rho'^2}$ не зависи од $z$. Тачно као што се енергија одржава за лагранжијан који не зависи од времена ([Ојлер–Лагранжева механика](17_lagrangian_mechanics_inertia.html)), величина $\rho' \, \partial L/\partial\rho' - L$ је константна дуж решења:
+
+$$\frac{\rho}{\sqrt{1 + \rho'^2}} = a \quad \Longrightarrow \quad \rho(z) = a \cosh\frac{z - z_0}{a}$$
+
+Профил је ланчаница, а површ је **катеноид**, прва нераван минимална површ, коју је Ојлер 1744. нашао као ротациону површ најмање површине. Њене главне кривине су $\pm 1/(a\cosh^2(z/a))$, па је $H = 0$ и $K = -1/(a^2\cosh^4(z/a)) < 0$.
+
+Сада држимо два коаксијална прстена полупречника $R$ на растојању $2h$. Опна мора да задовољава $R = a\cosh(h/a)$, а ова једначина има **два** решења $a$ све док је $2h < 1.33\,R$ (граница потиче од $t \tanh t = 1$, $t \approx 1.20$), а преко тога ниједно. Слика приказује оба за $2h = R$:
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270" y="28" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Сапунска опна између два прстена, размак = R</text>
+  <line x1="270" y1="52" x2="270" y2="258" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="277" y="47" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">оса</text>
+  <path d="M 100.0 70.0 L 102.6 74.2 L 105.0 78.5 L 107.3 82.7 L 109.5 87.0 L 111.5 91.2 L 113.3 95.5 L 115.1 99.8 L 116.7 104.0 L 118.1 108.2 L 119.5 112.5 L 120.7 116.8 L 121.8 121.0 L 122.7 125.2 L 123.5 129.5 L 124.2 133.8 L 124.8 138.0 L 125.2 142.2 L 125.5 146.5 L 125.7 150.8 L 125.8 155.0 L 125.7 159.2 L 125.5 163.5 L 125.2 167.8 L 124.8 172.0 L 124.2 176.2 L 123.5 180.5 L 122.7 184.8 L 121.8 189.0 L 120.7 193.2 L 119.5 197.5 L 118.1 201.8 L 116.7 206.0 L 115.1 210.2 L 113.3 214.5 L 111.5 218.8 L 109.5 223.0 L 107.3 227.2 L 105.0 231.5 L 102.6 235.8 L 100.0 240.0 L 440.0 240.0 L 437.4 235.8 L 435.0 231.5 L 432.7 227.2 L 430.5 223.0 L 428.5 218.8 L 426.7 214.5 L 424.9 210.2 L 423.3 206.0 L 421.9 201.8 L 420.5 197.5 L 419.3 193.2 L 418.2 189.0 L 417.3 184.8 L 416.5 180.5 L 415.8 176.2 L 415.2 172.0 L 414.8 167.8 L 414.5 163.5 L 414.3 159.2 L 414.2 155.0 L 414.3 150.8 L 414.5 146.5 L 414.8 142.2 L 415.2 138.0 L 415.8 133.8 L 416.5 129.5 L 417.3 125.2 L 418.2 121.0 L 419.3 116.8 L 420.5 112.5 L 421.9 108.2 L 423.3 104.0 L 424.9 99.8 L 426.7 95.5 L 428.5 91.2 L 430.5 87.0 L 432.7 82.7 L 435.0 78.5 L 437.4 74.2 L 440.0 70.0 Z" fill="rgba(56,189,248,0.10)" stroke="none"/>
+  <path d="M 100.0 240.0 L 116.6 235.8 L 131.5 231.5 L 144.9 227.2 L 156.8 223.0 L 167.5 218.8 L 176.9 214.5 L 185.4 210.2 L 192.8 206.0 L 199.4 201.8 L 205.2 197.5 L 210.3 193.2 L 214.7 189.0 L 218.4 184.8 L 221.6 180.5 L 224.3 176.2 L 226.4 172.0 L 228.0 167.8 L 229.1 163.5 L 229.8 159.2 L 230.0 155.0 L 229.8 150.8 L 229.1 146.5 L 228.0 142.2 L 226.4 138.0 L 224.3 133.8 L 221.6 129.5 L 218.4 125.2 L 214.7 121.0 L 210.3 116.8 L 205.2 112.5 L 199.4 108.2 L 192.8 104.0 L 185.4 99.8 L 176.9 95.5 L 167.5 91.2 L 156.8 87.0 L 144.9 82.7 L 131.5 78.5 L 116.6 74.2 L 100.0 70.0" fill="none" stroke="#f472b6" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M 440.0 240.0 L 423.4 235.8 L 408.5 231.5 L 395.1 227.2 L 383.2 223.0 L 372.5 218.8 L 363.1 214.5 L 354.6 210.2 L 347.2 206.0 L 340.6 201.8 L 334.8 197.5 L 329.7 193.2 L 325.3 189.0 L 321.6 184.8 L 318.4 180.5 L 315.7 176.2 L 313.6 172.0 L 312.0 167.8 L 310.9 163.5 L 310.2 159.2 L 310.0 155.0 L 310.2 150.8 L 310.9 146.5 L 312.0 142.2 L 313.6 138.0 L 315.7 133.8 L 318.4 129.5 L 321.6 125.2 L 325.3 121.0 L 329.7 116.8 L 334.8 112.5 L 340.6 108.2 L 347.2 104.0 L 354.6 99.8 L 363.1 95.5 L 372.5 91.2 L 383.2 87.0 L 395.1 82.7 L 408.5 78.5 L 423.4 74.2 L 440.0 70.0" fill="none" stroke="#f472b6" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M 100.0 240.0 L 102.6 235.8 L 105.0 231.5 L 107.3 227.2 L 109.5 223.0 L 111.5 218.8 L 113.3 214.5 L 115.1 210.2 L 116.7 206.0 L 118.1 201.8 L 119.5 197.5 L 120.7 193.2 L 121.8 189.0 L 122.7 184.8 L 123.5 180.5 L 124.2 176.2 L 124.8 172.0 L 125.2 167.8 L 125.5 163.5 L 125.7 159.2 L 125.8 155.0 L 125.7 150.8 L 125.5 146.5 L 125.2 142.2 L 124.8 138.0 L 124.2 133.8 L 123.5 129.5 L 122.7 125.2 L 121.8 121.0 L 120.7 116.8 L 119.5 112.5 L 118.1 108.2 L 116.7 104.0 L 115.1 99.8 L 113.3 95.5 L 111.5 91.2 L 109.5 87.0 L 107.3 82.7 L 105.0 78.5 L 102.6 74.2 L 100.0 70.0" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <path d="M 440.0 240.0 L 437.4 235.8 L 435.0 231.5 L 432.7 227.2 L 430.5 223.0 L 428.5 218.8 L 426.7 214.5 L 424.9 210.2 L 423.3 206.0 L 421.9 201.8 L 420.5 197.5 L 419.3 193.2 L 418.2 189.0 L 417.3 184.8 L 416.5 180.5 L 415.8 176.2 L 415.2 172.0 L 414.8 167.8 L 414.5 163.5 L 414.3 159.2 L 414.2 155.0 L 414.3 150.8 L 414.5 146.5 L 414.8 142.2 L 415.2 138.0 L 415.8 133.8 L 416.5 129.5 L 417.3 125.2 L 418.2 121.0 L 419.3 116.8 L 420.5 112.5 L 421.9 108.2 L 423.3 104.0 L 424.9 99.8 L 426.7 95.5 L 428.5 91.2 L 430.5 87.0 L 432.7 82.7 L 435.0 78.5 L 437.4 74.2 L 440.0 70.0" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <ellipse cx="270" cy="70" rx="170" ry="14" fill="none" stroke="#fbbf24" stroke-width="3"/>
+  <ellipse cx="270" cy="240" rx="170" ry="14" fill="none" stroke="#fbbf24" stroke-width="3"/>
+  <text x="448" y="66" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">прстен</text>
+  <text x="424" y="160" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">ρ = a cosh(z/a)</text>
+  <line x1="40" y1="282" x2="70" y2="282" stroke="#38bdf8" stroke-width="3"/>
+  <text x="78" y="286" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12">стабилна опна: врат 0,85 R</text>
+  <line x1="290" y1="282" x2="320" y2="282" stroke="#f472b6" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="328" y="286" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">нестабилна: врат 0,24 R</text>
+  <text x="270" y="309" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">размак &gt; 1,33 R: катеноида нема, опна пуца</text>
+</svg>
+</div>
+
+* **Дебели катеноид** је локални минимум површине — опна коју заиста видите. **Танки** је такође критична тачка ($H = 0$!), али седло: нестабилна опна која би се срушила. *Критична тачка* не значи *минимум*; њихово разликовање посао је друге варијације и конјугованих тачака ([математички алати](30_qm_math_toolbox.html)).
+* Размакните прстенове преко $2h \approx 1.33\,R$ и катеноид више не постоји: опна пуца и остају два равна диска. Већ изнад $2h \approx 1.06\,R$ два диска (укупне површине $2\pi R^2$) имају *мању* површину од стабилног катеноида, који тада опстаје само као локални минимум.
+
+### Г. Запремина и константна средња кривина
+
+Да бисмо описали мехуре, потребна нам је запремина. Књига користи **конусну запремину** (деф. 12.23)
+
+$$\mathcal{V}(f) = \frac13 \int_M \det(f, f_u, f_v)\, du\, dv = \frac13 \int_M \langle f, N \rangle \, dA$$
+
+Сваки делић $dA$ је основа танког конуса са врхом у координатном почетку и висином $\langle f, N \rangle$, чија је запремина „трећина основе пута висина“. За површ са рубом ово зависи од положаја координатног почетка, али је за затворене оријентисане површи инваријантно на транслације (теор. 12.24, по Стоксу), а за варијације са носачем у унутрашњости њен *извод* је увек инваријантан на транслације (теор. 12.25). **Прва варијација конусне запремине** (теор. 12.26):
+
+$$\frac{d}{dt}\Big\vert_{t=0} \mathcal{V}(f_t) = \int_M \langle \dot f, N \rangle\, dA + \oint_{\partial M} \tfrac13 \det(f, \dot f, df)$$
+
+Дакле, градијент запремине је просто $N$: запремина расте брзином $\varphi$ по јединици површине. Убацивањем два градијента $2HN$ и $N$ у теорему 12.17 о Лагранжевим множиоцима добијамо:
+
+**Теорема 12.27.** $f$ је критична за површину уз фиксирану конусну запремину $\iff$ $2H = \lambda$ је константно, тј. $f$ је површ **константне средње кривине (CMC)**.
+
+> 💡 **Интуиција — множилац је притисак**: течна површ са површинским напоном $\gamma$ која затвара гас под натпритиском $\Delta p$ има енергију $\gamma\,\mathcal{A} - \Delta p\,\mathcal{V}$, а услов критичности даје Лапласов закон $\Delta p = 2\gamma H = \gamma(\kappa_1 + \kappa_2)$, па је $\lambda = \Delta p / \gamma$. Са једнаким притиском са обе стране ($\Delta p = 0$) добијате сапунску *опну* са $H = 0$; са заробљеним ваздухом добијате *мехур* са $H = \text{const}$. (Сапунска опна има две граничне површи течност–ваздух, па мехур полупречника $R$ има $\Delta p = 4\gamma/R$.)
+
+Провера на сфери: $\frac{d\mathcal{A}}{dR} = 8\pi R = \frac{2}{R}\cdot 4\pi R^2 = \frac{2}{R}\cdot\frac{d\mathcal{V}}{dR}$, па је $\lambda = 2/R = 2H$. ✓ Друге CMC површи су кружни цилиндри ($H = 1/(2r)$) и Делонеове (Delaunay) ротационе површи (1841), као што су таласасти *ундулоиди*. Слика 12.5 приказује CMC површ разапету на истих шест кругова као и део Шварцове P површи.
+
+### Д. Мора ли затворени мехур бити округао?
+
+Хајнц Хопф (Heinz Hopf) је претпоставио да је свака затворена CMC површ у $\mathbb{R}^3$ округла сфера. То важи за род $0$ (Хопф) и за утопљене површи, тј. оне без самопресека (Александров, Alexandrov) — али је 1984. Хенри Венте (Henry Wente) нашао **CMC торус** са самопресецима (напомена 12.28, сл. 12.6). Прави сапунски мехур је утопљен, па је по Александровљевој теореми округао.
+
+> 🔗 **Додирне тачке са математиком**: варијациони рачун (прва варијација, Лагранжеви множиоци, стабилност), елиптичке ПДЈ (једначина минималних површи), математичка физика капиларности.
+
+---
+
+## 🫧 4. Вилморов функционал (гл. 13.1)
+
+### А. Основна идеја
+
+За криве, енергија савијања $\int \kappa^2 \, ds$ мери колико је крива далеко од праве ([еластичне криве](32_dg_curves_elastica.html)). Шта је њен површински аналогон? Књига нуди три природне жеље, које се испостављају као међусобно заменљиве:
+
+* „што **минималнија**“ — кажњавати $H$, јер је $H = 0$ аналогон праве линије критичан за површину;
+* „што **равнија**“ — кажњавати обе главне кривине;
+* „што **округлија**“ — кажњавати разлику $\kappa_1 - \kappa_2$, која ишчезава тачно на деловима сфера и равни (теорема о умбиличким тачкама 8.12).
+
+### Б. Три енергије, један варијациони проблем
+
+$$\mathcal{W}(f) = \int_M H^2 \, dA, \qquad \mathcal{E}(f) = \frac14\int_M (\kappa_1^2 + \kappa_2^2)\, dA = \int_M \Big(H^2 - \frac{K}{2}\Big) dA, \qquad \widetilde{\mathcal{W}}(f) = \frac14\int_M (\kappa_1 - \kappa_2)^2\, dA = \int_M (H^2 - K)\, dA$$
+
+То су **Вилморов функционал** (деф. 13.1), **енергија савијања** површи (деф. 13.2) и **конформно инваријантни Вилморов функционал** (деф. 13.3). Интегранди се разликују само за умношке од $K\, dA$, а по Гаус–Бонеовој теореми $\int K\, dA$ се не мења када се површ мења даље од свог руба. Зато (теор. 13.4), ако је $\tilde f = f$ близу $\partial M$, важи
+
+$$\mathcal{W}(\tilde f) - \mathcal{W}(f) = \mathcal{E}(\tilde f) - \mathcal{E}(f) = \widetilde{\mathcal{W}}(\tilde f) - \widetilde{\mathcal{W}}(f)$$
+
+а за затворену површ рода $g$, где је $\int K\, dA = 4\pi(1 - g)$ (теор. 13.5),
+
+$$\mathcal{E} = \mathcal{W} + 2\pi(g - 1), \qquad \widetilde{\mathcal{W}} = \mathcal{W} + 4\pi(g - 1)$$
+
+Исте критичне тачке, различите константе.
+
+> ⚠️ **Честа забуна**: $\mathcal{W}$ мери *облик*, а не величину. При скалирању $f \mapsto \lambda f$ елемент површине добија фактор $\lambda^2$, а $H^2$ фактор $\lambda^{-2}$, па свака округла сфера има $\mathcal{W} = \frac{1}{r^2}\cdot 4\pi r^2 = 4\pi$, била велика или мала.
+
+### В. Оштре доње границе (теор. 13.6)
+
+За повезану затворену површ књига наводи (без доказа):
+
+| Род $g$ | Оптималан облик | Оштра граница | Ко |
+| :--- | :--- | :--- | :--- |
+| $0$ (сфера) | округла сфера | $\mathcal{W} \ge 4\pi \approx 12.57$ | Вилмор, 1965. |
+| $\tfrac12$ (пројективна раван) | једна Бојева (Boy) површ | $\mathcal{W} \ge 12\pi \approx 37.70$ | Каснер (Kusner) |
+| $1$ (торус) | $\sqrt2$-торус | $\mathcal{W} \ge 2\pi^2 \approx 19.74$ | претпоставио Вилмор 1965; доказали Маркес (Marques) и Невеш (Neves) 2012. |
+
+Књига рачуна род тако да $\int K\,dA = 4\pi(1-g)$ важи и за неоријентабилне површи; зато Бојева површ има род $\tfrac12$.
+
+**Идеја доказа за $\mathcal{W} \ge 4\pi$** (класичан аргумент, који књига не наводи): нека је $M_+$ део оријентисане затворене површи где је $K \ge 0$. За сваки јединични вектор $v$ висина $\langle f, v \rangle$ има максимум и минимум; у обе тачке површ лежи са једне стране своје тангентне равни, па је тамо $K \ge 0$, и $N = \pm v$. Зато Гаусово пресликавање ограничено на $M_+$ погађа сваки пар $\{v, -v\}$ бар двапут, а пошто је $K$ његов фактор растезања површине, $\int_{M_+} K\, dA \ge 4\pi$. Пошто је $H^2 - K = \tfrac14(\kappa_1 - \kappa_2)^2 \ge 0$,
+
+$$\mathcal{W}(f) \ \ge\ \int_{M_+} H^2\, dA \ \ge\ \int_{M_+} K\, dA \ \ge\ 4\pi$$
+
+а праћење случаја једнакости кроз теорему о умбиличким тачкама оставља само округлу сферу.
+
+### Г. Решен пример: најбоља крофна
+
+Узмимо ротациони торус: круг полупречника $r$ чији центар путује по кругу полупречника $R = c\,r$, $c > 1$. Његове главне кривине су $1/r$ и $\cos v/(R + r\cos v)$, а интеграција $H^2 dA$ даје
+
+$$\mathcal{W}(c) = \frac{\pi^2 c^2}{\sqrt{c^2 - 1}}, \qquad \min_{c > 1} \mathcal{W}(c) = \mathcal{W}(\sqrt2) = 2\pi^2$$
+
+Дебели торуси ($c \to 1$) и танки прстенови ($c \to \infty$, где је $\mathcal{W} \approx \pi^2 c$) подједнако су скупи; оптимум је $R/r = \sqrt2$. Вилмор је то нашао 1965. и претпоставио да *ниједан* торус не може боље. До на Мебијусову трансформацију (одељак 6), $\sqrt2$-торус је стереографска слика **Клифордовог (Clifford) торуса** $\{(z, w) \in \mathbb{C}^2 : \lvert z \rvert = \lvert w \rvert = 1/\sqrt2\}$ у тродимензионој сфери $S^3$, који је тамо минимална површ површине $(2\pi/\sqrt2)^2 = 2\pi^2$. Године 2012. Фернандо Маркес и Андре Невеш доказали су **Вилморову хипотезу**: сваки торус у $\mathbb{R}^3$ има $\mathcal{W} \ge 2\pi^2$, при чему једнакост важи само за Мебијусове слике Клифордовог торуса. Њихов алат била је минимакс теорија минималних површи у $S^3$.
+
+> 📜 **Историјска анегдота**: Вилхелм Блашке (Wilhelm Blaschke) и његов студент Герхард Томсен (Gerhard Thomsen) проучавали су ове површи двадесетих година 20. века под именом *Konformminimalflächen* („конформно минималне површи“); Том Вилмор поново је открио проблем 1965. и његово име се одомаћило (напомена 13.7). За род $2$ и $3$ претпостављени минимизатори су Лосонове (Lawson) површи (сл. 13.2).
+
+> 🔗 **Додирне тачке са математиком**: глобална диференцијална геометрија (Гаус–Боне, Гаусово пресликавање), геометријска анализа, минимакс теорија.
+
+---
+
+## ⚖️ 5. Вилморова једначина (гл. 13.2)
+
+### А. Прва варијација функционала $\mathcal{W}$
+
+**Вилморова површ** је критична тачка функционала $\mathcal{W}$ (деф. 13.8); по теор. 13.4 није важно коју од три верзије користимо. **Теорема 13.9**: за $\dot f = \varphi N + df(Z)$,
+
+$$\frac{d}{dt}\Big\vert_{t=0}\mathcal{W}(f_t) = -\int_M \varphi\,\big(\Delta H + 2H(H^2 - K)\big)\, dA + \oint_{\partial M} \big\langle B,\ H^2 Z - H \operatorname{grad}\varphi + \varphi \operatorname{grad} H \big\rangle\, ds$$
+
+**Идеја доказа.** Комбинујмо $\dot H$ и $\dot{(dA)}$ из теор. 12.18 правилом за извод производа,
+
+$$\dot{(H^2\, dA)} = \big(\operatorname{div}(H^2 Z) - H\Delta\varphi - 2\varphi H(H^2 - K)\big)\, dA$$
+
+а затим оба извода пребацимо са $\varphi$ **двоструком парцијалном интеграцијом** помоћу Лајбницовог правила, $-H\Delta\varphi = -\operatorname{div}(H \operatorname{grad}\varphi) + \operatorname{div}(\varphi\operatorname{grad} H) - \varphi\Delta H$. Теорема о дивергенцији претвара све дивергенције у рубни члан.
+
+### Б. Вилморова једначина
+
+**Теорема 13.10** (Томсен): $f$ је Вилморова површ ако и само ако је
+
+$$\Delta H + 2H\,(H^2 - K) = 0$$
+
+> 📌 **Индекс параметара**:
+> * $\Delta H$: лапласијан средње кривине на површи — укупно четири извода од $f$, па је ово ПДЈ **четвртог реда** (једначина минималних површи $H = 0$ је другог реда).
+> * $H^2 - K = \tfrac14(\kappa_1 - \kappa_2)^2$: колико је површ у свакој тачки далеко од умбиличности (локалне сферичности).
+
+Две фамилије решења су непосредне:
+
+* **Округле сфере**: $H$ је константно, па је $\Delta H = 0$, а свака тачка је умбиличка, па је $H^2 = K$.
+* **Минималне површи**: $H = 0$ поништава оба члана — свака сапунска опна је Вилморова површ.
+
+### В. Решен пример: цилиндри над еластичним кривама (пример 13.11)
+
+Нека је $\gamma(u)$ равна крива параметризована дужином лука, са кривином $\kappa(u)$, и конструишимо цилиндар $f(u, v) = \gamma(u) + v\, e_3$. Његова метрика је равна ($K = 0$, $\nabla U = \nabla V = 0$) и
+
+$$H = \frac{\kappa}{2}, \qquad \Delta H = \frac{\kappa''}{2} \qquad \Longrightarrow \qquad \Delta H + 2H(H^2 - K) = \frac12\Big(\kappa'' + \frac{\kappa^3}{2}\Big)$$
+
+Дакле, цилиндар је Вилморов тачно када је $\kappa'' + \tfrac12\kappa^3 = 0$ — то је једначина **слободне еластичне криве** из главе 2. Теорија површи буквално садржи теорију кривих (сл. 13.3).
+
+### Г. Токови и мембране
+
+Теорема 13.9 такође каже како да се $\mathcal{W}$ *смањи* најбрже: треба се кретати нормалном брзином $\varphi = \Delta H + 2H(H^2 - K)$, што даје $\frac{d}{dt}\mathcal{W} = -\int \varphi^2 \, dA \le 0$. Овај **Вилморов ток** је рођак четвртог реда тока средње кривине $\varphi = -H$ (најстрмијег спуста површине) и припада истој породици геометријских токова градијентног типа као и [Ричијев (Ricci) ток](08_perelman_poincare.html). У биофизици модел липидних мембрана Кенама (Canham, 1970) и Хелфриха (Helfrich, 1973) користи енергију вилморовског типа $\int (H - H_0)^2\, dA$; њено минимизовање уз ограничења површине и запремине репродукује биконкавни облик црвених крвних зрнаца.
+
+> 🔗 **Додирне тачке са математиком**: елиптичке ПДЈ вишег реда, градијентни токови, математичка биологија.
+
+---
+
+## 🔮 6. Инверзије и Мебијусова инваријантност (гл. 13.3)
+
+### А. Симетрије функционала $\mathcal{W}$
+
+$\mathcal{W}$ се не мења при крутим кретањима ни при скалирањима. Изненађење је много већа симетрија: **инверзија у сфери**. Инверзија у јединичној сфери, $p \mapsto p/\langle p, p \rangle$, фиксира јединичну сферу, замењује унутрашњост и спољашњост и пресликава сфере и равни у сфере и равни. Композиције изометрија, скалирања и инверзија су **Мебијусове трансформације**; по Лиувиловој (Liouville) теореми то су једина пресликавања између области у $\mathbb{R}^3$ која чувају углове.
+
+### Б. Шта инверзија чини површи (теор. 13.12)
+
+За $\tilde f = f/\langle f, f \rangle$, при чему координатни почетак не лежи на $f$:
+
+$$d\tilde f = \frac{1}{\langle f, f\rangle}\, R\, df, \qquad R v = v - 2\,\frac{\langle f, v\rangle}{\langle f, f\rangle}\, f, \qquad \tilde N = \frac{2\langle N, f\rangle}{\langle f, f\rangle}\, f - N$$
+
+$$\langle\ ,\ \rangle^{\sim} = \frac{\langle\ ,\ \rangle}{\langle f, f\rangle^2}, \qquad d\tilde A = \frac{dA}{\langle f, f\rangle^2}, \qquad \tilde A = -\langle f, f\rangle A + 2\langle N, f\rangle I$$
+
+$R$ је рефлексија, па је $d\tilde f$ рефлексија помножена фактором скале: инверзија је **конформна**. Нови оператор облика је стари, скалиран и са промењеним знаком, плус умножак идентитета.
+
+### В. Теорема о инваријантности (теор. 13.13–13.14)
+
+Умножак од $I$ помера обе главне кривине за исти износ, па се поништава у њиховој разлици:
+
+$$\tilde\kappa_1 - \tilde\kappa_2 = -\langle f, f\rangle(\kappa_1 - \kappa_2) \quad \Longrightarrow \quad (\tilde H^2 - \tilde K)\, d\tilde A = \tfrac14(\tilde\kappa_1 - \tilde\kappa_2)^2 \, \frac{dA}{\langle f, f\rangle^2} = (H^2 - K)\, dA$$
+
+Није инваријантан само интеграл — инваријантан је и сам интегранд. Зато је $\widetilde{\mathcal{W}}$ инваријантан у односу на Мебијусове трансформације, а пошто $\widetilde{\mathcal{W}}$ и $\mathcal{W}$ имају исте критичне тачке, **слика Вилморове површи при Мебијусовој трансформацији опет је Вилморова површ** (теор. 13.14). За затворену површ је $\mathcal{W} = \widetilde{\mathcal{W}} + 4\pi(1 - g)$, па се ни сам $\mathcal{W}$ не мења ни при једној инверзији чији центар није на површи.
+
+> ⚠️ **Честа забуна**: ако центар лежи *на* затвореној површи, слика одлази у бесконачност и рачуница се мења. Инвертујте сферу у некој њеној тачки и добићете раван: $\widetilde{\mathcal{W}} = 0$ за обе, али $\mathcal{W}$ пада са $4\pi$ на $0$.
+
+### Г. Решен пример: од равни до сфере и инвертовани катеноид
+
+Раван $z = 1$ има $A = 0$ и, са $N = e_3$, $\langle N, f \rangle = 1$, па је $\tilde A = 2I$: слика је тотално умбиличка са кривином $2$ — сфера полупречника $\tfrac12$ кроз координатни почетак, као што се и очекује.
+
+Катеноид из књиге (сл. 13.6), са $r^2 = u^2 + v^2$,
+
+$$f(u, v) = \Big(\frac{1 + r^2}{r^2}\, u,\ \frac{1 + r^2}{r^2}\, v,\ \log r^2\Big)$$
+
+налази се на растојању $r + 1/r$ од осе на висини $2\log r$, тј. има профил $\rho = 2\cosh(z/2)$ из одељка 3 са $a = 2$. Координатни почетак налази се усред врата, ван површи, па инверзија даје ограничену површ чија се оба краја затварају у координатном почетку. Њена средња кривина $\tilde H = -\langle f, f \rangle H + 2\langle N, f \rangle = 2\langle N, f \rangle$ није нула, па је то Вилморова површ која *није* минимална. Исти трик претвара сваку минималну површ, као и еластичне цилиндре из одељка 5, у нове Вилморове површи (сл. 13.5).
+
+> 🔗 **Додирне тачке са математиком**: конформна и Мебијусова геометрија, методе симетрије (нова решења из симетрија функционала).
+
+---
+
+## 📊 7. Збирна табела
+
+| Појам | Математички објекат | Метода / теорема | Књига |
+| :--- | :--- | :--- | :--- |
+| Рачун на површи | $\operatorname{grad} g$, $\operatorname{div} Y = \operatorname{tr}\nabla Y$, $\Delta = \operatorname{div}\operatorname{grad}$ | лема траг–детерминанта, Лајбницово правило | §12.1 |
+| Парцијална интеграција | $\int_M \operatorname{div} Y\, dA = \oint \langle Y, B\rangle \, ds$ | теорема о дивергенцији преко Стоксове теореме | теор. 12.7 |
+| Условне критичне тачке | $G_f = \lambda \tilde G_f$ | Лагранжеви множиоци | теор. 12.17 |
+| Варијација кривине | $\dot H = d_Z H - \tfrac12\Delta\varphi - \varphi(2H^2 - K)$ | диференцирање $dN = df\circ A$, Кодаци | теор. 12.18 |
+| Сапунска опна | $H = 0$ | прва варијација површине, тест испупчењем | теор. 12.19, 12.22 |
+| Катеноид | $\rho = a\cosh(z/a)$ | Ојлер–Лагранж уз одржану величину | §12.4, §13.3 |
+| Сапунски мехур | $H = \text{const}$, $\lambda = 2H = \Delta p/\gamma$ | конусна запремина + Лагранжев множилац | теор. 12.26, 12.27 |
+| Вилморова енергија | $\mathcal{W} = \int H^2 \, dA$ | Гаус–Боне чини три верзије еквивалентним | теор. 13.4, 13.5 |
+| Оштре границе | $4\pi$, $12\pi$, $2\pi^2$ | покривање Гаусовим пресликавањем; минимакс (Маркес–Невеш) | теор. 13.6 |
+| Вилморова једначина | $\Delta H + 2H(H^2 - K) = 0$ | прва варијација, двострука парцијална интеграција | теор. 13.9, 13.10 |
+| Еластични цилиндар | $\kappa'' + \tfrac12\kappa^3 = 0$ | свођење на криве | пример 13.11 |
+| Мебијусова инваријантност | $(H^2 - K)\,dA$ инваријантно | формуле инверзије за $\tilde A$ и $d\tilde A$ | теор. 13.12–13.14 |
+
+## 🧪 8. Проверите разумевање
+
+* Зашто се тангентни део $Z$ варијације никада не јавља у унутрашњем члану прве варијације површине?
+  *Он само репараметризује површ; његов допринос $\operatorname{div} Z\, dA$ интеграли се у чисто рубни члан.*
+* Сапунска опна и сапунски мехур обоје су критичне тачке површине. Шта их математички разликује?
+  *Мехур носи ограничење запремине; његов Лагранжев множилац (скок притиска подељен површинским напоном) чини $H$ ненултом константом уместо $0$.*
+* Два прстена полупречника $R$ налазе се на растојању $1.2\,R$. Да ли катеноидна опна постоји и да ли има најмању могућу површину?
+  *Постоји, јер је $1.2 < 1.33$, и дебели катеноид је стабилан локални минимум; али $1.2 > 1.06$, па два равна диска имају мању укупну површину.*
+* Зашто $\mathcal{W}$, $\mathcal{E}$ и $\widetilde{\mathcal{W}}$ имају исте критичне тачке?
+  *Њихови интегранди разликују се за умношке од $K\, dA$, чији је интеграл по Гаус–Бонеу фиксиран при променама са носачем далеко од руба.*
+* Проверите да округла сфера полупречника $r$ решава Вилморову једначину и да има $\mathcal{W} = 4\pi$.
+  *$H = 1/r$ је константно и $H^2 = K = 1/r^2$, па оба члана ишчезавају; $\mathcal{W} = r^{-2}\cdot 4\pi r^2 = 4\pi$.*
+* Зашто је инвертовани катеноид Вилморова површ?
+  *Катеноид је минималан, дакле Вилморов, а инверзије пресликавају Вилморове површи у Вилморове површи јер је $(H^2 - K)\,dA$ инваријантно тачка по тачка.*
+
+> 🔗 **Везе на овом сајту**: [енергија савијања кривих и еластика](32_dg_curves_elastica.html) · [оператор облика, $H$ и $K$](35_dg_surfaces_curvature.html) · [Гаус–Боне, род и Бојева површ](36_dg_gauss_bonnet_closed.html) · [Гаус–Бонеова теорема](06_gauss_bonnet.html) · [Ојлер–Лагранжеве једначине](17_lagrangian_mechanics_inertia.html) · [варијациони рачун, Лагранжеви множиоци, друга варијација](30_qm_math_toolbox.html) · [Ричијев ток, још један геометријски ток](08_perelman_poincare.html) · [Даглас и Платоов проблем](15_fields_medal_laureates.html) · [мапа Дела IV](31_dg_map.html)
+</script>
+
+</body>
+</html>

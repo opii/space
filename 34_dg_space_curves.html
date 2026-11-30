@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Space Curves: Parallel Frames, Torsion & Vortex Filaments</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="34_dg_space_curves.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🧬 Space Curves: Parallel Frames, Torsion & Vortex Filaments
+
+> 🧭 **Part IV · A Guided Reading of Pinkall & Gross** — book chapters 4–5. Start at the [map of Part IV](31_dg_map.html).
+
+In the plane one number per point, the signed curvature, tells the whole story of a curve (see [plane curves](33_dg_plane_curves.html)). In space a curve can also **twist**, and the classical answer (the Frenet frame with curvature and torsion) breaks down exactly where the curve straightens out. Pinkall and Gross take another route: carry a normal vector along the curve **without letting it spin about the tangent** (a *parallel normal field*) and measure all bending against this twist-free frame. Out come a complex-valued curvature function that determines the curve, a "total torsion" that is really a **holonomy angle**, the equations of elastic wires in 3D, and Hasimoto's discovery that a moving smoke ring obeys the **nonlinear Schrödinger equation**.
+
+Conventions: curves are parametrized by arclength $s$ (unit speed), $T = \gamma'$ is the unit tangent, a prime means $d/ds$ and a dot means $d/dt$ (time, or the parameter of a variation). "P&G Thm 4.3" refers to the book's numbering.
+
+## 🧰 0. Math You Will Meet Here
+* **Normal fields**: vector fields $Z(s)$ along a curve with $\langle Z, T\rangle = 0$; at each point they live in the $(n-1)$-dimensional **normal space** $T(s)^\perp$.
+* **Linear ODEs (Picard–Lindelöf)**: a linear system $F' = F\,A(s)$ has exactly one solution for each initial value; this is the engine behind every frame on this page.
+* **Rotations**: orthogonal matrices with determinant $1$, the group $SO(n-1)$; in the plane the $90°$ rotation $J$ acts like multiplication by $i$, so $\mathbb{R}^2 \cong \mathbb{C}$.
+* **Cross product and determinant**: in $\mathbb{R}^3$, $\det(X, Y, W) = \langle X \times Y, W\rangle$, and $T \times Z$ is the normal vector $Z$ turned by $90°$ about $T$.
+* **Calculus of variations with constraints**: critical points of the bending energy, with Lagrange multipliers, as on the [elastic curves page](32_dg_curves_elastica.html).
+* **Holonomy**: the rotation a vector picks up when it is parallel-transported around a closed loop; the same idea as the [Berry phase](24_qm_born_oppenheimer_berry.html).
+* **Nonlinear Schrödinger equation (NLS)**: $i\psi_t + \psi_{ss} + \tfrac12\lvert\psi\rvert^2\psi = 0$, a famous "soliton equation" (compare the Gross–Pitaevskii equation on the [mean-field page](26_qm_mean_field_fock.html)).
+
+---
+
+## ➰ 1. Parallel Normal Fields: Carrying a Vector Without Twisting (Ch. 4, §4.1)
+
+### A. The Big Idea
+Slide a ring along a bent wire and paint an arrow on the ring pointing away from the wire. As the ring moves, the arrow has to tip over to stay perpendicular to the wire, but it does not have to **spin** around the wire. A **parallel normal field** is exactly this arrow: it changes only as much as it must in order to stay normal, and never rotates about the tangent. Mechanically, a chain of constant-velocity joints (as in a car's drive shaft) transports normal directions in this way (§5.1).
+
+### B. Definition and Existence (Def 4.1–4.2, Thm 4.3)
+Let $\gamma\colon [a,b] \to \mathbb{R}^n$ be a unit-speed curve. Split the derivative of a normal field $Z$ into a tangential part and a normal part $V$. Differentiating $\langle Z, T\rangle = 0$ shows that the tangential part is **forced**:
+
+$$Z' = \lambda\, T + V, \qquad \lambda = \langle Z', T\rangle = -\langle Z, T'\rangle$$
+
+$Z$ is called **parallel** if $V = 0$, i.e. $Z' = \lambda T$: the field changes only in the tangent direction, never "sideways" inside the normal space.
+
+**Theorem (P&G Thm 4.3).** For every vector $W \in T(a)^\perp$ there is exactly one parallel normal field $Z$ with $Z(a) = W$. Any two parallel normal fields have a constant inner product $\langle Z, Y\rangle$.
+
+The proof turns the definition into a **linear initial value problem**:
+
+$$Z' = \langle Z, T\rangle\, T' - \langle Z, T'\rangle\, T, \qquad Z(a) = W$$
+
+The first term vanishes on normal fields; it is included because then $T$ itself is a solution. A one-line computation shows $\langle Z, Y\rangle' = 0$ for any two solutions; taking $Y = T$ shows that a solution starting normal **stays** normal.
+
+### C. Parallel Transport (Def 4.4)
+Following the parallel field that starts at $W$ defines the **parallel transport**
+
+$$P(s)\colon T(a)^\perp \to T(s)^\perp, \qquad W \mapsto Z(s)$$
+
+It is linear and, by Thm 4.3, **orthogonal** (lengths and angles are preserved). It also preserves orientation: if $Z_1, \dots, Z_{n-1}$ start as a positively oriented basis, $\det(Z_1, \dots, Z_{n-1}, T)$ is continuous and never zero, so it stays positive. Parallel transport is the "no-twist" way to identify all normal spaces with the first one.
+
+### D. Parallel Curves and Tubes (Def 4.5)
+If $Z$ is a parallel normal field of constant length $\varepsilon$, then
+
+$$(\gamma + Z)' = \big(1 - \langle Z, T'\rangle\big)\, T$$
+
+so by Cauchy–Schwarz the **parallel curve** $\gamma + Z$ is regular as soon as $\varepsilon \cdot \max\lvert T'\rvert < 1$; it even has the same unit tangent as $\gamma$. Transporting a small circle of $T(a)^\perp$ this way produces a **tube** around the curve. All 3D curve pictures in the book are drawn like this, and a single point of the circle traces a stripe along the tube that never twists.
+
+---
+
+## 🧮 2. The Curvature Function of a Curve in Rⁿ (Ch. 4, §4.2–4.3)
+
+### A. The Big Idea
+In the plane $T' = \kappa J T$ with a single number $\kappa$. In $\mathbb{R}^n$ the vector $T'(s)$ lies in the normal space $T(s)^\perp$, which keeps moving. **Transport it back** to the fixed space $T(a)^\perp \cong \mathbb{R}^{n-1}$ and you get one vector-valued function $\kappa\colon [a,b] \to \mathbb{R}^{n-1}$. For space curves ($n = 3$) this is a pair $(\kappa_1, \kappa_2)$, or a single **complex** function $\psi = \kappa_1 + i\kappa_2$.
+
+### B. Hasimoto Curvature and Curvature Function (Thm 4.6, Def 4.8)
+
+$$P(s)\,\Psi(s) = -T'(s), \qquad \Psi = \kappa_1 W_1 + \dots + \kappa_{n-1} W_{n-1}$$
+
+The book calls $\Psi$ the **Hasimoto curvature** and $\kappa = (\kappa_1, \dots, \kappa_{n-1})$ a **curvature function** of $\gamma$. A different choice of basis rotates it: $\tilde\kappa = A\kappa$ with $A \in SO(n-1)$ (Thm 4.9). For $n = 2$ the basis is unique and $\kappa$ is the ordinary signed curvature; the minus sign is the convention that makes this match $T' = \kappa J T$.
+
+> 📌 **Parameter Index**:
+> * $P(s)$: parallel transport from $T(a)^\perp$ to $T(s)^\perp$
+> * $\Psi(s) \in T(a)^\perp$: the curvature vector $-T'(s)$ carried back to the starting normal space
+> * $W_1, \dots, W_{n-1}$: positively oriented orthonormal basis of $T(a)^\perp$, i.e. $\det(W_1, \dots, W_{n-1}, T(a)) = 1$
+> * $\kappa_j$: coordinates of $\Psi$; in $\mathbb{R}^3$ also $\psi = \kappa_1 + i\kappa_2$
+
+### C. The Frame Equations and the Fundamental Theorem (Thm 4.7, 4.10)
+Let $Z_j$ be the parallel normal fields with $Z_j(a) = W_j$. Then the moving frame $(Z_1, \dots, Z_{n-1}, T)$ obeys
+
+$$Z_j' = \kappa_j\, T \quad (j = 1, \dots, n-1), \qquad T' = -\sum_{j=1}^{n-1} \kappa_j Z_j$$
+
+In matrix form $F = (Z_1, \dots, Z_{n-1}, T)$ solves $F' = F A(s)$ with a skew-symmetric matrix whose only non-zero entries sit in the last row and column:
+
+$$A = \begin{pmatrix} 0 & \cdots & 0 & -\kappa_1 \\ \vdots & & \vdots & \vdots \\ 0 & \cdots & 0 & -\kappa_{n-1} \\ \kappa_1 & \cdots & \kappa_{n-1} & 0 \end{pmatrix}$$
+
+**Theorem (P&G Thm 4.10).** For every smooth $\kappa\colon [a,b] \to \mathbb{R}^{n-1}$ there is a unit-speed curve with curvature function $\kappa$, and it is unique up to an orientation-preserving rigid motion $\tilde\gamma = A\gamma + b$ with $A \in SO(n)$.
+
+The recipe is constructive: solve the linear ODE for $F$ from an orthonormal start, then integrate $\gamma(s) = p + \int_a^s T$.
+
+> 🛠️ **Method — the Gram-matrix trick**: why does the frame stay orthonormal? The inner products $\langle T, T\rangle$, $\langle T, Z_j\rangle$, $\langle Z_i, Z_j\rangle$ satisfy a linear ODE system of their own. The constants $1$, $0$, $\delta_{ij}$ solve it with the right initial values, so by uniqueness they **are** the solution. The same trick proves Thm 4.3.
+
+### D. Derivatives in the Parallel Frame (§4.3)
+Collect the parallel fields into the $n \times (n-1)$ matrix $\mathcal{Z} = (Z_1, \dots, Z_{n-1})$ and write any normal field as $Y = \mathcal{Z} y$ with $y\colon [a,b] \to \mathbb{R}^{n-1}$. Then
+
+$$Y' = \langle \kappa, y\rangle\, T + \mathcal{Z} y'$$
+
+In the parallel frame, differentiating a normal field is just differentiating its coordinates, plus one tangential term. Applied to $T' = -\mathcal{Z}\kappa$ this gives
+
+$$T'' = -\lvert\kappa\rvert^2 T - \mathcal{Z}\kappa', \qquad T''' = -3\langle\kappa, \kappa'\rangle T + \mathcal{Z}\big(\lvert\kappa\rvert^2\kappa - \kappa''\big)$$
+
+### E. Reading Geometry Off κ (Thm 4.12)
+* $\kappa \equiv 0$ if and only if $\gamma$ lies on a straight line.
+* $\kappa$ is a non-zero constant if and only if $\gamma$ lies on a circle.
+* The image of $\kappa$ lies in a hyperplane through $0$ if and only if $\gamma$ lies in a hyperplane. For $n = 3$: $\kappa$ runs along a line through the origin exactly for **planar** curves.
+* The image of $\kappa$ lies in a hyperplane $\langle a, \kappa\rangle = 1/r$ (with $\lvert a\rvert = 1$) missing the origin if and only if $\gamma$ lies on a **sphere** of radius $r$.
+
+The sphere case is a one-liner. By the formula for $Y'$ with constant $y = a$:
+
+$$\big(\gamma - r\,\mathcal{Z}a\big)' = T - r\,\langle \kappa, a\rangle\, T = 0$$
+
+so $m = \gamma - r\mathcal{Z}a$ is a fixed point and $\lvert\gamma - m\rvert = r\lvert\mathcal{Z}a\rvert = r$: the curve stays on the sphere with centre $m$.
+
+### F. Torsion-Free Elastic Curves (Thm 4.11)
+A **torsion-free elastic curve** is a critical point of the bending energy $B = \tfrac12\int \lvert T'\rvert^2 ds$ under fixed length (P&G Def 2.22, see the [elastic curves page](32_dg_curves_elastica.html)). Its fourth-order vector equation becomes, in the parallel frame,
+
+$$\kappa'' + \frac{\lvert\kappa\rvert^2}{2}\,\kappa - \lambda\,\kappa = 0$$
+
+for a constant $\lambda$ (the tension, i.e. the Lagrange multiplier of the length). For $n = 2$ this is the planar elastica equation $\kappa'' + \tfrac12\kappa^3 - \lambda\kappa = 0$; in $\mathbb{R}^3$ it is the same equation for the complex function $\psi$.
+
+> ⚠️ **Sign convention**: the book prints $+\lambda\kappa$ here; substituting into Thm 2.23 as displayed gives $-\lambda\kappa$, the sign used on the [plane curves page](33_dg_plane_curves.html). Renaming $\lambda \to -\lambda$ turns one into the other.
+
+> 💡 **Intuition**: read $\kappa'' = -\big(\tfrac12\lvert\kappa\rvert^2 - \lambda\big)\kappa$ as Newton's law: the point $\kappa(s)$ moves in $\mathbb{R}^{n-1}$ under a **central force**, with arclength playing the role of time. Finding elastic curves becomes a problem of classical mechanics.
+
+### G. Worked Example: The Helix in Both Frames
+Take the helix
+
+$$\gamma(s) = \Big(r\cos\frac{s}{c},\; r\sin\frac{s}{c},\; \frac{h s}{c}\Big), \qquad c = \sqrt{r^2 + h^2}$$
+
+Its classical curvature is $k = r/c^2$ and its classical torsion is $\tau = h/c^2$. The Frenet normal $n$ points to the axis, and $b = T \times n$ is the binormal. The parallel normal field that starts at $n(0)$ turns **backwards** relative to the Frenet frame at the rate $\tau$:
+
+$$Z(s) = \cos(\tau s)\, n(s) - \sin(\tau s)\, b(s), \qquad \psi(s) = -k\, e^{i\tau s} = k\, e^{i(\tau s + \pi)}$$
+
+So the curvature function of a helix is a **circle of radius $k$** in the $\psi$-plane, run through at angular speed $\tau$. The figure shows both normal fields at five points and the matching points of $\psi$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+<text x="20" y="30" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="600">Helix: two ways to frame it</text>
+<polyline points="84.0,96.9 85.8,96.8 87.7,96.7 89.5,96.7 91.4,96.8 93.2,96.9 95.0,97.1 96.8,97.3 98.6,97.6" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.3" stroke-linecap="round"/>
+<polyline points="126.3,227.9 125.4,227.8 124.6,227.5 123.8,227.2 123.1,226.8 122.3,226.4 121.6,225.9 120.8,225.4 120.1,224.8 119.5,224.1 118.8,223.4 118.1,222.6 117.5,221.8 116.9,220.9 116.4,220.0 115.8,219.0 115.3,218.0 114.8,216.9 114.4,215.8 114.0,214.6 113.6,213.4 113.2,212.2 112.9,210.8 112.6,209.5 112.4,208.1 112.2,206.7 112.0,205.2 111.8,203.7 111.7,202.2 111.7,200.6 111.6,199.0 111.6,197.4 111.7,195.7 111.8,194.1 111.9,192.4 112.1,190.6 112.3,188.9 112.6,187.1 112.9,185.3 113.2,183.5 113.6,181.7 114.0,179.9 114.5,178.1 115.0,176.2 115.6,174.4 116.2,172.5 116.8,170.7 117.5,168.8 118.2,167.0 119.0,165.1 119.8,163.3 120.6,161.5 121.5,159.7 122.4,157.8 123.4,156.0 124.4,154.3 125.5,152.5 126.5,150.7 127.7,149.0 128.8,147.3 130.0,145.6 131.3,144.0 132.5,142.4 133.8,140.8 135.2,139.2 136.5,137.7 137.9,136.2 139.4,134.7 140.8,133.3 142.3,131.9 143.8,130.5 145.4,129.2 147.0,128.0 148.6,126.7 150.2,125.6 151.8,124.4 153.5,123.4 155.2,122.3 156.9,121.3 158.6,120.4 160.3,119.5 162.1,118.7 163.9,117.9 165.6,117.2 167.4,116.6 169.3,116.0 171.1,115.4 172.9,114.9 174.7,114.5 176.6,114.1 178.4,113.8 180.2,113.6 182.1,113.4 183.9,113.3 185.8,113.2 187.6,113.2 189.4,113.2 191.3,113.3 193.1,113.5 194.9,113.7 196.7,114.0" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.3" stroke-linecap="round"/>
+<polyline points="224.3,244.4 223.5,244.2 222.7,244.0 221.9,243.6 221.1,243.3 220.4,242.9 219.6,242.4 218.9,241.8 218.2,241.2 217.5,240.6 216.9,239.9 216.2,239.1 215.6,238.3 215.0,237.4 214.5,236.5 213.9,235.5 213.4,234.5 212.9,233.4 212.5,232.3 212.1,231.1 211.7,229.9 211.3,228.6 211.0,227.3 210.7,225.9 210.4,224.6 210.2,223.1 210.0,221.7 209.9,220.2 209.8,218.6 209.7,217.1 209.7,215.5 209.7,213.8 209.8,212.2 209.9,210.5 210.0,208.8 210.2,207.1 210.4,205.3 210.6,203.6 210.9,201.8 211.3,200.0 211.7,198.2 212.1,196.4 212.6,194.5 213.1,192.7 213.6,190.8 214.2,189.0 214.9,187.1 215.6,185.3 216.3,183.4 217.0,181.6 217.8,179.8 218.7,177.9 219.6,176.1 220.5,174.3 221.5,172.5 222.5,170.7 223.5,168.9 224.6,167.2 225.7,165.5 226.9,163.8 228.1,162.1 229.3,160.4 230.6,158.8 231.9,157.2 233.2,155.6 234.6,154.1 236.0,152.6 237.4,151.1 238.9,149.7 240.4,148.3 241.9,147.0 243.5,145.7 245.0,144.4 246.6,143.2 248.3,142.0 249.9,140.9 251.6,139.8 253.2,138.8 255.0,137.8 256.7,136.9 258.4,136.0 260.2,135.2 261.9,134.4 263.7,133.7 265.5,133.0 267.3,132.4 269.1,131.9 271.0,131.4 272.8,131.0 274.6,130.6 276.5,130.3 278.3,130.0 280.2,129.8" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.3" stroke-linecap="round"/>
+<line x1="84.0" y1="158.0" x2="280.2" y2="190.9" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+<polyline points="98.6,97.6 100.4,97.9 102.2,98.4 104.0,98.8 105.7,99.4 107.5,100.0 109.2,100.6 110.9,101.3 112.6,102.1 114.3,102.9 115.9,103.8 117.5,104.7 119.1,105.7 120.7,106.7 122.2,107.8 123.8,109.0 125.3,110.2 126.7,111.4 128.1,112.7 129.5,114.0 130.9,115.4 132.3,116.8 133.6,118.3 134.8,119.8 136.1,121.4 137.3,123.0 138.4,124.6 139.5,126.3 140.6,128.0 141.7,129.7 142.7,131.4 143.6,133.2 144.6,135.1 145.5,136.9 146.3,138.8 147.1,140.7 147.9,142.6 148.6,144.5 149.3,146.4 149.9,148.4 150.5,150.4 151.1,152.4 151.6,154.4 152.1,156.4 152.5,158.4 152.9,160.4 153.2,162.4 153.5,164.4 153.8,166.4 154.0,168.4 154.2,170.5 154.3,172.4 154.4,174.4 154.4,176.4 154.4,178.4 154.4,180.3 154.4,182.3 154.3,184.2 154.1,186.1 153.9,187.9 153.7,189.8 153.5,191.6 153.2,193.4 152.8,195.1 152.5,196.9 152.1,198.6 151.7,200.2 151.2,201.9 150.8,203.5 150.2,205.0 149.7,206.5 149.1,208.0 148.5,209.4 147.9,210.8 147.3,212.1 146.6,213.4 145.9,214.7 145.2,215.9 144.5,217.0 143.8,218.1 143.0,219.2 142.2,220.1 141.4,221.1 140.6,222.0 139.8,222.8 139.0,223.5 138.2,224.3 137.3,224.9 136.5,225.5 135.6,226.0 134.8,226.5 133.9,226.9 133.0,227.3 132.2,227.6 131.3,227.8 130.5,228.0 129.6,228.1 128.8,228.2 127.9,228.1 127.1,228.1 126.3,227.9" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="1" stroke-linecap="round"/>
+<polyline points="196.7,114.0 198.5,114.4 200.3,114.8 202.1,115.3 203.8,115.8 205.6,116.4 207.3,117.1 209.0,117.8 210.7,118.5 212.3,119.3 214.0,120.2 215.6,121.2 217.2,122.1 218.8,123.2 220.3,124.3 221.8,125.4 223.3,126.6 224.8,127.9 226.2,129.1 227.6,130.5 229.0,131.9 230.3,133.3 231.6,134.8 232.9,136.3 234.1,137.8 235.3,139.4 236.5,141.0 237.6,142.7 238.7,144.4 239.7,146.1 240.8,147.9 241.7,149.7 242.7,151.5 243.5,153.3 244.4,155.2 245.2,157.1 246.0,159.0 246.7,160.9 247.4,162.9 248.0,164.9 248.6,166.8 249.2,168.8 249.7,170.8 250.1,172.8 250.6,174.8 250.9,176.8 251.3,178.9 251.6,180.9 251.8,182.9 252.1,184.9 252.2,186.9 252.4,188.9 252.5,190.9 252.5,192.9 252.5,194.8 252.5,196.8 252.4,198.7 252.3,200.6 252.2,202.5 252.0,204.4 251.8,206.2 251.5,208.0 251.2,209.8 250.9,211.6 250.6,213.3 250.2,215.0 249.8,216.7 249.3,218.3 248.8,219.9 248.3,221.5 247.8,223.0 247.2,224.4 246.6,225.9 246.0,227.3 245.4,228.6 244.7,229.9 244.0,231.1 243.3,232.3 242.6,233.5 241.8,234.6 241.1,235.6 240.3,236.6 239.5,237.5 238.7,238.4 237.9,239.2 237.1,240.0 236.2,240.7 235.4,241.4 234.6,241.9 233.7,242.5 232.8,243.0 232.0,243.4 231.1,243.7 230.3,244.0 229.4,244.3 228.5,244.4 227.7,244.5 226.8,244.6 226.0,244.6 225.2,244.5 224.3,244.4" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="84.0" y1="96.9" x2="84.0" y2="137.8" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><polygon points="84.0,145.8 80.0,137.8 88.0,137.8" fill="#fbbf24"/>
+<line x1="84.0" y1="96.9" x2="84.0" y2="137.8" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/><polygon points="84.0,145.8 80.0,137.8 88.0,137.8" fill="#f472b6"/>
+<circle cx="84.0" cy="96.9" r="3.5" fill="#e2e8f0"/>
+<text x="71.0" y="86.9" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">1</text>
+<line x1="133.0" y1="227.3" x2="133.0" y2="186.4" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><polygon points="133.0,178.4 137.0,186.4 129.0,186.4" fill="#fbbf24"/>
+<line x1="133.0" y1="227.3" x2="100.7" y2="204.0" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/><polygon points="94.2,199.4 103.1,200.8 98.4,207.3" fill="#f472b6"/>
+<circle cx="133.0" cy="227.3" r="3.5" fill="#e2e8f0"/>
+<text x="146.0" y="247.3" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">2</text>
+<line x1="182.1" y1="113.4" x2="182.1" y2="154.2" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><polygon points="182.1,162.2 178.1,154.2 186.1,154.2" fill="#fbbf24"/>
+<line x1="182.1" y1="113.4" x2="166.9" y2="89.8" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/><polygon points="162.6,83.0 170.3,87.6 163.5,91.9" fill="#f472b6"/>
+<circle cx="182.1" cy="113.4" r="3.5" fill="#e2e8f0"/>
+<text x="195.1" y="103.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">3</text>
+<line x1="231.1" y1="243.7" x2="231.1" y2="202.9" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><polygon points="231.1,194.9 235.1,202.9 227.1,202.9" fill="#fbbf24"/>
+<line x1="231.1" y1="243.7" x2="230.1" y2="284.5" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/><polygon points="229.9,292.5 226.1,284.4 234.1,284.6" fill="#f472b6"/>
+<circle cx="231.1" cy="243.7" r="3.5" fill="#e2e8f0"/>
+<text x="244.1" y="263.7" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">4</text>
+<line x1="280.2" y1="129.8" x2="280.2" y2="170.7" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><polygon points="280.2,178.7 276.2,170.7 284.2,170.7" fill="#fbbf24"/>
+<line x1="280.2" y1="129.8" x2="293.5" y2="116.1" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/><polygon points="299.0,110.4 296.3,118.9 290.6,113.3" fill="#f472b6"/>
+<circle cx="280.2" cy="129.8" r="3.5" fill="#e2e8f0"/>
+<text x="267.2" y="119.8" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">5</text>
+<line x1="358" y1="60" x2="358" y2="285" stroke="#94a3b8" stroke-opacity="0.3" stroke-width="1"/>
+<text x="448" y="58" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">curvature function κ</text>
+<line x1="360" y1="165" x2="536" y2="165" stroke="#94a3b8" stroke-width="1"/>
+<line x1="448" y1="250" x2="448" y2="80" stroke="#94a3b8" stroke-width="1"/>
+<text x="524" y="183" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">κ₁</text>
+<text x="426" y="91" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">κ₂</text>
+<circle cx="448" cy="165" r="62" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="386.0" cy="165.0" r="5" fill="#f472b6"/>
+<text x="373.3" y="187.6" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">1</text>
+<circle cx="416.5" cy="218.4" r="5" fill="#f472b6"/>
+<text x="426.1" y="242.8" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">2</text>
+<circle cx="478.0" cy="219.3" r="5" fill="#f472b6"/>
+<text x="500.4" y="225.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">3</text>
+<circle cx="510.0" cy="166.7" r="5" fill="#f472b6"/>
+<text x="523.2" y="152.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">4</text>
+<circle cx="481.0" cy="112.5" r="5" fill="#f472b6"/>
+<text x="472.0" y="95.8" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">5</text>
+<text x="448" y="267" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">radius k, angle τs + π</text>
+<line x1="24" y1="300" x2="48" y2="300" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+<text x="56" y="304" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5">Frenet normal</text>
+<line x1="184" y1="300" x2="208" y2="300" stroke="#f472b6" stroke-width="2.5" stroke-linecap="round"/>
+<text x="216" y="304" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5">parallel normal</text>
+</svg>
+</div>
+
+More generally, wherever a Frenet frame exists one finds (Section 6 shows why)
+
+$$\psi(s) = k(s)\, e^{\,i\left(\theta_0 + \int_a^s \tau(\sigma)\, d\sigma\right)}$$
+
+The **modulus** of $\psi$ is the ordinary curvature and its **phase** turns at the speed of the torsion. This is Hasimoto's transformation.
+
+> 🔗 **Math touch-points**: linear ODEs and the Lie algebra $\mathfrak{so}(n)$ of skew matrices, moving frames, inverse problems (rebuilding a curve from its curvature), central-force mechanics.
+
+---
+
+## 🔄 3. Total Torsion and Holonomy (Ch. 5 intro, §5.1)
+
+### A. Normal Transport and the Total Torsion Angle (Def 5.1–5.2)
+From now on $n = 3$, so normal spaces are **planes**. Transporting from the first normal plane to the last gives the **normal transport** $\mathcal{P}\colon T(a)^\perp \to T(b)^\perp$, $X \mapsto Z(b)$. A chain of constant-velocity joints does the same: turn the input shaft by an angle $\alpha$ and the output turns by the same $\alpha$. So $\mathcal{P}$ is described by **one angle**. Pick unit reference vectors $W_a \in T(a)^\perp$ and $W_b \in T(b)^\perp$; the **total torsion** $\mathcal{T}_W$ is defined by
+
+$$\mathcal{P}(W_a) = \cos\mathcal{T}_W\; W_b + \sin\mathcal{T}_W\; T(b) \times W_b, \qquad \mathcal{T}_W \in \mathbb{R}/2\pi\mathbb{Z}$$
+
+Together with length and bending energy, it is a third natural "size" of a space curve.
+
+> 📌 **Parameter Index**:
+> * $\mathcal{P}$: normal transport (parallel transport from start to end)
+> * $W_a, W_b$: chosen unit vectors in the first and last normal planes
+> * $T(b) \times W_b$: $W_b$ turned by $90°$ about the final tangent
+> * $\mathcal{T}_W$: total torsion angle, defined modulo $2\pi$
+
+### B. Holonomy: Going Around a Closed Loop
+For a **closed** curve, $T(b) = T(a)$, so $\mathcal{P}$ maps the plane $T(a)^\perp$ to itself, and it is a **rotation**. Taking $W_b = W_a$, its angle does not depend on $W_a$; this is the total torsion $\mathcal{T}(\gamma)$ of the closed curve. In geometric language $\mathcal{T}(\gamma)$ is the **holonomy** of parallel transport: walk once around the loop carrying a vector without ever twisting it, come back to the same normal plane, and find the vector rotated.
+
+* A closed **planar** curve has $\mathcal{T}(\gamma) = 0$: the constant vector $e_3$ is a parallel normal field.
+* The book shows closed chains of constant-velocity joints (Fig. 5.1). A trefoil knot with non-zero total torsion cannot be built from such joints at all: the last joint arrives rotated by $\mathcal{T}(\gamma)$ and does not fit the first one (Fig. 5.2).
+
+### C. Holonomy = Area Swept by the Tangent
+Here is a beautiful way to compute $\mathcal{T}(\gamma)$ (it uses Gauss–Bonnet, which the book develops in Chapters 10–11; see also [Gauss–Bonnet](06_gauss_bonnet.html)). The **tangent indicatrix** $s \mapsto T(s)$ is a curve on the unit sphere $S^2$, and the normal plane $T(s)^\perp$ is exactly the **tangent plane of the sphere** at the point $T(s)$. The condition $Z' = \lambda T$ says that $Z$ changes only in the direction perpendicular to the sphere, which is precisely Levi-Civita parallel transport along the indicatrix on $S^2$. Since $S^2$ has Gaussian curvature $1$, Gauss–Bonnet gives
+
+$$\mathcal{T}(\gamma) \equiv \operatorname{Area}(\Omega) \pmod{2\pi}$$
+
+where $\Omega \subset S^2$ is the region enclosed by the indicatrix (on its left).
+
+**Example.** One turn of the helix from Section 2 is not closed, but $T(b) = T(a)$, so its normal transport is again a rotation. The indicatrix is a circle of latitude with $\cos\theta = \langle T, e_3\rangle = h/c$, enclosing a cap of area $2\pi(1 - h/c)$. So one turn of the helix carries a parallel normal vector around by the angle $2\pi(1 - h/c)$.
+
+> 🎯 **Why a physicist cares**: linearly polarized light in an optical fibre carries its polarization direction as a normal vector that is, to a good approximation, parallel-transported. Wind the fibre into a helix and the polarization comes out rotated by the solid angle swept by the tangent. This was one of the first observations of a geometric (Berry) phase (Tomita & Chiao, 1986). The spin-½ Berry phase on the [Born–Oppenheimer page](24_qm_born_oppenheimer_berry.html) is minus one half of this same classical holonomy.
+
+### D. How Total Torsion Changes Under a Variation (Thm 5.3–5.4)
+Let $\gamma_t$ be a variation of $\gamma$ with variational vector field $Y = \dot\gamma$, and let the reference vectors $W_a(t), W_b(t)$ move along. Then
+
+$$\frac{d}{dt}\Big|_{t=0}\mathcal{T}_W = \langle \dot W_a, T(a)\times W_a\rangle - \langle \dot W_b, T(b)\times W_b\rangle - \int_a^b \det(T, T', \dot T)\, ds$$
+
+For variations that are fixed near the endpoints, an integration by parts turns this into
+
+$$\frac{d}{dt}\Big|_{t=0}\mathcal{T}_W = \int_a^b \big\langle Y,\; T \times T''\big\rangle\, ds$$
+
+So $T \times T''$ is the **gradient of total torsion**, just as $-T'$ is the gradient of length. The key lemma (Thm 5.4) says that for a family of parallel unit normal fields $Z_t$,
+
+$$\langle \dot Z, T \times Z\rangle' = \det(T, \dot T, T')$$
+
+> 🛠️ **Method — commuting derivatives**: time and arclength derivatives commute; expanding $\dot Z$ in the orthonormal frame $(T, Z, T \times Z)$ then expresses the twist rate of the transported vector through $T$ alone.
+
+> 🔗 **Math touch-points**: holonomy of connections, Levi-Civita transport on $S^2$, Gauss–Bonnet, first variation formulas.
+
+---
+
+## 🌀 4. Elastic Curves in R³ (§5.2)
+
+### A. Definition (Def 5.6)
+A curve $\gamma\colon [a,b] \to \mathbb{R}^3$ is an **elastic curve** if it is a critical point of the bending energy $B$ under the constraints of **fixed length** $L$ and **fixed normal transport** $\mathcal{P}$ (i.e. fixed total torsion). Two constraints, two Lagrange multipliers: $\lambda$ for length (a tension) and $\mu$ for total torsion. The torsion-free elastic curves of Section 2 are the case where only the length is constrained.
+
+### B. Six Equivalent Equations (Thm 5.7)
+For a unit-speed curve the following are equivalent (with constants $\lambda, \mu \in \mathbb{R}$ and constant vectors $a, b \in \mathbb{R}^3$):
+
+* (i) $\gamma$ is elastic.
+* (ii) the **Euler–Lagrange equation**, bending gradient $+$ tension $+$ total-torsion gradient:
+
+$$T''' - \langle T''', T\rangle T + \tfrac32\lvert T'\rvert^2 T' - \mu\, T \times T'' - \lambda T' = 0$$
+
+* (iii) the same equation **integrated once**; the constant of integration $a$ is a vector (physically, the force carried by the wire):
+
+$$T'' + \tfrac32\lvert T'\rvert^2 T - \mu\, T \times T' - \lambda T + a = 0$$
+
+* (iv) the part of (iii) orthogonal to $T$: $T'' - \langle T'', T\rangle T + a - \langle a, T\rangle T - \mu\, T\times T' = 0$.
+* (v) a **second integration**, after taking the cross product with $T$:
+
+$$\gamma' \times \gamma'' = \mu\,\gamma' + a \times \gamma + b$$
+
+* (vi) a cross product of (v) with $\gamma'$ removes $\mu$:
+
+$$\gamma'' = (a \times \gamma + b) \times \gamma'$$
+
+> 🛠️ **Method — first integrals**: each step either integrates an exact derivative or crosses with $T$ (which kills the tangential part). A fourth-order equation for $\gamma$ thus becomes a second-order one with a handful of constants of integration.
+
+### C. Kirchhoff's Kinetic Analogy
+Gustav Kirchhoff noticed in the late 1850s that equations (ii)–(iii) for $T(s)$ are the equations of motion of the **axis of a heavy symmetric top**, with arclength as time: the vector $a$ plays the role of gravity and $\mu$ is related to the spin. As you walk along an elastic wire, its tangent nods and precesses like a gyroscope (the book's Fig. 5.4 is a long-exposure photo of a gyroscope's axis). The heavy top itself is worked out on the [Lagrangian mechanics page](17_lagrangian_mechanics_inertia.html).
+
+### D. The Magnetic Picture and Bernoulli's Elastica
+Equation (vi) is Newton's law for a unit-speed charged particle in the **linear magnetic field** $B(p) = a \times p + b$ (the force is perpendicular to the velocity; the sign of the charge is absorbed into $a$ and $b$). A special case recovers the oldest result about elastic curves. Let $b = 0$, $a \neq 0$, and let $a$ as well as the initial point and initial velocity of $\gamma$ lie in the plane $z = 0$. Then $g = \langle e_3, \gamma\rangle$ satisfies the linear equation $g'' = \langle \gamma', a\rangle g$ with $g = g' = 0$ at the start, so $g \equiv 0$ and the curve is **planar**. In the plane, (vi) simplifies to
+
+$$\kappa = \langle \gamma, J a\rangle$$
+
+The curvature is proportional to the **distance from a fixed line** (the line through the origin in direction $a$). This is exactly Jakob Bernoulli's 1691 description of the elastic curve.
+
+> 💡 **Intuition**: push the two ends of a thin steel strip towards each other along a line. At each point the bending moment is force times lever arm, i.e. proportional to the distance from that line, and the curvature is proportional to the bending moment. That is $\kappa = \langle\gamma, Ja\rangle$ in words.
+
+### E. Worked Example: The Helix Is Elastic
+For the helix of Section 2, $\gamma' \times \gamma'' = k\, b = \frac{r}{c^3}\big(h\sin\frac{s}{c},\, -h\cos\frac{s}{c},\, r\big)$, and one checks directly that (v) holds with
+
+$$\mu = 0, \qquad a = -\frac{h}{c^3}\, e_3, \qquad b = \frac{r^2}{c^3}\, e_3$$
+
+So every helix is an elastic curve in $\mathbb{R}^3$. Its "magnetic field" $a \times p + b$ is a swirl around the axis plus a uniform field along it.
+
+---
+
+## 💨 5. Vortex Filament Flow and the Nonlinear Schrödinger Equation (§5.3)
+
+### A. Physics and History
+A **vortex filament** is a thin tube of concentrated vorticity in a fluid, such as a tornado or a smoke ring. Lord Kelvin studied small waves on a straight filament in 1880; Luigi Sante da Rios, a student of Tullio Levi-Civita, found the evolution equation in 1906; Hidenori Hasimoto linked it to the nonlinear Schrödinger equation in 1972; Marsden and Weinstein showed in 1983 that it is a Hamiltonian system. The book's preface adds that Levi-Civita described the shape-preserving filaments in 1932, and Langer and Perline recognized them as elastic curves in 1991.
+
+### B. The da Rios Equation
+
+$$\dot\gamma = \gamma' \times \gamma''$$
+
+Here $\gamma_t$ is a family of unit-speed curves. Where a Frenet frame exists, $\gamma' \times \gamma'' = T \times k\,n = k\, b$: **each point moves in the binormal direction with speed equal to the curvature** (hence also "binormal flow" or "smoke ring flow"). The flow keeps unit speed, since $\langle\gamma', \dot\gamma'\rangle = \langle\gamma', \gamma' \times \gamma'''\rangle = 0$, so the length is conserved.
+
+### C. Worked Example: Smoke Rings
+For a circle of radius $R$ in the $xy$-plane, run counterclockwise, every point has $\gamma' \times \gamma'' = \frac{1}{R}\, e_3$. The ring translates rigidly along its axis with speed $1/R$: **smaller rings travel faster**, just as real smoke rings do. (The da Rios equation is an idealization, the "local induction approximation", so the agreement is qualitative.) A helix rotates and slides along its axis at the same time, i.e. it performs a **screw motion**.
+
+### D. Hasimoto's Theorem (Thm 5.8)
+For a solution of the da Rios equation, choose the reference vector $W_t \in T_t(a)^\perp$ at the starting point so that it rotates in a specific way (a choice of **gauge**):
+
+$$\dot W = -\langle W, \dot T(a)\rangle\, T(a) - \tfrac12 \lvert T'(a)\rvert^2\; T(a) \times W$$
+
+Then the curvature functions $\kappa_t$ satisfy
+
+$$J\dot\kappa + \kappa'' + \frac{\lvert\kappa\rvert^2}{2}\,\kappa = 0 \quad\Longleftrightarrow\quad i\,\psi_t + \psi_{ss} + \frac12\lvert\psi\rvert^2\psi = 0$$
+
+the **focusing cubic nonlinear Schrödinger equation** for $\psi = \kappa_1 + i\kappa_2$.
+
+> 📌 **Parameter Index**:
+> * $\kappa_t(s) \in \mathbb{R}^2$: curvature function of $\gamma_t$; $J$: rotation by $90°$, which is multiplication by $i$ on $\psi$
+> * $\psi_t, \psi_{ss}$: partial derivatives in time and arclength
+> * $W$: reference vector at the starting point; the gauge rotates it about $T(a)$ at the rate $-\tfrac12\lvert T'(a)\rvert^2$
+
+**Proof idea.** Two ingredients. First, a bookkeeping formula (Thm 5.5) for the time derivative of a normal field $\mathcal{Z}y = y_1 Z + y_2\, T \times Z$ written in a moving parallel frame:
+
+$$(\mathcal{Z}y)^{\cdot} = -\langle \mathcal{Z}y, \dot T\rangle\, T + \mathcal{Z}\dot y + \langle \dot Z, T \times Z\rangle\, \mathcal{Z}Jy$$
+
+Second, the gauge choice together with Thm 5.4 and $\dot T = T \times T''$ forces $\langle \dot Z, T \times Z\rangle = -\tfrac12\lvert T'\rvert^2$ along the whole curve. Then $\dot T' = (T \times T'')'$ is expanded with the formulas for $T''$ and $T'''$ from Section 2, and the normal components give the NLS.
+
+**Solitons and conservation laws.** NLS is a **soliton equation** with infinitely many conserved quantities, so the da Rios flow has them too. The simplest are the length and $\int\lvert\psi\rvert^2 ds = \int\lvert T'\rvert^2 ds = 2B$: **the bending energy of a vortex filament never changes**. Hasimoto's own "soliton on a vortex filament" is
+
+$$\psi(s,t) = 2\nu\,\operatorname{sech}\big(\nu(s - 2\tau t)\big)\, e^{\,i\left(\tau s + (\nu^2 - \tau^2)t\right)}$$
+
+a bump of curvature with constant torsion $\tau$, travelling with speed $2\tau$ along an otherwise straight filament.
+
+The same cubic NLS appears in quantum mechanics as the **Gross–Pitaevskii equation** of a Bose–Einstein condensate ([mean-field page](26_qm_mean_field_fock.html)); the filament gives its one-dimensional, attractive ("focusing") version. In both cases a Hamiltonian system ([Hamiltonian mechanics](18_hamiltonian_quantum_transition.html)) is written as a Schrödinger-type equation for a complex wave $\psi$.
+
+### E. Elastic Curves Move Rigidly (Def 5.9, Thm 5.10)
+An **infinitesimal rigid motion** is a vector field $X(p) = a \times p + b$: the velocity field of a body that rotates about an axis and slides along it. Compare with equation (v) of Section 4:
+
+$$\gamma' \times \gamma'' = \mu\,\gamma' + a \times \gamma + b$$
+
+The left side is the da Rios velocity; the right side is a rigid-motion field plus a term $\mu\gamma'$ that only slides points along the curve. Hence (Thm 5.10): **a curve is elastic exactly when the da Rios flow moves it rigidly**, by a translation, a rotation or a screw motion (Fig. 5.8), never changing its shape. Circles (translation) and helices (screw motion) are the simplest examples. Non-elastic curves change shape; the book shows a closed curve of Chapter 3 whose da Rios evolution is periodic in time and looks strikingly like a real vortex filament (Figs. 5.6–5.7).
+
+> 💡 **Consistency check**: if $\kappa$ solves the torsion-free elastic equation of Section 2, then $\kappa_t = e^{i\lambda t}\kappa$ solves the NLS. Multiplying by a unit complex number only rotates the reference basis, so the shape is unchanged, as Thm 5.10 predicts.
+
+> 🔗 **Math touch-points**: nonlinear dispersive PDE, integrable systems and solitons, gauge choices, Hamiltonian mechanics on spaces of curves, fluid dynamics.
+
+---
+
+## 🧵 6. Twisted Wires: Framed Curves, Total Squared Torsion & Kirchhoff Rods (§5.4–5.5)
+
+### A. Why the Shape Is Not Enough (Def 5.11–5.12)
+Paint a straight stripe on a straight wire and then twist its ends: the shape does not change at all, yet energy is stored, and the stripe shows it (Fig. 5.9). So a wire in space is modelled as a **framed curve** $(\gamma, N)$: a curve together with a unit normal field $N$ (the stripe). The **torsion of $N$** is
+
+$$\tau = \Big\langle \frac{dN}{ds},\; T \times N\Big\rangle$$
+
+It measures how fast $N$ spins about the tangent compared with a parallel field; $\tau = 0$ exactly when $N$ is parallel.
+
+### B. Total Torsion of a Framed Curve (Thm 5.13)
+Measure the stripe's angle at both ends against the reference vectors, $N(a) = \cos\alpha\, W_a + \sin\alpha\, T(a)\times W_a$ and $N(b) = \cos\beta\, W_b + \sin\beta\, T(b)\times W_b$, and set $\mathcal{T}_W(\gamma, N) = \beta - \alpha$. Then
+
+$$\mathcal{T}_W(\gamma, N) \equiv \mathcal{T}_W(\gamma) + \int_a^b \tau\, ds \pmod{2\pi}$$
+
+The twist of the stripe equals the twist of the parallel frame plus the stripe's own spinning. The proof writes $N = \cos\eta\, Z + \sin\eta\; T \times Z$ with a parallel field $Z$ and finds $\tau = \eta'$.
+
+Three consequences:
+
+* **The name.** For a closed curve and a closed stripe ($N(b) = N(a)$): $\mathcal{T}(\gamma) \equiv -\int_a^b \tau\, ds$. The total torsion really is a total (integrated) torsion.
+* **Helix check.** The Frenet normal of one helix turn closes up and has $\tau = h/c^2$, so $\mathcal{T} \equiv -2\pi h/c \equiv 2\pi(1 - h/c)$, the cap area found in Section 3.
+* **Hasimoto's transformation.** For the Frenet normal, $\tau$ is the classical torsion and $\eta$ is the phase of $\psi$, which explains $\psi = k\, e^{i(\theta_0 + \int\tau)}$ from Section 2.
+
+### C. The Energy of a Twisted Wire (Def 5.14)
+For thin wires the twisting adds the energy $c\, S(\gamma, N)$ with the **total squared torsion**
+
+$$S(\gamma, N) = \frac12\int_a^b \tau^2\, ds$$
+
+The constant $c > 0$ is the **twisting modulus**. The book gives $c = G/E = \frac{1}{2(1+\nu)}$ (shear modulus over Young's modulus, $\nu$ the Poisson ratio). For common materials this puts $c$ between $\tfrac13$ and $\tfrac12$; copper has $c \approx \tfrac38$. DNA strands are modelled the same way, with $\tfrac12 \le c \le 2$ depending on conditions.
+
+> 💡 **Intuition (Cauchy–Schwarz)**: $\big(\int\tau\, ds\big)^2 \le L\int\tau^2 ds$, so $S \ge \frac{1}{2L}\big(\int\tau\, ds\big)^2$, with equality exactly when $\tau$ is constant. For a given total amount of twist, the cheapest arrangement spreads it **evenly**. This is a preview of the next theorem.
+
+### D. Elastic Framed Curves (Def 5.15–5.16, Thm 5.17)
+A framed curve is an **elastic framed curve** with twisting modulus $c$ if $B + cS$ is critical for all length-preserving variations of $(\gamma, N)$ that are fixed near the ends. In engineering language this is an isotropic, naturally straight **Kirchhoff rod**.
+
+**Theorem (P&G Thm 5.17).** $(\gamma, N)$ is elastic with twisting modulus $c$ if and only if its torsion $\tau$ is **constant** and $\gamma$ is a critical point of
+
+$$B + c\,\tau\,\mathcal{T}$$
+
+under the constraint of fixed length $L$.
+
+So the possible **shapes** are exactly the elastic curves of Section 4 (with $\mu$ proportional to $c\tau$). The material constant $c$ does not change which shapes occur; it only decides **how much twist** comes with a given shape (Fig. 5.11: a copper wire and a DNA strand need different torsions for the same curve).
+
+> 🛠️ **Method — two kinds of variations**: (1) **twist only the stripe**, $N_t = \cos(t\alpha)N + \sin(t\alpha)\,T \times N$ with $\gamma$ fixed. Then $\dot\tau = \alpha'$, so $0 = c\int\tau\alpha'\, ds = -c\int\tau'\alpha\, ds$ for every $\alpha$, hence $\tau' = 0$. (2) **Move the curve** and drag the stripe along by projecting $N$ onto the new normal planes. Thm 5.13 converts $\int\tau$ into $-\mathcal{T}$, and the criticality of $B + cS$ becomes that of $B + c\tau\mathcal{T}$.
+
+> 🧶 **Worked example (Figs. 5.9–5.10)**: a straight wire of length $L$ twisted by an angle $\Theta$ has $B = 0$, $\tau = \Theta/L$ and energy $c\,\Theta^2/(2L)$. Now move its ends closer together. The wire can leave the straight line: a bent shape has non-zero $\mathcal{T}(\gamma)$, which absorbs part of the imposed twist (Thm 5.13), so $\int\tau$ shrinks and the twisting energy drops at the price of some bending. This twist-for-bend trade is why twisted DNA and garden hoses coil up.
+
+---
+
+## ✈️ 7. Frenet Normals — and When They Fail (§5.6)
+
+### A. Definition (Def 5.18)
+A unit normal field $N$ is a **Frenet normal** if
+
+$$\frac{dT}{ds} = -\kappa_f\, N$$
+
+for some real function $\kappa_f$ (which may change sign). A plane without a rudder is a good picture. Ignoring gravity, it can only turn by banking and pulling up, so its acceleration always points along its own "up" vector, and that vector is a Frenet normal of the flight path. For plane curves both unit normals are Frenet, and $N = -JT$ gives $\kappa_f = \kappa$.
+
+Where $k = \lvert T'\rvert > 0$ this is the classical **Frenet–Serret frame** ($n = T'/k$, $b = T \times n$):
+
+$$T' = k\,n, \qquad n' = -k\,T + \tau\, b, \qquad b' = -\tau\, n$$
+
+Its matrix is tridiagonal in $(k, \tau)$, while the parallel frame's matrix in Section 2 has entries only in the last row and column. The classical $\tau$ is the torsion of $\pm n$ in the sense of Def 5.12.
+
+### B. Failure 1: No Frenet Normal at All
+The flat function $e^{-1/\lvert x\rvert}$ has all derivatives zero at $0$, which lets us glue two planar pieces smoothly:
+
+$$\gamma(x) = \begin{cases} (x,\; e^{1/x},\; 0), & x < 0 \\ (0, 0, 0), & x = 0 \\ (x,\; 0,\; e^{-1/x}), & x > 0 \end{cases}$$
+
+This is a $C^\infty$ curve. Its left half bends inside the $xy$-plane and its right half inside the $xz$-plane. Near $0$ a Frenet normal would have to be close to $\pm e_2$ on the left and close to $\pm e_3$ on the right, which no continuous field can do.
+
+### C. Failure 2: Infinitely Fast Spinning
+For $\gamma(x) = \big(x,\, e^{1/x}\cos\frac1x,\, e^{1/x}\sin\frac1x\big)$ when $x < 0$ and $\gamma(x) = (x, 0, 0)$ when $x \ge 0$, the curve spirals into the straight half faster and faster. A Frenet normal exists away from $x = 0$, but its rotation speed $\tau$ is **unbounded** (Fig. 5.15).
+
+### D. Analytic Curves Are Fine (Thm 5.19)
+**Theorem.** A real-analytic curve (locally a convergent power series) has a Frenet normal field.
+
+**Proof idea.** Unless $\gamma$ is a straight line, $\gamma''$ vanishes only at finitely many points $x_j$. Near such a point write $\gamma(x) = \sum_k a_k (x - x_j)^k$ and factor out the first non-vanishing power:
+
+$$\gamma''(x) = (x - x_j)^{\ell - 2}\,\eta(x), \qquad \eta(x_j) = \ell(\ell - 1)\,a_\ell \neq 0$$
+
+Then $N = \eta/\lvert\eta\rvert$ is smooth across $x_j$; away from these points take $N = \pm\gamma''/\lvert\gamma''\rvert$ and match the signs. The price is that $\kappa_f$ may change sign, for example at an inflection point.
+
+### E. The Moral
+Nineteenth-century geometers assumed analytic curves, and for those Frenet frames work. For $C^\infty$ curves in $\mathbb{R}^n$, $n \ge 3$, they can fail, which rules them out for global questions and makes them unreliable in numerical algorithms. Parallel frames **always** exist (a linear ODE) and are as smooth as the curve, which is why the book builds everything on them. In computer graphics they are called *rotation-minimizing frames*; differential geometers often call them *Bishop frames*, after R. L. Bishop's 1975 note "There is more than one way to frame a curve".
+
+> 🔗 **Math touch-points**: smooth versus real-analytic functions (flat functions like $e^{-1/x}$), power series, ODE frames, numerical geometry.
+
+---
+
+## 📊 8. Summary Table
+
+| Concept | Mathematical object | Method / theorem | Book |
+| :--- | :--- | :--- | :--- |
+| Parallel normal field | $Z' = -\langle Z, T'\rangle T$ | linear ODE, Picard–Lindelöf | Def 4.2, Thm 4.3 |
+| Parallel transport | $P(s)\colon T(a)^\perp \to T(s)^\perp$ orthogonal | constant inner products | Def 4.4 |
+| Parallel curve, tube | $\gamma + Z$ with $\lvert Z\rvert \max\lvert T'\rvert < 1$ | Cauchy–Schwarz | Def 4.5 |
+| Curvature function | $P(s)\Psi(s) = -T'(s)$, $\kappa \in \mathbb{R}^{n-1}$ | transport back to $T(a)^\perp$ | Thm 4.6, Def 4.8 |
+| Fundamental theorem | $Z_j' = \kappa_j T$, $T' = -\sum_j \kappa_j Z_j$ | Gram-matrix trick | Thm 4.7, 4.10 |
+| Curves on spheres | $\langle a, \kappa\rangle = 1/r$ | $(\gamma - r\mathcal{Z}a)' = 0$ | Thm 4.12 |
+| Torsion-free elastica | $\kappa'' + \frac12\lvert\kappa\rvert^2\kappa - \lambda\kappa = 0$ | Euler–Lagrange in parallel frame | Thm 4.11 |
+| Total torsion | $\mathcal{P}(W_a) = \cos\mathcal{T}_W\, W_b + \sin\mathcal{T}_W\, T(b) \times W_b$ | holonomy, area enclosed by the tangent indicatrix | Def 5.2 |
+| Variation of total torsion | $\dot{\mathcal{T}}_W = \int\langle Y, T \times T''\rangle\, ds$ | commuting derivatives | Thm 5.3–5.4 |
+| Elastic curve in $\mathbb{R}^3$ | $\gamma'' = (a \times \gamma + b) \times \gamma'$ | two multipliers, first integrals | Thm 5.7 |
+| Vortex filament flow | $\dot\gamma = \gamma' \times \gamma''$ | Hasimoto gauge, cubic NLS | Thm 5.8 |
+| Rigidly moving filaments | $\gamma' \times \gamma'' = \mu\gamma' + a \times \gamma + b$ | infinitesimal rigid motions | Thm 5.10 |
+| Twist of a framed curve | $\tau = \langle N', T \times N\rangle$ | $N = \cos\eta\, Z + \sin\eta\, T \times Z$ | Thm 5.13 |
+| Twisted wire (Kirchhoff rod) | $B + cS$, $S = \frac12\int\tau^2 ds$ | twist-only variations | Thm 5.17 |
+| Frenet normal | $T' = -\kappa_f N$ | power-series factorization | Thm 5.19 |
+
+---
+
+## 🧪 9. Check Your Understanding
+
+* Why is the tangential part of $Z'$ forced to be $-\langle Z, T'\rangle T$? — *Differentiate $\langle Z, T\rangle = 0$.*
+* A space curve has curvature function on the line $\kappa_1 = 2$. What do you know about it? — *It lies on a sphere of radius $\tfrac12$ (Thm 4.12 with $a = e_1$).*
+* What is the total torsion of a closed planar curve? — *Zero: the constant vector $e_3$ is a parallel normal field.*
+* By what angle does one turn of a helix with $r = h$ rotate a parallel normal vector? — *$2\pi(1 - 1/\sqrt2) \approx 1.84$ rad $\approx 105°$, the area of the cap swept by the tangent.*
+* How fast does a smoke ring of radius $2$ move under the da Rios flow? — *With speed $\tfrac12$ (the curvature), along its axis.*
+* Does the twisting modulus $c$ change the possible shapes of an elastic framed curve? — *No; the shapes are always elastic curves, and $c$ only sets the constant torsion $\tau$ (Thm 5.17).*
+
+> 🔗 **Connections on this site**: [elastic curves and bending energy](32_dg_curves_elastica.html) (Chapters 1–2, where $B$ and torsion-free elastica start) · [plane curves](33_dg_plane_curves.html) (the $n = 2$ case of the curvature function) · [surfaces and curvature](35_dg_surfaces_curvature.html) and [Gauss–Bonnet for closed surfaces](36_dg_gauss_bonnet_closed.html) (parallel transport on surfaces) · [Gauss–Bonnet](06_gauss_bonnet.html) (holonomy equals enclosed curvature) · [Berry phase and holonomy](24_qm_born_oppenheimer_berry.html) (the quantum version of total torsion) · [Gross–Pitaevskii and NLS](26_qm_mean_field_fock.html) (the same cubic NLS as Hasimoto's) · [heavy symmetric top](17_lagrangian_mechanics_inertia.html) (Kirchhoff's analogy) · [Hamiltonian mechanics](18_hamiltonian_quantum_transition.html) (vortex filaments as a Hamiltonian system).
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🧬 Просторне криве: паралелни репери, торзија и вртложне нити
+
+> 🧭 **Део IV · Вођено читање Пинкала и Гроса (Pinkall & Gross)** — поглавља 4–5 књиге. Почните од [мапе Дела IV](31_dg_map.html).
+
+У равни један број у свакој тачки, означена кривина, говори све о кривој (видите [равне криве](33_dg_plane_curves.html)). У простору крива може и да се **увија**, а класични одговор (Френеов (Frenet) репер са кривином и торзијом) отказује управо тамо где се крива исправља. Пинкал и Грос иду другим путем: нормални вектор се носи дуж криве **тако да се не окреће око тангенте** (*паралелно нормално поље*), а свако савијање се мери у односу на тај репер без увијања. Из тога произлазе комплексна функција кривине која одређује криву, „укупна торзија“ која је заправо **угао холономије**, једначине еластичних жица у 3D и Хасимотово (Hasimoto) откриће да покретни димни прстен поштује **нелинеарну Шредингерову (Schrödinger) једначину**.
+
+Договор: криве су параметризоване дужином лука $s$ (јединична брзина), $T = \gamma'$ је јединични тангентни вектор, прим означава $d/ds$, а тачка $d/dt$ (време или параметар варијације). „P&G Теор. 4.3“ упућује на нумерацију у књизи.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Нормална поља**: векторска поља $Z(s)$ дуж криве са $\langle Z, T\rangle = 0$; у свакој тачки она живе у $(n-1)$-димензионом **нормалном простору** $T(s)^\perp$.
+* **Линеарне ОДЈ (Пикар–Линделеф (Picard–Lindelöf))**: линеарни систем $F' = F\,A(s)$ има тачно једно решење за сваку почетну вредност; то је мотор сваког репера на овој страници.
+* **Ротације**: ортогоналне матрице детерминанте $1$, група $SO(n-1)$; у равни ротација $J$ за $90°$ делује као множење са $i$, па је $\mathbb{R}^2 \cong \mathbb{C}$.
+* **Векторски производ и детерминанта**: у $\mathbb{R}^3$ важи $\det(X, Y, W) = \langle X \times Y, W\rangle$, а $T \times Z$ је нормални вектор $Z$ заокренут за $90°$ око $T$.
+* **Варијациони рачун са ограничењима**: критичне тачке енергије савијања, са Лагранжевим (Lagrange) множиоцима, као на [страници о еластичним кривама](32_dg_curves_elastica.html).
+* **Холономија**: ротација коју вектор добије када се паралелно пренесе око затворене петље; иста идеја као [Беријева (Berry) фаза](24_qm_born_oppenheimer_berry.html).
+* **Нелинеарна Шредингерова једначина (NLS)**: $i\psi_t + \psi_{ss} + \tfrac12\lvert\psi\rvert^2\psi = 0$, чувена „солитонска једначина“ (упоредите са Грос–Питаевскијевом (Gross–Pitaevskii) једначином на [страници о средњем пољу](26_qm_mean_field_fock.html)).
+
+---
+
+## ➰ 1. Паралелна нормална поља: ношење вектора без увијања (пог. 4, §4.1)
+
+### А. Основна идеја
+Пустите прстен да клизи дуж савијене жице и нацртајте на њему стрелицу која показује даље од жице. Док се прстен креће, стрелица мора да се нагиње да би остала нормална на жицу, али не мора да се **окреће** око жице. **Паралелно нормално поље** је управо таква стрелица: мења се само онолико колико мора да би остала нормална и никад се не окреће око тангенте. Механички, ланац хомокинетичких зглобова (зглобова константне брзине, као на погонском вратилу аутомобила) управо тако преноси нормалне правце (§5.1).
+
+### Б. Дефиниција и егзистенција (Деф. 4.1–4.2, Теор. 4.3)
+Нека је $\gamma\colon [a,b] \to \mathbb{R}^n$ крива јединичне брзине. Раставите извод нормалног поља $Z$ на тангентни део и нормални део $V$. Диференцирање $\langle Z, T\rangle = 0$ показује да је тангентни део **принудан**:
+
+$$Z' = \lambda\, T + V, \qquad \lambda = \langle Z', T\rangle = -\langle Z, T'\rangle$$
+
+$Z$ се зове **паралелно** ако је $V = 0$, тј. $Z' = \lambda T$: поље се мења само у правцу тангенте, никад „бочно“ унутар нормалног простора.
+
+**Теорема (P&G Теор. 4.3).** За сваки вектор $W \in T(a)^\perp$ постоји тачно једно паралелно нормално поље $Z$ са $Z(a) = W$. Свака два паралелна нормална поља имају константан скаларни производ $\langle Z, Y\rangle$.
+
+Доказ претвара дефиницију у **линеарни проблем са почетним условом**:
+
+$$Z' = \langle Z, T\rangle\, T' - \langle Z, T'\rangle\, T, \qquad Z(a) = W$$
+
+Први сабирак је нула на нормалним пољима; уведен је зато што је тада и само $T$ решење. Рачун у једном реду показује $\langle Z, Y\rangle' = 0$ за свака два решења; избор $Y = T$ показује да решење које крене као нормално **остаје** нормално.
+
+### В. Паралелни пренос (Деф. 4.4)
+Праћење паралелног поља које полази из $W$ дефинише **паралелни пренос**
+
+$$P(s)\colon T(a)^\perp \to T(s)^\perp, \qquad W \mapsto Z(s)$$
+
+Он је линеаран и, по Теор. 4.3, **ортогоналан** (чува дужине и углове). Чува и оријентацију: ако $Z_1, \dots, Z_{n-1}$ крену као позитивно оријентисана база, $\det(Z_1, \dots, Z_{n-1}, T)$ је непрекидна и никад нула, па остаје позитивна. Паралелни пренос је начин „без увијања“ да се сви нормални простори поистовете са првим.
+
+### Г. Паралелне криве и цеви (Деф. 4.5)
+Ако је $Z$ паралелно нормално поље константне дужине $\varepsilon$, онда је
+
+$$(\gamma + Z)' = \big(1 - \langle Z, T'\rangle\big)\, T$$
+
+па је по Коши–Шварцовој (Cauchy–Schwarz) неједнакости **паралелна крива** $\gamma + Z$ регуларна чим је $\varepsilon \cdot \max\lvert T'\rvert < 1$; она чак има исти јединични тангентни вектор као $\gamma$. Ако се на овај начин пренесе мала кружница из $T(a)^\perp$, добија се **цев** око криве. Све 3D слике кривих у књизи нацртане су овако, а једна тачка кружнице оставља дуж цеви траку која се никад не увија.
+
+---
+
+## 🧮 2. Функција кривине криве у Rⁿ (пог. 4, §4.2–4.3)
+
+### А. Основна идеја
+У равни је $T' = \kappa J T$ са једним бројем $\kappa$. У $\mathbb{R}^n$ вектор $T'(s)$ лежи у нормалном простору $T(s)^\perp$, који се непрестано помера. **Пренесите га назад** у фиксни простор $T(a)^\perp \cong \mathbb{R}^{n-1}$ и добијате једну векторску функцију $\kappa\colon [a,b] \to \mathbb{R}^{n-1}$. За просторне криве ($n = 3$) то је пар $(\kappa_1, \kappa_2)$, односно једна **комплексна** функција $\psi = \kappa_1 + i\kappa_2$.
+
+### Б. Хасимотова кривина и функција кривине (Теор. 4.6, Деф. 4.8)
+
+$$P(s)\,\Psi(s) = -T'(s), \qquad \Psi = \kappa_1 W_1 + \dots + \kappa_{n-1} W_{n-1}$$
+
+Књига $\Psi$ назива **Хасимотовом кривином**, а $\kappa = (\kappa_1, \dots, \kappa_{n-1})$ **функцијом кривине** криве $\gamma$. Други избор базе је ротира: $\tilde\kappa = A\kappa$ са $A \in SO(n-1)$ (Теор. 4.9). За $n = 2$ база је јединствена и $\kappa$ је обична означена кривина; знак минус је договор који обезбеђује слагање са $T' = \kappa J T$.
+
+> 📌 **Индекс параметара**:
+> * $P(s)$: паралелни пренос из $T(a)^\perp$ у $T(s)^\perp$
+> * $\Psi(s) \in T(a)^\perp$: вектор кривине $-T'(s)$ пренесен назад у почетни нормални простор
+> * $W_1, \dots, W_{n-1}$: позитивно оријентисана ортонормирана база простора $T(a)^\perp$, тј. $\det(W_1, \dots, W_{n-1}, T(a)) = 1$
+> * $\kappa_j$: координате вектора $\Psi$; у $\mathbb{R}^3$ још и $\psi = \kappa_1 + i\kappa_2$
+
+### В. Једначине репера и основна теорема (Теор. 4.7, 4.10)
+Нека су $Z_j$ паралелна нормална поља са $Z_j(a) = W_j$. Тада покретни репер $(Z_1, \dots, Z_{n-1}, T)$ задовољава
+
+$$Z_j' = \kappa_j\, T \quad (j = 1, \dots, n-1), \qquad T' = -\sum_{j=1}^{n-1} \kappa_j Z_j$$
+
+У матричном облику $F = (Z_1, \dots, Z_{n-1}, T)$ решава $F' = F A(s)$ са косо-симетричном матрицом чији се једини ненула елементи налазе у последњој врсти и колони:
+
+$$A = \begin{pmatrix} 0 & \cdots & 0 & -\kappa_1 \\ \vdots & & \vdots & \vdots \\ 0 & \cdots & 0 & -\kappa_{n-1} \\ \kappa_1 & \cdots & \kappa_{n-1} & 0 \end{pmatrix}$$
+
+**Теорема (P&G Теор. 4.10).** За сваку глатку $\kappa\colon [a,b] \to \mathbb{R}^{n-1}$ постоји крива јединичне брзине са функцијом кривине $\kappa$, јединствена до на кретање које чува оријентацију, $\tilde\gamma = A\gamma + b$ са $A \in SO(n)$.
+
+Рецепт је конструктиван: решите линеарну ОДЈ за $F$ из ортонормираног почетка, па интеграцијом добијте $\gamma(s) = p + \int_a^s T$.
+
+> 🛠️ **Метода — трик Грамове (Gram) матрице**: зашто репер остаје ортонормиран? Скаларни производи $\langle T, T\rangle$, $\langle T, Z_j\rangle$, $\langle Z_i, Z_j\rangle$ задовољавају сопствени линеарни систем ОДЈ. Константе $1$, $0$, $\delta_{ij}$ га решавају уз праве почетне вредности, па по јединствености оне **јесу** решење. Исти трик доказује Теор. 4.3.
+
+### Г. Изводи у паралелном реперу (§4.3)
+Сложите паралелна поља у матрицу $\mathcal{Z} = (Z_1, \dots, Z_{n-1})$ формата $n \times (n-1)$ и запишите свако нормално поље као $Y = \mathcal{Z} y$ са $y\colon [a,b] \to \mathbb{R}^{n-1}$. Тада
+
+$$Y' = \langle \kappa, y\rangle\, T + \mathcal{Z} y'$$
+
+У паралелном реперу диференцирање нормалног поља своди се на диференцирање његових координата, уз један тангентни сабирак. Примењено на $T' = -\mathcal{Z}\kappa$ то даје
+
+$$T'' = -\lvert\kappa\rvert^2 T - \mathcal{Z}\kappa', \qquad T''' = -3\langle\kappa, \kappa'\rangle T + \mathcal{Z}\big(\lvert\kappa\rvert^2\kappa - \kappa''\big)$$
+
+### Д. Читање геометрије из κ (Теор. 4.12)
+* $\kappa \equiv 0$ ако и само ако $\gamma$ лежи на правој.
+* $\kappa$ је ненула константа ако и само ако $\gamma$ лежи на кружници.
+* Слика функције $\kappa$ лежи у хиперравни кроз $0$ ако и само ако $\gamma$ лежи у хиперравни. За $n = 3$: $\kappa$ се креће по правој кроз координатни почетак тачно за **равне** криве.
+* Слика функције $\kappa$ лежи у хиперравни $\langle a, \kappa\rangle = 1/r$ (са $\lvert a\rvert = 1$) која не пролази кроз почетак ако и само ако $\gamma$ лежи на **сфери** полупречника $r$.
+
+Случај сфере стаје у један ред. По формули за $Y'$ са константним $y = a$:
+
+$$\big(\gamma - r\,\mathcal{Z}a\big)' = T - r\,\langle \kappa, a\rangle\, T = 0$$
+
+па је $m = \gamma - r\mathcal{Z}a$ фиксна тачка и $\lvert\gamma - m\rvert = r\lvert\mathcal{Z}a\rvert = r$: крива остаје на сфери са центром $m$.
+
+### Ђ. Еластичне криве без торзије (Теор. 4.11)
+**Еластична крива без торзије** је критична тачка енергије савијања $B = \tfrac12\int \lvert T'\rvert^2 ds$ при фиксној дужини (P&G Деф. 2.22, видите [страницу о еластичним кривама](32_dg_curves_elastica.html)). Њена векторска једначина четвртог реда у паралелном реперу постаје
+
+$$\kappa'' + \frac{\lvert\kappa\rvert^2}{2}\,\kappa - \lambda\,\kappa = 0$$
+
+за неку константу $\lambda$ (напетост, тј. Лагранжев множилац дужине). За $n = 2$ ово је једначина равне еластике $\kappa'' + \tfrac12\kappa^3 - \lambda\kappa = 0$; у $\mathbb{R}^3$ то је иста једначина за комплексну функцију $\psi$.
+
+> ⚠️ **Договор о знаку**: књига овде штампа $+\lambda\kappa$; уврштавање у Теор. 2.23 онако како је исписана даје $-\lambda\kappa$, знак који се користи на [страници о равним кривама](33_dg_plane_curves.html). Преименовање $\lambda \to -\lambda$ преводи једно у друго.
+
+> 💡 **Интуиција**: прочитајте $\kappa'' = -\big(\tfrac12\lvert\kappa\rvert^2 - \lambda\big)\kappa$ као Њутнов (Newton) закон: тачка $\kappa(s)$ креће се у $\mathbb{R}^{n-1}$ под дејством **централне силе**, а дужина лука игра улогу времена. Тражење еластичних кривих постаје задатак класичне механике.
+
+### Е. Решен пример: завојница у оба репера
+Узмимо завојницу (хеликс)
+
+$$\gamma(s) = \Big(r\cos\frac{s}{c},\; r\sin\frac{s}{c},\; \frac{h s}{c}\Big), \qquad c = \sqrt{r^2 + h^2}$$
+
+Њена класична кривина је $k = r/c^2$, а класична торзија $\tau = h/c^2$. Френеова нормала $n$ показује ка оси, а $b = T \times n$ је бинормала. Паралелно нормално поље које полази из $n(0)$ окреће се **уназад** у односу на Френеов репер брзином $\tau$:
+
+$$Z(s) = \cos(\tau s)\, n(s) - \sin(\tau s)\, b(s), \qquad \psi(s) = -k\, e^{i\tau s} = k\, e^{i(\tau s + \pi)}$$
+
+Дакле, функција кривине завојнице је **кружница полупречника $k$** у $\psi$-равни, коју она обилази угаоном брзином $\tau$. Слика приказује оба нормална поља у пет тачака и одговарајуће тачке функције $\psi$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+<text x="20" y="30" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="600">Завојница: два репера</text>
+<polyline points="84.0,96.9 85.8,96.8 87.7,96.7 89.5,96.7 91.4,96.8 93.2,96.9 95.0,97.1 96.8,97.3 98.6,97.6" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.3" stroke-linecap="round"/>
+<polyline points="126.3,227.9 125.4,227.8 124.6,227.5 123.8,227.2 123.1,226.8 122.3,226.4 121.6,225.9 120.8,225.4 120.1,224.8 119.5,224.1 118.8,223.4 118.1,222.6 117.5,221.8 116.9,220.9 116.4,220.0 115.8,219.0 115.3,218.0 114.8,216.9 114.4,215.8 114.0,214.6 113.6,213.4 113.2,212.2 112.9,210.8 112.6,209.5 112.4,208.1 112.2,206.7 112.0,205.2 111.8,203.7 111.7,202.2 111.7,200.6 111.6,199.0 111.6,197.4 111.7,195.7 111.8,194.1 111.9,192.4 112.1,190.6 112.3,188.9 112.6,187.1 112.9,185.3 113.2,183.5 113.6,181.7 114.0,179.9 114.5,178.1 115.0,176.2 115.6,174.4 116.2,172.5 116.8,170.7 117.5,168.8 118.2,167.0 119.0,165.1 119.8,163.3 120.6,161.5 121.5,159.7 122.4,157.8 123.4,156.0 124.4,154.3 125.5,152.5 126.5,150.7 127.7,149.0 128.8,147.3 130.0,145.6 131.3,144.0 132.5,142.4 133.8,140.8 135.2,139.2 136.5,137.7 137.9,136.2 139.4,134.7 140.8,133.3 142.3,131.9 143.8,130.5 145.4,129.2 147.0,128.0 148.6,126.7 150.2,125.6 151.8,124.4 153.5,123.4 155.2,122.3 156.9,121.3 158.6,120.4 160.3,119.5 162.1,118.7 163.9,117.9 165.6,117.2 167.4,116.6 169.3,116.0 171.1,115.4 172.9,114.9 174.7,114.5 176.6,114.1 178.4,113.8 180.2,113.6 182.1,113.4 183.9,113.3 185.8,113.2 187.6,113.2 189.4,113.2 191.3,113.3 193.1,113.5 194.9,113.7 196.7,114.0" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.3" stroke-linecap="round"/>
+<polyline points="224.3,244.4 223.5,244.2 222.7,244.0 221.9,243.6 221.1,243.3 220.4,242.9 219.6,242.4 218.9,241.8 218.2,241.2 217.5,240.6 216.9,239.9 216.2,239.1 215.6,238.3 215.0,237.4 214.5,236.5 213.9,235.5 213.4,234.5 212.9,233.4 212.5,232.3 212.1,231.1 211.7,229.9 211.3,228.6 211.0,227.3 210.7,225.9 210.4,224.6 210.2,223.1 210.0,221.7 209.9,220.2 209.8,218.6 209.7,217.1 209.7,215.5 209.7,213.8 209.8,212.2 209.9,210.5 210.0,208.8 210.2,207.1 210.4,205.3 210.6,203.6 210.9,201.8 211.3,200.0 211.7,198.2 212.1,196.4 212.6,194.5 213.1,192.7 213.6,190.8 214.2,189.0 214.9,187.1 215.6,185.3 216.3,183.4 217.0,181.6 217.8,179.8 218.7,177.9 219.6,176.1 220.5,174.3 221.5,172.5 222.5,170.7 223.5,168.9 224.6,167.2 225.7,165.5 226.9,163.8 228.1,162.1 229.3,160.4 230.6,158.8 231.9,157.2 233.2,155.6 234.6,154.1 236.0,152.6 237.4,151.1 238.9,149.7 240.4,148.3 241.9,147.0 243.5,145.7 245.0,144.4 246.6,143.2 248.3,142.0 249.9,140.9 251.6,139.8 253.2,138.8 255.0,137.8 256.7,136.9 258.4,136.0 260.2,135.2 261.9,134.4 263.7,133.7 265.5,133.0 267.3,132.4 269.1,131.9 271.0,131.4 272.8,131.0 274.6,130.6 276.5,130.3 278.3,130.0 280.2,129.8" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.3" stroke-linecap="round"/>
+<line x1="84.0" y1="158.0" x2="280.2" y2="190.9" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+<polyline points="98.6,97.6 100.4,97.9 102.2,98.4 104.0,98.8 105.7,99.4 107.5,100.0 109.2,100.6 110.9,101.3 112.6,102.1 114.3,102.9 115.9,103.8 117.5,104.7 119.1,105.7 120.7,106.7 122.2,107.8 123.8,109.0 125.3,110.2 126.7,111.4 128.1,112.7 129.5,114.0 130.9,115.4 132.3,116.8 133.6,118.3 134.8,119.8 136.1,121.4 137.3,123.0 138.4,124.6 139.5,126.3 140.6,128.0 141.7,129.7 142.7,131.4 143.6,133.2 144.6,135.1 145.5,136.9 146.3,138.8 147.1,140.7 147.9,142.6 148.6,144.5 149.3,146.4 149.9,148.4 150.5,150.4 151.1,152.4 151.6,154.4 152.1,156.4 152.5,158.4 152.9,160.4 153.2,162.4 153.5,164.4 153.8,166.4 154.0,168.4 154.2,170.5 154.3,172.4 154.4,174.4 154.4,176.4 154.4,178.4 154.4,180.3 154.4,182.3 154.3,184.2 154.1,186.1 153.9,187.9 153.7,189.8 153.5,191.6 153.2,193.4 152.8,195.1 152.5,196.9 152.1,198.6 151.7,200.2 151.2,201.9 150.8,203.5 150.2,205.0 149.7,206.5 149.1,208.0 148.5,209.4 147.9,210.8 147.3,212.1 146.6,213.4 145.9,214.7 145.2,215.9 144.5,217.0 143.8,218.1 143.0,219.2 142.2,220.1 141.4,221.1 140.6,222.0 139.8,222.8 139.0,223.5 138.2,224.3 137.3,224.9 136.5,225.5 135.6,226.0 134.8,226.5 133.9,226.9 133.0,227.3 132.2,227.6 131.3,227.8 130.5,228.0 129.6,228.1 128.8,228.2 127.9,228.1 127.1,228.1 126.3,227.9" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="1" stroke-linecap="round"/>
+<polyline points="196.7,114.0 198.5,114.4 200.3,114.8 202.1,115.3 203.8,115.8 205.6,116.4 207.3,117.1 209.0,117.8 210.7,118.5 212.3,119.3 214.0,120.2 215.6,121.2 217.2,122.1 218.8,123.2 220.3,124.3 221.8,125.4 223.3,126.6 224.8,127.9 226.2,129.1 227.6,130.5 229.0,131.9 230.3,133.3 231.6,134.8 232.9,136.3 234.1,137.8 235.3,139.4 236.5,141.0 237.6,142.7 238.7,144.4 239.7,146.1 240.8,147.9 241.7,149.7 242.7,151.5 243.5,153.3 244.4,155.2 245.2,157.1 246.0,159.0 246.7,160.9 247.4,162.9 248.0,164.9 248.6,166.8 249.2,168.8 249.7,170.8 250.1,172.8 250.6,174.8 250.9,176.8 251.3,178.9 251.6,180.9 251.8,182.9 252.1,184.9 252.2,186.9 252.4,188.9 252.5,190.9 252.5,192.9 252.5,194.8 252.5,196.8 252.4,198.7 252.3,200.6 252.2,202.5 252.0,204.4 251.8,206.2 251.5,208.0 251.2,209.8 250.9,211.6 250.6,213.3 250.2,215.0 249.8,216.7 249.3,218.3 248.8,219.9 248.3,221.5 247.8,223.0 247.2,224.4 246.6,225.9 246.0,227.3 245.4,228.6 244.7,229.9 244.0,231.1 243.3,232.3 242.6,233.5 241.8,234.6 241.1,235.6 240.3,236.6 239.5,237.5 238.7,238.4 237.9,239.2 237.1,240.0 236.2,240.7 235.4,241.4 234.6,241.9 233.7,242.5 232.8,243.0 232.0,243.4 231.1,243.7 230.3,244.0 229.4,244.3 228.5,244.4 227.7,244.5 226.8,244.6 226.0,244.6 225.2,244.5 224.3,244.4" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="1" stroke-linecap="round"/>
+<line x1="84.0" y1="96.9" x2="84.0" y2="137.8" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><polygon points="84.0,145.8 80.0,137.8 88.0,137.8" fill="#fbbf24"/>
+<line x1="84.0" y1="96.9" x2="84.0" y2="137.8" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/><polygon points="84.0,145.8 80.0,137.8 88.0,137.8" fill="#f472b6"/>
+<circle cx="84.0" cy="96.9" r="3.5" fill="#e2e8f0"/>
+<text x="71.0" y="86.9" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">1</text>
+<line x1="133.0" y1="227.3" x2="133.0" y2="186.4" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><polygon points="133.0,178.4 137.0,186.4 129.0,186.4" fill="#fbbf24"/>
+<line x1="133.0" y1="227.3" x2="100.7" y2="204.0" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/><polygon points="94.2,199.4 103.1,200.8 98.4,207.3" fill="#f472b6"/>
+<circle cx="133.0" cy="227.3" r="3.5" fill="#e2e8f0"/>
+<text x="146.0" y="247.3" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">2</text>
+<line x1="182.1" y1="113.4" x2="182.1" y2="154.2" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><polygon points="182.1,162.2 178.1,154.2 186.1,154.2" fill="#fbbf24"/>
+<line x1="182.1" y1="113.4" x2="166.9" y2="89.8" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/><polygon points="162.6,83.0 170.3,87.6 163.5,91.9" fill="#f472b6"/>
+<circle cx="182.1" cy="113.4" r="3.5" fill="#e2e8f0"/>
+<text x="195.1" y="103.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">3</text>
+<line x1="231.1" y1="243.7" x2="231.1" y2="202.9" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><polygon points="231.1,194.9 235.1,202.9 227.1,202.9" fill="#fbbf24"/>
+<line x1="231.1" y1="243.7" x2="230.1" y2="284.5" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/><polygon points="229.9,292.5 226.1,284.4 234.1,284.6" fill="#f472b6"/>
+<circle cx="231.1" cy="243.7" r="3.5" fill="#e2e8f0"/>
+<text x="244.1" y="263.7" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">4</text>
+<line x1="280.2" y1="129.8" x2="280.2" y2="170.7" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><polygon points="280.2,178.7 276.2,170.7 284.2,170.7" fill="#fbbf24"/>
+<line x1="280.2" y1="129.8" x2="293.5" y2="116.1" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/><polygon points="299.0,110.4 296.3,118.9 290.6,113.3" fill="#f472b6"/>
+<circle cx="280.2" cy="129.8" r="3.5" fill="#e2e8f0"/>
+<text x="267.2" y="119.8" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">5</text>
+<line x1="358" y1="60" x2="358" y2="285" stroke="#94a3b8" stroke-opacity="0.3" stroke-width="1"/>
+<text x="448" y="58" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">функција кривине κ</text>
+<line x1="360" y1="165" x2="536" y2="165" stroke="#94a3b8" stroke-width="1"/>
+<line x1="448" y1="250" x2="448" y2="80" stroke="#94a3b8" stroke-width="1"/>
+<text x="524" y="183" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">κ₁</text>
+<text x="426" y="91" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">κ₂</text>
+<circle cx="448" cy="165" r="62" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="386.0" cy="165.0" r="5" fill="#f472b6"/>
+<text x="373.3" y="187.6" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">1</text>
+<circle cx="416.5" cy="218.4" r="5" fill="#f472b6"/>
+<text x="426.1" y="242.8" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">2</text>
+<circle cx="478.0" cy="219.3" r="5" fill="#f472b6"/>
+<text x="500.4" y="225.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">3</text>
+<circle cx="510.0" cy="166.7" r="5" fill="#f472b6"/>
+<text x="523.2" y="152.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">4</text>
+<circle cx="481.0" cy="112.5" r="5" fill="#f472b6"/>
+<text x="472.0" y="95.8" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">5</text>
+<text x="448" y="267" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">полупречник k, угао τs + π</text>
+<line x1="24" y1="300" x2="48" y2="300" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+<text x="56" y="304" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5">Френеова нормала</text>
+<line x1="184" y1="300" x2="208" y2="300" stroke="#f472b6" stroke-width="2.5" stroke-linecap="round"/>
+<text x="216" y="304" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5">паралелна нормала</text>
+</svg>
+</div>
+
+Уопштено, где год постоји Френеов репер, важи (Одељак 6 показује зашто)
+
+$$\psi(s) = k(s)\, e^{\,i\left(\theta_0 + \int_a^s \tau(\sigma)\, d\sigma\right)}$$
+
+**Модуо** функције $\psi$ је обична кривина, а њена **фаза** се окреће брзином торзије. То је Хасимотова трансформација.
+
+> 🔗 **Додирне тачке са математиком**: линеарне ОДЈ и Лијева (Lie) алгебра $\mathfrak{so}(n)$ косо-симетричних матрица, покретни репери, инверзни проблеми (реконструкција криве из њене кривине), механика централних сила.
+
+---
+
+## 🔄 3. Укупна торзија и холономија (увод пог. 5, §5.1)
+
+### А. Нормални пренос и угао укупне торзије (Деф. 5.1–5.2)
+Од сада је $n = 3$, па су нормални простори **равни**. Пренос од прве до последње нормалне равни даје **нормални пренос** $\mathcal{P}\colon T(a)^\perp \to T(b)^\perp$, $X \mapsto Z(b)$. Ланац хомокинетичких зглобова ради исто: окренете ли улазно вратило за угао $\alpha$, излазно се окрене за исти угао $\alpha$. Зато је $\mathcal{P}$ описан **једним углом**. Изаберите јединичне референтне векторе $W_a \in T(a)^\perp$ и $W_b \in T(b)^\perp$; **укупна торзија** $\mathcal{T}_W$ дефинише се са
+
+$$\mathcal{P}(W_a) = \cos\mathcal{T}_W\; W_b + \sin\mathcal{T}_W\; T(b) \times W_b, \qquad \mathcal{T}_W \in \mathbb{R}/2\pi\mathbb{Z}$$
+
+Уз дужину и енергију савијања, то је трећа природна „величина“ просторне криве.
+
+> 📌 **Индекс параметара**:
+> * $\mathcal{P}$: нормални пренос (паралелни пренос од почетка до краја)
+> * $W_a, W_b$: изабрани јединични вектори у првој и последњој нормалној равни
+> * $T(b) \times W_b$: $W_b$ заокренут за $90°$ око крајње тангенте
+> * $\mathcal{T}_W$: угао укупне торзије, дефинисан по модулу $2\pi$
+
+### Б. Холономија: обилазак затворене петље
+За **затворену** криву је $T(b) = T(a)$, па $\mathcal{P}$ пресликава раван $T(a)^\perp$ у саму себе и представља **ротацију**. Уз $W_b = W_a$ њен угао не зависи од $W_a$; то је укупна торзија $\mathcal{T}(\gamma)$ затворене криве. Геометријским језиком, $\mathcal{T}(\gamma)$ је **холономија** паралелног преноса: обиђите петљу једном носећи вектор без икаквог увијања, вратите се у исту нормалну раван — и вектор је заокренут.
+
+* Затворена **равна** крива има $\mathcal{T}(\gamma) = 0$: константни вектор $e_3$ је паралелно нормално поље.
+* Књига приказује затворене ланце хомокинетичких зглобова (Сл. 5.1). Чвор детелина са ненула укупном торзијом уопште се не може сложити од таквих зглобова: последњи зглоб стиже заокренут за $\mathcal{T}(\gamma)$ и не поклапа се са првим (Сл. 5.2).
+
+### В. Холономија = површина коју опише тангента
+Ево лепог начина да се израчуна $\mathcal{T}(\gamma)$ (користи Гаус–Бонеову (Gauss–Bonnet) теорему, коју књига развија у поглављима 10–11; видите и [Гаус–Бонеову теорему](06_gauss_bonnet.html)). **Тангентна индикатриса** $s \mapsto T(s)$ је крива на јединичној сфери $S^2$, а нормална раван $T(s)^\perp$ је управо **тангентна раван сфере** у тачки $T(s)$. Услов $Z' = \lambda T$ каже да се $Z$ мења само у правцу нормалном на сферу, а то је тачно Леви-Чивитин (Levi-Civita) паралелни пренос дуж индикатрисе на $S^2$. Пошто $S^2$ има Гаусову кривину $1$, Гаус–Бонеова теорема даје
+
+$$\mathcal{T}(\gamma) \equiv \operatorname{Area}(\Omega) \pmod{2\pi}$$
+
+где је $\Omega \subset S^2$ област коју индикатриса ограђује (са њене леве стране).
+
+**Пример.** Један завој завојнице из Одељка 2 није затворен, али је $T(b) = T(a)$, па је његов нормални пренос опет ротација. Индикатриса је упоредник са $\cos\theta = \langle T, e_3\rangle = h/c$, који ограђује калоту површине $2\pi(1 - h/c)$. Дакле, један завој завојнице заокреће паралелни нормални вектор за угао $2\pi(1 - h/c)$.
+
+> 🎯 **Зашто је ово занимљиво физичару**: линеарно поларизована светлост у оптичком влакну носи правац поларизације као нормални вектор који се, у доброј апроксимацији, паралелно преноси. Намотајте влакно у завојницу и поларизација излази заокренута за просторни угао који опише тангента. То је било једно од првих посматрања геометријске (Беријеве) фазе (Томита и Чао (Tomita & Chiao), 1986). Беријева фаза спина ½ на [страници о Борн–Опенхајмеру (Born–Oppenheimer)](24_qm_born_oppenheimer_berry.html) једнака је минус половини ове исте класичне холономије.
+
+### Г. Како се укупна торзија мења при варијацији (Теор. 5.3–5.4)
+Нека је $\gamma_t$ варијација криве $\gamma$ са варијационим векторским пољем $Y = \dot\gamma$, и нека се референтни вектори $W_a(t), W_b(t)$ такође мењају. Тада
+
+$$\frac{d}{dt}\Big|_{t=0}\mathcal{T}_W = \langle \dot W_a, T(a)\times W_a\rangle - \langle \dot W_b, T(b)\times W_b\rangle - \int_a^b \det(T, T', \dot T)\, ds$$
+
+За варијације које мирују у близини крајева, парцијална интеграција ово претвара у
+
+$$\frac{d}{dt}\Big|_{t=0}\mathcal{T}_W = \int_a^b \big\langle Y,\; T \times T''\big\rangle\, ds$$
+
+Дакле, $T \times T''$ је **градијент укупне торзије**, као што је $-T'$ градијент дужине. Кључна лема (Теор. 5.4) каже да за фамилију паралелних јединичних нормалних поља $Z_t$ важи
+
+$$\langle \dot Z, T \times Z\rangle' = \det(T, \dot T, T')$$
+
+> 🛠️ **Метода — изводи који комутирају**: извод по времену и извод по дужини лука комутирају; развој вектора $\dot Z$ у ортонормираном реперу $(T, Z, T \times Z)$ тада изражава брзину увијања пренесеног вектора само преко $T$.
+
+> 🔗 **Додирне тачке са математиком**: холономија конексија, Леви-Чивитин пренос на $S^2$, Гаус–Бонеова теорема, формуле прве варијације.
+
+---
+
+## 🌀 4. Еластичне криве у R³ (§5.2)
+
+### А. Дефиниција (Деф. 5.6)
+Крива $\gamma\colon [a,b] \to \mathbb{R}^3$ је **еластична крива** ако је критична тачка енергије савијања $B$ уз ограничења **фиксне дужине** $L$ и **фиксног нормалног преноса** $\mathcal{P}$ (тј. фиксне укупне торзије). Два ограничења, два Лагранжева множиоца: $\lambda$ за дужину (напетост) и $\mu$ за укупну торзију. Еластичне криве без торзије из Одељка 2 су случај у коме је ограничена само дужина.
+
+### Б. Шест еквивалентних једначина (Теор. 5.7)
+За криву јединичне брзине следеће је еквивалентно (са константама $\lambda, \mu \in \mathbb{R}$ и константним векторима $a, b \in \mathbb{R}^3$):
+
+* (i) $\gamma$ је еластична.
+* (ii) **Ојлер–Лагранжева (Euler–Lagrange) једначина**, градијент савијања $+$ напетост $+$ градијент укупне торзије:
+
+$$T''' - \langle T''', T\rangle T + \tfrac32\lvert T'\rvert^2 T' - \mu\, T \times T'' - \lambda T' = 0$$
+
+* (iii) иста једначина **једном интегрисана**; интеграциона константа $a$ је вектор (физички, сила коју жица преноси):
+
+$$T'' + \tfrac32\lvert T'\rvert^2 T - \mu\, T \times T' - \lambda T + a = 0$$
+
+* (iv) део једначине (iii) ортогоналан на $T$: $T'' - \langle T'', T\rangle T + a - \langle a, T\rangle T - \mu\, T\times T' = 0$.
+* (v) **друга интеграција**, после векторског множења са $T$:
+
+$$\gamma' \times \gamma'' = \mu\,\gamma' + a \times \gamma + b$$
+
+* (vi) векторско множење (v) са $\gamma'$ уклања $\mu$:
+
+$$\gamma'' = (a \times \gamma + b) \times \gamma'$$
+
+> 🛠️ **Метода — први интеграли**: сваки корак или интегрише тачан извод или векторски множи са $T$ (чиме уклања тангентни део). Тако једначина четвртог реда за $\gamma$ постаје једначина другог реда са неколико интеграционих константи.
+
+### В. Кирхофова кинетичка аналогија
+Густав Кирхоф (Gustav Kirchhoff) приметио је крајем 1850-их да су једначине (ii)–(iii) за $T(s)$ једначине кретања **осе тешке симетричне чигре**, са дужином лука у улози времена: вектор $a$ игра улогу гравитације, а $\mu$ је повезано са спином. Док ходате дуж еластичне жице, њена тангента се клати и прецесира као жироскоп (Сл. 5.4 у књизи је фотографија осе жироскопа са дугом експозицијом). Сама тешка чигра обрађена је на [страници о Лагранжевој механици](17_lagrangian_mechanics_inertia.html).
+
+### Г. Магнетна слика и Бернулијева еластика
+Једначина (vi) је Њутнов закон за наелектрисану честицу јединичне брзине у **линеарном магнетном пољу** $B(p) = a \times p + b$ (сила је нормална на брзину; знак наелектрисања је урачунат у $a$ и $b$). Један посебан случај враћа најстарији резултат о еластичним кривама. Нека је $b = 0$, $a \neq 0$, и нека $a$, као и почетна тачка и почетна брзина криве $\gamma$, леже у равни $z = 0$. Тада $g = \langle e_3, \gamma\rangle$ задовољава линеарну једначину $g'' = \langle \gamma', a\rangle g$ са $g = g' = 0$ на почетку, па је $g \equiv 0$ и крива је **равна**. У равни се (vi) своди на
+
+$$\kappa = \langle \gamma, J a\rangle$$
+
+Кривина је сразмерна **растојању од фиксне праве** (праве кроз координатни почетак у правцу $a$). То је управо опис еластичне криве који је дао Јакоб Бернули (Jakob Bernoulli) 1691. године.
+
+> 💡 **Интуиција**: гурните два краја танке челичне траке једно ка другом дуж праве. У свакој тачки момент савијања је сила пута крак, тј. сразмеран растојању од те праве, а кривина је сразмерна моменту савијања. То је $\kappa = \langle\gamma, Ja\rangle$ исказано речима.
+
+### Д. Решен пример: завојница је еластична
+За завојницу из Одељка 2 је $\gamma' \times \gamma'' = k\, b = \frac{r}{c^3}\big(h\sin\frac{s}{c},\, -h\cos\frac{s}{c},\, r\big)$, и непосредно се проверава да (v) важи са
+
+$$\mu = 0, \qquad a = -\frac{h}{c^3}\, e_3, \qquad b = \frac{r^2}{c^3}\, e_3$$
+
+Дакле, свака завојница је еластична крива у $\mathbb{R}^3$. Њено „магнетно поље“ $a \times p + b$ је вртлог око осе плус хомогено поље дуж ње.
+
+---
+
+## 💨 5. Ток вртложне нити и нелинеарна Шредингерова једначина (§5.3)
+
+### А. Физика и историја
+**Вртложна нит** је танка цев концентрисане вртложности у флуиду, као што су торнадо или димни прстен. Лорд Келвин (Kelvin) проучавао је мале таласе на правој нити 1880. године; Луиђи Санте да Риос (Luigi Sante da Rios), ученик Тулија Леви-Чивите, нашао је једначину еволуције 1906; Хиденори Хасимото повезао ју је са нелинеарном Шредингеровом једначином 1972; Марсден и Вајнстајн (Marsden, Weinstein) показали су 1983. да је то хамилтонов систем. Предговор књиге додаје да је Леви-Чивита 1932. описао нити које чувају облик, а да су их Лангер и Перлин (Langer, Perline) 1991. препознали као еластичне криве.
+
+### Б. Да Риосова једначина
+
+$$\dot\gamma = \gamma' \times \gamma''$$
+
+Овде је $\gamma_t$ фамилија кривих јединичне брзине. Где постоји Френеов репер, $\gamma' \times \gamma'' = T \times k\,n = k\, b$: **свака тачка се креће у правцу бинормале брзином једнаком кривини** (отуда и називи „бинормални ток“ или „ток димног прстена“). Ток чува јединичну брзину, јер је $\langle\gamma', \dot\gamma'\rangle = \langle\gamma', \gamma' \times \gamma'''\rangle = 0$, па се дужина одржава.
+
+### В. Решен пример: димни прстенови
+За кружницу полупречника $R$ у $xy$-равни, обилажену у позитивном смеру, свака тачка има $\gamma' \times \gamma'' = \frac{1}{R}\, e_3$. Прстен се круто транслира дуж своје осе брзином $1/R$: **мањи прстенови путују брже**, баш као прави димни прстенови. (Да Риосова једначина је идеализација, „апроксимација локалне индукције“, па је слагање квалитативно.) Завојница се истовремено окреће и клизи дуж своје осе, тј. изводи **завојно кретање**.
+
+### Г. Хасимотова теорема (Теор. 5.8)
+За решење да Риосове једначине изаберите референтни вектор $W_t \in T_t(a)^\perp$ у почетној тачки тако да се окреће на одређени начин (избор **калибрације**):
+
+$$\dot W = -\langle W, \dot T(a)\rangle\, T(a) - \tfrac12 \lvert T'(a)\rvert^2\; T(a) \times W$$
+
+Тада функције кривине $\kappa_t$ задовољавају
+
+$$J\dot\kappa + \kappa'' + \frac{\lvert\kappa\rvert^2}{2}\,\kappa = 0 \quad\Longleftrightarrow\quad i\,\psi_t + \psi_{ss} + \frac12\lvert\psi\rvert^2\psi = 0$$
+
+**фокусирајућу кубну нелинеарну Шредингерову једначину** за $\psi = \kappa_1 + i\kappa_2$.
+
+> 📌 **Индекс параметара**:
+> * $\kappa_t(s) \in \mathbb{R}^2$: функција кривине криве $\gamma_t$; $J$: ротација за $90°$, што је на $\psi$ множење са $i$
+> * $\psi_t, \psi_{ss}$: парцијални изводи по времену и по дужини лука
+> * $W$: референтни вектор у почетној тачки; калибрација га окреће око $T(a)$ брзином $-\tfrac12\lvert T'(a)\rvert^2$
+
+**Идеја доказа.** Два састојка. Прво, књиговодствена формула (Теор. 5.5) за временски извод нормалног поља $\mathcal{Z}y = y_1 Z + y_2\, T \times Z$ записаног у покретном паралелном реперу:
+
+$$(\mathcal{Z}y)^{\cdot} = -\langle \mathcal{Z}y, \dot T\rangle\, T + \mathcal{Z}\dot y + \langle \dot Z, T \times Z\rangle\, \mathcal{Z}Jy$$
+
+Друго, избор калибрације заједно са Теор. 5.4 и $\dot T = T \times T''$ намеће $\langle \dot Z, T \times Z\rangle = -\tfrac12\lvert T'\rvert^2$ дуж целе криве. Затим се $\dot T' = (T \times T'')'$ развије помоћу формула за $T''$ и $T'''$ из Одељка 2, а нормалне компоненте дају NLS.
+
+**Солитони и закони одржања.** NLS је **солитонска једначина** са бесконачно много одржаних величина, па их има и да Риосов ток. Најједноставније су дужина и $\int\lvert\psi\rvert^2 ds = \int\lvert T'\rvert^2 ds = 2B$: **енергија савијања вртложне нити се никад не мења**. Хасимотов „солитон на вртложној нити“ гласи
+
+$$\psi(s,t) = 2\nu\,\operatorname{sech}\big(\nu(s - 2\tau t)\big)\, e^{\,i\left(\tau s + (\nu^2 - \tau^2)t\right)}$$
+
+то је испупчење кривине са константном торзијом $\tau$, које путује брзином $2\tau$ дуж иначе праве нити.
+
+Иста кубна NLS јавља се у квантној механици као **Грос–Питаевскијева једначина** Бозе–Ајнштајновог (Bose–Einstein) кондензата ([страница о средњем пољу](26_qm_mean_field_fock.html)); нит даје њену једнодимензиону, привлачну („фокусирајућу“) верзију. У оба случаја хамилтонов систем ([хамилтонова механика](18_hamiltonian_quantum_transition.html)) записује се као једначина Шредингеровог типа за комплексни талас $\psi$.
+
+### Д. Еластичне криве се крећу круто (Деф. 5.9, Теор. 5.10)
+**Инфинитезимално круто кретање** је векторско поље $X(p) = a \times p + b$: поље брзина тела које се окреће око осе и клизи дуж ње. Упоредите са једначином (v) из Одељка 4:
+
+$$\gamma' \times \gamma'' = \mu\,\gamma' + a \times \gamma + b$$
+
+Лева страна је да Риосова брзина; десна страна је поље крутог кретања плус сабирак $\mu\gamma'$ који тачке само помера дуж криве. Отуда (Теор. 5.10): **крива је еластична тачно онда када је да Риосов ток помера круто**, транслацијом, ротацијом или завојним кретањем (Сл. 5.8), не мењајући јој облик. Кружнице (транслација) и завојнице (завојно кретање) су најједноставнији примери. Нееластичне криве мењају облик; књига приказује затворену криву из поглавља 3 чија је да Риосова еволуција периодична у времену и упадљиво подсећа на праву вртложну нит (Сл. 5.6–5.7).
+
+> 💡 **Провера доследности**: ако $\kappa$ решава једначину еластичне криве без торзије из Одељка 2, онда $\kappa_t = e^{i\lambda t}\kappa$ решава NLS. Множење јединичним комплексним бројем само окреће референтну базу, па облик остаје исти, како Теор. 5.10 и предвиђа.
+
+> 🔗 **Додирне тачке са математиком**: нелинеарне дисперзивне ПДЈ, интеграбилни системи и солитони, избор калибрације, хамилтонова механика на просторима кривих, динамика флуида.
+
+---
+
+## 🧵 6. Уврнуте жице: криве са репером, укупна квадратна торзија и Кирхофове шипке (§5.4–5.5)
+
+### А. Зашто облик није довољан (Деф. 5.11–5.12)
+Нацртајте праву траку на правој жици, а затим заврните њене крајеве: облик се уопште не мења, а ипак је енергија ускладиштена, и трака то показује (Сл. 5.9). Зато се жица у простору моделира као **крива са репером** $(\gamma, N)$: крива заједно са јединичним нормалним пољем $N$ (траком). **Торзија поља $N$** је
+
+$$\tau = \Big\langle \frac{dN}{ds},\; T \times N\Big\rangle$$
+
+Она мери колико се брзо $N$ окреће око тангенте у поређењу са паралелним пољем; $\tau = 0$ тачно када је $N$ паралелно.
+
+### Б. Укупна торзија криве са репером (Теор. 5.13)
+Измерите угао траке на оба краја у односу на референтне векторе, $N(a) = \cos\alpha\, W_a + \sin\alpha\, T(a)\times W_a$ и $N(b) = \cos\beta\, W_b + \sin\beta\, T(b)\times W_b$, и ставите $\mathcal{T}_W(\gamma, N) = \beta - \alpha$. Тада
+
+$$\mathcal{T}_W(\gamma, N) \equiv \mathcal{T}_W(\gamma) + \int_a^b \tau\, ds \pmod{2\pi}$$
+
+Увијање траке једнако је увијању паралелног репера плус сопственом окретању траке. Доказ записује $N = \cos\eta\, Z + \sin\eta\; T \times Z$ са паралелним пољем $Z$ и налази $\tau = \eta'$.
+
+Три последице:
+
+* **Назив.** За затворену криву и затворену траку ($N(b) = N(a)$): $\mathcal{T}(\gamma) \equiv -\int_a^b \tau\, ds$. Укупна торзија заиста јесте укупна (интегрисана) торзија.
+* **Провера на завојници.** Френеова нормала једног завоја завојнице се затвара и има $\tau = h/c^2$, па је $\mathcal{T} \equiv -2\pi h/c \equiv 2\pi(1 - h/c)$, површина калоте нађена у Одељку 3.
+* **Хасимотова трансформација.** За Френеову нормалу $\tau$ је класична торзија, а $\eta$ је фаза функције $\psi$, што објашњава $\psi = k\, e^{i(\theta_0 + \int\tau)}$ из Одељка 2.
+
+### В. Енергија уврнуте жице (Деф. 5.14)
+Код танких жица увијање додаје енергију $c\, S(\gamma, N)$ са **укупном квадратном торзијом**
+
+$$S(\gamma, N) = \frac12\int_a^b \tau^2\, ds$$
+
+Константа $c > 0$ је **модул увијања**. Књига наводи $c = G/E = \frac{1}{2(1+\nu)}$ (модул смицања кроз Јангов (Young) модул, $\nu$ је Пуасонов (Poisson) коефицијент). За уобичајене материјале то даје $c$ између $\tfrac13$ и $\tfrac12$; бакар има $c \approx \tfrac38$. Ланци ДНК моделирају се на исти начин, са $\tfrac12 \le c \le 2$ у зависности од услова.
+
+> 💡 **Интуиција (Коши–Шварц)**: $\big(\int\tau\, ds\big)^2 \le L\int\tau^2 ds$, па је $S \ge \frac{1}{2L}\big(\int\tau\, ds\big)^2$, са једнакошћу тачно када је $\tau$ константно. За дату укупну количину увијања најјефтиније је распоредити га **равномерно**. То је најава следеће теореме.
+
+### Г. Еластичне криве са репером (Деф. 5.15–5.16, Теор. 5.17)
+Крива са репером је **еластична крива са репером** и модулом увијања $c$ ако је $B + cS$ критично за све варијације пара $(\gamma, N)$ које чувају дужину и мирују у близини крајева. Инжењерским језиком, то је изотропна, природно права **Кирхофова шипка**.
+
+**Теорема (P&G Теор. 5.17).** $(\gamma, N)$ је еластична са модулом увијања $c$ ако и само ако је њена торзија $\tau$ **константна** и $\gamma$ је критична тачка функционала
+
+$$B + c\,\tau\,\mathcal{T}$$
+
+уз ограничење фиксне дужине $L$.
+
+Дакле, могући **облици** су тачно еластичне криве из Одељка 4 (са $\mu$ сразмерним $c\tau$). Материјална константа $c$ не мења који се облици јављају; она само одређује **колико увијања** иде уз дати облик (Сл. 5.11: бакарна жица и ланац ДНК захтевају различите торзије за исту криву).
+
+> 🛠️ **Метода — две врсте варијација**: (1) **увијте само траку**, $N_t = \cos(t\alpha)N + \sin(t\alpha)\,T \times N$ при фиксном $\gamma$. Тада је $\dot\tau = \alpha'$, па $0 = c\int\tau\alpha'\, ds = -c\int\tau'\alpha\, ds$ за свако $\alpha$, одакле $\tau' = 0$. (2) **Померите криву** и повуците траку са њом пројектујући $N$ на нове нормалне равни. Теор. 5.13 претвара $\int\tau$ у $-\mathcal{T}$, а критичност $B + cS$ постаје критичност $B + c\tau\mathcal{T}$.
+
+> 🧶 **Решен пример (Сл. 5.9–5.10)**: права жица дужине $L$ уврнута за угао $\Theta$ има $B = 0$, $\tau = \Theta/L$ и енергију $c\,\Theta^2/(2L)$. Сада приближите њене крајеве. Жица може да напусти праву: савијени облик има ненула $\mathcal{T}(\gamma)$, која преузима део наметнутог увијања (Теор. 5.13), па се $\int\tau$ смањује и енергија увијања опада по цену извесног савијања. Ова размена увијања за савијање је разлог што се уврнута ДНК и баштенска црева склупчавају.
+
+---
+
+## ✈️ 7. Френеове нормале — и када откажу (§5.6)
+
+### А. Дефиниција (Деф. 5.18)
+Јединично нормално поље $N$ је **Френеова нормала** ако је
+
+$$\frac{dT}{ds} = -\kappa_f\, N$$
+
+за неку реалну функцију $\kappa_f$ (која може да мења знак). Авион без кормила правца је добра слика. Ако занемаримо гравитацију, он може да скреће само нагињањем и подизањем носа, па му убрзање увек показује дуж сопственог вектора „нагоре“, а тај вектор је Френеова нормала путање лета. За равне криве обе јединичне нормале су Френеове, а $N = -JT$ даје $\kappa_f = \kappa$.
+
+Где је $k = \lvert T'\rvert > 0$, ово је класични **Френе–Сереов (Frenet–Serret) репер** ($n = T'/k$, $b = T \times n$):
+
+$$T' = k\,n, \qquad n' = -k\,T + \tau\, b, \qquad b' = -\tau\, n$$
+
+Његова матрица је тридијагонална у $(k, \tau)$, док матрица паралелног репера из Одељка 2 има елементе само у последњој врсти и колони. Класична $\tau$ је торзија поља $\pm n$ у смислу Деф. 5.12.
+
+### Б. Неуспех 1: Френеова нормала уопште не постоји
+Равна функција $e^{-1/\lvert x\rvert}$ има све изводе једнаке нули у $0$, што омогућава да се два равна комада глатко залепе:
+
+$$\gamma(x) = \begin{cases} (x,\; e^{1/x},\; 0), & x < 0 \\ (0, 0, 0), & x = 0 \\ (x,\; 0,\; e^{-1/x}), & x > 0 \end{cases}$$
+
+Ово је $C^\infty$ крива. Њена лева половина се савија у $xy$-равни, а десна у $xz$-равни. Близу $0$ Френеова нормала би морала бити близу $\pm e_2$ слева и близу $\pm e_3$ здесна, што ниједно непрекидно поље не може.
+
+### В. Неуспех 2: бесконачно брзо окретање
+За $\gamma(x) = \big(x,\, e^{1/x}\cos\frac1x,\, e^{1/x}\sin\frac1x\big)$ када је $x < 0$ и $\gamma(x) = (x, 0, 0)$ када је $x \ge 0$, крива се увија у праву половину све брже и брже. Френеова нормала постоји ван $x = 0$, али је њена брзина окретања $\tau$ **неограничена** (Сл. 5.15).
+
+### Г. Аналитичке криве су у реду (Теор. 5.19)
+**Теорема.** Реално-аналитичка крива (локално конвергентан степени ред) има Френеово нормално поље.
+
+**Идеја доказа.** Осим ако је $\gamma$ права, $\gamma''$ се анулира само у коначно много тачака $x_j$. Близу такве тачке запишите $\gamma(x) = \sum_k a_k (x - x_j)^k$ и издвојите први ненула степен:
+
+$$\gamma''(x) = (x - x_j)^{\ell - 2}\,\eta(x), \qquad \eta(x_j) = \ell(\ell - 1)\,a_\ell \neq 0$$
+
+Тада је $N = \eta/\lvert\eta\rvert$ глатко и кроз $x_j$; ван тих тачака узмите $N = \pm\gamma''/\lvert\gamma''\rvert$ и усагласите знаке. Цена је да $\kappa_f$ може да промени знак, на пример у превојној тачки.
+
+### Д. Поука
+Геометри деветнаестог века подразумевали су аналитичке криве, а за њих Френеови репери функционишу. За $C^\infty$ криве у $\mathbb{R}^n$, $n \ge 3$, они могу да откажу, што их искључује за глобална питања и чини непоузданим у нумеричким алгоритмима. Паралелни репери постоје **увек** (линеарна ОДЈ) и глатки су колико и крива, па књига на њима гради све. У рачунарској графици зову се *репери минималне ротације*; диференцијални геометри их често зову *Бишопови репери*, по белешци Р. Л. Бишопа (R. L. Bishop) из 1975. „There is more than one way to frame a curve“.
+
+> 🔗 **Додирне тачке са математиком**: глатке наспрам реално-аналитичких функција (равне функције као $e^{-1/x}$), степени редови, репери из ОДЈ, нумеричка геометрија.
+
+---
+
+## 📊 8. Збирна табела
+
+| Појам | Математички објекат | Метода / теорема | Књига |
+| :--- | :--- | :--- | :--- |
+| Паралелно нормално поље | $Z' = -\langle Z, T'\rangle T$ | линеарна ОДЈ, Пикар–Линделеф | Деф. 4.2, Теор. 4.3 |
+| Паралелни пренос | $P(s)\colon T(a)^\perp \to T(s)^\perp$ ортогоналан | константни скаларни производи | Деф. 4.4 |
+| Паралелна крива, цев | $\gamma + Z$ са $\lvert Z\rvert \max\lvert T'\rvert < 1$ | Коши–Шварц | Деф. 4.5 |
+| Функција кривине | $P(s)\Psi(s) = -T'(s)$, $\kappa \in \mathbb{R}^{n-1}$ | пренос назад у $T(a)^\perp$ | Теор. 4.6, Деф. 4.8 |
+| Основна теорема | $Z_j' = \kappa_j T$, $T' = -\sum_j \kappa_j Z_j$ | трик Грамове матрице | Теор. 4.7, 4.10 |
+| Криве на сферама | $\langle a, \kappa\rangle = 1/r$ | $(\gamma - r\mathcal{Z}a)' = 0$ | Теор. 4.12 |
+| Еластика без торзије | $\kappa'' + \frac12\lvert\kappa\rvert^2\kappa - \lambda\kappa = 0$ | Ојлер–Лагранж у паралелном реперу | Теор. 4.11 |
+| Укупна торзија | $\mathcal{P}(W_a) = \cos\mathcal{T}_W\, W_b + \sin\mathcal{T}_W\, T(b) \times W_b$ | холономија, површина коју ограђује тангентна индикатриса | Деф. 5.2 |
+| Варијација укупне торзије | $\dot{\mathcal{T}}_W = \int\langle Y, T \times T''\rangle\, ds$ | изводи који комутирају | Теор. 5.3–5.4 |
+| Еластична крива у $\mathbb{R}^3$ | $\gamma'' = (a \times \gamma + b) \times \gamma'$ | два множиоца, први интеграли | Теор. 5.7 |
+| Ток вртложне нити | $\dot\gamma = \gamma' \times \gamma''$ | Хасимотова калибрација, кубна NLS | Теор. 5.8 |
+| Нити које се крећу круто | $\gamma' \times \gamma'' = \mu\gamma' + a \times \gamma + b$ | инфинитезимална крута кретања | Теор. 5.10 |
+| Увијање криве са репером | $\tau = \langle N', T \times N\rangle$ | $N = \cos\eta\, Z + \sin\eta\, T \times Z$ | Теор. 5.13 |
+| Уврнута жица (Кирхофова шипка) | $B + cS$, $S = \frac12\int\tau^2 ds$ | варијације само увијањем | Теор. 5.17 |
+| Френеова нормала | $T' = -\kappa_f N$ | факторизација степеног реда | Теор. 5.19 |
+
+---
+
+## 🧪 9. Проверите разумевање
+
+* Зашто је тангентни део од $Z'$ принудно једнак $-\langle Z, T'\rangle T$? — *Диференцирајте $\langle Z, T\rangle = 0$.*
+* Просторна крива има функцију кривине на правој $\kappa_1 = 2$. Шта знате о њој? — *Лежи на сфери полупречника $\tfrac12$ (Теор. 4.12 са $a = e_1$).*
+* Колика је укупна торзија затворене равне криве? — *Нула: константни вектор $e_3$ је паралелно нормално поље.*
+* За који угао један завој завојнице са $r = h$ заокреће паралелни нормални вектор? — *$2\pi(1 - 1/\sqrt2) \approx 1.84$ rad $\approx 105°$, површина калоте коју опише тангента.*
+* Колико брзо се креће димни прстен полупречника $2$ под да Риосовим током? — *Брзином $\tfrac12$ (кривина), дуж своје осе.*
+* Да ли модул увијања $c$ мења могуће облике еластичне криве са репером? — *Не; облици су увек еластичне криве, а $c$ само одређује константну торзију $\tau$ (Теор. 5.17).*
+
+> 🔗 **Везе на овом сајту**: [еластичне криве и енергија савијања](32_dg_curves_elastica.html) (поглавља 1–2, где почињу $B$ и еластике без торзије) · [равне криве](33_dg_plane_curves.html) (случај $n = 2$ функције кривине) · [површи и кривина](35_dg_surfaces_curvature.html) и [Гаус–Боне за затворене површи](36_dg_gauss_bonnet_closed.html) (паралелни пренос на површима) · [Гаус–Бонеова теорема](06_gauss_bonnet.html) (холономија једнака ограђеној кривини) · [Беријева фаза и холономија](24_qm_born_oppenheimer_berry.html) (квантна верзија укупне торзије) · [Грос–Питаевски и NLS](26_qm_mean_field_fock.html) (иста кубна NLS као код Хасимота) · [тешка симетрична чигра](17_lagrangian_mechanics_inertia.html) (Кирхофова аналогија) · [хамилтонова механика](18_hamiltonian_quantum_transition.html) (вртложне нити као хамилтонов систем).
+</script>
+
+</body>
+</html>

@@ -26,6 +26,10 @@
         III: {
             en: { label: 'Part III', title: 'Quantum Mechanics: A Mathematical Guide' },
             sr: { label: 'Део III', title: 'Квантна механика: математички водич' }
+        },
+        IV: {
+            en: { label: 'Part IV', title: 'Differential Geometry: Curves & Surfaces' },
+            sr: { label: 'Део IV', title: 'Диференцијална геометрија: криве и површи' }
         }
     };
 
@@ -33,7 +37,7 @@
     const CHAPTERS = [
         { file: 'index.html', part: null, emoji: '📖', hue: 265,
           en: 'Master Textbook Plan', sr: 'Главни план уџбеника',
-          keys: { en: 'Book architecture · 3 parts', sr: 'Архитектура књиге · 3 дела' } },
+          keys: { en: 'Book architecture · 4 parts', sr: 'Архитектура књиге · 4 дела' } },
         { file: '02_poincare_curves.html', part: 'I', emoji: '🌐', hue: 235,
           en: 'Poincaré Models & Drawings', sr: 'Поенкареови модели и цртежи',
           keys: { en: 'Hyperbolic disk · geodesics · Escher', sr: 'Хиперболички диск · геодезијске линије · Ешер' } },
@@ -121,7 +125,29 @@
           keys: { en: 'Field quantization · Pauli–Fierz · renormalization group', sr: 'Квантизација поља · Паули–Фирц · ренормализациона група' } },
         { file: '30_qm_math_toolbox.html', part: 'III', emoji: '🧮', hue: 300,
           en: 'The Mathematical Toolbox', sr: 'Математички алат',
-          keys: { en: 'Operator theory · calculus of variations', sr: 'Теорија оператора · варијациони рачун' } }
+          keys: { en: 'Operator theory · calculus of variations', sr: 'Теорија оператора · варијациони рачун' } },
+        // Part IV — a guided reading of Pinkall & Gross, "Differential Geometry: From Elastic Curves to Willmore Surfaces"
+        { file: '31_dg_map.html', part: 'IV', emoji: '🗺️', hue: 170,
+          en: 'Map of Part IV', sr: 'Мапа дела IV',
+          keys: { en: 'Pinkall & Gross · curves ↔ surfaces', sr: 'Пинкал и Грос · криве ↔ површи' } },
+        { file: '32_dg_curves_elastica.html', part: 'IV', emoji: '🪢', hue: 25,
+          en: 'Curves & Euler\'s Elastica', sr: 'Криве и Ојлерова еластика',
+          keys: { en: 'Arclength · bending energy · pendulum equation', sr: 'Дужина лука · енергија савијања · једначина клатна' } },
+        { file: '33_dg_plane_curves.html', part: 'IV', emoji: '🌀', hue: 210,
+          en: 'Plane Curves & Winding Numbers', sr: 'Равне криве и број намотаја',
+          keys: { en: 'Signed curvature · Whitney–Graustein', sr: 'Означена кривина · Витни–Граустајн' } },
+        { file: '34_dg_space_curves.html', part: 'IV', emoji: '🧬', hue: 140,
+          en: 'Space Curves & Vortex Filaments', sr: 'Просторне криве и вртложне нити',
+          keys: { en: 'Parallel frames · torsion · filament flow', sr: 'Паралелни репери · торзија · ток вртложне нити' } },
+        { file: '35_dg_surfaces_curvature.html', part: 'IV', emoji: '🌐', hue: 245,
+          en: 'Surfaces & Curvature', sr: 'Површи и кривина',
+          keys: { en: 'Metric · shape operator · Theorema Egregium', sr: 'Метрика · оператор облика · Theorema Egregium' } },
+        { file: '36_dg_gauss_bonnet_closed.html', part: 'IV', emoji: '🍩', hue: 330,
+          en: 'Gauss–Bonnet & Closed Surfaces', sr: 'Гаус–Боне и затворене површи',
+          keys: { en: 'Holonomy · genus · Boy\'s theorem', sr: 'Холономија · род · Бојева теорема' } },
+        { file: '37_dg_variations_willmore.html', part: 'IV', emoji: '🫧', hue: 285,
+          en: 'Soap Films & Willmore Surfaces', sr: 'Опне од сапунице и Вилморове површи',
+          keys: { en: 'Minimal surfaces · CMC · Willmore conjecture', sr: 'Минималне површи · CMC · Вилморова хипотеза' } }
     ];
 
     /* ------------------------------------------------------------------ UI strings */
@@ -145,7 +171,7 @@
             startReading: 'Start reading',
             masterPlan: 'Read the master plan',
             statChapters: (n) => `<b>${n}</b> chapters`,
-            statParts: '<b>3</b> parts',
+            statParts: '<b>4</b> parts',
             statLangs: '<b>English</b> · <b lang="sr-Cyrl">Српски</b>',
             chapterCount: (n) => (n === 1 ? '1 chapter' : `${n} chapters`),
             missing: 'This chapter has not been translated into Serbian yet — showing the English original.',
@@ -173,7 +199,7 @@
             startReading: 'Почни читање',
             masterPlan: 'Погледај главни план',
             statChapters: (n) => `<b>${n}</b> ${plural(n, 'поглавље', 'поглавља', 'поглавља')}`,
-            statParts: '<b>3</b> дела',
+            statParts: '<b>4</b> дела',
             statLangs: '<b lang="en">English</b> · <b>српски</b>',
             chapterCount: (n) => `${n} ${plural(n, 'поглавље', 'поглавља', 'поглавља')}`,
             missing: 'Ово поглавље још није преведено на српски — приказује се оригинал на енглеском.',

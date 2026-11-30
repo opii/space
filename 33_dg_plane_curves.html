@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Plane Curves: Winding Numbers & the Whitney–Graustein Theorem</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="33_dg_plane_curves.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🌀 Plane Curves: Winding Numbers & the Whitney–Graustein Theorem
+
+> 🧭 **Part IV · A Guided Reading of Pinkall & Gross** — book chapter 3. Start at the [map of Part IV](31_dg_map.html).
+
+In the plane, the whole shape of a curve is stored in a single real function — its **signed curvature** $\kappa(s)$ — because the plane has a built-in notion of "turning left". Chapter 3 of Pinkall & Gross uses this to define the **area** enclosed by a curve, to turn the elastic-curve equation of [chapters 1–2](32_dg_curves_elastica.html) into the motion of a particle in a potential well, and then to prove the first theorem of *global* differential geometry: for every closed plane curve, $\int \kappa \, ds = 2\pi n$ with $n$ an integer. The chapter ends with the **Whitney–Graustein theorem** (1937): this one integer decides exactly which closed curves can be deformed into each other.
+
+## 🧰 0. Math You Will Meet Here
+* **The quarter-turn $J$**: rotation of every vector by $90^\circ$ counterclockwise — "to the left" as a formula.
+* **Determinant as signed area**: $\det(X, Y)$ is the area of the parallelogram spanned by $X$ and $Y$, positive when $Y$ points to the left of $X$.
+* **Picard–Lindelöf theorem**: an ODE $Y' = F(x, Y)$ with a given initial value has exactly one solution.
+* **Lifting an angle**: a moving unit vector can be written as $(\cos\alpha, \sin\alpha)$ with a *continuous* angle $\alpha$ that may grow past $2\pi$ instead of jumping back to $0$.
+* **Change of variables & Green's theorem**: an area integral over a region can be rewritten as a line integral along its boundary.
+* **Lagrange multipliers for curves**: at a constrained critical point, the gradient of the energy is a multiple of the gradient of the constraint.
+* **"A continuous integer is constant"**: the basic trick of topology — a quantity that depends continuously on $t$ but takes only integer values never changes.
+* **Homotopy**: a smooth deformation $t \mapsto \gamma_t$, $t \in [0, 1]$ — a movie that starts with one object and ends with the other.
+
+---
+
+## 🔄 1. Signed Curvature & the Turning Angle (§3.1)
+
+### A. The Big Idea
+A curve in space can bend in many sideways directions at once (chapter 4 of the book). In the plane there is only **one** sideways direction — left (right is just "negative left"). So bending is measured by one number with a sign: **positive when the curve turns left** (counterclockwise), **negative when it turns right**.
+
+### B. The Quarter-Turn $J$ and Signed Curvature
+The plane carries a distinguished linear map, the rotation by $90^\circ$ in the positive direction:
+
+$$J = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}, \qquad J\begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} -y \\ x \end{pmatrix}, \qquad J^2 = -I$$
+
+$J$ preserves lengths and angles, $\langle JX, JY \rangle = \langle X, Y \rangle$, and it is skew: $\langle JX, Y \rangle = -\langle X, JY \rangle$. Its most useful property links the scalar product to the determinant:
+
+$$\langle JX, Y \rangle = \det(X, Y)$$
+
+Now let $T$ be the unit tangent of a curve $\gamma$. Since $T$ always has length $1$, its derivative is perpendicular to it, so $dT/ds$ must be a multiple of $JT$, the unit normal pointing to the left. That multiple is the curvature (P&G Def. 3.1):
+
+$$\frac{dT}{ds} = \kappa \, JT, \qquad \kappa = \frac{\det(\gamma', \gamma'')}{\lvert \gamma' \rvert^3}$$
+
+> 📌 **Parameter Index**:
+> * $\gamma : [a, b] \to \mathbb{R}^2$: a curve; in this book "curve" always means **regular**, i.e. $\gamma'(x) \neq 0$ for all $x$ (P&G Def. 1.1)
+> * $T = \gamma' / \lvert \gamma' \rvert$: unit tangent; $JT$: unit normal pointing to the left
+> * $ds = \lvert \gamma' \rvert \, dx$: arclength element; $\frac{d}{ds} = \frac{1}{\lvert \gamma' \rvert}\frac{d}{dx}$
+> * $\kappa$: signed curvature ($\kappa > 0$: turning left, $\kappa < 0$: turning right)
+
+The determinant formula works in **any** parametrization: for $\tilde\gamma = \gamma \circ \varphi$ with $\varphi' > 0$, numerator and denominator both pick up $(\varphi')^3$, so $\tilde\kappa = \kappa$. Reversing the direction of travel flips the sign of $\kappa$.
+
+* **Straight segment** $\gamma(x) = p + \frac{x-a}{b-a}(q - p)$: here $\gamma'' = 0$, so $\kappa = 0$.
+* **Circle of radius $r$**, counterclockwise, $\gamma(x) = (r\cos x, r\sin x)$: $\det(\gamma', \gamma'') = r^2$ and $\lvert \gamma' \rvert = r$, so $\kappa = 1/r$. Run it clockwise and $\kappa = -1/r$.
+* **Graph** $\gamma(x) = (x, f(x))$: $\kappa = \dfrac{f''}{(1 + f'^2)^{3/2}}$. For the parabola $y = x^2$ this gives $\kappa = 2/(1 + 4x^2)^{3/2}$ — largest at the vertex (where the best-fitting circle has radius $\frac{1}{2}$) and fading to $0$ far out.
+
+### C. The Turning Angle
+Write the unit tangent as $T(s) = (\cos\alpha(s), \sin\alpha(s))$ with a continuous **turning angle** $\alpha$ — the compass heading of the curve. Differentiating, $dT/ds = \alpha'(-\sin\alpha, \cos\alpha) = \alpha' \, JT$, and comparing with the definition:
+
+$$\kappa = \frac{d\alpha}{ds}, \qquad \alpha(s_1) - \alpha(s_0) = \int_{s_0}^{s_1} \kappa \, ds$$
+
+Curvature is the **rate of turning per unit length**, and its integral is the **net turning** between two points.
+
+> 💡 **Intuition**: Drive a car at constant speed. The position of the steering wheel is $\kappa$, the compass heading is $\alpha$. Driving once around a roundabout of radius $20$ m means $\kappa = 1/20$ per metre for about $126$ m — and the heading turns by $126/20 \approx 2\pi$.
+
+### D. The Fundamental Theorem of Plane Curves (P&G Thm 3.2)
+Curvature is not just *one* property of a plane curve — it is *all* of it:
+
+* **(i) Existence**: for every smooth function $\kappa : [0, L] \to \mathbb{R}$ there is a unit-speed curve $\gamma : [0, L] \to \mathbb{R}^2$ with curvature $\kappa$.
+* **(ii) Uniqueness**: two unit-speed curves with the same curvature function differ only by a rotation and a translation: $\tilde\gamma = A\gamma + b$ with $A$ orthogonal, $\det A = 1$, $b \in \mathbb{R}^2$.
+
+The existence proof is an explicit recipe — **integrate twice**:
+
+$$\alpha(s) = \int_0^s \kappa, \qquad T(s) = \begin{pmatrix} \cos\alpha(s) \\ \sin\alpha(s) \end{pmatrix}, \qquad \gamma(s) = \int_0^s T$$
+
+Then $\lvert T \rvert = 1$, $\gamma' = T$ and $T' = \kappa JT$, as required. For uniqueness, rotate $\gamma$ by a matrix $A$ so that both curves start in the same direction. Then $AT$ and $\tilde T$ solve the same linear ODE $Y' = \kappa JY$ with the same initial value, so by **Picard–Lindelöf** they coincide; hence $(\tilde\gamma - A\gamma)' = 0$ and $\tilde\gamma - A\gamma$ is a constant vector $b$.
+
+### E. Two Worked Examples
+**The Euler spiral (clothoid).** Take $\kappa(s) = s$: the curvature grows in proportion to the distance travelled. Then $\alpha = s^2/2$ and
+
+$$\gamma(s) = \left( \int_0^s \cos\frac{u^2}{2} \, du, \ \int_0^s \sin\frac{u^2}{2} \, du \right)$$
+
+These are the Fresnel integrals; the curve spirals into the point $\left(\frac{\sqrt{\pi}}{2}, \frac{\sqrt{\pi}}{2}\right)$. Since the steering wheel turns at a constant rate, roads and railways use pieces of it as transition curves between straight and circular track.
+
+**The tractrix**, Leibniz's pocket-watch curve from the [pursuit page](03_pursuit_geometry.html), with leash length $a$:
+
+$$\gamma(t) = a\left( \operatorname{sech} t, \ t - \tanh t \right), \qquad t > 0$$
+
+Here $\gamma' = a\tanh t \, (-\operatorname{sech} t, \tanh t)$, so $\lvert \gamma' \rvert = a\tanh t$ and $T = (-\operatorname{sech} t, \tanh t)$. A short computation with the determinant formula gives
+
+$$\kappa = -\frac{1}{a\sinh t}, \qquad \int_0^\infty \kappa \, ds = -\int_0^\infty \operatorname{sech} t \, dt = -\frac{\pi}{2}$$
+
+The tractrix is infinitely long, yet its heading turns by only a quarter turn, from west to north (clockwise, hence the minus sign). Note also that $\gamma'(0) = 0$: at $t = 0$ the tractrix has a **cusp**, a point where the regularity condition fails. Cusps will be the villains of §6.
+
+> 🔗 **Math touch-points**: linear algebra (rotations, determinants), ODE theory (Picard–Lindelöf), classical differential geometry of curves.
+
+---
+
+## 📐 2. The Area of a Plane Curve (§3.2)
+
+### A. The Sector Formula
+Connect the origin to the moving point $\gamma(x)$ by a straight "radius". During a short time $dx$ this radius sweeps a thin triangle with sides $\gamma$ and $\gamma' \, dx$, whose signed area is $\frac{1}{2}\det(\gamma, \gamma') \, dx$. Adding up all the slivers gives the **sector area** (P&G Def. 3.3):
+
+$$A(\gamma) = \frac{1}{2}\int_a^b \det(\gamma, \gamma') \, dx = \frac{1}{2}\int_a^b \left( x \, y' - y \, x' \right) dx, \qquad \gamma = (x, y)$$
+
+> 📌 **Parameter Index**:
+> * $\det(\gamma, \gamma')$: twice the area swept per unit parameter (the "areal velocity")
+> * $A(\gamma)$: sector area — the area swept by the radius from the origin to $\gamma(x)$, counted with sign
+
+The book derives it with the **change-of-variables formula**: $f(t, x) = t\,\gamma(x)$ on $(0, 1] \times [a, b]$ fills the swept region with Jacobian $\det f' = t \det(\gamma, \gamma')$, and $\int_0^1 t \, dt = \frac{1}{2}$. For a simple closed counterclockwise curve this is **Green's theorem** (Leibniz's sector formula) $\text{area} = \frac{1}{2}\oint (x \, dy - y \, dx)$ — and Kepler's second law in disguise: equal areas in equal times means a constant $\det(\gamma, \gamma')$, i.e. conserved angular momentum.
+
+* **Circle**: $\det(\gamma, \gamma') = r^2$, so $A = \frac{1}{2} \cdot 2\pi \cdot r^2 = \pi r^2$.
+* **Ellipse** $\gamma(x) = (a\cos x, b\sin x)$: $\det(\gamma, \gamma') = ab$, so $A = \pi ab$.
+* **Polar curves** $\gamma(\theta) = r(\theta)(\cos\theta, \sin\theta)$: $\det(\gamma, \gamma') = r^2$, giving the familiar $A = \frac{1}{2}\int r(\theta)^2 \, d\theta$.
+
+### B. Signed Area: Counting with Multiplicity
+Where the curve moves clockwise as seen from the origin, the slivers count **negatively**, and regions swept several times are counted several times (P&G Fig. 3.1). For a closed curve the result is a weighted area: every point $p$ of the plane is counted as many times as the curve winds counterclockwise around $p$.
+
+* A clockwise circle has $A = -\pi r^2$.
+* A symmetric figure eight, e.g. $\gamma(x) = \left(\frac{1}{2}\sin 2x, \cos x\right)$, has $A = 0$: one lobe is run clockwise, the other counterclockwise, and they cancel.
+* The limaçon $r(\theta) = \frac{1}{2} + \cos\theta$ (the purple curve in the figure of §4) has $A = \frac{1}{2}\int_0^{2\pi} \left(\frac{1}{2} + \cos\theta\right)^2 d\theta = \frac{3\pi}{4}$: the points inside its small inner loop are counted **twice**.
+
+### C. The Origin Does Not Matter for Closed Curves (P&G Thm 3.4)
+Moving the origin — i.e. replacing $\gamma$ by $\gamma + v$ — changes the integrand by $\det(v, \gamma')$, which is a **total derivative**, namely $\frac{d}{dx}\det(v, \gamma)$:
+
+$$A(\gamma + v) - A(\gamma) = \frac{1}{2}\int_a^b \det(v, \gamma') \, dx = \frac{1}{2}\det(v, \gamma)\Big|_a^b$$
+
+For a closed curve $\gamma(b) = \gamma(a)$, so the difference vanishes. Likewise, the signed area $A(\gamma_2) - A(\gamma_1)$ *between* two curves with the same endpoints does not depend on the origin. The method: **if a change is a total derivative, only the endpoints matter.**
+
+### D. How Area Changes: The First Variation (P&G Thm 3.5)
+Deform the curve, $t \mapsto \gamma_t$, keeping it fixed near the endpoints, and let $Y = \frac{\partial}{\partial t}\big|_{t=0}\gamma_t$ be the **variational vector field** (the velocity with which each point is pushed). Differentiating under the integral and integrating by parts once:
+
+$$\frac{d}{dt}\Big|_{t=0} A(\gamma_t) = -\int_a^b \langle Y, J\gamma' \rangle \, dx = -\int_a^b \langle Y, JT \rangle \, ds$$
+
+Only the **normal** part of the push matters; sliding points along the curve changes nothing. For a counterclockwise closed curve $JT$ points inward, so pushing a stretch of length $\ell$ outward by a small distance $\varepsilon$ gains about $\varepsilon\ell$ of area. The gradient of $A$ is $-JT$, which never vanishes: area **alone** has no critical points.
+
+### E. Dido's Problem: Circles Are Critical (P&G Thm 3.6)
+Legend says Queen Dido could keep as much land as an ox-hide enclosed, so she cut the hide into a long thin strip. The book's version: among curves with fixed endpoints and fixed sector area, find the critical points of **length**. By the Lagrange-multiplier rule of chapter 2 we need $\operatorname{grad} L = \lambda \operatorname{grad} A$. The length gradient (from the first variation of length) is $-dT/ds = -\kappa JT$, the area gradient is $-JT$, so
+
+$$-\kappa \, JT = -\lambda \, JT \quad \Longrightarrow \quad \kappa \equiv \lambda$$
+
+**Constant curvature**: the critical curves are circular arcs ($\lambda \neq 0$) and straight segments ($\lambda = 0$). This is the variational heart of the isoperimetric problem (the full inequality $L^2 \geq 4\pi A$ for simple closed curves goes beyond this chapter).
+
+> 🔗 **Math touch-points**: multivariable calculus (change of variables, Green's theorem), calculus of variations (first variation, Lagrange multipliers), celestial mechanics (Kepler's second law).
+
+---
+
+## 🪢 3. Planar Elastic Curves (§3.3)
+
+### A. Bending Energy = Total Squared Curvature
+For a unit-speed plane curve, the derivatives of $T$ follow from $T' = \kappa JT$ and $(JT)' = JT' = -\kappa T$:
+
+$$T' = \kappa \, JT, \qquad T'' = -\kappa^2 T + \kappa' JT, \qquad T''' = -3\kappa\kappa' \, T + (\kappa'' - \kappa^3) \, JT$$
+
+So the bending energy from [chapter 2](32_dg_curves_elastica.html) becomes the **total squared curvature**:
+
+$$B(\gamma) = \frac{1}{2}\int_0^L \langle T', T' \rangle \, ds = \frac{1}{2}\int_0^L \kappa^2 \, ds$$
+
+For a circle of radius $r$: $B = \frac{1}{2} \cdot \frac{1}{r^2} \cdot 2\pi r = \pi/r$ — a bigger ring is less bent.
+
+### B. From a Vector Equation to One Scalar ODE
+An **elastic curve with tension $\lambda$** is a critical point of bending energy among curves of fixed length (the multiplier $\lambda$ is the tension). By P&G Thm 2.23 its unit tangent satisfies
+
+$$T''' + 3\langle T', T'' \rangle T + \frac{3}{2}\langle T', T' \rangle T' - \lambda T' = 0$$
+
+Insert the formulas above: $\langle T', T'' \rangle = \kappa\kappa'$ and $\langle T', T' \rangle = \kappa^2$. The $T$-components cancel ($-3\kappa\kappa' + 3\kappa\kappa' = 0$), and the $JT$-component leaves a single scalar equation:
+
+$$\kappa'' + \frac{1}{2}\kappa^3 - \lambda\kappa = 0$$
+
+> ⚠️ **Common confusion**: The printed §3.3 has the opposite sign of $\lambda$ ($\kappa'' + \frac{1}{2}\kappa^3 + \lambda\kappa = 0$, $V = \frac{1}{8}\kappa^4 + \frac{\lambda}{2}\kappa^2$); substituting into Thm 2.23 as displayed gives the minus sign. Renaming $\lambda \to -\lambda$ turns one into the other — same shapes. With our sign, $\lambda$ is the pendulum energy of P&G Thm 2.24.
+
+### C. A Particle in a Potential Well
+Now read the arclength $s$ as **time** and $\kappa$ as the **position** of a particle of unit mass on a line. The equation becomes Newton's law:
+
+$$\kappa'' = -V'(\kappa), \qquad V(\kappa) = \frac{1}{8}\kappa^4 - \frac{\lambda}{2}\kappa^2, \qquad E = \frac{1}{2}(\kappa')^2 + V(\kappa) = \text{const}$$
+
+> 📌 **Parameter Index**:
+> * $V(\kappa)$: the "potential energy" whose slope drives $\kappa$; check: $V'(\kappa) = \frac{1}{2}\kappa^3 - \lambda\kappa$
+> * $E$: the conserved "total energy" (multiply the equation by $\kappa'$ and integrate)
+> * $\lambda$: tension (Lagrange multiplier for the length constraint)
+
+Since $\frac{1}{2}(\kappa')^2 \geq 0$, the curvature can only move where $V(\kappa) \leq E$ — the classic potential-well picture (P&G Fig. 3.3). This **mechanical analogy** sorts all planar elastic curves at a glance. For $\lambda > 0$ the potential is a double well, with minima $-\lambda^2/2$ at $\kappa = \pm\sqrt{2\lambda}$ and a hump $V(0) = 0$ in between:
+
+* **Bottom of a well**, $E = -\lambda^2/2$: $\kappa \equiv \pm\sqrt{2\lambda}$ is constant — a **circle** of radius $1/\sqrt{2\lambda}$.
+* **Inside one well**, $-\lambda^2/2 < E < 0$: $\kappa$ oscillates but never reaches $0$, so the curve always turns the same way — a looping, **non-inflectional** elastica.
+* **On the separatrix**, $E = 0$: the particle slides off the hump and back onto it, each taking infinitely long. The solution is $\kappa(s) = 2\sqrt{\lambda} \, \operatorname{sech}(\sqrt{\lambda} \, s)$, with total turning $\int_{-\infty}^{\infty} \kappa \, ds = 2\sqrt{\lambda} \cdot \pi/\sqrt{\lambda} = 2\pi$ — a single loop between two asymptotically straight tails, whose heading turns by **exactly one full turn**.
+* **Above the hump**, $E > 0$: $\kappa$ swings from positive to negative and back — the wavy **inflectional** elastica, like a buckled ruler; the elastic figure eight of P&G Fig. 3.8 belongs to this family.
+
+For $\lambda \leq 0$ there is only a single well at $\kappa = 0$, and every non-straight solution is inflectional.
+
+### D. Adding an Area Constraint
+If the sector area is fixed as well, a second multiplier $\mu$ multiplies the area gradient $-JT$ from §2, and the equation gains a constant term:
+
+$$\kappa'' + \frac{1}{2}\kappa^3 - \lambda\kappa + \mu = 0$$
+
+The constant $\mu$ tilts the potential to $V(\kappa) = \frac{1}{8}\kappa^4 - \frac{\lambda}{2}\kappa^2 + \mu\kappa$. Among the solutions are closed curves, such as the one shown in P&G Fig. 3.4. Physically, think of a closed loop of elastic wire with a pressure difference between inside and outside: the pressure plays the role of $\mu$.
+
+> 🔗 **Math touch-points**: calculus of variations (constrained critical points), ODEs and classical mechanics (conservation of energy, phase portraits — compare [Lagrangian mechanics](17_lagrangian_mechanics_inertia.html)), elliptic functions (the general solutions $\kappa(s)$).
+
+---
+
+## 🧭 4. The Tangent Winding Number (§3.4)
+
+### A. Total Curvature
+The integral $\int_a^b \kappa \, ds$ is called the **total curvature** of $\gamma$ (P&G Def. 3.7). By §1 it equals the net turning $\alpha(b) - \alpha(a)$ of the heading. For an open curve it can be any real number — the tractrix gave $-\pi/2$.
+
+### B. The First Global Theorem (P&G Thm 3.8)
+A curve $\gamma : [a, b] \to \mathbb{R}^2$ is **closed** if it extends to a smooth periodic map $\mathbb{R} \to \mathbb{R}^2$ with period $b - a$ — it returns to its start smoothly. Then
+
+$$\int_a^b \kappa \, ds = 2\pi n \qquad \text{for some integer } n \in \mathbb{Z}$$
+
+The integer $n$ is the **tangent winding number** (also called the turning number or rotation index) of $\gamma$.
+
+**Proof (angle lifting).** Choose $\alpha_0$ with $T(a) = (\cos\alpha_0, \sin\alpha_0)$ and set $\alpha(x) = \alpha_0 + \int_a^x \kappa \, ds$. As in the proof of Thm 3.2, $T = (\cos\alpha, \sin\alpha)$ everywhere. Because $\gamma$ is closed, $T(b) = T(a)$, so $\cos$ and $\sin$ of $\alpha(b)$ and $\alpha(a)$ agree, and the two angles can only differ by a multiple of $2\pi$. ∎
+
+In pictures: the unit tangent $T(x)$ is a point running around the unit circle $S^1$, and $n$ counts how many times it goes around, counterclockwise minus clockwise (P&G Fig. 3.5).
+
+> 🎯 **Why a mathematician cares**: The curvature $\kappa$ can be *any* smooth function — purely local information. Yet its integral over a closed curve is forced into the discrete set $2\pi\mathbb{Z}$. "Local geometry integrates to global topology" is the leitmotif of the whole book; the next instance is the Gauss–Bonnet theorem for surfaces.
+
+### C. Examples
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270" y="32" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">TANGENT WINDING NUMBER  n = (1/2π) ∫ κ ds</text>
+  <path d="M 95.0 66.0 L 99.7 66.2 L 104.3 66.6 L 108.8 67.4 L 113.0 68.5 L 116.9 69.8 L 120.5 71.5 L 123.6 73.4 L 126.2 75.6 L 128.3 78.1 L 129.8 80.9 L 130.7 83.9 L 131.0 87.1 L 130.7 90.5 L 129.8 94.2 L 128.3 98.0 L 126.2 102.0 L 123.6 106.2 L 120.5 110.4 L 116.9 114.9 L 113.0 119.4 L 108.8 124.0 L 104.3 128.6 L 99.7 133.3 L 95.0 138.0 L 90.3 142.7 L 85.7 147.4 L 81.2 152.0 L 77.0 156.6 L 73.1 161.1 L 69.5 165.6 L 66.4 169.8 L 63.8 174.0 L 61.7 178.0 L 60.2 181.8 L 59.3 185.5 L 59.0 188.9 L 59.3 192.1 L 60.2 195.1 L 61.7 197.9 L 63.8 200.4 L 66.4 202.6 L 69.5 204.5 L 73.1 206.2 L 77.0 207.5 L 81.2 208.6 L 85.7 209.4 L 90.3 209.8 L 95.0 210.0 L 99.7 209.8 L 104.3 209.4 L 108.8 208.6 L 113.0 207.5 L 116.9 206.2 L 120.5 204.5 L 123.6 202.6 L 126.2 200.4 L 128.3 197.9 L 129.8 195.1 L 130.7 192.1 L 131.0 188.9 L 130.7 185.5 L 129.8 181.8 L 128.3 178.0 L 126.2 174.0 L 123.6 169.8 L 120.5 165.6 L 116.9 161.1 L 113.0 156.6 L 108.8 152.0 L 104.3 147.4 L 99.7 142.7 L 95.0 138.0 L 90.3 133.3 L 85.7 128.6 L 81.2 124.0 L 77.0 119.4 L 73.1 114.9 L 69.5 110.4 L 66.4 106.2 L 63.8 102.0 L 61.7 98.0 L 60.2 94.2 L 59.3 90.5 L 59.0 87.1 L 59.3 83.9 L 60.2 80.9 L 61.7 78.1 L 63.8 75.6 L 66.4 73.4 L 69.5 71.5 L 73.1 69.8 L 77.0 68.5 L 81.2 67.4 L 85.7 66.6 L 90.3 66.2 Z" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="123.7,72.8 111.6,72.9 115.7,63.8" fill="#fbbf24"/>
+  <polygon points="123.7,203.2 115.7,212.2 111.6,203.1" fill="#fbbf24"/>
+  <text x="95" y="240" fill="#f472b6" font-family="'Inter', sans-serif" font-size="16" font-weight="bold" text-anchor="middle">n = 0</text>
+  <text x="95" y="259" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">figure eight</text>
+  <text x="95" y="277" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">∫ κ ds = 0</text>
+  <path d="M 338.0 138.0 L 337.9 133.6 L 337.4 129.1 L 336.7 124.7 L 335.7 120.4 L 334.4 116.1 L 332.8 112.0 L 331.0 107.9 L 328.9 104.0 L 326.5 100.2 L 323.9 96.6 L 321.1 93.2 L 318.1 89.9 L 314.8 86.9 L 311.4 84.1 L 307.8 81.5 L 304.0 79.1 L 300.1 77.0 L 296.0 75.2 L 291.9 73.6 L 287.6 72.3 L 283.3 71.3 L 278.9 70.6 L 274.4 70.1 L 270.0 70.0 L 265.6 70.1 L 261.1 70.6 L 256.7 71.3 L 252.4 72.3 L 248.1 73.6 L 244.0 75.2 L 239.9 77.0 L 236.0 79.1 L 232.2 81.5 L 228.6 84.1 L 225.2 86.9 L 221.9 89.9 L 218.9 93.2 L 216.1 96.6 L 213.5 100.2 L 211.1 104.0 L 209.0 107.9 L 207.2 112.0 L 205.6 116.1 L 204.3 120.4 L 203.3 124.7 L 202.6 129.1 L 202.1 133.6 L 202.0 138.0 L 202.1 142.4 L 202.6 146.9 L 203.3 151.3 L 204.3 155.6 L 205.6 159.9 L 207.2 164.0 L 209.0 168.1 L 211.1 172.0 L 213.5 175.8 L 216.1 179.4 L 218.9 182.8 L 221.9 186.1 L 225.2 189.1 L 228.6 191.9 L 232.2 194.5 L 236.0 196.9 L 239.9 199.0 L 244.0 200.8 L 248.1 202.4 L 252.4 203.7 L 256.7 204.7 L 261.1 205.4 L 265.6 205.9 L 270.0 206.0 L 274.4 205.9 L 278.9 205.4 L 283.3 204.7 L 287.6 203.7 L 291.9 202.4 L 296.0 200.8 L 300.1 199.0 L 304.0 196.9 L 307.8 194.5 L 311.4 191.9 L 314.8 189.1 L 318.1 186.1 L 321.1 182.8 L 323.9 179.4 L 326.5 175.8 L 328.9 172.0 L 331.0 168.1 L 332.8 164.0 L 334.4 159.9 L 335.7 155.6 L 336.7 151.3 L 337.4 146.9 L 337.9 142.4 Z" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="322.7,94.7 333.1,100.9 324.8,106.6" fill="#fbbf24"/>
+  <polygon points="217.3,181.3 206.9,175.1 215.2,169.4" fill="#fbbf24"/>
+  <text x="270" y="240" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="16" font-weight="bold" text-anchor="middle">n = 1</text>
+  <text x="270" y="259" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">circle</text>
+  <text x="270" y="277" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">∫ κ ds = 2π</text>
+  <path d="M 509.1 138.0 L 508.6 130.0 L 507.3 122.0 L 505.2 114.3 L 502.2 106.9 L 498.4 99.9 L 493.9 93.3 L 488.8 87.3 L 483.1 82.0 L 476.8 77.3 L 470.2 73.4 L 463.2 70.3 L 456.1 68.0 L 448.7 66.5 L 441.4 65.9 L 434.2 66.0 L 427.1 67.0 L 420.2 68.7 L 413.8 71.1 L 407.7 74.2 L 402.2 77.9 L 397.2 82.1 L 392.8 86.7 L 389.1 91.7 L 386.1 97.0 L 383.7 102.4 L 382.1 108.0 L 381.2 113.5 L 380.9 118.9 L 381.4 124.1 L 382.4 129.1 L 384.0 133.8 L 386.1 138.0 L 388.6 141.8 L 391.5 145.1 L 394.7 147.8 L 398.1 150.0 L 401.6 151.6 L 405.1 152.6 L 408.7 153.1 L 412.1 153.0 L 415.2 152.4 L 418.2 151.3 L 420.8 149.8 L 423.0 147.9 L 424.7 145.7 L 426.0 143.3 L 426.8 140.7 L 427.1 138.0 L 426.8 135.3 L 426.0 132.7 L 424.7 130.3 L 423.0 128.1 L 420.8 126.2 L 418.2 124.7 L 415.2 123.6 L 412.1 123.0 L 408.7 122.9 L 405.1 123.4 L 401.6 124.4 L 398.1 126.0 L 394.7 128.2 L 391.5 130.9 L 388.6 134.2 L 386.1 138.0 L 384.0 142.2 L 382.4 146.9 L 381.4 151.9 L 380.9 157.1 L 381.2 162.5 L 382.1 168.0 L 383.7 173.6 L 386.1 179.0 L 389.1 184.3 L 392.8 189.3 L 397.2 193.9 L 402.2 198.1 L 407.7 201.8 L 413.8 204.9 L 420.2 207.3 L 427.1 209.0 L 434.2 210.0 L 441.4 210.1 L 448.7 209.5 L 456.1 208.0 L 463.2 205.7 L 470.2 202.6 L 476.8 198.7 L 483.1 194.0 L 488.8 188.7 L 493.9 182.7 L 498.4 176.1 L 502.2 169.1 L 505.2 161.7 L 507.3 154.0 L 508.6 146.0 Z" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="426.2,66.9 436.6,60.7 437.7,70.6" fill="#fbbf24"/>
+  <polygon points="427.1,132.0 432.1,143.0 422.1,143.0" fill="#fbbf24"/>
+  <polygon points="438.1,210.4 426.6,214.2 427.7,204.3" fill="#fbbf24"/>
+  <text x="445" y="240" fill="#a855f7" font-family="'Inter', sans-serif" font-size="16" font-weight="bold" text-anchor="middle">n = 2</text>
+  <text x="445" y="259" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">limaçon (inner loop)</text>
+  <text x="445" y="277" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">∫ κ ds = 4π</text>
+  <text x="270" y="304" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">regular homotopy keeps n fixed; changing n needs a cusp (γ′ = 0)</text>
+</svg>
+</div>
+
+* **Circle**, counterclockwise: $\kappa = 1/r$ on a length $2\pi r$, so $n = 1$. Clockwise: $n = -1$. Run around $k$ times: $n = k$.
+* **Figure eight**: the two lobes are mirror images traversed with opposite turning, so their contributions cancel: $n = 0$.
+* **Limaçon with an inner loop**, $r(\theta) = \frac{1}{2} + \cos\theta$: the heading makes one turn on the big loop and another on the small one: $n = 2$.
+* **Five-pointed star** drawn in one stroke (with slightly rounded corners): at each of the five tips the heading turns by $144^\circ$, and $5 \cdot 144^\circ = 720^\circ$, so $n = 2$.
+* Every integer occurs: a circle with $\lvert n \rvert - 1$ small extra loops, run in the right direction, has winding number $n$ (P&G Fig. 3.6).
+
+### D. Connection with Gauss–Bonnet
+The exterior angles of a convex polygon add up to $2\pi$. The smooth version, $\int \kappa \, ds = 2\pi$ for a simple closed counterclockwise curve, is the [Gauss–Bonnet theorem](06_gauss_bonnet.html) $\iint_M K \, dA + \oint_{\partial M} k_g \, ds = 2\pi\chi(M)$ for a flat disk: there $K = 0$, the geodesic curvature $k_g$ of the boundary is just $\kappa$, and $\chi(\text{disk}) = 1$. The book proves this at the end of the chapter (§6 E).
+
+> 🔗 **Math touch-points**: topology (degree of a map $S^1 \to S^1$), differential geometry (Gauss–Bonnet), complex analysis (the winding number $\frac{1}{2\pi i}\oint \frac{dz}{z - p}$ uses the same lifting idea).
+
+---
+
+## 🔀 5. Regular Homotopy (§3.5)
+
+### A. The Question
+Given two curves $\gamma, \tilde\gamma$, can we deform one smoothly into the other **through curves**? Recall that "curve" means regular, $\gamma' \neq 0$. A **regular homotopy** (P&G Def. 3.9) is a smooth family $t \mapsto \gamma_t$, $t \in [0, 1]$, with $\gamma_0 = \gamma$, $\gamma_1 = \tilde\gamma$, such that **every** $\gamma_t$ is a curve. Think of a movie in which the curve may wiggle, stretch and cross itself, but no point ever comes to a stop — so no corner or cusp ever forms.
+
+> ⚠️ **Common confusion**: Without the condition $\gamma_t' \neq 0$ the question is empty: $\gamma_t = (1 - t)\gamma + t\tilde\gamma$ always deforms $\gamma$ into $\tilde\gamma$. The whole content lies in staying regular — the average of two velocity vectors can be zero.
+
+### B. An Equivalence Relation
+Being regularly homotopic is reflexive and symmetric (run the movie backwards). For transitivity, play two movies in a row; to keep the junction **smooth**, reparametrize time by a smooth step function $h : [0, 1] \to [0, 1]$ equal to $0$ near $0$ and $1$ near $1$:
+
+$$t \mapsto \begin{cases} \gamma_{h(2t)}, & t \in \left[0, \tfrac{1}{2}\right] \\ \tilde\gamma_{h(2t - 1)}, & t \in \left[\tfrac{1}{2}, 1\right] \end{cases}$$
+
+So the equivalence classes are the **path components** of the space of all curves.
+
+### C. Open Curves: Everything Is Connected (P&G Thm 3.10)
+**Any two curves** $\gamma, \tilde\gamma : [a, b] \to \mathbb{R}^2$ are regularly homotopic. The proof brings both curves into a standard position in small steps, each a regular homotopy (P&G Fig. 3.7):
+
+1. **Scale** to length $b - a$: $\gamma_t = \left(1 - t + t\frac{b - a}{L(\gamma)}\right)\gamma$.
+2. **Reparametrize** to unit speed by sliding the parameter from $x$ to the arclength parametrization.
+3. **Translate** so that $\gamma(a) = 0$, and **rotate** so that the starting tangent is $e_1 = (1, 0)$.
+4. **Interpolate the curvatures** — the key trick. With both curves normalized and the parameter interval written as $[0, L]$:
+
+$$\kappa_t = (1 - t)\kappa + t\tilde\kappa, \qquad \alpha_t(x) = \int_0^x \kappa_t, \qquad T_t = \begin{pmatrix} \cos\alpha_t \\ \sin\alpha_t \end{pmatrix}, \qquad \gamma_t(x) = \int_0^x T_t$$
+
+Every $\gamma_t$ is built by the recipe of the fundamental theorem, so it automatically has **unit speed** — no cusp can appear. Interpolating *positions* can create cusps; interpolating *curvatures* cannot.
+
+**Example.** Deform a straight segment of length $L$ ($\kappa = 0$) into a circle run twice ($\tilde\kappa = 4\pi/L$). The interpolation $\kappa_t = 4\pi t/L$ gives circular arcs that curl up more and more until, at $t = 1$, the arc closes into the doubled circle. An obstruction appears only when **every** intermediate curve must be closed.
+
+> 🔗 **Math touch-points**: topology (homotopy, path components), analysis (smooth step functions, reparametrization), ODEs (curves from curvature).
+
+---
+
+## 🏆 6. The Whitney–Graustein Theorem (§3.6)
+
+### A. The Statement (P&G Thm 3.12)
+A **regular homotopy through closed curves** (P&G Def. 3.11) is a regular homotopy in which every $\gamma_t$ is closed. One harmless example is a *parameter shift*: starting the same closed curve at a different point, $\gamma_t(x) = \hat\gamma(x - t\tau)$, where $\hat\gamma$ is the periodic extension.
+
+> 🏆 **Whitney–Graustein theorem**: two closed curves $\gamma, \tilde\gamma : [a, b] \to \mathbb{R}^2$ are regularly homotopic through closed curves **if and only if** they have the same tangent winding number.
+
+So the space of closed plane curves falls apart into infinitely many pieces, one for each integer $n$, and inside each piece every curve can be deformed into every other. P&G Fig. 3.8 shows such a deformation, from the elastic figure eight run twice to the same figure eight run once (both have $n = 0$).
+
+> 📜 **Historical Anecdote**: The theorem is named after Hassler Whitney and William C. Graustein; it appeared in Whitney's 1937 paper *On regular closed curves in the plane* (Compositio Mathematica). In the late 1950s Stephen Smale extended the idea to higher dimensions, with a famous surprise: a sphere in $\mathbb{R}^3$ **can** be turned inside out by a regular homotopy ("sphere eversion") — while a circle in the plane cannot, since $n$ would have to jump from $1$ to $-1$.
+
+### B. The Easy Direction: $n$ Cannot Jump
+Along a regular homotopy through closed curves, consider
+
+$$n_t = \frac{1}{2\pi}\int_a^b \kappa_t \, ds_t$$
+
+For each $t$ this is an integer (Thm 3.8). It also depends **continuously** on $t$: the formula $\kappa_t = \det(\gamma_t', \gamma_t'')/\lvert \gamma_t' \rvert^3$ never divides by zero, because $\gamma_t' \neq 0$ throughout. A continuous integer-valued function on $[0, 1]$ is constant, so $n_0 = n_1$. ∎
+
+### C. Why the Figure Eight Cannot Become a Circle
+The figure eight has $n = 0$ and the circle $n = 1$, so **no** regular homotopy through closed curves connects them. What goes wrong if you try? Shrink one lobe of the figure eight into a tiny curl attached to a big loop; to get rid of the curl you must pull it tight, and at that moment a **cusp** forms. The standard local model is
+
+$$c_t(x) = \left( x^2, \ x^3 - t\,x \right), \qquad c_t'(x) = \left( 2x, \ 3x^2 - t \right)$$
+
+* $t > 0$: $c_t(-\sqrt{t}) = c_t(\sqrt{t}) = (t, 0)$, so the curve crosses itself and forms a small loop; along it the heading turns west, south, east — one extra **full turn**, $\pm 2\pi$ in the total curvature.
+* $t = 0$: $c_0(x) = (x^2, x^3)$ is the semicubical parabola, and $c_0'(0) = 0$ — a cusp, where the heading is undefined and the curvature formula divides by zero.
+* $t < 0$: $c_t' \neq 0$ everywhere and there is no loop; the extra turn has disappeared.
+
+The winding number changed by one exactly when the velocity vanished for an instant. That is the only way $n$ can ever change, and it is precisely what a regular homotopy forbids.
+
+> ⚠️ **Common confusion**: The theorem is not about self-intersections. Crossings may appear and disappear freely — two strands simply pass through each other; the circle run twice and the limaçon of §4 (both $n = 2$) are regularly homotopic. What is forbidden is a point that **stops**. And the plane matters: in $\mathbb{R}^3$ the tangent moves on the sphere $S^2$, where every loop can be shrunk, so any two closed space curves are regularly homotopic — lift one lobe of the figure eight, flip it over, and put it down as a circle.
+
+### D. The Hard Direction: Building the Deformation
+Now let $\gamma$ and $\tilde\gamma$ have the same winding number $n$. The proof reuses the curvature interpolation of §5 and repairs its one defect.
+
+1. **Normalize** both curves as in Thm 3.10 — unit speed, $\gamma(a) = 0$, $\gamma'(a) = e_1$. Scalings, translations, rotations and parameter shifts all keep curves closed.
+2. **Interpolate the curvatures**, $\kappa_t = (1 - t)\kappa + t\tilde\kappa$. Because both total curvatures equal $2\pi n$, so does every $\kappa_t$:
+
+$$\int_a^b \kappa_t \, ds = (1 - t) \, 2\pi n + t \, 2\pi n = 2\pi n$$
+
+Hence the tangent $T_t$ closes up — this is exactly where the equal winding numbers are used. But the position need not close: there may be a gap $\int_a^b T_t$ between the end and the start.
+
+3. **Close the gap** by subtracting a uniform drift:
+
+$$\tilde\gamma_t(x) = \gamma_t(x) - \frac{x - a}{b - a}\int_a^b T_t$$
+
+4. **Check that no cusp appears.** Now $\tilde\gamma_t' = T_t(x) - \frac{1}{b-a}\int_a^b T_t$ is the tangent minus its average. If it vanished at some $x$, the **triangle inequality** would be an equality:
+
+$$1 = \lvert T_t(x) \rvert = \left\lvert \frac{1}{b - a}\int_a^b T_t \right\rvert \leq \frac{1}{b - a}\int_a^b \lvert T_t \rvert = 1$$
+
+Equality forces $T_t$ to be constant, so $\kappa_t = (1 - t)\kappa + t\tilde\kappa \equiv 0$, and $\kappa$, $\tilde\kappa$ would be linearly dependent.
+
+5. **Rule out that case with a parameter shift (P&G Lemma 3.13)**: if a non-zero periodic $\kappa$ satisfied $\kappa(x - \tau) = \lambda(\tau)\kappa(x)$ for all shifts $\tau$, differentiating at $\tau = 0$ would give $\kappa' = c\,\kappa$, whose only periodic solutions are constants. So after shifting the starting point, $\kappa$ and $\tilde\kappa$ are linearly independent, or both constant — then equal (same length, same $n$) and non-zero, since a closed curve cannot have $\kappa \equiv 0$.
+
+In one sentence: **equal total turning closes the tangents, a linear drift closes the positions, and the triangle inequality guarantees that no cusp is created.**
+
+### E. Boundaries of Disks: Hopf's Umlaufsatz (P&G Thm 3.14)
+Let $g$ be a diffeomorphism from the closed unit disk $M = \{x \in \mathbb{R}^2 : \lvert x \rvert \leq 1\}$ onto a region of the plane, and let $\gamma(x) = g(\cos x, \sin x)$, $x \in [0, 2\pi]$, be its boundary loop (P&G Fig. 3.9). Then
+
+$$n(\gamma) = \pm 1, \qquad \text{with } + \text{ exactly when } \det g' > 0$$
+
+**Proof idea — shrink to a point.** The loops $\gamma_r(x) = g(r\cos x, r\sin x)$, $0 < r \leq 1$, are all closed curves (their velocity is $g'$ applied to a non-zero vector, and $g'$ is invertible), so they form a regular homotopy through closed curves and share one winding number. For tiny $r$, $\gamma_r(x) \approx g(0) + r\,g'(0)(\cos x, \sin x)$ is a small ellipse run once, counterclockwise if $\det g'(0) > 0$ and clockwise otherwise. Hence $n = \pm 1$. (The book first deforms $g'(0)$ to the identity through invertible matrices.)
+
+Heinz Hopf proved in 1935 that **every** simple closed plane curve has $n = \pm 1$ — his *Umlaufsatz*, the "theorem of turning tangents". The book assumes the curve bounds a deformed disk, the form needed later for Gauss–Bonnet.
+
+> 🔗 **Math touch-points**: algebraic topology ($\pi_1(S^1) = \mathbb{Z}$ classifies loops of tangent directions), analysis (equality case of the triangle inequality), differential topology (immersions, Smale's theory).
+
+---
+
+## 📊 7. Summary Table
+
+| Concept | Mathematical object | Method / theorem | Book |
+| :--- | :--- | :--- | :--- |
+| Signed curvature | $\kappa = \det(\gamma', \gamma'') / \lvert \gamma' \rvert^3$, $T' = \kappa JT$ | quarter-turn $J$, $\langle JX, Y \rangle = \det(X, Y)$ | Def. 3.1 |
+| Turning angle | $\alpha' = \kappa$, $T = (\cos\alpha, \sin\alpha)$ | angle lifting | §3.1 |
+| Fundamental theorem | $\kappa$ determines $\gamma$ up to rotation + translation | integrate twice; Picard–Lindelöf | Thm 3.2 |
+| Sector area | $A = \frac{1}{2}\int \det(\gamma, \gamma')$ | change of variables, Green, total derivatives | Def. 3.3, Thm 3.4 |
+| Area variation | $\frac{d}{dt}A = -\int \langle Y, JT \rangle \, ds$ | integration by parts | Thm 3.5 |
+| Dido's problem | critical curves have $\kappa \equiv \lambda$ | Lagrange multiplier | Thm 3.6 |
+| Planar elastica | $\kappa'' + \frac{1}{2}\kappa^3 - \lambda\kappa = 0$ | particle in potential $V(\kappa)$, energy conservation | §3.3 |
+| Tangent winding number | $\int \kappa \, ds = 2\pi n$ | angle lifting on $S^1$ | Thm 3.8 |
+| Open curves | any two are regularly homotopic | normalization + curvature interpolation | Thm 3.10 |
+| Whitney–Graustein | closed curves classified by $n \in \mathbb{Z}$ | continuous integer; drift correction; triangle inequality | Thm 3.12, Lemma 3.13 |
+| Umlaufsatz | boundary of a disk has $n = \pm 1$ | shrinking to a point | Thm 3.14 |
+
+## 🧪 8. Check Your Understanding
+
+* What is the signed curvature of a circle of radius $2$ run clockwise? *$\kappa = -\frac{1}{2}$ everywhere.*
+* Which planar elastica sits at the bottom of the potential well $V(\kappa)$? *The circle: $\kappa \equiv \pm\sqrt{2\lambda}$ is constant.*
+* Why does interpolating curvature functions never create a cusp, while interpolating positions can? *Curves built from $\alpha = \int \kappa$ and $\gamma = \int (\cos\alpha, \sin\alpha)$ automatically have unit speed, while an average of two velocity vectors can be zero.*
+* Can a counterclockwise circle be deformed through closed regular curves into a clockwise circle? *Not in the plane ($n = 1$ versus $n = -1$); in $\mathbb{R}^3$ it is easy — rotate the circle by $180^\circ$ about a diameter.*
+* What is the winding number of a five-pointed star drawn in one stroke, and is it regularly homotopic to a circle? *$n = 2$, so no — but it is regularly homotopic to a circle run twice.*
+
+> 🔗 **Connections on this site**: [Curves, arclength & elastica](32_dg_curves_elastica.html) (chapters 1–2: bending energy, Lagrange multipliers, the pendulum equation used in §3) · [Gauss–Bonnet theorem](06_gauss_bonnet.html) (the surface version of "total curvature = $2\pi \times$ topology") · [Pursuit curves & the tractrix](03_pursuit_geometry.html) (the tractrix whose curvature we computed in §1) · [Lagrangian mechanics](17_lagrangian_mechanics_inertia.html) (the particle-in-a-potential analogy of §3) · next: [space curves](34_dg_space_curves.html), where the curvature becomes a vector and the winding number gives way to total torsion.
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🌀 Равне криве: бројеви намотаја и Витни–Граустајнова теорема
+
+> 🧭 **Део IV · Вођено читање Пинкала и Гроса (Pinkall & Gross)** — поглавље 3 књиге. Почните од [мапе Дела IV](31_dg_map.html).
+
+У равни је цео облик криве сачуван у једној реалној функцији — њеној **означеној кривини** $\kappa(s)$ — јер раван има уграђен појам „скретања улево“. Поглавље 3 књиге Пинкала и Гроса то користи да дефинише **површину** коју крива затвара, да једначину еластичне криве из [поглавља 1–2](32_dg_curves_elastica.html) претвори у кретање честице у потенцијалној јами, а затим да докаже прву теорему *глобалне* диференцијалне геометрије: за сваку затворену равну криву је $\int \kappa \, ds = 2\pi n$, где је $n$ цео број. Поглавље се завршава **Витни–Граустајновом (Whitney–Graustein) теоремом** (1937): тај један цео број тачно одлучује које се затворене криве могу деформисати једна у другу.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Четвртина обрта $J$**: ротација сваког вектора за $90^\circ$ супротно од казаљке на сату — „улево“ као формула.
+* **Детерминанта као означена површина**: $\det(X, Y)$ је површина паралелограма разапетог векторима $X$ и $Y$, позитивна када $Y$ показује лево од $X$.
+* **Пикар–Линделефова (Picard–Lindelöf) теорема**: ОДЈ $Y' = F(x, Y)$ са задатом почетном вредношћу има тачно једно решење.
+* **Подизање угла**: покретни јединични вектор може се записати као $(\cos\alpha, \sin\alpha)$ са *непрекидним* углом $\alpha$ који сме да расте преко $2\pi$ уместо да скочи назад на $0$.
+* **Смена променљивих и Гринова (Green) теорема**: интеграл површине по области може се преписати као криволинијски интеграл дуж њене границе.
+* **Лагранжеви (Lagrange) множиоци за криве**: у условној критичној тачки градијент енергије је умножак градијента ограничења.
+* **„Непрекидан цео број је константан“**: основни трик топологије — величина која непрекидно зависи од $t$, а узима само целобројне вредности, никада се не мења.
+* **Хомотопија**: глатка деформација $t \mapsto \gamma_t$, $t \in [0, 1]$ — филм који почиње једним објектом, а завршава се другим.
+
+---
+
+## 🔄 1. Означена кривина и угао скретања (§3.1)
+
+### А. Основна идеја
+Крива у простору може истовремено да се савија у много бочних праваца (поглавље 4 књиге). У равни постоји само **један** бочни правац — лево (десно је само „негативно лево“). Зато се савијање мери једним бројем са знаком: **позитивним када крива скреће улево** (супротно од казаљке на сату), **негативним када скреће удесно**.
+
+### Б. Четвртина обрта $J$ и означена кривина
+Раван носи истакнуто линеарно пресликавање, ротацију за $90^\circ$ у позитивном смеру:
+
+$$J = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}, \qquad J\begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} -y \\ x \end{pmatrix}, \qquad J^2 = -I$$
+
+$J$ чува дужине и углове, $\langle JX, JY \rangle = \langle X, Y \rangle$, и косо је: $\langle JX, Y \rangle = -\langle X, JY \rangle$. Његово најкорисније својство повезује скаларни производ са детерминантом:
+
+$$\langle JX, Y \rangle = \det(X, Y)$$
+
+Нека је сада $T$ јединични тангентни вектор криве $\gamma$. Пошто $T$ увек има дужину $1$, његов извод је нормалан на њега, па $dT/ds$ мора бити умножак вектора $JT$, јединичне нормале која показује улево. Тај умножак је кривина (P&G Деф. 3.1):
+
+$$\frac{dT}{ds} = \kappa \, JT, \qquad \kappa = \frac{\det(\gamma', \gamma'')}{\lvert \gamma' \rvert^3}$$
+
+> 📌 **Индекс параметара**:
+> * $\gamma : [a, b] \to \mathbb{R}^2$: крива; у овој књизи „крива“ увек значи **регуларна**, тј. $\gamma'(x) \neq 0$ за свако $x$ (P&G Деф. 1.1)
+> * $T = \gamma' / \lvert \gamma' \rvert$: јединични тангентни вектор; $JT$: јединична нормала која показује улево
+> * $ds = \lvert \gamma' \rvert \, dx$: елемент дужине лука; $\frac{d}{ds} = \frac{1}{\lvert \gamma' \rvert}\frac{d}{dx}$
+> * $\kappa$: означена кривина ($\kappa > 0$: скретање улево, $\kappa < 0$: скретање удесно)
+
+Формула са детерминантом важи у **свакој** параметризацији: за $\tilde\gamma = \gamma \circ \varphi$ са $\varphi' > 0$ и бројилац и именилац добијају фактор $(\varphi')^3$, па је $\tilde\kappa = \kappa$. Обртање смера кретања мења знак кривине $\kappa$.
+
+* **Дуж** $\gamma(x) = p + \frac{x-a}{b-a}(q - p)$: овде је $\gamma'' = 0$, па је $\kappa = 0$.
+* **Кружница полупречника $r$**, супротно од казаљке на сату, $\gamma(x) = (r\cos x, r\sin x)$: $\det(\gamma', \gamma'') = r^2$ и $\lvert \gamma' \rvert = r$, па је $\kappa = 1/r$. Обиђите је у смеру казаљке на сату и добићете $\kappa = -1/r$.
+* **График** $\gamma(x) = (x, f(x))$: $\kappa = \dfrac{f''}{(1 + f'^2)^{3/2}}$. За параболу $y = x^2$ то даје $\kappa = 2/(1 + 4x^2)^{3/2}$ — највећу у темену (где најбоље прилегајућа кружница има полупречник $\frac{1}{2}$), а далеко од темена опада ка $0$.
+
+### В. Угао скретања
+Запишите јединични тангентни вектор као $T(s) = (\cos\alpha(s), \sin\alpha(s))$ са непрекидним **углом скретања** $\alpha$ — компасним курсом криве. Диференцирањем добијамо $dT/ds = \alpha'(-\sin\alpha, \cos\alpha) = \alpha' \, JT$, а поређењем са дефиницијом:
+
+$$\kappa = \frac{d\alpha}{ds}, \qquad \alpha(s_1) - \alpha(s_0) = \int_{s_0}^{s_1} \kappa \, ds$$
+
+Кривина је **брзина скретања по јединици дужине**, а њен интеграл је **укупно скретање** између две тачке.
+
+> 💡 **Интуиција**: Возите аутомобил сталном брзином. Положај волана је $\kappa$, компасни курс је $\alpha$. Један круг кроз кружни ток полупречника $20$ m значи $\kappa = 1/20$ по метру на око $126$ m — и курс се окрене за $126/20 \approx 2\pi$.
+
+### Г. Основна теорема равних кривих (P&G Теорема 3.2)
+Кривина није само *једно* својство равне криве — она је *све*:
+
+* **(i) Постојање**: за сваку глатку функцију $\kappa : [0, L] \to \mathbb{R}$ постоји крива јединичне брзине $\gamma : [0, L] \to \mathbb{R}^2$ са кривином $\kappa$.
+* **(ii) Јединственост**: две криве јединичне брзине са истом функцијом кривине разликују се само за ротацију и транслацију: $\tilde\gamma = A\gamma + b$, где је $A$ ортогонална, $\det A = 1$, $b \in \mathbb{R}^2$.
+
+Доказ постојања је експлицитан рецепт — **интегрисати двапут**:
+
+$$\alpha(s) = \int_0^s \kappa, \qquad T(s) = \begin{pmatrix} \cos\alpha(s) \\ \sin\alpha(s) \end{pmatrix}, \qquad \gamma(s) = \int_0^s T$$
+
+Тада је $\lvert T \rvert = 1$, $\gamma' = T$ и $T' = \kappa JT$, како се и тражи. За јединственост, ротирајте $\gamma$ матрицом $A$ тако да обе криве почињу у истом правцу. Тада $AT$ и $\tilde T$ решавају исту линеарну ОДЈ $Y' = \kappa JY$ са истом почетном вредношћу, па се по **Пикар–Линделефовој теореми** поклапају; отуда $(\tilde\gamma - A\gamma)' = 0$ и $\tilde\gamma - A\gamma$ је константан вектор $b$.
+
+### Д. Два решена примера
+**Ојлерова (Euler) спирала (клотоида).** Узмите $\kappa(s) = s$: кривина расте сразмерно пређеном путу. Тада је $\alpha = s^2/2$ и
+
+$$\gamma(s) = \left( \int_0^s \cos\frac{u^2}{2} \, du, \ \int_0^s \sin\frac{u^2}{2} \, du \right)$$
+
+То су Френелови (Fresnel) интеграли; крива се увија спирално ка тачки $\left(\frac{\sqrt{\pi}}{2}, \frac{\sqrt{\pi}}{2}\right)$. Пошто се волан окреће сталном брзином, путеви и пруге користе делове ове криве као прелазне криве између правог и кружног колосека.
+
+**Трактриса**, Лајбницова (Leibniz) крива џепног сата са [странице о потери](03_pursuit_geometry.html), са дужином ланца $a$:
+
+$$\gamma(t) = a\left( \operatorname{sech} t, \ t - \tanh t \right), \qquad t > 0$$
+
+Овде је $\gamma' = a\tanh t \, (-\operatorname{sech} t, \tanh t)$, па је $\lvert \gamma' \rvert = a\tanh t$ и $T = (-\operatorname{sech} t, \tanh t)$. Кратак рачун по формули са детерминантом даје
+
+$$\kappa = -\frac{1}{a\sinh t}, \qquad \int_0^\infty \kappa \, ds = -\int_0^\infty \operatorname{sech} t \, dt = -\frac{\pi}{2}$$
+
+Трактриса је бесконачно дугачка, а ипак се њен курс окрене само за четвртину обрта, са запада ка северу (у смеру казаљке на сату, отуда знак минус). Приметите и да је $\gamma'(0) = 0$: у $t = 0$ трактриса има **повратну тачку** (шиљак), тачку у којој услов регуларности не важи. Повратне тачке биће негативци у §6.
+
+> 🔗 **Додирне тачке са математиком**: линеарна алгебра (ротације, детерминанте), теорија ОДЈ (Пикар–Линделеф), класична диференцијална геометрија кривих.
+
+---
+
+## 📐 2. Површина равне криве (§3.2)
+
+### А. Секторска формула
+Спојите координатни почетак са покретном тачком $\gamma(x)$ правим „радијусом“. За кратко време $dx$ тај радијус пребрише танак троугао са страницама $\gamma$ и $\gamma' \, dx$, чија је означена површина $\frac{1}{2}\det(\gamma, \gamma') \, dx$. Сабирањем свих тих трачица добија се **секторска површина** (P&G Деф. 3.3):
+
+$$A(\gamma) = \frac{1}{2}\int_a^b \det(\gamma, \gamma') \, dx = \frac{1}{2}\int_a^b \left( x \, y' - y \, x' \right) dx, \qquad \gamma = (x, y)$$
+
+> 📌 **Индекс параметара**:
+> * $\det(\gamma, \gamma')$: двострука површина пребрисана по јединици параметра („секторска брзина“)
+> * $A(\gamma)$: секторска површина — површина коју пребрише радијус од координатног почетка до $\gamma(x)$, рачуната са знаком
+
+Књига је изводи помоћу **формуле смене променљивих**: $f(t, x) = t\,\gamma(x)$ на $(0, 1] \times [a, b]$ испуњава пребрисану област са јакобијаном $\det f' = t \det(\gamma, \gamma')$, а $\int_0^1 t \, dt = \frac{1}{2}$. За просту затворену криву оријентисану супротно од казаљке на сату ово је **Гринова теорема** (Лајбницова секторска формула) $\text{area} = \frac{1}{2}\oint (x \, dy - y \, dx)$ — и прерушени други Кеплеров (Kepler) закон: једнаке површине у једнаким временима значе константно $\det(\gamma, \gamma')$, тј. одржање момента импулса.
+
+* **Кружница**: $\det(\gamma, \gamma') = r^2$, па је $A = \frac{1}{2} \cdot 2\pi \cdot r^2 = \pi r^2$.
+* **Елипса** $\gamma(x) = (a\cos x, b\sin x)$: $\det(\gamma, \gamma') = ab$, па је $A = \pi ab$.
+* **Поларне криве** $\gamma(\theta) = r(\theta)(\cos\theta, \sin\theta)$: $\det(\gamma, \gamma') = r^2$, што даје познату формулу $A = \frac{1}{2}\int r(\theta)^2 \, d\theta$.
+
+### Б. Означена површина: бројање са вишеструкошћу
+Тамо где се крива, гледано из координатног почетка, креће у смеру казаљке на сату, трачице се рачунају **негативно**, а области пребрисане више пута рачунају се више пута (P&G Сл. 3.1). За затворену криву резултат је тежинска површина: свака тачка $p$ равни рачуна се онолико пута колико пута крива обиђе око $p$ супротно од казаљке на сату.
+
+* Кружница обиђена у смеру казаљке на сату има $A = -\pi r^2$.
+* Симетрична осмица, нпр. $\gamma(x) = \left(\frac{1}{2}\sin 2x, \cos x\right)$, има $A = 0$: једна петља се обилази у смеру казаљке на сату, друга супротно, и оне се поништавају.
+* Паскалов (Pascal) пуж $r(\theta) = \frac{1}{2} + \cos\theta$ (љубичаста крива на слици у §4) има $A = \frac{1}{2}\int_0^{2\pi} \left(\frac{1}{2} + \cos\theta\right)^2 d\theta = \frac{3\pi}{4}$: тачке унутар његове мале унутрашње петље рачунају се **двапут**.
+
+### В. За затворене криве координатни почетак није битан (P&G Теорема 3.4)
+Померање координатног почетка — тј. замена $\gamma$ са $\gamma + v$ — мења подинтегралну функцију за $\det(v, \gamma')$, што је **тотални извод**, наиме $\frac{d}{dx}\det(v, \gamma)$:
+
+$$A(\gamma + v) - A(\gamma) = \frac{1}{2}\int_a^b \det(v, \gamma') \, dx = \frac{1}{2}\det(v, \gamma)\Big|_a^b$$
+
+За затворену криву је $\gamma(b) = \gamma(a)$, па разлика нестаје. Слично, означена површина $A(\gamma_2) - A(\gamma_1)$ *између* две криве са истим крајевима не зависи од координатног почетка. Метода: **ако је промена тотални извод, битни су само крајеви.**
+
+### Г. Како се површина мења: прва варијација (P&G Теорема 3.5)
+Деформишите криву, $t \mapsto \gamma_t$, држећи је фиксираном близу крајева, и нека је $Y = \frac{\partial}{\partial t}\big|_{t=0}\gamma_t$ **варијационо векторско поље** (брзина којом се свака тачка гура). Диференцирањем под интегралом и једном парцијалном интеграцијом:
+
+$$\frac{d}{dt}\Big|_{t=0} A(\gamma_t) = -\int_a^b \langle Y, J\gamma' \rangle \, dx = -\int_a^b \langle Y, JT \rangle \, ds$$
+
+Битан је само **нормални** део гурања; клизање тачака дуж криве не мења ништа. За затворену криву оријентисану супротно од казаљке на сату $JT$ показује ка унутра, па гурање дела дужине $\ell$ ка споља за мало растојање $\varepsilon$ доноси око $\varepsilon\ell$ површине. Градијент од $A$ је $-JT$, који никад не нестаје: површина **сама** нема критичних тачака.
+
+### Д. Дидонин проблем: кружнице су критичне (P&G Теорема 3.6)
+Легенда каже да је краљица Дидона (Dido) смела да задржи онолико земље колико обухвати волујска кожа, па је кожу исекла у дугачку танку траку. Верзија из књиге: међу кривама са фиксираним крајевима и фиксираном секторском површином нађите критичне тачке **дужине**. По правилу Лагранжевих множилаца из поглавља 2 тражимо $\operatorname{grad} L = \lambda \operatorname{grad} A$. Градијент дужине (из прве варијације дужине) је $-dT/ds = -\kappa JT$, градијент површине је $-JT$, па је
+
+$$-\kappa \, JT = -\lambda \, JT \quad \Longrightarrow \quad \kappa \equiv \lambda$$
+
+**Константна кривина**: критичне криве су кружни лукови ($\lambda \neq 0$) и дужи ($\lambda = 0$). То је варијационо срце изопериметријског проблема (пуна неједнакост $L^2 \geq 4\pi A$ за просте затворене криве излази из оквира овог поглавља).
+
+> 🔗 **Додирне тачке са математиком**: анализа више променљивих (смена променљивих, Гринова теорема), варијациони рачун (прва варијација, Лагранжеви множиоци), небеска механика (други Кеплеров закон).
+
+---
+
+## 🪢 3. Равне еластичне криве (§3.3)
+
+### А. Енергија савијања = укупна квадратна кривина
+За равну криву јединичне брзине изводи од $T$ следе из $T' = \kappa JT$ и $(JT)' = JT' = -\kappa T$:
+
+$$T' = \kappa \, JT, \qquad T'' = -\kappa^2 T + \kappa' JT, \qquad T''' = -3\kappa\kappa' \, T + (\kappa'' - \kappa^3) \, JT$$
+
+Тако енергија савијања из [поглавља 2](32_dg_curves_elastica.html) постаје **укупна квадратна кривина**:
+
+$$B(\gamma) = \frac{1}{2}\int_0^L \langle T', T' \rangle \, ds = \frac{1}{2}\int_0^L \kappa^2 \, ds$$
+
+За кружницу полупречника $r$: $B = \frac{1}{2} \cdot \frac{1}{r^2} \cdot 2\pi r = \pi/r$ — већи прстен је мање савијен.
+
+### Б. Од векторске једначине до једне скаларне ОДЈ
+**Еластична крива са напетошћу $\lambda$** је критична тачка енергије савијања међу кривама фиксиране дужине (множилац $\lambda$ је напетост). По P&G Теореми 2.23 њен јединични тангентни вектор задовољава
+
+$$T''' + 3\langle T', T'' \rangle T + \frac{3}{2}\langle T', T' \rangle T' - \lambda T' = 0$$
+
+Уврстите формуле одозго: $\langle T', T'' \rangle = \kappa\kappa'$ и $\langle T', T' \rangle = \kappa^2$. Компоненте дуж $T$ се поништавају ($-3\kappa\kappa' + 3\kappa\kappa' = 0$), а компонента дуж $JT$ оставља једну скаларну једначину:
+
+$$\kappa'' + \frac{1}{2}\kappa^3 - \lambda\kappa = 0$$
+
+> ⚠️ **Честа забуна**: Штампани §3.3 има супротан знак уз $\lambda$ ($\kappa'' + \frac{1}{2}\kappa^3 + \lambda\kappa = 0$, $V = \frac{1}{8}\kappa^4 + \frac{\lambda}{2}\kappa^2$); уврштавање у Теорему 2.23 онако како је исписана даје знак минус. Преименовање $\lambda \to -\lambda$ преводи једно у друго — облици су исти. Са нашим знаком, $\lambda$ је енергија клатна из P&G Теореме 2.24.
+
+### В. Честица у потенцијалној јами
+Сада читајте дужину лука $s$ као **време**, а $\kappa$ као **положај** честице јединичне масе на правој. Једначина постаје Њутнов (Newton) закон:
+
+$$\kappa'' = -V'(\kappa), \qquad V(\kappa) = \frac{1}{8}\kappa^4 - \frac{\lambda}{2}\kappa^2, \qquad E = \frac{1}{2}(\kappa')^2 + V(\kappa) = \text{const}$$
+
+> 📌 **Индекс параметара**:
+> * $V(\kappa)$: „потенцијална енергија“ чији нагиб покреће $\kappa$; провера: $V'(\kappa) = \frac{1}{2}\kappa^3 - \lambda\kappa$
+> * $E$: одржана „укупна енергија“ (помножите једначину са $\kappa'$ и интегралите)
+> * $\lambda$: напетост (Лагранжев множилац за ограничење дужине)
+
+Пошто је $\frac{1}{2}(\kappa')^2 \geq 0$, кривина може да се креће само тамо где је $V(\kappa) \leq E$ — класична слика потенцијалне јаме (P&G Сл. 3.3). Ова **механичка аналогија** разврстава све равне еластичне криве на први поглед. За $\lambda > 0$ потенцијал је двострука јама, са минимумима $-\lambda^2/2$ у $\kappa = \pm\sqrt{2\lambda}$ и грбом $V(0) = 0$ између њих:
+
+* **Дно јаме**, $E = -\lambda^2/2$: $\kappa \equiv \pm\sqrt{2\lambda}$ је константно — **кружница** полупречника $1/\sqrt{2\lambda}$.
+* **Унутар једне јаме**, $-\lambda^2/2 < E < 0$: $\kappa$ осцилује, али никад не достиже $0$, па крива увек скреће на исту страну — петљаста еластика **без превојних тачака**.
+* **На сепаратриси**, $E = 0$: честица склизне са грбе и врати се на њу, и једно и друго траје бесконачно дуго. Решење је $\kappa(s) = 2\sqrt{\lambda} \, \operatorname{sech}(\sqrt{\lambda} \, s)$, са укупним скретањем $\int_{-\infty}^{\infty} \kappa \, ds = 2\sqrt{\lambda} \cdot \pi/\sqrt{\lambda} = 2\pi$ — једна петља између два асимптотски права репа, чији се курс окрене за **тачно један пун обрт**.
+* **Изнад грбе**, $E > 0$: $\kappa$ се љуља од позитивних ка негативним вредностима и назад — таласаста еластика **са превојним тачкама**, као савијени лењир; еластична осмица са P&G Сл. 3.8 припада овој породици.
+
+За $\lambda \leq 0$ постоји само једна јама у $\kappa = 0$, и свако решење које није права има превојне тачке.
+
+### Г. Додавање ограничења површине
+Ако је фиксирана и секторска површина, други множилац $\mu$ множи градијент површине $-JT$ из §2, и једначина добија константан члан:
+
+$$\kappa'' + \frac{1}{2}\kappa^3 - \lambda\kappa + \mu = 0$$
+
+Константа $\mu$ нагиње потенцијал у $V(\kappa) = \frac{1}{8}\kappa^4 - \frac{\lambda}{2}\kappa^2 + \mu\kappa$. Међу решењима су и затворене криве, попут оне приказане на P&G Сл. 3.4. Физички, замислите затворену петљу од еластичне жице са разликом притисака између унутрашњости и спољашњости: притисак игра улогу параметра $\mu$.
+
+> 🔗 **Додирне тачке са математиком**: варијациони рачун (условне критичне тачке), ОДЈ и класична механика (одржање енергије, фазни портрети — упоредите са [Лагранжевом механиком](17_lagrangian_mechanics_inertia.html)), елиптичке функције (општа решења $\kappa(s)$).
+
+---
+
+## 🧭 4. Тангентни број намотаја (§3.4)
+
+### А. Укупна кривина
+Интеграл $\int_a^b \kappa \, ds$ назива се **укупна кривина** криве $\gamma$ (P&G Деф. 3.7). По §1 он је једнак укупном скретању курса $\alpha(b) - \alpha(a)$. За отворену криву он може бити било који реалан број — трактриса је дала $-\pi/2$.
+
+### Б. Прва глобална теорема (P&G Теорема 3.8)
+Крива $\gamma : [a, b] \to \mathbb{R}^2$ је **затворена** ако се продужава до глатког периодичног пресликавања $\mathbb{R} \to \mathbb{R}^2$ са периодом $b - a$ — глатко се враћа на почетак. Тада је
+
+$$\int_a^b \kappa \, ds = 2\pi n \qquad \text{for some integer } n \in \mathbb{Z}$$
+
+Цео број $n$ је **тангентни број намотаја** (зове се и број обртања или индекс ротације) криве $\gamma$.
+
+**Доказ (подизање угла).** Изаберите $\alpha_0$ тако да је $T(a) = (\cos\alpha_0, \sin\alpha_0)$ и ставите $\alpha(x) = \alpha_0 + \int_a^x \kappa \, ds$. Као у доказу Теореме 3.2, $T = (\cos\alpha, \sin\alpha)$ свуда. Пошто је $\gamma$ затворена, $T(b) = T(a)$, па се $\cos$ и $\sin$ углова $\alpha(b)$ и $\alpha(a)$ поклапају, а ти углови могу да се разликују само за умножак од $2\pi$. ∎
+
+Сликовито: јединични тангентни вектор $T(x)$ је тачка која трчи по јединичној кружници $S^1$, а $n$ броји колико пута је обиђе, супротно од казаљке на сату минус у смеру казаљке (P&G Сл. 3.5).
+
+> 🎯 **Зашто је ово занимљиво математичару**: Кривина $\kappa$ може бити *било која* глатка функција — чисто локална информација. Ипак је њен интеграл по затвореној кривој приморан да лежи у дискретном скупу $2\pi\mathbb{Z}$. „Локална геометрија се интеграли у глобалну топологију“ лајтмотив је целе књиге; следећи пример је Гаус–Бонеова (Gauss–Bonnet) теорема за површи.
+
+### В. Примери
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270" y="32" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">ТАНГЕНТНИ БРОЈ НАМОТАЈА  n = (1/2π) ∫ κ ds</text>
+  <path d="M 95.0 66.0 L 99.7 66.2 L 104.3 66.6 L 108.8 67.4 L 113.0 68.5 L 116.9 69.8 L 120.5 71.5 L 123.6 73.4 L 126.2 75.6 L 128.3 78.1 L 129.8 80.9 L 130.7 83.9 L 131.0 87.1 L 130.7 90.5 L 129.8 94.2 L 128.3 98.0 L 126.2 102.0 L 123.6 106.2 L 120.5 110.4 L 116.9 114.9 L 113.0 119.4 L 108.8 124.0 L 104.3 128.6 L 99.7 133.3 L 95.0 138.0 L 90.3 142.7 L 85.7 147.4 L 81.2 152.0 L 77.0 156.6 L 73.1 161.1 L 69.5 165.6 L 66.4 169.8 L 63.8 174.0 L 61.7 178.0 L 60.2 181.8 L 59.3 185.5 L 59.0 188.9 L 59.3 192.1 L 60.2 195.1 L 61.7 197.9 L 63.8 200.4 L 66.4 202.6 L 69.5 204.5 L 73.1 206.2 L 77.0 207.5 L 81.2 208.6 L 85.7 209.4 L 90.3 209.8 L 95.0 210.0 L 99.7 209.8 L 104.3 209.4 L 108.8 208.6 L 113.0 207.5 L 116.9 206.2 L 120.5 204.5 L 123.6 202.6 L 126.2 200.4 L 128.3 197.9 L 129.8 195.1 L 130.7 192.1 L 131.0 188.9 L 130.7 185.5 L 129.8 181.8 L 128.3 178.0 L 126.2 174.0 L 123.6 169.8 L 120.5 165.6 L 116.9 161.1 L 113.0 156.6 L 108.8 152.0 L 104.3 147.4 L 99.7 142.7 L 95.0 138.0 L 90.3 133.3 L 85.7 128.6 L 81.2 124.0 L 77.0 119.4 L 73.1 114.9 L 69.5 110.4 L 66.4 106.2 L 63.8 102.0 L 61.7 98.0 L 60.2 94.2 L 59.3 90.5 L 59.0 87.1 L 59.3 83.9 L 60.2 80.9 L 61.7 78.1 L 63.8 75.6 L 66.4 73.4 L 69.5 71.5 L 73.1 69.8 L 77.0 68.5 L 81.2 67.4 L 85.7 66.6 L 90.3 66.2 Z" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="123.7,72.8 111.6,72.9 115.7,63.8" fill="#fbbf24"/>
+  <polygon points="123.7,203.2 115.7,212.2 111.6,203.1" fill="#fbbf24"/>
+  <text x="95" y="240" fill="#f472b6" font-family="'Inter', sans-serif" font-size="16" font-weight="bold" text-anchor="middle">n = 0</text>
+  <text x="95" y="259" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">осмица</text>
+  <text x="95" y="277" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">∫ κ ds = 0</text>
+  <path d="M 338.0 138.0 L 337.9 133.6 L 337.4 129.1 L 336.7 124.7 L 335.7 120.4 L 334.4 116.1 L 332.8 112.0 L 331.0 107.9 L 328.9 104.0 L 326.5 100.2 L 323.9 96.6 L 321.1 93.2 L 318.1 89.9 L 314.8 86.9 L 311.4 84.1 L 307.8 81.5 L 304.0 79.1 L 300.1 77.0 L 296.0 75.2 L 291.9 73.6 L 287.6 72.3 L 283.3 71.3 L 278.9 70.6 L 274.4 70.1 L 270.0 70.0 L 265.6 70.1 L 261.1 70.6 L 256.7 71.3 L 252.4 72.3 L 248.1 73.6 L 244.0 75.2 L 239.9 77.0 L 236.0 79.1 L 232.2 81.5 L 228.6 84.1 L 225.2 86.9 L 221.9 89.9 L 218.9 93.2 L 216.1 96.6 L 213.5 100.2 L 211.1 104.0 L 209.0 107.9 L 207.2 112.0 L 205.6 116.1 L 204.3 120.4 L 203.3 124.7 L 202.6 129.1 L 202.1 133.6 L 202.0 138.0 L 202.1 142.4 L 202.6 146.9 L 203.3 151.3 L 204.3 155.6 L 205.6 159.9 L 207.2 164.0 L 209.0 168.1 L 211.1 172.0 L 213.5 175.8 L 216.1 179.4 L 218.9 182.8 L 221.9 186.1 L 225.2 189.1 L 228.6 191.9 L 232.2 194.5 L 236.0 196.9 L 239.9 199.0 L 244.0 200.8 L 248.1 202.4 L 252.4 203.7 L 256.7 204.7 L 261.1 205.4 L 265.6 205.9 L 270.0 206.0 L 274.4 205.9 L 278.9 205.4 L 283.3 204.7 L 287.6 203.7 L 291.9 202.4 L 296.0 200.8 L 300.1 199.0 L 304.0 196.9 L 307.8 194.5 L 311.4 191.9 L 314.8 189.1 L 318.1 186.1 L 321.1 182.8 L 323.9 179.4 L 326.5 175.8 L 328.9 172.0 L 331.0 168.1 L 332.8 164.0 L 334.4 159.9 L 335.7 155.6 L 336.7 151.3 L 337.4 146.9 L 337.9 142.4 Z" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="322.7,94.7 333.1,100.9 324.8,106.6" fill="#fbbf24"/>
+  <polygon points="217.3,181.3 206.9,175.1 215.2,169.4" fill="#fbbf24"/>
+  <text x="270" y="240" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="16" font-weight="bold" text-anchor="middle">n = 1</text>
+  <text x="270" y="259" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">кружница</text>
+  <text x="270" y="277" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">∫ κ ds = 2π</text>
+  <path d="M 509.1 138.0 L 508.6 130.0 L 507.3 122.0 L 505.2 114.3 L 502.2 106.9 L 498.4 99.9 L 493.9 93.3 L 488.8 87.3 L 483.1 82.0 L 476.8 77.3 L 470.2 73.4 L 463.2 70.3 L 456.1 68.0 L 448.7 66.5 L 441.4 65.9 L 434.2 66.0 L 427.1 67.0 L 420.2 68.7 L 413.8 71.1 L 407.7 74.2 L 402.2 77.9 L 397.2 82.1 L 392.8 86.7 L 389.1 91.7 L 386.1 97.0 L 383.7 102.4 L 382.1 108.0 L 381.2 113.5 L 380.9 118.9 L 381.4 124.1 L 382.4 129.1 L 384.0 133.8 L 386.1 138.0 L 388.6 141.8 L 391.5 145.1 L 394.7 147.8 L 398.1 150.0 L 401.6 151.6 L 405.1 152.6 L 408.7 153.1 L 412.1 153.0 L 415.2 152.4 L 418.2 151.3 L 420.8 149.8 L 423.0 147.9 L 424.7 145.7 L 426.0 143.3 L 426.8 140.7 L 427.1 138.0 L 426.8 135.3 L 426.0 132.7 L 424.7 130.3 L 423.0 128.1 L 420.8 126.2 L 418.2 124.7 L 415.2 123.6 L 412.1 123.0 L 408.7 122.9 L 405.1 123.4 L 401.6 124.4 L 398.1 126.0 L 394.7 128.2 L 391.5 130.9 L 388.6 134.2 L 386.1 138.0 L 384.0 142.2 L 382.4 146.9 L 381.4 151.9 L 380.9 157.1 L 381.2 162.5 L 382.1 168.0 L 383.7 173.6 L 386.1 179.0 L 389.1 184.3 L 392.8 189.3 L 397.2 193.9 L 402.2 198.1 L 407.7 201.8 L 413.8 204.9 L 420.2 207.3 L 427.1 209.0 L 434.2 210.0 L 441.4 210.1 L 448.7 209.5 L 456.1 208.0 L 463.2 205.7 L 470.2 202.6 L 476.8 198.7 L 483.1 194.0 L 488.8 188.7 L 493.9 182.7 L 498.4 176.1 L 502.2 169.1 L 505.2 161.7 L 507.3 154.0 L 508.6 146.0 Z" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="426.2,66.9 436.6,60.7 437.7,70.6" fill="#fbbf24"/>
+  <polygon points="427.1,132.0 432.1,143.0 422.1,143.0" fill="#fbbf24"/>
+  <polygon points="438.1,210.4 426.6,214.2 427.7,204.3" fill="#fbbf24"/>
+  <text x="445" y="240" fill="#a855f7" font-family="'Inter', sans-serif" font-size="16" font-weight="bold" text-anchor="middle">n = 2</text>
+  <text x="445" y="259" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">Паскалов пуж (петља)</text>
+  <text x="445" y="277" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">∫ κ ds = 4π</text>
+  <text x="270" y="304" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">регуларна хомотопија чува n; промена n тражи повратну тачку (γ′ = 0)</text>
+</svg>
+</div>
+
+* **Кружница**, супротно од казаљке на сату: $\kappa = 1/r$ на дужини $2\pi r$, па је $n = 1$. У смеру казаљке: $n = -1$. Обиђена $k$ пута: $n = k$.
+* **Осмица**: две петље су огледалске слике које се обилазе са супротним скретањем, па се њихови доприноси поништавају: $n = 0$.
+* **Паскалов пуж са унутрашњом петљом**, $r(\theta) = \frac{1}{2} + \cos\theta$: курс направи један обрт на великој петљи и још један на малој: $n = 2$.
+* **Петокрака звезда** нацртана једним потезом (са благо заобљеним врховима): на сваком од пет врхова курс се окрене за $144^\circ$, а $5 \cdot 144^\circ = 720^\circ$, па је $n = 2$.
+* Сваки цео број се јавља: кружница са $\lvert n \rvert - 1$ малих додатних петљи, обиђена у одговарајућем смеру, има број намотаја $n$ (P&G Сл. 3.6).
+
+### Г. Веза са Гаус–Бонеовом теоремом
+Спољашњи углови конвексног многоугла сабирају се у $2\pi$. Глатка верзија, $\int \kappa \, ds = 2\pi$ за просту затворену криву оријентисану супротно од казаљке на сату, јесте [Гаус–Бонеова теорема](06_gauss_bonnet.html) $\iint_M K \, dA + \oint_{\partial M} k_g \, ds = 2\pi\chi(M)$ за раван диск: ту је $K = 0$, геодезијска кривина $k_g$ границе је управо $\kappa$, а $\chi(\text{disk}) = 1$. Књига ово доказује на крају поглавља (§6 Д).
+
+> 🔗 **Додирне тачке са математиком**: топологија (степен пресликавања $S^1 \to S^1$), диференцијална геометрија (Гаус–Бонеова теорема), комплексна анализа (број намотаја $\frac{1}{2\pi i}\oint \frac{dz}{z - p}$ користи исту идеју подизања).
+
+---
+
+## 🔀 5. Регуларна хомотопија (§3.5)
+
+### А. Питање
+Дате су две криве $\gamma, \tilde\gamma$; можемо ли једну глатко деформисати у другу **кроз криве**? Подсетимо се да „крива“ значи регуларна, $\gamma' \neq 0$. **Регуларна хомотопија** (P&G Деф. 3.9) је глатка фамилија $t \mapsto \gamma_t$, $t \in [0, 1]$, са $\gamma_0 = \gamma$, $\gamma_1 = \tilde\gamma$, таква да је **свака** $\gamma_t$ крива. Замислите филм у коме крива сме да се увија, растеже и сече саму себе, али ниједна тачка се никада не заустави — па се никада не формира ни угао ни повратна тачка.
+
+> ⚠️ **Честа забуна**: Без услова $\gamma_t' \neq 0$ питање је празно: $\gamma_t = (1 - t)\gamma + t\tilde\gamma$ увек деформише $\gamma$ у $\tilde\gamma$. Сав садржај је у очувању регуларности — просек два вектора брзине може бити нула.
+
+### Б. Релација еквиваленције
+Бити регуларно хомотопан је рефлексивна и симетрична релација (пустите филм уназад). За транзитивност, пустите два филма један за другим; да би спој био **гладак**, препараметризујте време глатком степенастом функцијом $h : [0, 1] \to [0, 1]$ која је једнака $0$ близу $0$ и $1$ близу $1$:
+
+$$t \mapsto \begin{cases} \gamma_{h(2t)}, & t \in \left[0, \tfrac{1}{2}\right] \\ \tilde\gamma_{h(2t - 1)}, & t \in \left[\tfrac{1}{2}, 1\right] \end{cases}$$
+
+Дакле, класе еквиваленције су **компоненте путне повезаности** простора свих кривих.
+
+### В. Отворене криве: све је повезано (P&G Теорема 3.10)
+**Било које две криве** $\gamma, \tilde\gamma : [a, b] \to \mathbb{R}^2$ су регуларно хомотопне. Доказ доводи обе криве у стандардни положај у малим корацима, од којих је сваки регуларна хомотопија (P&G Сл. 3.7):
+
+1. **Скалирајте** на дужину $b - a$: $\gamma_t = \left(1 - t + t\frac{b - a}{L(\gamma)}\right)\gamma$.
+2. **Препараметризујте** на јединичну брзину клизањем параметра од $x$ ка параметризацији дужином лука.
+3. **Транслирајте** тако да је $\gamma(a) = 0$, и **ротирајте** тако да почетни тангентни вектор буде $e_1 = (1, 0)$.
+4. **Интерполирајте кривине** — кључни трик. Када су обе криве нормализоване, а интервал параметра записан као $[0, L]$:
+
+$$\kappa_t = (1 - t)\kappa + t\tilde\kappa, \qquad \alpha_t(x) = \int_0^x \kappa_t, \qquad T_t = \begin{pmatrix} \cos\alpha_t \\ \sin\alpha_t \end{pmatrix}, \qquad \gamma_t(x) = \int_0^x T_t$$
+
+Свака $\gamma_t$ је направљена по рецепту основне теореме, па аутоматски има **јединичну брзину** — повратна тачка не може да се појави. Интерполација *положаја* може да створи повратне тачке; интерполација *кривина* не може.
+
+**Пример.** Деформишите дуж дужине $L$ ($\kappa = 0$) у кружницу обиђену двапут ($\tilde\kappa = 4\pi/L$). Интерполација $\kappa_t = 4\pi t/L$ даје кружне лукове који се све више увијају, док се у $t = 1$ лук не затвори у двоструку кружницу. Препрека се јавља тек када **свака** међукрива мора бити затворена.
+
+> 🔗 **Додирне тачке са математиком**: топологија (хомотопија, компоненте путне повезаности), анализа (глатке степенасте функције, препараметризација), ОДЈ (криве из кривине).
+
+---
+
+## 🏆 6. Витни–Граустајнова теорема (§3.6)
+
+### А. Исказ (P&G Теорема 3.12)
+**Регуларна хомотопија кроз затворене криве** (P&G Деф. 3.11) је регуларна хомотопија у којој је свака $\gamma_t$ затворена. Један безазлен пример је *померање параметра*: иста затворена крива започета у другој тачки, $\gamma_t(x) = \hat\gamma(x - t\tau)$, где је $\hat\gamma$ периодично продужење.
+
+> 🏆 **Витни–Граустајнова теорема**: две затворене криве $\gamma, \tilde\gamma : [a, b] \to \mathbb{R}^2$ су регуларно хомотопне кроз затворене криве **ако и само ако** имају исти тангентни број намотаја.
+
+Дакле, простор затворених равних кривих распада се на бесконачно много делова, по један за сваки цео број $n$, а унутар сваког дела свака крива може да се деформише у сваку другу. P&G Сл. 3.8 приказује једну такву деформацију, од еластичне осмице обиђене двапут до исте осмице обиђене једном (обе имају $n = 0$).
+
+> 📜 **Историјска анегдота**: Теорема носи име по Хаслеру Витнију (Hassler Whitney) и Вилијаму К. Граустајну (William C. Graustein); објављена је у Витнијевом раду из 1937. *On regular closed curves in the plane* (Compositio Mathematica). Крајем 1950-их Стивен Смејл (Stephen Smale) проширио је идеју на више димензије, уз чувено изненађење: сфера у $\mathbb{R}^3$ **може** да се изврне наопачке регуларном хомотопијом („извртање сфере“) — док кружница у равни не може, јер би $n$ морао да скочи са $1$ на $-1$.
+
+### Б. Лакши смер: $n$ не може да скочи
+Дуж регуларне хомотопије кроз затворене криве посматрајте
+
+$$n_t = \frac{1}{2\pi}\int_a^b \kappa_t \, ds_t$$
+
+За свако $t$ ово је цео број (Теорема 3.8). Он такође **непрекидно** зависи од $t$: формула $\kappa_t = \det(\gamma_t', \gamma_t'')/\lvert \gamma_t' \rvert^3$ никада не дели нулом, јер је $\gamma_t' \neq 0$ све време. Непрекидна целобројна функција на $[0, 1]$ је константна, па је $n_0 = n_1$. ∎
+
+### В. Зашто осмица не може да постане кружница
+Осмица има $n = 0$, а кружница $n = 1$, па их **никаква** регуларна хомотопија кроз затворене криве не повезује. Шта пође наопако ако покушате? Скупите једну петљу осмице у сићушан увојак закачен за велику петљу; да бисте се ослободили увојка, морате га затегнути, и у том тренутку настаје **повратна тачка**. Стандардни локални модел је
+
+$$c_t(x) = \left( x^2, \ x^3 - t\,x \right), \qquad c_t'(x) = \left( 2x, \ 3x^2 - t \right)$$
+
+* $t > 0$: $c_t(-\sqrt{t}) = c_t(\sqrt{t}) = (t, 0)$, па крива сече саму себе и прави малу петљу; дуж ње се курс окреће ка западу, југу, истоку — један додатни **пун обрт**, $\pm 2\pi$ у укупној кривини.
+* $t = 0$: $c_0(x) = (x^2, x^3)$ је полукубна парабола, а $c_0'(0) = 0$ — повратна тачка, у којој курс није дефинисан, а формула за кривину дели нулом.
+* $t < 0$: $c_t' \neq 0$ свуда и нема петље; додатни обрт је нестао.
+
+Број намотаја се променио за један тачно онда када је брзина за тренутак нестала. То је једини начин на који $n$ уопште може да се промени, и управо то регуларна хомотопија забрањује.
+
+> ⚠️ **Честа забуна**: Теорема се не тиче самопресека. Пресеци слободно настају и нестају — две нити једноставно прођу једна кроз другу; кружница обиђена двапут и Паскалов пуж из §4 (оба $n = 2$) су регуларно хомотопни. Забрањена је тачка која се **заустави**. И раван је битна: у $\mathbb{R}^3$ тангентни вектор се креће по сфери $S^2$, где се свака петља може скупити, па су било које две затворене просторне криве регуларно хомотопне — подигните једну петљу осмице, преврните је и спустите као кружницу.
+
+### Г. Тежи смер: конструкција деформације
+Нека сада $\gamma$ и $\tilde\gamma$ имају исти број намотаја $n$. Доказ поново користи интерполацију кривина из §5 и поправља њен једини недостатак.
+
+1. **Нормализујте** обе криве као у Теореми 3.10 — јединична брзина, $\gamma(a) = 0$, $\gamma'(a) = e_1$. Скалирања, транслације, ротације и померања параметра чувају затвореност кривих.
+2. **Интерполирајте кривине**, $\kappa_t = (1 - t)\kappa + t\tilde\kappa$. Пошто су обе укупне кривине једнаке $2\pi n$, таква је и свака $\kappa_t$:
+
+$$\int_a^b \kappa_t \, ds = (1 - t) \, 2\pi n + t \, 2\pi n = 2\pi n$$
+
+Отуда се тангентни вектор $T_t$ затвара — управо ту се користе једнаки бројеви намотаја. Али положај не мора да се затвори: између краја и почетка може остати процеп $\int_a^b T_t$.
+
+3. **Затворите процеп** одузимањем равномерног помака:
+
+$$\tilde\gamma_t(x) = \gamma_t(x) - \frac{x - a}{b - a}\int_a^b T_t$$
+
+4. **Проверите да се не јавља повратна тачка.** Сада је $\tilde\gamma_t' = T_t(x) - \frac{1}{b-a}\int_a^b T_t$ тангентни вектор минус његов просек. Ако би се анулирао у неком $x$, **неједнакост троугла** би постала једнакост:
+
+$$1 = \lvert T_t(x) \rvert = \left\lvert \frac{1}{b - a}\int_a^b T_t \right\rvert \leq \frac{1}{b - a}\int_a^b \lvert T_t \rvert = 1$$
+
+Једнакост приморава $T_t$ да буде константан, па је $\kappa_t = (1 - t)\kappa + t\tilde\kappa \equiv 0$, а $\kappa$, $\tilde\kappa$ би биле линеарно зависне.
+
+5. **Искључите тај случај померањем параметра (P&G Лема 3.13)**: ако би ненула периодична $\kappa$ задовољавала $\kappa(x - \tau) = \lambda(\tau)\kappa(x)$ за сва померања $\tau$, диференцирање у $\tau = 0$ дало би $\kappa' = c\,\kappa$, чија су једина периодична решења константе. Дакле, после померања почетне тачке, $\kappa$ и $\tilde\kappa$ су линеарно независне, или су обе константне — тада су једнаке (иста дужина, исто $n$) и различите од нуле, јер затворена крива не може имати $\kappa \equiv 0$.
+
+Једном реченицом: **једнако укупно скретање затвара тангентне векторе, линеарни помак затвара положаје, а неједнакост троугла гарантује да не настаје повратна тачка.**
+
+### Д. Границе дискова: Хопфов Umlaufsatz (P&G Теорема 3.14)
+Нека је $g$ дифеоморфизам затвореног јединичног диска $M = \{x \in \mathbb{R}^2 : \lvert x \rvert \leq 1\}$ на неку област равни, и нека је $\gamma(x) = g(\cos x, \sin x)$, $x \in [0, 2\pi]$, његова гранична петља (P&G Сл. 3.9). Тада је
+
+$$n(\gamma) = \pm 1, \qquad \text{with } + \text{ exactly when } \det g' > 0$$
+
+**Идеја доказа — скупљање у тачку.** Петље $\gamma_r(x) = g(r\cos x, r\sin x)$, $0 < r \leq 1$, све су затворене криве (њихова брзина је $g'$ примењено на ненула вектор, а $g'$ је инвертибилно), па чине регуларну хомотопију кроз затворене криве и имају исти број намотаја. За сићушно $r$, $\gamma_r(x) \approx g(0) + r\,g'(0)(\cos x, \sin x)$ је мала елипса обиђена једном, супротно од казаљке на сату ако је $\det g'(0) > 0$, а у смеру казаљке иначе. Отуда $n = \pm 1$. (Књига најпре деформише $g'(0)$ у јединичну матрицу кроз инвертибилне матрице.)
+
+Хајнц Хопф (Heinz Hopf) доказао је 1935. да **свака** проста затворена равна крива има $n = \pm 1$ — то је његов *Umlaufsatz*, „теорема о обртању тангенти“. Књига претпоставља да крива ограничава деформисани диск, што је облик потребан касније за Гаус–Бонеову теорему.
+
+> 🔗 **Додирне тачке са математиком**: алгебарска топологија ($\pi_1(S^1) = \mathbb{Z}$ класификује петље тангентних праваца), анализа (случај једнакости у неједнакости троугла), диференцијална топологија (имерзије, Смејлова теорија).
+
+---
+
+## 📊 7. Збирна табела
+
+| Појам | Математички објекат | Метода / теорема | Књига |
+| :--- | :--- | :--- | :--- |
+| Означена кривина | $\kappa = \det(\gamma', \gamma'') / \lvert \gamma' \rvert^3$, $T' = \kappa JT$ | четвртина обрта $J$, $\langle JX, Y \rangle = \det(X, Y)$ | Деф. 3.1 |
+| Угао скретања | $\alpha' = \kappa$, $T = (\cos\alpha, \sin\alpha)$ | подизање угла | §3.1 |
+| Основна теорема | $\kappa$ одређује $\gamma$ до на ротацију + транслацију | двострука интеграција; Пикар–Линделеф | Теорема 3.2 |
+| Секторска површина | $A = \frac{1}{2}\int \det(\gamma, \gamma')$ | смена променљивих, Грин, тотални изводи | Деф. 3.3, Теорема 3.4 |
+| Варијација површине | $\frac{d}{dt}A = -\int \langle Y, JT \rangle \, ds$ | парцијална интеграција | Теорема 3.5 |
+| Дидонин проблем | критичне криве имају $\kappa \equiv \lambda$ | Лагранжев множилац | Теорема 3.6 |
+| Равна еластика | $\kappa'' + \frac{1}{2}\kappa^3 - \lambda\kappa = 0$ | честица у потенцијалу $V(\kappa)$, одржање енергије | §3.3 |
+| Тангентни број намотаја | $\int \kappa \, ds = 2\pi n$ | подизање угла на $S^1$ | Теорема 3.8 |
+| Отворене криве | сваке две су регуларно хомотопне | нормализација + интерполација кривина | Теорема 3.10 |
+| Витни–Граустајн | затворене криве класификоване бројем $n \in \mathbb{Z}$ | непрекидан цео број; корекција помака; неједнакост троугла | Теорема 3.12, Лема 3.13 |
+| Umlaufsatz | граница диска има $n = \pm 1$ | скупљање у тачку | Теорема 3.14 |
+
+## 🧪 8. Проверите разумевање
+
+* Колика је означена кривина кружнице полупречника $2$ обиђене у смеру казаљке на сату? *$\kappa = -\frac{1}{2}$ свуда.*
+* Која равна еластика седи на дну потенцијалне јаме $V(\kappa)$? *Кружница: $\kappa \equiv \pm\sqrt{2\lambda}$ је константно.*
+* Зашто интерполација функција кривине никада не ствара повратну тачку, а интерполација положаја може? *Криве направљене из $\alpha = \int \kappa$ и $\gamma = \int (\cos\alpha, \sin\alpha)$ аутоматски имају јединичну брзину, док просек два вектора брзине може бити нула.*
+* Може ли се кружница оријентисана супротно од казаљке на сату деформисати кроз затворене регуларне криве у кружницу оријентисану у смеру казаљке? *Не у равни ($n = 1$ наспрам $n = -1$); у $\mathbb{R}^3$ је то лако — ротирајте кружницу за $180^\circ$ око пречника.*
+* Колики је број намотаја петокраке звезде нацртане једним потезом и да ли је она регуларно хомотопна кружници? *$n = 2$, дакле није — али је регуларно хомотопна кружници обиђеној двапут.*
+
+> 🔗 **Везе на овом сајту**: [Криве, дужина лука и еластика](32_dg_curves_elastica.html) (поглавља 1–2: енергија савијања, Лагранжеви множиоци, једначина клатна коришћена у §3) · [Гаус–Бонеова теорема](06_gauss_bonnet.html) (верзија за површи исказа „укупна кривина = $2\pi \times$ топологија“) · [Криве потере и трактриса](03_pursuit_geometry.html) (трактриса чију смо кривину израчунали у §1) · [Лагранжева механика](17_lagrangian_mechanics_inertia.html) (аналогија са честицом у потенцијалу из §3) · следеће: [просторне криве](34_dg_space_curves.html), где кривина постаје вектор, а број намотаја уступа место укупној торзији.
+</script>
+
+</body>
+</html>

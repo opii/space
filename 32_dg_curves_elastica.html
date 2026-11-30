@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Curves, Bending Energy & Euler's Elastica</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="32_dg_curves_elastica.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🪢 Curves, Bending Energy & Euler's Elastica
+
+> 🧭 **Part IV · A Guided Reading of Pinkall & Gross** — book chapters 1–2. Start at the [map of Part IV](31_dg_map.html).
+
+The book opens with the simplest objects of differential geometry — curves — and with the two numbers that can be attached to a whole curve: its **length** and its **bending energy**. Chapter 1 sets up the language (parametrized curves, arclength, unit tangent); Chapter 2 builds a small, self-contained calculus of variations on top of it and uses it to find the shapes that a thin elastic wire wants to take. The reward at the end is one of the prettiest facts of classical mathematics: **the tangent of an elastic curve moves exactly like a pendulum**.
+
+> 📌 **Conventions used on this page**: $x$ is the curve parameter and a prime $'$ is $d/dx$; $s$ is arclength and $d/ds$ the derivative with respect to it; $t$ is the parameter of a *variation* (a family of curves) and a dot is $\partial/\partial t$ at $t = 0$; $\langle \cdot, \cdot \rangle$ is the Euclidean inner product and $\lvert \cdot \rvert$ the Euclidean length.
+
+## 🧰 0. Math You Will Meet Here
+
+* **Parametrized curves**: smooth maps $\gamma : [a, b] \to \mathbb{R}^n$ whose velocity never vanishes — a curve is a *motion*, not a set of points.
+* **Invariance**: geometric quantities must not depend on the speed of the parametrization (substitution rule) or on rigid motions $y \mapsto Ay + b$, $A$ orthogonal.
+* **Arclength calculus**: the derivative $d/ds = \frac{1}{v}\,d/dx$ and the integral $\int g \, ds = \int g \, v \, dx$, where $v$ is the speed.
+* **Unit tangent and curvature**: $T = d\gamma/ds$ lives on the unit sphere, and the curvature $\kappa = \lvert dT/ds \rvert$ measures how fast it turns.
+* **Calculus of variations**: *functionals* on the infinite-dimensional space of curves, *variations*, the *first variation*, *critical points*.
+* **Integration by parts and the fundamental lemma**: they turn "this integral vanishes for every variation" into a differential equation.
+* **Lagrange multipliers**: critical points under a constraint, via pure linear algebra.
+* **ODE and mechanics**: first integrals, conservation of energy and the pendulum equation; elliptic integrals give the exact shapes.
+
+---
+
+## 🧵 1. Curves in $\mathbb{R}^n$ (Ch. 1)
+
+Chapter 1 makes length, tangent and bending energy precise, and sets up a habit of the whole book: never assume unit speed unless you have to.
+
+### A. The Big Idea: a Curve Is a Motion
+
+A figure eight crosses itself, so describing a curve as a special *subset* of $\mathbb{R}^n$ would make the crossing point a nuisance. The book instead defines a curve as the path of a moving point (Def. 1.1):
+
+$$\gamma \in C^\infty([a, b], \mathbb{R}^n), \qquad \gamma'(x) \neq 0 \quad \forall x \in [a, b]$$
+
+Read $\gamma(x)$ as the position of a particle at time $x$; the condition says that the particle **never stops**. A curve is **closed** (Def. 1.3) if it extends to a smooth periodic map $\tilde\gamma : \mathbb{R} \to \mathbb{R}^n$ with $\tilde\gamma(x + (b - a)) = \tilde\gamma(x)$, so the end joins the beginning smoothly, together with all derivatives.
+
+The first examples (Ex. 1.4) show the main phenomena:
+
+* **Circle**: $\gamma(x) = (\cos x, \sin x)$ on $[0, 2\pi]$ is closed with period $2\pi$.
+* **Helix**: $\gamma(x) = (\cos x, \sin x, x)$ climbs one unit of height per radian.
+* **Cartesian leaf**: $\gamma(x) = (x^3 - 4x, \ x^2 - 4)$ has $\gamma'(x) = (3x^2 - 4, \ 2x) \neq 0$ everywhere, yet $\gamma(-2) = \gamma(2) = (0, 0)$ — a self-intersection, and still a perfectly good curve.
+* **Neil's parabola**: $\gamma(x) = (x^3, x^2)$ is a smooth map, but $\gamma'(0) = (0, 0)$, so it is **not** a curve on any interval containing $0$. Its image has a sharp cusp at the origin.
+
+> ⚠️ **Common confusion**: a *smooth map* can draw a *corner*. In Neil's parabola the particle slows down to a halt at the origin, turns, and leaves in a new direction; every derivative exists, but the picture has a spike. The condition $\gamma' \neq 0$ (curves with it are called *regular*) is exactly what forbids this trick.
+
+### B. Reparametrization: Only the Route Matters
+
+For geometry only the route and its direction count, not the speed. Formally (Def. 1.5), $\tilde\gamma : [c, d] \to \mathbb{R}^n$ is an **orientation-preserving reparametrization** of $\gamma : [a, b] \to \mathbb{R}^n$ if, for a smooth bijection $\varphi$ with positive derivative,
+
+$$\tilde\gamma = \gamma \circ \varphi, \qquad \varphi : [c, d] \to [a, b], \qquad \varphi'(x) > 0$$
+
+This is an equivalence relation (Rem. 1.7); geometry studies the properties shared by a whole equivalence class, but every computation is done with one chosen representative $\gamma$.
+
+> ⚠️ **Common confusion**: the book's Example 1.6 links the quarter circles $\gamma(x) = (x, \sqrt{1 - x^2})$ and $\tilde\gamma(x) = (\cos x, \sin x)$ by $\varphi(x) = \cos x$ — but $\varphi' = -\sin x < 0$, so the two run through the arc in *opposite* directions. Length does not care (Thm. 1.9 allows any diffeomorphism); the sign of a plane curve's curvature will.
+
+### C. Length and Arclength
+
+The **speed** of $\gamma$ is $v = \lvert \gamma' \rvert$ and its **length** is the total distance travelled (Def. 1.8):
+
+$$v(x) = \lvert \gamma'(x) \rvert, \qquad L(\gamma) = \int_a^b \lvert \gamma'(x) \rvert \, dx$$
+
+**Length is a geometric quantity** (Thm. 1.9): by the substitution rule,
+
+$$L(\gamma \circ \varphi) = \int_c^d \lvert \gamma'(\varphi(x)) \rvert \, \varphi'(x) \, dx = \int_a^b \lvert \gamma' \rvert \, dx = L(\gamma)$$
+
+It is also invariant under **rigid motions** $g(y) = Ay + b$ with $A \in O(n)$ (Thm. 1.12), because $(g \circ \gamma)' = A\gamma'$ and orthogonal matrices preserve lengths.
+
+The **arclength function** $s(x) = \int_a^x \lvert \gamma' \rvert$ measures the distance travelled up to time $x$ (Def. 1.13). More useful than $s$ itself is its derivative $s' = v$, which defines the **derivative and integral with respect to arclength** of any function $g : [a, b] \to \mathbb{R}^k$ (Def. 1.14):
+
+$$\frac{dg}{ds} := \frac{g'}{v}, \qquad \int_a^b g \, ds := \int_a^b g \, v \, dx$$
+
+In words: $dg/ds$ is the rate of change of $g$ *per unit of distance travelled*. Since $s$ maps $[a, b]$ diffeomorphically onto $[0, L]$, every curve has a **unit-speed reparametrization** $\tilde\gamma = \gamma \circ s^{-1}$ with $\lvert \tilde\gamma' \rvert = 1$ (Thm. 1.16).
+
+> 💡 **Intuition — why the book rarely uses unit speed** (Rem. 1.17): (i) $d/ds$ gives the same clean formulas without reparametrizing; (ii) in a *family* of curves $\gamma_t$ the lengths change, so they cannot all have unit speed — exactly the situation of Chapter 2; (iii) surfaces have no unit-speed analogue, so writing curve theory with $d/ds$ makes it look like surface theory.
+
+**Worked example — the helix unrolled.** Take $\gamma(x) = (r\cos x, \ r\sin x, \ hx)$ with radius $r > 0$ and pitch parameter $h$. Then $\gamma' = (-r\sin x, \ r\cos x, \ h)$, so $v = \sqrt{r^2 + h^2}$ is constant and one full turn has length $L = 2\pi\sqrt{r^2 + h^2}$. Geometrically: cut the cylinder along a vertical line and unroll it into the plane; the turn of the helix becomes the hypotenuse of a right triangle with legs $2\pi r$ and $2\pi h$.
+
+### D. Unit Tangent and Curvature
+
+The normalized velocity is the **unit tangent field** (Def. 1.18):
+
+$$T = \frac{d\gamma}{ds} = \frac{\gamma'}{\lvert \gamma' \rvert} : [a, b] \to S^{n-1}$$
+
+Differentiating $\langle T, T \rangle = 1$ gives $\langle dT/ds, T \rangle = 0$: the tangent cannot get longer or shorter, it can only **turn**. How fast it turns per unit length is the **curvature**
+
+$$\kappa = \Big\lvert \frac{dT}{ds} \Big\rvert = \frac{\sqrt{\lvert \gamma' \rvert^2 \lvert \gamma'' \rvert^2 - \langle \gamma', \gamma'' \rangle^2}}{\lvert \gamma' \rvert^3}$$
+
+The second expression works for any parametrization: only the part of the acceleration $\gamma''$ perpendicular to the velocity bends the path. (Chapters 1–2 work with the vector $dT/ds$; scalar curvature functions come in Chapters 3–4.)
+
+* **Circle of radius $r$**: $T$ turns through $2\pi$ along a length $2\pi r$, so $\kappa = 1/r$. Small circles are sharply bent.
+* **Helix**: $\lvert \gamma'' \rvert = r$ and $\langle \gamma', \gamma'' \rangle = 0$, so $\kappa = r/(r^2 + h^2)$. For $h \to 0$ this tends to $1/r$ (a flat circle); for large $h$ it tends to $0$ (a stretched spring looks almost straight).
+
+> 💡 **Intuition — the tangent indicatrix**: as you run along $\gamma$, the tip of $T$ draws its own curve on the unit sphere. Its speed, measured per unit of arclength of $\gamma$, is exactly $\kappa$; so the total curvature $\int \kappa \, ds$ is the length of that spherical curve. Keep this picture: at the end of this page the point $T$ on the sphere will turn into the bob of a pendulum.
+
+For a classical curve defined through its tangent — the tractrix of Leibniz's pocket watch — see [Hyperbolic Pursuit](03_pursuit_geometry.html).
+
+### E. Bending Energy
+
+Next to length, the most important number attached to a curve is its **bending energy** (Def. 1.19):
+
+$$B(\gamma) = \frac{1}{2} \int_a^b \Big\langle \frac{dT}{ds}, \frac{dT}{ds} \Big\rangle \, ds = \frac{1}{2} \int_a^b \kappa^2 \, ds$$
+
+Like $L$, it is invariant under orientation-preserving reparametrization and rigid motions.
+
+**Where the name comes from.** Take a thin rod of elastic material, a cylinder of length $L$ and radius $\epsilon$, and bend it into the shape of a curve $\gamma$ of the same length — for instance by pushing it into a hollow porcelain tube of shape $\gamma$ in which it is free to untwist. In the limit $\epsilon \to 0$ the energy needed to bring the rod from straight into its new shape is proportional to $B(\gamma)$. (Engineers write $\frac{1}{2} EI \int \kappa^2 \, ds$, with the *bending stiffness* $EI$.) Since the rod may untwist inside the tube, twisting costs nothing; the book brings it back in Chapter 5.
+
+**Worked example — scaling.** For a circle of radius $r$,
+
+$$B = \frac{1}{2} \cdot \frac{1}{r^2} \cdot 2\pi r = \frac{\pi}{r}$$
+
+More generally, blowing a curve up by a factor $c > 0$ multiplies lengths by $c$ and curvatures by $1/c$:
+
+$$L(c\gamma) = c \, L(\gamma), \qquad B(c\gamma) = \frac{1}{c} \, B(\gamma)$$
+
+So **bending energy alone can always be lowered by making the curve bigger**: a free elastic loop would like to grow forever. This is why the interesting problems fix the ends or the length (Chapter 2). The scale-invariant product $L \cdot B$ has a sharp lower bound: by Fenchel's theorem (W. Fenchel, 1929; beyond these chapters) every closed curve in the plane or in space has total curvature $\int \kappa \, ds \ge 2\pi$, and the Cauchy–Schwarz inequality gives
+
+$$4\pi^2 \le \Big( \int \kappa \, ds \Big)^2 \le \int 1 \, ds \cdot \int \kappa^2 \, ds = 2 \, L(\gamma) \, B(\gamma) \quad \Longrightarrow \quad L \cdot B \ge 2\pi^2$$
+
+with equality only when $\kappa$ is constant and the total curvature is exactly $2\pi$: the round circle. Among closed curves of a given length, the circle is the least bent.
+
+> 📜 **Historical Anecdote**: Newton defined the curvature of a plane curve in 1673, and in 1691 Jacob Bernoulli characterized elastic plane curves. In a 1742 letter Daniel Bernoulli suggested to Euler that the shape of an elastic strip should minimize the integral of the squared curvature; Euler worked this out in 1744 in the appendix *De curvis elasticis* of his *Methodus inveniendi lineas curvas*, sorting the planar elastic curves into nine species. In 1859 Kirchhoff showed that the tangent of an elastic curve follows the axis of a spinning top, and in 1906 Max Born wrote his doctoral thesis on the stability of elastic curves. Today the same mathematics models the coiling of DNA and the hair of computer-animated characters.
+
+> 🔗 **Math touch-points**: calculus of vector-valued functions (substitution rule, product rule for $\langle \cdot, \cdot \rangle$), the orthogonal group $O(n)$, spherical geometry (the tangent indicatrix), elasticity theory (Euler–Bernoulli beams), and the Cauchy–Schwarz inequality.
+
+---
+
+## 🌊 2. Variations of Curves (Ch. 2)
+
+Many important curves are equilibria of an energy: straight lines for length, elastic curves for bending energy at fixed length. Chapter 2 develops just enough calculus of variations to find them, and ends with the pendulum.
+
+### A. The Big Idea: Curves as Points of an Infinite-Dimensional Space
+
+Think of the set $\mathcal{M}$ of *all* curves $\gamma : [a, b] \to \mathbb{R}^n$ as a huge space in which each curve is one point. A **functional** is a function $\mathcal{E} : \mathcal{M} \to \mathbb{R}$, such as $L$ or $B$. To differentiate it we move the point: a **variation** of $\gamma$ is a family $t \mapsto \gamma_t$ of curves, smooth in $(x, t)$ jointly, with $\gamma_0 = \gamma$ and $t$ ranging over an interval around $0$ (Defs. 2.1, 2.3). Its **variational vector field** (Def. 2.4) is
+
+$$Y := \dot\gamma = \frac{\partial}{\partial t}\Big\vert_{t=0} \gamma_t : [a, b] \to \mathbb{R}^n$$
+
+the velocity of the point $\gamma_t$ in $\mathcal{M}$; geometrically, $Y(x)$ is an arrow at $\gamma(x)$ showing where that point is pushed. Because dot and prime are just two partial derivatives, they commute (Thm. 2.2, Schwarz's theorem): $(\dot g)' = (g')^{\boldsymbol{\cdot}}$.
+
+> 🎯 **Why a mathematician cares**: the book treats $C^\infty([a, b], \mathbb{R}^k)$ purely as a vector space with the inner product $\langle\langle g, h \rangle\rangle = \int_a^b \langle g, h \rangle \, dx$ and deliberately puts **no topology** on it (Rem. 2.5). Everything below is linear algebra plus one-variable calculus.
+
+### B. The First Variation of Length and Bending Energy
+
+We first vary the integrands of $L$ and $B$. The length element changes only through the stretching of the curve along itself (Thm. 2.6):
+
+$$(ds)^{\boldsymbol{\cdot}} = \Big\langle \frac{dY}{ds}, T \Big\rangle \, ds$$
+
+If neighbouring points are pushed apart along the tangent, the curve gets longer; pushing sideways changes length only to second order.
+
+The arclength derivative, however, does **not** commute with the variation, because $d/ds = \frac{1}{v}\,d/dx$ contains the speed, which changes. For any family $g_t$ with $g_0 = g$ (Thm. 2.7):
+
+$$\frac{\partial}{\partial t}\Big\vert_{t=0} \Big( \frac{d g_t}{d s_t} \Big) = \frac{d \dot g}{ds} - \Big\langle \frac{dY}{ds}, T \Big\rangle \frac{dg}{ds}$$
+
+The correction term says: where the curve is stretched, a fixed change of $g$ is spread over more length, so $dg/ds$ shrinks. Applied to $g = \gamma$ it gives the variation of the tangent, $\dot T = \frac{dY}{ds} - \langle \frac{dY}{ds}, T \rangle T$ (the part of $dY/ds$ perpendicular to $T$), and from there the variation of the bending energy density (Thm. 2.8):
+
+$$\Big( \frac{1}{2} \Big\langle \frac{dT}{ds}, \frac{dT}{ds} \Big\rangle \, ds \Big)^{\boldsymbol{\cdot}} = \Big( \Big\langle \frac{d^2 Y}{ds^2}, \frac{dT}{ds} \Big\rangle - \frac{3}{2} \Big\langle \frac{dY}{ds}, T \Big\rangle \Big\langle \frac{dT}{ds}, \frac{dT}{ds} \Big\rangle \Big) \, ds$$
+
+*Sanity check*: for the uniform blow-up $Y = \gamma$ we get $dY/ds = T$ and $d^2Y/ds^2 = dT/ds$, so the bracket is $\kappa^2 - \frac{3}{2}\kappa^2 = -\frac{1}{2}\kappa^2$ — precisely the rate at which $B(c\gamma) = B(\gamma)/c$ decreases at $c = 1$.
+
+**Integration by parts** (Thm. 2.9) now moves every derivative off $Y$, so that $Y$ appears undifferentiated inside the integral and everything else is pushed to the boundary:
+
+$$\frac{d}{dt}\Big\vert_{t=0} L(\gamma_t) = \langle Y, T \rangle \Big\vert_a^b - \int_a^b \Big\langle Y, \frac{dT}{ds} \Big\rangle \, ds$$
+
+$$\begin{aligned} \frac{d}{dt}\Big\vert_{t=0} B(\gamma_t) = {} & \Big[ \Big\langle \frac{dY}{ds}, \frac{dT}{ds} \Big\rangle - \Big\langle Y, \frac{d^2 T}{ds^2} + \frac{3}{2} \Big\lvert \frac{dT}{ds} \Big\rvert^2 T \Big\rangle \Big]_a^b \\ & + \int_a^b \Big\langle Y, \ \frac{d^3 T}{ds^3} + 3 \Big\langle \frac{dT}{ds}, \frac{d^2 T}{ds^2} \Big\rangle T + \frac{3}{2} \Big\lvert \frac{dT}{ds} \Big\rvert^2 \frac{dT}{ds} \Big\rangle \, ds \end{aligned}$$
+
+> 📌 **Parameter Index**:
+> * $Y$: the variational vector field (how each point of the curve is pushed)
+> * $T$, $dT/ds$: unit tangent and curvature vector, with $\lvert dT/ds \rvert = \kappa$
+> * $\big[ \dots \big]_a^b$: boundary terms, which vanish when the variation does not move the curve near its ends
+> * $-dT/ds$ and $\frac{d^3 T}{ds^3} + \dots$: the "gradients" of $L$ and $B$ — the directions in which a push increases them fastest
+
+The first formula says that length decreases fastest if you push the curve in the direction of its curvature vector $dT/ds$, i.e. towards the centre of its bending — exactly what a stretched rubber band does.
+
+**Worked example — inflating a circle.** Let $\gamma$ be a unit-speed circle of radius $r$ centered at the origin and $Y = \gamma$, so $\gamma_t = (1 + t)\gamma$. There are no boundary terms (the curve is closed), and $dT/ds = -\gamma/r^2$, $d^2T/ds^2 = -T/r^2$, $d^3T/ds^3 = -\frac{1}{r^2}\frac{dT}{ds}$, $\langle \frac{dT}{ds}, \frac{d^2T}{ds^2} \rangle = 0$, $\lvert dT/ds \rvert^2 = 1/r^2$. The formulas give
+
+$$\frac{dL}{dt} = \int_0^{2\pi r} \frac{\langle \gamma, \gamma \rangle}{r^2} \, ds = 2\pi r, \qquad \frac{dB}{dt} = \int_0^{2\pi r} \Big\langle \gamma, \frac{1}{2r^2} \frac{dT}{ds} \Big\rangle \, ds = -\int_0^{2\pi r} \frac{ds}{2r^2} = -\frac{\pi}{r}$$
+
+in agreement with $L(\gamma_t) = 2\pi r(1 + t)$ and $B(\gamma_t) = \pi/(r(1 + t))$.
+
+### C. Critical Points and the Fundamental Lemma
+
+A **critical point** of a functional $\mathcal{E}$ is a curve for which every variation that leaves the curve untouched near its end points (*support in the interior*, Def. 2.11) gives zero first derivative (Def. 2.12):
+
+$$\frac{d}{dt}\Big\vert_{t=0} \mathcal{E}(\gamma_t) = 0$$
+
+Every vector field $Y$ along $\gamma$ is the variational field of some variation, with interior support if $Y$ has it (Thm. 2.13). Clamping the curve *near* the ends is a cheap universal trick (Rem. 2.14): length only needs fixed end points, bending energy also fixed end tangents, and interior support handles all such conditions at once.
+
+The step from "an integral vanishes for all $Y$" to "an equation holds" is the **Fundamental Lemma of the Calculus of Variations** (Thm. 2.15). Let $C_0^\infty((a, b), \mathbb{R}^n)$ be the smooth fields vanishing near both ends, and take orthogonal complements inside $C^\infty([a, b], \mathbb{R}^n)$ with the inner product $\langle\langle f, g \rangle\rangle = \int_a^b \langle f, g \rangle$. Then
+
+$$\big( C_0^\infty((a, b), \mathbb{R}^n) \big)^\perp = \{0\}$$
+
+In words: a smooth $f$ that is orthogonal to every bump is zero. *Proof idea*: if $f(x_0) \neq 0$, place a small non-negative bump $g$ around $x_0$ pointing in the direction of $f(x_0)$; then $\langle\langle f, g \rangle\rangle > 0$.
+
+* **Critical points of length** (Thm. 2.16): $\int \langle Y, dT/ds \rangle \, ds = 0$ for all interior $Y$ forces $dT/ds = 0$, so $T$ is constant and $\gamma$ is a **straight segment**.
+* **Free elastic curves** (Def. 2.17, Thm. 2.18): critical points of $B$ alone. They are characterized by
+
+$$\frac{d^3 T}{ds^3} + 3 \Big\langle \frac{dT}{ds}, \frac{d^2 T}{ds^2} \Big\rangle T + \frac{3}{2} \Big\lvert \frac{dT}{ds} \Big\rvert^2 \frac{dT}{ds} = 0$$
+
+or, written for a unit-speed curve as a fourth-order equation for $\gamma$ itself,
+
+$$\frac{d^4 \gamma}{ds^4} + 3 \Big\langle \frac{d^2 \gamma}{ds^2}, \frac{d^3 \gamma}{ds^3} \Big\rangle \frac{d\gamma}{ds} + \frac{3}{2} \Big\lvert \frac{d^2 \gamma}{ds^2} \Big\rvert^2 \frac{d^2 \gamma}{ds^2} = 0$$
+
+A circle is **not** a solution: by the inflating-circle example the left-hand side equals $\frac{1}{2r^2}\frac{dT}{ds} \neq 0$ — a circle can always lower $B$ by growing.
+
+### D. Constrained Variations and Lagrange Multipliers
+
+A real wire has a **fixed length**, so bending energy should be minimized only among curves of the same length. The book's definition (Def. 2.19), slightly stronger than "$\tilde{\mathcal{E}}(\gamma_t)$ stays constant": $\gamma$ is a **critical point of $\mathcal{E}$ under the constraint of fixed $\tilde{\mathcal{E}}$** if every variation with interior support satisfies
+
+$$\frac{d}{dt}\Big\vert_{t=0} \tilde{\mathcal{E}}(\gamma_t) = 0 \quad \Longrightarrow \quad \frac{d}{dt}\Big\vert_{t=0} \mathcal{E}(\gamma_t) = 0$$
+
+Section B showed that both $L$ and $B$ have a **gradient**: a smooth map $G_\gamma$ with $\frac{d}{dt}\big\vert_{t=0} \mathcal{E} = \int_a^b \langle Y, G_\gamma \rangle$ for all interior $Y$ (it absorbs the factor $v$ from $ds = v\,dx$). The **Lagrange multiplier theorem** (Thm. 2.20) then says: $\gamma$ is critical under the constraint if and only if, for some constant $\lambda \in \mathbb{R}$,
+
+$$G_\gamma = \lambda \, \tilde G_\gamma$$
+
+The number $\lambda$ is the **Lagrange multiplier**. The finite-dimensional picture is the familiar one: at the highest point of a hiking trail, the gradient of the height must be perpendicular to the trail, hence parallel to the gradient of the function whose level set the trail is.
+
+The engine behind it is a statement of **pure linear algebra** (Thm. 2.21): if $H$ is any inner-product space, $V \subset H$ a subspace with $V^\perp = \{0\}$, and $U \subset H$ finite-dimensional, then
+
+$$(U^\perp \cap V)^\perp = U$$
+
+Apply it with $H = C^\infty([a, b], \mathbb{R}^n)$, $V = C_0^\infty((a, b), \mathbb{R}^n)$ (so $V^\perp = \{0\}$ is the fundamental lemma) and $U = \mathbb{R}\tilde G_\gamma$: the admissible pushes are $U^\perp \cap V$ (interior support, not changing $\tilde{\mathcal{E}}$ to first order), and "$G_\gamma$ is orthogonal to all of them" means $G_\gamma \in U$. *Proof idea*: the orthogonal projection $P$ onto $U$ maps $V$ onto $U$ (because $V^\perp = \{0\}$); lifting a basis of $U$ back into $V$ builds a map $Q$ with $x = P(Q(x))$ for every $x$ in the left-hand side. Since $U$ may have any finite dimension, several constraints are handled at once.
+
+A curve is a **torsion-free elastic curve** (Def. 2.22) if it is a critical point of $B$ under the constraint of fixed length. Theorems 2.9 and 2.20 turn this into an equation (Thm. 2.23): there is a constant $\lambda$, the **tension**, with
+
+$$\frac{d^3 T}{ds^3} + 3 \Big\langle \frac{dT}{ds}, \frac{d^2 T}{ds^2} \Big\rangle T + \frac{3}{2} \Big\lvert \frac{dT}{ds} \Big\rvert^2 \frac{dT}{ds} - \lambda \frac{dT}{ds} = 0$$
+
+Since the gradient of $L$ is $-dT/ds$, this is the Euler–Lagrange equation of the *unconstrained* functional $B + \lambda L$: bending energy plus tension times length. Free elastic curves are the case $\lambda = 0$. "Torsion-free" refers to the porcelain-tube picture: the wire may untwist freely, and only bending and length matter; in Chapter 5 the book adds a constraint on the total twisting.
+
+**Worked example — circles are elastic.** For the circle of radius $r$ the left-hand side is $\big( \frac{1}{2r^2} - \lambda \big) \frac{dT}{ds}$, which vanishes for $\lambda = \frac{1}{2r^2}$. Check directly: among circles of radius $\rho$, $B + \lambda L = \pi/\rho + 2\pi\lambda\rho$ has its critical point where $\pi/\rho^2 = 2\pi\lambda$, i.e. at $\rho = r$. The tension is what stops the circle from inflating forever.
+
+> 🔗 **Math touch-points**: calculus of variations (first variation, gradients, Euler–Lagrange equations), integration by parts, bump functions, linear algebra of orthogonal complements and projections in infinite dimensions, Lagrange multipliers; see the [toolbox page](30_qm_math_toolbox.html) for the same ideas with Banach-space machinery.
+
+### E. The Pendulum Hidden in Every Elastica (§2.5)
+
+Now comes the surprise. Take a torsion-free elastic curve with unit speed, $\gamma : [0, L] \to \mathbb{R}^n$, so that $d/ds$ is the ordinary derivative $'$. **Theorem 2.24**: $\gamma$ is torsion-free elastic with tension $\lambda$ if and only if its unit tangent $T : [0, L] \to S^{n-1}$ satisfies, for some constant vector $a \in \mathbb{R}^n$,
+
+$$T'' - \langle T'', T \rangle T = a - \langle a, T \rangle T, \qquad \lambda = \frac{1}{2} \langle T', T' \rangle - \langle a, T \rangle$$
+
+Read the first equation as **Newton's law on a sphere**: a bob of unit mass on a rod of unit length sits at the point $T$; on the left is its acceleration minus the radial part (which the rod absorbs), on the right the part of a constant gravity vector $a$ tangent to the sphere. So **the unit tangent of an elastic curve moves exactly like a frictionless spherical pendulum**, with arclength playing the role of time — and the tension $\lambda$ is the pendulum's **total energy**, kinetic $\frac{1}{2}\lvert T' \rvert^2$ plus potential $-\langle a, T \rangle$.
+
+**Proof idea — the equation is a total derivative.** The left-hand side of the elastica equation of Thm. 2.23 can be integrated once:
+
+$$\Big( T'' + \frac{3}{2} \langle T', T' \rangle T - \lambda T \Big)' = T''' + 3 \langle T', T'' \rangle T + \frac{3}{2} \langle T', T' \rangle T' - \lambda T' = 0$$
+
+Hence $T'' + \frac{3}{2}\lvert T' \rvert^2 T - \lambda T = a$ for a constant vector $a$. The part perpendicular to $T$ is the pendulum equation (the multiples of $T$ drop out). Taking the inner product with $T$ and using $\langle T'', T \rangle = -\langle T', T' \rangle$ (differentiate $\langle T, T \rangle = 1$ twice) gives $\frac{1}{2}\lvert T' \rvert^2 - \lambda = \langle a, T \rangle$, the energy formula. Conversely, along any pendulum motion the energy is conserved, and the steps run backwards. The constant $a$ is the conserved quantity that comes from the translation invariance of $B$ and $L$; in the mechanics of rods it is, up to the bending stiffness, the constant force transmitted through the wire.
+
+The dictionary is worth memorizing:
+
+| Elastic curve | Pendulum |
+| :--- | :--- |
+| arclength $s$ | time |
+| unit tangent $T(s)$ | position of the bob on the unit sphere |
+| curvature $\kappa = \lvert T' \rvert$ | speed of the bob |
+| bending density $\frac{1}{2}\kappa^2$ | kinetic energy |
+| $-\langle a, T \rangle$ | potential energy in the gravity field $a$ |
+| tension $\lambda$ | total energy |
+| bending energy $B = \frac{1}{2}\int \kappa^2 \, ds$ | time integral of the kinetic energy |
+| inflection point ($\kappa = 0$) | turning point of the swing |
+| point of sharpest bending | bob passing the bottom at top speed |
+| the curve $\gamma(s) = \gamma(0) + \int_0^s T$ | the running total of the bob's positions |
+
+**Worked example — Euler's catalogue from one pendulum.** In the plane write $T = (\cos\theta, \sin\theta)$, so that $\theta$ is the angle of the tangent and $\theta'$ is the signed curvature, and put the gravity along the first axis, $a = g\,(1, 0)$ with $g \ge 0$. Since $T' = \theta'(-\sin\theta, \cos\theta)$, Theorem 2.24 becomes the ordinary pendulum, with $\theta$ measured from the direction of $a$:
+
+$$\theta'' = -g \sin\theta, \qquad \lambda = \frac{1}{2} \theta'^2 - g\cos\theta, \qquad \gamma(s) = \int_0^s (\cos\theta, \sin\theta) \, d\sigma$$
+
+Differentiating the pendulum equation and eliminating $g\cos\theta$ with the energy relation gives the planar elastica equation $\kappa'' + \frac{1}{2}\kappa^3 - \lambda\kappa = 0$ (with $\kappa = \theta'$) — Thm. 2.23 written for plane curves, with the same sign of $\lambda$ (the form printed in the book's §3.3 has $+\lambda\kappa$, a sign slip). Every type of pendulum motion produces one type of elastic curve; the figure shows them, computed from these equations.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+<defs><marker id="el-arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/></marker></defs>
+<text x="270" y="24" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="600" text-anchor="middle">Pendulum swing → elastic curve</text>
+<rect x="6" y="36" width="168" height="136" rx="12" fill="rgba(148,163,184,0.04)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+<circle cx="26" cy="60" r="13" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.6"/>
+<path d="M 37.3 66.5 A 13 13 0 0 0 37.3 53.5" fill="none" stroke="#f472b6" stroke-width="3"/>
+<line x1="26" y1="60" x2="37.3" y2="53.5" stroke="#e2e8f0" stroke-width="1.2"/>
+<circle cx="37.3" cy="53.5" r="3" fill="#f472b6"/>
+<circle cx="26" cy="60" r="1.8" fill="#e2e8f0"/>
+<line x1="44" y1="60" x2="56" y2="60" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#el-arr)"/>
+<text x="166" y="54" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">λ ≈ −0.87 g</text>
+<path d="M 14.0 117.0 L 14.9 117.5 L 15.7 118.0 L 16.6 118.5 L 17.4 119.0 L 18.3 119.5 L 19.2 120.0 L 20.0 120.4 L 20.9 120.9 L 21.8 121.4 L 22.6 121.8 L 23.5 122.3 L 24.4 122.8 L 25.3 123.2 L 26.2 123.6 L 27.1 124.1 L 28.0 124.5 L 28.9 124.9 L 29.8 125.3 L 30.7 125.7 L 31.6 126.1 L 32.5 126.4 L 33.5 126.8 L 34.4 127.1 L 35.3 127.4 L 36.3 127.8 L 37.2 128.0 L 38.2 128.3 L 39.1 128.6 L 40.1 128.8 L 41.0 129.1 L 42.0 129.3 L 43.0 129.5 L 44.0 129.6 L 44.9 129.8 L 45.9 129.9 L 46.9 130.1 L 47.9 130.2 L 48.9 130.2 L 49.9 130.3 L 50.8 130.3 L 51.8 130.4 L 52.8 130.4 L 53.8 130.4 L 54.8 130.3 L 55.8 130.3 L 56.8 130.2 L 57.8 130.1 L 58.8 130.0 L 59.7 129.8 L 60.7 129.7 L 61.7 129.5 L 62.7 129.3 L 63.6 129.1 L 64.6 128.9 L 65.6 128.7 L 66.5 128.4 L 67.5 128.1 L 68.4 127.9 L 69.4 127.6 L 70.3 127.2 L 71.2 126.9 L 72.2 126.6 L 73.1 126.2 L 74.0 125.8 L 74.9 125.4 L 75.8 125.0 L 76.7 124.6 L 77.6 124.2 L 78.5 123.8 L 79.4 123.4 L 80.3 122.9 L 81.2 122.5 L 82.1 122.0 L 82.9 121.5 L 83.8 121.1 L 84.7 120.6 L 85.5 120.1 L 86.4 119.6 L 87.3 119.1 L 88.1 118.6 L 89.0 118.2 L 89.9 117.7 L 90.7 117.2 L 91.6 116.7 L 92.4 116.2 L 93.3 115.7 L 94.1 115.2 L 95.0 114.7 L 95.9 114.2 L 96.7 113.7 L 97.6 113.2 L 98.5 112.8 L 99.3 112.3 L 100.2 111.8 L 101.1 111.4 L 102.0 110.9 L 102.9 110.5 L 103.8 110.1 L 104.7 109.6 L 105.6 109.2 L 106.5 108.8 L 107.4 108.4 L 108.3 108.1 L 109.2 107.7 L 110.1 107.3 L 111.1 107.0 L 112.0 106.7 L 112.9 106.3 L 113.9 106.0 L 114.8 105.8 L 115.8 105.5 L 116.8 105.2 L 117.7 105.0 L 118.7 104.8 L 119.7 104.6 L 120.6 104.4 L 121.6 104.2 L 122.6 104.1 L 123.6 104.0 L 124.6 103.9 L 125.5 103.8 L 126.5 103.7 L 127.5 103.7 L 128.5 103.6 L 129.5 103.6 L 130.5 103.6 L 131.5 103.7 L 132.5 103.7 L 133.5 103.8 L 134.4 103.9 L 135.4 104.0 L 136.4 104.1 L 137.4 104.2 L 138.4 104.4 L 139.3 104.6 L 140.3 104.8 L 141.3 105.0 L 142.2 105.2 L 143.2 105.5 L 144.2 105.8 L 145.1 106.0 L 146.1 106.3 L 147.0 106.7 L 147.9 107.0 L 148.9 107.3 L 149.8 107.7 L 150.7 108.1 L 151.6 108.4 L 152.5 108.8 L 153.4 109.2 L 154.3 109.6 L 155.2 110.1 L 156.1 110.5 L 157.0 110.9 L 157.9 111.4 L 158.8 111.8 L 159.7 112.3 L 160.5 112.8 L 161.4 113.2 L 162.3 113.7 L 163.1 114.2 L 164.0 114.7 L 164.9 115.2 L 165.7 115.7 L 166.6 116.2 L 167.4 116.7 L 168.0 117.0" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="90" y="166" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">swing ±30° · waves</text>
+<rect x="186" y="36" width="168" height="136" rx="12" fill="rgba(148,163,184,0.04)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+<circle cx="206" cy="60" r="13" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.6"/>
+<path d="M 206.0 73.0 A 13 13 0 0 0 206.0 47.0" fill="none" stroke="#f472b6" stroke-width="3"/>
+<line x1="206" y1="60" x2="206.0" y2="47.0" stroke="#e2e8f0" stroke-width="1.2"/>
+<circle cx="206.0" cy="47.0" r="3" fill="#f472b6"/>
+<circle cx="206" cy="60" r="1.8" fill="#e2e8f0"/>
+<line x1="224" y1="60" x2="236" y2="60" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#el-arr)"/>
+<text x="346" y="54" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">λ = 0</text>
+<path d="M 244.0 107.0 L 244.0 108.4 L 244.0 109.7 L 244.0 111.1 L 244.0 112.5 L 244.1 113.8 L 244.1 115.2 L 244.2 116.6 L 244.2 117.9 L 244.3 119.3 L 244.5 120.6 L 244.6 122.0 L 244.8 123.4 L 245.0 124.7 L 245.2 126.0 L 245.5 127.4 L 245.8 128.7 L 246.2 130.0 L 246.6 131.3 L 247.1 132.6 L 247.6 133.9 L 248.1 135.1 L 248.7 136.4 L 249.4 137.6 L 250.1 138.7 L 250.8 139.9 L 251.6 141.0 L 252.5 142.0 L 253.4 143.0 L 254.4 144.0 L 255.4 144.9 L 256.5 145.8 L 257.6 146.6 L 258.7 147.3 L 259.9 147.9 L 261.2 148.5 L 262.4 149.0 L 263.7 149.5 L 265.0 149.8 L 266.4 150.1 L 267.7 150.3 L 269.1 150.4 L 270.5 150.4 L 271.8 150.3 L 273.2 150.2 L 274.5 149.9 L 275.8 149.6 L 277.1 149.2 L 278.4 148.7 L 279.7 148.1 L 280.9 147.5 L 282.0 146.8 L 283.2 146.0 L 284.3 145.2 L 285.3 144.3 L 286.3 143.4 L 287.2 142.4 L 288.1 141.3 L 288.9 140.2 L 289.7 139.1 L 290.4 138.0 L 291.1 136.8 L 291.7 135.6 L 292.3 134.3 L 292.8 133.0 L 293.2 131.8 L 293.7 130.5 L 294.0 129.1 L 294.4 127.8 L 294.7 126.5 L 294.9 125.2 L 295.2 123.8 L 295.3 122.5 L 295.5 121.1 L 295.6 119.7 L 295.7 118.4 L 295.8 117.0 L 295.9 115.6 L 295.9 114.3 L 296.0 112.9 L 296.0 111.6 L 296.0 110.2 L 296.0 108.8 L 296.0 107.5 L 296.0 106.1 L 296.0 104.7 L 296.0 103.4 L 296.0 102.0 L 296.0 100.6 L 296.1 99.3 L 296.1 97.9 L 296.2 96.5 L 296.3 95.2 L 296.4 93.8 L 296.5 92.5 L 296.7 91.1 L 296.9 89.7 L 297.1 88.4 L 297.4 87.1 L 297.7 85.7 L 298.1 84.4 L 298.5 83.1 L 298.9 81.8 L 299.4 80.5 L 299.9 79.3 L 300.5 78.0 L 301.1 76.8 L 301.8 75.7 L 302.6 74.5 L 303.4 73.4 L 304.2 72.3 L 305.1 71.3 L 306.0 70.3 L 307.0 69.4 L 308.1 68.5 L 309.2 67.7 L 310.3 66.9 L 311.5 66.3 L 312.7 65.7 L 314.0 65.1 L 315.3 64.7 L 316.6 64.3 L 317.9 64.0 L 319.3 63.8 L 320.6 63.6 L 322.0 63.6 L 323.4 63.6 L 324.7 63.8 L 326.1 64.0 L 327.4 64.3 L 328.7 64.7 L 330.0 65.1 L 331.3 65.7 L 332.5 66.3 L 333.7 66.9 L 334.8 67.7 L 335.9 68.5 L 337.0 69.4 L 338.0 70.3 L 338.9 71.3 L 339.8 72.3 L 340.6 73.4 L 341.4 74.5 L 342.2 75.7 L 342.9 76.8 L 343.5 78.0 L 344.1 79.3 L 344.6 80.5 L 345.1 81.8 L 345.5 83.1 L 345.9 84.4 L 346.3 85.7 L 346.6 87.1 L 346.9 88.4 L 347.1 89.7 L 347.3 91.1 L 347.5 92.5 L 347.6 93.8 L 347.7 95.2 L 347.8 96.5 L 347.9 97.9 L 347.9 99.3 L 348.0 100.6 L 348.0 102.0 L 348.0 103.4 L 348.0 104.7 L 348.0 106.1 L 348.0 107.0" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="270" y="166" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">swing ±90° · rectangular</text>
+<rect x="366" y="36" width="168" height="136" rx="12" fill="rgba(148,163,184,0.04)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+<circle cx="386" cy="60" r="13" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.6"/>
+<path d="M 377.5 69.9 A 13 13 0 1 0 377.5 50.1" fill="none" stroke="#f472b6" stroke-width="3"/>
+<line x1="386" y1="60" x2="377.5" y2="50.1" stroke="#e2e8f0" stroke-width="1.2"/>
+<circle cx="377.5" cy="50.1" r="3" fill="#f472b6"/>
+<circle cx="386" cy="60" r="1.8" fill="#e2e8f0"/>
+<line x1="404" y1="60" x2="416" y2="60" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#el-arr)"/>
+<text x="526" y="54" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">λ ≈ 0.65 g</text>
+<path d="M 476.0 152.0 L 477.4 151.9 L 478.7 151.7 L 480.1 151.4 L 481.4 150.9 L 482.6 150.3 L 483.8 149.6 L 484.9 148.8 L 485.9 147.8 L 486.8 146.8 L 487.7 145.7 L 488.4 144.5 L 489.0 143.3 L 489.6 142.1 L 490.0 140.7 L 490.3 139.4 L 490.6 138.0 L 490.7 136.7 L 490.8 135.3 L 490.7 133.9 L 490.6 132.5 L 490.4 131.2 L 490.1 129.8 L 489.8 128.5 L 489.4 127.2 L 488.9 125.9 L 488.4 124.6 L 487.8 123.4 L 487.2 122.1 L 486.5 120.9 L 485.8 119.7 L 485.1 118.6 L 484.3 117.4 L 483.5 116.3 L 482.7 115.2 L 481.9 114.1 L 481.0 113.0 L 480.2 111.9 L 479.3 110.9 L 478.4 109.8 L 477.5 108.7 L 476.6 107.7 L 475.7 106.7 L 474.8 105.6 L 473.9 104.6 L 473.0 103.5 L 472.1 102.4 L 471.3 101.4 L 470.4 100.3 L 469.6 99.2 L 468.7 98.1 L 468.0 97.0 L 467.2 95.8 L 466.4 94.7 L 465.7 93.5 L 465.0 92.3 L 464.4 91.1 L 463.8 89.8 L 463.3 88.5 L 462.8 87.3 L 462.4 85.9 L 462.0 84.6 L 461.7 83.3 L 461.5 81.9 L 461.3 80.5 L 461.2 79.2 L 461.3 77.8 L 461.4 76.4 L 461.6 75.0 L 461.9 73.7 L 462.3 72.4 L 462.8 71.1 L 463.4 69.9 L 464.1 68.7 L 464.9 67.5 L 465.8 66.5 L 466.8 65.5 L 467.8 64.7 L 469.0 63.9 L 470.2 63.3 L 471.5 62.8 L 472.8 62.4 L 474.2 62.1 L 475.5 62.0 L 476.9 62.0 L 478.3 62.2 L 479.6 62.5 L 480.9 62.9 L 482.2 63.5 L 483.4 64.2 L 484.5 65.0 L 485.6 65.9 L 486.5 66.8 L 487.4 67.9 L 488.2 69.1 L 488.8 70.3 L 489.4 71.5 L 489.9 72.8 L 490.2 74.1 L 490.5 75.5 L 490.7 76.9 L 490.8 78.2 L 490.7 79.6 L 490.6 81.0 L 490.5 82.4 L 490.2 83.7 L 489.9 85.1 L 489.5 86.4 L 489.1 87.7 L 488.5 89.0 L 488.0 90.2 L 487.4 91.5 L 486.7 92.7 L 486.0 93.9 L 485.3 95.1 L 484.6 96.2 L 483.8 97.3 L 483.0 98.5 L 482.2 99.6 L 481.3 100.7 L 480.4 101.7 L 479.6 102.8 L 478.7 103.9 L 477.8 104.9 L 476.9 106.0 L 476.0 107.0 L 475.1 108.0 L 474.2 109.1 L 473.3 110.1 L 472.4 111.2 L 471.6 112.3 L 470.7 113.3 L 469.8 114.4 L 469.0 115.5 L 468.2 116.7 L 467.4 117.8 L 466.7 118.9 L 466.0 120.1 L 465.3 121.3 L 464.6 122.5 L 464.0 123.8 L 463.5 125.0 L 462.9 126.3 L 462.5 127.6 L 462.1 128.9 L 461.8 130.3 L 461.5 131.6 L 461.4 133.0 L 461.3 134.4 L 461.2 135.8 L 461.3 137.1 L 461.5 138.5 L 461.8 139.9 L 462.1 141.2 L 462.6 142.5 L 463.2 143.7 L 463.8 144.9 L 464.6 146.1 L 465.5 147.2 L 466.4 148.1 L 467.5 149.0 L 468.6 149.8 L 469.8 150.5 L 471.1 151.1 L 472.4 151.5 L 473.7 151.8 L 475.1 152.0 L 476.0 152.0" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="450" y="166" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">swing ±131° · figure eight</text>
+<rect x="6" y="178" width="168" height="136" rx="12" fill="rgba(148,163,184,0.04)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+<circle cx="26" cy="202" r="13" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.6"/>
+<circle cx="26" cy="202" r="13" fill="none" stroke="#f472b6" stroke-width="3"/>
+<line x1="26" y1="202" x2="13.8" y2="197.6" stroke="#e2e8f0" stroke-width="1.2"/>
+<circle cx="13.8" cy="197.6" r="3" fill="#f472b6"/>
+<circle cx="26" cy="202" r="1.8" fill="#e2e8f0"/>
+<line x1="44" y1="202" x2="56" y2="202" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#el-arr)"/>
+<text x="166" y="196" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">λ = g</text>
+<path d="M 166.5 204.0 L 164.7 204.4 L 162.9 204.7 L 161.2 205.1 L 159.4 205.5 L 157.7 205.9 L 155.9 206.4 L 154.2 206.8 L 152.5 207.3 L 150.7 207.8 L 149.0 208.3 L 147.3 208.8 L 145.5 209.3 L 143.8 209.9 L 142.1 210.4 L 140.4 211.0 L 138.7 211.6 L 137.1 212.3 L 135.4 212.9 L 133.7 213.6 L 132.1 214.3 L 130.4 215.0 L 128.8 215.8 L 127.2 216.6 L 125.5 217.4 L 123.9 218.2 L 122.4 219.0 L 120.8 219.9 L 119.3 220.8 L 117.7 221.8 L 116.2 222.8 L 114.7 223.8 L 113.2 224.8 L 111.8 225.9 L 110.4 227.0 L 109.0 228.1 L 107.6 229.3 L 106.3 230.5 L 105.0 231.7 L 103.7 233.0 L 102.5 234.3 L 101.3 235.6 L 100.1 237.0 L 99.0 238.4 L 97.9 239.9 L 96.9 241.4 L 96.0 242.9 L 95.0 244.4 L 94.2 246.0 L 93.4 247.6 L 92.7 249.3 L 92.0 250.9 L 91.4 252.6 L 90.9 254.3 L 90.4 256.1 L 90.0 257.8 L 89.7 259.6 L 89.5 261.4 L 89.4 263.2 L 89.4 265.0 L 89.4 266.8 L 89.6 268.6 L 89.8 270.4 L 90.2 272.1 L 90.6 273.9 L 91.2 275.6 L 91.8 277.3 L 92.6 278.9 L 93.4 280.5 L 94.4 282.0 L 95.4 283.5 L 96.5 284.9 L 97.7 286.2 L 99.0 287.5 L 100.4 288.6 L 101.9 289.7 L 103.4 290.6 L 105.0 291.5 L 106.6 292.2 L 108.3 292.8 L 110.1 293.3 L 111.8 293.6 L 113.6 293.9 L 115.4 294.0 L 117.2 294.0 L 119.0 293.8 L 120.8 293.5 L 122.5 293.1 L 124.2 292.6 L 125.9 292.0 L 127.5 291.2 L 129.1 290.3 L 130.6 289.3 L 132.0 288.2 L 133.4 287.1 L 134.7 285.8 L 135.9 284.4 L 137.0 283.0 L 138.0 281.5 L 138.9 280.0 L 139.7 278.4 L 140.4 276.7 L 141.0 275.0 L 141.5 273.3 L 141.9 271.5 L 142.3 269.8 L 142.5 268.0 L 142.6 266.2 L 142.6 264.4 L 142.6 262.6 L 142.4 260.8 L 142.2 259.0 L 141.9 257.3 L 141.5 255.5 L 141.0 253.8 L 140.4 252.1 L 139.8 250.4 L 139.1 248.7 L 138.4 247.1 L 137.5 245.5 L 136.7 243.9 L 135.7 242.4 L 134.7 240.9 L 133.7 239.4 L 132.6 238.0 L 131.5 236.6 L 130.3 235.2 L 129.1 233.9 L 127.9 232.6 L 126.6 231.3 L 125.3 230.1 L 123.9 228.9 L 122.6 227.7 L 121.2 226.6 L 119.7 225.5 L 118.3 224.4 L 116.8 223.4 L 115.3 222.4 L 113.8 221.5 L 112.2 220.5 L 110.7 219.6 L 109.1 218.8 L 107.5 217.9 L 105.9 217.1 L 104.3 216.3 L 102.7 215.5 L 101.0 214.8 L 99.4 214.1 L 97.7 213.4 L 96.1 212.7 L 94.4 212.1 L 92.7 211.4 L 91.0 210.8 L 89.3 210.2 L 87.6 209.7 L 85.9 209.1 L 84.2 208.6 L 82.4 208.1 L 80.7 207.6 L 79.0 207.1 L 77.2 206.7 L 75.5 206.2 L 73.7 205.8 L 72.0 205.4 L 70.2 205.0 L 68.5 204.6 L 66.7 204.2 L 65.5 204.0" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="90" y="308" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">reaches the top · loop</text>
+<rect x="186" y="178" width="168" height="136" rx="12" fill="rgba(148,163,184,0.04)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+<circle cx="206" cy="202" r="13" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.6"/>
+<circle cx="206" cy="202" r="13" fill="none" stroke="#f472b6" stroke-width="3"/>
+<line x1="206" y1="202" x2="212.5" y2="190.7" stroke="#e2e8f0" stroke-width="1.2"/>
+<circle cx="212.5" cy="190.7" r="3" fill="#f472b6"/>
+<circle cx="206" cy="202" r="1.8" fill="#e2e8f0"/>
+<line x1="224" y1="202" x2="236" y2="202" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#el-arr)"/>
+<text x="346" y="196" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">λ = 1.4 g</text>
+<path d="M 328.2 285.7 L 331.9 285.3 L 335.4 284.2 L 338.7 282.5 L 341.6 280.2 L 344.0 277.4 L 345.9 274.2 L 347.1 270.7 L 347.8 267.1 L 348.0 263.4 L 347.6 259.7 L 346.6 256.1 L 345.2 252.7 L 343.4 249.5 L 341.2 246.5 L 338.8 243.7 L 336.0 241.3 L 333.0 239.1 L 329.8 237.3 L 326.4 235.7 L 323.0 234.4 L 319.4 233.4 L 315.7 232.8 L 312.1 232.4 L 308.4 232.3 L 304.7 232.6 L 301.0 233.1 L 297.4 233.9 L 293.9 235.0 L 290.4 236.5 L 287.2 238.2 L 284.1 240.2 L 281.2 242.5 L 278.5 245.1 L 276.2 248.0 L 274.2 251.1 L 272.6 254.5 L 271.5 258.0 L 270.8 261.6 L 270.6 265.3 L 271.1 269.0 L 272.1 272.5 L 273.7 275.9 L 275.8 278.9 L 278.5 281.5 L 281.6 283.5 L 285.0 284.9 L 288.6 285.6 L 292.3 285.6 L 295.9 284.8 L 299.4 283.4 L 302.4 281.4 L 305.1 278.8 L 307.2 275.7 L 308.8 272.4 L 309.7 268.8 L 310.2 265.1 L 310.0 261.5 L 309.3 257.8 L 308.1 254.3 L 306.5 251.0 L 304.5 247.9 L 302.2 245.0 L 299.5 242.4 L 296.6 240.1 L 293.5 238.1 L 290.2 236.4 L 286.8 235.0 L 283.3 233.9 L 279.7 233.1 L 276.0 232.6 L 272.3 232.3 L 268.6 232.4 L 264.9 232.8 L 261.3 233.5 L 257.7 234.5 L 254.2 235.7 L 250.9 237.3 L 247.7 239.2 L 244.7 241.4 L 241.9 243.8 L 239.4 246.6 L 237.3 249.6 L 235.5 252.8 L 234.1 256.3 L 233.2 259.8 L 232.8 263.5 L 233.0 267.2 L 233.7 270.8 L 235.0 274.3 L 236.9 277.5 L 239.3 280.3 L 242.2 282.6 L 245.5 284.3 L 249.0 285.3 L 252.7 285.7 L 256.4 285.3 L 259.9 284.2 L 263.2 282.4 L 266.0 280.1 L 268.4 277.2 L 270.3 274.0 L 271.5 270.6 L 272.2 266.9 L 272.3 263.2 L 271.9 259.5 L 270.9 256.0 L 269.5 252.6 L 267.7 249.3 L 265.5 246.4 L 263.0 243.6 L 260.2 241.2 L 257.2 239.0 L 254.0 237.2 L 250.6 235.6 L 247.1 234.4 L 243.6 233.4 L 239.9 232.8 L 236.2 232.4 L 232.5 232.3 L 228.8 232.6 L 225.2 233.1 L 221.6 234.0 L 218.0 235.1 L 214.6 236.5 L 211.4 238.3 L 208.3 240.3 L 205.4 242.6 L 202.8 245.2 L 200.4 248.1 L 198.5 251.2 L 196.9 254.6 L 195.7 258.1 L 195.1 261.8 L 195.0 265.5 L 195.4 269.1 L 196.5 272.7 L 198.1 276.0 L 200.3 279.0 L 202.9 281.5 L 206.0 283.5 L 209.5 284.9 L 213.1 285.6 L 216.8 285.6 L 220.4 284.8 L 223.8 283.3 L 226.9 281.3 L 229.5 278.6 L 231.6 275.6 L 233.1 272.2 L 234.1 268.7 L 234.5 265.0 L 234.3 261.3 L 233.6 257.7 L 232.4 254.2 L 230.8 250.8 L 228.7 247.7 L 226.4 244.9 L 223.7 242.3 L 220.8 240.0 L 217.7 238.0 L 214.4 236.3 L 211.0 234.9 L 207.4 233.8 L 203.8 233.0 L 200.2 232.5 L 196.5 232.3 L 194.0 232.4" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="270" y="308" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">full turns · curls</text>
+<rect x="366" y="178" width="168" height="136" rx="12" fill="rgba(148,163,184,0.04)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+<circle cx="386" cy="202" r="13" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.6"/>
+<circle cx="386" cy="202" r="13" fill="none" stroke="#f472b6" stroke-width="3"/>
+<line x1="386" y1="202" x2="396.6" y2="194.5" stroke="#e2e8f0" stroke-width="1.2"/>
+<circle cx="396.6" cy="194.5" r="3" fill="#f472b6"/>
+<circle cx="386" cy="202" r="1.8" fill="#e2e8f0"/>
+<text x="526" y="196" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">a = 0</text>
+<path d="M 476.0 294.0 L 477.7 294.0 L 479.4 293.9 L 481.1 293.7 L 482.8 293.5 L 484.4 293.2 L 486.1 292.9 L 487.7 292.4 L 489.4 292.0 L 491.0 291.4 L 492.6 290.8 L 494.1 290.2 L 495.7 289.5 L 497.2 288.7 L 498.7 287.9 L 500.1 287.0 L 501.5 286.1 L 502.9 285.1 L 504.2 284.0 L 505.5 282.9 L 506.8 281.8 L 508.0 280.6 L 509.2 279.4 L 510.3 278.1 L 511.4 276.8 L 512.4 275.5 L 513.4 274.1 L 514.3 272.6 L 515.2 271.2 L 516.0 269.7 L 516.7 268.2 L 517.4 266.6 L 518.0 265.0 L 518.6 263.4 L 519.1 261.8 L 519.6 260.2 L 520.0 258.5 L 520.3 256.9 L 520.6 255.2 L 520.8 253.5 L 520.9 251.8 L 521.0 250.1 L 521.0 248.4 L 520.9 246.7 L 520.8 245.0 L 520.6 243.4 L 520.4 241.7 L 520.1 240.0 L 519.7 238.4 L 519.3 236.7 L 518.8 235.1 L 518.2 233.5 L 517.6 231.9 L 517.0 230.4 L 516.2 228.8 L 515.4 227.3 L 514.6 225.9 L 513.7 224.4 L 512.7 223.0 L 511.7 221.6 L 510.7 220.3 L 509.6 219.0 L 508.4 217.8 L 507.2 216.6 L 506.0 215.4 L 504.7 214.3 L 503.4 213.3 L 502.0 212.3 L 500.6 211.3 L 499.1 210.4 L 497.7 209.6 L 496.2 208.8 L 494.6 208.0 L 493.1 207.4 L 491.5 206.8 L 489.9 206.2 L 488.3 205.7 L 486.6 205.3 L 485.0 204.9 L 483.3 204.6 L 481.6 204.4 L 480.0 204.2 L 478.3 204.1 L 476.6 204.0 L 474.9 204.0 L 473.2 204.1 L 471.5 204.2 L 469.8 204.4 L 468.1 204.7 L 466.5 205.0 L 464.8 205.4 L 463.2 205.9 L 461.6 206.4 L 460.0 207.0 L 458.4 207.6 L 456.8 208.3 L 455.3 209.0 L 453.8 209.8 L 452.4 210.7 L 450.9 211.6 L 449.5 212.6 L 448.2 213.6 L 446.9 214.7 L 445.6 215.8 L 444.4 217.0 L 443.2 218.2 L 442.1 219.5 L 441.0 220.8 L 439.9 222.1 L 438.9 223.5 L 438.0 224.9 L 437.1 226.3 L 436.3 227.8 L 435.5 229.3 L 434.8 230.9 L 434.2 232.4 L 433.6 234.0 L 433.0 235.6 L 432.6 237.3 L 432.1 238.9 L 431.8 240.6 L 431.5 242.2 L 431.3 243.9 L 431.1 245.6 L 431.0 247.3 L 431.0 249.0 L 431.0 250.7 L 431.1 252.4 L 431.3 254.1 L 431.5 255.8 L 431.8 257.4 L 432.1 259.1 L 432.6 260.7 L 433.0 262.4 L 433.6 264.0 L 434.2 265.6 L 434.8 267.1 L 435.5 268.7 L 436.3 270.2 L 437.1 271.7 L 438.0 273.1 L 438.9 274.5 L 439.9 275.9 L 441.0 277.2 L 442.1 278.5 L 443.2 279.8 L 444.4 281.0 L 445.6 282.2 L 446.9 283.3 L 448.2 284.4 L 449.5 285.4 L 450.9 286.4 L 452.4 287.3 L 453.8 288.2 L 455.3 289.0 L 456.8 289.7 L 458.4 290.4 L 460.0 291.0 L 461.6 291.6 L 463.2 292.1 L 464.8 292.6 L 466.5 293.0 L 468.1 293.3 L 469.8 293.6 L 471.5 293.8 L 473.2 293.9 L 474.9 294.0 L 476.0 294.0" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="450" y="308" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">no gravity · circle</text>
+</svg>
+</div>
+
+*How to read the figure*: on each small dial the pink arc is the set of directions the tangent $T$ sweeps through — the path of the pendulum bob — and the amber arrow is the "gravity" $a$, which points to the right in every curve drawing; the blue curve is the elastic curve produced by that swing, and the corner label gives its tension $\lambda$.
+
+| Pendulum motion | Energy $\lambda$ | Elastic curve |
+| :--- | :--- | :--- |
+| rest at the bottom | $\lambda = -g$ | straight line |
+| tiny swings | just above $-g$ | gentle, almost sinusoidal waves |
+| swings of $\pm 90^\circ$ | $\lambda = 0$ | rectangular elastica — the free elastic curve |
+| swings of $\pm 130.7^\circ$ | $\lambda \approx 0.65\,g$ | closed figure eight |
+| creeping up to the top in infinite time | $\lambda = g$ | a single loop with straight tails |
+| full rotations | $\lambda > g$ | curls without inflection points |
+| no gravity, $a = 0$ | $\lambda = \frac{1}{2}\kappa^2$ | circle |
+
+* **Small swings** obey $\theta'' \approx -g\theta$, so $\theta \approx \theta_0 \sin(\sqrt{g}\,s)$ and the curve is close to a sine wave of wavelength $2\pi/\sqrt{g}$. This is how a slender column first buckles under an end load — Euler's buckling problem.
+* **Swings of $\pm 90^\circ$** give $\lambda = 0$, so by Theorems 2.18 and 2.23 these are exactly the **free elastic curves** (together with straight lines). At the inflection points the tangent stands at a right angle to $a$, hence the name *rectangular* elastica.
+* **The figure eight**: per unit length, an oscillating elastica advances along $a$ by the average of $\cos\theta$ over a full period, which with $k = \sin(\theta_0/2)$ equals $2E(k)/K(k) - 1$ ($K$, $E$ are the complete elliptic integrals of the first and second kind). It vanishes for $k \approx 0.909$, i.e. $\theta_0 \approx 130.7^\circ$: the curve closes up into a figure eight. For still larger swings the lobes overlap and the curve drifts *backwards*, against $a$.
+* **The separatrix** $\lambda = g$: the bob needs infinite time to reach the top, and one finds $\kappa = \theta' = 2\sqrt{g}\,\operatorname{sech}(\sqrt{g}\,s)$. The tangent turns once through $2\pi$, so the curve makes a single loop and straightens out at both ends. The bell-shaped $\operatorname{sech}$ profile is the shape of a soliton — compare the nonlinear Schrödinger equation on the [mean-field page](26_qm_mean_field_fock.html); the book meets this connection again in the vortex filament flow of Chapter 5.
+* **Full rotations** ($\lambda > g$): $\theta'$ never vanishes, so there are no inflection points and the curve winds into a chain of loops.
+* **No gravity** ($a = 0$): the bob runs around a great circle at constant speed, so $\kappa$ is constant and the curve is a circle — the same circle with $\lambda = \frac{1}{2r^2}$ found in §D.
+
+In $\mathbb{R}^3$ the bob moves on the sphere $S^2$, and the resulting curves are the torsion-free elastic curves in space (book Fig. 2.5). The spherical pendulum also conserves the angular momentum about the axis of $a$, so these space curves can still be computed exactly. Kirchhoff's 1859 discovery is the general version: for an elastic rod that is also twisted, the tangent follows the axis of a spinning top — the [heavy symmetric top](17_lagrangian_mechanics_inertia.html) of Lagrangian mechanics, which for zero spin is just the spherical pendulum.
+
+> 💡 **Intuition — try it at home**: push the ends of a thin steel ruler towards each other and you see the waves of the first panel; make a loop in a strip of spring steel and pull its ends apart and you see the separatrix loop. Each shape is a swinging pendulum "unrolled" along the strip.
+
+> 🔗 **Math touch-points**: ordinary differential equations (first integrals, conservation of energy, phase portrait of the pendulum), classical mechanics (spherical pendulum, Kirchhoff's kinetic analogy), elliptic integrals and functions, symmetry and conserved quantities, and the classical theory of elastic rods.
+
+---
+
+## 📊 3. Summary Table
+
+| Concept | Mathematical object | Method / theorem | Book |
+| :--- | :--- | :--- | :--- |
+| Curve | smooth $\gamma : [a, b] \to \mathbb{R}^n$, $\gamma' \neq 0$ | motion, not a set; cusps excluded | Def. 1.1 |
+| Length | $L = \int \lvert \gamma' \rvert$ | substitution rule, invariance under $O(n)$ | Thms. 1.9, 1.12 |
+| Arclength calculus | $dg/ds = g'/v$, $ds = v\,dx$ | unit-speed reparametrization exists but is rarely needed | Def. 1.14, Thm. 1.16 |
+| Unit tangent, curvature | $T = \gamma'/\lvert \gamma' \rvert$, $\kappa = \lvert dT/ds \rvert$ | tangent indicatrix on $S^{n-1}$ | Def. 1.18 |
+| Bending energy | $B = \frac{1}{2}\int \kappa^2 \, ds$ | thin elastic rod; scaling $B(c\gamma) = B/c$ | Def. 1.19 |
+| Variation | $t \mapsto \gamma_t$, $Y = \dot\gamma$ | curves as points of an infinite-dimensional space | Defs. 2.3–2.4 |
+| First variation | $\frac{d}{dt}L$, $\frac{d}{dt}B$ | commutator of $d/ds$ and $\partial_t$, integration by parts | Thms. 2.6–2.9 |
+| Critical point | $\frac{d}{dt}\mathcal{E}(\gamma_t) = 0$ for interior variations | fundamental lemma; lines are critical for $L$ | Thms. 2.15–2.16 |
+| Free elastic curve | $T''' + 3\langle T', T'' \rangle T + \frac{3}{2}\lvert T' \rvert^2 T' = 0$ | critical points of $B$ | Thm. 2.18 |
+| Constraint | $G_\gamma = \lambda \tilde G_\gamma$ | Lagrange multiplier; $(U^\perp \cap V)^\perp = U$ | Thms. 2.20–2.21 |
+| Torsion-free elastica | free-elastica equation plus a term $-\lambda T'$ | critical points of $B + \lambda L$; tension $\lambda$ | Def. 2.22, Thm. 2.23 |
+| Pendulum analogy | $T'' - \langle T'', T \rangle T = a - \langle a, T \rangle T$ | first integral; $\lambda$ = total energy | Thm. 2.24 |
+
+## 🧪 4. Check Your Understanding
+
+* Why is Neil's parabola $\gamma(x) = (x^3, x^2)$ on $[-1, 1]$ not a curve in the book's sense?
+  *Because $\gamma'(0) = 0$: the moving point stops at the origin, and the image has a cusp there.*
+* What are the length of one turn and the curvature of the helix $(r\cos x, r\sin x, hx)$?
+  *$L = 2\pi\sqrt{r^2 + h^2}$ (the hypotenuse of the unrolled cylinder) and $\kappa = r/(r^2 + h^2)$.*
+* Why does minimizing bending energy alone never produce a circle?
+  *Because $B(c\gamma) = B(\gamma)/c$: enlarging always lowers $B$. With the length fixed, a Lagrange multiplier $\lambda = 1/(2r^2)$ makes the circle elastic.*
+* What does the fundamental lemma turn the statement "$\int_a^b \langle Y, G \rangle = 0$ for every $Y$ vanishing near the ends" into?
+  *Into $G = 0$, which is a differential equation for the curve.*
+* In the pendulum picture, where are the inflection points of an elastic curve, and where is it bent most sharply?
+  *Inflection points are the turning points of the swing ($\kappa = \lvert T' \rvert = 0$); the sharpest bend is where the bob passes the bottom at top speed.*
+* Which planar elastic curve has tension $\lambda = 0$, and why is it special?
+  *The rectangular elastica (swings of $\pm 90^\circ$); with $\lambda = 0$ it is a free elastic curve, critical for bending energy without any length constraint.*
+
+> 🔗 **Connections on this site**: the Euler–Lagrange equations, pendulums and the heavy top behind Kirchhoff's analogy are on the [Lagrangian mechanics page](17_lagrangian_mechanics_inertia.html); the calculus of variations and Lagrange multipliers in Banach spaces are in the [mathematical toolbox](30_qm_math_toolbox.html); a classical curve defined through its tangent, the tractrix, appears in [Hyperbolic Pursuit](03_pursuit_geometry.html); the $\operatorname{sech}$ soliton reappears with the nonlinear Schrödinger equation on the [mean-field page](26_qm_mean_field_fock.html). Next in Part IV: [plane curves, winding numbers and planar elastica](33_dg_plane_curves.html).
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🪢 Криве, енергија савијања и Ојлерова еластика
+
+> 🧭 **Део IV · Вођено читање Пинкала и Гроса (Pinkall & Gross)** — поглавља 1–2 књиге. Почните од [мапе Дела IV](31_dg_map.html).
+
+Књига почиње најједноставнијим објектима диференцијалне геометрије — кривама — и са два броја која се могу придружити целој кривој: њеном **дужином** и њеном **енергијом савијања**. Поглавље 1 уводи језик (параметризоване криве, дужина лука, јединични тангентни вектор); поглавље 2 на томе гради мали, заокружен варијациони рачун и помоћу њега налази облике које танка еластична жица жели да заузме. Награда на крају је једна од најлепших чињеница класичне математике: **тангента еластичне криве креће се тачно као клатно**.
+
+> 📌 **Конвенције које важе на овој страници**: $x$ је параметар криве, а прим $'$ означава $d/dx$; $s$ је дужина лука, а $d/ds$ извод по њој; $t$ је параметар *варијације* (фамилије кривих), а тачка означава $\partial/\partial t$ у $t = 0$; $\langle \cdot, \cdot \rangle$ је еуклидски скаларни производ, а $\lvert \cdot \rvert$ еуклидска дужина.
+
+## 🧰 0. Математика коју ћете овде срести
+
+* **Параметризоване криве**: глатка пресликавања $\gamma : [a, b] \to \mathbb{R}^n$ чија брзина никад не ишчезава — крива је *кретање*, а не скуп тачака.
+* **Инваријантност**: геометријске величине не смеју зависити од брзине параметризације (правило смене променљиве) ни од крутих кретања $y \mapsto Ay + b$, где је $A$ ортогонална.
+* **Рачун по дужини лука**: извод $d/ds = \frac{1}{v}\,d/dx$ и интеграл $\int g \, ds = \int g \, v \, dx$, где је $v$ брзина.
+* **Јединични тангентни вектор и кривина**: $T = d\gamma/ds$ живи на јединичној сфери, а кривина $\kappa = \lvert dT/ds \rvert$ мери колико се брзо он окреће.
+* **Варијациони рачун**: *функционали* на бесконачнодимензионом простору кривих, *варијације*, *прва варијација*, *критичне тачке*.
+* **Парцијална интеграција и основна лема**: оне претварају исказ „овај интеграл ишчезава за сваку варијацију“ у диференцијалну једначину.
+* **Лагранжеви (Lagrange) множиоци**: критичне тачке под ограничењем, помоћу чисте линеарне алгебре.
+* **ОДЈ и механика**: први интеграли, одржање енергије и једначина клатна; елиптички интеграли дају тачне облике.
+
+---
+
+## 🧵 1. Криве у $\mathbb{R}^n$ (гл. 1)
+
+Поглавље 1 прецизно уводи дужину, тангенту и енергију савијања и успоставља навику целе књиге: никад не претпостављајте јединичну брзину ако не морате.
+
+### А. Основна идеја: крива је кретање
+
+Осмица сече саму себе, па би опис криве као посебног *подскупа* од $\mathbb{R}^n$ од тачке пресека направио проблем. Књига зато криву дефинише као путању покретне тачке (деф. 1.1):
+
+$$\gamma \in C^\infty([a, b], \mathbb{R}^n), \qquad \gamma'(x) \neq 0 \quad \forall x \in [a, b]$$
+
+Читајте $\gamma(x)$ као положај честице у тренутку $x$; услов каже да се честица **никад не зауставља**. Крива је **затворена** (деф. 1.3) ако се продужава до глатког периодичног пресликавања $\tilde\gamma : \mathbb{R} \to \mathbb{R}^n$ са $\tilde\gamma(x + (b - a)) = \tilde\gamma(x)$, тако да се крај глатко надовезује на почетак, заједно са свим изводима.
+
+Први примери (пр. 1.4) показују главне појаве:
+
+* **Кружница**: $\gamma(x) = (\cos x, \sin x)$ на $[0, 2\pi]$ је затворена, са периодом $2\pi$.
+* **Завојница**: $\gamma(x) = (\cos x, \sin x, x)$ пење се за једну јединицу висине по радијану.
+* **Декартов (Descartes) лист**: $\gamma(x) = (x^3 - 4x, \ x^2 - 4)$ има $\gamma'(x) = (3x^2 - 4, \ 2x) \neq 0$ свуда, а ипак $\gamma(-2) = \gamma(2) = (0, 0)$ — самопресек, а и даље сасвим добра крива.
+* **Нилова (Neil) парабола**: $\gamma(x) = (x^3, x^2)$ је глатко пресликавање, али $\gamma'(0) = (0, 0)$, па она **није** крива ни на једном интервалу који садржи $0$. Њена слика има оштар шиљак у координатном почетку.
+
+> ⚠️ **Честа забуна**: *глатко пресликавање* може да нацрта *ћошак*. Код Нилове параболе честица успорава до заустављања у координатном почетку, окреће се и одлази у новом смеру; сви изводи постоје, али слика има шиљак. Услов $\gamma' \neq 0$ (криве које га испуњавају зову се *регуларне*) управо забрањује овај трик.
+
+### Б. Репараметризација: важан је само пут
+
+За геометрију су важни само пут и његов смер, а не брзина. Формално (деф. 1.5), $\tilde\gamma : [c, d] \to \mathbb{R}^n$ је **репараметризација која чува оријентацију** криве $\gamma : [a, b] \to \mathbb{R}^n$ ако, за неку глатку бијекцију $\varphi$ са позитивним изводом, важи
+
+$$\tilde\gamma = \gamma \circ \varphi, \qquad \varphi : [c, d] \to [a, b], \qquad \varphi'(x) > 0$$
+
+Ово је релација еквиваленције (нап. 1.7); геометрија проучава особине заједничке целој класи еквиваленције, али се сваки рачун изводи са једним изабраним представником $\gamma$.
+
+> ⚠️ **Честа забуна**: пример 1.6 из књиге повезује четвртине кружнице $\gamma(x) = (x, \sqrt{1 - x^2})$ и $\tilde\gamma(x) = (\cos x, \sin x)$ преко $\varphi(x) = \cos x$ — али $\varphi' = -\sin x < 0$, па њих две пролазе лук у *супротним* смеровима. Дужини је то свеједно (теор. 1.9 дозвољава сваки дифеоморфизам); знаку кривине равне криве неће бити.
+
+### В. Дужина и дужина лука
+
+**Брзина** криве $\gamma$ је $v = \lvert \gamma' \rvert$, а њена **дужина** је укупни пређени пут (деф. 1.8):
+
+$$v(x) = \lvert \gamma'(x) \rvert, \qquad L(\gamma) = \int_a^b \lvert \gamma'(x) \rvert \, dx$$
+
+**Дужина је геометријска величина** (теор. 1.9): по правилу смене променљиве,
+
+$$L(\gamma \circ \varphi) = \int_c^d \lvert \gamma'(\varphi(x)) \rvert \, \varphi'(x) \, dx = \int_a^b \lvert \gamma' \rvert \, dx = L(\gamma)$$
+
+Она је инваријантна и под **крутим кретањима** $g(y) = Ay + b$ са $A \in O(n)$ (теор. 1.12), јер је $(g \circ \gamma)' = A\gamma'$, а ортогоналне матрице чувају дужине.
+
+**Функција дужине лука** $s(x) = \int_a^x \lvert \gamma' \rvert$ мери пут пређен до тренутка $x$ (деф. 1.13). Кориснији од самог $s$ је његов извод $s' = v$, којим се дефинишу **извод и интеграл по дужини лука** произвољне функције $g : [a, b] \to \mathbb{R}^k$ (деф. 1.14):
+
+$$\frac{dg}{ds} := \frac{g'}{v}, \qquad \int_a^b g \, ds := \int_a^b g \, v \, dx$$
+
+Речима: $dg/ds$ је брзина промене функције $g$ *по јединици пређеног пута*. Пошто $s$ дифеоморфно пресликава $[a, b]$ на $[0, L]$, свака крива има **репараметризацију јединичне брзине** $\tilde\gamma = \gamma \circ s^{-1}$ са $\lvert \tilde\gamma' \rvert = 1$ (теор. 1.16).
+
+> 💡 **Интуиција — зашто књига ретко користи јединичну брзину** (нап. 1.17): (i) $d/ds$ даје исте чисте формуле без репараметризације; (ii) у *фамилији* кривих $\gamma_t$ дужине се мењају, па не могу све имати јединичну брзину — управо ситуација из поглавља 2; (iii) површи немају аналогон јединичне брзине, па теорија кривих писана помоћу $d/ds$ личи на теорију површи.
+
+**Решен пример — развијена завојница.** Узмимо $\gamma(x) = (r\cos x, \ r\sin x, \ hx)$ са полупречником $r > 0$ и параметром корака $h$. Тада је $\gamma' = (-r\sin x, \ r\cos x, \ h)$, па је $v = \sqrt{r^2 + h^2}$ константно, а један пун завој има дужину $L = 2\pi\sqrt{r^2 + h^2}$. Геометријски: исеците ваљак дуж вертикалне праве и развијте га у раван; завој завојнице постаје хипотенуза правоуглог троугла са катетама $2\pi r$ и $2\pi h$.
+
+### Г. Јединични тангентни вектор и кривина
+
+Нормализована брзина је **поље јединичних тангентних вектора** (деф. 1.18):
+
+$$T = \frac{d\gamma}{ds} = \frac{\gamma'}{\lvert \gamma' \rvert} : [a, b] \to S^{n-1}$$
+
+Диференцирањем $\langle T, T \rangle = 1$ добија се $\langle dT/ds, T \rangle = 0$: тангента не може да се продужи ни скрати, може само да се **окреће**. Колико се брзо окреће по јединици дужине, то је **кривина**
+
+$$\kappa = \Big\lvert \frac{dT}{ds} \Big\rvert = \frac{\sqrt{\lvert \gamma' \rvert^2 \lvert \gamma'' \rvert^2 - \langle \gamma', \gamma'' \rangle^2}}{\lvert \gamma' \rvert^3}$$
+
+Други израз важи за сваку параметризацију: путању савија само део убрзања $\gamma''$ нормалан на брзину. (Поглавља 1–2 раде са вектором $dT/ds$; скаларне функције кривине долазе у поглављима 3–4.)
+
+* **Кружница полупречника $r$**: $T$ се окрене за $2\pi$ на дужини $2\pi r$, па је $\kappa = 1/r$. Мале кружнице су оштро савијене.
+* **Завојница**: $\lvert \gamma'' \rvert = r$ и $\langle \gamma', \gamma'' \rangle = 0$, па је $\kappa = r/(r^2 + h^2)$. За $h \to 0$ ово тежи ка $1/r$ (равна кружница); за велико $h$ тежи ка $0$ (развучена опруга изгледа скоро права).
+
+> 💡 **Интуиција — тангентна индикатриса**: док се крећете дуж $\gamma$, врх вектора $T$ црта сопствену криву на јединичној сфери. Њена брзина, мерена по јединици дужине лука криве $\gamma$, једнака је тачно $\kappa$; зато је тотална кривина $\int \kappa \, ds$ дужина те сферне криве. Запамтите ову слику: на крају странице тачка $T$ на сфери постаће куглица клатна.
+
+За класичну криву дефинисану преко своје тангенте — трактрису Лајбницовог (Leibniz) џепног сата — погледајте [Хиперболичку потеру](03_pursuit_geometry.html).
+
+### Д. Енергија савијања
+
+Поред дужине, најважнији број придружен кривој је њена **енергија савијања** (деф. 1.19):
+
+$$B(\gamma) = \frac{1}{2} \int_a^b \Big\langle \frac{dT}{ds}, \frac{dT}{ds} \Big\rangle \, ds = \frac{1}{2} \int_a^b \kappa^2 \, ds$$
+
+Као и $L$, инваријантна је под репараметризацијом која чува оријентацију и под крутим кретањима.
+
+**Одакле потиче име.** Узмите танку шипку од еластичног материјала, ваљак дужине $L$ и полупречника $\epsilon$, и савијте је у облик криве $\gamma$ исте дужине — на пример тако што је угурате у шупљу порцеланску цев облика $\gamma$ у којој може слободно да се одврне. У граници $\epsilon \to 0$ енергија потребна да се шипка из праве доведе у нови облик пропорционална је са $B(\gamma)$. (Инжењери пишу $\frac{1}{2} EI \int \kappa^2 \, ds$, са *крутошћу на савијање* $EI$.) Пошто шипка унутар цеви може да се одврне, увртање ништа не кошта; књига га враћа у поглављу 5.
+
+**Решен пример — скалирање.** За кружницу полупречника $r$,
+
+$$B = \frac{1}{2} \cdot \frac{1}{r^2} \cdot 2\pi r = \frac{\pi}{r}$$
+
+Уопштено, увећање криве фактором $c > 0$ множи дужине са $c$, а кривине са $1/c$:
+
+$$L(c\gamma) = c \, L(\gamma), \qquad B(c\gamma) = \frac{1}{c} \, B(\gamma)$$
+
+Дакле, **сама енергија савијања увек се може смањити повећањем криве**: слободна еластична петља желела би да расте унедоглед. Зато занимљиви проблеми фиксирају крајеве или дужину (поглавље 2). Производ $L \cdot B$, инваријантан на скалирање, има оштро доње ограничење: по Фенхеловој теореми (W. Fenchel, 1929; изван ових поглавља) свака затворена крива у равни или у простору има тоталну кривину $\int \kappa \, ds \ge 2\pi$, а Коши–Шварцова (Cauchy–Schwarz) неједнакост даје
+
+$$4\pi^2 \le \Big( \int \kappa \, ds \Big)^2 \le \int 1 \, ds \cdot \int \kappa^2 \, ds = 2 \, L(\gamma) \, B(\gamma) \quad \Longrightarrow \quad L \cdot B \ge 2\pi^2$$
+
+са једнакошћу само када је $\kappa$ константно, а тотална кривина тачно $2\pi$: округла кружница. Међу затвореним кривама дате дужине кружница је најмање савијена.
+
+> 📜 **Историјска анегдота**: Њутн (Newton) је 1673. дефинисао кривину равне криве, а Јакоб Бернули (Jacob Bernoulli) је 1691. окарактерисао еластичне равне криве. У писму из 1742. Данијел Бернули (Daniel Bernoulli) предложио је Ојлеру (Euler) да облик еластичне траке треба да минимизује интеграл квадрата кривине; Ојлер је то разрадио 1744. у додатку *De curvis elasticis* свог дела *Methodus inveniendi lineas curvas*, разврставши равне еластичне криве у девет врста. Кирхоф (Kirchhoff) је 1859. показао да тангента еластичне криве прати осу чигре, а Макс Борн (Max Born) је 1906. написао докторску тезу о стабилности еластичних кривих. Данас иста математика моделује увијање ДНК и косу анимираних ликова на рачунару.
+
+> 🔗 **Додирне тачке са математиком**: рачун векторских функција (правило смене променљиве, правило производа за $\langle \cdot, \cdot \rangle$), ортогонална група $O(n)$, сферна геометрија (тангентна индикатриса), теорија еластичности (Ојлер–Бернулијеве греде) и Коши–Шварцова неједнакост.
+
+---
+
+## 🌊 2. Варијације кривих (гл. 2)
+
+Многе важне криве су равнотеже неке енергије: праве за дужину, еластичне криве за енергију савијања при фиксираној дужини. Поглавље 2 развија тачно онолико варијационог рачуна колико је потребно да се оне нађу и завршава се клатном.
+
+### А. Основна идеја: криве као тачке бесконачнодимензионог простора
+
+Замислите скуп $\mathcal{M}$ *свих* кривих $\gamma : [a, b] \to \mathbb{R}^n$ као огроман простор у коме је свака крива једна тачка. **Функционал** је функција $\mathcal{E} : \mathcal{M} \to \mathbb{R}$, као што су $L$ или $B$. Да бисмо га диференцирали, померамо тачку: **варијација** криве $\gamma$ је фамилија $t \mapsto \gamma_t$ кривих, глатка заједно по $(x, t)$, са $\gamma_0 = \gamma$, где $t$ пролази интервалом око $0$ (деф. 2.1, 2.3). Њено **варијационо векторско поље** (деф. 2.4) је
+
+$$Y := \dot\gamma = \frac{\partial}{\partial t}\Big\vert_{t=0} \gamma_t : [a, b] \to \mathbb{R}^n$$
+
+брзина тачке $\gamma_t$ у $\mathcal{M}$; геометријски, $Y(x)$ је стрелица у $\gamma(x)$ која показује куда се та тачка гура. Пошто су тачка и прим само два парцијална извода, они комутирају (теор. 2.2, Шварцова (Schwarz) теорема): $(\dot g)' = (g')^{\boldsymbol{\cdot}}$.
+
+> 🎯 **Зашто је ово занимљиво математичару**: књига посматра $C^\infty([a, b], \mathbb{R}^k)$ искључиво као векторски простор са скаларним производом $\langle\langle g, h \rangle\rangle = \int_a^b \langle g, h \rangle \, dx$ и намерно на њега **не ставља топологију** (нап. 2.5). Све што следи је линеарна алгебра плус рачун једне променљиве.
+
+### Б. Прва варијација дужине и енергије савијања
+
+Прво варирамо подинтегралне изразе за $L$ и $B$. Елемент дужине мења се само кроз истезање криве дуж ње саме (теор. 2.6):
+
+$$(ds)^{\boldsymbol{\cdot}} = \Big\langle \frac{dY}{ds}, T \Big\rangle \, ds$$
+
+Ако се суседне тачке размичу дуж тангенте, крива се продужава; гурање у страну мења дужину тек у другом реду.
+
+Извод по дужини лука, међутим, **не** комутира са варијацијом, јер $d/ds = \frac{1}{v}\,d/dx$ садржи брзину, која се мења. За сваку фамилију $g_t$ са $g_0 = g$ (теор. 2.7):
+
+$$\frac{\partial}{\partial t}\Big\vert_{t=0} \Big( \frac{d g_t}{d s_t} \Big) = \frac{d \dot g}{ds} - \Big\langle \frac{dY}{ds}, T \Big\rangle \frac{dg}{ds}$$
+
+Поправни члан каже: тамо где је крива истегнута, иста промена функције $g$ распоређена је на већу дужину, па се $dg/ds$ смањује. Примењено на $g = \gamma$, ово даје варијацију тангенте, $\dot T = \frac{dY}{ds} - \langle \frac{dY}{ds}, T \rangle T$ (део од $dY/ds$ нормалан на $T$), а одатле и варијацију густине енергије савијања (теор. 2.8):
+
+$$\Big( \frac{1}{2} \Big\langle \frac{dT}{ds}, \frac{dT}{ds} \Big\rangle \, ds \Big)^{\boldsymbol{\cdot}} = \Big( \Big\langle \frac{d^2 Y}{ds^2}, \frac{dT}{ds} \Big\rangle - \frac{3}{2} \Big\langle \frac{dY}{ds}, T \Big\rangle \Big\langle \frac{dT}{ds}, \frac{dT}{ds} \Big\rangle \Big) \, ds$$
+
+*Провера смислености*: за равномерно увећање $Y = \gamma$ добијамо $dY/ds = T$ и $d^2Y/ds^2 = dT/ds$, па је заграда једнака $\kappa^2 - \frac{3}{2}\kappa^2 = -\frac{1}{2}\kappa^2$ — тачно брзина којом $B(c\gamma) = B(\gamma)/c$ опада у $c = 1$.
+
+**Парцијална интеграција** (теор. 2.9) сада скида све изводе са $Y$, тако да се $Y$ појављује недиференциран унутар интеграла, а све остало се гура на границу:
+
+$$\frac{d}{dt}\Big\vert_{t=0} L(\gamma_t) = \langle Y, T \rangle \Big\vert_a^b - \int_a^b \Big\langle Y, \frac{dT}{ds} \Big\rangle \, ds$$
+
+$$\begin{aligned} \frac{d}{dt}\Big\vert_{t=0} B(\gamma_t) = {} & \Big[ \Big\langle \frac{dY}{ds}, \frac{dT}{ds} \Big\rangle - \Big\langle Y, \frac{d^2 T}{ds^2} + \frac{3}{2} \Big\lvert \frac{dT}{ds} \Big\rvert^2 T \Big\rangle \Big]_a^b \\ & + \int_a^b \Big\langle Y, \ \frac{d^3 T}{ds^3} + 3 \Big\langle \frac{dT}{ds}, \frac{d^2 T}{ds^2} \Big\rangle T + \frac{3}{2} \Big\lvert \frac{dT}{ds} \Big\rvert^2 \frac{dT}{ds} \Big\rangle \, ds \end{aligned}$$
+
+> 📌 **Индекс параметара**:
+> * $Y$: варијационо векторско поље (како се гура свака тачка криве)
+> * $T$, $dT/ds$: јединични тангентни вектор и вектор кривине, са $\lvert dT/ds \rvert = \kappa$
+> * $\big[ \dots \big]_a^b$: гранични чланови, који ишчезавају када варијација не помера криву близу њених крајева
+> * $-dT/ds$ и $\frac{d^3 T}{ds^3} + \dots$: „градијенти“ од $L$ и $B$ — смерови у којима их гурање најбрже повећава
+
+Прва формула каже да се дужина најбрже смањује ако криву гурнете у смеру њеног вектора кривине $dT/ds$, тј. ка средишту савијања — управо оно што ради затегнута гумица.
+
+**Решен пример — надувавање кружнице.** Нека је $\gamma$ кружница јединичне брзине, полупречника $r$, са центром у координатном почетку, и $Y = \gamma$, тако да је $\gamma_t = (1 + t)\gamma$. Граничних чланова нема (крива је затворена), а $dT/ds = -\gamma/r^2$, $d^2T/ds^2 = -T/r^2$, $d^3T/ds^3 = -\frac{1}{r^2}\frac{dT}{ds}$, $\langle \frac{dT}{ds}, \frac{d^2T}{ds^2} \rangle = 0$, $\lvert dT/ds \rvert^2 = 1/r^2$. Формуле дају
+
+$$\frac{dL}{dt} = \int_0^{2\pi r} \frac{\langle \gamma, \gamma \rangle}{r^2} \, ds = 2\pi r, \qquad \frac{dB}{dt} = \int_0^{2\pi r} \Big\langle \gamma, \frac{1}{2r^2} \frac{dT}{ds} \Big\rangle \, ds = -\int_0^{2\pi r} \frac{ds}{2r^2} = -\frac{\pi}{r}$$
+
+у сагласности са $L(\gamma_t) = 2\pi r(1 + t)$ и $B(\gamma_t) = \pi/(r(1 + t))$.
+
+### В. Критичне тачке и основна лема
+
+**Критична тачка** функционала $\mathcal{E}$ је крива за коју свака варијација која оставља криву нетакнутом близу крајева (*носач у унутрашњости*, деф. 2.11) даје нулти први извод (деф. 2.12):
+
+$$\frac{d}{dt}\Big\vert_{t=0} \mathcal{E}(\gamma_t) = 0$$
+
+Свако векторско поље $Y$ дуж $\gamma$ је варијационо поље неке варијације, са носачем у унутрашњости ако га $Y$ има (теор. 2.13). Причвршћивање криве *близу* крајева је јефтин универзални трик (нап. 2.14): дужини су довољне фиксиране крајње тачке, енергији савијања и фиксиране крајње тангенте, а носач у унутрашњости решава све такве услове одједном.
+
+Корак од „интеграл ишчезава за свако $Y$“ до „важи једначина“ је **основна лема варијационог рачуна** (теор. 2.15). Нека је $C_0^\infty((a, b), \mathbb{R}^n)$ простор глатких поља која ишчезавају близу оба краја, и узмимо ортогоналне комплементе унутар $C^\infty([a, b], \mathbb{R}^n)$ са скаларним производом $\langle\langle f, g \rangle\rangle = \int_a^b \langle f, g \rangle$. Тада је
+
+$$\big( C_0^\infty((a, b), \mathbb{R}^n) \big)^\perp = \{0\}$$
+
+Речима: глатка функција $f$ која је ортогонална на сваку „грбицу“ једнака је нули. *Идеја доказа*: ако је $f(x_0) \neq 0$, поставите малу ненегативну грбицу $g$ око $x_0$ усмерену као $f(x_0)$; тада је $\langle\langle f, g \rangle\rangle > 0$.
+
+* **Критичне тачке дужине** (теор. 2.16): $\int \langle Y, dT/ds \rangle \, ds = 0$ за свако $Y$ са носачем у унутрашњости намеће $dT/ds = 0$, па је $T$ константно, а $\gamma$ је **дуж**.
+* **Слободне еластичне криве** (деф. 2.17, теор. 2.18): критичне тачке самог $B$. Карактерише их
+
+$$\frac{d^3 T}{ds^3} + 3 \Big\langle \frac{dT}{ds}, \frac{d^2 T}{ds^2} \Big\rangle T + \frac{3}{2} \Big\lvert \frac{dT}{ds} \Big\rvert^2 \frac{dT}{ds} = 0$$
+
+или, записано за криву јединичне брзине као једначина четвртог реда за саму $\gamma$,
+
+$$\frac{d^4 \gamma}{ds^4} + 3 \Big\langle \frac{d^2 \gamma}{ds^2}, \frac{d^3 \gamma}{ds^3} \Big\rangle \frac{d\gamma}{ds} + \frac{3}{2} \Big\lvert \frac{d^2 \gamma}{ds^2} \Big\rvert^2 \frac{d^2 \gamma}{ds^2} = 0$$
+
+Кружница **није** решење: по примеру надувавања кружнице лева страна једнака је $\frac{1}{2r^2}\frac{dT}{ds} \neq 0$ — кружница увек може да смањи $B$ тако што расте.
+
+### Г. Варијације са ограничењем и Лагранжеви множиоци
+
+Права жица има **фиксирану дужину**, па енергију савијања треба минимизовати само међу кривама исте дужине. Дефиниција из књиге (деф. 2.19), нешто јача од „$\tilde{\mathcal{E}}(\gamma_t)$ остаје константно“: $\gamma$ је **критична тачка од $\mathcal{E}$ под ограничењем фиксираног $\tilde{\mathcal{E}}$** ако свака варијација са носачем у унутрашњости задовољава
+
+$$\frac{d}{dt}\Big\vert_{t=0} \tilde{\mathcal{E}}(\gamma_t) = 0 \quad \Longrightarrow \quad \frac{d}{dt}\Big\vert_{t=0} \mathcal{E}(\gamma_t) = 0$$
+
+Одељак Б је показао да и $L$ и $B$ имају **градијент**: глатко пресликавање $G_\gamma$ са $\frac{d}{dt}\big\vert_{t=0} \mathcal{E} = \int_a^b \langle Y, G_\gamma \rangle$ за свако $Y$ са носачем у унутрашњости (оно упија фактор $v$ из $ds = v\,dx$). **Теорема о Лагранжевим множиоцима** (теор. 2.20) тада каже: $\gamma$ је критична под ограничењем ако и само ако, за неку константу $\lambda \in \mathbb{R}$,
+
+$$G_\gamma = \lambda \, \tilde G_\gamma$$
+
+Број $\lambda$ је **Лагранжев множилац**. Коначнодимензиона слика је позната: у највишој тачки планинарске стазе градијент висине мора бити нормалан на стазу, дакле паралелан градијенту функције чији је стаза ниво-скуп.
+
+Покретач свега је тврђење **чисте линеарне алгебре** (теор. 2.21): ако је $H$ било који простор са скаларним производом, $V \subset H$ потпростор са $V^\perp = \{0\}$, а $U \subset H$ коначнодимензион, онда је
+
+$$(U^\perp \cap V)^\perp = U$$
+
+Примените га на $H = C^\infty([a, b], \mathbb{R}^n)$, $V = C_0^\infty((a, b), \mathbb{R}^n)$ (тако да је $V^\perp = \{0\}$ управо основна лема) и $U = \mathbb{R}\tilde G_\gamma$: допуштена гурања су $U^\perp \cap V$ (носач у унутрашњости, без промене $\tilde{\mathcal{E}}$ у првом реду), а „$G_\gamma$ је ортогоналан на сва њих“ значи $G_\gamma \in U$. *Идеја доказа*: ортогонални пројектор $P$ на $U$ пресликава $V$ на $U$ (јер је $V^\perp = \{0\}$); подизањем базе од $U$ назад у $V$ гради се пресликавање $Q$ са $x = P(Q(x))$ за свако $x$ са леве стране. Пошто $U$ може имати било коју коначну димензију, више ограничења обрађује се одједном.
+
+Крива је **еластична крива без торзије** (деф. 2.22) ако је критична тачка од $B$ под ограничењем фиксиране дужине. Теореме 2.9 и 2.20 претварају ово у једначину (теор. 2.23): постоји константа $\lambda$, **напетост**, таква да
+
+$$\frac{d^3 T}{ds^3} + 3 \Big\langle \frac{dT}{ds}, \frac{d^2 T}{ds^2} \Big\rangle T + \frac{3}{2} \Big\lvert \frac{dT}{ds} \Big\rvert^2 \frac{dT}{ds} - \lambda \frac{dT}{ds} = 0$$
+
+Пошто је градијент од $L$ једнак $-dT/ds$, ово је Ојлер–Лагранжева једначина функционала $B + \lambda L$ *без ограничења*: енергија савијања плус напетост пута дужина. Слободне еластичне криве су случај $\lambda = 0$. „Без торзије“ се односи на слику са порцеланском цеви: жица може слободно да се одврне, па су важни само савијање и дужина; у поглављу 5 књига додаје ограничење на укупно увртање.
+
+**Решен пример — кружнице су еластичне.** За кружницу полупречника $r$ лева страна је $\big( \frac{1}{2r^2} - \lambda \big) \frac{dT}{ds}$, што ишчезава за $\lambda = \frac{1}{2r^2}$. Директна провера: међу кружницама полупречника $\rho$, $B + \lambda L = \pi/\rho + 2\pi\lambda\rho$ има критичну тачку где је $\pi/\rho^2 = 2\pi\lambda$, тј. у $\rho = r$. Напетост је оно што спречава кружницу да се надувава унедоглед.
+
+> 🔗 **Додирне тачке са математиком**: варијациони рачун (прва варијација, градијенти, Ојлер–Лагранжеве једначине), парцијална интеграција, функције-грбице, линеарна алгебра ортогоналних комплемената и пројектора у бесконачној димензији, Лагранжеви множиоци; исте идеје са апаратом Банахових (Banach) простора видите на [страници са математичким алатима](30_qm_math_toolbox.html).
+
+### Д. Клатно скривено у свакој еластици (§2.5)
+
+Сада долази изненађење. Узмимо еластичну криву без торзије јединичне брзине, $\gamma : [0, L] \to \mathbb{R}^n$, тако да је $d/ds$ обичан извод $'$. **Теорема 2.24**: $\gamma$ је еластична крива без торзије са напетошћу $\lambda$ ако и само ако њен јединични тангентни вектор $T : [0, L] \to S^{n-1}$ задовољава, за неки константни вектор $a \in \mathbb{R}^n$,
+
+$$T'' - \langle T'', T \rangle T = a - \langle a, T \rangle T, \qquad \lambda = \frac{1}{2} \langle T', T' \rangle - \langle a, T \rangle$$
+
+Читајте прву једначину као **Њутнов закон на сфери**: куглица јединичне масе на шипки јединичне дужине налази се у тачки $T$; лево је њено убрзање без радијалног дела (који преузима шипка), десно део константног вектора гравитације $a$ тангентан на сферу. Дакле, **јединични тангентни вектор еластичне криве креће се тачно као сферно клатно без трења**, при чему дужина лука игра улогу времена — а напетост $\lambda$ је **укупна енергија** клатна, кинетичка $\frac{1}{2}\lvert T' \rvert^2$ плус потенцијална $-\langle a, T \rangle$.
+
+**Идеја доказа — једначина је тотални извод.** Лева страна једначине еластике из теор. 2.23 може се једном интегралити:
+
+$$\Big( T'' + \frac{3}{2} \langle T', T' \rangle T - \lambda T \Big)' = T''' + 3 \langle T', T'' \rangle T + \frac{3}{2} \langle T', T' \rangle T' - \lambda T' = 0$$
+
+Одатле је $T'' + \frac{3}{2}\lvert T' \rvert^2 T - \lambda T = a$ за неки константни вектор $a$. Део нормалан на $T$ је једначина клатна (умношци од $T$ отпадају). Скаларно множење са $T$ и коришћење $\langle T'', T \rangle = -\langle T', T' \rangle$ (двапут диференцирајте $\langle T, T \rangle = 1$) даје $\frac{1}{2}\lvert T' \rvert^2 - \lambda = \langle a, T \rangle$, формулу за енергију. Обрнуто, дуж сваког кретања клатна енергија се одржава, па се кораци могу проћи уназад. Константа $a$ је одржана величина која потиче од инваријантности функционала $B$ и $L$ на транслације; у механици шипки она је, до на крутост на савијање, константна сила која се преноси кроз жицу.
+
+Речник вреди запамтити:
+
+| Еластична крива | Клатно |
+| :--- | :--- |
+| дужина лука $s$ | време |
+| јединични тангентни вектор $T(s)$ | положај куглице на јединичној сфери |
+| кривина $\kappa = \lvert T' \rvert$ | брзина куглице |
+| густина савијања $\frac{1}{2}\kappa^2$ | кинетичка енергија |
+| $-\langle a, T \rangle$ | потенцијална енергија у пољу гравитације $a$ |
+| напетост $\lambda$ | укупна енергија |
+| енергија савијања $B = \frac{1}{2}\int \kappa^2 \, ds$ | временски интеграл кинетичке енергије |
+| превојна тачка ($\kappa = 0$) | тачка обрта замаха |
+| тачка најоштријег савијања | куглица пролази кроз дно највећом брзином |
+| крива $\gamma(s) = \gamma(0) + \int_0^s T$ | „текући збир“ положаја куглице |
+
+**Решен пример — Ојлеров каталог из једног клатна.** У равни пишемо $T = (\cos\theta, \sin\theta)$, тако да је $\theta$ угао тангенте, а $\theta'$ означена кривина, и усмеримо гравитацију дуж прве осе, $a = g\,(1, 0)$ са $g \ge 0$. Пошто је $T' = \theta'(-\sin\theta, \cos\theta)$, теорема 2.24 постаје обично клатно, где се $\theta$ мери од смера вектора $a$:
+
+$$\theta'' = -g \sin\theta, \qquad \lambda = \frac{1}{2} \theta'^2 - g\cos\theta, \qquad \gamma(s) = \int_0^s (\cos\theta, \sin\theta) \, d\sigma$$
+
+Диференцирањем једначине клатна и елиминацијом $g\cos\theta$ помоћу релације за енергију добија се једначина равне еластике $\kappa'' + \frac{1}{2}\kappa^3 - \lambda\kappa = 0$ (уз $\kappa = \theta'$) — теор. 2.23 записана за равне криве, са истим знаком од $\lambda$ (облик одштампан у §3.3 књиге има $+\lambda\kappa$, што је грешка у знаку). Свака врста кретања клатна даје једну врсту еластичне криве; слика их приказује, израчунате из ових једначина.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+<defs><marker id="el-arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/></marker></defs>
+<text x="270" y="24" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="600" text-anchor="middle">Замах клатна → еластична крива</text>
+<rect x="6" y="36" width="168" height="136" rx="12" fill="rgba(148,163,184,0.04)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+<circle cx="26" cy="60" r="13" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.6"/>
+<path d="M 37.3 66.5 A 13 13 0 0 0 37.3 53.5" fill="none" stroke="#f472b6" stroke-width="3"/>
+<line x1="26" y1="60" x2="37.3" y2="53.5" stroke="#e2e8f0" stroke-width="1.2"/>
+<circle cx="37.3" cy="53.5" r="3" fill="#f472b6"/>
+<circle cx="26" cy="60" r="1.8" fill="#e2e8f0"/>
+<line x1="44" y1="60" x2="56" y2="60" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#el-arr)"/>
+<text x="166" y="54" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">λ ≈ −0,87 g</text>
+<path d="M 14.0 117.0 L 14.9 117.5 L 15.7 118.0 L 16.6 118.5 L 17.4 119.0 L 18.3 119.5 L 19.2 120.0 L 20.0 120.4 L 20.9 120.9 L 21.8 121.4 L 22.6 121.8 L 23.5 122.3 L 24.4 122.8 L 25.3 123.2 L 26.2 123.6 L 27.1 124.1 L 28.0 124.5 L 28.9 124.9 L 29.8 125.3 L 30.7 125.7 L 31.6 126.1 L 32.5 126.4 L 33.5 126.8 L 34.4 127.1 L 35.3 127.4 L 36.3 127.8 L 37.2 128.0 L 38.2 128.3 L 39.1 128.6 L 40.1 128.8 L 41.0 129.1 L 42.0 129.3 L 43.0 129.5 L 44.0 129.6 L 44.9 129.8 L 45.9 129.9 L 46.9 130.1 L 47.9 130.2 L 48.9 130.2 L 49.9 130.3 L 50.8 130.3 L 51.8 130.4 L 52.8 130.4 L 53.8 130.4 L 54.8 130.3 L 55.8 130.3 L 56.8 130.2 L 57.8 130.1 L 58.8 130.0 L 59.7 129.8 L 60.7 129.7 L 61.7 129.5 L 62.7 129.3 L 63.6 129.1 L 64.6 128.9 L 65.6 128.7 L 66.5 128.4 L 67.5 128.1 L 68.4 127.9 L 69.4 127.6 L 70.3 127.2 L 71.2 126.9 L 72.2 126.6 L 73.1 126.2 L 74.0 125.8 L 74.9 125.4 L 75.8 125.0 L 76.7 124.6 L 77.6 124.2 L 78.5 123.8 L 79.4 123.4 L 80.3 122.9 L 81.2 122.5 L 82.1 122.0 L 82.9 121.5 L 83.8 121.1 L 84.7 120.6 L 85.5 120.1 L 86.4 119.6 L 87.3 119.1 L 88.1 118.6 L 89.0 118.2 L 89.9 117.7 L 90.7 117.2 L 91.6 116.7 L 92.4 116.2 L 93.3 115.7 L 94.1 115.2 L 95.0 114.7 L 95.9 114.2 L 96.7 113.7 L 97.6 113.2 L 98.5 112.8 L 99.3 112.3 L 100.2 111.8 L 101.1 111.4 L 102.0 110.9 L 102.9 110.5 L 103.8 110.1 L 104.7 109.6 L 105.6 109.2 L 106.5 108.8 L 107.4 108.4 L 108.3 108.1 L 109.2 107.7 L 110.1 107.3 L 111.1 107.0 L 112.0 106.7 L 112.9 106.3 L 113.9 106.0 L 114.8 105.8 L 115.8 105.5 L 116.8 105.2 L 117.7 105.0 L 118.7 104.8 L 119.7 104.6 L 120.6 104.4 L 121.6 104.2 L 122.6 104.1 L 123.6 104.0 L 124.6 103.9 L 125.5 103.8 L 126.5 103.7 L 127.5 103.7 L 128.5 103.6 L 129.5 103.6 L 130.5 103.6 L 131.5 103.7 L 132.5 103.7 L 133.5 103.8 L 134.4 103.9 L 135.4 104.0 L 136.4 104.1 L 137.4 104.2 L 138.4 104.4 L 139.3 104.6 L 140.3 104.8 L 141.3 105.0 L 142.2 105.2 L 143.2 105.5 L 144.2 105.8 L 145.1 106.0 L 146.1 106.3 L 147.0 106.7 L 147.9 107.0 L 148.9 107.3 L 149.8 107.7 L 150.7 108.1 L 151.6 108.4 L 152.5 108.8 L 153.4 109.2 L 154.3 109.6 L 155.2 110.1 L 156.1 110.5 L 157.0 110.9 L 157.9 111.4 L 158.8 111.8 L 159.7 112.3 L 160.5 112.8 L 161.4 113.2 L 162.3 113.7 L 163.1 114.2 L 164.0 114.7 L 164.9 115.2 L 165.7 115.7 L 166.6 116.2 L 167.4 116.7 L 168.0 117.0" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="90" y="166" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">замах ±30° · таласи</text>
+<rect x="186" y="36" width="168" height="136" rx="12" fill="rgba(148,163,184,0.04)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+<circle cx="206" cy="60" r="13" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.6"/>
+<path d="M 206.0 73.0 A 13 13 0 0 0 206.0 47.0" fill="none" stroke="#f472b6" stroke-width="3"/>
+<line x1="206" y1="60" x2="206.0" y2="47.0" stroke="#e2e8f0" stroke-width="1.2"/>
+<circle cx="206.0" cy="47.0" r="3" fill="#f472b6"/>
+<circle cx="206" cy="60" r="1.8" fill="#e2e8f0"/>
+<line x1="224" y1="60" x2="236" y2="60" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#el-arr)"/>
+<text x="346" y="54" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">λ = 0</text>
+<path d="M 244.0 107.0 L 244.0 108.4 L 244.0 109.7 L 244.0 111.1 L 244.0 112.5 L 244.1 113.8 L 244.1 115.2 L 244.2 116.6 L 244.2 117.9 L 244.3 119.3 L 244.5 120.6 L 244.6 122.0 L 244.8 123.4 L 245.0 124.7 L 245.2 126.0 L 245.5 127.4 L 245.8 128.7 L 246.2 130.0 L 246.6 131.3 L 247.1 132.6 L 247.6 133.9 L 248.1 135.1 L 248.7 136.4 L 249.4 137.6 L 250.1 138.7 L 250.8 139.9 L 251.6 141.0 L 252.5 142.0 L 253.4 143.0 L 254.4 144.0 L 255.4 144.9 L 256.5 145.8 L 257.6 146.6 L 258.7 147.3 L 259.9 147.9 L 261.2 148.5 L 262.4 149.0 L 263.7 149.5 L 265.0 149.8 L 266.4 150.1 L 267.7 150.3 L 269.1 150.4 L 270.5 150.4 L 271.8 150.3 L 273.2 150.2 L 274.5 149.9 L 275.8 149.6 L 277.1 149.2 L 278.4 148.7 L 279.7 148.1 L 280.9 147.5 L 282.0 146.8 L 283.2 146.0 L 284.3 145.2 L 285.3 144.3 L 286.3 143.4 L 287.2 142.4 L 288.1 141.3 L 288.9 140.2 L 289.7 139.1 L 290.4 138.0 L 291.1 136.8 L 291.7 135.6 L 292.3 134.3 L 292.8 133.0 L 293.2 131.8 L 293.7 130.5 L 294.0 129.1 L 294.4 127.8 L 294.7 126.5 L 294.9 125.2 L 295.2 123.8 L 295.3 122.5 L 295.5 121.1 L 295.6 119.7 L 295.7 118.4 L 295.8 117.0 L 295.9 115.6 L 295.9 114.3 L 296.0 112.9 L 296.0 111.6 L 296.0 110.2 L 296.0 108.8 L 296.0 107.5 L 296.0 106.1 L 296.0 104.7 L 296.0 103.4 L 296.0 102.0 L 296.0 100.6 L 296.1 99.3 L 296.1 97.9 L 296.2 96.5 L 296.3 95.2 L 296.4 93.8 L 296.5 92.5 L 296.7 91.1 L 296.9 89.7 L 297.1 88.4 L 297.4 87.1 L 297.7 85.7 L 298.1 84.4 L 298.5 83.1 L 298.9 81.8 L 299.4 80.5 L 299.9 79.3 L 300.5 78.0 L 301.1 76.8 L 301.8 75.7 L 302.6 74.5 L 303.4 73.4 L 304.2 72.3 L 305.1 71.3 L 306.0 70.3 L 307.0 69.4 L 308.1 68.5 L 309.2 67.7 L 310.3 66.9 L 311.5 66.3 L 312.7 65.7 L 314.0 65.1 L 315.3 64.7 L 316.6 64.3 L 317.9 64.0 L 319.3 63.8 L 320.6 63.6 L 322.0 63.6 L 323.4 63.6 L 324.7 63.8 L 326.1 64.0 L 327.4 64.3 L 328.7 64.7 L 330.0 65.1 L 331.3 65.7 L 332.5 66.3 L 333.7 66.9 L 334.8 67.7 L 335.9 68.5 L 337.0 69.4 L 338.0 70.3 L 338.9 71.3 L 339.8 72.3 L 340.6 73.4 L 341.4 74.5 L 342.2 75.7 L 342.9 76.8 L 343.5 78.0 L 344.1 79.3 L 344.6 80.5 L 345.1 81.8 L 345.5 83.1 L 345.9 84.4 L 346.3 85.7 L 346.6 87.1 L 346.9 88.4 L 347.1 89.7 L 347.3 91.1 L 347.5 92.5 L 347.6 93.8 L 347.7 95.2 L 347.8 96.5 L 347.9 97.9 L 347.9 99.3 L 348.0 100.6 L 348.0 102.0 L 348.0 103.4 L 348.0 104.7 L 348.0 106.1 L 348.0 107.0" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="270" y="166" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">замах ±90° · правоугаона</text>
+<rect x="366" y="36" width="168" height="136" rx="12" fill="rgba(148,163,184,0.04)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+<circle cx="386" cy="60" r="13" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.6"/>
+<path d="M 377.5 69.9 A 13 13 0 1 0 377.5 50.1" fill="none" stroke="#f472b6" stroke-width="3"/>
+<line x1="386" y1="60" x2="377.5" y2="50.1" stroke="#e2e8f0" stroke-width="1.2"/>
+<circle cx="377.5" cy="50.1" r="3" fill="#f472b6"/>
+<circle cx="386" cy="60" r="1.8" fill="#e2e8f0"/>
+<line x1="404" y1="60" x2="416" y2="60" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#el-arr)"/>
+<text x="526" y="54" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">λ ≈ 0,65 g</text>
+<path d="M 476.0 152.0 L 477.4 151.9 L 478.7 151.7 L 480.1 151.4 L 481.4 150.9 L 482.6 150.3 L 483.8 149.6 L 484.9 148.8 L 485.9 147.8 L 486.8 146.8 L 487.7 145.7 L 488.4 144.5 L 489.0 143.3 L 489.6 142.1 L 490.0 140.7 L 490.3 139.4 L 490.6 138.0 L 490.7 136.7 L 490.8 135.3 L 490.7 133.9 L 490.6 132.5 L 490.4 131.2 L 490.1 129.8 L 489.8 128.5 L 489.4 127.2 L 488.9 125.9 L 488.4 124.6 L 487.8 123.4 L 487.2 122.1 L 486.5 120.9 L 485.8 119.7 L 485.1 118.6 L 484.3 117.4 L 483.5 116.3 L 482.7 115.2 L 481.9 114.1 L 481.0 113.0 L 480.2 111.9 L 479.3 110.9 L 478.4 109.8 L 477.5 108.7 L 476.6 107.7 L 475.7 106.7 L 474.8 105.6 L 473.9 104.6 L 473.0 103.5 L 472.1 102.4 L 471.3 101.4 L 470.4 100.3 L 469.6 99.2 L 468.7 98.1 L 468.0 97.0 L 467.2 95.8 L 466.4 94.7 L 465.7 93.5 L 465.0 92.3 L 464.4 91.1 L 463.8 89.8 L 463.3 88.5 L 462.8 87.3 L 462.4 85.9 L 462.0 84.6 L 461.7 83.3 L 461.5 81.9 L 461.3 80.5 L 461.2 79.2 L 461.3 77.8 L 461.4 76.4 L 461.6 75.0 L 461.9 73.7 L 462.3 72.4 L 462.8 71.1 L 463.4 69.9 L 464.1 68.7 L 464.9 67.5 L 465.8 66.5 L 466.8 65.5 L 467.8 64.7 L 469.0 63.9 L 470.2 63.3 L 471.5 62.8 L 472.8 62.4 L 474.2 62.1 L 475.5 62.0 L 476.9 62.0 L 478.3 62.2 L 479.6 62.5 L 480.9 62.9 L 482.2 63.5 L 483.4 64.2 L 484.5 65.0 L 485.6 65.9 L 486.5 66.8 L 487.4 67.9 L 488.2 69.1 L 488.8 70.3 L 489.4 71.5 L 489.9 72.8 L 490.2 74.1 L 490.5 75.5 L 490.7 76.9 L 490.8 78.2 L 490.7 79.6 L 490.6 81.0 L 490.5 82.4 L 490.2 83.7 L 489.9 85.1 L 489.5 86.4 L 489.1 87.7 L 488.5 89.0 L 488.0 90.2 L 487.4 91.5 L 486.7 92.7 L 486.0 93.9 L 485.3 95.1 L 484.6 96.2 L 483.8 97.3 L 483.0 98.5 L 482.2 99.6 L 481.3 100.7 L 480.4 101.7 L 479.6 102.8 L 478.7 103.9 L 477.8 104.9 L 476.9 106.0 L 476.0 107.0 L 475.1 108.0 L 474.2 109.1 L 473.3 110.1 L 472.4 111.2 L 471.6 112.3 L 470.7 113.3 L 469.8 114.4 L 469.0 115.5 L 468.2 116.7 L 467.4 117.8 L 466.7 118.9 L 466.0 120.1 L 465.3 121.3 L 464.6 122.5 L 464.0 123.8 L 463.5 125.0 L 462.9 126.3 L 462.5 127.6 L 462.1 128.9 L 461.8 130.3 L 461.5 131.6 L 461.4 133.0 L 461.3 134.4 L 461.2 135.8 L 461.3 137.1 L 461.5 138.5 L 461.8 139.9 L 462.1 141.2 L 462.6 142.5 L 463.2 143.7 L 463.8 144.9 L 464.6 146.1 L 465.5 147.2 L 466.4 148.1 L 467.5 149.0 L 468.6 149.8 L 469.8 150.5 L 471.1 151.1 L 472.4 151.5 L 473.7 151.8 L 475.1 152.0 L 476.0 152.0" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="450" y="166" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">замах ±131° · осмица</text>
+<rect x="6" y="178" width="168" height="136" rx="12" fill="rgba(148,163,184,0.04)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+<circle cx="26" cy="202" r="13" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.6"/>
+<circle cx="26" cy="202" r="13" fill="none" stroke="#f472b6" stroke-width="3"/>
+<line x1="26" y1="202" x2="13.8" y2="197.6" stroke="#e2e8f0" stroke-width="1.2"/>
+<circle cx="13.8" cy="197.6" r="3" fill="#f472b6"/>
+<circle cx="26" cy="202" r="1.8" fill="#e2e8f0"/>
+<line x1="44" y1="202" x2="56" y2="202" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#el-arr)"/>
+<text x="166" y="196" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">λ = g</text>
+<path d="M 166.5 204.0 L 164.7 204.4 L 162.9 204.7 L 161.2 205.1 L 159.4 205.5 L 157.7 205.9 L 155.9 206.4 L 154.2 206.8 L 152.5 207.3 L 150.7 207.8 L 149.0 208.3 L 147.3 208.8 L 145.5 209.3 L 143.8 209.9 L 142.1 210.4 L 140.4 211.0 L 138.7 211.6 L 137.1 212.3 L 135.4 212.9 L 133.7 213.6 L 132.1 214.3 L 130.4 215.0 L 128.8 215.8 L 127.2 216.6 L 125.5 217.4 L 123.9 218.2 L 122.4 219.0 L 120.8 219.9 L 119.3 220.8 L 117.7 221.8 L 116.2 222.8 L 114.7 223.8 L 113.2 224.8 L 111.8 225.9 L 110.4 227.0 L 109.0 228.1 L 107.6 229.3 L 106.3 230.5 L 105.0 231.7 L 103.7 233.0 L 102.5 234.3 L 101.3 235.6 L 100.1 237.0 L 99.0 238.4 L 97.9 239.9 L 96.9 241.4 L 96.0 242.9 L 95.0 244.4 L 94.2 246.0 L 93.4 247.6 L 92.7 249.3 L 92.0 250.9 L 91.4 252.6 L 90.9 254.3 L 90.4 256.1 L 90.0 257.8 L 89.7 259.6 L 89.5 261.4 L 89.4 263.2 L 89.4 265.0 L 89.4 266.8 L 89.6 268.6 L 89.8 270.4 L 90.2 272.1 L 90.6 273.9 L 91.2 275.6 L 91.8 277.3 L 92.6 278.9 L 93.4 280.5 L 94.4 282.0 L 95.4 283.5 L 96.5 284.9 L 97.7 286.2 L 99.0 287.5 L 100.4 288.6 L 101.9 289.7 L 103.4 290.6 L 105.0 291.5 L 106.6 292.2 L 108.3 292.8 L 110.1 293.3 L 111.8 293.6 L 113.6 293.9 L 115.4 294.0 L 117.2 294.0 L 119.0 293.8 L 120.8 293.5 L 122.5 293.1 L 124.2 292.6 L 125.9 292.0 L 127.5 291.2 L 129.1 290.3 L 130.6 289.3 L 132.0 288.2 L 133.4 287.1 L 134.7 285.8 L 135.9 284.4 L 137.0 283.0 L 138.0 281.5 L 138.9 280.0 L 139.7 278.4 L 140.4 276.7 L 141.0 275.0 L 141.5 273.3 L 141.9 271.5 L 142.3 269.8 L 142.5 268.0 L 142.6 266.2 L 142.6 264.4 L 142.6 262.6 L 142.4 260.8 L 142.2 259.0 L 141.9 257.3 L 141.5 255.5 L 141.0 253.8 L 140.4 252.1 L 139.8 250.4 L 139.1 248.7 L 138.4 247.1 L 137.5 245.5 L 136.7 243.9 L 135.7 242.4 L 134.7 240.9 L 133.7 239.4 L 132.6 238.0 L 131.5 236.6 L 130.3 235.2 L 129.1 233.9 L 127.9 232.6 L 126.6 231.3 L 125.3 230.1 L 123.9 228.9 L 122.6 227.7 L 121.2 226.6 L 119.7 225.5 L 118.3 224.4 L 116.8 223.4 L 115.3 222.4 L 113.8 221.5 L 112.2 220.5 L 110.7 219.6 L 109.1 218.8 L 107.5 217.9 L 105.9 217.1 L 104.3 216.3 L 102.7 215.5 L 101.0 214.8 L 99.4 214.1 L 97.7 213.4 L 96.1 212.7 L 94.4 212.1 L 92.7 211.4 L 91.0 210.8 L 89.3 210.2 L 87.6 209.7 L 85.9 209.1 L 84.2 208.6 L 82.4 208.1 L 80.7 207.6 L 79.0 207.1 L 77.2 206.7 L 75.5 206.2 L 73.7 205.8 L 72.0 205.4 L 70.2 205.0 L 68.5 204.6 L 66.7 204.2 L 65.5 204.0" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="90" y="308" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">досеже врх · петља</text>
+<rect x="186" y="178" width="168" height="136" rx="12" fill="rgba(148,163,184,0.04)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+<circle cx="206" cy="202" r="13" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.6"/>
+<circle cx="206" cy="202" r="13" fill="none" stroke="#f472b6" stroke-width="3"/>
+<line x1="206" y1="202" x2="212.5" y2="190.7" stroke="#e2e8f0" stroke-width="1.2"/>
+<circle cx="212.5" cy="190.7" r="3" fill="#f472b6"/>
+<circle cx="206" cy="202" r="1.8" fill="#e2e8f0"/>
+<line x1="224" y1="202" x2="236" y2="202" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#el-arr)"/>
+<text x="346" y="196" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">λ = 1,4 g</text>
+<path d="M 328.2 285.7 L 331.9 285.3 L 335.4 284.2 L 338.7 282.5 L 341.6 280.2 L 344.0 277.4 L 345.9 274.2 L 347.1 270.7 L 347.8 267.1 L 348.0 263.4 L 347.6 259.7 L 346.6 256.1 L 345.2 252.7 L 343.4 249.5 L 341.2 246.5 L 338.8 243.7 L 336.0 241.3 L 333.0 239.1 L 329.8 237.3 L 326.4 235.7 L 323.0 234.4 L 319.4 233.4 L 315.7 232.8 L 312.1 232.4 L 308.4 232.3 L 304.7 232.6 L 301.0 233.1 L 297.4 233.9 L 293.9 235.0 L 290.4 236.5 L 287.2 238.2 L 284.1 240.2 L 281.2 242.5 L 278.5 245.1 L 276.2 248.0 L 274.2 251.1 L 272.6 254.5 L 271.5 258.0 L 270.8 261.6 L 270.6 265.3 L 271.1 269.0 L 272.1 272.5 L 273.7 275.9 L 275.8 278.9 L 278.5 281.5 L 281.6 283.5 L 285.0 284.9 L 288.6 285.6 L 292.3 285.6 L 295.9 284.8 L 299.4 283.4 L 302.4 281.4 L 305.1 278.8 L 307.2 275.7 L 308.8 272.4 L 309.7 268.8 L 310.2 265.1 L 310.0 261.5 L 309.3 257.8 L 308.1 254.3 L 306.5 251.0 L 304.5 247.9 L 302.2 245.0 L 299.5 242.4 L 296.6 240.1 L 293.5 238.1 L 290.2 236.4 L 286.8 235.0 L 283.3 233.9 L 279.7 233.1 L 276.0 232.6 L 272.3 232.3 L 268.6 232.4 L 264.9 232.8 L 261.3 233.5 L 257.7 234.5 L 254.2 235.7 L 250.9 237.3 L 247.7 239.2 L 244.7 241.4 L 241.9 243.8 L 239.4 246.6 L 237.3 249.6 L 235.5 252.8 L 234.1 256.3 L 233.2 259.8 L 232.8 263.5 L 233.0 267.2 L 233.7 270.8 L 235.0 274.3 L 236.9 277.5 L 239.3 280.3 L 242.2 282.6 L 245.5 284.3 L 249.0 285.3 L 252.7 285.7 L 256.4 285.3 L 259.9 284.2 L 263.2 282.4 L 266.0 280.1 L 268.4 277.2 L 270.3 274.0 L 271.5 270.6 L 272.2 266.9 L 272.3 263.2 L 271.9 259.5 L 270.9 256.0 L 269.5 252.6 L 267.7 249.3 L 265.5 246.4 L 263.0 243.6 L 260.2 241.2 L 257.2 239.0 L 254.0 237.2 L 250.6 235.6 L 247.1 234.4 L 243.6 233.4 L 239.9 232.8 L 236.2 232.4 L 232.5 232.3 L 228.8 232.6 L 225.2 233.1 L 221.6 234.0 L 218.0 235.1 L 214.6 236.5 L 211.4 238.3 L 208.3 240.3 L 205.4 242.6 L 202.8 245.2 L 200.4 248.1 L 198.5 251.2 L 196.9 254.6 L 195.7 258.1 L 195.1 261.8 L 195.0 265.5 L 195.4 269.1 L 196.5 272.7 L 198.1 276.0 L 200.3 279.0 L 202.9 281.5 L 206.0 283.5 L 209.5 284.9 L 213.1 285.6 L 216.8 285.6 L 220.4 284.8 L 223.8 283.3 L 226.9 281.3 L 229.5 278.6 L 231.6 275.6 L 233.1 272.2 L 234.1 268.7 L 234.5 265.0 L 234.3 261.3 L 233.6 257.7 L 232.4 254.2 L 230.8 250.8 L 228.7 247.7 L 226.4 244.9 L 223.7 242.3 L 220.8 240.0 L 217.7 238.0 L 214.4 236.3 L 211.0 234.9 L 207.4 233.8 L 203.8 233.0 L 200.2 232.5 L 196.5 232.3 L 194.0 232.4" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="270" y="308" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">пуни обрти · увојци</text>
+<rect x="366" y="178" width="168" height="136" rx="12" fill="rgba(148,163,184,0.04)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+<circle cx="386" cy="202" r="13" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.6"/>
+<circle cx="386" cy="202" r="13" fill="none" stroke="#f472b6" stroke-width="3"/>
+<line x1="386" y1="202" x2="396.6" y2="194.5" stroke="#e2e8f0" stroke-width="1.2"/>
+<circle cx="396.6" cy="194.5" r="3" fill="#f472b6"/>
+<circle cx="386" cy="202" r="1.8" fill="#e2e8f0"/>
+<text x="526" y="196" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">a = 0</text>
+<path d="M 476.0 294.0 L 477.7 294.0 L 479.4 293.9 L 481.1 293.7 L 482.8 293.5 L 484.4 293.2 L 486.1 292.9 L 487.7 292.4 L 489.4 292.0 L 491.0 291.4 L 492.6 290.8 L 494.1 290.2 L 495.7 289.5 L 497.2 288.7 L 498.7 287.9 L 500.1 287.0 L 501.5 286.1 L 502.9 285.1 L 504.2 284.0 L 505.5 282.9 L 506.8 281.8 L 508.0 280.6 L 509.2 279.4 L 510.3 278.1 L 511.4 276.8 L 512.4 275.5 L 513.4 274.1 L 514.3 272.6 L 515.2 271.2 L 516.0 269.7 L 516.7 268.2 L 517.4 266.6 L 518.0 265.0 L 518.6 263.4 L 519.1 261.8 L 519.6 260.2 L 520.0 258.5 L 520.3 256.9 L 520.6 255.2 L 520.8 253.5 L 520.9 251.8 L 521.0 250.1 L 521.0 248.4 L 520.9 246.7 L 520.8 245.0 L 520.6 243.4 L 520.4 241.7 L 520.1 240.0 L 519.7 238.4 L 519.3 236.7 L 518.8 235.1 L 518.2 233.5 L 517.6 231.9 L 517.0 230.4 L 516.2 228.8 L 515.4 227.3 L 514.6 225.9 L 513.7 224.4 L 512.7 223.0 L 511.7 221.6 L 510.7 220.3 L 509.6 219.0 L 508.4 217.8 L 507.2 216.6 L 506.0 215.4 L 504.7 214.3 L 503.4 213.3 L 502.0 212.3 L 500.6 211.3 L 499.1 210.4 L 497.7 209.6 L 496.2 208.8 L 494.6 208.0 L 493.1 207.4 L 491.5 206.8 L 489.9 206.2 L 488.3 205.7 L 486.6 205.3 L 485.0 204.9 L 483.3 204.6 L 481.6 204.4 L 480.0 204.2 L 478.3 204.1 L 476.6 204.0 L 474.9 204.0 L 473.2 204.1 L 471.5 204.2 L 469.8 204.4 L 468.1 204.7 L 466.5 205.0 L 464.8 205.4 L 463.2 205.9 L 461.6 206.4 L 460.0 207.0 L 458.4 207.6 L 456.8 208.3 L 455.3 209.0 L 453.8 209.8 L 452.4 210.7 L 450.9 211.6 L 449.5 212.6 L 448.2 213.6 L 446.9 214.7 L 445.6 215.8 L 444.4 217.0 L 443.2 218.2 L 442.1 219.5 L 441.0 220.8 L 439.9 222.1 L 438.9 223.5 L 438.0 224.9 L 437.1 226.3 L 436.3 227.8 L 435.5 229.3 L 434.8 230.9 L 434.2 232.4 L 433.6 234.0 L 433.0 235.6 L 432.6 237.3 L 432.1 238.9 L 431.8 240.6 L 431.5 242.2 L 431.3 243.9 L 431.1 245.6 L 431.0 247.3 L 431.0 249.0 L 431.0 250.7 L 431.1 252.4 L 431.3 254.1 L 431.5 255.8 L 431.8 257.4 L 432.1 259.1 L 432.6 260.7 L 433.0 262.4 L 433.6 264.0 L 434.2 265.6 L 434.8 267.1 L 435.5 268.7 L 436.3 270.2 L 437.1 271.7 L 438.0 273.1 L 438.9 274.5 L 439.9 275.9 L 441.0 277.2 L 442.1 278.5 L 443.2 279.8 L 444.4 281.0 L 445.6 282.2 L 446.9 283.3 L 448.2 284.4 L 449.5 285.4 L 450.9 286.4 L 452.4 287.3 L 453.8 288.2 L 455.3 289.0 L 456.8 289.7 L 458.4 290.4 L 460.0 291.0 L 461.6 291.6 L 463.2 292.1 L 464.8 292.6 L 466.5 293.0 L 468.1 293.3 L 469.8 293.6 L 471.5 293.8 L 473.2 293.9 L 474.9 294.0 L 476.0 294.0" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="450" y="308" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">без гравитације · круг</text>
+</svg>
+</div>
+
+*Како читати слику*: на сваком малом бројчанику розе лук је скуп смерова кроз које пролази тангента $T$ — путања куглице клатна — а жута стрелица је „гравитација“ $a$, која на свим цртежима кривих показује надесно; плава крива је еластична крива коју производи тај замах, а ознака у углу даје њену напетост $\lambda$.
+
+| Кретање клатна | Енергија $\lambda$ | Еластична крива |
+| :--- | :--- | :--- |
+| мировање на дну | $\lambda = -g$ | права |
+| сасвим мали замаси | мало изнад $-g$ | благи, скоро синусоидни таласи |
+| замаси од $\pm 90^\circ$ | $\lambda = 0$ | правоугаона еластика — слободна еластична крива |
+| замаси од $\pm 130.7^\circ$ | $\lambda \approx 0.65\,g$ | затворена осмица |
+| пузање ка врху за бесконачно време | $\lambda = g$ | једна петља са правим крацима |
+| пуни обрти | $\lambda > g$ | увојци без превојних тачака |
+| без гравитације, $a = 0$ | $\lambda = \frac{1}{2}\kappa^2$ | кружница |
+
+* **Мали замаси** задовољавају $\theta'' \approx -g\theta$, па је $\theta \approx \theta_0 \sin(\sqrt{g}\,s)$, а крива је блиска синусоиди таласне дужине $2\pi/\sqrt{g}$. Тако се витак стуб први пут извија под оптерећењем на крајевима — Ојлеров проблем извијања.
+* **Замаси од $\pm 90^\circ$** дају $\lambda = 0$, па су по теоремама 2.18 и 2.23 то управо **слободне еластичне криве** (заједно са правама). У превојним тачкама тангента стоји под правим углом у односу на $a$, одатле име *правоугаона* еластика.
+* **Осмица**: по јединици дужине, осцилаторна еластика напредује дуж $a$ за средњу вредност од $\cos\theta$ током целог периода, која са $k = \sin(\theta_0/2)$ износи $2E(k)/K(k) - 1$ ($K$, $E$ су потпуни елиптички интеграли прве и друге врсте). Она ишчезава за $k \approx 0.909$, тј. $\theta_0 \approx 130.7^\circ$: крива се затвара у осмицу. За још веће замахе режњеви се преклапају и крива се помера *уназад*, супротно од $a$.
+* **Сепаратриса** $\lambda = g$: куглици треба бесконачно време да стигне до врха, а добија се $\kappa = \theta' = 2\sqrt{g}\,\operatorname{sech}(\sqrt{g}\,s)$. Тангента се окрене тачно једном за $2\pi$, па крива прави једну петљу и исправља се на оба краја. Звонасти профил $\operatorname{sech}$ је облик солитона — упоредите са нелинеарном Шредингеровом (Schrödinger) једначином на [страници о средњем пољу](26_qm_mean_field_fock.html); књига ову везу поново среће у току вртложне нити у поглављу 5.
+* **Пуни обрти** ($\lambda > g$): $\theta'$ никад не ишчезава, па нема превојних тачака, а крива се увија у ланац петљи.
+* **Без гравитације** ($a = 0$): куглица обилази велики круг константном брзином, па је $\kappa$ константно, а крива је кружница — иста кружница са $\lambda = \frac{1}{2r^2}$ коју смо нашли у §Г.
+
+У $\mathbb{R}^3$ куглица се креће по сфери $S^2$, а добијене криве су еластичне криве без торзије у простору (сл. 2.5 у књизи). Сферно клатно одржава и момент импулса око осе вектора $a$, па се ове просторне криве и даље могу тачно израчунати. Кирхофово откриће из 1859. је општа верзија: за еластичну шипку која је и уврнута, тангента прати осу чигре — [тешке симетричне чигре](17_lagrangian_mechanics_inertia.html) из Лагранжеве механике, која је при нултом спину управо сферно клатно.
+
+> 💡 **Интуиција — пробајте код куће**: гурните крајеве танког челичног лењира један ка другом и видећете таласе са прве плочице; направите петљу од траке опружног челика и повуците јој крајеве у супротним смеровима и видећете петљу сепаратрисе. Сваки такав облик је клатно у замаху „одмотано“ дуж траке.
+
+> 🔗 **Додирне тачке са математиком**: обичне диференцијалне једначине (први интеграли, одржање енергије, фазни портрет клатна), класична механика (сферно клатно, Кирхофова кинетичка аналогија), елиптички интеграли и функције, симетрије и одржане величине, класична теорија еластичних шипки.
+
+---
+
+## 📊 3. Збирна табела
+
+| Појам | Математички објекат | Метода / теорема | Књига |
+| :--- | :--- | :--- | :--- |
+| Крива | глатка $\gamma : [a, b] \to \mathbb{R}^n$, $\gamma' \neq 0$ | кретање, а не скуп; шиљци искључени | деф. 1.1 |
+| Дужина | $L = \int \lvert \gamma' \rvert$ | правило смене променљиве, инваријантност под $O(n)$ | теор. 1.9, 1.12 |
+| Рачун по дужини лука | $dg/ds = g'/v$, $ds = v\,dx$ | репараметризација јединичне брзине постоји, али ретко треба | деф. 1.14, теор. 1.16 |
+| Јединични тангентни вектор, кривина | $T = \gamma'/\lvert \gamma' \rvert$, $\kappa = \lvert dT/ds \rvert$ | тангентна индикатриса на $S^{n-1}$ | деф. 1.18 |
+| Енергија савијања | $B = \frac{1}{2}\int \kappa^2 \, ds$ | танка еластична шипка; скалирање $B(c\gamma) = B/c$ | деф. 1.19 |
+| Варијација | $t \mapsto \gamma_t$, $Y = \dot\gamma$ | криве као тачке бесконачнодимензионог простора | деф. 2.3–2.4 |
+| Прва варијација | $\frac{d}{dt}L$, $\frac{d}{dt}B$ | комутатор од $d/ds$ и $\partial_t$, парцијална интеграција | теор. 2.6–2.9 |
+| Критична тачка | $\frac{d}{dt}\mathcal{E}(\gamma_t) = 0$ за варијације са носачем у унутрашњости | основна лема; праве су критичне за $L$ | теор. 2.15–2.16 |
+| Слободна еластична крива | $T''' + 3\langle T', T'' \rangle T + \frac{3}{2}\lvert T' \rvert^2 T' = 0$ | критичне тачке од $B$ | теор. 2.18 |
+| Ограничење | $G_\gamma = \lambda \tilde G_\gamma$ | Лагранжев множилац; $(U^\perp \cap V)^\perp = U$ | теор. 2.20–2.21 |
+| Еластика без торзије | једначина слободне еластике плус члан $-\lambda T'$ | критичне тачке од $B + \lambda L$; напетост $\lambda$ | деф. 2.22, теор. 2.23 |
+| Аналогија са клатном | $T'' - \langle T'', T \rangle T = a - \langle a, T \rangle T$ | први интеграл; $\lambda$ = укупна енергија | теор. 2.24 |
+
+## 🧪 4. Проверите разумевање
+
+* Зашто Нилова парабола $\gamma(x) = (x^3, x^2)$ на $[-1, 1]$ није крива у смислу књиге?
+  *Зато што је $\gamma'(0) = 0$: покретна тачка се зауставља у координатном почетку, а слика ту има шиљак.*
+* Колика је дужина једног завоја и кривина завојнице $(r\cos x, r\sin x, hx)$?
+  *$L = 2\pi\sqrt{r^2 + h^2}$ (хипотенуза развијеног ваљка) и $\kappa = r/(r^2 + h^2)$.*
+* Зашто минимизација саме енергије савијања никад не даје кружницу?
+  *Зато што је $B(c\gamma) = B(\gamma)/c$: повећање увек смањује $B$. Уз фиксирану дужину, Лагранжев множилац $\lambda = 1/(2r^2)$ чини кружницу еластичном.*
+* У шта основна лема претвара исказ „$\int_a^b \langle Y, G \rangle = 0$ за свако $Y$ које ишчезава близу крајева“?
+  *У $G = 0$, што је диференцијална једначина за криву.*
+* Где су, у слици са клатном, превојне тачке еластичне криве, а где је она најоштрије савијена?
+  *Превојне тачке су тачке обрта замаха ($\kappa = \lvert T' \rvert = 0$); најоштрије савијање је тамо где куглица пролази кроз дно највећом брзином.*
+* Која равна еластична крива има напетост $\lambda = 0$ и зашто је посебна?
+  *Правоугаона еластика (замаси од $\pm 90^\circ$); са $\lambda = 0$ она је слободна еластична крива, критична за енергију савијања без икаквог ограничења дужине.*
+
+> 🔗 **Везе на овом сајту**: Ојлер–Лагранжеве једначине, клатна и тешка чигра која стоји иза Кирхофове аналогије налазе се на [страници о Лагранжевој механици](17_lagrangian_mechanics_inertia.html); варијациони рачун и Лагранжеви множиоци у Банаховим просторима су у [математичким алатима](30_qm_math_toolbox.html); класична крива дефинисана преко своје тангенте, трактриса, појављује се у [Хиперболичкој потери](03_pursuit_geometry.html); солитон облика $\operatorname{sech}$ поново се појављује уз нелинеарну Шредингерову једначину на [страници о средњем пољу](26_qm_mean_field_fock.html). Следеће у Делу IV: [равне криве, бројеви намотаја и равне еластике](33_dg_plane_curves.html).
+</script>
+
+</body>
+</html>

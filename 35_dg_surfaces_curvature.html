@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Surfaces & Curvature: From the Metric to the Theorema Egregium</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="35_dg_surfaces_curvature.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🌐 Surfaces & Curvature: From the Metric to the Theorema Egregium
+
+> 🧭 **Part IV · A Guided Reading of Pinkall & Gross** — book chapters 6–9. Start at the [map of Part IV](31_dg_map.html).
+
+Chapters 6–9 do for surfaces what the first chapters did for curves. A curve has a speed; a surface has a **metric** — a private ruler and protractor attached to every point. From the metric come area and integration, with **Stokes' theorem** as the surface version of the fundamental theorem of calculus. From the way the unit normal turns come the **principal, mean and Gaussian curvatures**. Then the surprise that made Gauss proud: the Gaussian curvature, although defined by looking at the surface from outside, can be computed from the metric alone — the **Theorema Egregium**. This one fact explains why every flat map of the Earth distorts, and why you fold a pizza slice to keep its tip from drooping.
+
+## 🧰 0. Math You Will Meet Here
+* **Jacobian and rank**: the derivative $f'$ of a map $f : M \to \mathbb{R}^n$ is an $n \times 2$ matrix; "rank 2" means its columns $f_u, f_v$ span a plane — no creases, no collapsed points.
+* **Gram matrix**: the $2\times 2$ table of scalar products of two vectors; for a surface it is the metric $g = \begin{pmatrix} E & F \\ F & G \end{pmatrix}$.
+* **Self-adjoint maps**: a linear map that is "symmetric" for a given scalar product has real eigenvalues and orthogonal eigenvectors — the source of principal curvatures and principal directions.
+* **Determinant and trace**: for a $2\times 2$ map, $\det$ is the product and $\operatorname{tr}$ the sum of the eigenvalues — Gaussian and (twice the) mean curvature.
+* **Differential forms**: 1-forms eat one tangent vector, 2-forms eat two (antisymmetrically); they are exactly the things whose integrals ignore the parametrization.
+* **Stokes' theorem**: $\int_M d\omega = \int_{\partial M} \omega$ — Green's theorem in coordinate-free form.
+* **Cross product and orientation**: $N = f_u \times f_v / \lvert f_u \times f_v \rvert$ is the unit normal; the sign of a $3\times 3$ determinant decides what "positively oriented" means.
+* **"Differentiate, then split"**: decompose a derivative into a part normal to the surface and a part tangent to it. The normal part is curvature; the tangential part is the Levi-Civita connection.
+* **Mixed partials commute**: $f_{uv} = f_{vu}$ — the humble fact behind almost every proof in these chapters.
+
+---
+
+## 🌐 1. Surfaces and Riemannian Geometry (Ch. 6)
+
+### A. The Big Idea
+A curve is a map from an interval, and its simplest invariant is its speed $\lvert\gamma'\rvert$. A surface is a map from a planar domain $M$, and the analogue of the speed is a whole scalar product on every tangent plane — the **metric induced by $f$**. How $M$ itself sits in $\mathbb{R}^2$ is irrelevant: lengths and angles are always measured "upstairs" in $\mathbb{R}^n$ and then pulled back to $M$.
+
+### B. Surfaces as Maps from a Domain (§6.1)
+The parameter domain is a **compact domain with smooth boundary**: a deformed disk with finitely many smaller deformed disks cut out of its interior (a disk, an annulus, a "pair of pants" …), or a finite disjoint union of such pieces (Def. 6.1). A **surface** is then a smooth map whose derivative has full rank at every point $p \in M$ (Def. 6.2):
+
+$$f : M \to \mathbb{R}^n, \qquad f' = \begin{pmatrix} f_u & f_v \end{pmatrix}, \qquad \operatorname{rank} f'(p) = 2$$
+
+so regularity is built into the definition. If $\tilde f = f \circ \varphi$ for an (orientation-preserving) diffeomorphism $\varphi : \tilde M \to M$, then $\tilde f$ is a **reparametrization** of $f$ (Def. 6.5). Everything the book studies is invariant under orientation-preserving reparametrization, so the true object is the whole equivalence class.
+
+> 📌 **Parameter Index**:
+> * $M \subset \mathbb{R}^2$: parameter domain with coordinates $(u, v)$
+> * $f_u, f_v$: partial derivatives — two independent vectors in $\mathbb{R}^n$ spanning the tangent plane
+> * $\varphi$: a change of parameters; orientation-preserving means $\det \varphi' > 0$
+
+### C. Tangent Vectors and the Chain Rule (§6.2)
+A **tangent vector** at $p$ is a pair $X = (p, \hat X)$ with $\hat X \in \mathbb{R}^2$. The **tangent space** $T_pM = \{p\}\times\mathbb{R}^2$ is a copy of the plane attached to $p$, and the **tangent bundle** is $TM = M \times \mathbb{R}^2$. A **vector field** is a smooth choice $X(p) \in T_pM$. All directional derivatives become one object:
+
+$$df(X) = f'(p)\,\hat X, \qquad d_X f = df(X), \qquad d_U f = f_u, \quad d_V f = f_v$$
+
+where $U(p) = (p, e_1)$ and $V(p) = (p, e_2)$ are the **coordinate vector fields**. In this language the chain rule (Thm 6.13) takes its most elegant form:
+
+$$d(f\circ\varphi) = df \circ d\varphi$$
+
+> 💡 **Intuition**: $df$ carries a little arrow in the parameter plane to the corresponding arrow on the surface. Everything geometric about the arrow — its length, its angle with another arrow — is read off from $df(X)$, never from $\hat X$.
+
+### D. The Induced Metric (§6.3)
+Give every tangent space its own scalar product, measured in the target space:
+
+$$\langle X, Y \rangle_f := \langle df(X), df(Y) \rangle, \qquad g = \begin{pmatrix} \langle U,U\rangle & \langle U,V\rangle \\ \langle V,U\rangle & \langle V,V\rangle \end{pmatrix} = \begin{pmatrix} E & F \\ F & G \end{pmatrix}$$
+
+with $E = \langle f_u, f_u\rangle$, $F = \langle f_u, f_v\rangle$, $G = \langle f_v, f_v\rangle$. As a line element,
+
+$$ds^2 = E\,du^2 + 2F\,du\,dv + G\,dv^2$$
+
+Older books call this the **first fundamental form**; the book deliberately avoids the name (Remark 6.15). For the flat inclusion $(u,v) \mapsto (u, v)$ it is simply $du^2 + dv^2$ (Example 6.18). More generally, *any* smoothly varying positive-definite scalar product on the tangent spaces is a **Riemannian metric**, and $M$ equipped with one is a **Riemannian domain** (Def. 6.16) — no surface required.
+
+> 📌 **Parameter Index**:
+> * $E, F, G : M \to \mathbb{R}$: metric coefficients, with $E > 0$, $G > 0$, $EG - F^2 > 0$
+> * $g$: Gram matrix of the coordinate fields — $U, V$ are orthonormal only for special parametrizations
+> * $ds^2$: squared length of an infinitesimal step $(du, dv)$
+
+> 🎯 **Why a mathematician cares**: the hyperbolic metric $ds^2 = (du^2 + dv^2)/v^2$ on the upper half-plane is a perfectly good Riemannian domain. Pieces of it are realized by the pseudosphere below, but Hilbert proved (1901) that the *whole* hyperbolic plane cannot be realized as a smooth surface in $\mathbb{R}^3$ — so Riemannian domains really are more general than surfaces.
+
+### E. Linear Algebra on a Riemannian Domain (§6.4)
+**Endomorphism fields.** A smooth map $A : TM \to TM$ that is linear on each $T_pM$ is just a smooth $2\times 2$ matrix field $[A]$ (columns: the coordinates of $AU$ and $AV$). Pointwise it has a determinant $\det A$ and a trace $\operatorname{tr} A$.
+
+**Adjoint (Thm 6.20).** There is a unique $A^*$ with $\langle AX, Y\rangle = \langle X, A^*Y\rangle$, namely
+
+$$[A^*] = g^{-1}[A]^{\mathsf T} g$$
+
+so "self-adjoint" ($A^* = A$) is *not* the same as "$[A]$ is a symmetric matrix" unless $g$ is the identity.
+
+**Area form and quarter-turn (Thms 6.22–6.23).** The **area form** $\det$ is the unique skew-symmetric bilinear form with $\det(X,Y) = 1$ on positively oriented orthonormal bases; the endomorphism field $J$ is defined by $\langle JX, Y\rangle = \det(X, Y)$, and on such a basis $JX = Y$, $JY = -X$ — a rotation by $90°$. In coordinates,
+
+$$\det(U, V) = \sqrt{EG - F^2}$$
+
+A handy identity (Thm 6.24), checked on the basis $U, V$ and extended by linearity:
+
+$$\langle X, Z\rangle\, Y - \langle Y, Z\rangle\, X = \det(X, Y)\, JZ$$
+
+> 💡 **Intuition**: every tangent plane is a little Euclidean plane with its own ruler. $\det$ and $J$ are the familiar determinant and quarter-turn of $\mathbb{R}^2$, recalibrated to that ruler. The identity above will be the last step in the proof of the Gauss equation.
+
+### F. Isometric Surfaces: Bending Without Stretching (§6.5)
+Two surfaces $f, \tilde f : M \to \mathbb{R}^n$ are **isometric** if they induce the same metric (Def. 6.25), i.e.
+
+$$\langle f_u, f_u\rangle = \langle \tilde f_u, \tilde f_u\rangle, \qquad \langle f_u, f_v\rangle = \langle \tilde f_u, \tilde f_v\rangle, \qquad \langle f_v, f_v\rangle = \langle \tilde f_v, \tilde f_v\rangle$$
+
+Physically you may **bend** but never **stretch**. Nineteenth-century geometers showed this with leather patches: once shaped, leather bends easily but refuses to stretch. A flat leather ring fits onto a cone and can even slide around on it; on a smoothed dodecahedron a patch is stuck in place (Chapter 9 explains why).
+
+**Example 1 — plane ↔ cylinder.** Take $f(u,v) = (u, v, 0)$ and $\tilde f(u,v) = (\cos u, \sin u, v)$. Then $\tilde f_u = (-\sin u, \cos u, 0)$ and $\tilde f_v = (0, 0, 1)$, so both have $E = G = 1$, $F = 0$: rolling a sheet of paper into a tube changes no length.
+
+**Example 2 — catenoid ↔ helicoid.** A classical pair (the catenoid returns later in the book as a minimal surface):
+
+$$f(u,v) = \begin{pmatrix} \cosh v \cos u \\ \cosh v \sin u \\ v \end{pmatrix}, \qquad \tilde f(u,v) = \begin{pmatrix} \sinh v \sin u \\ -\sinh v \cos u \\ u \end{pmatrix}$$
+
+Both give $E = G = \cosh^2 v$, $F = 0$. Cut the catenoid (the soap film between two rings) along a meridian and you can bend it, without stretching, into one turn of a spiral staircase. Better still, every member of the family $f_\theta = \cos\theta\, f + \sin\theta\, \tilde f$ has the same metric, so the bending can be done continuously.
+
+**Example 3 — the pseudosphere (Fig. 6.7).** For $v > 1$ the book takes
+
+$$f(u,v) = \begin{pmatrix} \dfrac{\cos u}{v} \\[4pt] \dfrac{\sin u}{v} \\[4pt] \log\big(v + \sqrt{v^2-1}\big) - \dfrac{\sqrt{v^2-1}}{v} \end{pmatrix}, \qquad E = G = \frac{1}{v^2}, \quad F = 0$$
+
+This is exactly the hyperbolic metric of the upper half-plane (see the [Poincaré page](02_poincare_curves.html)). The substitutions $(u, v) \mapsto (\lambda u + \mu, \lambda v)$ with $\lambda > 1$, $\mu \in \mathbb{R}$ preserve it, so $\tilde f(u,v) = f(\lambda u + \mu, \lambda v)$ is isometric to $f$: a leather patch can slide freely along the horn, and the book's figure shows it can even rotate. The profile curve is the **tractrix** — its tangent segment to the axis always has length $1$, the dragged-watch curve of the [pursuit page](03_pursuit_geometry.html) — and the whole horn has finite area $\int_0^{2\pi}\!\int_1^\infty v^{-2}\,dv\,du = 2\pi$.
+
+The book adds a family of Enneper-type surfaces on which a patch can slide in only one direction, $\tilde f(u,v) = f(u, v + \lambda)$, and cannot rotate (Fig. 6.8).
+
+> 🔗 **Math touch-points**: multivariable calculus (Jacobians, chain rule), linear algebra with a non-standard scalar product (Gram matrices, adjoints), Riemannian geometry, hyperbolic geometry.
+
+---
+
+## 📏 2. Integration and Stokes' Theorem (Ch. 7)
+
+### A. The Big Idea
+The naive integral $\int_M h\,du\,dv$ of a function changes when we reparametrize. By the transformation formula,
+
+$$\int_{\tilde M} (h\circ\varphi)\,\det\varphi' = \int_M h$$
+
+so a Jacobian factor $\det \varphi'$ sneaks in. The cure is to integrate **2-forms** — objects that carry their own Jacobian. Then area, total curvature and, later, the Willmore energy become honest geometric quantities.
+
+### B. 2-Forms and Their Integral (§7.1)
+A **2-form** $\sigma$ is a smoothly varying skew-symmetric bilinear form on the tangent spaces (Def. 7.1) — like a metric, but antisymmetric and allowed to degenerate. On a 2-dimensional space it is fixed by one number, $\sigma(U, V)$, which suggests the definitions (Def. 7.3, Def. 7.5)
+
+$$\int_M \sigma := \int_M \sigma(U, V)\,du\,dv, \qquad (\varphi^*\sigma)(X, Y) := \sigma\big(d\varphi(X), d\varphi(Y)\big)$$
+
+**Invariance (Thm 7.6).** For every orientation-preserving diffeomorphism $\varphi : \tilde M \to M$,
+
+$$\int_{\tilde M} \varphi^*\sigma = \int_M \sigma$$
+
+*Proof idea*: skew-symmetry gives $(\varphi^*\sigma)(\tilde U, \tilde V) = \det\varphi' \cdot \sigma(U,V)\circ\varphi$ — precisely the Jacobian the transformation formula asks for.
+
+The model 2-form is the area form. Hence the **area** of a surface or Riemannian domain (Def. 7.7), and the integral of a function $h$ over it, are
+
+$$A(f) = \int_M \det = \int_M \sqrt{EG - F^2}\;du\,dv, \qquad \int_M h\,\det$$
+
+> ⚠️ **Common confusion**: the book never integrates a bare function over a surface. It always multiplies by $\det$ first; only the 2-form $h\det$ has a parametrization-independent integral.
+
+### C. 1-Forms and Integrals over Curves (§7.2)
+A **1-form** $\omega$ is a smoothly varying linear functional on the tangent spaces — "a ruler that measures vector fields" (Fig. 7.1). On $M$ it is fixed by two functions $\omega(U)$, $\omega(V)$; classically one writes $\omega = \omega(U)\,du + \omega(V)\,dv$. Its integral along a curve $\gamma : [a,b] \to M$ is the integral of the pull-back:
+
+$$\int_\gamma \omega := \int_{[a,b]} \gamma^*\omega = \int_a^b \omega\big(d\gamma(X)\big)\,dt, \qquad X(t) = (t, 1)$$
+
+and it does not change under orientation-preserving reparametrization (Thms 7.11–7.12). The curve analogue of the area form is the **arclength 1-form** $ds(X) = \lvert d\gamma(X)\rvert = \lvert\gamma'\rvert$ (Def. 7.14), so $\int h\,ds$ means exactly what it meant for curves.
+
+### D. Stokes' Theorem (§7.3)
+Orient every boundary curve $\gamma_j$ of $M$ so that $M$ lies on its **left** (precisely: $\det(Y, \gamma_j') > 0$ whenever $Y$ points out of $M$). Then (Thm 7.15) for every 1-form $\omega$ there is a unique 2-form $d\omega$, the **exterior derivative**, such that for every subdomain $\tilde M \subset M$
+
+$$\int_{\tilde M} d\omega = \int_{\partial \tilde M} \omega, \qquad d\omega(U, V) = \omega(V)_u - \omega(U)_v$$
+
+Uniqueness holds because $\tilde M$ may be a tiny disk around any point. Writing $\omega = P\,du + Q\,dv$, the formula reads $d\omega(U,V) = Q_u - P_v$: this is **Green's theorem**, which the book uses for the proof. Finally, $d$ commutes with pull-backs by any smooth map (Thm 7.16):
+
+$$\varphi^*(d\omega) = d(\varphi^*\omega)$$
+
+*Proof idea*: for a diffeomorphism, apply Stokes on every subdomain and use uniqueness; for a general smooth map, compute in coordinates — the decisive cancellation is again "mixed partials commute".
+
+> 💡 **Intuition**: inside $M$, the little circulations of $\omega$ around neighbouring cells cancel along shared edges; only the outer boundary survives. Stokes is the fundamental theorem of calculus for surfaces, and the book will use it again and again — first, later on this page, to measure the area swept by the unit normal.
+
+### E. Worked Examples: Three Areas
+**The area enclosed by a loop.** On $\mathbb{R}^2$ take $\omega = \tfrac12(u\,dv - v\,du)$, i.e. $\omega(U) = -\tfrac{v}{2}$, $\omega(V) = \tfrac{u}{2}$. Then $d\omega(U,V) = \tfrac12 + \tfrac12 = 1$, and Stokes expresses the area of $M$ through its boundary:
+
+$$\int_M du\,dv = \frac12 \int_{\partial M} (u\,dv - v\,du) = \frac12 \int_0^{2\pi} \det\big(\gamma(t), \gamma'(t)\big)\,dt$$
+
+For a circle of radius $R$, $\det(\gamma,\gamma') = R^2$ and the area is $\pi R^2$. The right-hand side makes sense for *any* loop, even a self-intersecting one; the book calls it the **sector area**, and it is the engine of §8.3.
+
+**The sphere.** $f(u,v) = r(\cos u \sin v, \sin u \sin v, \cos v)$ gives $E = r^2\sin^2 v$, $F = 0$, $G = r^2$, so $\sqrt{EG-F^2} = r^2\sin v$ and $A = \int_0^{2\pi}\!\int_0^\pi r^2 \sin v\,dv\,du = 4\pi r^2$ (the poles and the seam carry no area).
+
+**The torus.** With $0 < r < R$,
+
+$$f(u,v) = \begin{pmatrix} (R + r\cos v)\cos u \\ (R + r\cos v)\sin u \\ r\sin v \end{pmatrix}, \qquad E = (R + r\cos v)^2, \quad F = 0, \quad G = r^2$$
+
+so $A = \int_0^{2\pi}\!\int_0^{2\pi} r(R + r\cos v)\,dv\,du = 4\pi^2 R r$ — the area of a straight tube of length $2\pi R$ and radius $r$, as Pappus' rule predicts.
+
+> 🔗 **Math touch-points**: change of variables in multiple integrals, multilinear algebra (alternating forms), exterior calculus, vector calculus (Green's theorem), reparametrization invariance.
+
+---
+
+## 🧭 3. Curvature (Ch. 8)
+
+### A. The Big Idea
+For a plane curve the normal turns as you move along, and the rate of turning is the curvature. For a surface in $\mathbb{R}^3$ the unit normal is a map $N : M \to S^2$ into the unit sphere — the **Gauss map** — and its derivative is a $2\times 2$ object, the **shape operator**. Its eigenvalues are the principal curvatures, its determinant is the Gaussian curvature, and that determinant is also the **area-scaling factor** of the Gauss map.
+
+### B. The Unit Normal (§8.1)
+$N$ is the unique unit vector perpendicular to the tangent plane for which $(N, f_u, f_v)$ is positively oriented (Def. 8.1). Theorem 8.2 lists its basic relations:
+
+$$N = \frac{f_u \times f_v}{\lvert f_u \times f_v\rvert}, \qquad df(JX) = N \times df(X), \qquad \det{}_f(X, Y) = \det\big(N, df(X), df(Y)\big)$$
+
+So $J$ is "rotate by $90°$ about $N$", and since $\lvert f_u\times f_v\rvert^2 = EG - F^2$, the area is $A(f) = \int_M \lvert f_u \times f_v\rvert$.
+
+### C. The Shape Operator (§8.1)
+Differentiating $\langle N, N\rangle = 1$ gives $\langle dN(X), N\rangle = 0$: the derivative of $N$ is tangent to the surface. So there is a unique endomorphism field $A$, the **shape operator** (Def. 8.3), with
+
+$$dN(X) = df(AX)$$
+
+**Self-adjointness (Thm 8.4).** $\langle AX, Y\rangle = \langle X, AY\rangle$. *Proof*: since $\langle N, f_v\rangle = 0$,
+
+$$\langle AU, V\rangle = \langle N_u, f_v\rangle = -\langle N, f_{vu}\rangle = -\langle N, f_{uv}\rangle = \langle N_v, f_u\rangle = \langle AV, U\rangle$$
+
+— mixed partials commute. In practice one computes $A$ from two Gram-type matrices (a direct consequence of the definitions):
+
+$$b = \begin{pmatrix} \langle N_u, f_u\rangle & \langle N_u, f_v\rangle \\ \langle N_v, f_u\rangle & \langle N_v, f_v\rangle \end{pmatrix} = -\begin{pmatrix} \langle N, f_{uu}\rangle & \langle N, f_{uv}\rangle \\ \langle N, f_{uv}\rangle & \langle N, f_{vv}\rangle \end{pmatrix}, \qquad [A] = g^{-1} b$$
+
+The symmetric matrix $b$ represents $\langle AX, Y\rangle$, the classical **second fundamental form** (up to sign).
+
+> ⚠️ **Common confusion**: the book defines $A$ by $dN = df \circ A$, *without* a minus sign. With the outward normal, a round sphere of radius $r$ then has $A = \tfrac1r I$ — positive curvatures. Many textbooks use $-dN$ instead; this flips the signs of $\kappa_1$, $\kappa_2$ and $H$, but **not** of $K = \kappa_1\kappa_2$.
+
+**Flatness test (Thm 8.5).** On a connected domain, $A \equiv 0$ if and only if the surface lies in a plane: $A = 0$ forces $N$ to be constant, and then $\langle N, f\rangle$ is constant too.
+
+### D. Principal, Mean and Gaussian Curvature (§8.2)
+For a unit tangent vector $X$ (a **direction**) the **directional curvature** is $\kappa(X) = \langle AX, X\rangle$. Being self-adjoint, $A_p$ has an orthonormal eigenbasis $X_1, X_2$ — the **principal directions** — whose eigenvalues $\kappa_1 \ge \kappa_2$ are the **principal curvatures** (Def. 8.7; introduced by Euler in 1760). Writing $X(\theta) = \cos\theta\, X_1 + \sin\theta\, X_2$ gives **Euler's formula**
+
+$$\kappa(\theta) = \kappa_1\cos^2\theta + \kappa_2 \sin^2\theta = \frac{\kappa_1 + \kappa_2}{2} + \frac{\kappa_1 - \kappa_2}{2}\cos 2\theta$$
+
+so, as you turn around a point, the curvature runs through a cosine wave between $\kappa_2$ and $\kappa_1$. Its average and the product of its extremes are the two fundamental curvature functions (Defs 8.8–8.9):
+
+$$H = \frac{1}{2\pi}\int_0^{2\pi} \kappa(\theta)\,d\theta = \frac{\kappa_1 + \kappa_2}{2} = \frac12 \operatorname{tr} A, \qquad K = \kappa_1\kappa_2 = \det A = \frac{\det b}{\det g}$$
+
+> 📌 **Parameter Index**:
+> * $\kappa_1, \kappa_2$: principal curvatures — continuous, but possibly not smooth where they coincide
+> * $H$: **mean curvature**, smooth; $H \equiv 0$ characterizes minimal surfaces (soap films)
+> * $K$: **Gaussian curvature**, smooth
+> * $\theta$: angle between a direction and the first principal direction
+
+The sign of $K$ classifies points. $K > 0$: all directional curvatures have the same sign, and the surface is **egg-like** near $p$. $K < 0$: it bends toward $N$ in some directions and away from $N$ in others — a **saddle**. $K = 0$ with $A \ne 0$: it is curved in one direction only, like a **cylinder**.
+
+### E. Umbilic Points and the Round Sphere (§8.2)
+A point is **umbilic** if $\kappa(X) = H$ for every direction, i.e. $A_p = H(p)\,I$ (Def. 8.10). Here is the book's first theorem leading from a local condition to global shape:
+
+**Umbilic Point Theorem (Thm 8.12).** On a connected domain, *all* points are umbilic $\iff$ $f(M)$ lies in a plane or in a round sphere.
+
+*Proof idea*: $A = H\,I$ means $N_u = H f_u$ and $N_v = H f_v$. Differentiate crosswise and use $N_{uv} = N_{vu}$, $f_{uv} = f_{vu}$:
+
+$$H_v f_u + H f_{uv} = N_{uv} = N_{vu} = H_u f_v + H f_{vu} \quad\Longrightarrow\quad H_v f_u = H_u f_v \quad\Longrightarrow\quad H_u = H_v = 0$$
+
+because $f_u, f_v$ are independent; so $H$ is constant. If $H = 0$, then $A = 0$ and the surface is planar. Otherwise $m = f - N/H$ satisfies $dm = df - df = 0$, so every point of the surface lies at distance $1/\lvert H\rvert$ from the fixed centre $m$.
+
+### F. The Gauss Map Measures Curvature by Area (§8.3)
+For any smooth map $\Phi : M \to S^2$ (regular or not), the **covered area form** is (Def. 8.13)
+
+$$\sigma_\Phi(X, Y) = \det\big(\Phi(p), d\Phi(X), d\Phi(Y)\big)$$
+
+and $\int_M \sigma_\Phi$ is the **signed area covered** by $\Phi$: where $\Phi$ preserves orientation the area counts positively, where it reverses orientation negatively, and multiply covered regions count with multiplicity. For maps into the plane, $\sigma_\Phi(X,Y) = \det\big(d\Phi(X), d\Phi(Y)\big)$ (Def. 8.14). If such a $\Phi$ is defined on the unit disk and traces the loop $\gamma$ on the boundary circle, then (Thm 8.17) the covered area equals the **sector area** $\tfrac12\int_0^{2\pi}\det(\gamma,\gamma')\,dt$ — Stokes again, with $\omega = \tfrac12\det(\Phi, d\Phi)$ and $d\omega = \sigma_\Phi$. Every loop bounds such a disk map (Thm 8.16).
+
+The key result (Thm 8.18) identifies the covered area form of the unit normal:
+
+$$\sigma_N = K\,\det{}_f \qquad\Longrightarrow\qquad \int_M K\,\det{}_f = \int_M \sigma_N$$
+
+In words: the **total curvature** equals the signed area covered by $N$ on $S^2$. *Proof*: $\sigma_N(X,Y) = \det\big(N, df(AX), df(AY)\big) = \det_f(AX, AY) = \det A \cdot \det_f(X,Y)$.
+
+> 💡 **Intuition**: shrink a patch $\Omega$ around $p$. Its normals sweep out a patch $N(\Omega)$ on the unit sphere, and the ratio of the two (signed) areas tends to $K(p)$ — this was in fact Gauss's own definition of curvature. A cylinder's normals sweep only a circle (zero area, $K = 0$); a saddle sweeps area with reversed orientation ($K < 0$).
+
+### G. Worked Examples: Five Surfaces
+Computing $N$, then $N_u$ and $N_v$, and reading off $A$ gives:
+
+| Surface | Unit normal $N$ | $\kappa_1,\ \kappa_2$ | $H$ | $K$ |
+| :--- | :--- | :--- | :--- | :--- |
+| round sphere, radius $r$, centre $m$ (outward $N$) | $(f - m)/r$ | $\tfrac1r,\ \tfrac1r$ | $\tfrac1r$ | $\tfrac1{r^2}$ |
+| cylinder $(r\cos u, r\sin u, v)$ | $(\cos u, \sin u, 0)$ | $\tfrac1r,\ 0$ | $\tfrac1{2r}$ | $0$ |
+| torus (section 2.E) | $(\cos u\cos v, \sin u \cos v, \sin v)$ | $\tfrac1r,\ \tfrac{\cos v}{R + r\cos v}$ | $\tfrac12\big(\tfrac1r + \tfrac{\cos v}{R + r\cos v}\big)$ | $\tfrac{\cos v}{r(R + r\cos v)}$ |
+| catenoid (section 1.F) | $\tfrac{1}{\cosh v}(\cos u, \sin u, -\sinh v)$ | $\tfrac{1}{\cosh^2 v},\ -\tfrac{1}{\cosh^2 v}$ | $0$ | $-\tfrac{1}{\cosh^4 v}$ |
+| pseudosphere (section 1.F) | $\tfrac1v\big(\sqrt{v^2-1}\cos u, \sqrt{v^2-1}\sin u, 1\big)$ | $\sqrt{v^2-1},\ -\tfrac{1}{\sqrt{v^2-1}}$ | $\tfrac{v^2-2}{2\sqrt{v^2-1}}$ | $-1$ |
+
+For instance, on the torus $N_u = \frac{\cos v}{R + r\cos v} f_u$ and $N_v = \frac1r f_v$, so $U$ and $V$ are principal directions; on the pseudosphere $N_u = \sqrt{v^2-1}\, f_u$ and $N_v = -\frac{1}{\sqrt{v^2-1}} f_v$, whose product of factors is $-1$. Reading the table through Theorem 8.18:
+
+* **Sphere**: $\int K\det = \tfrac{1}{r^2}\cdot 4\pi r^2 = 4\pi$ for every radius — the normals cover $S^2$ exactly once.
+* **Cylinder**: the normals sweep only the equator, so no area: $K = 0$, as it must be for a surface isometric to the plane.
+* **Torus**: $K > 0$ on the outer half ($\cos v > 0$), $K < 0$ on the inner half, $K = 0$ on the top and bottom circles. The total is $\int K \det = \int_0^{2\pi}\!\int_0^{2\pi}\cos v\,dv\,du = 0$: the outer half covers the sphere once positively, the inner half once negatively — a first glimpse of Gauss–Bonnet, since a torus has Euler characteristic $0$.
+* **Catenoid**: $H = 0$, a minimal surface. Its normals cover the sphere minus the two poles exactly once, reversing orientation, so the total curvature is $-2\pi\int_{-\infty}^{\infty}\frac{dv}{\cosh^2 v} = -4\pi$.
+* **Pseudosphere**: $K \equiv -1$, a surface of constant negative curvature — a piece of the hyperbolic plane. The normals of the horn cover the upper hemisphere once, reversed: total curvature $-2\pi$, matching its area $2\pi$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="140" y="30" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">TORUS CROSS-SECTION</text>
+  <line x1="140" y1="48" x2="140" y2="275" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="146" y="62" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">axis</text>
+  <path d="M 220 125 A 40 40 0 0 1 220 205" fill="none" stroke="#fbbf24" stroke-width="4"/>
+  <path d="M 220 205 A 40 40 0 0 1 220 125" fill="none" stroke="#38bdf8" stroke-width="4"/>
+  <path d="M 60 205 A 40 40 0 0 1 60 125" fill="none" stroke="#fbbf24" stroke-width="4"/>
+  <path d="M 60 125 A 40 40 0 0 1 60 205" fill="none" stroke="#38bdf8" stroke-width="4"/>
+  <circle cx="220" cy="125" r="5" fill="#f472b6"/>
+  <circle cx="220" cy="205" r="5" fill="#f472b6"/>
+  <circle cx="60" cy="125" r="5" fill="#f472b6"/>
+  <circle cx="60" cy="205" r="5" fill="#f472b6"/>
+  <line x1="260" y1="165" x2="277.0" y2="165.0" stroke="#e2e8f0" stroke-width="2"/>
+  <polygon points="284,165 277.0,169.0 277.0,161.0" fill="#e2e8f0"/>
+  <line x1="180" y1="165" x2="163.0" y2="165.0" stroke="#e2e8f0" stroke-width="2"/>
+  <polygon points="156,165 163.0,161.0 163.0,169.0" fill="#e2e8f0"/>
+  <line x1="220" y1="125" x2="220.0" y2="108.0" stroke="#e2e8f0" stroke-width="2"/>
+  <polygon points="220,101 224.0,108.0 216.0,108.0" fill="#e2e8f0"/>
+  <line x1="248.3" y1="136.7" x2="260.4" y2="124.6" stroke="#e2e8f0" stroke-width="2"/>
+  <polygon points="265.3,119.7 263.2,127.5 257.5,121.8" fill="#e2e8f0"/>
+  <line x1="191.7" y1="136.7" x2="179.6" y2="124.6" stroke="#e2e8f0" stroke-width="2"/>
+  <polygon points="174.7,119.7 182.5,121.8 176.8,127.5" fill="#e2e8f0"/>
+  <text x="270" y="152" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" font-style="italic">N</text>
+  <line x1="24" y1="291" x2="44" y2="291" stroke="#fbbf24" stroke-width="4"/>
+  <text x="50" y="295" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">K &gt; 0</text>
+  <line x1="100" y1="291" x2="120" y2="291" stroke="#38bdf8" stroke-width="4"/>
+  <text x="126" y="295" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12">K &lt; 0</text>
+  <circle cx="186" cy="291" r="5" fill="#f472b6"/>
+  <text x="196" y="295" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">K = 0</text>
+  <text x="420" y="30" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">K(v) FOR R = 2, r = 1</text>
+  <line x1="320" y1="65" x2="520" y2="65" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
+  <line x1="320" y1="265" x2="520" y2="265" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
+  <path d="M 320.0 265.0 L 323.3 263.4 L 326.7 258.6 L 330.0 251.0 L 333.3 241.1 L 336.7 229.6 L 340.0 216.9 L 343.3 203.7 L 346.7 190.4 L 350.0 177.4 L 353.3 165.0 L 356.7 153.3 L 360.0 142.4 L 363.3 132.4 L 366.7 123.3 L 370.0 115.0 L 370.0 115 L 320.0 115 Z" fill="rgba(56,189,248,0.18)" stroke="none"/>
+  <path d="M 320.0 265.0 L 323.3 263.4 L 326.7 258.6 L 330.0 251.0 L 333.3 241.1 L 336.7 229.6 L 340.0 216.9 L 343.3 203.7 L 346.7 190.4 L 350.0 177.4 L 353.3 165.0 L 356.7 153.3 L 360.0 142.4 L 363.3 132.4 L 366.7 123.3 L 370.0 115.0" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <path d="M 370.0 115.0 L 375.0 104.1 L 380.0 94.9 L 385.0 87.2 L 390.0 80.9 L 395.0 75.8 L 400.0 71.8 L 405.0 68.8 L 410.0 66.7 L 415.0 65.4 L 420.0 65.0 L 425.0 65.4 L 430.0 66.7 L 435.0 68.8 L 440.0 71.8 L 445.0 75.8 L 450.0 80.9 L 455.0 87.2 L 460.0 94.9 L 465.0 104.1 L 470.0 115.0 L 470.0 115 L 370.0 115 Z" fill="rgba(251,191,36,0.22)" stroke="none"/>
+  <path d="M 370.0 115.0 L 375.0 104.1 L 380.0 94.9 L 385.0 87.2 L 390.0 80.9 L 395.0 75.8 L 400.0 71.8 L 405.0 68.8 L 410.0 66.7 L 415.0 65.4 L 420.0 65.0 L 425.0 65.4 L 430.0 66.7 L 435.0 68.8 L 440.0 71.8 L 445.0 75.8 L 450.0 80.9 L 455.0 87.2 L 460.0 94.9 L 465.0 104.1 L 470.0 115.0" fill="none" stroke="#fbbf24" stroke-width="3"/>
+  <path d="M 470.0 115.0 L 473.3 123.3 L 476.7 132.4 L 480.0 142.4 L 483.3 153.3 L 486.7 165.0 L 490.0 177.4 L 493.3 190.4 L 496.7 203.7 L 500.0 216.9 L 503.3 229.6 L 506.7 241.1 L 510.0 251.0 L 513.3 258.6 L 516.7 263.4 L 520.0 265.0 L 520.0 115 L 470.0 115 Z" fill="rgba(56,189,248,0.18)" stroke="none"/>
+  <path d="M 470.0 115.0 L 473.3 123.3 L 476.7 132.4 L 480.0 142.4 L 483.3 153.3 L 486.7 165.0 L 490.0 177.4 L 493.3 190.4 L 496.7 203.7 L 500.0 216.9 L 503.3 229.6 L 506.7 241.1 L 510.0 251.0 L 513.3 258.6 L 516.7 263.4 L 520.0 265.0" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <line x1="316" y1="115" x2="526" y2="115" stroke="#94a3b8" stroke-width="1.2"/>
+  <line x1="420" y1="48" x2="420" y2="275" stroke="#94a3b8" stroke-width="1"/>
+  <text x="314" y="69" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1/3</text>
+  <text x="314" y="119" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0</text>
+  <text x="314" y="269" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">−1</text>
+  <text x="320" y="132" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">−π</text>
+  <text x="520" y="132" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">π</text>
+  <text x="530" y="119" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-style="italic">v</text>
+  <text x="426" y="54" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-style="italic">K</text>
+  <text x="440" y="106" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">outer</text>
+  <text x="338" y="146" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">inner</text>
+  <text x="502" y="146" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">inner</text>
+  <text x="420" y="300" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">K = cos v / (r(R + r cos v))</text>
+</svg>
+</div>
+
+> 💡 **Reading the figure**: left, a cut through the torus containing its axis, with the normals drawn on the right-hand tube. The outer halves (amber) are egg-like, the inner halves (blue) saddle-like, and the top and bottom circles (pink) separate them. Right, the Gaussian curvature as a function of the tube angle $v$: it peaks at $\tfrac13$ on the outer equator and drops to $-1$ on the inner one. The amber and blue regions *weighted by area* cancel exactly — the inner side has less area.
+
+> 🔗 **Math touch-points**: spectral theorem for symmetric $2\times 2$ matrices, signed area and orientation of maps (a forerunner of the mapping degree), Stokes' theorem, classical surface theory of Euler and Gauss.
+
+---
+
+## 🔁 4. Levi-Civita Connection (Ch. 9)
+
+### A. The Big Idea
+How do you differentiate a *tangent* vector field $Y$ on a surface? Differentiate its image $df(Y)$ in $\mathbb{R}^3$ — the result usually sticks out of the tangent plane. So **split it** into a normal and a tangential part. The normal part is curvature again; the tangential part defines a new derivative $\nabla_X Y$:
+
+$$d_X\big(df(Y)\big) = -\langle AX, Y\rangle\,N + df(\nabla_X Y)$$
+
+The normal coefficient comes from differentiating $\langle N, df(Y)\rangle = 0$. The linear map $Y \mapsto \nabla Y$ is the **Levi-Civita connection** of $f$ (Def. 9.1), and $\nabla_X Y$ is read as "the derivative of $Y$ in the direction $X$". "Differentiate, then project back" is also how connections arise in quantum mechanics: the Berry connection on the [Born–Oppenheimer page](24_qm_born_oppenheimer_berry.html) is $\nabla\sigma = P\,d\sigma$.
+
+### B. The Rules of the Game (§9.1)
+For vector fields $X, Y, Z$ and a function $\lambda$ (Thms 9.2, 9.4, 9.6):
+
+$$\nabla_X(\lambda Y) = (d_X\lambda)\,Y + \lambda\,\nabla_X Y, \qquad d_X\langle Y, Z\rangle = \langle \nabla_X Y, Z\rangle + \langle Y, \nabla_X Z\rangle$$
+
+$$\nabla_X(JY) = J\,\nabla_X Y, \qquad \nabla_U V = \nabla_V U$$
+
+In words: a **Leibniz rule**; **metric compatibility** (scalar products differentiate like products); the quarter-turn $J$ is **parallel**; and the connection is **torsion-free** — $\nabla_U V = \nabla_V U$ is the tangential part of $f_{uv} = f_{vu}$. Endomorphism fields are differentiated by the Leibniz rule as well (Thm 9.3): $(\nabla_X B)Y = \nabla_X(BY) - B\,\nabla_X Y$.
+
+For an oriented orthonormal frame $X_1$, $X_2 = JX_1$, the whole connection is packed into one 1-form, $\omega(Z) = \langle\nabla_Z X_1, X_2\rangle$ — the **angular velocity** of the frame, as the book puts it:
+
+$$\nabla_Z X_1 = \omega(Z)\,X_2, \qquad \nabla_Z X_2 = -\omega(Z)\,X_1$$
+
+### C. The Metric Determines the Connection (Thm 9.10)
+Metric compatibility and torsion-freeness alone give
+
+$$\langle\nabla_U U, U\rangle = \tfrac12 E_u, \quad \langle \nabla_U U, V\rangle = F_u - \tfrac12 E_v, \quad \langle\nabla_U V, U\rangle = \tfrac12 E_v, \quad \langle \nabla_U V, V\rangle = \tfrac12 G_u$$
+
+and likewise $\langle\nabla_V V, V\rangle = \tfrac12 G_v$, $\langle\nabla_V V, U\rangle = F_v - \tfrac12 G_u$. Solving with $g^{-1}$ yields $\nabla_U U$, $\nabla_U V = \nabla_V U$ and $\nabla_V V$ — the classical **Christoffel symbols** — and the Leibniz rule then gives $\nabla_X Y$ for all fields. **Conclusion: isometric surfaces have the same Levi-Civita connection**, however different they look in space.
+
+### D. The Codazzi Equation (Thm 9.7)
+
+$$(\nabla_X A)\,Y = (\nabla_Y A)\,X$$
+
+*Proof idea*: $N_{uv} = N_{vu}$, i.e. $d_U\big(df(AV)\big) = d_V\big(df(AU)\big)$. Split both sides with the formula of 4.A above: the tangential parts give $\nabla_U(AV) = \nabla_V(AU)$, which together with $\nabla_U V = \nabla_V U$ is the claim for $X = U$, $Y = V$; linearity does the rest. Meaning: the derivative of the shape operator is fully symmetric, so curvature cannot vary arbitrarily from point to point.
+
+### E. The Gauss Equation (Thm 9.8)
+Partial derivatives of functions commute. Covariant derivatives of vector fields do not — and the defect is exactly the Gaussian curvature:
+
+$$\nabla_U\nabla_V Z - \nabla_V\nabla_U Z = -K\,\det(U, V)\,JZ$$
+
+*Proof idea*: compare the tangential parts of $d_U d_V\, df(Z) = d_V d_U\, df(Z)$. This gives
+
+$$\nabla_U\nabla_V Z - \nabla_V \nabla_U Z = \langle AV, Z\rangle\, AU - \langle AU, Z\rangle\, AV$$
+
+and the identity of Thm 6.24 with $X = AU$, $Y = AV$, together with $\det(AU, AV) = \det A\cdot\det(U,V) = K\det(U,V)$, turns the right side into $-K\det(U,V)\,JZ$. Taking $Z = V$ and pairing with $U$ gives an explicit formula:
+
+$$K = \frac{\langle \nabla_U\nabla_V V - \nabla_V\nabla_U V,\ U\rangle}{EG - F^2}$$
+
+> 💡 **Intuition**: carry a tangent vector around a tiny loop, keeping it "as constant as possible" ($\nabla Z = 0$ along the way). It returns rotated by an angle of about $K$ times the enclosed area. Adding this up over a region gives the holonomy $\int K\,dA$ of parallel transport — the heart of the Gauss–Bonnet theorem on the [next page](36_dg_gauss_bonnet_closed.html).
+
+### F. Theorema Egregium (§9.3)
+**Theorem (Gauss, 1827; Thm 9.9).** If two surfaces $f, \tilde f : M \to \mathbb{R}^3$ induce the same Riemannian metric, they have the same Gaussian curvature $K : M \to \mathbb{R}$.
+
+*Proof*: the metric determines $\nabla$ (Thm 9.10); $\det$ and $J$ are built from the metric (§6.4); and the Gauss equation expresses $K$ through $\nabla$, $\det$ and $J$ alone. ∎
+
+"Egregium" means "most excellent". $K = \kappa_1\kappa_2$ was defined **extrinsically**, through the normal that lives outside the surface — yet it is **intrinsic**: a flat creature living in the surface, able only to measure lengths, could determine it. The individual $\kappa_1$, $\kappa_2$ and $H$ are *not* intrinsic: the plane and the cylinder are isometric, yet one has $H = 0$ and the other $H = \tfrac{1}{2r}$.
+
+### G. Worked Example: Curvature from the Metric Alone
+For a **conformal** metric $ds^2 = \lambda^2(du^2 + dv^2)$ (so $E = G = \lambda^2$, $F = 0$), computing the Christoffel symbols of 4.C and inserting them into the formula of 4.E gives a classical shortcut (not stated in the book, but a direct consequence of it):
+
+$$K = -\frac{\Delta \log\lambda}{\lambda^2}, \qquad \Delta = \partial_u^2 + \partial_v^2$$
+
+* **Hyperbolic plane / pseudosphere**: $\lambda = 1/v$, $\Delta\log\lambda = \Delta(-\log v) = 1/v^2$, hence $K = -1$ — the value the normal gave us in 3.G, now without any reference to $\mathbb{R}^3$.
+* **Catenoid and helicoid**: $\lambda = \cosh v$, $\Delta\log\cosh v = 1/\cosh^2 v$, hence $K = -1/\cosh^4 v$ for *both*. The twisted staircase has, point for point, exactly the curvature of the soap film.
+* **Plane and cylinder**: $\lambda = 1$, hence $K = 0$.
+
+### H. Consequences You Can Hold in Your Hands
+* **No perfect map of the Earth.** A sphere of radius $R$ has $K = 1/R^2$; a sheet of paper has $K = 0$. An isometry would preserve $K$, so no map of any piece of the globe, however small, gets all distances right. Every atlas compromises: Mercator's projection keeps angles but inflates areas near the poles, equal-area projections distort shapes.
+* **The pizza trick.** A slice is flat, so $K = \kappa_1\kappa_2 = 0$, and bending without stretching keeps it $0$. Fold the crust into a U — now $\kappa_1 \ne 0$ across the slice — and the curvature along the slice is forced to be $\kappa_2 = 0$: the tip cannot droop. Corrugated metal sheets are stiff for the same reason.
+* **The stuck leather patch.** On the smoothed dodecahedron (Fig. 9.2) $K$ is positive near the rounded corners and zero on the faces and along the rounded edges. A sliding patch would have to carry its curvature pattern with it — impossible, so it is stuck. On the pseudosphere ($K \equiv -1$), the cone and the cylinder ($K \equiv 0$) nothing prevents sliding.
+
+> ⚠️ **Common confusion**: the Theorema Egregium gives a *necessary* condition. Two surfaces whose curvatures can be matched point by point need not be isometric. For **constant** curvature, however, a classical theorem of Minding says that any two surfaces with the same constant $K$ are locally isometric.
+
+> 🔗 **Math touch-points**: covariant derivatives and connections, Christoffel symbols, curvature as a commutator of derivatives (the 2D Riemann tensor), integrability conditions of PDE systems — Gauss and Codazzi are exactly the conditions under which a given metric and shape operator come from an actual surface (Bonnet's fundamental theorem of surface theory).
+
+---
+
+## 📊 5. Summary Table
+
+| Concept | Mathematical object | Method / theorem | Book |
+| :--- | :--- | :--- | :--- |
+| Surface | $f : M \to \mathbb{R}^n$ with $\operatorname{rank} f' = 2$ | invariance under reparametrization | Defs 6.2, 6.5 |
+| Derivative | $df(X) = f'(p)\hat X$ on $TM = M\times\mathbb{R}^2$ | chain rule $d(f\circ\varphi) = df\circ d\varphi$ | Thm 6.13 |
+| Induced metric | $\langle X,Y\rangle_f = \langle df(X), df(Y)\rangle$; $E, F, G$ | Gram matrix $g$ | Def. 6.14 |
+| Riemannian domain | any smooth positive-definite $\langle\cdot,\cdot\rangle$ on $M$ | e.g. $(du^2+dv^2)/v^2$ | Def. 6.16 |
+| Area form, quarter-turn | $\det(U,V) = \sqrt{EG-F^2}$, $\langle JX, Y\rangle = \det(X,Y)$ | linear algebra on $T_pM$ | Thms 6.22–6.24 |
+| Isometry | equal $E, F, G$ | bending without stretching | Def. 6.25 |
+| Invariant integral | 2-form $\sigma$, $\int_M\sigma = \int_M\sigma(U,V)$ | transformation formula | Thm 7.6 |
+| Area | $\int_M \det = \int_M\sqrt{EG-F^2}$ | integrate the area form | Def. 7.7 |
+| Stokes | $\int_M d\omega = \int_{\partial M}\omega$ | Green's theorem | Thm 7.15 |
+| Unit normal | $N = f_u\times f_v/\lvert f_u\times f_v\rvert$ | cross product | Def. 8.1 |
+| Shape operator | $dN = df\circ A$, $[A] = g^{-1}b$ | self-adjoint since $f_{uv} = f_{vu}$ | Thm 8.4 |
+| Curvatures | $\kappa_1, \kappa_2$, $H = \tfrac12\operatorname{tr}A$, $K = \det A$ | Euler's formula | Defs 8.7–8.9 |
+| Umbilics | $A = H\,I$ everywhere | plane or round sphere | Thm 8.12 |
+| Gauss image | $\sigma_N = K\det_f$ | covered area via Stokes | Thm 8.18 |
+| Levi-Civita connection | $d_X df(Y) = -\langle AX,Y\rangle N + df(\nabla_X Y)$ | normal/tangential splitting | Def. 9.1 |
+| Codazzi equation | $(\nabla_X A)Y = (\nabla_Y A)X$ | $N_{uv} = N_{vu}$ | Thm 9.7 |
+| Gauss equation | $\nabla_U\nabla_V Z - \nabla_V\nabla_U Z = -K\det(U,V)JZ$ | third derivatives commute | Thm 9.8 |
+| Theorema Egregium | $K$ depends only on the metric | metric $\to\nabla\to K$ | Thms 9.9–9.10 |
+
+---
+
+## 🧪 6. Check Your Understanding
+
+* Why can't the integral of a function over a surface just be $\int_M h\,du\,dv$? — *It changes under reparametrization by the Jacobian $\det\varphi'$; multiplying by the area form turns $h$ into the 2-form $h\det$, whose integral is invariant.*
+* A cylinder has $\kappa_1 = \tfrac1r$, yet it is isometric to the plane. Why is there no contradiction with the Theorema Egregium? — *Only $K = \kappa_1\kappa_2$ is intrinsic, and $\kappa_2 = 0$ makes $K = 0$, the same as for the plane.*
+* What is the total curvature $\int K\det$ of a round sphere of radius $5$? — *$4\pi$, the area of the unit sphere, because the Gauss map covers $S^2$ exactly once, whatever the radius.*
+* Where on a torus is $K$ negative, and why does the total curvature vanish? — *On the inner half, where $\cos v < 0$; the outer half's normals cover the sphere once positively and the inner half's once negatively.*
+* Which surfaces in $\mathbb{R}^3$ have only umbilic points? — *Pieces of planes and round spheres (Thm 8.12).*
+* Why does a folded pizza slice not droop? — *Bending keeps $K = \kappa_1\kappa_2 = 0$; folding makes $\kappa_1 \ne 0$ across the slice, so the curvature along it must be $0$.*
+
+> 🔗 **Connections on this site**: the hyperbolic metric $(du^2+dv^2)/v^2$ of the pseudosphere is the half-plane model on the [Poincaré page](02_poincare_curves.html); the tractrix and Beltrami's pseudosphere appear on the [pursuit page](03_pursuit_geometry.html); total curvature and the Euler characteristic meet in the [Gauss–Bonnet theorem](06_gauss_bonnet.html) and its full proof on the [next page of Part IV](36_dg_gauss_bonnet_closed.html); the "differentiate, then project" connection reappears as the Berry connection on the [Born–Oppenheimer page](24_qm_born_oppenheimer_berry.html); constant-curvature geometries lead to [Thurston's eight geometries](07_thurston_geometries.html).
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🌐 Површи и кривина: од метрике до Theorema Egregium
+
+> 🧭 **Део IV · Вођено читање Пинкала и Гроса (Pinkall & Gross)** — поглавља 6–9 књиге. Почните од [мапе Дела IV](31_dg_map.html).
+
+Поглавља 6–9 чине за површи оно што су прва поглавља учинила за криве. Крива има брзину; површ има **метрику** — сопствени лењир и угломер причвршћен за сваку тачку. Из метрике потичу површина и интеграција, са **Стоксовом (Stokes) теоремом** као верзијом основне теореме анализе за површи. Из начина на који се окреће јединична нормала потичу **главне, средња и Гаусова (Gauss) кривина**. А онда изненађење на које је Гаус био поносан: Гаусова кривина, иако дефинисана посматрањем површи споља, може се израчунати само из метрике — **Theorema Egregium** (Гаусова „изузетна теорема“). Та једна чињеница објашњава зашто свака равна карта Земље изобличава и зашто савијате парче пице да му врх не би клонуо.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Јакобијан и ранг**: извод $f'$ пресликавања $f : M \to \mathbb{R}^n$ је матрица формата $n \times 2$; „ранг 2“ значи да њене колоне $f_u, f_v$ разапињу раван — без прегиба, без сажетих тачака.
+* **Грамова (Gram) матрица**: табела $2\times 2$ скаларних производа два вектора; за површ то је метрика $g = \begin{pmatrix} E & F \\ F & G \end{pmatrix}$.
+* **Самоадјунговани оператори**: линеарно пресликавање које је „симетрично“ у односу на дати скаларни производ има реалне сопствене вредности и ортогоналне сопствене векторе — извор главних кривина и главних праваца.
+* **Детерминанта и траг**: за пресликавање $2\times 2$, $\det$ је производ, а $\operatorname{tr}$ збир сопствених вредности — Гаусова и (двострука) средња кривина.
+* **Диференцијалне форме**: 1-форме „једу“ један тангентни вектор, 2-форме два (антисиметрично); то су управо објекти чији интеграли не зависе од параметризације.
+* **Стоксова теорема**: $\int_M d\omega = \int_{\partial M} \omega$ — Гринова (Green) теорема у облику без координата.
+* **Векторски производ и оријентација**: $N = f_u \times f_v / \lvert f_u \times f_v \rvert$ је јединична нормала; знак детерминанте $3\times 3$ одлучује шта значи „позитивно оријентисано“.
+* **„Диференцирај, па раздвоји“**: разложи извод на део нормалан на површ и део тангентан на њу. Нормални део је кривина; тангентни део је Леви-Чивитина (Levi-Civita) конексија.
+* **Мешовити парцијални изводи комутирају**: $f_{uv} = f_{vu}$ — скромна чињеница иза готово сваког доказа у овим поглављима.
+
+---
+
+## 🌐 1. Површи и Риманова геометрија (пог. 6)
+
+### А. Основна идеја
+Крива је пресликавање са интервала, а њена најједноставнија инваријанта је брзина $\lvert\gamma'\rvert$. Површ је пресликавање са равне области $M$, а аналогон брзине је читав скаларни производ на свакој тангентној равни — **метрика индукована са $f$**. Како сама $M$ лежи у $\mathbb{R}^2$ потпуно је небитно: дужине и углови увек се мере „горе“, у $\mathbb{R}^n$, и затим повлаче назад на $M$.
+
+### Б. Површи као пресликавања са области (§6.1)
+Област параметара је **компактна област са глатком границом**: деформисани диск из чије је унутрашњости исечено коначно много мањих деформисаних дискова (диск, прстен, „панталоне“ …), или коначна дисјунктна унија таквих делова (деф. 6.1). **Површ** је тада глатко пресликавање чији извод има пун ранг у свакој тачки $p \in M$ (деф. 6.2):
+
+$$f : M \to \mathbb{R}^n, \qquad f' = \begin{pmatrix} f_u & f_v \end{pmatrix}, \qquad \operatorname{rank} f'(p) = 2$$
+
+тако да је регуларност уграђена у дефиницију. Ако је $\tilde f = f \circ \varphi$ за дифеоморфизам $\varphi : \tilde M \to M$ (који чува оријентацију), онда је $\tilde f$ **репараметризација** од $f$ (деф. 6.5). Све што књига проучава инваријантно је у односу на репараметризације које чувају оријентацију, па је прави објекат проучавања читава класа еквиваленције.
+
+> 📌 **Индекс параметара**:
+> * $M \subset \mathbb{R}^2$: област параметара са координатама $(u, v)$
+> * $f_u, f_v$: парцијални изводи — два независна вектора у $\mathbb{R}^n$ који разапињу тангентну раван
+> * $\varphi$: промена параметара; „чува оријентацију“ значи $\det \varphi' > 0$
+
+### В. Тангентни вектори и правило ланца (§6.2)
+**Тангентни вектор** у тачки $p$ је пар $X = (p, \hat X)$ са $\hat X \in \mathbb{R}^2$. **Тангентни простор** $T_pM = \{p\}\times\mathbb{R}^2$ је копија равни придружена тачки $p$, а **тангентно раслојење** је $TM = M \times \mathbb{R}^2$. **Векторско поље** је глатки избор $X(p) \in T_pM$. Сви изводи по правцу постају један објекат:
+
+$$df(X) = f'(p)\,\hat X, \qquad d_X f = df(X), \qquad d_U f = f_u, \quad d_V f = f_v$$
+
+где су $U(p) = (p, e_1)$ и $V(p) = (p, e_2)$ **координатна векторска поља**. На овом језику правило ланца (теорема 6.13) добија свој најелегантнији облик:
+
+$$d(f\circ\varphi) = df \circ d\varphi$$
+
+> 💡 **Интуиција**: $df$ преноси малу стрелицу из равни параметара у одговарајућу стрелицу на површи. Све што је геометријско у вези са стрелицом — њена дужина, њен угао са другом стрелицом — очитава се из $df(X)$, никада из $\hat X$.
+
+### Г. Индукована метрика (§6.3)
+Дајте сваком тангентном простору сопствени скаларни производ, мерен у циљном простору:
+
+$$\langle X, Y \rangle_f := \langle df(X), df(Y) \rangle, \qquad g = \begin{pmatrix} \langle U,U\rangle & \langle U,V\rangle \\ \langle V,U\rangle & \langle V,V\rangle \end{pmatrix} = \begin{pmatrix} E & F \\ F & G \end{pmatrix}$$
+
+где је $E = \langle f_u, f_u\rangle$, $F = \langle f_u, f_v\rangle$, $G = \langle f_v, f_v\rangle$. Као линијски елемент,
+
+$$ds^2 = E\,du^2 + 2F\,du\,dv + G\,dv^2$$
+
+Старије књиге ово зову **прва основна форма**; књига намерно избегава тај назив (напомена 6.15). За равно укључење $(u,v) \mapsto (u, v)$ то је просто $du^2 + dv^2$ (пример 6.18). Општије, *сваки* глатко променљив позитивно дефинитан скаларни производ на тангентним просторима је **Риманова (Riemann) метрика**, а $M$ снабдевена њоме је **Риманова област** (деф. 6.16) — површ уопште није потребна.
+
+> 📌 **Индекс параметара**:
+> * $E, F, G : M \to \mathbb{R}$: коефицијенти метрике, уз $E > 0$, $G > 0$, $EG - F^2 > 0$
+> * $g$: Грамова матрица координатних поља — $U, V$ су ортонормирани само за посебне параметризације
+> * $ds^2$: квадрат дужине бесконачно малог корака $(du, dv)$
+
+> 🎯 **Зашто је ово занимљиво математичару**: хиперболичка метрика $ds^2 = (du^2 + dv^2)/v^2$ на горњој полуравни је сасвим исправна Риманова област. Њене делове реализује псеудосфера описана ниже, али Хилберт (Hilbert) је доказао (1901) да се *цела* хиперболичка раван не може реализовати као глатка површ у $\mathbb{R}^3$ — па су Риманове области заиста општије од површи.
+
+### Д. Линеарна алгебра на Римановој области (§6.4)
+**Поља ендоморфизама.** Глатко пресликавање $A : TM \to TM$ које је линеарно на сваком $T_pM$ није ништа друго до глатко поље матрица $2\times 2$, $[A]$ (колоне: координате од $AU$ и $AV$). У свакој тачки оно има детерминанту $\det A$ и траг $\operatorname{tr} A$.
+
+**Адјунговано поље (теорема 6.20).** Постоји јединствено $A^*$ са $\langle AX, Y\rangle = \langle X, A^*Y\rangle$, наиме
+
+$$[A^*] = g^{-1}[A]^{\mathsf T} g$$
+
+па „самоадјунгован“ ($A^* = A$) *није* исто што и „$[A]$ је симетрична матрица“, осим ако је $g$ јединична матрица.
+
+**Форма површине и четвртина обртаја (теореме 6.22–6.23).** **Форма површине** $\det$ је јединствена косо-симетрична билинеарна форма са $\det(X,Y) = 1$ на позитивно оријентисаним ортонормираним базама; поље ендоморфизама $J$ дефинише се са $\langle JX, Y\rangle = \det(X, Y)$, и на таквој бази је $JX = Y$, $JY = -X$ — ротација за $90°$. У координатама,
+
+$$\det(U, V) = \sqrt{EG - F^2}$$
+
+Користан идентитет (теорема 6.24), проверен на бази $U, V$ и проширен линеарношћу:
+
+$$\langle X, Z\rangle\, Y - \langle Y, Z\rangle\, X = \det(X, Y)\, JZ$$
+
+> 💡 **Интуиција**: свака тангентна раван је мала еуклидска раван са сопственим лењиром. $\det$ и $J$ су позната детерминанта и четвртина обртаја из $\mathbb{R}^2$, поново калибрисане према том лењиру. Горњи идентитет биће последњи корак у доказу Гаусове једначине.
+
+### Ђ. Изометричне површи: савијање без истезања (§6.5)
+Две површи $f, \tilde f : M \to \mathbb{R}^n$ су **изометричне** ако индукују исту метрику (деф. 6.25), тј.
+
+$$\langle f_u, f_u\rangle = \langle \tilde f_u, \tilde f_u\rangle, \qquad \langle f_u, f_v\rangle = \langle \tilde f_u, \tilde f_v\rangle, \qquad \langle f_v, f_v\rangle = \langle \tilde f_v, \tilde f_v\rangle$$
+
+Физички, смете да **савијате**, али никада да **истежете**. Геометри деветнаестог века показивали су ово кожним закрпама: када се једном обликује, кожа се лако савија, али не да да се истегне. Раван кожни прстен може се навући на конус, па чак и клизати по њему; на заобљеном додекаедру закрпа је заглављена (поглавље 9 објашњава зашто).
+
+**Пример 1 — раван ↔ цилиндар.** Узмите $f(u,v) = (u, v, 0)$ и $\tilde f(u,v) = (\cos u, \sin u, v)$. Тада је $\tilde f_u = (-\sin u, \cos u, 0)$ и $\tilde f_v = (0, 0, 1)$, па обе имају $E = G = 1$, $F = 0$: савијање листа папира у цев не мења ниједну дужину.
+
+**Пример 2 — катеноид ↔ хеликоид.** Класичан пар (катеноид се касније у књизи враћа као минимална површ):
+
+$$f(u,v) = \begin{pmatrix} \cosh v \cos u \\ \cosh v \sin u \\ v \end{pmatrix}, \qquad \tilde f(u,v) = \begin{pmatrix} \sinh v \sin u \\ -\sinh v \cos u \\ u \end{pmatrix}$$
+
+Обе дају $E = G = \cosh^2 v$, $F = 0$. Расеците катеноид (сапунску опну између два прстена) дуж меридијана и можете га, без истезања, савити у један завојак спиралног степеништа. Још боље, сваки члан фамилије $f_\theta = \cos\theta\, f + \sin\theta\, \tilde f$ има исту метрику, па се савијање може извести непрекидно.
+
+**Пример 3 — псеудосфера (сл. 6.7).** За $v > 1$ књига узима
+
+$$f(u,v) = \begin{pmatrix} \dfrac{\cos u}{v} \\[4pt] \dfrac{\sin u}{v} \\[4pt] \log\big(v + \sqrt{v^2-1}\big) - \dfrac{\sqrt{v^2-1}}{v} \end{pmatrix}, \qquad E = G = \frac{1}{v^2}, \quad F = 0$$
+
+То је тачно хиперболичка метрика горње полуравни (видети [страницу о Поенкареовом (Poincaré) диску](02_poincare_curves.html)). Смене $(u, v) \mapsto (\lambda u + \mu, \lambda v)$ са $\lambda > 1$, $\mu \in \mathbb{R}$ је чувају, па је $\tilde f(u,v) = f(\lambda u + \mu, \lambda v)$ изометрична са $f$: кожна закрпа може слободно да клизи дуж рога, а слика у књизи показује да може чак и да се окреће. Профилна крива је **трактриса** — њен тангентни одсечак до осе увек има дужину $1$; то је крива вученог сата са [странице о потери](03_pursuit_geometry.html) — а цео рог има коначну површину $\int_0^{2\pi}\!\int_1^\infty v^{-2}\,dv\,du = 2\pi$.
+
+Књига додаје и фамилију површи Енеперовог (Enneper) типа на којима закрпа може да клизи само у једном правцу, $\tilde f(u,v) = f(u, v + \lambda)$, и не може да се окреће (сл. 6.8).
+
+> 🔗 **Додирне тачке са математиком**: анализа функција више променљивих (јакобијани, правило ланца), линеарна алгебра са нестандардним скаларним производом (Грамове матрице, адјунговани оператори), Риманова геометрија, хиперболичка геометрија.
+
+---
+
+## 📏 2. Интеграција и Стоксова теорема (пог. 7)
+
+### А. Основна идеја
+Наивни интеграл $\int_M h\,du\,dv$ функције мења се када репараметризујемо. По формули смене променљивих,
+
+$$\int_{\tilde M} (h\circ\varphi)\,\det\varphi' = \int_M h$$
+
+па се ушуња јакобијански фактор $\det \varphi'$. Лек је интегралити **2-форме** — објекте који носе сопствени јакобијан. Тада површина, тотална кривина и, касније, Вилморова (Willmore) енергија постају поштене геометријске величине.
+
+### Б. 2-форме и њихов интеграл (§7.1)
+**2-форма** $\sigma$ је глатко променљива косо-симетрична билинеарна форма на тангентним просторима (деф. 7.1) — попут метрике, али антисиметрична и сме да буде дегенерисана. На дводимензионалном простору одређена је једним бројем, $\sigma(U, V)$, што сугерише дефиниције (деф. 7.3, деф. 7.5)
+
+$$\int_M \sigma := \int_M \sigma(U, V)\,du\,dv, \qquad (\varphi^*\sigma)(X, Y) := \sigma\big(d\varphi(X), d\varphi(Y)\big)$$
+
+**Инваријантност (теорема 7.6).** За сваки дифеоморфизам $\varphi : \tilde M \to M$ који чува оријентацију,
+
+$$\int_{\tilde M} \varphi^*\sigma = \int_M \sigma$$
+
+*Идеја доказа*: косо-симетричност даје $(\varphi^*\sigma)(\tilde U, \tilde V) = \det\varphi' \cdot \sigma(U,V)\circ\varphi$ — тачно онај јакобијан који захтева формула смене променљивих.
+
+Узорна 2-форма је форма површине. Зато су **површина** површи или Риманове области (деф. 7.7) и интеграл функције $h$ по њој
+
+$$A(f) = \int_M \det = \int_M \sqrt{EG - F^2}\;du\,dv, \qquad \int_M h\,\det$$
+
+> ⚠️ **Честа забуна**: књига никада не интеграли „голу“ функцију по површи. Увек је најпре помножи са $\det$; само 2-форма $h\det$ има интеграл независан од параметризације.
+
+### В. 1-форме и интеграли по кривама (§7.2)
+**1-форма** $\omega$ је глатко променљив линеарни функционал на тангентним просторима — „лењир који мери векторска поља“ (сл. 7.1). На $M$ одређена је двема функцијама $\omega(U)$, $\omega(V)$; класично се пише $\omega = \omega(U)\,du + \omega(V)\,dv$. Њен интеграл дуж криве $\gamma : [a,b] \to M$ је интеграл њеног повлачења (pull-back):
+
+$$\int_\gamma \omega := \int_{[a,b]} \gamma^*\omega = \int_a^b \omega\big(d\gamma(X)\big)\,dt, \qquad X(t) = (t, 1)$$
+
+и не мења се при репараметризацијама које чувају оријентацију (теореме 7.11–7.12). Аналогон форме површине за криве је **1-форма дужине лука** $ds(X) = \lvert d\gamma(X)\rvert = \lvert\gamma'\rvert$ (деф. 7.14), па $\int h\,ds$ значи тачно оно што је значило за криве.
+
+### Г. Стоксова теорема (§7.3)
+Оријентишите сваку граничну криву $\gamma_j$ области $M$ тако да $M$ лежи са њене **леве** стране (прецизно: $\det(Y, \gamma_j') > 0$ кад год $Y$ показује ван $M$). Тада (теорема 7.15) за сваку 1-форму $\omega$ постоји јединствена 2-форма $d\omega$, **спољашњи извод**, таква да за сваку подобласт $\tilde M \subset M$ важи
+
+$$\int_{\tilde M} d\omega = \int_{\partial \tilde M} \omega, \qquad d\omega(U, V) = \omega(V)_u - \omega(U)_v$$
+
+Јединственост важи јер $\tilde M$ може бити сићушни диск око било које тачке. Ако пишемо $\omega = P\,du + Q\,dv$, формула гласи $d\omega(U,V) = Q_u - P_v$: то је **Гринова теорема**, коју књига користи у доказу. Најзад, $d$ комутира са повлачењем помоћу било ког глатког пресликавања (теорема 7.16):
+
+$$\varphi^*(d\omega) = d(\varphi^*\omega)$$
+
+*Идеја доказа*: за дифеоморфизам применити Стокса на сваку подобласт и искористити јединственост; за опште глатко пресликавање рачунати у координатама — одлучујуће скраћивање је опет „мешовити парцијални изводи комутирају“.
+
+> 💡 **Интуиција**: унутар $M$ мале циркулације форме $\omega$ око суседних ћелија поништавају се дуж заједничких ивица; преживљава само спољна граница. Стокс је основна теорема анализе за површи, и књига ће га користити изнова и изнова — први пут касније на овој страници, да измери површину коју пребрише јединична нормала.
+
+### Д. Решени примери: три површине
+**Површина ограничена петљом.** На $\mathbb{R}^2$ узмите $\omega = \tfrac12(u\,dv - v\,du)$, тј. $\omega(U) = -\tfrac{v}{2}$, $\omega(V) = \tfrac{u}{2}$. Тада је $d\omega(U,V) = \tfrac12 + \tfrac12 = 1$, и Стокс изражава површину области $M$ преко њене границе:
+
+$$\int_M du\,dv = \frac12 \int_{\partial M} (u\,dv - v\,du) = \frac12 \int_0^{2\pi} \det\big(\gamma(t), \gamma'(t)\big)\,dt$$
+
+За кружницу полупречника $R$ је $\det(\gamma,\gamma') = R^2$, па је површина $\pi R^2$. Десна страна има смисла за *сваку* петљу, чак и за ону која сече саму себе; књига је зове **секторска површина**, и она је мотор §8.3.
+
+**Сфера.** $f(u,v) = r(\cos u \sin v, \sin u \sin v, \cos v)$ даје $E = r^2\sin^2 v$, $F = 0$, $G = r^2$, па је $\sqrt{EG-F^2} = r^2\sin v$ и $A = \int_0^{2\pi}\!\int_0^\pi r^2 \sin v\,dv\,du = 4\pi r^2$ (полови и шав не носе површину).
+
+**Торус.** За $0 < r < R$,
+
+$$f(u,v) = \begin{pmatrix} (R + r\cos v)\cos u \\ (R + r\cos v)\sin u \\ r\sin v \end{pmatrix}, \qquad E = (R + r\cos v)^2, \quad F = 0, \quad G = r^2$$
+
+па је $A = \int_0^{2\pi}\!\int_0^{2\pi} r(R + r\cos v)\,dv\,du = 4\pi^2 R r$ — површина праве цеви дужине $2\pi R$ и полупречника $r$, како предвиђа Папово (Pappus) правило.
+
+> 🔗 **Додирне тачке са математиком**: смена променљивих у вишеструким интегралима, мултилинеарна алгебра (алтернирајуће форме), спољашњи рачун, векторска анализа (Гринова теорема), инваријантност у односу на репараметризацију.
+
+---
+
+## 🧭 3. Кривина (пог. 8)
+
+### А. Основна идеја
+Код равне криве нормала се окреће док се крећете дуж ње, а брзина окретања је кривина. За површ у $\mathbb{R}^3$ јединична нормала је пресликавање $N : M \to S^2$ у јединичну сферу — **Гаусово пресликавање** — а њен извод је објекат $2\times 2$, **оператор облика**. Његове сопствене вредности су главне кривине, његова детерминанта је Гаусова кривина, а та детерминанта је уједно и **фактор скалирања површине** Гаусовог пресликавања.
+
+### Б. Јединична нормала (§8.1)
+$N$ је јединствени јединични вектор нормалан на тангентну раван за који је $(N, f_u, f_v)$ позитивно оријентисано (деф. 8.1). Теорема 8.2 наводи његове основне везе:
+
+$$N = \frac{f_u \times f_v}{\lvert f_u \times f_v\rvert}, \qquad df(JX) = N \times df(X), \qquad \det{}_f(X, Y) = \det\big(N, df(X), df(Y)\big)$$
+
+Дакле, $J$ значи „ротирај за $90°$ око $N$“, а пошто је $\lvert f_u\times f_v\rvert^2 = EG - F^2$, површина је $A(f) = \int_M \lvert f_u \times f_v\rvert$.
+
+### В. Оператор облика (§8.1)
+Диференцирање $\langle N, N\rangle = 1$ даје $\langle dN(X), N\rangle = 0$: извод од $N$ је тангентан на површ. Зато постоји јединствено поље ендоморфизама $A$, **оператор облика** (деф. 8.3), такво да је
+
+$$dN(X) = df(AX)$$
+
+**Самоадјунгованост (теорема 8.4).** $\langle AX, Y\rangle = \langle X, AY\rangle$. *Доказ*: пошто је $\langle N, f_v\rangle = 0$,
+
+$$\langle AU, V\rangle = \langle N_u, f_v\rangle = -\langle N, f_{vu}\rangle = -\langle N, f_{uv}\rangle = \langle N_v, f_u\rangle = \langle AV, U\rangle$$
+
+— мешовити парцијални изводи комутирају. У пракси се $A$ рачуна из две матрице Грамовог типа (директна последица дефиниција):
+
+$$b = \begin{pmatrix} \langle N_u, f_u\rangle & \langle N_u, f_v\rangle \\ \langle N_v, f_u\rangle & \langle N_v, f_v\rangle \end{pmatrix} = -\begin{pmatrix} \langle N, f_{uu}\rangle & \langle N, f_{uv}\rangle \\ \langle N, f_{uv}\rangle & \langle N, f_{vv}\rangle \end{pmatrix}, \qquad [A] = g^{-1} b$$
+
+Симетрична матрица $b$ представља $\langle AX, Y\rangle$, класичну **другу основну форму** (до на знак).
+
+> ⚠️ **Честа забуна**: књига дефинише $A$ помоћу $dN = df \circ A$, *без* знака минус. Са спољашњом нормалом округла сфера полупречника $r$ тада има $A = \tfrac1r I$ — позитивне кривине. Многи уџбеници уместо тога користе $-dN$; то мења знаке од $\kappa_1$, $\kappa_2$ и $H$, али **не** и од $K = \kappa_1\kappa_2$.
+
+**Тест равности (теорема 8.5).** На повезаној области $A \equiv 0$ ако и само ако површ лежи у равни: $A = 0$ приморава $N$ да буде константно, а тада је и $\langle N, f\rangle$ константно.
+
+### Г. Главне, средња и Гаусова кривина (§8.2)
+За јединични тангентни вектор $X$ (**правац**) **кривина у правцу** је $\kappa(X) = \langle AX, X\rangle$. Пошто је самоадјунгован, $A_p$ има ортонормирану базу од сопствених вектора $X_1, X_2$ — **главне правце** — чије су сопствене вредности $\kappa_1 \ge \kappa_2$ **главне кривине** (деф. 8.7; увео их је Ојлер (Euler) 1760). Запис $X(\theta) = \cos\theta\, X_1 + \sin\theta\, X_2$ даје **Ојлерову формулу**
+
+$$\kappa(\theta) = \kappa_1\cos^2\theta + \kappa_2 \sin^2\theta = \frac{\kappa_1 + \kappa_2}{2} + \frac{\kappa_1 - \kappa_2}{2}\cos 2\theta$$
+
+па, док се окрећете око тачке, кривина пролази кроз косинусни талас између $\kappa_2$ и $\kappa_1$. Њена средња вредност и производ њених екстрема су две основне функције кривине (деф. 8.8–8.9):
+
+$$H = \frac{1}{2\pi}\int_0^{2\pi} \kappa(\theta)\,d\theta = \frac{\kappa_1 + \kappa_2}{2} = \frac12 \operatorname{tr} A, \qquad K = \kappa_1\kappa_2 = \det A = \frac{\det b}{\det g}$$
+
+> 📌 **Индекс параметара**:
+> * $\kappa_1, \kappa_2$: главне кривине — непрекидне, али можда не и глатке тамо где се поклапају
+> * $H$: **средња кривина**, глатка; $H \equiv 0$ карактерише минималне површи (сапунске опне)
+> * $K$: **Гаусова кривина**, глатка
+> * $\theta$: угао између правца и првог главног правца
+
+Знак од $K$ класификује тачке. $K > 0$: све кривине у правцима имају исти знак, и површ је **јајолика** у близини $p$. $K < 0$: савија се ка $N$ у неким правцима, а од $N$ у другим — **седло**. $K = 0$ уз $A \ne 0$: закривљена је само у једном правцу, као **цилиндар**.
+
+### Д. Умбиличке тачке и округла сфера (§8.2)
+Тачка је **умбиличка** ако је $\kappa(X) = H$ за сваки правац, тј. $A_p = H(p)\,I$ (деф. 8.10). Ево прве теореме у књизи која води од локалног услова до глобалног облика:
+
+**Теорема о умбиличким тачкама (теорема 8.12).** На повезаној области *све* тачке су умбиличке $\iff$ $f(M)$ лежи у равни или на округлој сфери.
+
+*Идеја доказа*: $A = H\,I$ значи $N_u = H f_u$ и $N_v = H f_v$. Диференцирајте унакрсно и искористите $N_{uv} = N_{vu}$, $f_{uv} = f_{vu}$:
+
+$$H_v f_u + H f_{uv} = N_{uv} = N_{vu} = H_u f_v + H f_{vu} \quad\Longrightarrow\quad H_v f_u = H_u f_v \quad\Longrightarrow\quad H_u = H_v = 0$$
+
+јер су $f_u, f_v$ независни; дакле, $H$ је константно. Ако је $H = 0$, онда је $A = 0$ и површ је равна. У супротном $m = f - N/H$ задовољава $dm = df - df = 0$, па свака тачка површи лежи на растојању $1/\lvert H\rvert$ од фиксног центра $m$.
+
+### Ђ. Гаусово пресликавање мери кривину површином (§8.3)
+За било које глатко пресликавање $\Phi : M \to S^2$ (регуларно или не) **форма покривене површине** је (деф. 8.13)
+
+$$\sigma_\Phi(X, Y) = \det\big(\Phi(p), d\Phi(X), d\Phi(Y)\big)$$
+
+а $\int_M \sigma_\Phi$ је **означена површина коју покрива** $\Phi$: где $\Phi$ чува оријентацију, површина се рачуна позитивно, где је обрће — негативно, а вишеструко покривени делови рачунају се са својом вишеструкошћу. За пресликавања у раван $\sigma_\Phi(X,Y) = \det\big(d\Phi(X), d\Phi(Y)\big)$ (деф. 8.14). Ако је такво $\Phi$ дефинисано на јединичном диску и на граничној кружници исцртава петљу $\gamma$, онда је (теорема 8.17) покривена површина једнака **секторској површини** $\tfrac12\int_0^{2\pi}\det(\gamma,\gamma')\,dt$ — опет Стокс, са $\omega = \tfrac12\det(\Phi, d\Phi)$ и $d\omega = \sigma_\Phi$. Свака петља је граница таквог пресликавања диска (теорема 8.16).
+
+Кључни резултат (теорема 8.18) идентификује форму покривене површине јединичне нормале:
+
+$$\sigma_N = K\,\det{}_f \qquad\Longrightarrow\qquad \int_M K\,\det{}_f = \int_M \sigma_N$$
+
+Речима: **тотална кривина** једнака је означеној површини коју $N$ покрива на $S^2$. *Доказ*: $\sigma_N(X,Y) = \det\big(N, df(AX), df(AY)\big) = \det_f(AX, AY) = \det A \cdot \det_f(X,Y)$.
+
+> 💡 **Интуиција**: смањујте делић $\Omega$ око $p$. Његове нормале пребришу делић $N(\Omega)$ на јединичној сфери, а однос двеју (означених) површина тежи ка $K(p)$ — то је, уствари, била Гаусова сопствена дефиниција кривине. Нормале цилиндра пребришу само кружницу (нулта површина, $K = 0$); седло пребрише површину са обрнутом оријентацијом ($K < 0$).
+
+### Е. Решени примери: пет површи
+Израчунавање $N$, затим $N_u$ и $N_v$, и очитавање $A$ дају:
+
+| Површ | Јединична нормала $N$ | $\kappa_1,\ \kappa_2$ | $H$ | $K$ |
+| :--- | :--- | :--- | :--- | :--- |
+| округла сфера, полупречник $r$, центар $m$ (спољашња $N$) | $(f - m)/r$ | $\tfrac1r,\ \tfrac1r$ | $\tfrac1r$ | $\tfrac1{r^2}$ |
+| цилиндар $(r\cos u, r\sin u, v)$ | $(\cos u, \sin u, 0)$ | $\tfrac1r,\ 0$ | $\tfrac1{2r}$ | $0$ |
+| торус (одељак 2.Д) | $(\cos u\cos v, \sin u \cos v, \sin v)$ | $\tfrac1r,\ \tfrac{\cos v}{R + r\cos v}$ | $\tfrac12\big(\tfrac1r + \tfrac{\cos v}{R + r\cos v}\big)$ | $\tfrac{\cos v}{r(R + r\cos v)}$ |
+| катеноид (одељак 1.Ђ) | $\tfrac{1}{\cosh v}(\cos u, \sin u, -\sinh v)$ | $\tfrac{1}{\cosh^2 v},\ -\tfrac{1}{\cosh^2 v}$ | $0$ | $-\tfrac{1}{\cosh^4 v}$ |
+| псеудосфера (одељак 1.Ђ) | $\tfrac1v\big(\sqrt{v^2-1}\cos u, \sqrt{v^2-1}\sin u, 1\big)$ | $\sqrt{v^2-1},\ -\tfrac{1}{\sqrt{v^2-1}}$ | $\tfrac{v^2-2}{2\sqrt{v^2-1}}$ | $-1$ |
+
+На пример, на торусу је $N_u = \frac{\cos v}{R + r\cos v} f_u$ и $N_v = \frac1r f_v$, па су $U$ и $V$ главни правци; на псеудосфери је $N_u = \sqrt{v^2-1}\, f_u$ и $N_v = -\frac{1}{\sqrt{v^2-1}} f_v$, а производ фактора је $-1$. Читање табеле кроз теорему 8.18:
+
+* **Сфера**: $\int K\det = \tfrac{1}{r^2}\cdot 4\pi r^2 = 4\pi$ за сваки полупречник — нормале покривају $S^2$ тачно једном.
+* **Цилиндар**: нормале пребришу само екватор, дакле нимало површине: $K = 0$, како и мора бити за површ изометричну равни.
+* **Торус**: $K > 0$ на спољашњој половини ($\cos v > 0$), $K < 0$ на унутрашњој, $K = 0$ на горњој и доњој кружници. Укупно је $\int K \det = \int_0^{2\pi}\!\int_0^{2\pi}\cos v\,dv\,du = 0$: спољашња половина покрива сферу једном позитивно, унутрашња једном негативно — први наговештај Гаус–Бонеове (Gauss–Bonnet) теореме, јер торус има Ојлерову карактеристику $0$.
+* **Катеноид**: $H = 0$, минимална површ. Његове нормале покривају сферу без два пола тачно једном, обрћући оријентацију, па је тотална кривина $-2\pi\int_{-\infty}^{\infty}\frac{dv}{\cosh^2 v} = -4\pi$.
+* **Псеудосфера**: $K \equiv -1$, површ константне негативне кривине — делић хиперболичке равни. Нормале рога покривају горњу полусферу једном, обрнуто: тотална кривина $-2\pi$, у складу са њеном површином $2\pi$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="140" y="30" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">ПРЕСЕК ТОРУСА</text>
+  <line x1="140" y1="48" x2="140" y2="275" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="146" y="62" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">оса</text>
+  <path d="M 220 125 A 40 40 0 0 1 220 205" fill="none" stroke="#fbbf24" stroke-width="4"/>
+  <path d="M 220 205 A 40 40 0 0 1 220 125" fill="none" stroke="#38bdf8" stroke-width="4"/>
+  <path d="M 60 205 A 40 40 0 0 1 60 125" fill="none" stroke="#fbbf24" stroke-width="4"/>
+  <path d="M 60 125 A 40 40 0 0 1 60 205" fill="none" stroke="#38bdf8" stroke-width="4"/>
+  <circle cx="220" cy="125" r="5" fill="#f472b6"/>
+  <circle cx="220" cy="205" r="5" fill="#f472b6"/>
+  <circle cx="60" cy="125" r="5" fill="#f472b6"/>
+  <circle cx="60" cy="205" r="5" fill="#f472b6"/>
+  <line x1="260" y1="165" x2="277.0" y2="165.0" stroke="#e2e8f0" stroke-width="2"/>
+  <polygon points="284,165 277.0,169.0 277.0,161.0" fill="#e2e8f0"/>
+  <line x1="180" y1="165" x2="163.0" y2="165.0" stroke="#e2e8f0" stroke-width="2"/>
+  <polygon points="156,165 163.0,161.0 163.0,169.0" fill="#e2e8f0"/>
+  <line x1="220" y1="125" x2="220.0" y2="108.0" stroke="#e2e8f0" stroke-width="2"/>
+  <polygon points="220,101 224.0,108.0 216.0,108.0" fill="#e2e8f0"/>
+  <line x1="248.3" y1="136.7" x2="260.4" y2="124.6" stroke="#e2e8f0" stroke-width="2"/>
+  <polygon points="265.3,119.7 263.2,127.5 257.5,121.8" fill="#e2e8f0"/>
+  <line x1="191.7" y1="136.7" x2="179.6" y2="124.6" stroke="#e2e8f0" stroke-width="2"/>
+  <polygon points="174.7,119.7 182.5,121.8 176.8,127.5" fill="#e2e8f0"/>
+  <text x="270" y="152" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" font-style="italic">N</text>
+  <line x1="24" y1="291" x2="44" y2="291" stroke="#fbbf24" stroke-width="4"/>
+  <text x="50" y="295" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">K &gt; 0</text>
+  <line x1="100" y1="291" x2="120" y2="291" stroke="#38bdf8" stroke-width="4"/>
+  <text x="126" y="295" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12">K &lt; 0</text>
+  <circle cx="186" cy="291" r="5" fill="#f472b6"/>
+  <text x="196" y="295" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">K = 0</text>
+  <text x="420" y="30" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">K(v) ЗА R = 2, r = 1</text>
+  <line x1="320" y1="65" x2="520" y2="65" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
+  <line x1="320" y1="265" x2="520" y2="265" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
+  <path d="M 320.0 265.0 L 323.3 263.4 L 326.7 258.6 L 330.0 251.0 L 333.3 241.1 L 336.7 229.6 L 340.0 216.9 L 343.3 203.7 L 346.7 190.4 L 350.0 177.4 L 353.3 165.0 L 356.7 153.3 L 360.0 142.4 L 363.3 132.4 L 366.7 123.3 L 370.0 115.0 L 370.0 115 L 320.0 115 Z" fill="rgba(56,189,248,0.18)" stroke="none"/>
+  <path d="M 320.0 265.0 L 323.3 263.4 L 326.7 258.6 L 330.0 251.0 L 333.3 241.1 L 336.7 229.6 L 340.0 216.9 L 343.3 203.7 L 346.7 190.4 L 350.0 177.4 L 353.3 165.0 L 356.7 153.3 L 360.0 142.4 L 363.3 132.4 L 366.7 123.3 L 370.0 115.0" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <path d="M 370.0 115.0 L 375.0 104.1 L 380.0 94.9 L 385.0 87.2 L 390.0 80.9 L 395.0 75.8 L 400.0 71.8 L 405.0 68.8 L 410.0 66.7 L 415.0 65.4 L 420.0 65.0 L 425.0 65.4 L 430.0 66.7 L 435.0 68.8 L 440.0 71.8 L 445.0 75.8 L 450.0 80.9 L 455.0 87.2 L 460.0 94.9 L 465.0 104.1 L 470.0 115.0 L 470.0 115 L 370.0 115 Z" fill="rgba(251,191,36,0.22)" stroke="none"/>
+  <path d="M 370.0 115.0 L 375.0 104.1 L 380.0 94.9 L 385.0 87.2 L 390.0 80.9 L 395.0 75.8 L 400.0 71.8 L 405.0 68.8 L 410.0 66.7 L 415.0 65.4 L 420.0 65.0 L 425.0 65.4 L 430.0 66.7 L 435.0 68.8 L 440.0 71.8 L 445.0 75.8 L 450.0 80.9 L 455.0 87.2 L 460.0 94.9 L 465.0 104.1 L 470.0 115.0" fill="none" stroke="#fbbf24" stroke-width="3"/>
+  <path d="M 470.0 115.0 L 473.3 123.3 L 476.7 132.4 L 480.0 142.4 L 483.3 153.3 L 486.7 165.0 L 490.0 177.4 L 493.3 190.4 L 496.7 203.7 L 500.0 216.9 L 503.3 229.6 L 506.7 241.1 L 510.0 251.0 L 513.3 258.6 L 516.7 263.4 L 520.0 265.0 L 520.0 115 L 470.0 115 Z" fill="rgba(56,189,248,0.18)" stroke="none"/>
+  <path d="M 470.0 115.0 L 473.3 123.3 L 476.7 132.4 L 480.0 142.4 L 483.3 153.3 L 486.7 165.0 L 490.0 177.4 L 493.3 190.4 L 496.7 203.7 L 500.0 216.9 L 503.3 229.6 L 506.7 241.1 L 510.0 251.0 L 513.3 258.6 L 516.7 263.4 L 520.0 265.0" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <line x1="316" y1="115" x2="526" y2="115" stroke="#94a3b8" stroke-width="1.2"/>
+  <line x1="420" y1="48" x2="420" y2="275" stroke="#94a3b8" stroke-width="1"/>
+  <text x="314" y="69" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1/3</text>
+  <text x="314" y="119" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0</text>
+  <text x="314" y="269" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">−1</text>
+  <text x="320" y="132" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">−π</text>
+  <text x="520" y="132" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">π</text>
+  <text x="530" y="119" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-style="italic">v</text>
+  <text x="426" y="54" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-style="italic">K</text>
+  <text x="440" y="106" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">споља</text>
+  <text x="338" y="146" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">унутра</text>
+  <text x="502" y="146" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">унутра</text>
+  <text x="420" y="300" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">K = cos v / (r(R + r cos v))</text>
+</svg>
+</div>
+
+> 💡 **Како читати слику**: лево, пресек торуса равни која садржи његову осу, са нормалама нацртаним на десној цеви. Спољашње половине (ћилибарне) су јајолике, унутрашње (плаве) седласте, а горња и доња кружница (ружичасте) их раздвајају. Десно, Гаусова кривина као функција угла $v$ дуж цеви: достиже максимум $\tfrac13$ на спољашњем екватору и пада на $-1$ на унутрашњем. Ћилибарна и плава област, *пондерисане површином*, тачно се поништавају — унутрашња страна има мању површину.
+
+> 🔗 **Додирне тачке са математиком**: спектрална теорема за симетричне матрице $2\times 2$, означена површина и оријентација пресликавања (претеча степена пресликавања), Стоксова теорема, класична теорија површи Ојлера и Гауса.
+
+---
+
+## 🔁 4. Леви-Чивитина конексија (пог. 9)
+
+### А. Основна идеја
+Како се диференцира *тангентно* векторско поље $Y$ на површи? Диференцирајте његову слику $df(Y)$ у $\mathbb{R}^3$ — резултат обично штрчи из тангентне равни. Зато га **раздвојте** на нормални и тангентни део. Нормални део је опет кривина; тангентни део дефинише нови извод $\nabla_X Y$:
+
+$$d_X\big(df(Y)\big) = -\langle AX, Y\rangle\,N + df(\nabla_X Y)$$
+
+Нормални коефицијент добија се диференцирањем $\langle N, df(Y)\rangle = 0$. Линеарно пресликавање $Y \mapsto \nabla Y$ је **Леви-Чивитина конексија** површи $f$ (деф. 9.1), а $\nabla_X Y$ се чита као „извод од $Y$ у правцу $X$“. „Диференцирај, па пројектуј назад“ је и начин на који конексије настају у квантној механици: Беријева (Berry) конексија на [страници о Борн–Опенхајмеру (Born–Oppenheimer)](24_qm_born_oppenheimer_berry.html) је $\nabla\sigma = P\,d\sigma$.
+
+### Б. Правила игре (§9.1)
+За векторска поља $X, Y, Z$ и функцију $\lambda$ (теореме 9.2, 9.4, 9.6):
+
+$$\nabla_X(\lambda Y) = (d_X\lambda)\,Y + \lambda\,\nabla_X Y, \qquad d_X\langle Y, Z\rangle = \langle \nabla_X Y, Z\rangle + \langle Y, \nabla_X Z\rangle$$
+
+$$\nabla_X(JY) = J\,\nabla_X Y, \qquad \nabla_U V = \nabla_V U$$
+
+Речима: **Лајбницово правило**; **сагласност са метриком** (скаларни производи се диференцирају као производи); четвртина обртаја $J$ је **паралелна**; и конексија је **без торзије** — $\nabla_U V = \nabla_V U$ је тангентни део од $f_{uv} = f_{vu}$. И поља ендоморфизама диференцирају се по Лајбницовом правилу (теорема 9.3): $(\nabla_X B)Y = \nabla_X(BY) - B\,\nabla_X Y$.
+
+За оријентисани ортонормирани репер $X_1$, $X_2 = JX_1$ цела конексија је спакована у једну 1-форму, $\omega(Z) = \langle\nabla_Z X_1, X_2\rangle$ — **угаону брзину** репера, како то каже књига:
+
+$$\nabla_Z X_1 = \omega(Z)\,X_2, \qquad \nabla_Z X_2 = -\omega(Z)\,X_1$$
+
+### В. Метрика одређује конексију (теорема 9.10)
+Сама сагласност са метриком и одсуство торзије дају
+
+$$\langle\nabla_U U, U\rangle = \tfrac12 E_u, \quad \langle \nabla_U U, V\rangle = F_u - \tfrac12 E_v, \quad \langle\nabla_U V, U\rangle = \tfrac12 E_v, \quad \langle \nabla_U V, V\rangle = \tfrac12 G_u$$
+
+и слично $\langle\nabla_V V, V\rangle = \tfrac12 G_v$, $\langle\nabla_V V, U\rangle = F_v - \tfrac12 G_u$. Решавање помоћу $g^{-1}$ даје $\nabla_U U$, $\nabla_U V = \nabla_V U$ и $\nabla_V V$ — класичне **Кристофелове (Christoffel) симболе** — а Лајбницово правило затим даје $\nabla_X Y$ за сва поља. **Закључак: изометричне површи имају исту Леви-Чивитину конексију**, ма колико различито изгледале у простору.
+
+### Г. Кодацијева (Codazzi) једначина (теорема 9.7)
+
+$$(\nabla_X A)\,Y = (\nabla_Y A)\,X$$
+
+*Идеја доказа*: $N_{uv} = N_{vu}$, тј. $d_U\big(df(AV)\big) = d_V\big(df(AU)\big)$. Раздвојте обе стране формулом из 4.А изнад: тангентни делови дају $\nabla_U(AV) = \nabla_V(AU)$, што је, заједно са $\nabla_U V = \nabla_V U$, тврђење за $X = U$, $Y = V$; линеарност обавља остатак. Значење: извод оператора облика је потпуно симетричан, па кривина не може произвољно да се мења од тачке до тачке.
+
+### Д. Гаусова једначина (теорема 9.8)
+Парцијални изводи функција комутирају. Коваријантни изводи векторских поља не комутирају — а одступање је тачно Гаусова кривина:
+
+$$\nabla_U\nabla_V Z - \nabla_V\nabla_U Z = -K\,\det(U, V)\,JZ$$
+
+*Идеја доказа*: упоредите тангентне делове од $d_U d_V\, df(Z) = d_V d_U\, df(Z)$. То даје
+
+$$\nabla_U\nabla_V Z - \nabla_V \nabla_U Z = \langle AV, Z\rangle\, AU - \langle AU, Z\rangle\, AV$$
+
+а идентитет из теореме 6.24 са $X = AU$, $Y = AV$, заједно са $\det(AU, AV) = \det A\cdot\det(U,V) = K\det(U,V)$, претвара десну страну у $-K\det(U,V)\,JZ$. Узимање $Z = V$ и скаларно множење са $U$ даје експлицитну формулу:
+
+$$K = \frac{\langle \nabla_U\nabla_V V - \nabla_V\nabla_U V,\ U\rangle}{EG - F^2}$$
+
+> 💡 **Интуиција**: пренесите тангентни вектор око сићушне петље, држећи га „што је могуће константнијим“ ($\nabla Z = 0$ дуж пута). Вратиће се заротиран за угао приближно једнак $K$ пута обухваћена површина. Сабирање овога по области даје холономију $\int K\,dA$ паралелног преноса — срце Гаус–Бонеове теореме на [следећој страници](36_dg_gauss_bonnet_closed.html).
+
+### Ђ. Theorema Egregium (§9.3)
+**Теорема (Гаус, 1827; теорема 9.9).** Ако две површи $f, \tilde f : M \to \mathbb{R}^3$ индукују исту Риманову метрику, оне имају исту Гаусову кривину $K : M \to \mathbb{R}$.
+
+*Доказ*: метрика одређује $\nabla$ (теорема 9.10); $\det$ и $J$ изграђени су од метрике (§6.4); а Гаусова једначина изражава $K$ само преко $\nabla$, $\det$ и $J$. ∎
+
+„Egregium“ значи „најизврснија“. $K = \kappa_1\kappa_2$ је дефинисана **екстринзички**, преко нормале која живи изван површи — а ипак је **интринзичка**: пљосната бића која живе у површи и умеју само да мере дужине могла би да је одреде. Појединачне $\kappa_1$, $\kappa_2$ и $H$ *нису* интринзичке: раван и цилиндар су изометрични, а ипак једно има $H = 0$, а друго $H = \tfrac{1}{2r}$.
+
+### Е. Решен пример: кривина само из метрике
+За **конформну** метрику $ds^2 = \lambda^2(du^2 + dv^2)$ (дакле $E = G = \lambda^2$, $F = 0$), израчунавање Кристофелових симбола из 4.В и њихово уметање у формулу из 4.Д даје класичну пречицу (није наведена у књизи, али је директна последица њеног излагања):
+
+$$K = -\frac{\Delta \log\lambda}{\lambda^2}, \qquad \Delta = \partial_u^2 + \partial_v^2$$
+
+* **Хиперболичка раван / псеудосфера**: $\lambda = 1/v$, $\Delta\log\lambda = \Delta(-\log v) = 1/v^2$, дакле $K = -1$ — вредност коју нам је нормала дала у 3.Е, сада без икаквог позивања на $\mathbb{R}^3$.
+* **Катеноид и хеликоид**: $\lambda = \cosh v$, $\Delta\log\cosh v = 1/\cosh^2 v$, дакле $K = -1/\cosh^4 v$ за *оба*. Увијено степениште има, тачку по тачку, тачно кривину сапунске опне.
+* **Раван и цилиндар**: $\lambda = 1$, дакле $K = 0$.
+
+### Ж. Последице које можете држати у рукама
+* **Нема савршене карте Земље.** Сфера полупречника $R$ има $K = 1/R^2$; лист папира има $K = 0$. Изометрија би чувала $K$, па ниједна карта ма ког дела глобуса, ма колико малог, не може све растојања да прикаже тачно. Сваки атлас прави компромис: Меркаторова (Mercator) пројекција чува углове, али надувава површине близу полова, а пројекције које чувају површину изобличавају облике.
+* **Трик са пицом.** Парче пице је равно, па је $K = \kappa_1\kappa_2 = 0$, а савијање без истезања то задржава на $0$. Савијте кору у облик слова U — сада је $\kappa_1 \ne 0$ попреко парчета — и кривина дуж парчета принудно је $\kappa_2 = 0$: врх не може да клоне. Валовити лимови су крути из истог разлога.
+* **Заглављена кожна закрпа.** На заобљеном додекаедру (сл. 9.2) $K$ је позитивна близу заобљених темена, а једнака нули на странама и дуж заобљених ивица. Закрпа која клизи морала би да носи свој образац кривине са собом — немогуће, па је заглављена. На псеудосфери ($K \equiv -1$), конусу и цилиндру ($K \equiv 0$) ништа не спречава клизање.
+
+> ⚠️ **Честа забуна**: Theorema Egregium даје *потребан* услов. Две површи чије се кривине могу ускладити тачку по тачку не морају бити изометричне. За **константну** кривину, међутим, класична Миндингова (Minding) теорема каже да су било које две површи са истом константном $K$ локално изометричне.
+
+> 🔗 **Додирне тачке са математиком**: коваријантни изводи и конексије, Кристофелови симболи, кривина као комутатор извода (дводимензионални Риманов тензор), услови интеграбилности система ПДЈ — Гаусова и Кодацијева једначина су управо услови под којима дата метрика и оператор облика потичу од стварне површи (Бонеова основна теорема теорије површи).
+
+---
+
+## 📊 5. Збирна табела
+
+| Појам | Математички објекат | Метода / теорема | Књига |
+| :--- | :--- | :--- | :--- |
+| Површ | $f : M \to \mathbb{R}^n$ са $\operatorname{rank} f' = 2$ | инваријантност у односу на репараметризацију | деф. 6.2, 6.5 |
+| Извод | $df(X) = f'(p)\hat X$ на $TM = M\times\mathbb{R}^2$ | правило ланца $d(f\circ\varphi) = df\circ d\varphi$ | теорема 6.13 |
+| Индукована метрика | $\langle X,Y\rangle_f = \langle df(X), df(Y)\rangle$; $E, F, G$ | Грамова матрица $g$ | деф. 6.14 |
+| Риманова област | било који глатки позитивно дефинитан $\langle\cdot,\cdot\rangle$ на $M$ | нпр. $(du^2+dv^2)/v^2$ | деф. 6.16 |
+| Форма површине, четвртина обртаја | $\det(U,V) = \sqrt{EG-F^2}$, $\langle JX, Y\rangle = \det(X,Y)$ | линеарна алгебра на $T_pM$ | теореме 6.22–6.24 |
+| Изометрија | једнаки $E, F, G$ | савијање без истезања | деф. 6.25 |
+| Инваријантни интеграл | 2-форма $\sigma$, $\int_M\sigma = \int_M\sigma(U,V)$ | формула смене променљивих | теорема 7.6 |
+| Површина | $\int_M \det = \int_M\sqrt{EG-F^2}$ | интеграција форме површине | деф. 7.7 |
+| Стокс | $\int_M d\omega = \int_{\partial M}\omega$ | Гринова теорема | теорема 7.15 |
+| Јединична нормала | $N = f_u\times f_v/\lvert f_u\times f_v\rvert$ | векторски производ | деф. 8.1 |
+| Оператор облика | $dN = df\circ A$, $[A] = g^{-1}b$ | самоадјунгован јер $f_{uv} = f_{vu}$ | теорема 8.4 |
+| Кривине | $\kappa_1, \kappa_2$, $H = \tfrac12\operatorname{tr}A$, $K = \det A$ | Ојлерова формула | деф. 8.7–8.9 |
+| Умбиличке тачке | $A = H\,I$ свуда | раван или округла сфера | теорема 8.12 |
+| Гаусова слика | $\sigma_N = K\det_f$ | покривена површина преко Стокса | теорема 8.18 |
+| Леви-Чивитина конексија | $d_X df(Y) = -\langle AX,Y\rangle N + df(\nabla_X Y)$ | раздвајање на нормални и тангентни део | деф. 9.1 |
+| Кодацијева једначина | $(\nabla_X A)Y = (\nabla_Y A)X$ | $N_{uv} = N_{vu}$ | теорема 9.7 |
+| Гаусова једначина | $\nabla_U\nabla_V Z - \nabla_V\nabla_U Z = -K\det(U,V)JZ$ | трећи изводи комутирају | теорема 9.8 |
+| Theorema Egregium | $K$ зависи само од метрике | метрика $\to\nabla\to K$ | теореме 9.9–9.10 |
+
+---
+
+## 🧪 6. Проверите разумевање
+
+* Зашто интеграл функције по површи не може просто бити $\int_M h\,du\,dv$? — *Мења се при репараметризацији за јакобијан $\det\varphi'$; множење формом површине претвара $h$ у 2-форму $h\det$, чији је интеграл инваријантан.*
+* Цилиндар има $\kappa_1 = \tfrac1r$, а ипак је изометричан равни. Зашто то није у супротности са Theorema Egregium? — *Само је $K = \kappa_1\kappa_2$ интринзичка, а $\kappa_2 = 0$ даје $K = 0$, исто као за раван.*
+* Колика је тотална кривина $\int K\det$ округле сфере полупречника $5$? — *$4\pi$, површина јединичне сфере, јер Гаусово пресликавање покрива $S^2$ тачно једном, без обзира на полупречник.*
+* Где је на торусу $K$ негативна и зашто тотална кривина износи нула? — *На унутрашњој половини, где је $\cos v < 0$; нормале спољашње половине покривају сферу једном позитивно, а нормале унутрашње једном негативно.*
+* Које површи у $\mathbb{R}^3$ имају само умбиличке тачке? — *Делови равни и округлих сфера (теорема 8.12).*
+* Зашто савијено парче пице не клоне? — *Савијање чува $K = \kappa_1\kappa_2 = 0$; савијање коре даје $\kappa_1 \ne 0$ попреко парчета, па кривина дуж њега мора бити $0$.*
+
+> 🔗 **Везе на овом сајту**: хиперболичка метрика $(du^2+dv^2)/v^2$ псеудосфере је модел полуравни са [странице о Поенкареовом диску](02_poincare_curves.html); трактриса и Белтрамијева (Beltrami) псеудосфера појављују се на [страници о потери](03_pursuit_geometry.html); тотална кривина и Ојлерова карактеристика срећу се у [Гаус–Бонеовој теореми](06_gauss_bonnet.html) и њеном потпуном доказу на [следећој страници Дела IV](36_dg_gauss_bonnet_closed.html); конексија „диференцирај, па пројектуј“ поново се јавља као Беријева конексија на [страници о Борн–Опенхајмеру](24_qm_born_oppenheimer_berry.html); геометрије константне кривине воде до [Терстонових (Thurston) осам геометрија](07_thurston_geometries.html).
+</script>
+
+</body>
+</html>
