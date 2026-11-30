@@ -4,272 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Geometry, Flow & Topology Suite - Gauss-Bonnet</title>
-    <!-- Google Fonts -->
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- KaTeX for Math Rendering -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
 
-    <!-- Marked for Markdown Parsing -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <!-- Centralized Navigation Component -->
-    <script src="nav.js" defer></script>
-
-    <style>
-        :root {
-            --bg-dark: #0a0e17;
-            --card-bg: rgba(22, 31, 49, 0.7);
-            --card-border: rgba(255, 255, 255, 0.08);
-            --accent-cyan: #38bdf8;
-            --accent-purple: #a855f7;
-            --accent-pink: #ec4899;
-            --accent-emerald: #10b981;
-            --accent-gold: #fbbf24;
-            --text-main: #f3f4f6;
-            --text-muted: #9ca3af;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            line-height: 1.7;
-            background-image: 
-                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12) 0%, transparent 40%),
-                radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.12) 0%, transparent 40%);
-            background-attachment: fixed;
-            padding: 2rem;
-        }
-
-        .container {
-            max-width: 1060px;
-            margin: 0 auto;
-        }
-
-        header {
-            text-align: center;
-            padding: 2.5rem 1.5rem 2rem;
-            margin-bottom: 2rem;
-            background: var(--card-bg);
-            backdrop-filter: blur(16px);
-            border: 1px solid var(--card-border);
-            border-radius: 24px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-        }
-
-        header h1 {
-            font-family: 'Outfit', sans-serif;
-            font-size: 2.3rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 0.5rem;
-            letter-spacing: -0.02em;
-        }
-
-        header p {
-            color: var(--text-muted);
-            font-size: 1.05rem;
-            max-width: 760px;
-            margin: 0 auto 1.5rem;
-        }
-
-        /* Navigation Tabs */
-        .tab-nav {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 0.45rem;
-            margin-top: 1rem;
-        }
-
-        .tab-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--card-border);
-            color: var(--text-muted);
-            padding: 0.5rem 0.9rem;
-            border-radius: 9999px;
-            font-family: 'Outfit', sans-serif;
-            font-weight: 600;
-            font-size: 0.8rem;
-            cursor: pointer;
-            text-decoration: none;
-            transition: all 0.25s ease;
-            display: inline-block;
-        }
-
-        .tab-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-        }
-
-        .tab-btn.active {
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
-            border-color: var(--accent-cyan);
-            color: var(--accent-cyan);
-            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
-        }
-
-        .content-card {
-            background: var(--card-bg);
-            backdrop-filter: blur(16px);
-            border: 1px solid var(--card-border);
-            border-radius: 24px;
-            padding: 3rem;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-        }
-
-        /* Typography & Rendered Elements */
-        h1, h2, h3, h4 {
-            font-family: 'Outfit', sans-serif;
-            color: #ffffff;
-            margin-top: 2rem;
-            margin-bottom: 1rem;
-            font-weight: 700;
-        }
-
-        h2 {
-            font-size: 1.75rem;
-            border-bottom: 1px solid var(--card-border);
-            padding-bottom: 0.5rem;
-            color: var(--accent-cyan);
-        }
-
-        h3 {
-            font-size: 1.3rem;
-            color: var(--accent-purple);
-        }
-
-        p {
-            margin-bottom: 1.25rem;
-            font-size: 1.05rem;
-            color: #e5e7eb;
-        }
-
-        ul, ol {
-            margin-bottom: 1.25rem;
-            padding-left: 1.5rem;
-        }
-
-        li {
-            margin-bottom: 0.5rem;
-        }
-
-        code {
-            font-family: 'Fira Code', monospace;
-            background: rgba(0, 0, 0, 0.4);
-            padding: 0.2rem 0.4rem;
-            border-radius: 6px;
-            font-size: 0.9em;
-            color: var(--accent-cyan);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        pre {
-            background: rgba(5, 8, 15, 0.9);
-            padding: 1.25rem;
-            border-radius: 12px;
-            overflow-x: auto;
-            border: 1px solid var(--card-border);
-            margin-bottom: 1.5rem;
-        }
-
-        pre code {
-            background: none;
-            padding: 0;
-            border: none;
-            color: #f3f4f6;
-        }
-
-        blockquote {
-            border-left: 4px solid var(--accent-purple);
-            background: rgba(168, 85, 247, 0.08);
-            padding: 1rem 1.5rem;
-            border-radius: 0 12px 12px 0;
-            margin-bottom: 1.5rem;
-            font-style: italic;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 2rem;
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid var(--card-border);
-        }
-
-        th, td {
-            padding: 1rem;
-            text-align: left;
-        }
-
-        th {
-            background: rgba(30, 41, 59, 0.9);
-            color: var(--accent-cyan);
-            font-weight: 600;
-        }
-
-        tr:nth-child(even) {
-            background: rgba(255, 255, 255, 0.02);
-        }
-
-        tr:hover {
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .katex-display {
-            overflow-x: auto;
-            overflow-y: hidden;
-            padding: 0.75rem 0;
-            margin: 1rem 0;
-            background: rgba(0, 0, 0, 0.25);
-            border-radius: 12px;
-            border: 1px solid rgba(56, 189, 248, 0.15);
-        }
-
-        .katex {
-            font-size: 1.15em;
-            color: #f0f9ff;
-        }
-
-        hr {
-            border: none;
-            height: 1px;
-            background: var(--card-border);
-            margin: 2.5rem 0;
-        }
-
-        footer {
-            text-align: center;
-            margin-top: 3rem;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-    </style>
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
 </head>
-<body>
-    <div class="container">
-        <header>
-            <h1>Geometry, Flow & Topology Suite</h1>
-            <p>Interactive Visualizer & Field Guide for Differential Geometry, Kinematics & Topology.</p>
-            <div class="tab-nav" id="tab-nav"></div>
-        </header>
+<body data-page="06_gauss_bonnet.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
 
-        <main class="content-card" id="content">
-            <!-- Rendered Document Content -->
-            <script type="text/markdown" id="doc-source">
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
 # The Gauss-Bonnet Theorem, Hyperbolic Area Defect & Map Coloring
 
 $$\iint_M K \, dA + \oint_{\partial M} k_g \, ds = 2\pi \chi(M)$$
@@ -380,46 +137,119 @@ $$\int_M e(\Omega) = (2\pi)^n \chi(M)$$
 > * $n$: Half dimension of manifold ($\dim M = 2n$)
 > * $\chi(M)$: Global topological Euler characteristic
             </script>
-        </main>
 
-        <footer>
-            Generated by Antigravity • Rendered with KaTeX & Marked
-        </footer>
-    </div>
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# Гаус–Бонеова теорема, хиперболички дефект површине и бојење мапа
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const rawMarkdown = document.getElementById('doc-source').textContent.trim();
-            const contentEl = document.getElementById('content');
-            
-            if (typeof marked !== 'undefined' && typeof marked.parse === 'function') {
-                contentEl.innerHTML = marked.parse(rawMarkdown);
-            } else if (typeof marked === 'function') {
-                contentEl.innerHTML = marked(rawMarkdown);
-            }
+$$\iint_M K \, dA + \oint_{\partial M} k_g \, ds = 2\pi \chi(M)$$
 
-            function tryRenderMath() {
-                if (typeof renderMathInElement === 'function') {
-                    try {
-                        renderMathInElement(contentEl, {
-                            delimiters: [
-                                {left: '$$', right: '$$', display: true},
-                                {left: '$', right: '$', display: false},
-                                {left: '\\(', right: '\\)', display: false},
-                                {left: '\\[', right: '\\]', display: true}
-                            ],
-                            throwOnError : false
-                        });
-                    } catch (err) {
-                        console.warn('KaTeX render error:', err);
-                    }
-                }
-            }
+> 📌 **Индекс параметара**:
+> * $M$: Дводимензионална компактна Риманова многострукост (површ)
+> * $K$: Унутрашња Гаусова кривина ($K = \kappa_1 \kappa_2$)
+> * $dA$: Елемент површине на површи
+> * $\partial M$: Гранична крива многострукости
+> * $k_g$: Геодезијска кривина дуж границе ($k_g = 0$ за геодезијске линије)
+> * $ds$: Диференцијални елемент дужине лука
+> * $\chi(M)$: Тополошка Ојлерова карактеристика ($V - E + F = 2(1-g)$)
 
-            tryRenderMath();
-            setTimeout(tryRenderMath, 150);
-            setTimeout(tryRenderMath, 500);
-        });
-    </script>
+---
+
+## 📐 1. Дефект површине хиперболичког троугла и теорема о угаоном дефекту
+
+У **хиперболичкој геометрији**, са константном негативном Гаусовом кривином $K = -1$, Гаус–Бонеова теорема открива запањујућу фундаменталну везу: **Површина хиперболичког троугла директно је једнака његовом угаоном дефекту ($\delta$)!**
+
+За сваки геодезијски троугао $T$ са унутрашњим угловима $\alpha, \beta, \gamma$:
+
+$$\iint_T K \, dA + (\pi - \alpha) + (\pi - \beta) + (\pi - \gamma) = 2\pi$$
+
+Пошто је $K = -1$:
+
+$$-\text{Area}(T) + 3\pi - (\alpha + \beta + \gamma) = 2\pi \implies \text{Area}(T) = \pi - (\alpha + \beta + \gamma)$$
+
+$$\text{Area}(T) = \delta(T) = \pi - (\alpha + \beta + \gamma)$$
+
+> 📌 **Индекс параметара**:
+> * $\text{Area}(T)$: Хиперболичка површина геодезијског троугла $T$
+> * $\delta(T) = \pi - (\alpha + \beta + \gamma)$: Угаони дефект (разлика између $\pi$ и збира унутрашњих углова)
+> * $\alpha, \beta, \gamma$: Унутрашњи углови геодезијског троугла, мерени у радијанима
+
+---
+
+## 🌌 2. Идеални троуглови: максимална површина у хиперболичком простору
+
+Шта се дешава ако се сва 3 темена троугла потисну скроз до границе у бесконачности ($\partial \mathbb{D}^2$)?
+
+На граници у бесконачности геодезијске линије постају асимптотске, због чега се сви унутрашњи углови смањују на нулу:
+
+$$\alpha = \beta = \gamma = 0$$
+
+Заменом $\alpha = \beta = \gamma = 0$ у Гаус–Бонеову једначину дефекта површине добија се:
+
+$$\text{Area}(T_{\text{ideal}}) = \pi - (0 + 0 + 0) = \pi$$
+
+> **Фундаментална теорема**: Сваки идеални троугао у хиперболичкој геометрији — без обзира на положај или облик — има **ТАЧНО ИСТУ КОНАЧНУ ПОВРШИНУ ОД $\pi$**!
+
+---
+
+## 🧮 3. Примена: израчунавање несвојствених интеграла до бесконачности
+
+Гаус–Бонеову теорему о хиперболичком дефекту површине можемо искористити за израчунавање сложених дводимензионалних несвојствених двоструких интеграла над неограниченим, бесконачним областима — без мукотрпних интегралних трансформација!
+
+У **Поенкареовом моделу горње полуравни** $\mathbb{H}^2 = \{ (x, y) \in \mathbb{R}^2 \mid y > 0 \}$ метрика је:
+
+$$ds^2 = \frac{dx^2 + dy^2}{y^2} \implies dA = \frac{dx \, dy}{y^2}$$
+
+Посматрајмо идеални троугао $T_{\text{ideal}}$ ограничен вертикалним правама $x = -1$, $x = 1$ и геодезијском полукружницом $y = \sqrt{1 - x^2}$, који се протеже до бесконачности ($y \to \infty$).
+
+Израчунајмо његову површину као несвојствени двоструки интеграл:
+
+$$\text{Area}(T) = \iint_T \frac{dx \, dy}{y^2} = \int_{-1}^1 \left( \int_{\sqrt{1-x^2}}^\infty \frac{dy}{y^2} \right) dx$$
+
+Решавамо унутрашњи интеграл:
+
+$$\int_{\sqrt{1-x^2}}^\infty \frac{dy}{y^2} = \left[ -\frac{1}{y} \right]_{\sqrt{1-x^2}}^\infty = 0 - \left( -\frac{1}{\sqrt{1-x^2}} \right) = \frac{1}{\sqrt{1-x^2}}$$
+
+Враћамо резултат у спољашњи интеграл:
+
+$$\text{Area}(T) = \int_{-1}^1 \frac{dx}{\sqrt{1-x^2}} = \left[ \arcsin(x) \right]_{-1}^1 = \arcsin(1) - \arcsin(-1) = \frac{\pi}{2} - \left(-\frac{\pi}{2}\right) = \pi \quad \blacksquare$$
+
+> **Геометријска магија**: Диференцијална геометрија угаоног дефекта ($\delta = \pi$) тренутно предвиђа да је несвојствени интеграл $\int_{-1}^1 \frac{dx}{\sqrt{1-x^2}} = \pi$!
+
+---
+
+## 🔗 4. Извођење: Ојлерова формула $\leftrightarrow$ Гаус–Боне $\leftrightarrow$ бојење мапа
+
+Како то да је дискретно пребројавање код полиедара ($V - E + F$) једнако непрекидној интеграцији кривине ($\iint_M K dA$)?
+
+1. **Триангулишите површ $M$**: Поделите површ на $F$ геодезијских троуглова, $E$ ивица и $V$ темена.
+2. **Дефицит збира углова**: На закривљеној површи збир унутрашњих углова у троуглу $j$ износи:
+$$\sum_{\text{angles in } T_j} \alpha = \pi + \iint_{T_j} K \, dA \implies \text{Total Sum} = F \cdot \pi + \iint_M K \, dA$$
+
+3. **Збир око темена**: Око сваког темена збир углова износи $2\pi \implies 2\pi V = F\pi + \iint_M K dA$.
+4. **Ограничење ивица ($3F = 2E$)**: Заменом $F\pi = 2\pi(E - F)$ добија се:
+
+$$\iint_M K \, dA = 2\pi(V - E + F) = 2\pi \chi(M) \quad \blacksquare$$
+
+Директном заменом $\chi(M) = \frac{1}{2\pi}\iint_M K dA$ у **формулу Персија Хивуда** (Percy Heawood) добија се тачна хроматска граница за било коју мапу:
+
+$$\chi(\text{Surface}) = \left\lfloor \frac{7 + \sqrt{49 - 24\chi(M)}}{2} \right\rfloor = \left\lfloor \frac{7 + \sqrt{49 - \frac{12}{\pi}\iint_M K dA}}{2} \right\rfloor$$
+
+---
+
+## 📜 Theorema Egregium и Шијинг-Шен Черн
+Године 1827. **Карл Фридрих Гаус** (Carl Friedrich Gauss) објавио је своју *Theorema Egregium* („Изванредну теорему“), доказавши да је Гаусова кривина $K$ **унутрашња** — мрав који гмиже по површи може да измери $K$ а да никада не погледа у тродимензионални простор!
+
+Године 1944. на IAS-у у Принстону **Шијинг-Шен Черн** (Shiing-Shen Chern) дао је први унутрашњи доказ вишедимензионалне **Гаус–Боне–Чернове теореме** за многострукости парне димензије $2n$:
+
+$$\int_M e(\Omega) = (2\pi)^n \chi(M)$$
+
+> 📌 **Индекс параметара**:
+> * $M$: Глатка $2n$-димензионална компактна Риманова многострукост
+> * $e(\Omega)$: Пфафијанска Ојлерова форма, конструисана из матрице 2-форми кривине $\Omega$
+> * $n$: Половина димензије многострукости ($\dim M = 2n$)
+> * $\chi(M)$: Глобална тополошка Ојлерова карактеристика
+</script>
+
 </body>
 </html>

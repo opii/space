@@ -1,0 +1,773 @@
+/**
+ * Geometry, Flow & Topology Suite — shared page runtime.
+ *
+ * Single source of truth for: chapter registry & reading order, bilingual UI
+ * strings (English / Serbian Cyrillic), page chrome (top bar, sidebar, table of
+ * contents, prev/next), and Markdown + KaTeX rendering.
+ *
+ * Each page only declares <body data-page="file.html"> and its content as
+ *   <script type="text/markdown" data-lang="en"> … </script>
+ *   <script type="text/markdown" data-lang="sr"> … </script>   (optional)
+ */
+(function () {
+    'use strict';
+
+    /* ------------------------------------------------------------------ Registry */
+
+    const PARTS = {
+        I: {
+            en: { label: 'Part I', title: 'Geometry, Topology & Physics' },
+            sr: { label: 'Део I', title: 'Геометрија, топологија и физика' }
+        },
+        II: {
+            en: { label: 'Part II', title: 'AI & Deep Learning Discoveries' },
+            sr: { label: 'Део II', title: 'Вештачка интелигенција и открића дубоког учења' }
+        }
+    };
+
+    // Reading order (prev/next follows this list).
+    const CHAPTERS = [
+        { file: 'index.html', part: null, emoji: '📖', hue: 265,
+          en: 'Master Textbook Plan', sr: 'Главни план уџбеника',
+          keys: { en: 'Book architecture · 15 acts', sr: 'Архитектура књиге · 15 чинова' } },
+        { file: '02_poincare_curves.html', part: 'I', emoji: '🌐', hue: 235,
+          en: 'Poincaré Models & Drawings', sr: 'Поенкареови модели и цртежи',
+          keys: { en: 'Hyperbolic disk · geodesics · Escher', sr: 'Хиперболички диск · геодезијске линије · Ешер' } },
+        { file: '03_pursuit_geometry.html', part: 'I', emoji: '🐺', hue: 30,
+          en: 'Pursuit & Jacobi Fields', sr: 'Потера и Јакобијева поља',
+          keys: { en: 'Pursuit curves · tractrix · Jacobi fields', sr: 'Криве потере · трактриса · Јакобијева поља' } },
+        { file: '05_fractals.html', part: 'I', emoji: '🌀', hue: 150,
+          en: 'Fractals', sr: 'Фрактали',
+          keys: { en: 'Self-similarity · Hausdorff dimension', sr: 'Самосличност · Хаусдорфова димензија' } },
+        { file: '06_gauss_bonnet.html', part: 'I', emoji: '🌶️', hue: 18,
+          en: 'Gauss-Bonnet', sr: 'Гаус–Боне',
+          keys: { en: 'Curvature · Euler characteristic · area defect', sr: 'Кривина · Ојлерова карактеристика · дефект површине' } },
+        { file: '07_thurston_geometries.html', part: 'I', emoji: '📐', hue: 290,
+          en: 'Thurston 8', sr: 'Терстонових 8',
+          keys: { en: 'Eight model geometries · classification', sr: 'Осам модел-геометрија · класификација' } },
+        { file: '08_perelman_poincare.html', part: 'I', emoji: '🌌', hue: 255,
+          en: 'Perelman & Poincaré', sr: 'Перелман и Поенкаре',
+          keys: { en: 'Ricci flow · Poincaré conjecture', sr: 'Ричијев ток · Поенкареова хипотеза' } },
+        { file: '09_map_coloring.html', part: 'I', emoji: '🎨', hue: 340,
+          en: 'Map Coloring & 4-Color', sr: 'Бојење мапа и 4 боје',
+          keys: { en: 'Four Color Theorem · Heawood · surfaces', sr: 'Теорема о четири боје · Хивуд · површи' } },
+        { file: '10_topological_gluing.html', part: 'I', emoji: '🧵', hue: 55,
+          en: 'Topological Gluing & Surgery', sr: 'Тополошко лепљење и хирургија',
+          keys: { en: 'Connected sums · surgery · obstructions', sr: 'Повезане суме · хирургија · опструкције' } },
+        { file: '11_schwarzschild_kerr_relativity.html', part: 'I', emoji: '🌌', hue: 275,
+          en: 'Schwarzschild & Kerr GR', sr: 'Шварцшилд и Кер (ОТР)',
+          keys: { en: 'Black holes · Riemann curvature · WWI history', sr: 'Црне рупе · Риманова кривина · историја из Првог светског рата' } },
+        { file: '12_pulsars_kerr_observables.html', part: 'I', emoji: '⚡', hue: 205,
+          en: 'Pulsars & Kerr Observables', sr: 'Пулсари и Керове опсервабле',
+          keys: { en: 'ISCO · Lense–Thirring · pulsar timing', sr: 'ISCO · Ленсе–Тиринг · тајминг пулсара' } },
+        { file: '13_spin_orbit_coupling.html', part: 'I', emoji: '⚛️', hue: 185,
+          en: 'Spin-Orbit Coupling', sr: 'Спин-орбитна спрега',
+          keys: { en: 'L·S · Thomas precession · fine structure', sr: 'L·S · Томасова прецесија · фина структура' } },
+        { file: '14_string_theory_dimensions.html', part: 'I', emoji: '🎻', hue: 305,
+          en: 'String Theory & Dimensions', sr: 'Теорија струна и димензије',
+          keys: { en: '26D & 10D · Calabi–Yau · M-theory', sr: '26D и 10D · Калаби–Јау · М-теорија' } },
+        { file: '15_fields_medal_laureates.html', part: 'I', emoji: '🏅', hue: 75,
+          en: 'Fields Medal Laureates', sr: 'Добитници Филдсове медаље',
+          keys: { en: 'History · laureates · breakthroughs', sr: 'Историја · добитници · открића' } },
+        { file: '17_lagrangian_mechanics_inertia.html', part: 'I', emoji: '⚙️', hue: 65,
+          en: 'Lagrangian Mechanics & Inertia', sr: 'Лагранжева механика и инерција',
+          keys: { en: 'Euler–Lagrange · inertia tensor · heavy top', sr: 'Ојлер–Лагранж · тензор инерције · тешка чигра' } },
+        { file: '18_hamiltonian_quantum_transition.html', part: 'I', emoji: '🌌', hue: 295,
+          en: 'Hamiltonian & Quantum Transition', sr: 'Хамилтонијан и прелаз у квантно',
+          keys: { en: 'Phase space · Poisson brackets · quantization', sr: 'Фазни простор · Пуасонове заграде · квантизација' } },
+        { file: '19_many_particle_born_oppenheimer.html', part: 'I', emoji: '🧬', hue: 160,
+          en: 'Many-Particle & Born-Oppenheimer', sr: 'Више честица и Борн–Опенхајмер',
+          keys: { en: 'Schrödinger operators · PES · Slater determinants', sr: 'Шредингерови оператори · PES · Слејтерове детерминанте' } },
+        { file: '04_ai_calculus_adam.html', part: 'II', emoji: '⚡', hue: 350,
+          en: 'Calculus & ADAM Optimizer', sr: 'Диференцијални рачун и ADAM',
+          keys: { en: 'Gradients · Hessian · momentum', sr: 'Градијенти · хесијан · момент' } },
+        { file: '16_ai_deep_learning_geometry.html', part: 'II', emoji: '🤖', hue: 15,
+          en: 'CNNs & Latent Geometry', sr: 'CNN мреже и латентна геометрија',
+          keys: { en: 'Convolutions · backprop · attention', sr: 'Конволуције · пропагација уназад · пажња' } }
+    ];
+
+    /* ------------------------------------------------------------------ UI strings */
+
+    const I18N = {
+        en: {
+            htmlLang: 'en',
+            site: 'Geometry, Flow & Topology Suite',
+            tagline: 'Interactive Visualizer & Field Guide for Differential Geometry, Kinematics & Topology.',
+            skip: 'Skip to content',
+            menu: 'Open chapter list',
+            langGroup: 'Language',
+            filter: 'Filter chapters…',
+            noMatch: 'No chapters match.',
+            chapters: 'Chapters',
+            onThisPage: 'On this page',
+            prev: 'Previous',
+            next: 'Next',
+            readTime: (n) => `${n} min read`,
+            sections: (n) => `${n} sections`,
+            startReading: 'Start reading',
+            masterPlan: 'Read the master plan',
+            statChapters: (n) => `<b>${n}</b> chapters`,
+            statParts: '<b>2</b> parts',
+            statLangs: '<b>English</b> · <b lang="sr-Cyrl">Српски</b>',
+            chapterCount: (n) => (n === 1 ? '1 chapter' : `${n} chapters`),
+            missing: 'This chapter has not been translated into Serbian yet — showing the English original.',
+            copied: 'Link copied',
+            copyLink: 'Copy link to this section',
+            toTop: 'Back to top',
+            footer: 'Generated by Antigravity • Rendered with KaTeX & Marked',
+            footerLang: 'Also available in Serbian (Cyrillic)'
+        },
+        sr: {
+            htmlLang: 'sr-Cyrl',
+            site: 'Геометрија, ток и топологија',
+            tagline: 'Интерактивни визуелизатор и приручник за диференцијалну геометрију, кинематику и топологију.',
+            skip: 'Пређи на садржај',
+            menu: 'Отвори листу поглавља',
+            langGroup: 'Језик',
+            filter: 'Претражи поглавља…',
+            noMatch: 'Нема поглавља која одговарају.',
+            chapters: 'Поглавља',
+            onThisPage: 'На овој страни',
+            prev: 'Претходно',
+            next: 'Следеће',
+            readTime: (n) => `${n} мин читања`,
+            sections: (n) => `${n} ${plural(n, 'одељак', 'одељка', 'одељака')}`,
+            startReading: 'Почни читање',
+            masterPlan: 'Погледај главни план',
+            statChapters: (n) => `<b>${n}</b> ${plural(n, 'поглавље', 'поглавља', 'поглавља')}`,
+            statParts: '<b>2</b> дела',
+            statLangs: '<b lang="en">English</b> · <b>српски</b>',
+            chapterCount: (n) => `${n} ${plural(n, 'поглавље', 'поглавља', 'поглавља')}`,
+            missing: 'Ово поглавље још није преведено на српски — приказује се оригинал на енглеском.',
+            copied: 'Линк је копиран',
+            copyLink: 'Копирај линк до овог одељка',
+            toTop: 'Назад на врх',
+            footer: 'Генерисао Antigravity • Приказ: KaTeX и Marked',
+            footerLang: 'Доступно и на енглеском'
+        }
+    };
+
+    function plural(n, one, few, many) {
+        const m10 = n % 10, m100 = n % 100;
+        if (m10 === 1 && m100 !== 11) return one;
+        if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+        return many;
+    }
+
+    /* ------------------------------------------------------------------ Icons */
+
+    const ICON = {
+        menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
+        search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',
+        link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
+        left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>',
+        right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>',
+        down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>',
+        up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+        list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>',
+        info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>'
+    };
+
+    /** Poincaré-disk mark: boundary circle + hyperbolic geodesics (arcs orthogonal to the boundary). */
+    function diskSVG(className, geodesics) {
+        const c = 50, R = 46;
+        const pt = (a) => [c + R * Math.cos(a), c + R * Math.sin(a)];
+        let paths = '';
+        geodesics.forEach(([a0, a1, op, w]) => {
+            const a = (a0 * Math.PI) / 180, b = (a1 * Math.PI) / 180;
+            const half = (b - a) / 2;
+            const r = R * Math.tan(half);
+            const [x0, y0] = pt(a), [x1, y1] = pt(b);
+            paths += `<path d="M${x0.toFixed(2)} ${y0.toFixed(2)}A${r.toFixed(2)} ${r.toFixed(2)} 0 0 0 ${x1.toFixed(2)} ${y1.toFixed(2)}" stroke-opacity="${op}" stroke-width="${w}"/>`;
+        });
+        return `<svg class="${className}" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">` +
+            `<circle cx="50" cy="50" r="46" stroke-width="${geodesics.length > 6 ? 0.9 : 6}" stroke-opacity="${geodesics.length > 6 ? 0.55 : 1}"/>${paths}</svg>`;
+    }
+
+    const BRAND_MARK = diskSVG('brand-mark', [[200, 320, 1, 5], [-30, 100, 1, 5], [110, 190, 0.55, 5]]);
+
+    function heroArt() {
+        const g = [];
+        for (let k = 0; k < 12; k++) {
+            const a = k * 30;
+            g.push([a, a + 150, 0.5, 0.7]);
+            g.push([a + 15, a + 75, 0.85, 0.9]);
+        }
+        for (let k = 0; k < 6; k++) g.push([k * 60 + 5, k * 60 + 35, 1, 1.1]);
+        return diskSVG('hero-art', g);
+    }
+
+    /* ------------------------------------------------------------------ State */
+
+    const body = document.body;
+    const pageFile = body.dataset.page || location.pathname.split('/').pop() || 'index.html';
+    const chapterIndex = Math.max(0, CHAPTERS.findIndex((c) => c.file === pageFile));
+    const chapter = CHAPTERS[chapterIndex];
+    const isHome = chapter.file === 'index.html';
+
+    const sources = {};
+    document.querySelectorAll('script[type="text/markdown"]').forEach((el) => {
+        const lang = el.dataset.lang || 'en';
+        sources[lang] = el.textContent.replace(/^\n/, '').replace(/\s+$/, '');
+    });
+
+    const STORAGE_KEY = 'gft-lang';
+    let lang = detectLanguage();
+
+    function detectLanguage() {
+        const q = new URLSearchParams(location.search).get('lang');
+        if (q === 'en' || q === 'sr') return q;
+        try {
+            const s = localStorage.getItem(STORAGE_KEY);
+            if (s === 'en' || s === 'sr') return s;
+        } catch (e) { /* storage unavailable */ }
+        const nav = (navigator.languages || [navigator.language || '']).join(',').toLowerCase();
+        return /(^|,)sr\b/.test(nav) ? 'sr' : 'en';
+    }
+
+    const t = () => I18N[lang];
+    const label = (c) => c[lang] || c.en;
+    const hrefFor = (c) => `${c.file}?lang=${lang}`;
+    const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+    /* ------------------------------------------------------------------ Markdown + math */
+
+    /**
+     * Pull $…$ and $$…$$ out before Markdown parsing so that Markdown escapes
+     * (\{ \, \\ …) and emphasis rules (_ *) can't corrupt the LaTeX.
+     */
+    function splitMath(md) {
+        const math = [];
+        let text = '';
+        let i = 0;
+        const n = md.length;
+        const token = () => `${math.length - 1}`;
+        while (i < n) {
+            const atLineStart = i === 0 || md[i - 1] === '\n';
+            if (atLineStart && (md.startsWith('```', i) || md.startsWith('~~~', i))) {
+                const fence = md.slice(i, i + 3);
+                const close = md.indexOf('\n' + fence, i + 3);
+                let end = close === -1 ? n : md.indexOf('\n', close + 1);
+                if (end === -1) end = n;
+                text += md.slice(i, end);
+                i = end;
+                continue;
+            }
+            const c = md[i];
+            if (c === '\\' && md[i + 1] === '$') { text += '\\$'; i += 2; continue; }
+            if (c === '`') {
+                let j = i;
+                while (md[j] === '`') j++;
+                const ticks = md.slice(i, j);
+                const close = md.indexOf(ticks, j);
+                if (close !== -1) { text += md.slice(i, close + ticks.length); i = close + ticks.length; continue; }
+                text += ticks; i = j; continue;
+            }
+            if (c === '$' && md[i + 1] === '$') {
+                const close = md.indexOf('$$', i + 2);
+                if (close !== -1) {
+                    math.push({ tex: md.slice(i + 2, close), display: true });
+                    text += token();
+                    i = close + 2;
+                    continue;
+                }
+            }
+            if (c === '$' && i + 1 < n && !/\s/.test(md[i + 1])) {
+                let k = i + 1;
+                let found = -1;
+                while (k < n && md[k] !== '\n') {
+                    if (md[k] === '\\') { k += 2; continue; }
+                    if (md[k] === '$') {
+                        if (!/\s/.test(md[k - 1]) && !/\d/.test(md[k + 1] || '')) found = k;
+                        break;
+                    }
+                    k++;
+                }
+                if (found !== -1) {
+                    math.push({ tex: md.slice(i + 1, found), display: false });
+                    text += token();
+                    i = found + 1;
+                    continue;
+                }
+            }
+            text += c;
+            i++;
+        }
+        return { text, math };
+    }
+
+    const texCache = new Map();
+    function renderTex(m) {
+        const key = (m.display ? 'D' : 'I') + m.tex;
+        if (texCache.has(key)) return texCache.get(key);
+        let html;
+        if (window.katex) {
+            try {
+                html = window.katex.renderToString(m.tex, { displayMode: m.display, throwOnError: false, strict: 'ignore' })
+                    // KaTeX 0.16.x emits "z\nMM…" for tall \lfloor paths; browsers reject the duplicated M.
+                    .replace(/d='([^']*)'/g, (all, d) => `d='${d.replace(/MM/g, 'M')}'`);
+            } catch (e) {
+                html = `<code class="math-error">${escapeHtml(m.tex)}</code>`;
+            }
+        } else {
+            html = `<code>${escapeHtml((m.display ? '$$' : '$') + m.tex + (m.display ? '$$' : '$'))}</code>`;
+        }
+        texCache.set(key, html);
+        return html;
+    }
+
+    function markdownToHtml(md) {
+        // Inline <svg> diagrams contain blank lines, which end a raw-HTML block in
+        // Markdown and spill the rest of the drawing out as paragraphs. Park them.
+        const svgs = [];
+        const withoutSvg = md.replace(/<svg\b[\s\S]*?<\/svg>/g, (svg) => {
+            svgs.push(svg);
+            return `${svgs.length - 1}`;
+        });
+        const { text, math } = splitMath(withoutSvg);
+        let html;
+        if (window.marked && typeof window.marked.parse === 'function') {
+            html = window.marked.parse(text, { gfm: true });
+        } else {
+            html = `<pre>${escapeHtml(text)}</pre>`;
+        }
+        return html
+            .replace(/(\d+)/g, (_, idx) => renderTex(math[+idx]))
+            .replace(/(\d+)/g, (_, idx) => svgs[+idx]);
+    }
+
+    /** Post-process rendered HTML: ids, anchors, tables, figures, callouts. */
+    function enhance(root) {
+        let h2 = 0, h3 = 0;
+        root.querySelectorAll('h1, h2, h3').forEach((h) => {
+            if (h.tagName === 'H2') { h2++; h3 = 0; h.id = `section-${h2}`; }
+            else if (h.tagName === 'H3') { h3++; h.id = `section-${h2}-${h3}`; }
+            else return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'anchor';
+            btn.setAttribute('aria-label', t().copyLink);
+            btn.innerHTML = ICON.link;
+            btn.addEventListener('click', () => copySectionLink(h.id));
+            h.prepend(btn);
+        });
+
+        root.querySelectorAll('table').forEach((table) => {
+            const wrap = document.createElement('div');
+            wrap.className = 'table-wrap';
+            table.replaceWith(wrap);
+            wrap.appendChild(table);
+        });
+
+        root.querySelectorAll('svg').forEach((svg) => {
+            const parent = svg.parentElement;
+            if (parent && parent !== root && parent.tagName === 'DIV') parent.classList.add('figure');
+            svg.setAttribute('role', 'img');
+        });
+
+        root.querySelectorAll('pre').forEach((pre) => pre.setAttribute('tabindex', '0'));
+
+        root.querySelectorAll('blockquote').forEach((bq) => {
+            const first = bq.firstElementChild;
+            if (first && first.tagName === 'P' && /^\s*[“"„]/.test(first.textContent) && bq.children.length === 1) {
+                bq.classList.add('quote');
+            }
+        });
+
+        root.querySelectorAll('a[href]').forEach((a) => {
+            const href = a.getAttribute('href');
+            if (/^https?:\/\//.test(href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+        });
+    }
+
+    /* ------------------------------------------------------------------ Shell */
+
+    const shell = {};
+
+    function buildShell() {
+        document.querySelectorAll('noscript').forEach((n) => n.remove());
+
+        shell.skip = el('a', { class: 'skip-link', href: '#main' });
+
+        shell.topbar = el('header', { class: 'topbar' });
+        shell.menuBtn = el('button', { class: 'icon-btn menu-btn', type: 'button', 'aria-controls': 'sidebar', 'aria-expanded': 'false' });
+        shell.menuBtn.innerHTML = ICON.menu;
+        shell.brand = el('a', { class: 'brand' });
+        shell.langSwitch = el('div', { class: 'lang-switch', role: 'group' });
+        shell.langSwitch.innerHTML =
+            '<button type="button" data-lang="en" title="English" lang="en"><span class="full">English</span><span class="short">EN</span></button>' +
+            '<button type="button" data-lang="sr" title="Српски (ћирилица)" lang="sr-Cyrl"><span class="full">Српски</span><span class="short">Срп</span></button>';
+        shell.progress = el('div', { class: 'progress', 'aria-hidden': 'true' });
+        shell.topbar.append(shell.menuBtn, shell.brand, el('div', { class: 'topbar-spacer' }), shell.langSwitch, shell.progress);
+
+        shell.root = el('div', { class: 'shell' });
+        shell.sidebar = el('aside', { class: 'sidebar', id: 'sidebar' });
+        shell.scrim = el('div', { class: 'scrim', 'aria-hidden': 'true' });
+        shell.main = el('main', { class: 'main', id: 'main', tabindex: '-1' });
+        shell.page = el('div', { class: 'page' });
+        shell.main.appendChild(shell.page);
+        shell.toc = el('aside', { class: 'toc' });
+        shell.root.append(shell.sidebar, shell.scrim, shell.main, shell.toc);
+
+        shell.toTop = el('button', { class: 'to-top', type: 'button' });
+        shell.toTop.innerHTML = ICON.up;
+        shell.toast = el('div', { class: 'toast', role: 'status', 'aria-live': 'polite' });
+
+        body.prepend(shell.skip, shell.topbar, shell.root, shell.toTop, shell.toast);
+
+        // Events
+        shell.menuBtn.addEventListener('click', () => setNav(!body.classList.contains('nav-open')));
+        shell.scrim.addEventListener('click', () => setNav(false));
+        shell.langSwitch.addEventListener('click', (e) => {
+            const b = e.target.closest('button[data-lang]');
+            if (b && b.dataset.lang !== lang) setLanguage(b.dataset.lang);
+        });
+        shell.toTop.addEventListener('click', () => window.scrollTo({ top: 0 }));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && body.classList.contains('nav-open')) { setNav(false); shell.menuBtn.focus(); }
+            const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName);
+            if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+                e.preventDefault();
+                if (window.matchMedia('(max-width: 1023px)').matches) setNav(true);
+                const input = shell.sidebar.querySelector('input');
+                if (input) input.focus();
+            }
+        });
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+    }
+
+    function el(tag, attrs) {
+        const node = document.createElement(tag);
+        if (attrs) Object.keys(attrs).forEach((k) => node.setAttribute(k, attrs[k]));
+        return node;
+    }
+
+    function setNav(open) {
+        body.classList.toggle('nav-open', open);
+        shell.menuBtn.setAttribute('aria-expanded', String(open));
+    }
+
+    /* ------------------------------------------------------------------ Render */
+
+    function renderChrome() {
+        const s = t();
+        document.documentElement.lang = s.htmlLang;
+        document.documentElement.style.setProperty('--hue', chapter.hue);
+        document.title = isHome ? `${s.site} — ${label(chapter)}` : `${label(chapter)} — ${s.site}`;
+
+        shell.skip.textContent = s.skip;
+        shell.menuBtn.setAttribute('aria-label', s.menu);
+        shell.brand.href = hrefFor(CHAPTERS[0]);
+        shell.brand.innerHTML = `${BRAND_MARK}<span class="brand-name">${escapeHtml(s.site)}</span>`;
+        shell.langSwitch.setAttribute('aria-label', s.langGroup);
+        shell.langSwitch.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+        shell.toTop.setAttribute('aria-label', s.toTop);
+        shell.toTop.title = s.toTop;
+
+        renderSidebar();
+    }
+
+    function renderSidebar() {
+        const s = t();
+        const prevQuery = shell.sidebar.querySelector('input') ? shell.sidebar.querySelector('input').value : '';
+        const scrollTop = shell.sidebar.scrollTop;
+
+        const link = (c, extra) => {
+            const current = c.file === chapter.file ? ' aria-current="page"' : '';
+            const haystack = `${c.en} ${c.sr} ${c.keys.en} ${c.keys.sr}`.toLowerCase();
+            return `<li data-search="${escapeHtml(haystack)}"><a class="side-link${extra || ''}" href="${hrefFor(c)}"${current} style="--hue:${c.hue}">` +
+                `<span class="side-emoji" aria-hidden="true">${c.emoji}</span><span>${escapeHtml(label(c))}</span></a></li>`;
+        };
+
+        let html = `<div class="side-search">${ICON.search}<input type="search" placeholder="${escapeHtml(s.filter)}" aria-label="${escapeHtml(s.filter)}" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">/</kbd></div>`;
+        html += `<nav aria-label="${escapeHtml(s.chapters)}"><ul class="side-list">${link(CHAPTERS[0], ' side-home')}</ul>`;
+        ['I', 'II'].forEach((p) => {
+            const part = PARTS[p][lang];
+            const items = CHAPTERS.filter((c) => c.part === p);
+            html += `<div class="side-group"><div class="side-part"><b>${escapeHtml(part.label)}</b><span>${escapeHtml(part.title)}</span></div>` +
+                `<ul class="side-list">${items.map((c) => link(c)).join('')}</ul></div>`;
+        });
+        html += `<p class="side-empty" hidden>${escapeHtml(s.noMatch)}</p></nav>`;
+        shell.sidebar.innerHTML = html;
+
+        const input = shell.sidebar.querySelector('input');
+        input.value = prevQuery;
+        input.addEventListener('input', () => filterSidebar(input.value));
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const first = shell.sidebar.querySelector('li:not([hidden]) a');
+                if (first) location.href = first.href;
+            } else if (e.key === 'Escape' && input.value) {
+                e.stopPropagation();
+                input.value = '';
+                filterSidebar('');
+            }
+        });
+        if (prevQuery) filterSidebar(prevQuery);
+        shell.sidebar.scrollTop = scrollTop;
+    }
+
+    /** On first load, make sure the current chapter is visible in the sidebar list. */
+    function revealCurrentInSidebar() {
+        const current = shell.sidebar.querySelector('[aria-current="page"]');
+        if (!current) return;
+        const box = shell.sidebar.getBoundingClientRect();
+        const r = current.getBoundingClientRect();
+        if (r.top < box.top + 60 || r.bottom > box.bottom - 20) {
+            shell.sidebar.scrollTop += r.top - box.top - box.height / 2 + r.height / 2;
+        }
+    }
+
+    function filterSidebar(q) {
+        const query = q.trim().toLowerCase();
+        let shown = 0;
+        shell.sidebar.querySelectorAll('li[data-search]').forEach((li) => {
+            const hit = !query || li.dataset.search.includes(query);
+            li.hidden = !hit;
+            if (hit) shown++;
+        });
+        shell.sidebar.querySelectorAll('.side-group').forEach((g) => {
+            g.hidden = !g.querySelector('li:not([hidden])');
+        });
+        shell.sidebar.querySelector('.side-empty').hidden = shown > 0;
+    }
+
+    function renderPage() {
+        const s = t();
+        const hasTranslation = !!sources[lang];
+        const md = sources[lang] || sources.en || '';
+        const contentLang = hasTranslation ? lang : 'en';
+
+        const article = el('article', { class: 'prose', lang: I18N[contentLang].htmlLang });
+        article.innerHTML = markdownToHtml(md);
+
+        const frag = document.createDocumentFragment();
+
+        if (isHome) {
+            frag.appendChild(homeHero());
+            frag.appendChild(chapterGrid());
+            const sep = el('hr', { class: 'home-doc-sep' });
+            frag.appendChild(sep);
+            const firstH1 = article.querySelector('h1');
+            if (firstH1) firstH1.id = 'plan';
+        } else {
+            const hero = el('header', { class: 'doc-hero' });
+            const part = PARTS[chapter.part][lang];
+            hero.innerHTML = `<span class="eyebrow"><span class="dot"></span>${escapeHtml(part.label)}` +
+                `<span class="eyebrow-title">· ${escapeHtml(part.title)}</span></span>`;
+            const first = article.firstElementChild;
+            if (first && first.tagName === 'H1') {
+                hero.appendChild(first);
+                const next = article.firstElementChild;
+                if (next && next.tagName === 'HR') next.remove();
+            }
+            const meta = el('div', { class: 'doc-meta' });
+            const sections = article.querySelectorAll('h2').length;
+            meta.innerHTML = `<span>${ICON.clock}${escapeHtml(s.readTime(readingMinutes(md)))}</span>` +
+                (sections ? `<span>${ICON.list}${escapeHtml(s.sections(sections))}</span>` : '');
+            hero.appendChild(meta);
+            frag.appendChild(hero);
+        }
+
+        if (!hasTranslation && lang !== 'en') {
+            const notice = el('div', { class: 'notice', role: 'note' });
+            notice.innerHTML = `${ICON.info}<span>${escapeHtml(s.missing)}</span>`;
+            frag.appendChild(notice);
+        }
+
+        enhance(article);
+        frag.appendChild(article);
+        frag.appendChild(pager());
+
+        const footer = el('footer', { class: 'site-footer' });
+        footer.innerHTML = `<span>${escapeHtml(s.footer)}</span>`;
+        frag.appendChild(footer);
+
+        shell.page.replaceChildren(frag);
+        renderToc(article);
+    }
+
+    function readingMinutes(md) {
+        const words = splitMath(md).text
+            .replace(/<svg[\s\S]*?<\/svg>/g, ' ')
+            .replace(/```[\s\S]*?```/g, ' ')
+            .split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+        return Math.max(1, Math.round(words / 190));
+    }
+
+    function homeHero() {
+        const s = t();
+        const firstChapter = CHAPTERS[1];
+        const hero = el('section', { class: 'home-hero' });
+        hero.innerHTML =
+            `<div><span class="eyebrow"><span class="dot"></span>${escapeHtml(label(chapter))}</span>` +
+            `<h1>${escapeHtml(s.site)}</h1>` +
+            `<p class="lead">${escapeHtml(s.tagline)}</p>` +
+            `<div class="actions">` +
+            `<a class="btn btn-primary" href="${hrefFor(firstChapter)}">${escapeHtml(s.startReading)} ${ICON.right}</a>` +
+            `<a class="btn btn-ghost" href="#plan">${escapeHtml(s.masterPlan)} ${ICON.down}</a></div>` +
+            `<div class="stats"><span>${s.statChapters(CHAPTERS.length - 1)}</span><span>${s.statParts}</span><span>${s.statLangs}</span></div></div>` +
+            heroArt();
+        return hero;
+    }
+
+    function chapterGrid() {
+        const s = t();
+        const wrap = el('section', { class: 'chapters', 'aria-label': s.chapters });
+        let html = '';
+        ['I', 'II'].forEach((p) => {
+            const part = PARTS[p][lang];
+            const items = CHAPTERS.filter((c) => c.part === p);
+            html += `<div class="part-head"><span class="roman">${escapeHtml(part.label)}</span><h2>${escapeHtml(part.title)}</h2>` +
+                `<span class="count">${escapeHtml(s.chapterCount(items.length))}</span></div><div class="card-grid">`;
+            html += items.map((c) =>
+                `<a class="ch-card" href="${hrefFor(c)}" style="--hue:${c.hue}">` +
+                `<span class="ch-icon" aria-hidden="true">${c.emoji}</span>` +
+                `<span class="ch-title">${escapeHtml(label(c))}</span>` +
+                `<span class="ch-keys">${escapeHtml(c.keys[lang] || c.keys.en)}</span></a>`).join('');
+            html += '</div>';
+        });
+        wrap.innerHTML = html;
+        return wrap;
+    }
+
+    function pager() {
+        const s = t();
+        const nav = el('nav', { class: 'pager', 'aria-label': `${s.prev} / ${s.next}` });
+        const prev = CHAPTERS[chapterIndex - 1];
+        const next = CHAPTERS[chapterIndex + 1];
+        let html = '';
+        if (prev) html += `<a class="prev" href="${hrefFor(prev)}" rel="prev"><span class="dir">${ICON.left}${escapeHtml(s.prev)}</span><span class="ttl">${prev.emoji} ${escapeHtml(label(prev))}</span></a>`;
+        if (next) html += `<a class="next" href="${hrefFor(next)}" rel="next"><span class="dir">${escapeHtml(s.next)}${ICON.right}</span><span class="ttl">${next.emoji} ${escapeHtml(label(next))}</span></a>`;
+        nav.innerHTML = html;
+        return nav;
+    }
+
+    let tocLinks = [];
+    let headings = [];
+
+    function renderToc(article) {
+        headings = Array.from(article.querySelectorAll('h2'));
+        tocLinks = [];
+        if (headings.length < 2) { shell.toc.innerHTML = ''; return; }
+        const ol = el('ol');
+        headings.forEach((h) => {
+            const clone = h.cloneNode(true);
+            clone.querySelectorAll('.anchor, .katex-mathml').forEach((n) => n.remove());
+            const li = el('li');
+            const a = el('a', { href: `#${h.id}` });
+            a.innerHTML = clone.innerHTML;
+            li.appendChild(a);
+            ol.appendChild(li);
+            tocLinks.push(a);
+        });
+        shell.toc.replaceChildren();
+        const title = el('div', { class: 'toc-title' });
+        title.textContent = t().onThisPage;
+        shell.toc.append(title, ol);
+        onScroll();
+    }
+
+    /* ------------------------------------------------------------------ Scroll */
+
+    let ticking = false;
+    function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+            ticking = false;
+            const doc = document.documentElement;
+            const max = doc.scrollHeight - window.innerHeight;
+            const p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+            shell.progress.style.transform = `scaleX(${p})`;
+            shell.toTop.classList.toggle('show', window.scrollY > window.innerHeight * 1.2);
+
+            const active = currentSectionIndex();
+            tocLinks.forEach((a, i) => a.classList.toggle('active', i === active));
+        });
+    }
+
+    function currentSectionIndex() {
+        const offset = 110;
+        let idx = -1;
+        for (let i = 0; i < headings.length; i++) {
+            if (headings[i].getBoundingClientRect().top - offset <= 0) idx = i;
+            else break;
+        }
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && headings.length) {
+            idx = headings.length - 1;
+        }
+        return idx;
+    }
+
+    /* ------------------------------------------------------------------ Actions */
+
+    function setLanguage(next) {
+        // Keep the reader at the same section: ids are language-independent.
+        const idx = currentSectionIndex();
+        const anchorId = idx >= 0 && headings[idx] ? headings[idx].id : null;
+        const delta = anchorId ? headings[idx].getBoundingClientRect().top : 0;
+
+        lang = next;
+        try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* ignore */ }
+        const url = new URL(location.href);
+        url.searchParams.set('lang', lang);
+        history.replaceState(null, '', url);
+
+        renderChrome();
+        renderPage();
+
+        const target = anchorId && document.getElementById(anchorId);
+        if (target) {
+            const top = target.getBoundingClientRect().top + window.scrollY - delta;
+            window.scrollTo({ top, behavior: 'instant' });
+        }
+        onScroll();
+    }
+
+    function copySectionLink(id) {
+        const url = new URL(location.href);
+        url.searchParams.set('lang', lang);
+        url.hash = id;
+        history.replaceState(null, '', url);
+        const done = () => toast(t().copied);
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(url.href).then(done, done);
+        } else {
+            done();
+        }
+    }
+
+    let toastTimer = null;
+    function toast(msg) {
+        shell.toast.textContent = msg;
+        shell.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => shell.toast.classList.remove('show'), 1800);
+    }
+
+    /* ------------------------------------------------------------------ Boot */
+
+    buildShell();
+    renderChrome();
+    renderPage();
+    revealCurrentInSidebar();
+
+    // Close the mobile drawer when navigating within the page.
+    shell.page.addEventListener('click', (e) => {
+        if (e.target.closest('a[href^="#"]')) setNav(false);
+    });
+
+    // The browser's own #hash jump happens before content exists; redo it once
+    // rendered, and again once web fonts settle the layout.
+    if (location.hash) {
+        const jump = () => {
+            const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+            if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+        };
+        requestAnimationFrame(jump);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(jump);
+    }
+})();
