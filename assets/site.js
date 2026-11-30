@@ -22,6 +22,10 @@
         II: {
             en: { label: 'Part II', title: 'AI & Deep Learning Discoveries' },
             sr: { label: 'Део II', title: 'Вештачка интелигенција и открића дубоког учења' }
+        },
+        III: {
+            en: { label: 'Part III', title: 'Quantum Mechanics: A Mathematical Guide' },
+            sr: { label: 'Део III', title: 'Квантна механика: математички водич' }
         }
     };
 
@@ -29,7 +33,7 @@
     const CHAPTERS = [
         { file: 'index.html', part: null, emoji: '📖', hue: 265,
           en: 'Master Textbook Plan', sr: 'Главни план уџбеника',
-          keys: { en: 'Book architecture · 15 acts', sr: 'Архитектура књиге · 15 чинова' } },
+          keys: { en: 'Book architecture · 3 parts', sr: 'Архитектура књиге · 3 дела' } },
         { file: '02_poincare_curves.html', part: 'I', emoji: '🌐', hue: 235,
           en: 'Poincaré Models & Drawings', sr: 'Поенкареови модели и цртежи',
           keys: { en: 'Hyperbolic disk · geodesics · Escher', sr: 'Хиперболички диск · геодезијске линије · Ешер' } },
@@ -83,7 +87,41 @@
           keys: { en: 'Gradients · Hessian · momentum', sr: 'Градијенти · хесијан · момент' } },
         { file: '16_ai_deep_learning_geometry.html', part: 'II', emoji: '🤖', hue: 15,
           en: 'CNNs & Latent Geometry', sr: 'CNN мреже и латентна геометрија',
-          keys: { en: 'Convolutions · backprop · attention', sr: 'Конволуције · пропагација уназад · пажња' } }
+          keys: { en: 'Convolutions · backprop · attention', sr: 'Конволуције · пропагација уназад · пажња' } },
+        // Part III — a guided reading of Gustafson & Sigal, "Mathematical Concepts of Quantum Mechanics"
+        { file: '20_qm_map.html', part: 'III', emoji: '🗺️', hue: 200,
+          en: 'Map of the Book', sr: 'Мапа књиге',
+          keys: { en: 'Gustafson & Sigal · 27 chapters at a glance', sr: 'Густафсон и Сигал · 27 поглавља укратко' } },
+        { file: '21_qm_foundations.html', part: 'III', emoji: '⚛️', hue: 220,
+          en: 'Foundations: States & Dynamics', sr: 'Основе: стања и динамика',
+          keys: { en: 'Hilbert space · self-adjointness · quantization', sr: 'Хилбертов простор · самоадјунгованост · квантизација' } },
+        { file: '22_qm_spectrum_scattering.html', part: 'III', emoji: '🎼', hue: 250,
+          en: 'Spectrum, Bound States & Scattering', sr: 'Спектар, везана стања и расејање',
+          keys: { en: 'Resolvent · min-max · wave operators', sr: 'Резолвента · минимакс · таласни оператори' } },
+        { file: '23_qm_atoms_perturbation.html', part: 'III', emoji: '🔬', hue: 280,
+          en: 'Atoms, Molecules & Feshbach–Schur', sr: 'Атоми, молекули и Фешбах–Шур',
+          keys: { en: 'Essential spectrum · Schur complement · Zeeman effect', sr: 'Есенцијални спектар · Шуров комплемент · Земанов ефекат' } },
+        { file: '24_qm_born_oppenheimer_berry.html', part: 'III', emoji: '🧭', hue: 160,
+          en: 'Born–Oppenheimer & Berry Phase', sr: 'Борн–Опенхајмер и Беријева фаза',
+          keys: { en: 'Adiabatic theorem · gauge fields · Chern numbers', sr: 'Адијабатска теорема · калибрациона поља · Чернови бројеви' } },
+        { file: '25_qm_many_body_hvz.html', part: 'III', emoji: '🧩', hue: 130,
+          en: 'Many-Body Systems & HVZ', sr: 'Системи више честица и HVZ',
+          keys: { en: 'Clusters · thresholds · asymptotic completeness', sr: 'Кластери · прагови · асимптотска потпуност' } },
+        { file: '26_qm_mean_field_fock.html', part: 'III', emoji: '🫧', hue: 190,
+          en: 'Mean Fields & Fock Space', sr: 'Средња поља и Фоков простор',
+          keys: { en: 'Hartree–Fock · Gross–Pitaevskii · second quantization', sr: 'Хартри–Фок · Грос–Питаевски · друга квантизација' } },
+        { file: '27_qm_paths_semiclassics.html', part: 'III', emoji: '🛤️', hue: 40,
+          en: 'Path Integrals & Semiclassics', sr: 'Интеграли по путањама и семикласика',
+          keys: { en: 'Trotter formula · stationary phase · resonances', sr: 'Тротерова формула · стационарна фаза · резонанције' } },
+        { file: '28_qm_statistics_open_systems.html', part: 'III', emoji: '🌡️', hue: 10,
+          en: 'Quantum Statistics & Open Systems', sr: 'Квантна статистика и отворени системи',
+          keys: { en: 'Density matrices · Gibbs states · Lindblad', sr: 'Матрице густине · Гибсова стања · Линдблад' } },
+        { file: '29_qm_photons_qed_rg.html', part: 'III', emoji: '💡', hue: 55,
+          en: 'Photons, QED & Renormalization', sr: 'Фотони, QED и ренормализација',
+          keys: { en: 'Field quantization · Pauli–Fierz · renormalization group', sr: 'Квантизација поља · Паули–Фирц · ренормализациона група' } },
+        { file: '30_qm_math_toolbox.html', part: 'III', emoji: '🧮', hue: 300,
+          en: 'The Mathematical Toolbox', sr: 'Математички алат',
+          keys: { en: 'Operator theory · calculus of variations', sr: 'Теорија оператора · варијациони рачун' } }
     ];
 
     /* ------------------------------------------------------------------ UI strings */
@@ -107,7 +145,7 @@
             startReading: 'Start reading',
             masterPlan: 'Read the master plan',
             statChapters: (n) => `<b>${n}</b> chapters`,
-            statParts: '<b>2</b> parts',
+            statParts: '<b>3</b> parts',
             statLangs: '<b>English</b> · <b lang="sr-Cyrl">Српски</b>',
             chapterCount: (n) => (n === 1 ? '1 chapter' : `${n} chapters`),
             missing: 'This chapter has not been translated into Serbian yet — showing the English original.',
@@ -135,7 +173,7 @@
             startReading: 'Почни читање',
             masterPlan: 'Погледај главни план',
             statChapters: (n) => `<b>${n}</b> ${plural(n, 'поглавље', 'поглавља', 'поглавља')}`,
-            statParts: '<b>2</b> дела',
+            statParts: '<b>3</b> дела',
             statLangs: '<b lang="en">English</b> · <b>српски</b>',
             chapterCount: (n) => `${n} ${plural(n, 'поглавље', 'поглавља', 'поглавља')}`,
             missing: 'Ово поглавље још није преведено на српски — приказује се оригинал на енглеском.',
@@ -483,7 +521,7 @@
 
         let html = `<div class="side-search">${ICON.search}<input type="search" placeholder="${escapeHtml(s.filter)}" aria-label="${escapeHtml(s.filter)}" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">/</kbd></div>`;
         html += `<nav aria-label="${escapeHtml(s.chapters)}"><ul class="side-list">${link(CHAPTERS[0], ' side-home')}</ul>`;
-        ['I', 'II'].forEach((p) => {
+        Object.keys(PARTS).forEach((p) => {
             const part = PARTS[p][lang];
             const items = CHAPTERS.filter((c) => c.part === p);
             html += `<div class="side-group"><div class="side-part"><b>${escapeHtml(part.label)}</b><span>${escapeHtml(part.title)}</span></div>` +
@@ -617,7 +655,7 @@
         const s = t();
         const wrap = el('section', { class: 'chapters', 'aria-label': s.chapters });
         let html = '';
-        ['I', 'II'].forEach((p) => {
+        Object.keys(PARTS).forEach((p) => {
             const part = PARTS[p][lang];
             const items = CHAPTERS.filter((c) => c.part === p);
             html += `<div class="part-head"><span class="roman">${escapeHtml(part.label)}</span><h2>${escapeHtml(part.title)}</h2>` +
