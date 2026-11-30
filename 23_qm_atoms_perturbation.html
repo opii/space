@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Atoms, Molecules & the Feshbach–Schur Method</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="23_qm_atoms_perturbation.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# ⚛️ Atoms, Molecules & the Feshbach–Schur Method
+
+> 🧭 **Part III · A Guided Reading of Gustafson & Sigal** — book chapters 10–11. Start at the [map of the book](20_qm_map.html).
+
+Chapters 10 and 11 settle two questions that every quantum-chemistry computation quietly takes for granted. First: do atoms and (fixed-nucleus) molecules really *exist* as mathematical objects, i.e. does their Hamiltonian have eigenvalues below the energy at which an electron can escape? Second: if we know the spectrum of a simple operator $H_0$, how do we find the spectrum of $H_0 + \kappa W$ when $W$ is too singular for textbook perturbation theory? The answer to the second question, the **Feshbach–Schur map**, is the Schur complement of linear algebra promoted to infinite dimensions, and the book reuses it for the Born–Oppenheimer approximation (Ch. 12) and for the renormalization group (Ch. 24).
+
+## 🧰 0. Math You Will Meet Here
+
+* **Self-adjoint operator**: the infinite-dimensional analogue of a symmetric matrix (real spectrum, orthogonal eigenvectors, unitary time evolution $e^{-itH/\hbar}$); for unbounded operators the word also fixes the correct domain.
+* **Spectrum $\sigma(H)$**: the set of $\lambda$ for which $H-\lambda$ has no bounded inverse. It splits into the **discrete spectrum** $\sigma_{\mathrm{d}}$ (isolated eigenvalues of finite multiplicity, i.e. bound states) and the **essential spectrum** $\sigma_{\mathrm{ess}}$ (everything else: continua, accumulation points, infinitely degenerate eigenvalues).
+* **Relative boundedness & Kato–Rellich**: if $\lVert V\psi\rVert \le a\lVert H_0\psi\rVert + b\lVert\psi\rVert$ with $a<1$, then $H_0+V$ is self-adjoint on the domain of $H_0$ (functional analysis).
+* **Min-max (variational) principle**: eigenvalues below $\inf\sigma_{\mathrm{ess}}$ are found by minimizing $\langle\psi,H\psi\rangle$; a quadratic form that is negative on a $k$-dimensional subspace forces $k$ eigenvalues (calculus of variations).
+* **Scaling of trial functions**: $f_n(x)=n^{-3/2}f(x/n)$ keeps $\lVert f\rVert$ but multiplies kinetic energy by $n^{-2}$ and Coulomb energy by $n^{-1}$; this competition decides binding.
+* **Newton's theorem**: a spherically symmetric charge cloud acts outside itself like a point charge (potential theory).
+* **Schur complement**: for a block matrix $\begin{pmatrix}A&B\\C&D\end{pmatrix}$, the matrix $A-BD^{-1}C$, which is what is left after eliminating the second block of unknowns (linear algebra).
+* **Neumann series & implicit function theorem**: $(D_0+E)^{-1}=D_0^{-1}-D_0^{-1}ED_0^{-1}+\dots$, and solving $\lambda=\nu(\lambda,\kappa)$ near $\kappa=0$ (analysis).
+* **Floquet theory**: rewriting a time-periodic evolution equation as a time-independent eigenvalue problem on a larger space (ODE / dynamical systems).
+* **Sokhotski–Plemelj formula**: $\frac{1}{x-i0}=\mathrm{PV}\frac1x+i\pi\delta(x)$, the identity from distribution theory behind the Fermi golden rule.
+
+---
+
+## 🔬 1. Existence of Atoms and Molecules (Ch. 10)
+
+### A. The Big Idea
+
+An atom "exists" mathematically if its Hamiltonian has a **bound state**: a normalizable eigenfunction whose energy lies strictly below the cheapest way of pulling the system apart. Chapter 10 proves this in three steps: (i) the Hamiltonian is a legitimate self-adjoint operator (**Kato**); (ii) its essential spectrum, the set of energies at which an electron can fly off to infinity, starts exactly at the **ionization threshold** (**HVZ**); (iii) for neutral atoms and positive ions there are infinitely many eigenvalues below that threshold, and the eigenfunctions decay exponentially (**Zhislin**). The chapter closes with three open problems.
+
+### B. Key Objects
+
+A molecule has $N$ electrons (mass $m$, charge $-e$, positions $x=(x_1,\dots,x_N)$) and $M$ nuclei (masses $m_j$, charges $Z_je$, positions $y=(y_1,\dots,y_M)$). Its Schrödinger operator (G&S (10.1)–(10.2)) is
+
+$$H_{\mathrm{mol}} = -\sum_{j=1}^{N}\frac{\hbar^2}{2m}\Delta_{x_j} - \sum_{j=1}^{M}\frac{\hbar^2}{2m_j}\Delta_{y_j} + V(x,y),$$
+
+$$V(x,y) = \frac12\sum_{i\neq j}\frac{e^2}{\lvert x_i-x_j\rvert} - \sum_{i,j}\frac{e^2Z_j}{\lvert x_i-y_j\rvert} + \frac12\sum_{i\neq j}\frac{e^2Z_iZ_j}{\lvert y_i-y_j\rvert}.$$
+
+In words: each particle contributes kinetic energy $-\frac{\hbar^2}{2\mu}\Delta$ (the quantum version of $\lvert p\rvert^2/2\mu$ for a particle of mass $\mu$), and $V$ adds the three Coulomb energies: electron–electron repulsion, electron–nucleus attraction, nucleus–nucleus repulsion.
+
+> 📌 **Parameter Index**:
+> * $\Delta_{x_j}$: Laplacian in the three coordinates of electron $j$
+> * $e^2/r$: Coulomb energy of two unit charges at distance $r$ (the book's Gaussian-type units; $\hbar$ and $m$ are kept)
+> * $\sum_{j}Z_j=N$: the condition for a **neutral** molecule
+> * $M=1$, $Z:=Z_1$: an **atom** (the third term of $V$ is then absent)
+> * $L^2_{\mathrm{sym}}(\mathbb{R}^{3(N+M)})$: the state space, square-integrable functions with the exchange symmetry required for identical particles (antisymmetric in the electrons; see [page 19](19_many_particle_born_oppenheimer.html) for Slater determinants)
+
+Because nuclei are thousands of times heavier than electrons, one first freezes them at positions $y$ and studies the **Born–Oppenheimer (BO) Hamiltonian** (G&S (10.3)) on $L^2_{\mathrm{sym}}(\mathbb{R}^{3N})$:
+
+$$H_N^{BO}(y) = -\sum_{j=1}^{N}\frac{\hbar^2}{2m}\Delta_{x_j} + V(x,y).$$
+
+Here $y$ is a parameter, not a variable. From now on $H_N := H_N^{BO}(y)$ (for an atom, the nucleus sits at $y=0$), and $H_{N-1}$ is the same operator with **one electron removed**, i.e. the Hamiltonian of the ion. Sanity check: $N=M=1$, $Z=1$ gives hydrogen, $H_1=-\frac{\hbar^2}{2m}\Delta-\frac{e^2}{\lvert x\rvert}$, with eigenvalues $-\frac{me^4}{2\hbar^2n^2}$.
+
+The book stresses that freezing the nuclei is a minor simplification for atoms but a crucial one for molecules: apart from hydrogen, a rigorous existence theory for molecules with moving nuclei does not exist.
+
+### C. Self-Adjointness: Kato's Theorem (Thm 10.1)
+
+**Theorem 10.1 (Kato).** $H_{\mathrm{mol}}$ and $H_N^{BO}(y)$ are self-adjoint and bounded below.
+
+The engine is a relative bound: every Coulomb term is "infinitesimally small" compared with the kinetic energy. For every $a>0$ there is $b=b(a)$ with
+
+$$\Big\lVert\frac{1}{\lvert x_i-x_j\rvert}\psi\Big\rVert \le a\Big\lVert\frac{1}{2m}\Delta_{x_i}\psi\Big\rVert + b\lVert\psi\rVert \qquad\Longrightarrow\qquad \lVert V\psi\rVert \le a\lVert H_0\psi\rVert + b\lVert\psi\rVert,$$
+
+where $H_0$ is the total kinetic energy. Choosing $a<1$, the **Kato–Rellich theorem** (G&S Thm 2.9) gives self-adjointness of $H_0+V$ on the domain of $H_0$. One way to see why $1/\lvert x\rvert$ is so harmless in three dimensions is **Hardy's inequality**, $\int_{\mathbb{R}^3}\frac{\lvert\psi\rvert^2}{\lvert x\rvert^2}dx\le4\int_{\mathbb{R}^3}\lvert\nabla\psi\rvert^2dx$: the singularity costs one derivative, while $\Delta$ supplies two.
+
+**Lower bound (uncertainty principle, §5.2–5.3).** The same inequality gives the lower bound. Hardy says $-\frac{\hbar^2}{2m}\Delta\ge\frac{\hbar^2}{8m\lvert x\rvert^2}$ as quadratic forms, and minimizing $\frac{\hbar^2}{8mr^2}-\frac{Ze^2}{r}$ over $r>0$ gives
+
+$$-\frac{\hbar^2}{2m}\Delta-\frac{Ze^2}{\lvert x\rvert}\ \ge\ \frac{\hbar^2}{8m\lvert x\rvert^2}-\frac{Ze^2}{\lvert x\rvert}\ \ge\ -\frac{2mZ^2e^4}{\hbar^2}.$$
+
+So each electron can lower the energy by at most a fixed amount: confining it near the nucleus costs kinetic energy (the uncertainty principle). Dropping the positive electron–electron and nucleus–nucleus repulsions and summing over electrons shows that $H_N$ is bounded below (see [page 21](21_qm_foundations.html)). The constant is not sharp (the true hydrogen-like ground energy is $-\frac{mZ^2e^4}{2\hbar^2}$), but finiteness is all that is needed here.
+
+> 🎯 **Why a mathematician cares**: self-adjointness is what makes the spectral theorem, the min-max principle and the unitary group $e^{-itH/\hbar}$ available. Everything below rests on it.
+
+### D. The Essential Spectrum: HVZ Theorem and Ionization Thresholds (Thm 10.2)
+
+**Theorem 10.2 (HVZ for atoms and BO molecules).**
+
+$$\sigma_{\mathrm{ess}}(H_N) = [\Sigma_N,\infty), \qquad \Sigma_N := \inf\sigma(H_{N-1}).$$
+
+The number $\Sigma_N$ is the **ionization threshold**: the lowest energy of the ion left behind when one electron is removed. Below $\Sigma_N$ the spectrum can only consist of isolated eigenvalues of finite multiplicity; from $\Sigma_N$ upward, energy is a continuum. The name honours Hunziker, van Winter and Zhislin; the general many-body version is proved in Ch. 13 (see [page 25](25_qm_many_body_hvz.html)).
+
+The heuristic (G&S (10.6)): put the ion in its ground state and send one electron far away with momentum $k$. The total energy is
+
+$$E = \Sigma_N + \frac{\lvert k\rvert^2}{2m}, \qquad \lvert k\rvert\in[0,\infty),$$
+
+which sweeps out exactly $[\Sigma_N,\infty)$. Mathematically this is a **Weyl sequence**: $\lambda\in\sigma_{\mathrm{ess}}(H)$ iff there are orthonormal $\psi_n$ with $\lVert(H-\lambda)\psi_n\rVert\to0$. Taking $\psi_n$ = (ground state of the ion) $\times$ (an ever wider plane-wave packet moving away to infinity) proves $[\Sigma_N,\infty)\subset\sigma_{\mathrm{ess}}(H_N)$. The hard half, that nothing below $\Sigma_N$ is essential, needs a **geometric localization**. One chooses a partition of unity $\sum_aJ_a^2=1$ of configuration space adapted to the ways the electrons can separate, and uses the IMS formula (Ch. 13)
+
+$$H=\sum_aJ_aHJ_a-\frac{\hbar^2}{2m}\sum_a\lvert\nabla J_a\rvert^2 .$$
+
+The error term is small when the $J_a$ vary slowly, and on each region where some electron is far away, $J_aHJ_a\ge\Sigma_N J_a^2$ up to small errors.
+
+**Example (helium, fixed nucleus, $N=Z=2$).** The ground-state energy is about $-79.0$ eV, while He⁺ is hydrogen-like with ground energy $-54.4$ eV. So $\Sigma_2\approx-54.4$ eV, $\sigma_{\mathrm{ess}}(H_2)=[-54.4\ \mathrm{eV},\infty)$, and it costs about $24.6$ eV to ionize helium.
+
+```
+  discrete spectrum σ_d (bound states)        essential spectrum σ_ess = [Σ_N, ∞)
+  ●──────────●──────●───●──●─●●●●●●┃▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▶ E
+  E_N^(0)    E_N^(1)    ...        Σ_N = inf σ(H_{N-1})
+  ground     excited states        ionization threshold:
+  state      pile up at Σ_N        ion in ground state + one free electron
+```
+
+For molecules with **moving** nuclei the bottom of the essential spectrum is likely *below* the ionization threshold, because the molecule can also break into neutral fragments (dissociation). Via the Born–Oppenheimer analysis of Ch. 12, the fixed-nuclei results would give bound states of $H_{\mathrm{mol}}$ only when the mass ratio $m/\min_j m_j$ is small enough, probably smaller than for real molecules.
+
+### E. Bound States: Zhislin's Theorem (Thm 10.3)
+
+**Theorem 10.3.** If $N<Z+1$, then $H_N$ has infinitely many eigenvalues below its ionization threshold,
+
+$$E_N^{(0)}\le E_N^{(1)}\le E_N^{(2)}\le\dots\nearrow\Sigma_N,\qquad E_N^{(i)}\in\sigma_{\mathrm{d}}(H_N),$$
+
+and every bound state $\Psi_N^{(i)}$ with energy $E_N^{(i)}<\Sigma_N$ decays exponentially:
+
+$$\int_{\mathbb{R}^{3N}}\lvert\Psi_N^{(i)}(x)\rvert^2e^{2\alpha\lvert x\rvert}dx<\infty\qquad\forall\,\alpha<\frac{\sqrt{2m(\Sigma_N-E_N^{(i)})}}{\hbar}.$$
+
+(The book writes the rate as $\sqrt{\Sigma_N-E_N^{(i)}}$, i.e. in units with $\hbar^2/2m=1$.) The first line says the eigenvalues form an infinite sequence that can only accumulate at the threshold. The second says that a bound electron cloud is localized, and the deeper the state lies below threshold, the faster it decays.
+
+The decay bound is proved in Thm 13.7 (see also Thm 8.6) by a **weighted (conjugation) estimate**. Conjugating the kinetic energy with the weight $e^{\alpha\lvert x\rvert}$ gives
+
+$$e^{\alpha\lvert x\rvert}\Big(-\frac{\hbar^2}{2m}\Delta\Big)e^{-\alpha\lvert x\rvert}=-\frac{\hbar^2}{2m}\Delta-\frac{\hbar^2\alpha^2}{2m}+\frac{\hbar^2\alpha}{2m}\big(\nabla\cdot\omega+\omega\cdot\nabla\big),\qquad \omega:=\frac{x}{\lvert x\rvert}.$$
+
+The last operator is anti-symmetric, so it drops out of the real part of the quadratic form, and the weight lowers the energy by at most $\frac{\hbar^2\alpha^2}{2m}$. Outside a large ball the HVZ localization gives $H_N\ge\Sigma_N-\epsilon$, so $H_N-E_N^{(i)}$ stays positive after conjugation as long as $\frac{\hbar^2\alpha^2}{2m}<\Sigma_N-E_N^{(i)}$. This is exactly the condition on $\alpha$.
+
+> 📌 **Parameter Index**:
+> * $N$, $Z$: number of electrons and nuclear charge (for a BO molecule, $Z:=\sum_jZ_j$ is the total nuclear charge)
+> * $N<Z+1$: for integers this means $N\le Z$, i.e. **neutral atoms and positive ions**
+> * $E_N^{(i)}$, $\Psi_N^{(i)}$: eigenvalues and eigenfunctions of $H_N$ below $\Sigma_N$
+> * $\alpha$: the allowed exponential decay rate, limited by the distance $\Sigma_N-E_N^{(i)}$ to the threshold
+
+Why $N<Z+1$? Remove one electron: the ion left behind has net charge $(Z-N+1)e>0$, so a distant electron feels the **attractive Coulomb tail** $-q/\lvert x\rvert$ with $q:=(Z-N+1)e^2$. A Coulomb tail always produces infinitely many bound states (the hydrogen Rydberg series is the model). Sanity check on hydrogen: $\psi_{100}\propto e^{-\lvert x\rvert/a_0}$, so the integral converges exactly when $\alpha<1/a_0$, and indeed $\sqrt{2m\cdot13.6\ \mathrm{eV}}/\hbar=1/a_0$. The bound is sharp here. Problem 10.6 (helium has a bound state) is the case $N=Z=2$.
+
+For a negative ion ($N\ge Z+1$) the remaining core is neutral or negative, there is no Coulomb tail, and the theorem says nothing. Example: H⁻ ($N=2$, $Z=1$) is bound, but R. N. Hill proved in 1977 that it has exactly one bound state. The book's notes credit the existence theorem for atoms to G. M. Zhislin.
+
+### F. Methods & Proof Ideas: Trial Functions, Scaling and Screening
+
+The proof is by **induction on $N$** (base case: hydrogen) plus the **variational principle**. Assume $H_{N-1}$ has a normalized ground state $\Psi_{N-1}$ with energy $E_{N-1}=\Sigma_N$ that decays exponentially (the book also assumes, for simplicity, that it is unique).
+
+**Step 1: product trial function (statistics ignored).** Split off the last electron:
+
+$$H_N = H_{N-1} - \frac{\hbar^2}{2m}\Delta_{x_N} + I_N,\qquad I_N(x) := \sum_{i=1}^{N-1}\frac{e^2}{\lvert x_i-x_N\rvert} - \frac{e^2Z}{\lvert x_N\rvert}.$$
+
+$I_N$ is everything the $N$-th electron feels: repulsion from the others and attraction to the nucleus. With $\varphi=\Psi_{N-1}(x_1,\dots,x_{N-1})f(x_N)$, $\lVert f\rVert=1$, and $H_{N-1}\Psi_{N-1}=\Sigma_N\Psi_{N-1}$,
+
+$$\langle\varphi,H_N\varphi\rangle = \Sigma_N + \Big\langle f,-\frac{\hbar^2}{2m}\Delta f\Big\rangle + \langle\varphi,I_N\varphi\rangle.$$
+
+**Step 2: multipole expansion.** If $x_N$ is far out while $x_1,\dots,x_{N-1}$ stay near the nucleus (exponential decay), then $\frac{1}{\lvert x_i-x_N\rvert}=\frac{1}{\lvert x_N\rvert}+O\big(\frac{\lvert x_i\rvert}{\lvert x_N\rvert^2}\big)$, so averaging over the ion gives
+
+$$\langle\Psi_{N-1},I_N\Psi_{N-1}\rangle_{L^2(dx_1\cdots dx_{N-1})} \le -\frac{q}{\lvert x_N\rvert} + \frac{C}{\lvert x_N\rvert^2},$$
+
+and therefore
+
+$$\langle\varphi,(H_N-\Sigma_N)\varphi\rangle \le \Big\langle f,\Big(-\frac{\hbar^2}{2m}\Delta-\frac{q}{\lvert x\rvert}+\frac{C}{\lvert x\rvert^2}\Big)f\Big\rangle.$$
+
+**Step 3: dilated bumps.** Take a smooth $f$ supported in the shell $1<\lvert x\rvert<2$ and put $f_n(x)=n^{-3/2}f(x/n)$ for $n=1,2,4,8,\dots$. These have disjoint supports, so they are orthonormal and $\langle\varphi_n,H_N\varphi_m\rangle=0$ for $n\ne m$ ($H_N$ acts locally in $x_N$). Kinetic energy and the $\lvert x\rvert^{-2}$ term scale like $n^{-2}$, the Coulomb term like $n^{-1}$:
+
+$$\langle\varphi_n,(H_N-\Sigma_N)\varphi_n\rangle \le \frac{c_2}{n^2}-\frac{q\,c_1}{n}<0\quad(n\gg1),\qquad c_1=\int\frac{\lvert f(x)\rvert^2}{\lvert x\rvert}dx.$$
+
+**Step 4: min-max.** On the infinite-dimensional span of $\{\varphi_n\}_{n\ge n_0}$ the form of $H_N-\Sigma_N$ is negative (the cross terms vanish). The min-max principle,
+
+$$\mu_k(H) = \inf_{\dim V=k}\ \max_{\psi\in V,\ \lVert\psi\rVert=1}\langle\psi,H\psi\rangle,$$
+
+says that every $\mu_k<\inf\sigma_{\mathrm{ess}}$ is the $k$-th eigenvalue. Here $\mu_k<\Sigma_N$ for every $k$, so there are infinitely many eigenvalues below $\Sigma_N$.
+
+> 💡 **Intuition**: spreading an electron over a region of size $n$ costs kinetic energy $\sim n^{-2}$ but gains Coulomb energy $\sim n^{-1}$. For large $n$ the long-range Coulomb attraction always wins. For a potential decaying faster than $\lvert x\rvert^{-2}$ the kinetic term wins instead. This is the heuristic reason why negative ions, whose outer electron sees only a neutral core, have at most finitely many bound states.
+
+**Step 5: Pauli statistics.** For (spinless) fermions the state space is $\bigwedge^NL^2(\mathbb{R}^3)$, the antisymmetric functions, and one projects the trial function with the antisymmetrizer
+
+$$P_N^A\Psi(x_1,\dots,x_N) = \frac{1}{N!}\sum_{\pi\in S_N}(-1)^{\#(\pi)}\Psi(x_{\pi(1)},\dots,x_{\pi(N)}),$$
+
+where $S_N$ is the permutation group and $(-1)^{\#(\pi)}$ the sign of $\pi$. Now $\varphi=P_N^A(\Psi_{N-1}\otimes f)/\lVert\cdot\rVert=\sum_j\varphi^{(j)}$, where in $\varphi^{(j)}$ the electron $x_j$ occupies $f$. With a very spread-out $f_\alpha(x)=\alpha^{3/2}f(\alpha x)$, $\alpha\to0$, the different terms barely overlap ($O(\alpha^3/N)$), and
+
+$$\langle\varphi_\alpha,H_N\varphi_\alpha\rangle \le \Sigma_N - \alpha\,q\Big\langle f,\frac{1}{\lvert x\rvert}f\Big\rangle + O(\alpha^2) + O(\alpha^3N),$$
+
+which is $<\Sigma_N$ for small $\alpha$ (with $\alpha\ll1/\sqrt N$). This yields a ground state below threshold in the fermionic space too. Electron spin is handled the same way.
+
+**Step 6: exact screening by Newton's theorem.** Define the one-electron density
+
+$$\rho_N(y) := \int\lvert\Psi_N(y,x_2,\dots,x_N)\rvert^2dx_2\cdots dx_N .$$
+
+If $\rho_{N-1}$ is spherically symmetric (true, for instance, when the ion's ground state is non-degenerate, since it then inherits the rotation invariance), then $\langle\varphi,I_N\varphi\rangle=\langle f,Wf\rangle$ with
+
+$$W(x_N) = (N-1)e^2\int\frac{\rho_{N-1}(y)}{\lvert y-x_N\rvert}dy - \frac{e^2Z}{\lvert x_N\rvert} \le -\frac{(Z-N+1)e^2}{\lvert x_N\rvert},$$
+
+because of **Newton's theorem**: for radial $\rho\ge0$ with $\int\rho=1$,
+
+$$\int_{\mathbb{R}^3}\frac{\rho(y)}{\lvert y-x\rvert}dy = \frac{1}{\lvert x\rvert}\int_{\lvert y\rvert\le\lvert x\rvert}\rho(y)\,dy + \int_{\lvert y\rvert>\lvert x\rvert}\frac{\rho(y)}{\lvert y\rvert}dy \le \frac{1}{\lvert x\rvert}.$$
+
+The inner charge acts as a point charge and the outer shells contribute less than they would at $\lvert x\rvert$. Hence the far electron sees at most the net charge $(Z-N+1)e$, with no $\lvert x\rvert^{-2}$ error at all. This is the same shell theorem Newton proved for gravity.
+
+**Rydberg states (Remark 10.5).** Using hydrogen-like $f_{nm}$ of energy $-n^{-2}$ (suitable units) one gets **quasimodes**:
+
+$$\lVert(H_N-E_n)\varphi_{nm}\rVert\le C\,n^{-\alpha}\ \ (\alpha>3),\qquad E_n=\Sigma_N-\frac{1}{n^2},\qquad \operatorname{dist}(E,\sigma(H))\le\frac{\lVert(H-E)\varphi\rVert}{\lVert\varphi\rVert}.$$
+
+The last inequality holds for any self-adjoint $H$. Since the error $n^{-\alpha}$ is much smaller than the level spacing $E_{n+1}-E_n\approx2n^{-3}$, $H_N$ has clusters of eigenvalues near each $E_n$: the Rydberg series of the atom.
+
+### G. Open Problems (§10.3)
+
+The book lists three problems that remain open in the rigorous theory:
+
+1. **Existence of molecules.** Prove that the full Hamiltonian, with quantum-mechanically moving nuclei, has a bound state: $\inf\sigma(H_{\mathrm{mol}})<\inf\sigma_{\mathrm{ess}}(H_{\mathrm{mol}})$. This is known for the hydrogen molecule (Richard, Fröhlich and Graf, 1993, cited in the book) and not in general. The difficulty is that the threshold now includes break-up into **neutral** fragments, and the binding energy of a molecule relative to its atoms is a tiny fraction of the total energy.
+2. **No highly negative ions.** Prove that an atom cannot bind more than a few (the book asks: two?) extra electrons. With $N_c(Z)$ the largest $N$ for which $H_N$ has a bound state, Theorem 10.3 gives $N_c(Z)\ge Z$. The conjecture is that the excess $N_c(Z)-Z$ is always a small number (the book suggests 2).
+3. **Uniqueness of ground states.** On the full space $L^2(\mathbb{R}^{3N})$ (no symmetry) the ground state is unique and can be chosen positive, by a Perron–Frobenius-type argument. On the fermionic subspace no technique is available.
+
+Beyond the book, two well-established results frame Problem 2: E. H. Lieb (1984) proved $N_c(Z)<2Z+1$, and Lieb, Sigal, Simon and Thirring (1988) proved asymptotic neutrality, $N_c(Z)/Z\to1$ as $Z\to\infty$:
+
+$$Z\le N_c(Z)<2Z+1,\qquad \lim_{Z\to\infty}\frac{N_c(Z)}{Z}=1 .$$
+
+The remaining gap between "asymptotically $Z$" and "at most $Z+2$" is exactly the open problem. For Problem 3, the chemists' Hund rules predict degenerate ground states for many atoms (carbon's ground term ³P, for example), so uniqueness should fail in general. The open question is how to decide it rigorously.
+
+> 🔗 **Math touch-points**: spectral theory (discrete vs. essential spectrum, HVZ, Weyl sequences), functional analysis (Kato–Rellich, Hardy's inequality), calculus of variations (min-max, trial functions, scaling), potential theory (Newton's theorem), group theory (the symmetric group $S_N$ and antisymmetrization), PDE (exponential decay of eigenfunctions).
+
+---
+
+## 🧮 2. Perturbation Theory: The Feshbach–Schur Method (Ch. 11)
+
+### A. The Big Idea
+
+Perturbation theory studies a family of self-adjoint operators
+
+$$H_\kappa = H_0 + \kappa W,$$
+
+where $H_0$ has a spectrum we understand, $\kappa$ is a small **coupling constant**, and $W$ is the **perturbation**. "Standard" perturbation theory (Rayleigh–Schrödinger, Kato) needs $W$ to be **relatively bounded**:
+
+$$\lVert Wu\rVert \le c\lVert H_0u\rVert + c'\lVert u\rVert \qquad\forall\,u\in D(H_0).$$
+
+This fails in the first physical example, the hydrogen atom in a weak constant magnetic field $B$:
+
+$$H_B=\frac{1}{2m}(p-eA)^2-\frac{e^2}{\lvert x\rvert}=H_0+W_B,\qquad W_B=\frac{\lvert e\rvert}{m}A\cdot p+\frac{e^2}{2m}\lvert A\rvert^2 .$$
+
+Here $p=-i\hbar\nabla$, $e<0$ is the electron charge, $B=\nabla\times A$, the gauge is $\nabla\cdot A=0$, and the speed of light is set to $c=1$. For constant $B$ the vector potential grows linearly (e.g. $A=\frac{\lvert B\rvert}{2}(-x_2,x_1,0)$), so $\lvert A\rvert^2\sim\lvert x\rvert^2$ cannot be dominated by $H_0$ for any $c$, $c'$. Physically, though, the effect of the field is tiny.
+
+The **Feshbach–Schur (FS) method** gets around this. Solve exactly for the components of the eigenvector you do not care about, substitute back, and you are left with an **exact** eigenvalue problem on a small space. The new problem depends on $\lambda$, but it only needs control of $H$ on the complement of that small space.
+
+### B. Warm-Up: The 2×2 Schur Complement
+
+Take the simplest case:
+
+$$H=\begin{pmatrix}a&b\\b&d\end{pmatrix},\qquad P=\begin{pmatrix}1&0\\0&0\end{pmatrix},\qquad \bar P=\begin{pmatrix}0&0\\0&1\end{pmatrix}.$$
+
+Write the eigenvector as $\psi=(u,v)$. The equations $(a-\lambda)u+bv=0$ and $bu+(d-\lambda)v=0$ give $v=-\frac{b}{d-\lambda}u$ (if $\lambda\ne d$), and substituting this back,
+
+$$\Big(a-\lambda-\frac{b^2}{d-\lambda}\Big)u=0\qquad\Longleftrightarrow\qquad F_P(H-\lambda):=a-\lambda-\frac{b^2}{d-\lambda}=0 .$$
+
+The $1\times1$ "matrix" $F_P(H-\lambda)$ is the **Schur complement** of the block $d-\lambda$. Multiplying by $d-\lambda$ gives $\det(H-\lambda)=0$, so we have lost no eigenvalue except possibly $\lambda=d$.
+
+**Numbers.** Let $a=0$, $d=1$, $b=0.1$. The exact lower eigenvalue is $\lambda_-=\frac{1-\sqrt{1.04}}{2}=-0.00990195\ldots$ Solve instead the nonlinear scalar equation $\lambda=-b^2/(d-\lambda)$ by fixed-point iteration:
+
+$$\lambda^{(k+1)}=-\frac{b^2}{d-\lambda^{(k)}}:\qquad 0\ \to\ -0.01\ \to\ -0.0099010\ \to\ -0.0099020\ \to\ -0.00990195 .$$
+
+The first step, $-b^2/(d-a)$, is ordinary second-order perturbation theory, and further steps converge to the exact answer. The eigenvector is rebuilt as $\psi=(1,-\frac{b}{d-\lambda})\approx(1,-0.099)$.
+
+The same algebra works for any splitting $P+\bar P=1$. Writing $H$ in blocks $A=PHP$, $B=PH\bar P$, $C=\bar PHP$, $D=\bar PH\bar P$,
+
+$$\begin{pmatrix}A&B\\C&D\end{pmatrix}=\begin{pmatrix}1&BD^{-1}\\0&1\end{pmatrix}\begin{pmatrix}A-BD^{-1}C&0\\0&D\end{pmatrix}\begin{pmatrix}1&0\\D^{-1}C&1\end{pmatrix}.$$
+
+The outer factors are triangular with ones on the diagonal, hence invertible. So, if $D$ is invertible, $H$ is invertible exactly when the Schur complement $A-BD^{-1}C$ is, and $\det H=\det D\cdot\det(A-BD^{-1}C)$. In finite dimensions, this block factorization *is* Theorem 11.1.
+
+### C. The Feshbach–Schur Map and Isospectrality (Thm 11.1)
+
+**Setting.** $X$ is a separable Hilbert space, $P$ and $\bar P$ are orthogonal projections ($P=P^*=P^2$) with $P+\bar P=1$, $H$ is self-adjoint with $\operatorname{Ran}P\subset D(H)$, the block $H_{\bar P}$ below is invertible, and three operators built from its inverse are bounded:
+
+$$H_{\bar P}:=\bar PH\bar P\big|_{\operatorname{Ran}\bar P},\qquad R_{\bar P}:=\bar PH_{\bar P}^{-1}\bar P,\qquad \lVert R_{\bar P}\rVert,\ \lVert PHR_{\bar P}\rVert,\ \lVert R_{\bar P}HP\rVert<\infty .$$
+
+**Definition (Feshbach–Schur map).**
+
+$$F_P(H):=P\big(H-HR_{\bar P}H\big)P\big|_{\operatorname{Ran}P}=PHP-PH\bar P\,H_{\bar P}^{-1}\,\bar PHP .$$
+
+**Theorem 11.1 (isospectrality at 0).** Under these assumptions,
+
+$$0\in\sigma(H)\iff0\in\sigma(F_P(H)),\qquad H\psi=0\iff F_P(H)\varphi=0,\quad \varphi=P\psi,\ \ \psi=Q\varphi,\quad Q:=P-R_{\bar P}HP .$$
+
+Moreover, if $H$ is self-adjoint then so is $F_P(H)$, an example of how properties are "transmitted" through the map.
+
+> 📌 **Parameter Index**:
+> * $P$, $\bar P$: complementary orthogonal projections; $\operatorname{Ran}P$ is the small "interesting" subspace
+> * $H_{\bar P}$: the block $D$ of $H$ acting on $\operatorname{Ran}\bar P$; $R_{\bar P}$ is its inverse padded with zeros
+> * $F_P(H)$: the Schur complement $A-BD^{-1}C$, an operator on $\operatorname{Ran}P$ only
+> * $Q$: rebuilds the full kernel vector from its $P$-component, $Q\varphi=\varphi-H_{\bar P}^{-1}\bar PH\varphi$ (the column $(1,-D^{-1}C)$)
+
+**How it is used.** Apply the theorem to $H-\lambda$:
+
+$$H\psi=\lambda\psi,\ \psi\ne0\quad\iff\quad F_P(H-\lambda)\varphi=0,\ \varphi=P\psi\ne0 .$$
+
+If $\dim\operatorname{Ran}P=m<\infty$, the right side is an $m\times m$ matrix problem. The price is that the matrix depends on $\lambda$, so the eigenvalue problem becomes **nonlinear**, exactly as in the warm-up. The book calls the $\lambda$ with $0\in\sigma(F_P(H_\kappa-\lambda))$ the "singular values" of the family; this has nothing to do with singular values of a matrix in the SVD sense.
+
+> 💡 **Intuition**: $PAP$ "projects out" everything outside $\operatorname{Ran}P$ (G&S App. 12.7): for $P=\lvert\varphi\rangle\langle\varphi\rvert$ it is multiplication by the number $\langle\varphi,A\varphi\rangle$, and for $P=\sum_{i=1}^m\lvert\varphi_i\rangle\langle\varphi_i\rvert$ it is the matrix $(\langle\varphi_i,A\varphi_j\rangle)_{ij}$. The FS map is this projection **plus the correction** $-PH\bar PH_{\bar P}^{-1}\bar PHP$ for virtual excursions out of $\operatorname{Ran}P$ and back.
+
+### D. Perturbation Theory via Feshbach–Schur (Thm 11.2)
+
+Let $\lambda_0$ be an isolated eigenvalue of $H_0$ of finite multiplicity $m$, $P$ the orthogonal projection onto $\operatorname{Null}(H_0-\lambda_0)$, and $\bar P=1-P$. Since $PH_0=H_0P=\lambda_0P$, the blocks of $H_\kappa-\lambda$ are $\lambda_0-\lambda+\kappa W_P$, $\kappa PW\bar P$ and $\kappa\bar PWP$. Then the FS map (G&S (11.15)) becomes
+
+$$F_P(H_\kappa-\lambda)=\lambda_0-\lambda+\kappa W_P-\kappa^2U(\lambda),$$
+
+$$W_P:=PWP\big|_{\operatorname{Ran}P},\qquad U(\lambda):=PW\bar R(\lambda)WP\big|_{\operatorname{Ran}P},\qquad \bar R(\lambda):=\bar P(\bar PH_\kappa\bar P-\lambda)^{-1}\bar P .$$
+
+> 📌 **Parameter Index**:
+> * $W_P$: the $m\times m$ matrix of $W$ inside the unperturbed eigenspace
+> * $U(\lambda)$: the **level shift operator**, the effect of leaving the eigenspace and coming back
+> * $\bar R(\lambda)$: the reduced resolvent, $H_\kappa-\lambda$ inverted on the complement $\operatorname{Ran}\bar P$
+
+The hypotheses (G&S (11.11)–(11.12)) are that $WP$ and $PW$ are bounded and that $\bar PH_\kappa\bar P-\lambda_0$ is invertible on $\operatorname{Ran}\bar P$ for $\lvert\kappa\rvert<\kappa_0$. Note that **$W$ itself may be unbounded relative to $H_0$**. Under them,
+
+$$\lambda\in\sigma_{\mathrm{d}}(H_\kappa)\iff\lambda-\lambda_0\in\sigma\big(\kappa W_P-\kappa^2U(\lambda)\big).$$
+
+**Expansion.** A Neumann series gives $\bar R(\lambda)=\bar R_0+O(\lvert\kappa\rvert+\lvert\lambda-\lambda_0\rvert)$ with $\bar R_0:=\bar P(H_0-\lambda_0)^{-1}\bar P$, hence $U(\lambda)=U_0+O(\lvert\kappa\rvert+\lvert\lambda-\lambda_0\rvert)$ with $U_0:=PW\bar R_0WP$. So every eigenvalue near $\lambda_0$ has the form $\lambda_\kappa=\lambda_0+\kappa\mu_\kappa+O(\lvert\kappa\rvert^3)$, where $\mu_\kappa$ is an eigenvalue of the matrix $W_P-\kappa U_0$. For a **simple** eigenvalue with normalized eigenvector $\psi_0$:
+
+$$\lambda_\kappa=\lambda_0+\kappa\langle\psi_0,W\psi_0\rangle-\kappa^2\langle W\psi_0,\bar R_0W\psi_0\rangle+O(\lvert\kappa\rvert^3).$$
+
+If $H_0$ has eigenvalues $\lambda_j<\inf\sigma_{\mathrm{ess}}(H_0)$ with orthonormal eigenvectors $\psi_j$ (counting multiplicity), and $P_{\mathrm{ess}}:=1-\sum_j\lvert\psi_j\rangle\langle\psi_j\rvert$, $H_{0,\mathrm{ess}}:=P_{\mathrm{ess}}H_0P_{\mathrm{ess}}$, the second-order term splits as
+
+$$\langle W\psi_0,\bar R_0W\psi_0\rangle=\sum_{j\ne0}\frac{\lvert\langle\psi_j,W\psi_0\rangle\rvert^2}{\lambda_j-\lambda_0}+\big\langle P_{\mathrm{ess}}W\psi_0,(H_{0,\mathrm{ess}}-\lambda_0)^{-1}P_{\mathrm{ess}}W\psi_0\big\rangle .$$
+
+The book's reading of these terms: $\langle\psi_0,W\psi_0\rangle$ is the state's **direct** interaction with itself; each term in the sum is an interaction **via another bound state** $\psi_j$; the last term is an interaction **via the continuum** (for an atom, via ionized states). Sanity check with the 2×2 warm-up ($\lambda_0=a=0$, $\lambda_1=d=1$, $\kappa W$ = off-diagonal $b$): the formula gives $-b^2/(d-a)=-0.01$, the first fixed-point step. For a ground state every denominator $\lambda_j-\lambda_0$ is positive, so the $\kappa^2$ term **lowers** the energy, as the variational principle demands. This is "level repulsion".
+
+> ⚠️ **Common confusion**: the printed (11.16) (and later (11.25), (11.27)) carries a $+$ in front of the $\kappa^2$ term. The minus sign used here follows directly from (11.15), and it is the one consistent with the variational principle.
+
+**Theorem 11.2.** Assume (11.11)–(11.12) and that $\lambda_0$ is an isolated eigenvalue of $H_0$ of multiplicity $m$. Then, for $\lvert\kappa\rvert$ small, $H_\kappa$ has eigenvalues $\lambda_\kappa^{(i)}$ near $\lambda_0$ of total multiplicity $m$. If $H_\kappa$ is self-adjoint, they have expansions of the above form.
+
+*Proof idea (implicit function theorem).* Let $\nu_i(\lambda,\kappa)$ be the eigenvalues of the $m\times m$ matrix $\lambda_0+\kappa W_P-\kappa^2U(\lambda)$. The eigenvalues of $H_\kappa$ are the solutions of the scalar fixed-point equations
+
+$$\lambda=\nu_i(\lambda,\kappa),\qquad \nu_i(\lambda_0,0)=\lambda_0,\quad \lvert\nu_i(\lambda,\kappa)-\lambda_0\rvert\lesssim\lvert\kappa\rvert,\quad \partial_\lambda\nu_i(\lambda,\kappa)=O(\kappa).$$
+
+Because $\lambda\mapsto\nu_i$ is almost constant, the equation has a unique solution near $\lambda_0$, with $\lambda_\kappa^{(i)}=\lambda_0+O(\kappa)$. The 2×2 iteration above is precisely this contraction.
+
+**When does (11.12) hold?** (i) If $W$ is $H_0$-bounded. (ii) If $W\ge0$, $\kappa\ge0$ and $\lambda_0$ is the ground-state energy (or $P$ projects onto all eigenvalues $\le\lambda_0$), because then, on $\operatorname{Ran}\bar P$,
+
+$$\bar PH_\kappa\bar P\ \ge\ \bar PH_0\bar P\ \ge\ \lambda_1>\lambda_0 ,$$
+
+where $\lambda_1$ is the next point of the spectrum: the complement block stays a fixed distance away from $\lambda_0$ and is invertible near it. The Born–Oppenheimer problem of Ch. 12 satisfies none of these conditions and is still handled by the method.
+
+### E. Application 1: The Zeeman Effect (§11.2)
+
+For a constant field choose $A=\frac12B\times x$. Using $(B\times x)\cdot p=B\cdot(x\times p)$, the perturbation becomes
+
+$$W_B=\kappa\,\hat B\cdot L+\frac m2\kappa^2(\hat B\times x)^2,\qquad L:=x\times p,\quad \kappa:=\frac{\lvert e\rvert\lvert B\rvert}{2m},\quad \hat B:=\frac{B}{\lvert B\rvert}.$$
+
+The first term is the **paramagnetic** coupling of the field to the orbital angular momentum $L$. The second is the **diamagnetic** term, positive and growing like $\lvert x\rvert^2$. With $B$ along the $x_3$-axis, $W_B=\kappa W_1+\kappa^2W_2$ with $W_1=L_3$ and $W_2=\frac m2r_\perp^2$, $r_\perp^2=x_1^2+x_2^2$.
+
+**Key structural fact.** $H_0$ is rotation invariant, so $[L,P]=0$ for the projection $P$ onto the level $E_n$. Hence $\bar PW_1P=0$: the paramagnetic term never leaves the eigenspace. With $P=\sum_{l=0}^{n-1}\sum_{k=-l}^{l}P_{nlk}$, $P_{nlk}=\lvert\psi_{nlk}\rangle\langle\psi_{nlk}\rvert$, $\psi_{nlk}=R_{nl}(r)Y_{lk}(\theta,\phi)$ and $L_3\psi_{nlk}=\hbar k\psi_{nlk}$, the FS map is exactly
+
+$$F_P(H_B-\lambda)=E_n-\lambda+\kappa\sum_{l=0}^{n-1}\sum_{k=-l}^{l}\hbar k\,P_{nlk}+\kappa^2PW_2P-\kappa^4PW_2\bar R(\lambda)W_2P .$$
+
+Only the diamagnetic term leaks out of the eigenspace, and only at order $\kappa^4$. To leading order, for $n\ge2$,
+
+$$E_{n,B}=E_n+\mu_B\lvert B\rvert k+O(\lvert B\rvert^2),\qquad \mu_B:=\frac{\lvert e\rvert\hbar}{2m},\qquad k=-l,\dots,l,\quad l=0,\dots,n-1 .$$
+
+The level $E_n$, degenerate $n^2$-fold, splits into $2n-1$ equally spaced sublevels ($\mu_B$ is the **Bohr magneton**). The field lifts the degeneracy in the direction of the angular momentum: this is the **Zeeman effect**. A sublevel with given $k$ still contains the $n-\lvert k\rvert$ states with $\lvert k\rvert\le l\le n-1$; the matrix $PW_2P$ is diagonal in $k$ but mixes different $l$, and it splits these further at order $\lvert B\rvert^2$.
+
+**Example ($n=2$).** The four states $(l,k)=(0,0),(1,-1),(1,0),(1,1)$ give energies $E_2-\mu_B\lvert B\rvert$ (one state), $E_2$ (two states) and $E_2+\mu_B\lvert B\rvert$ (one state). With $\mu_B\approx5.79\times10^{-5}$ eV/T, a 1 T field shifts levels by about $6\times10^{-5}$ eV, compared with $\lvert E_2\rvert=3.4$ eV. The coupling really is small.
+
+**Ground state ($n=1$).** Here $k=0$, so the linear term vanishes and the first effect is the diamagnetic shift:
+
+$$E_{1,B}=E_1+\kappa^2\Big\langle\psi_{100},\frac m2r_\perp^2\psi_{100}\Big\rangle+O(\lvert B\rvert^4)=E_1+\frac{e^2\lvert B\rvert^2}{12m}\,\overline{r^2}+O(\lvert B\rvert^4),\qquad \overline{r^2}:=\int\lvert x\rvert^2\lvert\psi_{100}\rvert^2dx .$$
+
+We used $\langle r_\perp^2\rangle=\frac23\langle r^2\rangle$ for a spherically symmetric state. With $\overline{r^2}=3a_0^2$ this is about $1.2\times10^{-10}$ eV at 1 T. The $\lvert B\rvert^4$ correction is $-\kappa^4\langle W_2\psi_{100},\bar R_0W_2\psi_{100}\rangle<0$. (The book's printed prefactor of $\lvert B\rvert^2$ is garbled; it should read $\frac m3\kappa^2\overline{r^2}$.)
+
+*Why the FS map is well defined here* (sketch from the book). One must show that $\bar PH_B\bar P$ has no spectrum near $E_n$, although $W_B$ is not $H_0$-bounded. The dangerous $x$ inside $L_3=x_1p_2-x_2p_1$ is controlled by the positive diamagnetic term, and the $p$ by the kinetic energy. By Cauchy–Schwarz,
+
+$$\kappa\lvert\langle\psi,L_3\psi\rangle\rvert\le\frac m2\kappa^2\langle\psi,r_\perp^2\psi\rangle+\frac{1}{2m}\langle\psi,(p_1^2+p_2^2)\psi\rangle .$$
+
+The first rigorous Zeeman results are due to Avron, Herbst and Simon. Real hydrogen also has spin, whose magnetic moment (with $g$-factor $\approx2$) adds a spin term; together with spin–orbit coupling this produces the "anomalous" Zeeman pattern (see [page 13](13_spin_orbit_coupling.html)).
+
+### F. Application 2: Time-Periodic Perturbations and the Fermi Golden Rule (§11.3)
+
+**Setting.** $H_0=-\frac{\hbar^2}{2m}\Delta+V(x)$ with $V$ continuous and decaying, so $\sigma_{\mathrm{ess}}(H_0)=[0,\infty)$, and with bound states $H_0\varphi_j=E_j\varphi_j$, $E_j<0$. The perturbation $W(x,t)$ is smooth, decays in $x$, and is periodic in time with period $T=2\pi/\omega$. The question: do the bound states $\varphi_j(x)e^{-iE_jt/\hbar}$ survive when $\kappa W$ is switched on?
+
+**Floquet reduction.** The spectrum of $H_\kappa(t)$ at a fixed time says little about the dynamics. Instead look for solutions $\psi=\varphi(x,t)e^{-iEt/\hbar}$ with $\varphi$ periodic in $t$. Substituting into $i\hbar\partial_t\psi=H_\kappa(t)\psi$ gives an honest eigenvalue problem on space-time:
+
+$$K_\kappa\varphi=E\varphi,\qquad K_\kappa:=H_0+\kappa W(x,t)-i\hbar\partial_t .$$
+
+The operator acts on $L^2(\mathbb{R}^n\times S_T)$, where $S_T$ is the circle of length $T$ (functions periodic in time). The book calls $K_\kappa$ the **Bloch–Floquet Hamiltonian**, after Bloch's theory in solid-state physics and Floquet's theory of periodic ODEs. We use the inner product $\langle\langle u,v\rangle\rangle:=\frac1T\int_0^T\int\bar u\,v\,dx\,dt$ (with the factor $\frac1T$, so that $\varphi_j$ has norm 1).
+
+**Spectrum of $K_0$.** By separation of variables $K_0=H_0\otimes1+1\otimes(-i\hbar\partial_t)$, and $-i\hbar\partial_t$ on $S_T$ has eigenvalues $\hbar\omega n$, $n\in\mathbb{Z}$ (Fourier series in $t$). For commuting sums of this tensor-product form the spectra simply add, $\sigma(A\otimes1+1\otimes B)=\overline{\sigma(A)+\sigma(B)}$, just as the eigenvalues of $A\otimes1+1\otimes B$ for matrices are the sums $a_i+b_j$. So
+
+$$\sigma_{\mathrm{ess}}(K_0)=\bigcup_{n\in\mathbb{Z}}[\hbar\omega n,\infty)=\mathbb{R},\qquad \sigma_{\mathrm{pp}}(K_0)=\{E_m+\hbar\omega n:\ m\ge0,\ n\in\mathbb{Z}\},$$
+
+with eigenfunctions $\varphi_m(x)e^{-i\omega nt}$ (eigenvalue $E_m-\hbar\omega n$). Every eigenvalue, including $E_j$ itself, is **embedded in the continuum**. Consequently $\bar PK_0\bar P-E_j$ is *not* invertible, hypothesis (11.12) fails, and the book proceeds formally, approaching the real axis from the upper half-plane: $\bar R_0:=\bar P(\bar PK_0\bar P-E_j-i0)^{-1}\bar P$.
+
+**Expansion.** Assume $E_j$ is simple and there is no accidental degeneracy ($E_m+\hbar\omega n\ne E_j$ for $(m,n)\ne(j,0)$). Take $P=\lvert\varphi_j\rangle\rangle\langle\langle\varphi_j\rvert$ and expand $W(x,t)=\sum_nW_n(x)e^{-i\omega nt}$, $W_n:=\frac1T\int_0^TW(\cdot,t)e^{i\omega nt}dt$. Then
+
+$$E_{\kappa,j}=E_j+\kappa E_{j1}+\kappa^2E_{j2}+O(\kappa^3),\qquad E_{j1}=\langle\varphi_j,W_0\varphi_j\rangle,$$
+
+$$E_{j2}=-\sum_{(m,n)\ne(j,0)}\frac{\lvert\langle\varphi_m,W_n\varphi_j\rangle\rvert^2}{E_m-\hbar\omega n-E_j}-\sum_{n\in\mathbb{Z}}\big\langle P_cW_n\varphi_j,(H_0-E_j-\hbar\omega n-i0)^{-1}P_cW_n\varphi_j\big\rangle .$$
+
+The first-order shift is the **time average** $W_0$ of the perturbation, as one would guess. The second order has a bound-state part and a continuum part. Each Fourier mode $n$ moves the energy by $\hbar\omega n$: the system absorbs ($n>0$) or emits ($n<0$) $\lvert n\rvert$ quanta.
+
+> 📌 **Parameter Index**:
+> * $K_0,\ K_\kappa$: Floquet Hamiltonians on $L^2(\mathbb{R}^n\times S_T)$; $\omega=2\pi/T$
+> * $W_n$: the $n$-th time-Fourier coefficient of $W$; $W_0$ is the time average
+> * $P_c:=1-\sum_m\lvert\varphi_m\rangle\langle\varphi_m\rvert$: projection onto the continuum (scattering) states of $H_0$
+> * $-i0$: the limit $\epsilon\downarrow0$ of $-i\epsilon$, i.e. the resolvent approached from the upper half-plane
+
+**Where the imaginary part comes from.** By the Sokhotski–Plemelj formula,
+
+$$\frac{1}{x-i0}:=\lim_{\epsilon\downarrow0}\frac{1}{x-i\epsilon}=\mathrm{PV}\frac1x+i\pi\,\delta(x),$$
+
+which follows from $\operatorname{Im}\frac{1}{x-i\epsilon}=\frac{\epsilon}{x^2+\epsilon^2}\to\pi\delta(x)$. So $E_{j2}$ acquires a negative imaginary part $\operatorname{Im}E_{j2}=-\Gamma_j/2$, with
+
+$$\Gamma_j:=2\pi\sum_{n\in\mathbb{Z}}\big\langle P_cW_n\varphi_j,\ \delta(H_0-E_j-\hbar\omega n)\ P_cW_n\varphi_j\big\rangle\ \ge0 .$$
+
+This is the **Fermi golden rule**. Here $\delta(H_0-E)$ is defined by the spectral theorem: $\langle g,\delta(H_0-E)g\rangle=\frac{d}{dE}\langle g,\mathbf 1_{(-\infty,E]}(H_0)g\rangle$, the density of the spectral measure, which is roughly "squared matrix element × density of continuum states at energy $E$". Only modes with $E_j+\hbar\omega n>0$ contribute, since the continuum of $H_0$ starts at $0$. Altogether,
+
+$$E_{\kappa,j}=E_j+\kappa E_{j1}+\kappa^2\operatorname{Re}E_{j2}-\frac i2\kappa^2\Gamma_j+O(\kappa^3),\qquad \big\lvert e^{-iE_{\kappa,j}t/\hbar}\big\rvert^2\approx e^{-\kappa^2\Gamma_jt/\hbar}.$$
+
+For generic $W$ we have $\Gamma_j>0$. A self-adjoint $K_\kappa$ cannot have a non-real eigenvalue, so the computation suggests that $K_\kappa$ has no eigenvalue near $E_j$: the bound state **does not survive**. It turns into a **resonance**: a complex "eigenvalue" whose width $-\operatorname{Im}E_{\kappa,j}$ fixes a lifetime of order $\hbar/\lvert\operatorname{Im}E_{\kappa,j}\rvert$. Making this rigorous requires complex deformation (Ch. 17, [page 27](27_qm_paths_semiclassics.html)), which rotates the continuum away and makes the embedded eigenvalues isolated, so that the FS map applies honestly. The book notes that the error in $-\operatorname{Im}E_{\kappa,j}$ is in fact $O(\kappa^4)$.
+
+> ⚠️ **Common confusion**: the book quotes the Sokhotski–Plemelj formula with $2\pi i$ and writes $-\operatorname{Im}E_{\kappa,j}=\kappa^2\Gamma_j$. With the standard constant $i\pi$ one gets $\kappa^2\Gamma_j/2$, and then $\kappa^2\Gamma_j/\hbar$ is exactly the textbook decay rate of the survival probability. (We also normalized time integrals by $\frac1T$.)
+
+**Example (monochromatic field).** For $W(x,t)=2V(x)\cos\omega t$ only $W_{\pm1}=V$ are nonzero. Then $E_{j1}=0$ and
+
+$$\Gamma_j=2\pi\big\langle P_cV\varphi_j,\ \delta(H_0-E_j-\hbar\omega)\ P_cV\varphi_j\big\rangle ,$$
+
+which can be nonzero only if $\hbar\omega>\lvert E_j\rvert$: one quantum must carry enough energy to lift the electron into the continuum. This is the threshold of the **photoelectric effect** predicted by Einstein in 1905. If $\hbar\omega<\lvert E_j\rvert$ the $\kappa^2$ term vanishes, and ionization appears only at higher orders (several quanta at once). A consistent theory treats the field itself quantum-mechanically (Ch. 21, [page 29](29_qm_photons_qed_rg.html)).
+
+### G. Appendix: How Isospectrality Is Proved (§11.4)
+
+Besides $Q=P-R_{\bar P}HP$ introduce $Q^\#:=P-PHR_{\bar P}$ (the row $(1,-BD^{-1})$). Direct computation gives the three identities that carry the whole proof:
+
+$$HQ=P\,F_P(H),\qquad Q^\#H=F_P(H)\,P,\qquad 1=QP+R_{\bar P}H .$$
+
+*Kernels (part (b)).* If $F_P(H)\varphi=0$, then $H(Q\varphi)=PF_P(H)\varphi=0$, and $Q\varphi\ne0$ because $\lVert Q\varphi\rVert^2=\lVert\varphi\rVert^2+\lVert R_{\bar P}H\varphi\rVert^2$ (orthogonal pieces). Conversely, if $H\psi=0$ then $F_P(H)P\psi=Q^\#H\psi=0$, and $\psi=QP\psi+R_{\bar P}H\psi=QP\psi$, so $P\psi\ne0$.
+
+*Inverses (part (a)).* The two directions are explicit formulas:
+
+$$H^{-1}=R_{\bar P}+Q\,F_P(H)^{-1}Q^\#,\qquad F_P(H)^{-1}=PH^{-1}P\big|_{\operatorname{Ran}P}.$$
+
+If $F_P(H)$ is invertible, the first right-hand side is a bounded operator (this is where the bounds on $R_{\bar P}$, $PHR_{\bar P}$, $R_{\bar P}HP$ are used) and it inverts $H$. If $H$ is invertible, $PH^{-1}P$ inverts $F_P(H)$. In block language these are the classical block-inverse formulas:
+
+$$\begin{pmatrix}A&B\\C&D\end{pmatrix}^{-1}=\begin{pmatrix}0&0\\0&D^{-1}\end{pmatrix}+\begin{pmatrix}1\\-D^{-1}C\end{pmatrix}S^{-1}\begin{pmatrix}1&-BD^{-1}\end{pmatrix},\qquad S=A-BD^{-1}C,$$
+
+whose upper-left block is $S^{-1}$. In the 2×2 case: $(H^{-1})_{11}=\frac{d}{ad-b^2}=\big(a-\frac{b^2}{d}\big)^{-1}$.
+
+**Semigroup property** (G&S §24.6). For commuting projections, eliminating in two stages equals eliminating at once:
+
+$$F_{P_1}\circ F_{P_2}=F_{P_1P_2}.$$
+
+This follows by applying $F_P(H)^{-1}=PH^{-1}P$ twice (when the operators involved are invertible). It is why the map can be iterated scale by scale in the renormalization group.
+
+### H. Where the Method Returns
+
+* **Ch. 12, Born–Oppenheimer** ([page 24](24_qm_born_oppenheimer_berry.html)): $P$ projects onto the electronic ground state at each nuclear configuration $y$, and $F_P(H_{\mathrm{mol}}-\lambda)$ becomes an effective nuclear Hamiltonian: nuclear kinetic energy, plus the potential energy surface, plus small corrections (see [page 19](19_many_particle_born_oppenheimer.html) for the heuristic version).
+* **Ch. 17, resonances** ([page 27](27_qm_paths_semiclassics.html)): complex deformation plus FS turns the formal $-i0$ computation of §11.3 into theorems.
+* **Ch. 24, renormalization group** ([page 29](29_qm_photons_qed_rg.html)): a *smooth* FS map, the **decimation map**, eliminates high photon energies isospectrally; composing it with a rescaling gives the renormalization map.
+* **History** (from the book's notes): Feshbach introduced the projection method for nuclear reactions, Schur in matrix theory, and the same idea appears as the "Lifshitz matrix" and, in PDE, as the "Grushin problem". The operator map $F_P$ as a tool in its own right comes from Bach, Fröhlich and Sigal (1998).
+
+> 🔗 **Math touch-points**: linear algebra (Schur complement, block LDU factorization, block inverse), spectral theory (isospectrality, embedded eigenvalues, resonances), analysis (Neumann series, implicit function theorem, fixed points), Fourier analysis (time-Fourier coefficients, Floquet theory), distribution theory (Sokhotski–Plemelj, $\delta(H_0-E)$ via the spectral theorem), group theory (rotation invariance, $[L,P]=0$).
+
+---
+
+## 📊 3. Summary Table
+
+| Concept | Mathematical object | Method / theorem | Book |
+| :--- | :--- | :--- | :--- |
+| Molecular Hamiltonian | $H_{\mathrm{mol}}$, $H_N^{BO}(y)$ on $L^2_{\mathrm{sym}}$ | Kato's theorem via Kato–Rellich | §10.1, Thm 10.1 |
+| Ionization threshold | $\Sigma_N=\inf\sigma(H_{N-1})$ | HVZ: $\sigma_{\mathrm{ess}}(H_N)=[\Sigma_N,\infty)$, Weyl sequences | Thm 10.2 |
+| Existence of atoms | infinitely many $E_N^{(i)}<\Sigma_N$ for $N<Z+1$ | trial functions, scaling, min-max, induction | Thm 10.3 |
+| Localization | $\int\lvert\Psi\rvert^2e^{2\alpha\lvert x\rvert}<\infty$ | exponential decay below threshold | (10.7), Thm 13.7 |
+| Screening | $W(x_N)\le-(Z-N+1)e^2/\lvert x_N\rvert$ | Newton's theorem | (10.16)–(10.21) |
+| Rydberg series | quasimodes near $\Sigma_N-n^{-2}$ | $\operatorname{dist}(E,\sigma(H))\le\lVert(H-E)\varphi\rVert$ | Rem. 10.5 |
+| Open problems | molecules, $N_c(Z)$, ground-state degeneracy | — | §10.3 |
+| Feshbach–Schur map | $F_P(H)=PHP-PH\bar PH_{\bar P}^{-1}\bar PHP$ | Schur complement, isospectrality | Thm 11.1, §11.4 |
+| Perturbation series | $\lambda_0+\kappa W_P-\kappa^2U(\lambda)$ | level shift operator, implicit function theorem | Thm 11.2 |
+| Zeeman effect | $E_n+\mu_B\lvert B\rvert k$ | $[L,P]=0$, FS with unbounded $W_B$ | §11.2 |
+| Fermi golden rule | $\Gamma_j$, $\operatorname{Im}E_{\kappa,j}<0$ | Floquet Hamiltonian, Sokhotski–Plemelj | §11.3 |
+
+## 🧪 4. Check Your Understanding
+
+* Why is the essential spectrum of a helium atom (fixed nucleus) $[-54.4\ \mathrm{eV},\infty)$ and not $[0,\infty)$? — *Because the cheapest way to free an electron leaves He⁺ in its ground state at $-54.4$ eV; the HVZ threshold is $\inf\sigma(H_{N-1})$, not $0$.*
+* In the proof of Theorem 10.3, why do the dilated bumps $f_n$ give negative energy for large $n$? — *Kinetic energy scales like $n^{-2}$ but the attractive tail $-q/\lvert x\rvert$ like $n^{-1}$, and $q=(Z-N+1)e^2>0$ exactly when $N<Z+1$.*
+* For $H=\begin{pmatrix}a&b\\b&d\end{pmatrix}$, what is $F_P(H-\lambda)$ with $P$ projecting onto the first coordinate, and why is it isospectral? — *$a-\lambda-\frac{b^2}{d-\lambda}$; it vanishes iff $\det(H-\lambda)=(d-\lambda)F_P(H-\lambda)=0$ (for $\lambda\ne d$).*
+* Why can standard perturbation theory not be applied directly to the Zeeman problem, and what saves the FS method? — *$\lvert A\rvert^2\sim\lvert x\rvert^2$ is not $H_0$-bounded; FS only needs $WP$ bounded and $\bar PH\bar P$ invertible near $E_n$, and $[L,P]=0$ keeps the paramagnetic term inside $\operatorname{Ran}P$.*
+* Why must the $\kappa^2$ correction to a ground-state energy be $\le0$? — *It equals $-\kappa^2\langle W\psi_0,\bar R_0W\psi_0\rangle$ with $\bar R_0\ge0$ on $\operatorname{Ran}\bar P$ for the ground state; this agrees with the variational principle.*
+* In a monochromatic field with $\hbar\omega<\lvert E_j\rvert$, what does the Fermi golden rule predict at order $\kappa^2$? — *$\Gamma_j=0$: one quantum cannot reach the continuum, so ionization appears only at higher order.*
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# ⚛️ Атоми, молекули и Фешбах–Шуров метод
+
+> 🧭 **Део III · Вођено читање Густафсона и Сигала (Gustafson & Sigal)** — поглавља 10–11 књиге. Почните од [мапе књиге](20_qm_map.html).
+
+Поглавља 10 и 11 решавају два питања која сваки квантнохемијски прорачун прећутно подразумева. Прво: да ли атоми и молекули (са непокретним језгрима) заиста *постоје* као математички објекти, тј. да ли њихов хамилтонијан има сопствене вредности испод енергије при којој електрон може да побегне? Друго: ако знамо спектар једноставног оператора $H_0$, како да нађемо спектар оператора $H_0 + \kappa W$ када је $W$ сувише сингуларан за уџбеничку теорију пертурбација? Одговор на друго питање, **Фешбах–Шурово пресликавање** (Feshbach–Schur), јесте Шуров комплемент из линеарне алгебре подигнут у бесконачну димензију, а књига га поново користи за Борн–Опенхајмерову апроксимацију (гл. 12) и за ренормализациону групу (гл. 24).
+
+## 🧰 0. Математика коју ћете овде срести
+
+* **Самоадјунговани оператор**: бесконачнодимензиони аналогон симетричне матрице (реалан спектар, ортогонални сопствени вектори, унитарна временска еволуција $e^{-itH/\hbar}$); код неограничених оператора ова реч фиксира и исправан домен.
+* **Спектар $\sigma(H)$**: скуп оних $\lambda$ за које $H-\lambda$ нема ограничен инверз. Дели се на **дискретни спектар** $\sigma_{\mathrm{d}}$ (изоловане сопствене вредности коначне вишеструкости, тј. везана стања) и **есенцијални спектар** $\sigma_{\mathrm{ess}}$ (све остало: континууми, тачке нагомилавања, бесконачно дегенерисане сопствене вредности).
+* **Релативна ограниченост и Като–Релих**: ако је $\lVert V\psi\rVert \le a\lVert H_0\psi\rVert + b\lVert\psi\rVert$ са $a<1$, онда је $H_0+V$ самоадјунгован на домену оператора $H_0$ (функционална анализа).
+* **Минимакс (варијациони) принцип**: сопствене вредности испод $\inf\sigma_{\mathrm{ess}}$ налазе се минимизацијом $\langle\psi,H\psi\rangle$; квадратна форма која је негативна на $k$-димензионом потпростору намеће $k$ сопствених вредности (варијациони рачун).
+* **Скалирање пробних функција**: $f_n(x)=n^{-3/2}f(x/n)$ чува $\lVert f\rVert$, али кинетичку енергију множи са $n^{-2}$, а Кулонову са $n^{-1}$; ово надметање одлучује о везивању.
+* **Њутнова теорема**: сферно симетричан облак наелектрисања споља делује као тачкасто наелектрисање (теорија потенцијала).
+* **Шуров комплемент**: за блок-матрицу $\begin{pmatrix}A&B\\C&D\end{pmatrix}$, матрица $A-BD^{-1}C$, тј. оно што остаје када се елиминише други блок непознатих (линеарна алгебра).
+* **Нојманов ред и теорема о имплицитној функцији**: $(D_0+E)^{-1}=D_0^{-1}-D_0^{-1}ED_0^{-1}+\dots$, и решавање $\lambda=\nu(\lambda,\kappa)$ у околини $\kappa=0$ (анализа).
+* **Флокеова теорија**: преписивање временски периодичне једначине еволуције као временски независног проблема сопствених вредности на већем простору (ОДЈ / динамички системи).
+* **Формула Сохоцког–Племеља**: $\frac{1}{x-i0}=\mathrm{PV}\frac1x+i\pi\delta(x)$, идентитет из теорије дистрибуција који стоји иза Фермијевог златног правила.
+
+---
+
+## 🔬 1. Постојање атома и молекула (гл. 10)
+
+### А. Основна идеја
+
+Атом математички „постоји“ ако његов хамилтонијан има **везано стање**: нормализабилну сопствену функцију чија енергија лежи строго испод најјефтинијег начина да се систем растави. Поглавље 10 то доказује у три корака: (i) хамилтонијан је легитиман самоадјунговани оператор (**Като**, Kato); (ii) његов есенцијални спектар, скуп енергија при којима електрон може да одлети у бесконачност, почиње тачно на **прагу јонизације** (**HVZ**); (iii) за неутралне атоме и позитивне јоне постоји бесконачно много сопствених вредности испод тог прага, а сопствене функције експоненцијално опадају (**Жислин**, Zhislin). Поглавље се завршава са три отворена проблема.
+
+### Б. Кључни објекти
+
+Молекул има $N$ електрона (маса $m$, наелектрисање $-e$, положаји $x=(x_1,\dots,x_N)$) и $M$ језгара (масе $m_j$, наелектрисања $Z_je$, положаји $y=(y_1,\dots,y_M)$). Његов Шредингеров оператор (G&S (10.1)–(10.2)) је
+
+$$H_{\mathrm{mol}} = -\sum_{j=1}^{N}\frac{\hbar^2}{2m}\Delta_{x_j} - \sum_{j=1}^{M}\frac{\hbar^2}{2m_j}\Delta_{y_j} + V(x,y),$$
+
+$$V(x,y) = \frac12\sum_{i\neq j}\frac{e^2}{\lvert x_i-x_j\rvert} - \sum_{i,j}\frac{e^2Z_j}{\lvert x_i-y_j\rvert} + \frac12\sum_{i\neq j}\frac{e^2Z_iZ_j}{\lvert y_i-y_j\rvert}.$$
+
+Речима: свака честица доприноси кинетичком енергијом $-\frac{\hbar^2}{2\mu}\Delta$ (квантна верзија израза $\lvert p\rvert^2/2\mu$ за честицу масе $\mu$), а $V$ додаје три Кулонове енергије: одбијање електрон–електрон, привлачење електрон–језгро и одбијање језгро–језгро.
+
+> 📌 **Индекс параметара**:
+> * $\Delta_{x_j}$: лапласијан по три координате електрона $j$
+> * $e^2/r$: Кулонова енергија два јединична наелектрисања на растојању $r$ (јединице гаусовског типа као у књизи; $\hbar$ и $m$ се задржавају)
+> * $\sum_{j}Z_j=N$: услов да је молекул **неутралан**
+> * $M=1$, $Z:=Z_1$: **атом** (трећи члан у $V$ тада отпада)
+> * $L^2_{\mathrm{sym}}(\mathbb{R}^{3(N+M)})$: простор стања, квадратно интеграбилне функције са симетријом при замени која се захтева за идентичне честице (антисиметричне по електронима; видети [страницу 19](19_many_particle_born_oppenheimer.html) о Слејтеровим детерминантама)
+
+Пошто су језгра хиљадама пута тежа од електрона, прво их „замрзавамо“ у положајима $y$ и проучавамо **Борн–Опенхајмеров (BO) хамилтонијан** (G&S (10.3)) на $L^2_{\mathrm{sym}}(\mathbb{R}^{3N})$:
+
+$$H_N^{BO}(y) = -\sum_{j=1}^{N}\frac{\hbar^2}{2m}\Delta_{x_j} + V(x,y).$$
+
+Овде је $y$ параметар, а не променљива. Од сада је $H_N := H_N^{BO}(y)$ (код атома језгро седи у $y=0$), а $H_{N-1}$ је исти оператор са **једним уклоњеним електроном**, тј. хамилтонијан јона. Провера: $N=M=1$, $Z=1$ даје водоник, $H_1=-\frac{\hbar^2}{2m}\Delta-\frac{e^2}{\lvert x\rvert}$, са сопственим вредностима $-\frac{me^4}{2\hbar^2n^2}$.
+
+Књига наглашава да је замрзавање језгара мало поједностављење за атоме, али кључно за молекуле: осим за водоник, ригорозна теорија постојања молекула са покретним језгрима не постоји.
+
+### В. Самоадјунгованост: Катова теорема (теор. 10.1)
+
+**Теорема 10.1 (Като).** $H_{\mathrm{mol}}$ и $H_N^{BO}(y)$ су самоадјунговани и ограничени одоздо.
+
+Покретач доказа је релативна оцена: сваки Кулонов члан је „бесконачно мали“ у поређењу са кинетичком енергијом. За свако $a>0$ постоји $b=b(a)$ тако да је
+
+$$\Big\lVert\frac{1}{\lvert x_i-x_j\rvert}\psi\Big\rVert \le a\Big\lVert\frac{1}{2m}\Delta_{x_i}\psi\Big\rVert + b\lVert\psi\rVert \qquad\Longrightarrow\qquad \lVert V\psi\rVert \le a\lVert H_0\psi\rVert + b\lVert\psi\rVert,$$
+
+где је $H_0$ укупна кинетичка енергија. Избором $a<1$, **теорема Като–Релиха** (Kato–Rellich; G&S, теор. 2.9) даје самоадјунгованост оператора $H_0+V$ на домену оператора $H_0$. Један начин да се види зашто је $1/\lvert x\rvert$ тако безопасан у три димензије јесте **Хардијева неједнакост** (Hardy), $\int_{\mathbb{R}^3}\frac{\lvert\psi\rvert^2}{\lvert x\rvert^2}dx\le4\int_{\mathbb{R}^3}\lvert\nabla\psi\rvert^2dx$: сингуларност кошта један извод, а $\Delta$ обезбеђује два.
+
+**Доња граница (принцип неодређености, §5.2–5.3).** Иста неједнакост даје доњу границу. Хардијева неједнакост каже $-\frac{\hbar^2}{2m}\Delta\ge\frac{\hbar^2}{8m\lvert x\rvert^2}$ у смислу квадратних форми, а минимизација израза $\frac{\hbar^2}{8mr^2}-\frac{Ze^2}{r}$ по $r>0$ даје
+
+$$-\frac{\hbar^2}{2m}\Delta-\frac{Ze^2}{\lvert x\rvert}\ \ge\ \frac{\hbar^2}{8m\lvert x\rvert^2}-\frac{Ze^2}{\lvert x\rvert}\ \ge\ -\frac{2mZ^2e^4}{\hbar^2}.$$
+
+Дакле, сваки електрон може да снизи енергију највише за фиксан износ: заробити га близу језгра кошта кинетичке енергије (принцип неодређености). Ако одбацимо позитивна одбијања електрон–електрон и језгро–језгро и сумирамо по електронима, добијамо да је $H_N$ ограничен одоздо (видети [страницу 21](21_qm_foundations.html)). Константа није оштра (права енергија основног стања јона сличног водонику је $-\frac{mZ^2e^4}{2\hbar^2}$), али овде је потребна само коначност.
+
+> 🎯 **Зашто је ово занимљиво математичару**: самоадјунгованост је оно што омогућава спектралну теорему, минимакс принцип и унитарну групу $e^{-itH/\hbar}$. Све што следи почива на њој.
+
+### Г. Есенцијални спектар: HVZ теорема и прагови јонизације (теор. 10.2)
+
+**Теорема 10.2 (HVZ за атоме и BO молекуле).**
+
+$$\sigma_{\mathrm{ess}}(H_N) = [\Sigma_N,\infty), \qquad \Sigma_N := \inf\sigma(H_{N-1}).$$
+
+Број $\Sigma_N$ је **праг јонизације**: најнижа енергија јона који остаје када се уклони један електрон. Испод $\Sigma_N$ спектар може да се састоји само од изолованих сопствених вредности коначне вишеструкости; од $\Sigma_N$ навише енергија је континуум. Назив одаје почаст Хунцикеру (Hunziker), ван Винтеру (van Winter) и Жислину; општа верзија за системе више тела доказана је у гл. 13 (видети [страницу 25](25_qm_many_body_hvz.html)).
+
+Хеуристика (G&S (10.6)): ставимо јон у основно стање и пошаљемо један електрон далеко са импулсом $k$. Укупна енергија је
+
+$$E = \Sigma_N + \frac{\lvert k\rvert^2}{2m}, \qquad \lvert k\rvert\in[0,\infty),$$
+
+што прелази тачно скуп $[\Sigma_N,\infty)$. Математички, ово је **Вејлов низ** (Weyl): $\lambda\in\sigma_{\mathrm{ess}}(H)$ ако и само ако постоје ортонормирани $\psi_n$ са $\lVert(H-\lambda)\psi_n\rVert\to0$. Узимање $\psi_n$ = (основно стање јона) $\times$ (све шири таласни пакет равних таласа који одлази у бесконачност) доказује $[\Sigma_N,\infty)\subset\sigma_{\mathrm{ess}}(H_N)$. Тежа половина, да ништа испод $\Sigma_N$ није есенцијално, захтева **геометријску локализацију**. Бира се разлагање јединице $\sum_aJ_a^2=1$ конфигурационог простора прилагођено начинима на које електрони могу да се раздвоје, и користи се IMS формула (гл. 13)
+
+$$H=\sum_aJ_aHJ_a-\frac{\hbar^2}{2m}\sum_a\lvert\nabla J_a\rvert^2 .$$
+
+Члан грешке је мали када се $J_a$ споро мењају, а на свакој области у којој је неки електрон далеко важи $J_aHJ_a\ge\Sigma_N J_a^2$ до на мале грешке.
+
+**Пример (хелијум, непокретно језгро, $N=Z=2$).** Енергија основног стања је око $-79.0$ eV, док је He⁺ сличан водонику са енергијом основног стања $-54.4$ eV. Дакле $\Sigma_2\approx-54.4$ eV, $\sigma_{\mathrm{ess}}(H_2)=[-54.4\ \mathrm{eV},\infty)$, а јонизација хелијума кошта око $24.6$ eV.
+
+```
+  дискретни спектар σ_d (везана стања)        есенцијални спектар σ_ess = [Σ_N, ∞)
+  ●──────────●──────●───●──●─●●●●●●┃▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▶ E
+  E_N^(0)    E_N^(1)    ...        Σ_N = inf σ(H_{N-1})
+  основно    побуђена стања        праг јонизације:
+  стање      теже ка Σ_N           јон у основном стању + један слободан електрон
+```
+
+Код молекула са **покретним** језгрима дно есенцијалног спектра је вероватно *испод* прага јонизације, јер молекул може да се распадне и на неутралне фрагменте (дисоцијација). Преко Борн–Опенхајмерове анализе из гл. 12, резултати за непокретна језгра дали би везана стања оператора $H_{\mathrm{mol}}$ само када је однос маса $m/\min_j m_j$ довољно мали, вероватно мањи него код стварних молекула.
+
+### Д. Везана стања: Жислинова теорема (теор. 10.3)
+
+**Теорема 10.3.** Ако је $N<Z+1$, онда $H_N$ има бесконачно много сопствених вредности испод свог прага јонизације,
+
+$$E_N^{(0)}\le E_N^{(1)}\le E_N^{(2)}\le\dots\nearrow\Sigma_N,\qquad E_N^{(i)}\in\sigma_{\mathrm{d}}(H_N),$$
+
+и свако везано стање $\Psi_N^{(i)}$ са енергијом $E_N^{(i)}<\Sigma_N$ експоненцијално опада:
+
+$$\int_{\mathbb{R}^{3N}}\lvert\Psi_N^{(i)}(x)\rvert^2e^{2\alpha\lvert x\rvert}dx<\infty\qquad\forall\,\alpha<\frac{\sqrt{2m(\Sigma_N-E_N^{(i)})}}{\hbar}.$$
+
+(Књига пише брзину опадања као $\sqrt{\Sigma_N-E_N^{(i)}}$, тј. у јединицама у којима је $\hbar^2/2m=1$.) Први ред каже да сопствене вредности чине бесконачан низ који може да се нагомилава само на прагу. Други каже да је облак везаних електрона локализован и да стање опада утолико брже што дубље лежи испод прага.
+
+Оцена опадања доказује се у теор. 13.7 (видети и теор. 8.6) **тежинском оценом (конјугацијом)**. Конјугација кинетичке енергије тежином $e^{\alpha\lvert x\rvert}$ даје
+
+$$e^{\alpha\lvert x\rvert}\Big(-\frac{\hbar^2}{2m}\Delta\Big)e^{-\alpha\lvert x\rvert}=-\frac{\hbar^2}{2m}\Delta-\frac{\hbar^2\alpha^2}{2m}+\frac{\hbar^2\alpha}{2m}\big(\nabla\cdot\omega+\omega\cdot\nabla\big),\qquad \omega:=\frac{x}{\lvert x\rvert}.$$
+
+Последњи оператор је антисиметричан, па испада из реалног дела квадратне форме, а тежина снижава енергију највише за $\frac{\hbar^2\alpha^2}{2m}$. Ван велике кугле HVZ локализација даје $H_N\ge\Sigma_N-\epsilon$, па $H_N-E_N^{(i)}$ остаје позитиван и после конјугације све док је $\frac{\hbar^2\alpha^2}{2m}<\Sigma_N-E_N^{(i)}$. То је управо услов на $\alpha$.
+
+> 📌 **Индекс параметара**:
+> * $N$, $Z$: број електрона и наелектрисање језгра (за BO молекул, $Z:=\sum_jZ_j$ је укупно наелектрисање језгара)
+> * $N<Z+1$: за целе бројеве ово значи $N\le Z$, тј. **неутрални атоми и позитивни јони**
+> * $E_N^{(i)}$, $\Psi_N^{(i)}$: сопствене вредности и сопствене функције оператора $H_N$ испод $\Sigma_N$
+> * $\alpha$: дозвољена брзина експоненцијалног опадања, ограничена растојањем $\Sigma_N-E_N^{(i)}$ до прага
+
+Зашто $N<Z+1$? Уклонимо један електрон: јон који остаје има укупно наелектрисање $(Z-N+1)e>0$, па удаљени електрон осећа **привлачни Кулонов реп** $-q/\lvert x\rvert$ са $q:=(Z-N+1)e^2$. Кулонов реп увек производи бесконачно много везаних стања (модел је Ридбергова серија водоника). Провера на водонику: $\psi_{100}\propto e^{-\lvert x\rvert/a_0}$, па интеграл конвергира тачно када је $\alpha<1/a_0$, и заиста $\sqrt{2m\cdot13.6\ \mathrm{eV}}/\hbar=1/a_0$. Оцена је овде оштра. Задатак 10.6 (хелијум има везано стање) је случај $N=Z=2$.
+
+За негативни јон ($N\ge Z+1$) преостало језгро је неутрално или негативно, нема Кулоновог репа и теорема не каже ништа. Пример: H⁻ ($N=2$, $Z=1$) јесте везан, али је Р. Н. Хил (R. N. Hill) 1977. доказао да има тачно једно везано стање. Белешке у књизи приписују теорему о постојању за атоме Г. М. Жислину.
+
+### Ђ. Методе и идеје доказа: пробне функције, скалирање и екранирање
+
+Доказ иде **индукцијом по $N$** (базни случај: водоник) уз **варијациони принцип**. Претпоставимо да $H_{N-1}$ има нормирано основно стање $\Psi_{N-1}$ са енергијом $E_{N-1}=\Sigma_N$ које експоненцијално опада (књига ради једноставности претпоставља и да је јединствено).
+
+**Корак 1: пробна функција облика производа (статистика занемарена).** Издвојимо последњи електрон:
+
+$$H_N = H_{N-1} - \frac{\hbar^2}{2m}\Delta_{x_N} + I_N,\qquad I_N(x) := \sum_{i=1}^{N-1}\frac{e^2}{\lvert x_i-x_N\rvert} - \frac{e^2Z}{\lvert x_N\rvert}.$$
+
+$I_N$ је све што $N$-ти електрон осећа: одбијање од осталих и привлачење језгра. Са $\varphi=\Psi_{N-1}(x_1,\dots,x_{N-1})f(x_N)$, $\lVert f\rVert=1$, и $H_{N-1}\Psi_{N-1}=\Sigma_N\Psi_{N-1}$,
+
+$$\langle\varphi,H_N\varphi\rangle = \Sigma_N + \Big\langle f,-\frac{\hbar^2}{2m}\Delta f\Big\rangle + \langle\varphi,I_N\varphi\rangle.$$
+
+**Корак 2: мултиполни развој.** Ако је $x_N$ далеко, а $x_1,\dots,x_{N-1}$ остају близу језгра (експоненцијално опадање), онда је $\frac{1}{\lvert x_i-x_N\rvert}=\frac{1}{\lvert x_N\rvert}+O\big(\frac{\lvert x_i\rvert}{\lvert x_N\rvert^2}\big)$, па усредњавање по јону даје
+
+$$\langle\Psi_{N-1},I_N\Psi_{N-1}\rangle_{L^2(dx_1\cdots dx_{N-1})} \le -\frac{q}{\lvert x_N\rvert} + \frac{C}{\lvert x_N\rvert^2},$$
+
+и стога
+
+$$\langle\varphi,(H_N-\Sigma_N)\varphi\rangle \le \Big\langle f,\Big(-\frac{\hbar^2}{2m}\Delta-\frac{q}{\lvert x\rvert}+\frac{C}{\lvert x\rvert^2}\Big)f\Big\rangle.$$
+
+**Корак 3: развучене „грбе“.** Узмимо глатку $f$ са носачем у љусци $1<\lvert x\rvert<2$ и ставимо $f_n(x)=n^{-3/2}f(x/n)$ за $n=1,2,4,8,\dots$. Оне имају дисјунктне носаче, па су ортонормиране и $\langle\varphi_n,H_N\varphi_m\rangle=0$ за $n\ne m$ ($H_N$ делује локално по $x_N$). Кинетичка енергија и члан $\lvert x\rvert^{-2}$ скалирају као $n^{-2}$, а Кулонов члан као $n^{-1}$:
+
+$$\langle\varphi_n,(H_N-\Sigma_N)\varphi_n\rangle \le \frac{c_2}{n^2}-\frac{q\,c_1}{n}<0\quad(n\gg1),\qquad c_1=\int\frac{\lvert f(x)\rvert^2}{\lvert x\rvert}dx.$$
+
+**Корак 4: минимакс.** На бесконачнодимензионом линеалу скупа $\{\varphi_n\}_{n\ge n_0}$ форма оператора $H_N-\Sigma_N$ је негативна (мешовити чланови нестају). Минимакс принцип,
+
+$$\mu_k(H) = \inf_{\dim V=k}\ \max_{\psi\in V,\ \lVert\psi\rVert=1}\langle\psi,H\psi\rangle,$$
+
+каже да је свако $\mu_k<\inf\sigma_{\mathrm{ess}}$ управо $k$-та сопствена вредност. Овде је $\mu_k<\Sigma_N$ за свако $k$, па постоји бесконачно много сопствених вредности испод $\Sigma_N$.
+
+> 💡 **Интуиција**: размазивање електрона по области величине $n$ кошта кинетичку енергију $\sim n^{-2}$, а доноси Кулонову енергију $\sim n^{-1}$. За велико $n$ дугодометно Кулоново привлачење увек побеђује. За потенцијал који опада брже од $\lvert x\rvert^{-2}$ побеђује, напротив, кинетички члан. То је хеуристички разлог зашто негативни јони, чији спољашњи електрон види само неутрално језгро, имају највише коначно много везаних стања.
+
+**Корак 5: Паулијева статистика.** За фермионе (без спина) простор стања је $\bigwedge^NL^2(\mathbb{R}^3)$, антисиметричне функције, а пробна функција се пројектује антисиметризатором
+
+$$P_N^A\Psi(x_1,\dots,x_N) = \frac{1}{N!}\sum_{\pi\in S_N}(-1)^{\#(\pi)}\Psi(x_{\pi(1)},\dots,x_{\pi(N)}),$$
+
+где је $S_N$ група пермутација, а $(-1)^{\#(\pi)}$ знак пермутације $\pi$. Сада је $\varphi=P_N^A(\Psi_{N-1}\otimes f)/\lVert\cdot\rVert=\sum_j\varphi^{(j)}$, где у $\varphi^{(j)}$ електрон $x_j$ заузима $f$. Са веома размазаном $f_\alpha(x)=\alpha^{3/2}f(\alpha x)$, $\alpha\to0$, различити чланови се једва преклапају ($O(\alpha^3/N)$), па је
+
+$$\langle\varphi_\alpha,H_N\varphi_\alpha\rangle \le \Sigma_N - \alpha\,q\Big\langle f,\frac{1}{\lvert x\rvert}f\Big\rangle + O(\alpha^2) + O(\alpha^3N),$$
+
+што је $<\Sigma_N$ за мало $\alpha$ (уз $\alpha\ll1/\sqrt N$). Тиме се и у фермионском простору добија основно стање испод прага. Спин електрона се третира на исти начин.
+
+**Корак 6: тачно екранирање Њутновом теоремом.** Дефинишимо једноелектронску густину
+
+$$\rho_N(y) := \int\lvert\Psi_N(y,x_2,\dots,x_N)\rvert^2dx_2\cdots dx_N .$$
+
+Ако је $\rho_{N-1}$ сферно симетрична (што важи, на пример, када је основно стање јона недегенерисано, јер тада наслеђује ротациону инваријантност), онда је $\langle\varphi,I_N\varphi\rangle=\langle f,Wf\rangle$ са
+
+$$W(x_N) = (N-1)e^2\int\frac{\rho_{N-1}(y)}{\lvert y-x_N\rvert}dy - \frac{e^2Z}{\lvert x_N\rvert} \le -\frac{(Z-N+1)e^2}{\lvert x_N\rvert},$$
+
+због **Њутнове теореме** (Newton): за радијалну $\rho\ge0$ са $\int\rho=1$,
+
+$$\int_{\mathbb{R}^3}\frac{\rho(y)}{\lvert y-x\rvert}dy = \frac{1}{\lvert x\rvert}\int_{\lvert y\rvert\le\lvert x\rvert}\rho(y)\,dy + \int_{\lvert y\rvert>\lvert x\rvert}\frac{\rho(y)}{\lvert y\rvert}dy \le \frac{1}{\lvert x\rvert}.$$
+
+Унутрашње наелектрисање делује као тачкасто, а спољашње љуске доприносе мање него што би доприносиле на растојању $\lvert x\rvert$. Зато удаљени електрон види највише укупно наелектрисање $(Z-N+1)e$, без икакве грешке реда $\lvert x\rvert^{-2}$. То је иста теорема о љусци коју је Њутн доказао за гравитацију.
+
+**Ридбергова стања (напомена 10.5).** Помоћу функција $f_{nm}$ сличних водониковим, енергије $-n^{-2}$ (у погодним јединицама), добијају се **квазимодови**:
+
+$$\lVert(H_N-E_n)\varphi_{nm}\rVert\le C\,n^{-\alpha}\ \ (\alpha>3),\qquad E_n=\Sigma_N-\frac{1}{n^2},\qquad \operatorname{dist}(E,\sigma(H))\le\frac{\lVert(H-E)\varphi\rVert}{\lVert\varphi\rVert}.$$
+
+Последња неједнакост важи за сваки самоадјунговани $H$. Пошто је грешка $n^{-\alpha}$ много мања од размака нивоа $E_{n+1}-E_n\approx2n^{-3}$, $H_N$ има групе сопствених вредности близу сваког $E_n$: Ридбергову серију атома.
+
+### Е. Отворени проблеми (§10.3)
+
+Књига наводи три проблема која су у ригорозној теорији и даље отворена:
+
+1. **Постојање молекула.** Доказати да пуни хамилтонијан, са квантномеханички покретним језгрима, има везано стање: $\inf\sigma(H_{\mathrm{mol}})<\inf\sigma_{\mathrm{ess}}(H_{\mathrm{mol}})$. Ово је познато за молекул водоника (Ришар (Richard), Фрелих (Fröhlich) и Граф (Graf), 1993, цитирано у књизи), али не и у општем случају. Тешкоћа је у томе што праг сада укључује распад на **неутралне** фрагменте, а енергија везе молекула у односу на његове атоме је мајушан део укупне енергије.
+2. **Нема јако негативних јона.** Доказати да атом не може да веже више од неколико (књига пита: два?) додатна електрона. Ако је $N_c(Z)$ највеће $N$ за које $H_N$ има везано стање, теорема 10.3 даје $N_c(Z)\ge Z$. Хипотеза је да је вишак $N_c(Z)-Z$ увек мали број (књига сугерише 2).
+3. **Јединственост основних стања.** На целом простору $L^2(\mathbb{R}^{3N})$ (без симетрије) основно стање је јединствено и може се изабрати позитивно, аргументом типа Перон–Фробенијус (Perron–Frobenius). На фермионском потпростору није позната ниједна техника.
+
+Ван оквира књиге, два добро утврђена резултата уоквирују проблем 2: Е. Х. Либ (E. H. Lieb) је 1984. доказао $N_c(Z)<2Z+1$, а Либ, Сигал, Сајмон (Simon) и Тиринг (Thirring) су 1988. доказали асимптотску неутралност, $N_c(Z)/Z\to1$ када $Z\to\infty$:
+
+$$Z\le N_c(Z)<2Z+1,\qquad \lim_{Z\to\infty}\frac{N_c(Z)}{Z}=1 .$$
+
+Преостали јаз између „асимптотски $Z$“ и „највише $Z+2$“ управо је отворени проблем. Што се тиче проблема 3, Хундова (Hund) правила из хемије предвиђају дегенерисана основна стања за многе атоме (на пример, основни терм угљеника је ³P), па јединственост у општем случају вероватно не важи. Отворено питање је како то ригорозно одлучити.
+
+> 🔗 **Додирне тачке са математиком**: спектрална теорија (дискретни и есенцијални спектар, HVZ, Вејлови низови), функционална анализа (Като–Релих, Хардијева неједнакост), варијациони рачун (минимакс, пробне функције, скалирање), теорија потенцијала (Њутнова теорема), теорија група (симетрична група $S_N$ и антисиметризација), ПДЈ (експоненцијално опадање сопствених функција).
+
+---
+
+## 🧮 2. Теорија пертурбација: Фешбах–Шуров метод (гл. 11)
+
+### А. Основна идеја
+
+Теорија пертурбација проучава фамилију самоадјунгованих оператора
+
+$$H_\kappa = H_0 + \kappa W,$$
+
+где $H_0$ има спектар који разумемо, $\kappa$ је мала **константа спреге**, а $W$ је **пертурбација**. „Стандардна“ теорија пертурбација (Рејли–Шредингер, Като; Rayleigh–Schrödinger) захтева да $W$ буде **релативно ограничен**:
+
+$$\lVert Wu\rVert \le c\lVert H_0u\rVert + c'\lVert u\rVert \qquad\forall\,u\in D(H_0).$$
+
+Ово не важи већ у првом физичком примеру, атому водоника у слабом константном магнетном пољу $B$:
+
+$$H_B=\frac{1}{2m}(p-eA)^2-\frac{e^2}{\lvert x\rvert}=H_0+W_B,\qquad W_B=\frac{\lvert e\rvert}{m}A\cdot p+\frac{e^2}{2m}\lvert A\rvert^2 .$$
+
+Овде је $p=-i\hbar\nabla$, $e<0$ је наелектрисање електрона, $B=\nabla\times A$, калибрација је $\nabla\cdot A=0$, а брзина светлости је $c=1$. За константно $B$ векторски потенцијал расте линеарно (нпр. $A=\frac{\lvert B\rvert}{2}(-x_2,x_1,0)$), па $\lvert A\rvert^2\sim\lvert x\rvert^2$ не може бити доминиран оператором $H_0$ ни за које $c$, $c'$. Физички је, међутим, утицај поља мајушан.
+
+**Фешбах–Шуров (FS) метод** заобилази ову препреку. Тачно решите по компонентама сопственог вектора које вас не занимају, вратите их назад, и остаје **тачан** проблем сопствених вредности на малом простору. Нови проблем зависи од $\lambda$, али захтева контролу оператора $H$ само на комплементу тог малог простора.
+
+### Б. Загревање: Шуров комплемент 2×2
+
+Узмимо најједноставнији случај:
+
+$$H=\begin{pmatrix}a&b\\b&d\end{pmatrix},\qquad P=\begin{pmatrix}1&0\\0&0\end{pmatrix},\qquad \bar P=\begin{pmatrix}0&0\\0&1\end{pmatrix}.$$
+
+Запишимо сопствени вектор као $\psi=(u,v)$. Једначине $(a-\lambda)u+bv=0$ и $bu+(d-\lambda)v=0$ дају $v=-\frac{b}{d-\lambda}u$ (ако је $\lambda\ne d$), а заменом назад
+
+$$\Big(a-\lambda-\frac{b^2}{d-\lambda}\Big)u=0\qquad\Longleftrightarrow\qquad F_P(H-\lambda):=a-\lambda-\frac{b^2}{d-\lambda}=0 .$$
+
+„Матрица“ $1\times1$ $F_P(H-\lambda)$ је **Шуров комплемент** блока $d-\lambda$. Множење са $d-\lambda$ даје $\det(H-\lambda)=0$, па нисмо изгубили ниједну сопствену вредност, осим евентуално $\lambda=d$.
+
+**Бројеви.** Нека је $a=0$, $d=1$, $b=0.1$. Тачна мања сопствена вредност је $\lambda_-=\frac{1-\sqrt{1.04}}{2}=-0.00990195\ldots$ Решимо уместо тога нелинеарну скаларну једначину $\lambda=-b^2/(d-\lambda)$ итерацијом непокретне тачке:
+
+$$\lambda^{(k+1)}=-\frac{b^2}{d-\lambda^{(k)}}:\qquad 0\ \to\ -0.01\ \to\ -0.0099010\ \to\ -0.0099020\ \to\ -0.00990195 .$$
+
+Први корак, $-b^2/(d-a)$, јесте обична теорија пертурбација другог реда, а наредни кораци конвергирају ка тачном одговору. Сопствени вектор се реконструише као $\psi=(1,-\frac{b}{d-\lambda})\approx(1,-0.099)$.
+
+Иста алгебра ради за свако разлагање $P+\bar P=1$. Ако $H$ запишемо по блоковима $A=PHP$, $B=PH\bar P$, $C=\bar PHP$, $D=\bar PH\bar P$,
+
+$$\begin{pmatrix}A&B\\C&D\end{pmatrix}=\begin{pmatrix}1&BD^{-1}\\0&1\end{pmatrix}\begin{pmatrix}A-BD^{-1}C&0\\0&D\end{pmatrix}\begin{pmatrix}1&0\\D^{-1}C&1\end{pmatrix}.$$
+
+Спољашњи фактори су троугаони са јединицама на дијагонали, дакле инвертибилни. Према томе, ако је $D$ инвертибилан, $H$ је инвертибилан тачно када је то Шуров комплемент $A-BD^{-1}C$, и $\det H=\det D\cdot\det(A-BD^{-1}C)$. У коначној димензији ова блок-факторизација *јесте* теорема 11.1.
+
+### В. Фешбах–Шурово пресликавање и изоспектралност (теор. 11.1)
+
+**Поставка.** $X$ је сепарабилан Хилбертов простор, $P$ и $\bar P$ су ортогонални пројектори ($P=P^*=P^2$) са $P+\bar P=1$, $H$ је самоадјунгован са $\operatorname{Ran}P\subset D(H)$, блок $H_{\bar P}$ испод је инвертибилан, а три оператора изграђена од његовог инверза су ограничена:
+
+$$H_{\bar P}:=\bar PH\bar P\big|_{\operatorname{Ran}\bar P},\qquad R_{\bar P}:=\bar PH_{\bar P}^{-1}\bar P,\qquad \lVert R_{\bar P}\rVert,\ \lVert PHR_{\bar P}\rVert,\ \lVert R_{\bar P}HP\rVert<\infty .$$
+
+**Дефиниција (Фешбах–Шурово пресликавање).**
+
+$$F_P(H):=P\big(H-HR_{\bar P}H\big)P\big|_{\operatorname{Ran}P}=PHP-PH\bar P\,H_{\bar P}^{-1}\,\bar PHP .$$
+
+**Теорема 11.1 (изоспектралност у 0).** Под овим претпоставкама,
+
+$$0\in\sigma(H)\iff0\in\sigma(F_P(H)),\qquad H\psi=0\iff F_P(H)\varphi=0,\quad \varphi=P\psi,\ \ \psi=Q\varphi,\quad Q:=P-R_{\bar P}HP .$$
+
+Штавише, ако је $H$ самоадјунгован, онда је то и $F_P(H)$, пример како се особине „преносе“ кроз пресликавање.
+
+> 📌 **Индекс параметара**:
+> * $P$, $\bar P$: комплементарни ортогонални пројектори; $\operatorname{Ran}P$ је мали „занимљиви“ потпростор
+> * $H_{\bar P}$: блок $D$ оператора $H$ који делује на $\operatorname{Ran}\bar P$; $R_{\bar P}$ је његов инверз допуњен нулама
+> * $F_P(H)$: Шуров комплемент $A-BD^{-1}C$, оператор само на $\operatorname{Ran}P$
+> * $Q$: реконструише цео вектор из језгра на основу његове $P$-компоненте, $Q\varphi=\varphi-H_{\bar P}^{-1}\bar PH\varphi$ (колона $(1,-D^{-1}C)$)
+
+**Како се користи.** Применимо теорему на $H-\lambda$:
+
+$$H\psi=\lambda\psi,\ \psi\ne0\quad\iff\quad F_P(H-\lambda)\varphi=0,\ \varphi=P\psi\ne0 .$$
+
+Ако је $\dim\operatorname{Ran}P=m<\infty$, десна страна је матрични проблем $m\times m$. Цена је то што матрица зависи од $\lambda$, па проблем сопствених вредности постаје **нелинеаран**, тачно као у загревању. Књига вредности $\lambda$ за које је $0\in\sigma(F_P(H_\kappa-\lambda))$ назива „сингуларним вредностима“ фамилије; то нема никакве везе са сингуларним вредностима матрице у смислу SVD.
+
+> 💡 **Интуиција**: $PAP$ „пројектује напоље“ све што је ван $\operatorname{Ran}P$ (G&S, додатак 12.7): за $P=\lvert\varphi\rangle\langle\varphi\rvert$ то је множење бројем $\langle\varphi,A\varphi\rangle$, а за $P=\sum_{i=1}^m\lvert\varphi_i\rangle\langle\varphi_i\rvert$ то је матрица $(\langle\varphi_i,A\varphi_j\rangle)_{ij}$. FS пресликавање је ова пројекција **плус корекција** $-PH\bar PH_{\bar P}^{-1}\bar PHP$ за виртуелне излете ван $\operatorname{Ran}P$ и назад.
+
+### Г. Теорија пертурбација преко Фешбах–Шура (теор. 11.2)
+
+Нека је $\lambda_0$ изолована сопствена вредност оператора $H_0$ коначне вишеструкости $m$, $P$ ортогонални пројектор на $\operatorname{Null}(H_0-\lambda_0)$ и $\bar P=1-P$. Пошто је $PH_0=H_0P=\lambda_0P$, блокови оператора $H_\kappa-\lambda$ су $\lambda_0-\lambda+\kappa W_P$, $\kappa PW\bar P$ и $\kappa\bar PWP$. Тада FS пресликавање (G&S (11.15)) постаје
+
+$$F_P(H_\kappa-\lambda)=\lambda_0-\lambda+\kappa W_P-\kappa^2U(\lambda),$$
+
+$$W_P:=PWP\big|_{\operatorname{Ran}P},\qquad U(\lambda):=PW\bar R(\lambda)WP\big|_{\operatorname{Ran}P},\qquad \bar R(\lambda):=\bar P(\bar PH_\kappa\bar P-\lambda)^{-1}\bar P .$$
+
+> 📌 **Индекс параметара**:
+> * $W_P$: матрица $m\times m$ оператора $W$ унутар непертурбованог сопственог потпростора
+> * $U(\lambda)$: **оператор помака нивоа**, ефекат напуштања сопственог потпростора и повратка у њега
+> * $\bar R(\lambda)$: редукована резолвента, $H_\kappa-\lambda$ инвертован на комплементу $\operatorname{Ran}\bar P$
+
+Претпоставке (G&S (11.11)–(11.12)) су да су $WP$ и $PW$ ограничени и да је $\bar PH_\kappa\bar P-\lambda_0$ инвертибилан на $\operatorname{Ran}\bar P$ за $\lvert\kappa\rvert<\kappa_0$. Приметимо да **сам $W$ може бити неограничен у односу на $H_0$**. Под њима је
+
+$$\lambda\in\sigma_{\mathrm{d}}(H_\kappa)\iff\lambda-\lambda_0\in\sigma\big(\kappa W_P-\kappa^2U(\lambda)\big).$$
+
+**Развој.** Нојманов ред даје $\bar R(\lambda)=\bar R_0+O(\lvert\kappa\rvert+\lvert\lambda-\lambda_0\rvert)$ са $\bar R_0:=\bar P(H_0-\lambda_0)^{-1}\bar P$, па је $U(\lambda)=U_0+O(\lvert\kappa\rvert+\lvert\lambda-\lambda_0\rvert)$ са $U_0:=PW\bar R_0WP$. Дакле, свака сопствена вредност близу $\lambda_0$ има облик $\lambda_\kappa=\lambda_0+\kappa\mu_\kappa+O(\lvert\kappa\rvert^3)$, где је $\mu_\kappa$ сопствена вредност матрице $W_P-\kappa U_0$. За **просту** сопствену вредност са нормираним сопственим вектором $\psi_0$:
+
+$$\lambda_\kappa=\lambda_0+\kappa\langle\psi_0,W\psi_0\rangle-\kappa^2\langle W\psi_0,\bar R_0W\psi_0\rangle+O(\lvert\kappa\rvert^3).$$
+
+Ако $H_0$ има сопствене вредности $\lambda_j<\inf\sigma_{\mathrm{ess}}(H_0)$ са ортонормираним сопственим векторима $\psi_j$ (рачунајући вишеструкост), и $P_{\mathrm{ess}}:=1-\sum_j\lvert\psi_j\rangle\langle\psi_j\rvert$, $H_{0,\mathrm{ess}}:=P_{\mathrm{ess}}H_0P_{\mathrm{ess}}$, члан другог реда се раздваја као
+
+$$\langle W\psi_0,\bar R_0W\psi_0\rangle=\sum_{j\ne0}\frac{\lvert\langle\psi_j,W\psi_0\rangle\rvert^2}{\lambda_j-\lambda_0}+\big\langle P_{\mathrm{ess}}W\psi_0,(H_{0,\mathrm{ess}}-\lambda_0)^{-1}P_{\mathrm{ess}}W\psi_0\big\rangle .$$
+
+Тумачење ових чланова из књиге: $\langle\psi_0,W\psi_0\rangle$ је **директна** интеракција стања са самим собом; сваки члан суме је интеракција **преко другог везаног стања** $\psi_j$; последњи члан је интеракција **преко континуума** (код атома, преко јонизованих стања). Провера на загревању 2×2 ($\lambda_0=a=0$, $\lambda_1=d=1$, $\kappa W$ = вандијагонално $b$): формула даје $-b^2/(d-a)=-0.01$, први корак итерације непокретне тачке. За основно стање је сваки именилац $\lambda_j-\lambda_0$ позитиван, па члан $\kappa^2$ **снижава** енергију, како и захтева варијациони принцип. То је „одбијање нивоа“.
+
+> ⚠️ **Честа забуна**: одштампана формула (11.16) (а касније и (11.25), (11.27)) има $+$ испред члана $\kappa^2$. Знак минус који овде користимо следи директно из (11.15) и једини је сагласан са варијационим принципом.
+
+**Теорема 11.2.** Претпоставимо (11.11)–(11.12) и да је $\lambda_0$ изолована сопствена вредност оператора $H_0$ вишеструкости $m$. Тада, за мало $\lvert\kappa\rvert$, $H_\kappa$ има сопствене вредности $\lambda_\kappa^{(i)}$ близу $\lambda_0$ укупне вишеструкости $m$. Ако је $H_\kappa$ самоадјунгован, оне имају развоје горњег облика.
+
+*Идеја доказа (теорема о имплицитној функцији).* Нека су $\nu_i(\lambda,\kappa)$ сопствене вредности матрице $m\times m$ $\lambda_0+\kappa W_P-\kappa^2U(\lambda)$. Сопствене вредности оператора $H_\kappa$ су решења скаларних једначина непокретне тачке
+
+$$\lambda=\nu_i(\lambda,\kappa),\qquad \nu_i(\lambda_0,0)=\lambda_0,\quad \lvert\nu_i(\lambda,\kappa)-\lambda_0\rvert\lesssim\lvert\kappa\rvert,\quad \partial_\lambda\nu_i(\lambda,\kappa)=O(\kappa).$$
+
+Пошто је $\lambda\mapsto\nu_i$ скоро константно, једначина има јединствено решење близу $\lambda_0$, са $\lambda_\kappa^{(i)}=\lambda_0+O(\kappa)$. Итерација 2×2 изнад је управо ова контракција.
+
+**Када важи (11.12)?** (i) Ако је $W$ $H_0$-ограничен. (ii) Ако је $W\ge0$, $\kappa\ge0$ и $\lambda_0$ енергија основног стања (или $P$ пројектује на све сопствене вредности $\le\lambda_0$), јер је тада на $\operatorname{Ran}\bar P$
+
+$$\bar PH_\kappa\bar P\ \ge\ \bar PH_0\bar P\ \ge\ \lambda_1>\lambda_0 ,$$
+
+где је $\lambda_1$ следећа тачка спектра: комплементарни блок остаје на фиксном растојању од $\lambda_0$ и инвертибилан је у њеној околини. Борн–Опенхајмеров проблем из гл. 12 не задовољава ниједан од ових услова, а метод га ипак решава.
+
+### Д. Примена 1: Земанов ефекат (§11.2)
+
+За константно поље изаберимо $A=\frac12B\times x$. Користећи $(B\times x)\cdot p=B\cdot(x\times p)$, пертурбација постаје
+
+$$W_B=\kappa\,\hat B\cdot L+\frac m2\kappa^2(\hat B\times x)^2,\qquad L:=x\times p,\quad \kappa:=\frac{\lvert e\rvert\lvert B\rvert}{2m},\quad \hat B:=\frac{B}{\lvert B\rvert}.$$
+
+Први члан је **парамагнетна** спрега поља са орбиталним моментом импулса $L$. Други је **дијамагнетни** члан, позитиван и растући као $\lvert x\rvert^2$. Са $B$ дуж осе $x_3$, $W_B=\kappa W_1+\kappa^2W_2$ са $W_1=L_3$ и $W_2=\frac m2r_\perp^2$, $r_\perp^2=x_1^2+x_2^2$.
+
+**Кључна структурна чињеница.** $H_0$ је ротационо инваријантан, па је $[L,P]=0$ за пројектор $P$ на ниво $E_n$. Отуда $\bar PW_1P=0$: парамагнетни члан никад не напушта сопствени потпростор. Са $P=\sum_{l=0}^{n-1}\sum_{k=-l}^{l}P_{nlk}$, $P_{nlk}=\lvert\psi_{nlk}\rangle\langle\psi_{nlk}\rvert$, $\psi_{nlk}=R_{nl}(r)Y_{lk}(\theta,\phi)$ и $L_3\psi_{nlk}=\hbar k\psi_{nlk}$, FS пресликавање је тачно
+
+$$F_P(H_B-\lambda)=E_n-\lambda+\kappa\sum_{l=0}^{n-1}\sum_{k=-l}^{l}\hbar k\,P_{nlk}+\kappa^2PW_2P-\kappa^4PW_2\bar R(\lambda)W_2P .$$
+
+Само дијамагнетни члан „цури“ из сопственог потпростора, и то тек у реду $\kappa^4$. У водећем реду, за $n\ge2$,
+
+$$E_{n,B}=E_n+\mu_B\lvert B\rvert k+O(\lvert B\rvert^2),\qquad \mu_B:=\frac{\lvert e\rvert\hbar}{2m},\qquad k=-l,\dots,l,\quad l=0,\dots,n-1 .$$
+
+Ниво $E_n$, $n^2$ пута дегенерисан, цепа се на $2n-1$ еквидистантних поднивоа ($\mu_B$ је **Боров магнетон**). Поље уклања дегенерацију по правцу момента импулса: то је **Земанов ефекат** (Zeeman). Подниво са датим $k$ и даље садржи $n-\lvert k\rvert$ стања са $\lvert k\rvert\le l\le n-1$; матрица $PW_2P$ је дијагонална по $k$, али меша различите $l$, и додатно их цепа у реду $\lvert B\rvert^2$.
+
+**Пример ($n=2$).** Четири стања $(l,k)=(0,0),(1,-1),(1,0),(1,1)$ дају енергије $E_2-\mu_B\lvert B\rvert$ (једно стање), $E_2$ (два стања) и $E_2+\mu_B\lvert B\rvert$ (једно стање). Са $\mu_B\approx5.79\times10^{-5}$ eV/T, поље од 1 T помера нивое за око $6\times10^{-5}$ eV, у поређењу са $\lvert E_2\rvert=3.4$ eV. Спрега је заиста мала.
+
+**Основно стање ($n=1$).** Овде је $k=0$, па линеарни члан нестаје, а први ефекат је дијамагнетни помак:
+
+$$E_{1,B}=E_1+\kappa^2\Big\langle\psi_{100},\frac m2r_\perp^2\psi_{100}\Big\rangle+O(\lvert B\rvert^4)=E_1+\frac{e^2\lvert B\rvert^2}{12m}\,\overline{r^2}+O(\lvert B\rvert^4),\qquad \overline{r^2}:=\int\lvert x\rvert^2\lvert\psi_{100}\rvert^2dx .$$
+
+Користили смо $\langle r_\perp^2\rangle=\frac23\langle r^2\rangle$ за сферно симетрично стање. Са $\overline{r^2}=3a_0^2$ ово износи око $1.2\times10^{-10}$ eV при 1 T. Корекција реда $\lvert B\rvert^4$ је $-\kappa^4\langle W_2\psi_{100},\bar R_0W_2\psi_{100}\rangle<0$. (Одштампани предфактор уз $\lvert B\rvert^2$ у књизи је искварен; треба да гласи $\frac m3\kappa^2\overline{r^2}$.)
+
+*Зашто је FS пресликавање овде добро дефинисано* (скица из књиге). Треба показати да $\bar PH_B\bar P$ нема спектра близу $E_n$, иако $W_B$ није $H_0$-ограничен. Опасно $x$ унутар $L_3=x_1p_2-x_2p_1$ контролише позитивни дијамагнетни члан, а $p$ кинетичка енергија. По Коши–Шварцовој неједнакости,
+
+$$\kappa\lvert\langle\psi,L_3\psi\rangle\rvert\le\frac m2\kappa^2\langle\psi,r_\perp^2\psi\rangle+\frac{1}{2m}\langle\psi,(p_1^2+p_2^2)\psi\rangle .$$
+
+Прве ригорозне резултате о Земановом ефекту дали су Аврон (Avron), Хербст (Herbst) и Сајмон. Прави водоник има и спин, чији магнетни момент (са $g$-фактором $\approx2$) додаје спински члан; заједно са спин-орбитном спрегом то даје „аномалну“ Земанову слику (видети [страницу 13](13_spin_orbit_coupling.html)).
+
+### Ђ. Примена 2: временски периодичне пертурбације и Фермијево златно правило (§11.3)
+
+**Поставка.** $H_0=-\frac{\hbar^2}{2m}\Delta+V(x)$ са $V$ непрекидним и опадајућим, па је $\sigma_{\mathrm{ess}}(H_0)=[0,\infty)$, и са везаним стањима $H_0\varphi_j=E_j\varphi_j$, $E_j<0$. Пертурбација $W(x,t)$ је глатка, опада по $x$ и периодична је у времену са периодом $T=2\pi/\omega$. Питање: да ли везана стања $\varphi_j(x)e^{-iE_jt/\hbar}$ преживљавају када се укључи $\kappa W$?
+
+**Флокеова редукција.** Спектар оператора $H_\kappa(t)$ у фиксном тренутку говори мало о динамици. Уместо тога тражимо решења $\psi=\varphi(x,t)e^{-iEt/\hbar}$ са $\varphi$ периодичним по $t$. Замена у $i\hbar\partial_t\psi=H_\kappa(t)\psi$ даје прави проблем сопствених вредности у простор-времену:
+
+$$K_\kappa\varphi=E\varphi,\qquad K_\kappa:=H_0+\kappa W(x,t)-i\hbar\partial_t .$$
+
+Оператор делује на $L^2(\mathbb{R}^n\times S_T)$, где је $S_T$ кружница дужине $T$ (функције периодичне у времену). Књига $K_\kappa$ назива **Блох–Флокеов хамилтонијан** (Bloch–Floquet), по Блоховој теорији у физици чврстог стања и Флокеовој теорији периодичних ОДЈ. Користимо скаларни производ $\langle\langle u,v\rangle\rangle:=\frac1T\int_0^T\int\bar u\,v\,dx\,dt$ (са фактором $\frac1T$, да би $\varphi_j$ имала норму 1).
+
+**Спектар оператора $K_0$.** Раздвајањем променљивих $K_0=H_0\otimes1+1\otimes(-i\hbar\partial_t)$, а $-i\hbar\partial_t$ на $S_T$ има сопствене вредности $\hbar\omega n$, $n\in\mathbb{Z}$ (Фуријеов ред по $t$). За збирове овог тензорског облика спектри се просто сабирају, $\sigma(A\otimes1+1\otimes B)=\overline{\sigma(A)+\sigma(B)}$, баш као што су сопствене вредности матрице $A\otimes1+1\otimes B$ збирови $a_i+b_j$. Дакле
+
+$$\sigma_{\mathrm{ess}}(K_0)=\bigcup_{n\in\mathbb{Z}}[\hbar\omega n,\infty)=\mathbb{R},\qquad \sigma_{\mathrm{pp}}(K_0)=\{E_m+\hbar\omega n:\ m\ge0,\ n\in\mathbb{Z}\},$$
+
+са сопственим функцијама $\varphi_m(x)e^{-i\omega nt}$ (сопствена вредност $E_m-\hbar\omega n$). Свака сопствена вредност, укључујући и саму $E_j$, **уграђена је у континуум**. Последично $\bar PK_0\bar P-E_j$ *није* инвертибилан, претпоставка (11.12) не важи, а књига наставља формално, прилазећи реалној оси из горње полуравни: $\bar R_0:=\bar P(\bar PK_0\bar P-E_j-i0)^{-1}\bar P$.
+
+**Развој.** Претпоставимо да је $E_j$ проста и да нема случајне дегенерације ($E_m+\hbar\omega n\ne E_j$ за $(m,n)\ne(j,0)$). Узмимо $P=\lvert\varphi_j\rangle\rangle\langle\langle\varphi_j\rvert$ и развијмо $W(x,t)=\sum_nW_n(x)e^{-i\omega nt}$, $W_n:=\frac1T\int_0^TW(\cdot,t)e^{i\omega nt}dt$. Тада
+
+$$E_{\kappa,j}=E_j+\kappa E_{j1}+\kappa^2E_{j2}+O(\kappa^3),\qquad E_{j1}=\langle\varphi_j,W_0\varphi_j\rangle,$$
+
+$$E_{j2}=-\sum_{(m,n)\ne(j,0)}\frac{\lvert\langle\varphi_m,W_n\varphi_j\rangle\rvert^2}{E_m-\hbar\omega n-E_j}-\sum_{n\in\mathbb{Z}}\big\langle P_cW_n\varphi_j,(H_0-E_j-\hbar\omega n-i0)^{-1}P_cW_n\varphi_j\big\rangle .$$
+
+Помак првог реда је **временска средња вредност** $W_0$ пертурбације, како би се и очекивало. Други ред има део од везаних стања и део од континуума. Сваки Фуријеов мод $n$ помера енергију за $\hbar\omega n$: систем апсорбује ($n>0$) или емитује ($n<0$) $\lvert n\rvert$ кваната.
+
+> 📌 **Индекс параметара**:
+> * $K_0,\ K_\kappa$: Флокеови хамилтонијани на $L^2(\mathbb{R}^n\times S_T)$; $\omega=2\pi/T$
+> * $W_n$: $n$-ти временски Фуријеов коефицијент од $W$; $W_0$ је временска средња вредност
+> * $P_c:=1-\sum_m\lvert\varphi_m\rangle\langle\varphi_m\rvert$: пројектор на стања континуума (стања расејања) оператора $H_0$
+> * $-i0$: граница $\epsilon\downarrow0$ израза $-i\epsilon$, тј. резолвента којој се прилази из горње полуравни
+
+**Одакле долази имагинарни део.** По формули Сохоцког–Племеља (Sokhotski–Plemelj),
+
+$$\frac{1}{x-i0}:=\lim_{\epsilon\downarrow0}\frac{1}{x-i\epsilon}=\mathrm{PV}\frac1x+i\pi\,\delta(x),$$
+
+што следи из $\operatorname{Im}\frac{1}{x-i\epsilon}=\frac{\epsilon}{x^2+\epsilon^2}\to\pi\delta(x)$. Тако $E_{j2}$ добија негативан имагинарни део $\operatorname{Im}E_{j2}=-\Gamma_j/2$, са
+
+$$\Gamma_j:=2\pi\sum_{n\in\mathbb{Z}}\big\langle P_cW_n\varphi_j,\ \delta(H_0-E_j-\hbar\omega n)\ P_cW_n\varphi_j\big\rangle\ \ge0 .$$
+
+Ово је **Фермијево златно правило** (Fermi). Овде је $\delta(H_0-E)$ дефинисано спектралном теоремом: $\langle g,\delta(H_0-E)g\rangle=\frac{d}{dE}\langle g,\mathbf 1_{(-\infty,E]}(H_0)g\rangle$, густина спектралне мере, што је грубо „квадрат матричног елемента × густина стања континуума на енергији $E$“. Доприносе само модови са $E_j+\hbar\omega n>0$, јер континуум оператора $H_0$ почиње у $0$. Све заједно,
+
+$$E_{\kappa,j}=E_j+\kappa E_{j1}+\kappa^2\operatorname{Re}E_{j2}-\frac i2\kappa^2\Gamma_j+O(\kappa^3),\qquad \big\lvert e^{-iE_{\kappa,j}t/\hbar}\big\rvert^2\approx e^{-\kappa^2\Gamma_jt/\hbar}.$$
+
+За генеричко $W$ важи $\Gamma_j>0$. Самоадјунговани $K_\kappa$ не може имати нереалну сопствену вредност, па рачун сугерише да $K_\kappa$ нема сопствену вредност близу $E_j$: везано стање **не преживљава**. Оно прелази у **резонанцију**: комплексну „сопствену вредност“ чија ширина $-\operatorname{Im}E_{\kappa,j}$ одређује време живота реда $\hbar/\lvert\operatorname{Im}E_{\kappa,j}\rvert$. Да би ово постало ригорозно, потребна је комплексна деформација (гл. 17, [страница 27](27_qm_paths_semiclassics.html)), која заротира континуум и чини уграђене сопствене вредности изолованим, тако да се FS пресликавање може поштено применити. Књига напомиње да је грешка у $-\operatorname{Im}E_{\kappa,j}$ заправо $O(\kappa^4)$.
+
+> ⚠️ **Честа забуна**: књига наводи формулу Сохоцког–Племеља са $2\pi i$ и пише $-\operatorname{Im}E_{\kappa,j}=\kappa^2\Gamma_j$. Са стандардном константом $i\pi$ добија се $\kappa^2\Gamma_j/2$, и тада је $\kappa^2\Gamma_j/\hbar$ тачно уџбеничка брзина опадања вероватноће преживљавања. (Временске интеграле смо такође нормирали са $\frac1T$.)
+
+**Пример (монохроматско поље).** За $W(x,t)=2V(x)\cos\omega t$ различити од нуле су само $W_{\pm1}=V$. Тада је $E_{j1}=0$ и
+
+$$\Gamma_j=2\pi\big\langle P_cV\varphi_j,\ \delta(H_0-E_j-\hbar\omega)\ P_cV\varphi_j\big\rangle ,$$
+
+што може бити различито од нуле само ако је $\hbar\omega>\lvert E_j\rvert$: један квант мора да носи довољно енергије да подигне електрон у континуум. То је праг **фотоелектричног ефекта**, који је Ајнштајн (Einstein) предвидео 1905. Ако је $\hbar\omega<\lvert E_j\rvert$, члан $\kappa^2$ нестаје, а јонизација се јавља тек у вишим редовима (више кваната одједном). Конзистентна теорија третира и само поље квантномеханички (гл. 21, [страница 29](29_qm_photons_qed_rg.html)).
+
+### Е. Додатак: како се доказује изоспектралност (§11.4)
+
+Поред $Q=P-R_{\bar P}HP$ уведимо $Q^\#:=P-PHR_{\bar P}$ (врста $(1,-BD^{-1})$). Директан рачун даје три идентитета који носе цео доказ:
+
+$$HQ=P\,F_P(H),\qquad Q^\#H=F_P(H)\,P,\qquad 1=QP+R_{\bar P}H .$$
+
+*Језгра (део (b)).* Ако је $F_P(H)\varphi=0$, онда је $H(Q\varphi)=PF_P(H)\varphi=0$, а $Q\varphi\ne0$ јер је $\lVert Q\varphi\rVert^2=\lVert\varphi\rVert^2+\lVert R_{\bar P}H\varphi\rVert^2$ (ортогонални делови). Обратно, ако је $H\psi=0$, онда је $F_P(H)P\psi=Q^\#H\psi=0$, и $\psi=QP\psi+R_{\bar P}H\psi=QP\psi$, па је $P\psi\ne0$.
+
+*Инверзи (део (a)).* Оба смера су експлицитне формуле:
+
+$$H^{-1}=R_{\bar P}+Q\,F_P(H)^{-1}Q^\#,\qquad F_P(H)^{-1}=PH^{-1}P\big|_{\operatorname{Ran}P}.$$
+
+Ако је $F_P(H)$ инвертибилан, прва десна страна је ограничен оператор (ту се користе оцене за $R_{\bar P}$, $PHR_{\bar P}$, $R_{\bar P}HP$) и она инвертује $H$. Ако је $H$ инвертибилан, $PH^{-1}P$ инвертује $F_P(H)$. На језику блокова то су класичне формуле за блок-инверз:
+
+$$\begin{pmatrix}A&B\\C&D\end{pmatrix}^{-1}=\begin{pmatrix}0&0\\0&D^{-1}\end{pmatrix}+\begin{pmatrix}1\\-D^{-1}C\end{pmatrix}S^{-1}\begin{pmatrix}1&-BD^{-1}\end{pmatrix},\qquad S=A-BD^{-1}C,$$
+
+чији је горњи леви блок $S^{-1}$. У случају 2×2: $(H^{-1})_{11}=\frac{d}{ad-b^2}=\big(a-\frac{b^2}{d}\big)^{-1}$.
+
+**Својство полугрупе** (G&S §24.6). За комутирајуће пројекторе, елиминација у две етапе једнака је елиминацији одједном:
+
+$$F_{P_1}\circ F_{P_2}=F_{P_1P_2}.$$
+
+Ово следи двоструком применом $F_P(H)^{-1}=PH^{-1}P$ (када су укључени оператори инвертибилни). Због тога се пресликавање може итерирати скалу по скалу у ренормализационој групи.
+
+### Ж. Где се метод враћа
+
+* **Гл. 12, Борн–Опенхајмер** ([страница 24](24_qm_born_oppenheimer_berry.html)): $P$ пројектује на електронско основно стање при свакој конфигурацији језгара $y$, а $F_P(H_{\mathrm{mol}}-\lambda)$ постаје ефективни хамилтонијан језгара: кинетичка енергија језгара, плус површ потенцијалне енергије, плус мале корекције (видети [страницу 19](19_many_particle_born_oppenheimer.html) за хеуристичку верзију).
+* **Гл. 17, резонанције** ([страница 27](27_qm_paths_semiclassics.html)): комплексна деформација плус FS претварају формални рачун са $-i0$ из §11.3 у теореме.
+* **Гл. 24, ренормализациона група** ([страница 29](29_qm_photons_qed_rg.html)): *глатко* FS пресликавање, **пресликавање децимације**, изоспектрално елиминише високе енергије фотона; његова композиција са рескалирањем даје ренормализационо пресликавање.
+* **Историја** (из белешки у књизи): Фешбах је увео пројекциони метод за нуклеарне реакције, Шур у теорији матрица, а иста идеја се јавља као „Лифшицова матрица“ (Lifshitz) и, у ПДЈ, као „Грушинов проблем“ (Grushin). Оператор $F_P$ као самостално оруђе потиче од Баха (Bach), Фрелиха и Сигала (1998).
+
+> 🔗 **Додирне тачке са математиком**: линеарна алгебра (Шуров комплемент, блок LDU факторизација, блок-инверз), спектрална теорија (изоспектралност, уграђене сопствене вредности, резонанције), анализа (Нојманов ред, теорема о имплицитној функцији, непокретне тачке), Фуријеова анализа (временски Фуријеови коефицијенти, Флокеова теорија), теорија дистрибуција (Сохоцки–Племељ, $\delta(H_0-E)$ преко спектралне теореме), теорија група (ротациона инваријантност, $[L,P]=0$).
+
+---
+
+## 📊 3. Збирна табела
+
+| Појам | Математички објекат | Метод / теорема | Књига |
+| :--- | :--- | :--- | :--- |
+| Молекулски хамилтонијан | $H_{\mathrm{mol}}$, $H_N^{BO}(y)$ на $L^2_{\mathrm{sym}}$ | Катова теорема преко Като–Релиха | §10.1, теор. 10.1 |
+| Праг јонизације | $\Sigma_N=\inf\sigma(H_{N-1})$ | HVZ: $\sigma_{\mathrm{ess}}(H_N)=[\Sigma_N,\infty)$, Вејлови низови | теор. 10.2 |
+| Постојање атома | бесконачно много $E_N^{(i)}<\Sigma_N$ за $N<Z+1$ | пробне функције, скалирање, минимакс, индукција | теор. 10.3 |
+| Локализација | $\int\lvert\Psi\rvert^2e^{2\alpha\lvert x\rvert}<\infty$ | експоненцијално опадање испод прага | (10.7), теор. 13.7 |
+| Екранирање | $W(x_N)\le-(Z-N+1)e^2/\lvert x_N\rvert$ | Њутнова теорема | (10.16)–(10.21) |
+| Ридбергова серија | квазимодови близу $\Sigma_N-n^{-2}$ | $\operatorname{dist}(E,\sigma(H))\le\lVert(H-E)\varphi\rVert$ | напомена 10.5 |
+| Отворени проблеми | молекули, $N_c(Z)$, дегенерација основног стања | — | §10.3 |
+| Фешбах–Шурово пресликавање | $F_P(H)=PHP-PH\bar PH_{\bar P}^{-1}\bar PHP$ | Шуров комплемент, изоспектралност | теор. 11.1, §11.4 |
+| Пертурбациони ред | $\lambda_0+\kappa W_P-\kappa^2U(\lambda)$ | оператор помака нивоа, теорема о имплицитној функцији | теор. 11.2 |
+| Земанов ефекат | $E_n+\mu_B\lvert B\rvert k$ | $[L,P]=0$, FS са неограниченим $W_B$ | §11.2 |
+| Фермијево златно правило | $\Gamma_j$, $\operatorname{Im}E_{\kappa,j}<0$ | Флокеов хамилтонијан, Сохоцки–Племељ | §11.3 |
+
+## 🧪 4. Проверите разумевање
+
+* Зашто је есенцијални спектар атома хелијума (непокретно језгро) $[-54.4\ \mathrm{eV},\infty)$, а не $[0,\infty)$? — *Зато што најјефтинији начин да се ослободи електрон оставља He⁺ у основном стању на $-54.4$ eV; HVZ праг је $\inf\sigma(H_{N-1})$, а не $0$.*
+* Зашто у доказу теореме 10.3 развучене грбе $f_n$ дају негативну енергију за велико $n$? — *Кинетичка енергија скалира као $n^{-2}$, а привлачни реп $-q/\lvert x\rvert$ као $n^{-1}$, и $q=(Z-N+1)e^2>0$ тачно када је $N<Z+1$.*
+* За $H=\begin{pmatrix}a&b\\b&d\end{pmatrix}$, колико је $F_P(H-\lambda)$ када $P$ пројектује на прву координату, и зашто је изоспектрално? — *$a-\lambda-\frac{b^2}{d-\lambda}$; оно је нула акко $\det(H-\lambda)=(d-\lambda)F_P(H-\lambda)=0$ (за $\lambda\ne d$).*
+* Зашто се стандардна теорија пертурбација не може директно применити на Земанов проблем и шта спасава FS метод? — *$\lvert A\rvert^2\sim\lvert x\rvert^2$ није $H_0$-ограничен; FS захтева само да је $WP$ ограничен и да је $\bar PH\bar P$ инвертибилан близу $E_n$, а $[L,P]=0$ држи парамагнетни члан унутар $\operatorname{Ran}P$.*
+* Зашто корекција реда $\kappa^2$ енергије основног стања мора бити $\le0$? — *Једнака је $-\kappa^2\langle W\psi_0,\bar R_0W\psi_0\rangle$, а за основно стање је $\bar R_0\ge0$ на $\operatorname{Ran}\bar P$; ово се слаже са варијационим принципом.*
+* Шта Фермијево златно правило предвиђа у реду $\kappa^2$ у монохроматском пољу са $\hbar\omega<\lvert E_j\rvert$? — *$\Gamma_j=0$: један квант не може да досегне континуум, па се јонизација јавља тек у вишем реду.*
+</script>
+
+</body>
+</html>

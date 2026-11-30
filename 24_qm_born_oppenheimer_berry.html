@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Born–Oppenheimer, Adiabatic Dynamics & Geometric Phases</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="24_qm_born_oppenheimer_berry.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🧭 Born–Oppenheimer, Adiabatic Dynamics & Geometric Phases
+
+> 🧭 **Part III · A Guided Reading of Gustafson & Sigal** — book chapter 12. Start at the [map of the book](20_qm_map.html).
+
+[Chapter 19](19_many_particle_born_oppenheimer.html) presented the Born–Oppenheimer approximation as a recipe: freeze the nuclei, solve for the electrons, then let the nuclei move on the resulting energy surface. Chapter 12 of the book asks the mathematician's questions: *when* is this justified, *how big* is the error, and *what is the first correction*? The answers lead somewhere unexpected — the electrons leave a **geometric fingerprint** on the nuclear motion: a gauge field, a curvature, a holonomy. The same mathematics describes the Berry phase, the quantum Hall effect and the Aharonov–Bohm effect.
+
+## 🧰 0. Math You Will Meet Here
+* **Orthogonal projection**: an operator with $P^2 = P = P^*$; it splits a space into "what we keep" ($\operatorname{Ran} P$) and "what we eliminate" ($\operatorname{Ran}(1-P)$).
+* **Schur complement / Feshbach–Schur map**: eliminating unwanted variables from a linear eigenvalue problem without losing any eigenvalue (introduced on the [atoms & perturbation page](23_qm_atoms_perturbation.html)).
+* **Fiber integrals**: operators that act "separately for every value of a parameter $y$" — block-diagonal matrices with a continuum of blocks.
+* **Differential forms & Stokes' theorem**: a 1-form $A$, its exterior derivative $F = dA$, and $\oint_{\partial S} A = \iint_S dA$.
+* **Duhamel formula & integration by parts**: the engine that proves the adiabatic theorem — a fast-oscillating integrand integrates to something small.
+* **Connections, holonomy, Chern numbers**: the language of curved bundles — the quantum cousin of the [Gauss–Bonnet theorem](06_gauss_bonnet.html).
+
+---
+
+## 📜 1. A Short History: From Clamped Nuclei to Geometry
+
+* **1927 — Max Born & J. Robert Oppenheimer** (*Zur Quantentheorie der Molekeln*): expand molecular energies in powers of $(m_e/M)^{1/4}$; electronic, vibrational and rotational energies separate naturally.
+* **1928 — Max Born & Vladimir Fock**: first proof of the **adiabatic theorem** — a slowly changed quantum system stays in its instantaneous eigenstate.
+* **1950 — Tosio Kato**: a modern proof built on **spectral projections** and the "adiabatic generator" $i[\dot P, P]$ — the version the book proves (§12.5, §12.8).
+* **1956 — S. Pancharatnam**: a geometric phase for polarized light moved around the Poincaré sphere of polarizations.
+* **1958–1963 — H. C. Longuet-Higgins and co-workers**: real electronic wavefunctions **change sign** when the nuclei are carried around a point where two energy surfaces cross.
+* **1959 — Yakir Aharonov & David Bohm**: an electron encircling a magnetic flux it never touches acquires a measurable phase.
+* **1979 — C. Alden Mead & Donald Truhlar**: Born–Oppenheimer nuclear motion can carry a **vector potential** — the "molecular Aharonov–Bohm effect".
+* **1982 — Thouless, Kohmoto, Nightingale & den Nijs (TKNN)**: the quantized Hall conductance is a **Chern number**.
+* **1983–1984 — Barry Simon; Michael Berry; Frank Wilczek & Anthony Zee**: Berry discovers the general geometric phase, Simon identifies it as the **holonomy of a connection**, Wilczek & Zee find its non-Abelian (matrix-valued) version.
+* **2016 — Nobel Prize in Physics** to Thouless, Haldane and Kosterlitz for topological phases of matter.
+
+---
+
+## ⚛️ 2. The Problem: Fast Electrons, Slow Nuclei (§12.1)
+
+### A. The Big Idea
+A nucleus is at least $1836$ times heavier than an electron. With comparable forces, the electrons move far faster and adjust almost instantly to wherever the nuclei are — they are "slaved" to the nuclei and sit in their lowest-energy configuration. So: first solve the electrons with the nuclei **frozen**, then move the nuclei in the energy landscape the electrons create.
+
+### B. The Molecular Hamiltonian
+Take $N$ electrons at $x = (x_1, \dots, x_N)$ and $M$ nuclei of masses $m_1, \dots, m_M$ at $y = (y_1, \dots, y_M)$. In units with $\hbar = 1$ and electron mass $1$:
+
+$$H_{\text{mol}} = -\sum_{i=1}^{N} \frac{1}{2}\Delta_{x_i} - \sum_{j=1}^{M} \frac{1}{2m_j}\Delta_{y_j} + V(x, y)$$
+
+where $V$ collects all Coulomb interactions (electron–electron, electron–nucleus, nucleus–nucleus). The state $\Psi(x, y)$ lives in $L^2(\mathbb{R}^{3(N+M)})$ (with the symmetry required by identical particles), and the dynamics is $i\partial_t \Psi = H_{\text{mol}}\Psi$.
+
+> 📌 **Parameter Index**:
+> * $x_i \in \mathbb{R}^3$: electron positions; $y_j \in \mathbb{R}^3$: nuclear positions
+> * $m_j$: nuclear masses in units of the electron mass ($m_j \ge 1836$)
+> * $\Delta_{x_i}$: Laplacian in the variable $x_i$ (kinetic energy $= -\frac{1}{2m}\Delta$)
+> * $V(x, y)$: total Coulomb potential energy
+
+### C. The Two-Step Recipe
+**Step 1 (clamped nuclei).** For each fixed $y$, the **electronic Hamiltonian** acts on functions of $x$ only:
+
+$$H_{\text{el}}(y) = -\sum_{i=1}^{N} \frac{1}{2}\Delta_{x_i} + V(x, y), \qquad H_{\text{el}}(y)\,\psi_y = E(y)\,\psi_y$$
+
+Its ground-state energy $E(y)$ is the **potential energy surface**, and $\psi_y(x)$ the normalized electronic ground state.
+
+**Step 2 (moving nuclei).** Replace the electrons by their energy:
+
+$$H_{\text{nucl}} = -\sum_{j=1}^{M} \frac{1}{2m_j}\Delta_{y_j} + E(y)$$
+
+The minimum points of $E(y)$ give the equilibrium shape of the molecule — the starting point of quantum chemistry.
+
+### D. The Small Parameter
+Everything is controlled by
+
+$$\kappa := \frac{1}{\min_j m_j}, \qquad \kappa \approx \frac{1}{1836} \ \text{(hydrogen)} \quad\text{down to}\quad \kappa \approx \frac{1}{367\,000} \ \text{(heavy nuclei)}$$
+
+> 💡 **Intuition**: [Chapter 19](19_many_particle_born_oppenheimer.html) used $\varepsilon = (m_e/M)^{1/4}$, the parameter of the original 1927 paper; here $\kappa = m_e/M = \varepsilon^4$. Both say the same thing: nuclear kinetic energy carries a tiny prefactor.
+
+---
+
+## 🧮 3. Stationary Born–Oppenheimer via the Feshbach–Schur Map (§12.2)
+
+### A. The Method: Eliminate What You Don't Watch
+Split a Hilbert space with a projection $P$ and its complement $\bar P = 1 - P$. The **Feshbach–Schur map** packs the whole eigenvalue problem into $\operatorname{Ran} P$:
+
+$$F_P(H - \lambda) = \Big( P(H-\lambda)P - PH\bar P \,\big(\bar P (H - \lambda)\bar P\big)^{-1} \bar P H P \Big)\Big|_{\operatorname{Ran} P}$$
+
+**Isospectrality**: if $\bar P(H-\lambda)\bar P$ is invertible on $\operatorname{Ran}\bar P$ and the coupling terms are bounded, then
+
+$$\lambda \in \sigma_d(H) \iff 0 \in \sigma_d\big(F_P(H - \lambda)\big)$$
+
+and eigenvectors correspond via $\varphi = P\psi$. Nothing is lost — the price is that the reduced problem depends on $\lambda$ (it is non-linear).
+
+> 💡 **Worked example (2×2)**: for $H = \begin{pmatrix} 0 & 1 \\ 1 & 10 \end{pmatrix}$ and $P$ = projection on the first coordinate, $F_P(H-\lambda) = -\lambda - \frac{1}{10 - \lambda}$. Setting it to zero gives the exact eigenvalue $\lambda = 5 - \sqrt{26} \approx -0.0990$; replacing $\lambda$ by $0$ in the denominator gives the second-order estimate $-0.1$. That is the Schur complement from linear algebra — and the entire logic of this section.
+
+### B. The Born–Oppenheimer Projection
+Project onto "electrons in their ground state, nuclei arbitrary":
+
+$$(P\Psi)(x, y) = \psi_y(x) \int \overline{\psi_y(x')}\,\Psi(x', y)\,dx'$$
+
+For each $y$ this is the rank-one projection $P(y) = |\psi_y\rangle\langle\psi_y|$ on electronic functions, but $P$ itself has **infinite rank**: $\operatorname{Ran}P = \{\psi_y(x) f(y)\}$ is a copy of $L^2(\mathbb{R}^{3M})$, one element for every nuclear wavefunction $f$. Operators that act "pointwise in $y$" are written as **fiber integrals**:
+
+$$P = \int^{\oplus} P(y)\,dy, \qquad H_{\text{el}} = \int^{\oplus} H_{\text{el}}(y)\,dy, \qquad H_{\text{mol}} = H_{\text{el}} + T_{\text{nucl}}$$
+
+with $T_{\text{nucl}} = -\sum_j \frac{1}{2m_j}\Delta_{y_j}$.
+
+> 🔧 **Projecting out (§12.7)**: if $P = |\varphi\rangle\langle\varphi| \otimes 1$ on $\mathcal{H}_1 \otimes \mathcal{H}_2$, then $PAP = |\varphi\rangle\langle\varphi| \otimes A_2$ with the "partial expectation" $A_2 = \langle \varphi, A\varphi \rangle_{\mathcal{H}_1}$, an operator on $\mathcal{H}_2$. The effective nuclear Hamiltonian is exactly such a partial expectation of $H_{\text{mol}}$ in the electronic state.
+
+### C. Checking the Hypotheses: The Spectral Gap
+Let $E'(y)$ be the first excited electronic energy, with $E'(y) > E(y)$, and $\lambda_* = \min_y E(y)$. Since $T_{\text{nucl}} \ge 0$,
+
+$$\bar P H_{\text{mol}} \bar P \;\ge\; \int^{\oplus} E'(y)\,\bar P(y)\,dy \;>\; \lambda_* \bar P$$
+
+so $\bar P(H_{\text{mol}} - \lambda)\bar P$ is invertible for $\lambda$ near the bottom $\lambda_*$. The off-diagonal coupling reduces to $P H_{\text{mol}} \bar P = P\,T_{\text{nucl}}\bar P = [P, T_{\text{nucl}}]\bar P$ — the nuclear kinetic energy "differentiating the electronic state". (For technical smoothness the book smears the nuclear charges, which makes $y \mapsto \psi_y$ differentiable.)
+
+### D. The Main Theorem (G&S Thm 12.1)
+Assume the electronic ground state is non-degenerate and separated by a gap. Then, **up to an error $O(\kappa^2)$**, the ground-state energy $E_0$ of the molecule is the ground-state energy of
+
+$$H_{\text{eff}} = -\sum_{j=1}^{M} \frac{1}{2m_j}\Delta_{y_j} + E(y) + v(y), \qquad v(y) = \sum_{j=1}^{M} \frac{1}{2m_j}\int \lvert \nabla_{y_j}\psi_y(x) \rvert^2\,dx = O(\kappa)$$
+
+(for real $\psi_y$). Precisely: $E_0$ is the ground-state energy of $H_{\text{nucl}} + v + w(E_0)$, where $w = O(\kappa^2)$ is the Schur-complement term — a non-local, second-order integro-differential operator.
+
+> 📌 **Parameter Index**:
+> * $E(y)$: potential energy surface (order $1$)
+> * $v(y)$: adiabatic (diagonal Born–Oppenheimer) correction — how fast the electron cloud deforms as the nuclei move (order $\kappa$)
+> * $w(\lambda)$: coupling through excited electronic states, $\approx$ "coupling² / gap" (order $\kappa^2$)
+
+### E. What Chapter 19 Dropped — and Why It Was (Almost) Fine
+Chapter 19 neglected all non-adiabatic couplings $\Lambda_{kj}$. The theorem refines this: for a real ground state, $\langle \phi_0, \nabla_R \phi_0\rangle = 0$ and the diagonal term $\Lambda_{00}$ equals **exactly** $v$ — it must be **kept** at order $\kappa$. The off-diagonal couplings to excited states only enter through $w$, at order $\kappa^2$. In quantum chemistry $v$ is known as the *diagonal Born–Oppenheimer correction*.
+
+### F. Beyond Born–Oppenheimer: All Orders
+Define $H_{\text{nucl}}(\lambda) := F_P(H_{\text{mol}} - \lambda) + \lambda P$. Then $\lambda \in \sigma_d(H_{\text{mol}}) \iff \lambda \in \sigma_d(H_{\text{nucl}}(\lambda))$ **exactly**, and
+
+$$H_{\text{nucl}}(\lambda) = -\sum_{j=1}^{M} \frac{1}{2m_j}\Delta_{y_j} + E_\kappa(y, \lambda), \qquad E_\kappa(y, \lambda) = E(y) + v(y) + O(\kappa^2)$$
+
+can be expanded to any order in $\kappa$. The catch: beyond second order $E_\kappa$ is no longer a function of $y$ but a non-local operator — "potential energy surfaces" are themselves an approximation.
+
+---
+
+## 🧲 4. Complex Electronic States: The Nuclei Feel a Gauge Field (§12.3)
+
+### A. The Effective Hamiltonian with a Vector Potential
+In a magnetic field the electronic ground state $\psi_y$ is genuinely complex. The same computation then gives
+
+$$H_{\text{eff}} = -\sum_{j=1}^{M} \frac{1}{2m_j}\big(\nabla_{y_j} - iA_j(y)\big)^2 + E(y) + \tilde v(y)$$
+
+$$A_j(y) = i\,\langle \psi_y, \nabla_{y_j}\psi_y \rangle_x, \qquad \tilde v(y) = \sum_{j=1}^{M} \frac{1}{2m_j}\big\lVert [P, \nabla_{y_j}]\,\psi_y \big\rVert^2$$
+
+This is the Hamiltonian of charged particles in a **magnetic vector potential** $A$ — but the "magnetic field" is created by the electrons' response, not by any external magnet. $A_j$ is real: differentiating $\langle\psi_y, \psi_y\rangle = 1$ gives $\operatorname{Re}\langle \psi_y, \nabla\psi_y\rangle = 0$.
+
+> ⚠️ **Common confusion**: $\nabla_y$ differentiates the electronic state with respect to the **nuclear** positions; the inner product $\langle\cdot,\cdot\rangle_x$ integrates over the **electronic** positions. Nothing here is a derivative in $x$.
+
+### B. Gauge Invariance
+$\psi_y$ is only defined up to a phase. Changing it, $\psi_y \mapsto e^{-i\chi(y)}\psi_y$, and compensating $f \mapsto e^{i\chi(y)} f$ leaves the physical state $\Psi_{\text{BO}} = \psi_y f$ unchanged, while
+
+$$A \mapsto A + \nabla\chi$$
+
+— exactly a gauge transformation of electromagnetism. The effective equation is invariant under it, as it must be.
+
+### C. Degenerate Levels: Non-Abelian (Yang–Mills) Fields
+If $E(y)$ is $k$-fold degenerate, $A$ becomes a $k \times k$ Hermitian matrix of 1-forms, $A_{ab} = i\langle \psi_a, d\psi_b \rangle$, and a change of orthonormal basis $g(y) \in U(k)$ acts as
+
+$$A \mapsto g A g^{-1} - i\,(dg)\,g^{-1}$$
+
+so $A$ is a **$U(k)$ Yang–Mills gauge field** (a connection) — the structure of the Standard Model, appearing spontaneously in molecular physics.
+
+---
+
+## ⏱️ 5. Time-Dependent Born–Oppenheimer & the Effective Action (§12.4)
+
+### A. Projecting the Dynamics
+Look for solutions of the form $\Psi_{\text{BO}}(x, y, t) = \psi_y(x)\,f(y, t)$. Projecting the Schrödinger equation onto the set of such states (the **Dirac–Frenkel principle**: keep only the component of the velocity that is tangent to the set of trial states) gives $i\partial_t \Psi_{\text{BO}} = P H_{\text{mol}} \Psi_{\text{BO}}$, i.e.
+
+$$i\,\partial_t f = H_{\text{eff}}\,f$$
+
+with the same $H_{\text{eff}}$ as above. A time-dependent Feshbach–Schur argument adds a correction of order $\kappa^2$.
+
+### B. The Effective Lagrangian and a "Lorentz Force" from Electrons
+For one nucleus of mass $1$, the classical Lagrangian behind $H_{\text{eff}}$ is (Remark 12.9)
+
+$$L_{\text{eff}} = \frac{1}{2}\lvert \dot y \rvert^2 + \dot y \cdot A(y) - E(y)$$
+
+The Legendre transform ($p = \dot y + A$; see [Chapter 18](18_hamiltonian_quantum_transition.html)) gives back $H = \frac{1}{2}\lvert p - A \rvert^2 + E$. The Euler–Lagrange equations ([Chapter 17](17_lagrangian_mechanics_inertia.html)) become
+
+$$\ddot y = -\nabla E(y) + \dot y \times B(y), \qquad B = \nabla \times A$$
+
+A **Lorentz-type force** acts on the nuclei. The term $\dot y \cdot A$ contributes to the action $\int \dot y \cdot A\,dt = \oint A$ along a closed path — the geometric phase $e^{i\gamma}$ in Feynman's path integral.
+
+---
+
+## 🐢 6. The Adiabatic Theorem (§12.5)
+
+### A. The Big Idea
+Change a Hamiltonian slowly. If the system starts in an eigenstate whose energy stays separated from the rest of the spectrum by a **gap**, it ends in the corresponding eigenstate of the final Hamiltonian — up to a phase. The nuclei of a molecule are exactly such a slow "control knob" for the electrons.
+
+```
+          ADIABATIC FOLLOWING ACROSS A GAPPED SPECTRUM
+
+   energy ▲
+          │  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          │  ~~~~~~ rest of the spectrum of H_s ~~~~~~~~~~~~
+          │        ▲                         ▲
+          │        │ gap g(s) > 0            │ gap stays open
+          │        ▼                         ▼
+          │  ──────╮                  ╭───────────────────  E_s
+          │        ╰──────────────────╯
+          │   the solution ψ_s stays glued to the eigenvector φ_s
+          └───────────────────────────────────────────────────►  s = t/τ
+```
+
+### B. Statement (G&S Thm 12.10)
+Write the slow evolution in rescaled time $s = t/\tau$ with $\varepsilon = \hbar/\tau$:
+
+$$i\varepsilon\,\partial_s \psi^\varepsilon_s = H_s\,\psi^\varepsilon_s, \qquad \psi^\varepsilon_0 = \phi_0, \quad H_0\phi_0 = E_0\phi_0$$
+
+If $E_s$ is an isolated simple eigenvalue for all $s$ and $s \mapsto H_s$ is $(k+1)$ times differentiable (in the resolvent sense), then
+
+$$\psi^\varepsilon_s = e^{\,i\left(\gamma_s - \frac{1}{\varepsilon}\int_0^s E_r\,dr\right)}\,\phi_s + O(\varepsilon^k), \qquad \varepsilon \to 0$$
+
+> 📌 **Parameter Index**:
+> * $\phi_s$: normalized eigenvector of $H_s$ for the eigenvalue $E_s$ (any choice of phase)
+> * $\frac{1}{\varepsilon}\int_0^s E_r\,dr$: the **dynamical phase** — huge, depends on the speed
+> * $\gamma_s$: the **geometric phase** — independent of the speed, depends only on the path (§7 below)
+
+### C. Kato's Adiabatic Evolution (Thm 12.11)
+Phases of eigenvectors are arbitrary, but the spectral projection $P_s$ onto $\operatorname{Null}(H_s - E_s)$ is unique. Kato's **adiabatic Hamiltonian**
+
+$$H^A_s = H_s + i\varepsilon\,[\dot P_s, P_s]$$
+
+generates a propagator $U^A_\varepsilon(s, r)$ with the exact **intertwining property** $U^A_\varepsilon(s, r)P_r = P_s\,U^A_\varepsilon(s, r)$ (Prop. 12.12): it carries the eigenspace at time $r$ exactly onto the eigenspace at time $s$. The theorem says the true propagator does the same up to $O(\varepsilon^k)$:
+
+$$U_\varepsilon(s)\,P_0 = U^A_\varepsilon(s)\,P_0 + O(\varepsilon^k)$$
+
+### D. Methods & Proof Ideas (§12.8)
+1. **Algebra of a moving projection**: differentiating $P_s^2 = P_s$ gives $\dot P P + P\dot P = \dot P$, hence $P\dot P P = 0$ — the velocity of a projection is purely **off-diagonal**. This is why $i[\dot P, P]$ moves states *between* the subspaces and is self-adjoint.
+2. **Feshbach splitting in time**: apply $P_s$ and $\bar P_s$ to the equation $i\varepsilon\partial_s U = H_s U$ and get two coupled equations.
+3. **Duhamel's formula**: write the $P_s$-part as "adiabatic evolution + integral of a source term", the quantum analogue of variation of constants for ODEs.
+4. **Integration by parts gains a factor $\varepsilon$**: the source term oscillates like $e^{i(\text{energy difference}) s/\varepsilon}$. Just as
+
+$$\int_0^1 e^{is/\varepsilon} g(s)\,ds = -i\varepsilon\Big[e^{is/\varepsilon} g(s)\Big]_0^1 + i\varepsilon \int_0^1 e^{is/\varepsilon} g'(s)\,ds = O(\varepsilon)$$
+
+each integration by parts produces one more power of $\varepsilon$ — provided the resolvent $(\bar H_s - E_s)^{-1}$ stays bounded. **That is where the gap is used.**
+
+### E. Fine Print: Coulomb Singularities (Remark 12.13)
+With point nuclei, $y \mapsto H_{\text{el}}(y)$ is only Hölder continuous, so the theorem holds only "for $k < 1$". Smearing the nuclear charges (form factors) restores smoothness and the full statement. When the gap closes, integration by parts stops working and the system can jump between levels (Landau–Zener transitions) — the mechanism behind ultrafast photochemistry.
+
+> 🔗 **Math touch-points**: ODEs in Banach spaces (propagators), perturbation theory of projections, oscillatory integrals, regularity of operator families.
+
+---
+
+## 🌀 7. Geometric Phases: Holonomy of the Eigenbundle (§12.6)
+
+### A. Where the Extra Phase Comes From (Prop. 12.14)
+Removing the dynamical phase from the adiabatic limit leaves a phase $\gamma_s$ fixed by one first-order ODE:
+
+$$\partial_s \gamma_s = i\,\langle \phi_s, \dot\phi_s \rangle$$
+
+It compensates the arbitrary phase choice of $\phi_s$ so that the actual state is **parallel-transported**: $\langle \Psi_s, \dot\Psi_s\rangle = 0$, "no motion along itself".
+
+### B. Berry Connection and Berry Curvature
+Let the Hamiltonian depend on parameters $y$ in a space $Y$ (nuclear positions, magnetic-field directions, magnetic fluxes…) and drive $y$ slowly around a closed loop $C$. Then the state returns to itself multiplied by $e^{i\gamma_C}$ with
+
+$$\gamma_C = \oint_C \mathcal{A}, \qquad \mathcal{A} = i\,\langle \phi(y), d\phi(y)\rangle, \qquad \gamma_C = \iint_S \mathcal{F}, \quad \mathcal{F} = d\mathcal{A}, \quad \partial S = C$$
+
+> 📌 **Parameter Index**:
+> * $\mathcal{A}$: **Berry connection**, a real 1-form on $Y$ (the gauge field of §4)
+> * $\mathcal{F} = d\mathcal{A}$: **Berry curvature**, a 2-form (the "magnetic field" in parameter space)
+> * $\gamma_C$: **Berry phase** = holonomy of the connection around $C$
+> * $S$: any surface spanning the loop (Stokes' theorem)
+
+Geometrically, the eigenspaces $F_y = \operatorname{Null}(H(y) - E(y))$ form a **line bundle** over $Y$; $\mathcal{A}$ is a connection on it and the adiabatic propagator is its **parallel transport**. The covariant derivative is "differentiate, then project back onto the fiber": $\nabla\sigma = P(y)\,d\sigma$ — exactly how the Levi-Civita connection of a surface in $\mathbb{R}^3$ arises by projecting derivatives onto the tangent plane (see [Gauss–Bonnet](06_gauss_bonnet.html)). Under $\phi \mapsto e^{-i\chi}\phi$, $\gamma_C$ shifts by $\oint d\chi \in 2\pi\mathbb{Z}$, so $e^{i\gamma_C}$ is gauge-invariant and **measurable** by interference.
+
+### C. Worked Example: Spin-½ in a Rotating Magnetic Field
+Let $H(\mathbf{n}) = -\mathbf{n}\cdot\boldsymbol{\sigma}$ with $\mathbf{n}$ a unit vector (the field direction) and $\boldsymbol{\sigma}$ the Pauli matrices. The eigenvalues are $\pm 1$ — the gap $2$ never closes on the sphere $Y = S^2$. Carry $\mathbf{n}$ slowly around a loop $C$ enclosing the solid angle $\Omega(C)$. The ground state (spin along $\mathbf{n}$) acquires
+
+$$\gamma_C = -\frac{1}{2}\,\Omega(C)$$
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <!-- Parameter sphere -->
+  <text x="24" y="34" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">PARAMETER SPACE Y = S²</text>
+  <circle cx="150" cy="175" r="110" stroke="rgba(56,189,248,0.55)" stroke-width="2" fill="rgba(56,189,248,0.06)"/>
+  <ellipse cx="150" cy="175" rx="110" ry="28" stroke="rgba(56,189,248,0.35)" stroke-width="1.5" fill="none" stroke-dasharray="5 4"/>
+  <!-- Spherical cap of solid angle Omega -->
+  <path d="M 72 97 A 110 110 0 0 1 228 97 A 78 20 0 0 1 72 97 Z" fill="rgba(168,85,247,0.28)"/>
+  <ellipse cx="150" cy="97" rx="78" ry="20" stroke="#fbbf24" stroke-width="2.5" fill="none"/>
+  <polygon points="158,117 148,112 148,122" fill="#fbbf24"/>
+  <text x="236" y="92" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">C</text>
+  <text x="150" y="93" fill="#e9d5ff" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Ω(C)</text>
+  <circle cx="150" cy="65" r="3" fill="#e2e8f0"/>
+  <!-- Field direction n(t) -->
+  <circle cx="150" cy="175" r="3.5" fill="#e2e8f0"/>
+  <line x1="150" y1="175" x2="190" y2="120" stroke="#38bdf8" stroke-width="2.5"/>
+  <polygon points="195,113 193,124 185,118" fill="#38bdf8"/>
+  <text x="180" y="156" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">n(t)</text>
+  <text x="150" y="306" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">slow loop of the field direction</text>
+  <!-- Spectrum -->
+  <text x="300" y="34" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">SPECTRUM OF H(n) = −n·σ</text>
+  <line x1="320" y1="95" x2="400" y2="95" stroke="#f472b6" stroke-width="3"/>
+  <text x="410" y="99" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">E+ = +1</text>
+  <line x1="320" y1="175" x2="400" y2="175" stroke="#38bdf8" stroke-width="3"/>
+  <text x="410" y="179" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12">E− = −1</text>
+  <text x="320" y="195" fill="#64748b" font-family="'Inter', sans-serif" font-size="10">ground state: spin along n</text>
+  <line x1="360" y1="103" x2="360" y2="167" stroke="#94a3b8" stroke-width="1.5"/>
+  <polygon points="360,101 356,109 364,109" fill="#94a3b8"/>
+  <polygon points="360,169 356,161 364,161" fill="#94a3b8"/>
+  <text x="368" y="140" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">gap = 2</text>
+  <!-- Result -->
+  <rect x="300" y="214" width="220" height="74" rx="12" fill="rgba(251,191,36,0.08)" stroke="rgba(251,191,36,0.45)"/>
+  <text x="410" y="244" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">γ(C) = −½ Ω(C)</text>
+  <text x="410" y="270" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">∬ F over S² = −2π  ⇒  c₁ = −1</text>
+</svg>
+</div>
+
+The Berry curvature is $-\frac{1}{2}$ times the area form of the unit sphere — a "magnetic monopole" of strength $\frac{1}{2}$ sitting at $\mathbf{B} = 0$, the point where the two levels would touch. Compare with [Gauss–Bonnet](06_gauss_bonnet.html): parallel transport of a tangent vector around $C$ on the unit sphere rotates it by the enclosed area $\iint K\,dA = \Omega(C)$. The spin-½ Berry phase is **minus one half** of that classical holonomy. A loop around the equator ($\Omega = 2\pi$) gives $e^{i\gamma} = -1$: the familiar sign flip of a spinor under a full rotation, appearing here as geometry.
+
+### D. Chern Numbers and the Quantum Hall Effect
+If $S$ is a **closed** surface (no boundary), the total curvature is quantized:
+
+$$\iint_S \mathcal{F} = 2\pi\,c_1, \qquad c_1 \in \mathbb{Z} \ \text{(first Chern number)}$$
+
+— the bundle analogue of $\iint K\,dA = 2\pi\chi$. For the spin-½ bundle $c_1 = -1$; for the tangent bundle of the sphere, $c_1 = \chi(S^2) = 2$. In the **integer quantum Hall effect** the parameter space is a 2-torus (of magnetic fluxes through the holes of the sample, or of Bloch momenta), and the Hall conductance is $\sigma_H = \frac{e^2}{h}\,c_1$: a transport coefficient measured to about one part in a billion is a topological integer (TKNN 1982).
+
+> ⚠️ **Note on normalization**: the book prints $4\pi c_1$ here; with $\mathcal{A} = i\langle\phi, d\phi\rangle$ the standard Chern–Weil normalization gives $2\pi c_1$, as the spin example confirms (total flux $-2\pi$, $c_1 = -1$).
+
+### E. Conical Intersections: Topology Without a Magnetic Field
+Without magnetic fields $\psi_y$ can be chosen **real**, and then $\mathcal{A} = 0$ locally — no curvature at all. Yet where two potential energy surfaces touch, which for real symmetric Hamiltonians happens on sets of codimension $2$ (a **conical intersection**), carrying the nuclei around the intersection flips the sign of $\psi_y$: holonomy $-1 = e^{i\pi}$. This is the molecular twin of the [Aharonov–Bohm effect](22_qm_spectrum_scattering.html) — a flat connection with non-trivial holonomy. Near the intersection the gap closes, the adiabatic theorem fails, and molecules can switch surfaces in femtoseconds (the first step of vision, the photo-isomerization of retinal, passes through a conical intersection).
+
+### F. Degenerate Levels: Wilson Loops
+For a $k$-fold degenerate level the holonomy is a unitary matrix, given by a **path-ordered exponential** (book eq. 12.64)
+
+$$U_C = \mathcal{P}\exp\Big(i\oint_C \mathcal{A}\Big) \in U(k)$$
+
+the **Wilson loop** of gauge theory (Wilczek–Zee 1984). Rotating a degenerate eigenspace this way is the idea behind *holonomic quantum computation*.
+
+> 🔗 **Math touch-points**: vector bundles, connections and curvature, holonomy, Stokes' theorem, Chern–Weil theory, characteristic classes, Gauss–Bonnet.
+
+---
+
+## 📐 8. Bonus: The Quantum Geometric Tensor
+
+The curvature is not the only geometry the electrons induce. Define, for parameters $y^\mu$,
+
+$$Q_{\mu\nu}(y) = \big\langle \partial_\mu\phi, (1 - P)\,\partial_\nu\phi \big\rangle, \qquad g_{\mu\nu} = \operatorname{Re} Q_{\mu\nu}, \qquad \mathcal{F}_{\mu\nu} = -2\operatorname{Im} Q_{\mu\nu}$$
+
+The real part $g$ is the **Fubini–Study (quantum) metric** — a Riemannian metric on parameter space measuring how fast the state changes; the imaginary part is the Berry curvature. Since $[P, \nabla]\phi = -(1-P)\nabla\phi$, the extra potential of §4 is a mass-weighted trace of this metric:
+
+$$\tilde v(y) = \sum_{j=1}^{M} \frac{1}{2m_j}\,\operatorname{tr} g^{(j)}(y)$$
+
+where $g^{(j)}$ is the $3 \times 3$ block of $g$ for the coordinates of nucleus $j$. So the Born–Oppenheimer nuclei move in a **scalar potential** $E$, a **magnetic field** $\mathcal{F}$ and a **geometric potential** built from a **metric** — all manufactured by the electrons.
+
+---
+
+## 📊 9. Summary Table: Quantum Adiabatics ↔ Differential Geometry
+
+| Concept | Mathematical object | Method / theorem | Book |
+| :--- | :--- | :--- | :--- |
+| Separation of scales | $\kappa = 1/\min_j m_j$ | Small-parameter expansion | §12.1 |
+| Exact reduction to nuclei | $F_P(H_{\text{mol}} - \lambda)$ | Feshbach–Schur isospectrality | §12.2 |
+| Effective nuclear Hamiltonian | $-\sum_j \frac{1}{2m_j}\Delta_{y_j} + E + v$ | Thm 12.1, error $O(\kappa^2)$ | §12.2 |
+| Electron-induced gauge field | $A_j = i\langle \psi_y, \nabla_{y_j}\psi_y\rangle$ | Gauge invariance $A \mapsto A + \nabla\chi$ | §12.3 |
+| Slow driving | $i\varepsilon\partial_s\psi = H_s\psi$ | Adiabatic theorem, gap + integration by parts | §12.5 |
+| Exact adiabatic transport | $H_s + i\varepsilon[\dot P_s, P_s]$ | Kato's intertwining, Prop. 12.12 | §12.5 |
+| Berry phase | $\gamma_C = \oint_C \mathcal{A}$ | Holonomy of a connection | §12.6 |
+| Berry curvature | $\mathcal{F} = d\mathcal{A}$ | Stokes' theorem | §12.6 |
+| Quantized flux | $\iint_S \mathcal{F} = 2\pi c_1$ | Chern–Weil (cf. Gauss–Bonnet) | §12.6 |
+| Degenerate holonomy | $\mathcal{P}\exp(i\oint_C \mathcal{A})$ | Wilson loop, $U(k)$ connection | §12.6 |
+
+---
+
+## 🧪 10. Check Your Understanding
+
+* Why does the Born–Oppenheimer projection $P$ have infinite rank, although each $P(y)$ has rank one? — *Because $\operatorname{Ran}P = \{\psi_y(x) f(y)\}$ contains one state for every nuclear wavefunction $f \in L^2(\mathbb{R}^{3M})$.*
+* What are the orders of the correction $v$ and of the error $w$ in Thm 12.1? — *$v = O(\kappa)$ must be kept; $w = O(\kappa^2)$ is the first thing neglected.*
+* Where exactly is the spectral gap used in the adiabatic theorem? — *To bound $(\bar H_s - E_s)^{-1}$, so that every integration by parts gains a factor $\varepsilon$.*
+* Why is $e^{i\gamma_C}$ meaningful while $\gamma_C$ alone is not? — *A gauge change shifts $\gamma_C$ by $\oint d\chi \in 2\pi\mathbb{Z}$.*
+* A spin-½ follows a field direction around the equator. What happens to its state? — *$\Omega = 2\pi$, so $\gamma = -\pi$ and the state returns multiplied by $-1$.*
+* If $\psi_y$ is real, can there still be a geometric phase? — *Yes: $\mathcal{A} = 0$ locally, but around a conical intersection the holonomy is $-1$.*
+
+---
+
+## 📚 11. Further Reading
+
+* S. J. Gustafson, I. M. Sigal, *Mathematical Concepts of Quantum Mechanics*, 3rd ed., Universitext, Springer (2020), Chapter 12.
+* M. Born, R. Oppenheimer, "Zur Quantentheorie der Molekeln", *Annalen der Physik* 84, 457 (1927).
+* T. Kato, "On the adiabatic theorem of quantum mechanics", *J. Phys. Soc. Japan* 5, 435 (1950).
+* M. V. Berry, "Quantal phase factors accompanying adiabatic changes", *Proc. R. Soc. Lond. A* 392, 45 (1984).
+* B. Simon, "Holonomy, the quantum adiabatic theorem, and Berry's phase", *Phys. Rev. Lett.* 51, 2167 (1983).
+* F. Wilczek, A. Zee, "Appearance of gauge structure in simple dynamical systems", *Phys. Rev. Lett.* 52, 2111 (1984).
+* C. A. Mead, D. G. Truhlar, *J. Chem. Phys.* 70, 2284 (1979).
+* D. J. Thouless, M. Kohmoto, M. P. Nightingale, M. den Nijs, "Quantized Hall conductance in a two-dimensional periodic potential", *Phys. Rev. Lett.* 49, 405 (1982).
+* J. P. Provost, G. Vallée, "Riemannian structure on manifolds of quantum states", *Commun. Math. Phys.* 76, 289 (1980).
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🧭 Борн–Опенхајмер, адијабатска динамика и геометријске фазе
+
+> 🧭 **Део III · Вођено читање Густафсона и Сигала (Gustafson & Sigal)** — поглавље 12 књиге. Почните од [мапе књиге](20_qm_map.html).
+
+[Поглавље 19](19_many_particle_born_oppenheimer.html) представило је Борн–Опенхајмерову (Born–Oppenheimer) апроксимацију као рецепт: замрзните језгра, решите проблем електрона, а затим пустите језгра да се крећу по добијеној енергетској површи. Поглавље 12 књиге поставља математичарева питања: *када* је ово оправдано, *колика* је грешка и *која је прва корекција*? Одговори воде на неочекивано место — електрони остављају **геометријски отисак** на кретању језгара: калибрационо поље, кривину, холономију. Иста математика описује Беријеву (Berry) фазу, квантни Холов (Hall) ефекат и Ахаронов–Бомов (Aharonov–Bohm) ефекат.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Ортогонална пројекција**: оператор са $P^2 = P = P^*$; он дели простор на „оно што задржавамо“ ($\operatorname{Ran} P$) и „оно што елиминишемо“ ($\operatorname{Ran}(1-P)$).
+* **Шуров (Schur) комплемент / Фешбах–Шурово (Feshbach–Schur) пресликавање**: елиминисање нежељених променљивих из линеарног проблема сопствених вредности без губитка иједне сопствене вредности (уведено на [страници о атомима и пертурбацијама](23_qm_atoms_perturbation.html)).
+* **Интеграли по влакнима**: оператори који делују „засебно за сваку вредност параметра $y$“ — блок-дијагоналне матрице са континуумом блокова.
+* **Диференцијалне форме и Стоксова (Stokes) теорема**: 1-форма $A$, њен спољашњи извод $F = dA$ и $\oint_{\partial S} A = \iint_S dA$.
+* **Дијамелова (Duhamel) формула и парцијална интеграција**: мотор који доказује адијабатску теорему — брзо осцилујућа подинтегрална функција интеграли се у нешто мало.
+* **Конексије, холономија, Чернови (Chern) бројеви**: језик закривљених раслојења — квантни рођак [Гаус–Бонеове (Gauss–Bonnet) теореме](06_gauss_bonnet.html).
+
+---
+
+## 📜 1. Кратка историја: од фиксираних језгара до геометрије
+
+* **1927 — Макс Борн (Max Born) и Џ. Роберт Опенхајмер (J. Robert Oppenheimer)** (*Zur Quantentheorie der Molekeln*): развијају молекулске енергије по степенима од $(m_e/M)^{1/4}$; електронске, вибрационе и ротационе енергије природно се раздвајају.
+* **1928 — Макс Борн и Владимир Фок (Vladimir Fock)**: први доказ **адијабатске теореме** — квантни систем који се полако мења остаје у свом тренутном сопственом стању.
+* **1950 — Тосио Като (Tosio Kato)**: модеран доказ заснован на **спектралним пројекцијама** и „адијабатском генератору“ $i[\dot P, P]$ — верзија коју књига доказује (§12.5, §12.8).
+* **1956 — С. Панчаратнам (S. Pancharatnam)**: геометријска фаза поларизоване светлости која се води по Поенкареовој (Poincaré) сфери поларизација.
+* **1958–1963 — Х. К. Лонге-Хигинс (H. C. Longuet-Higgins) и сарадници**: реалне електронске таласне функције **мењају знак** када се језгра проведу око тачке у којој се две енергетске површи секу.
+* **1959 — Јакир Ахаронов (Yakir Aharonov) и Дејвид Бом (David Bohm)**: електрон који обилази магнетни флукс који никада не додирује добија мерљиву фазу.
+* **1979 — К. Олден Мид (C. Alden Mead) и Доналд Трулар (Donald Truhlar)**: Борн–Опенхајмерово кретање језгара може да носи **векторски потенцијал** — „молекулски Ахаронов–Бомов ефекат“.
+* **1982 — Таулес (Thouless), Кохмото (Kohmoto), Најтингејл (Nightingale) и ден Нејс (den Nijs) (TKNN)**: квантована Холова проводност је **Чернов број**.
+* **1983–1984 — Бари Сајмон (Barry Simon); Мајкл Бери (Michael Berry); Френк Вилчек (Frank Wilczek) и Ентони Зи (Anthony Zee)**: Бери открива општу геометријску фазу, Сајмон је препознаје као **холономију конексије**, а Вилчек и Зи налазе њену неабелову (матричну) верзију.
+* **2016 — Нобелова награда за физику** Таулесу, Халдејну (Haldane) и Костерлицу (Kosterlitz) за тополошке фазе материје.
+
+---
+
+## ⚛️ 2. Проблем: брзи електрони, спора језгра (§12.1)
+
+### А. Основна идеја
+Језгро је најмање $1836$ пута теже од електрона. При упоредивим силама електрони се крећу много брже и готово тренутно се прилагођавају положају језгара — они су „потчињени“ језгрима и налазе се у својој конфигурацији најниже енергије. Дакле: прво решите проблем електрона са **замрзнутим** језгрима, а затим покрећите језгра у енергетском пејзажу који стварају електрони.
+
+### Б. Молекулски хамилтонијан
+Узмимо $N$ електрона у тачкама $x = (x_1, \dots, x_N)$ и $M$ језгара маса $m_1, \dots, m_M$ у тачкама $y = (y_1, \dots, y_M)$. У јединицама у којима је $\hbar = 1$ и маса електрона $1$:
+
+$$H_{\text{mol}} = -\sum_{i=1}^{N} \frac{1}{2}\Delta_{x_i} - \sum_{j=1}^{M} \frac{1}{2m_j}\Delta_{y_j} + V(x, y)$$
+
+где $V$ обухвата све Кулонове (Coulomb) интеракције (електрон–електрон, електрон–језгро, језгро–језгро). Стање $\Psi(x, y)$ живи у $L^2(\mathbb{R}^{3(N+M)})$ (са симетријом коју захтевају идентичне честице), а динамика је $i\partial_t \Psi = H_{\text{mol}}\Psi$.
+
+> 📌 **Индекс параметара**:
+> * $x_i \in \mathbb{R}^3$: положаји електрона; $y_j \in \mathbb{R}^3$: положаји језгара
+> * $m_j$: масе језгара у јединицама масе електрона ($m_j \ge 1836$)
+> * $\Delta_{x_i}$: лапласијан по променљивој $x_i$ (кинетичка енергија $= -\frac{1}{2m}\Delta$)
+> * $V(x, y)$: укупна Кулонова потенцијална енергија
+
+### В. Рецепт у два корака
+**Корак 1 (фиксирана језгра).** За свако фиксирано $y$, **електронски хамилтонијан** делује само на функције од $x$:
+
+$$H_{\text{el}}(y) = -\sum_{i=1}^{N} \frac{1}{2}\Delta_{x_i} + V(x, y), \qquad H_{\text{el}}(y)\,\psi_y = E(y)\,\psi_y$$
+
+Његова енергија основног стања $E(y)$ је **површ потенцијалне енергије**, а $\psi_y(x)$ нормирано електронско основно стање.
+
+**Корак 2 (покретна језгра).** Замените електроне њиховом енергијом:
+
+$$H_{\text{nucl}} = -\sum_{j=1}^{M} \frac{1}{2m_j}\Delta_{y_j} + E(y)$$
+
+Тачке минимума функције $E(y)$ дају равнотежни облик молекула — полазну тачку квантне хемије.
+
+### Г. Мали параметар
+Све је контролисано параметром
+
+$$\kappa := \frac{1}{\min_j m_j}, \qquad \kappa \approx \frac{1}{1836} \ \text{(hydrogen)} \quad\text{down to}\quad \kappa \approx \frac{1}{367\,000} \ \text{(heavy nuclei)}$$
+
+> 💡 **Интуиција**: [Поглавље 19](19_many_particle_born_oppenheimer.html) користило је $\varepsilon = (m_e/M)^{1/4}$, параметар из оригиналног рада из 1927; овде је $\kappa = m_e/M = \varepsilon^4$. Оба кажу исто: кинетичка енергија језгара носи сићушан префактор.
+
+---
+
+## 🧮 3. Стационарни Борн–Опенхајмер преко Фешбах–Шуровог пресликавања (§12.2)
+
+### А. Метода: елиминишите оно што не посматрате
+Поделите Хилбертов (Hilbert) простор помоћу пројекције $P$ и њеног комплемента $\bar P = 1 - P$. **Фешбах–Шурово пресликавање** пакује цео проблем сопствених вредности у $\operatorname{Ran} P$:
+
+$$F_P(H - \lambda) = \Big( P(H-\lambda)P - PH\bar P \,\big(\bar P (H - \lambda)\bar P\big)^{-1} \bar P H P \Big)\Big|_{\operatorname{Ran} P}$$
+
+**Изоспектралност**: ако је $\bar P(H-\lambda)\bar P$ инвертибилан на $\operatorname{Ran}\bar P$ и ако су чланови спреге ограничени, онда
+
+$$\lambda \in \sigma_d(H) \iff 0 \in \sigma_d\big(F_P(H - \lambda)\big)$$
+
+а сопствени вектори одговарају једни другима преко $\varphi = P\psi$. Ништа се не губи — цена је то што редуковани проблем зависи од $\lambda$ (нелинеаран је).
+
+> 💡 **Решен пример (2×2)**: за $H = \begin{pmatrix} 0 & 1 \\ 1 & 10 \end{pmatrix}$ и $P$ = пројекцију на прву координату, $F_P(H-\lambda) = -\lambda - \frac{1}{10 - \lambda}$. Изједначавање са нулом даје тачну сопствену вредност $\lambda = 5 - \sqrt{26} \approx -0.0990$; замена $\lambda$ са $0$ у имениоцу даје процену другог реда $-0.1$. То је Шуров комплемент из линеарне алгебре — и цела логика овог одељка.
+
+### Б. Борн–Опенхајмерова пројекција
+Пројектујте на „електрони у основном стању, језгра произвољна“:
+
+$$(P\Psi)(x, y) = \psi_y(x) \int \overline{\psi_y(x')}\,\Psi(x', y)\,dx'$$
+
+За свако $y$ ово је пројекција ранга један $P(y) = |\psi_y\rangle\langle\psi_y|$ на простору електронских функција, али сама $P$ има **бесконачан ранг**: $\operatorname{Ran}P = \{\psi_y(x) f(y)\}$ је копија простора $L^2(\mathbb{R}^{3M})$, по један елемент за сваку таласну функцију језгара $f$. Оператори који делују „тачку по тачку по $y$“ записују се као **интеграли по влакнима**:
+
+$$P = \int^{\oplus} P(y)\,dy, \qquad H_{\text{el}} = \int^{\oplus} H_{\text{el}}(y)\,dy, \qquad H_{\text{mol}} = H_{\text{el}} + T_{\text{nucl}}$$
+
+где је $T_{\text{nucl}} = -\sum_j \frac{1}{2m_j}\Delta_{y_j}$.
+
+> 🔧 **Елиминација пројектовањем (§12.7)**: ако је $P = |\varphi\rangle\langle\varphi| \otimes 1$ на $\mathcal{H}_1 \otimes \mathcal{H}_2$, онда је $PAP = |\varphi\rangle\langle\varphi| \otimes A_2$ са „парцијалном очекиваном вредношћу“ $A_2 = \langle \varphi, A\varphi \rangle_{\mathcal{H}_1}$, оператором на $\mathcal{H}_2$. Ефективни хамилтонијан језгара је управо таква парцијална очекивана вредност оператора $H_{\text{mol}}$ у електронском стању.
+
+### В. Провера претпоставки: спектрални процеп
+Нека је $E'(y)$ прва побуђена електронска енергија, при чему је $E'(y) > E(y)$, и нека је $\lambda_* = \min_y E(y)$. Пошто је $T_{\text{nucl}} \ge 0$,
+
+$$\bar P H_{\text{mol}} \bar P \;\ge\; \int^{\oplus} E'(y)\,\bar P(y)\,dy \;>\; \lambda_* \bar P$$
+
+па је $\bar P(H_{\text{mol}} - \lambda)\bar P$ инвертибилан за $\lambda$ близу дна $\lambda_*$. Вандијагонална спрега своди се на $P H_{\text{mol}} \bar P = P\,T_{\text{nucl}}\bar P = [P, T_{\text{nucl}}]\bar P$ — кинетичка енергија језгара „диференцира електронско стање“. (Ради техничке глаткости књига размазује наелектрисања језгара, чиме пресликавање $y \mapsto \psi_y$ постаје диференцијабилно.)
+
+### Г. Главна теорема (G&S, теорема 12.1)
+Претпоставимо да је електронско основно стање недегенерисано и одвојено процепом. Тада је, **до на грешку $O(\kappa^2)$**, енергија основног стања $E_0$ молекула једнака енергији основног стања оператора
+
+$$H_{\text{eff}} = -\sum_{j=1}^{M} \frac{1}{2m_j}\Delta_{y_j} + E(y) + v(y), \qquad v(y) = \sum_{j=1}^{M} \frac{1}{2m_j}\int \lvert \nabla_{y_j}\psi_y(x) \rvert^2\,dx = O(\kappa)$$
+
+(за реално $\psi_y$). Прецизније: $E_0$ је енергија основног стања оператора $H_{\text{nucl}} + v + w(E_0)$, где је $w = O(\kappa^2)$ члан Шуровог комплемента — нелокални интегро-диференцијални оператор другог реда.
+
+> 📌 **Индекс параметара**:
+> * $E(y)$: површ потенцијалне енергије (реда $1$)
+> * $v(y)$: адијабатска (дијагонална Борн–Опенхајмерова) корекција — колико се брзо деформише електронски облак док се језгра крећу (реда $\kappa$)
+> * $w(\lambda)$: спрега преко побуђених електронских стања, $\approx$ „спрега² / процеп“ (реда $\kappa^2$)
+
+### Д. Шта је Поглавље 19 изоставило — и зашто је то било (скоро) у реду
+Поглавље 19 занемарило је све неадијабатске спреге $\Lambda_{kj}$. Теорема то прецизира: за реално основно стање је $\langle \phi_0, \nabla_R \phi_0\rangle = 0$, а дијагонални члан $\Lambda_{00}$ једнак је **тачно** $v$ — он се мора **задржати** у реду $\kappa$. Вандијагоналне спреге са побуђеним стањима улазе само кроз $w$, у реду $\kappa^2$. У квантној хемији $v$ је познат као *дијагонална Борн–Опенхајмерова корекција*.
+
+### Ђ. Изван Борн–Опенхајмера: сви редови
+Дефинишимо $H_{\text{nucl}}(\lambda) := F_P(H_{\text{mol}} - \lambda) + \lambda P$. Тада **тачно** важи $\lambda \in \sigma_d(H_{\text{mol}}) \iff \lambda \in \sigma_d(H_{\text{nucl}}(\lambda))$, а
+
+$$H_{\text{nucl}}(\lambda) = -\sum_{j=1}^{M} \frac{1}{2m_j}\Delta_{y_j} + E_\kappa(y, \lambda), \qquad E_\kappa(y, \lambda) = E(y) + v(y) + O(\kappa^2)$$
+
+може се развити до произвољног реда по $\kappa$. Квака: после другог реда $E_\kappa$ више није функција од $y$, већ нелокални оператор — „површи потенцијалне енергије“ су и саме апроксимација.
+
+---
+
+## 🧲 4. Комплексна електронска стања: језгра осећају калибрационо поље (§12.3)
+
+### А. Ефективни хамилтонијан са векторским потенцијалом
+У магнетном пољу електронско основно стање $\psi_y$ је суштински комплексно. Исти рачун тада даје
+
+$$H_{\text{eff}} = -\sum_{j=1}^{M} \frac{1}{2m_j}\big(\nabla_{y_j} - iA_j(y)\big)^2 + E(y) + \tilde v(y)$$
+
+$$A_j(y) = i\,\langle \psi_y, \nabla_{y_j}\psi_y \rangle_x, \qquad \tilde v(y) = \sum_{j=1}^{M} \frac{1}{2m_j}\big\lVert [P, \nabla_{y_j}]\,\psi_y \big\rVert^2$$
+
+Ово је хамилтонијан наелектрисаних честица у **магнетном векторском потенцијалу** $A$ — али „магнетно поље“ ствара одзив електрона, а не неки спољашњи магнет. $A_j$ је реално: диференцирање $\langle\psi_y, \psi_y\rangle = 1$ даје $\operatorname{Re}\langle \psi_y, \nabla\psi_y\rangle = 0$.
+
+> ⚠️ **Честа забуна**: $\nabla_y$ диференцира електронско стање по положајима **језгара**; скаларни производ $\langle\cdot,\cdot\rangle_x$ интеграли по положајима **електрона**. Ништа овде није извод по $x$.
+
+### Б. Калибрациона инваријантност
+$\psi_y$ је дефинисано само до на фазу. Њена промена, $\psi_y \mapsto e^{-i\chi(y)}\psi_y$, уз компензацију $f \mapsto e^{i\chi(y)} f$, оставља физичко стање $\Psi_{\text{BO}} = \psi_y f$ непромењеним, док
+
+$$A \mapsto A + \nabla\chi$$
+
+— тачно калибрациона трансформација електромагнетизма. Ефективна једначина је инваријантна у односу на њу, као што и мора бити.
+
+### В. Дегенерисани нивои: неабелова (Јанг–Милсова) поља
+Ако је $E(y)$ $k$-струко дегенерисано, $A$ постаје $k \times k$ ермитска матрица 1-форми, $A_{ab} = i\langle \psi_a, d\psi_b \rangle$, а промена ортонормиране базе $g(y) \in U(k)$ делује као
+
+$$A \mapsto g A g^{-1} - i\,(dg)\,g^{-1}$$
+
+па је $A$ **Јанг–Милсово (Yang–Mills) калибрационо поље групе $U(k)$** (конексија) — структура Стандардног модела, која се спонтано појављује у молекулској физици.
+
+---
+
+## ⏱️ 5. Временски зависни Борн–Опенхајмер и ефективно дејство (§12.4)
+
+### А. Пројектовање динамике
+Тражимо решења облика $\Psi_{\text{BO}}(x, y, t) = \psi_y(x)\,f(y, t)$. Пројектовање Шредингерове (Schrödinger) једначине на скуп таквих стања (**Дирак–Френкелов (Dirac–Frenkel) принцип**: задржава се само компонента брзине која је тангентна на скуп пробних стања) даје $i\partial_t \Psi_{\text{BO}} = P H_{\text{mol}} \Psi_{\text{BO}}$, тј.
+
+$$i\,\partial_t f = H_{\text{eff}}\,f$$
+
+са истим $H_{\text{eff}}$ као горе. Временски зависан Фешбах–Шуров аргумент додаје корекцију реда $\kappa^2$.
+
+### Б. Ефективни лагранжијан и „Лоренцова сила“ од електрона
+За једно језгро масе $1$, класични лагранжијан који стоји иза $H_{\text{eff}}$ гласи (напомена 12.9)
+
+$$L_{\text{eff}} = \frac{1}{2}\lvert \dot y \rvert^2 + \dot y \cdot A(y) - E(y)$$
+
+Лежандрова (Legendre) трансформација ($p = \dot y + A$; видети [Поглавље 18](18_hamiltonian_quantum_transition.html)) враћа $H = \frac{1}{2}\lvert p - A \rvert^2 + E$. Ојлер–Лагранжеве (Euler–Lagrange) једначине ([Поглавље 17](17_lagrangian_mechanics_inertia.html)) постају
+
+$$\ddot y = -\nabla E(y) + \dot y \times B(y), \qquad B = \nabla \times A$$
+
+На језгра делује **сила Лоренцовог (Lorentz) типа**. Члан $\dot y \cdot A$ доприноси дејству $\int \dot y \cdot A\,dt = \oint A$ дуж затворене путање — то је геометријска фаза $e^{i\gamma}$ у Фејнмановом (Feynman) интегралу по путањама.
+
+---
+
+## 🐢 6. Адијабатска теорема (§12.5)
+
+### А. Основна идеја
+Мењајте хамилтонијан полако. Ако систем крене из сопственог стања чија енергија остаје одвојена од остатка спектра **процепом**, он завршава у одговарајућем сопственом стању крајњег хамилтонијана — до на фазу. Језгра молекула су управо такво споро „дугме за управљање“ електронима.
+
+```
+          АДИЈАБАТСКО ПРАЋЕЊЕ КРОЗ СПЕКТАР СА ПРОЦЕПОМ
+
+ енергија ▲
+          │  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          │  ~~~~~~ остатак спектра оператора H_s ~~~~~~~~~~
+          │        ▲                         ▲
+          │        │ процеп g(s) > 0         │ процеп остаје отворен
+          │        ▼                         ▼
+          │  ──────╮                  ╭───────────────────  E_s
+          │        ╰──────────────────╯
+          │   решење ψ_s остаје прилепљено уз сопствени вектор φ_s
+          └───────────────────────────────────────────────────►  s = t/τ
+```
+
+### Б. Исказ (G&S, теорема 12.10)
+Запишимо спору еволуцију у скалираном времену $s = t/\tau$, где је $\varepsilon = \hbar/\tau$:
+
+$$i\varepsilon\,\partial_s \psi^\varepsilon_s = H_s\,\psi^\varepsilon_s, \qquad \psi^\varepsilon_0 = \phi_0, \quad H_0\phi_0 = E_0\phi_0$$
+
+Ако је $E_s$ изолована проста сопствена вредност за свако $s$ и ако је $s \mapsto H_s$ $(k+1)$ пута диференцијабилно (у смислу резолвенте), онда
+
+$$\psi^\varepsilon_s = e^{\,i\left(\gamma_s - \frac{1}{\varepsilon}\int_0^s E_r\,dr\right)}\,\phi_s + O(\varepsilon^k), \qquad \varepsilon \to 0$$
+
+> 📌 **Индекс параметара**:
+> * $\phi_s$: нормирани сопствени вектор оператора $H_s$ за сопствену вредност $E_s$ (произвољан избор фазе)
+> * $\frac{1}{\varepsilon}\int_0^s E_r\,dr$: **динамичка фаза** — огромна, зависи од брзине
+> * $\gamma_s$: **геометријска фаза** — независна од брзине, зависи само од путање (§7 ниже)
+
+### В. Катова адијабатска еволуција (теорема 12.11)
+Фазе сопствених вектора су произвољне, али је спектрална пројекција $P_s$ на $\operatorname{Null}(H_s - E_s)$ јединствена. Катов **адијабатски хамилтонијан**
+
+$$H^A_s = H_s + i\varepsilon\,[\dot P_s, P_s]$$
+
+генерише пропагатор $U^A_\varepsilon(s, r)$ са тачним **својством преплитања** $U^A_\varepsilon(s, r)P_r = P_s\,U^A_\varepsilon(s, r)$ (став 12.12): он преноси сопствени потпростор у тренутку $r$ тачно на сопствени потпростор у тренутку $s$. Теорема каже да прави пропагатор чини исто до на $O(\varepsilon^k)$:
+
+$$U_\varepsilon(s)\,P_0 = U^A_\varepsilon(s)\,P_0 + O(\varepsilon^k)$$
+
+### Г. Методе и идеје доказа (§12.8)
+1. **Алгебра покретне пројекције**: диференцирање $P_s^2 = P_s$ даје $\dot P P + P\dot P = \dot P$, па је $P\dot P P = 0$ — брзина пројекције је чисто **вандијагонална**. Зато $i[\dot P, P]$ помера стања *између* потпростора и самоадјунгован је.
+2. **Фешбахово раздвајање у времену**: примените $P_s$ и $\bar P_s$ на једначину $i\varepsilon\partial_s U = H_s U$ и добићете две спрегнуте једначине.
+3. **Дијамелова формула**: запишите $P_s$-део као „адијабатска еволуција + интеграл изворног члана“, квантни аналогон варијације константи за ОДЈ.
+4. **Парцијална интеграција доноси фактор $\varepsilon$**: изворни члан осцилује као $e^{i(\text{energy difference}) s/\varepsilon}$. Баш као што је
+
+$$\int_0^1 e^{is/\varepsilon} g(s)\,ds = -i\varepsilon\Big[e^{is/\varepsilon} g(s)\Big]_0^1 + i\varepsilon \int_0^1 e^{is/\varepsilon} g'(s)\,ds = O(\varepsilon)$$
+
+тако и свака парцијална интеграција даје још један степен од $\varepsilon$ — под условом да резолвента $(\bar H_s - E_s)^{-1}$ остаје ограничена. **Ту се користи процеп.**
+
+### Д. Ситна слова: Кулонови сингуларитети (напомена 12.13)
+За тачкаста језгра $y \mapsto H_{\text{el}}(y)$ је само непрекидно у Хелдеровом (Hölder) смислу, па теорема важи само „за $k < 1$“. Размазивање наелектрисања језгара (форм-фактори) враћа глаткоћу и пун исказ. Када се процеп затвори, парцијална интеграција престаје да функционише и систем може да прескочи између нивоа (Ландау–Зенерови (Landau–Zener) прелази) — механизам ултрабрзе фотохемије.
+
+> 🔗 **Додирне тачке са математиком**: ОДЈ у Банаховим (Banach) просторима (пропагатори), теорија пертурбација пројекција, осцилаторни интеграли, регуларност фамилија оператора.
+
+---
+
+## 🌀 7. Геометријске фазе: холономија сопственог раслојења (§12.6)
+
+### А. Одакле долази додатна фаза (став 12.14)
+Када се из адијабатског лимеса уклони динамичка фаза, остаје фаза $\gamma_s$ одређена једном ОДЈ првог реда:
+
+$$\partial_s \gamma_s = i\,\langle \phi_s, \dot\phi_s \rangle$$
+
+Она компензује произвољан избор фазе вектора $\phi_s$ тако да се стварно стање **паралелно преноси**: $\langle \Psi_s, \dot\Psi_s\rangle = 0$, „нема кретања дуж самог себе“.
+
+### Б. Беријева конексија и Беријева кривина
+Нека хамилтонијан зависи од параметара $y$ из простора $Y$ (положаји језгара, правци магнетног поља, магнетни флуксеви…) и нека $y$ полако обилази затворену петљу $C$. Тада се стање враћа у себе помножено са $e^{i\gamma_C}$, где је
+
+$$\gamma_C = \oint_C \mathcal{A}, \qquad \mathcal{A} = i\,\langle \phi(y), d\phi(y)\rangle, \qquad \gamma_C = \iint_S \mathcal{F}, \quad \mathcal{F} = d\mathcal{A}, \quad \partial S = C$$
+
+> 📌 **Индекс параметара**:
+> * $\mathcal{A}$: **Беријева конексија**, реална 1-форма на $Y$ (калибрационо поље из §4)
+> * $\mathcal{F} = d\mathcal{A}$: **Беријева кривина**, 2-форма („магнетно поље“ у простору параметара)
+> * $\gamma_C$: **Беријева фаза** = холономија конексије дуж $C$
+> * $S$: било која површ разапета на петљу (Стоксова теорема)
+
+Геометријски, сопствени потпростори $F_y = \operatorname{Null}(H(y) - E(y))$ чине **линијско раслојење** над $Y$; $\mathcal{A}$ је конексија на њему, а адијабатски пропагатор је његов **паралелни пренос**. Коваријантни извод је „диференцирај, па пројектуј назад на влакно“: $\nabla\sigma = P(y)\,d\sigma$ — управо онако како Леви-Чивитина (Levi-Civita) конексија површи у $\mathbb{R}^3$ настаје пројектовањем извода на тангентну раван (видети [Гаус–Боне](06_gauss_bonnet.html)). При $\phi \mapsto e^{-i\chi}\phi$, $\gamma_C$ се помера за $\oint d\chi \in 2\pi\mathbb{Z}$, па је $e^{i\gamma_C}$ калибрационо инваријантно и **мерљиво** интерференцијом.
+
+### В. Решен пример: спин ½ у ротирајућем магнетном пољу
+Нека је $H(\mathbf{n}) = -\mathbf{n}\cdot\boldsymbol{\sigma}$, где је $\mathbf{n}$ јединични вектор (правац поља), а $\boldsymbol{\sigma}$ Паулијеве (Pauli) матрице. Сопствене вредности су $\pm 1$ — процеп $2$ се никада не затвара на сфери $Y = S^2$. Водите $\mathbf{n}$ полако дуж петље $C$ која обухвата просторни угао $\Omega(C)$. Основно стање (спин дуж $\mathbf{n}$) добија
+
+$$\gamma_C = -\frac{1}{2}\,\Omega(C)$$
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <!-- Parameter sphere -->
+  <text x="24" y="34" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">ПРОСТОР ПАРАМЕТАРА Y = S²</text>
+  <circle cx="150" cy="175" r="110" stroke="rgba(56,189,248,0.55)" stroke-width="2" fill="rgba(56,189,248,0.06)"/>
+  <ellipse cx="150" cy="175" rx="110" ry="28" stroke="rgba(56,189,248,0.35)" stroke-width="1.5" fill="none" stroke-dasharray="5 4"/>
+  <!-- Spherical cap of solid angle Omega -->
+  <path d="M 72 97 A 110 110 0 0 1 228 97 A 78 20 0 0 1 72 97 Z" fill="rgba(168,85,247,0.28)"/>
+  <ellipse cx="150" cy="97" rx="78" ry="20" stroke="#fbbf24" stroke-width="2.5" fill="none"/>
+  <polygon points="158,117 148,112 148,122" fill="#fbbf24"/>
+  <text x="236" y="92" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">C</text>
+  <text x="150" y="93" fill="#e9d5ff" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Ω(C)</text>
+  <circle cx="150" cy="65" r="3" fill="#e2e8f0"/>
+  <!-- Field direction n(t) -->
+  <circle cx="150" cy="175" r="3.5" fill="#e2e8f0"/>
+  <line x1="150" y1="175" x2="190" y2="120" stroke="#38bdf8" stroke-width="2.5"/>
+  <polygon points="195,113 193,124 185,118" fill="#38bdf8"/>
+  <text x="180" y="156" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">n(t)</text>
+  <text x="150" y="306" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">спора петља смера поља</text>
+  <!-- Spectrum -->
+  <text x="300" y="34" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">СПЕКТАР H(n) = −n·σ</text>
+  <line x1="320" y1="95" x2="400" y2="95" stroke="#f472b6" stroke-width="3"/>
+  <text x="410" y="99" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">E+ = +1</text>
+  <line x1="320" y1="175" x2="400" y2="175" stroke="#38bdf8" stroke-width="3"/>
+  <text x="410" y="179" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12">E− = −1</text>
+  <text x="320" y="195" fill="#64748b" font-family="'Inter', sans-serif" font-size="10">основно стање: спин дуж n</text>
+  <line x1="360" y1="103" x2="360" y2="167" stroke="#94a3b8" stroke-width="1.5"/>
+  <polygon points="360,101 356,109 364,109" fill="#94a3b8"/>
+  <polygon points="360,169 356,161 364,161" fill="#94a3b8"/>
+  <text x="368" y="140" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">процеп = 2</text>
+  <!-- Result -->
+  <rect x="300" y="214" width="220" height="74" rx="12" fill="rgba(251,191,36,0.08)" stroke="rgba(251,191,36,0.45)"/>
+  <text x="410" y="244" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">γ(C) = −½ Ω(C)</text>
+  <text x="410" y="270" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">∬ F по S² = −2π  ⇒  c₁ = −1</text>
+</svg>
+</div>
+
+Беријева кривина једнака је $-\frac{1}{2}$ пута форма површине јединичне сфере — „магнетни монопол“ јачине $\frac{1}{2}$ смештен у $\mathbf{B} = 0$, тачки у којој би се два нивоа додирнула. Упоредите са [Гаус–Бонеом](06_gauss_bonnet.html): паралелни пренос тангентног вектора дуж $C$ на јединичној сфери ротира га за обухваћену површину $\iint K\,dA = \Omega(C)$. Беријева фаза спина ½ је **минус половина** те класичне холономије. Петља дуж екватора ($\Omega = 2\pi$) даје $e^{i\gamma} = -1$: познату промену знака спинора при пуној ротацији, која се овде појављује као геометрија.
+
+### Г. Чернови бројеви и квантни Холов ефекат
+Ако је $S$ **затворена** површ (без руба), укупна кривина је квантована:
+
+$$\iint_S \mathcal{F} = 2\pi\,c_1, \qquad c_1 \in \mathbb{Z} \ \text{(first Chern number)}$$
+
+— аналогон формуле $\iint K\,dA = 2\pi\chi$ за раслојења. За раслојење спина ½ је $c_1 = -1$; за тангентно раслојење сфере $c_1 = \chi(S^2) = 2$. У **целобројном квантном Холовом ефекту** простор параметара је 2-торус (магнетних флуксева кроз отворе узорка, или Блохових (Bloch) импулса), а Холова проводност је $\sigma_H = \frac{e^2}{h}\,c_1$: транспортни коефицијент измерен с тачношћу од око једног дела у милијарди је тополошки цео број (TKNN 1982).
+
+> ⚠️ **Напомена о нормализацији**: књига овде штампа $4\pi c_1$; уз $\mathcal{A} = i\langle\phi, d\phi\rangle$ стандардна Черн–Вејлова (Chern–Weil) нормализација даје $2\pi c_1$, што потврђује пример са спином (укупан флукс $-2\pi$, $c_1 = -1$).
+
+### Д. Конусни пресеци: топологија без магнетног поља
+Без магнетних поља $\psi_y$ се може изабрати **реално**, и тада је локално $\mathcal{A} = 0$ — нема никакве кривине. Ипак, тамо где се две површи потенцијалне енергије додирују, што се за реалне симетричне хамилтонијане дешава на скуповима кодимензије $2$ (**конусни пресек**), вођење језгара око пресека мења знак функције $\psi_y$: холономија $-1 = e^{i\pi}$. Ово је молекулски близанац [Ахаронов–Бомовог ефекта](22_qm_spectrum_scattering.html) — равна конексија са нетривијалном холономијом. Близу пресека процеп се затвара, адијабатска теорема не важи, и молекули могу да пређу са једне површи на другу за фемтосекунде (први корак вида, фотоизомеризација ретинала, пролази кроз конусни пресек).
+
+### Ђ. Дегенерисани нивои: Вилсонове петље
+За $k$-струко дегенерисан ниво холономија је унитарна матрица, дата **експоненцијалом уређеним по путањи** (једначина 12.64 у књизи)
+
+$$U_C = \mathcal{P}\exp\Big(i\oint_C \mathcal{A}\Big) \in U(k)$$
+
+**Вилсонова (Wilson) петља** калибрационе теорије (Вилчек–Зи 1984). Ротирање дегенерисаног сопственог потпростора на овај начин је идеја на којој почива *холономно квантно рачунање*.
+
+> 🔗 **Додирне тачке са математиком**: векторска раслојења, конексије и кривина, холономија, Стоксова теорема, Черн–Вејлова теорија, карактеристичне класе, Гаус–Боне.
+
+---
+
+## 📐 8. Бонус: квантни геометријски тензор
+
+Кривина није једина геометрија коју електрони индукују. Дефинишимо, за параметре $y^\mu$,
+
+$$Q_{\mu\nu}(y) = \big\langle \partial_\mu\phi, (1 - P)\,\partial_\nu\phi \big\rangle, \qquad g_{\mu\nu} = \operatorname{Re} Q_{\mu\nu}, \qquad \mathcal{F}_{\mu\nu} = -2\operatorname{Im} Q_{\mu\nu}$$
+
+Реални део $g$ је **Фубини–Студијева (Fubini–Study) (квантна) метрика** — Риманова (Riemann) метрика на простору параметара која мери колико се брзо стање мења; имагинарни део је Беријева кривина. Пошто је $[P, \nabla]\phi = -(1-P)\nabla\phi$, додатни потенцијал из §4 је масама отежани траг ове метрике:
+
+$$\tilde v(y) = \sum_{j=1}^{M} \frac{1}{2m_j}\,\operatorname{tr} g^{(j)}(y)$$
+
+где је $g^{(j)}$ блок $3 \times 3$ матрице $g$ који одговара координатама језгра $j$. Дакле, Борн–Опенхајмерова језгра крећу се у **скаларном потенцијалу** $E$, **магнетном пољу** $\mathcal{F}$ и **геометријском потенцијалу** изграђеном од **метрике** — све то производе електрони.
+
+---
+
+## 📊 9. Збирна табела: квантна адијабатика ↔ диференцијална геометрија
+
+| Појам | Математички објекат | Метода / теорема | Књига |
+| :--- | :--- | :--- | :--- |
+| Раздвајање скала | $\kappa = 1/\min_j m_j$ | Развој по малом параметру | §12.1 |
+| Тачна редукција на језгра | $F_P(H_{\text{mol}} - \lambda)$ | Фешбах–Шурова изоспектралност | §12.2 |
+| Ефективни хамилтонијан језгара | $-\sum_j \frac{1}{2m_j}\Delta_{y_j} + E + v$ | Теорема 12.1, грешка $O(\kappa^2)$ | §12.2 |
+| Калибрационо поље индуковано електронима | $A_j = i\langle \psi_y, \nabla_{y_j}\psi_y\rangle$ | Калибрациона инваријантност $A \mapsto A + \nabla\chi$ | §12.3 |
+| Споро вођење | $i\varepsilon\partial_s\psi = H_s\psi$ | Адијабатска теорема, процеп + парцијална интеграција | §12.5 |
+| Тачан адијабатски пренос | $H_s + i\varepsilon[\dot P_s, P_s]$ | Катово преплитање, став 12.12 | §12.5 |
+| Беријева фаза | $\gamma_C = \oint_C \mathcal{A}$ | Холономија конексије | §12.6 |
+| Беријева кривина | $\mathcal{F} = d\mathcal{A}$ | Стоксова теорема | §12.6 |
+| Квантовани флукс | $\iint_S \mathcal{F} = 2\pi c_1$ | Черн–Вејл (уп. Гаус–Боне) | §12.6 |
+| Дегенерисана холономија | $\mathcal{P}\exp(i\oint_C \mathcal{A})$ | Вилсонова петља, конексија групе $U(k)$ | §12.6 |
+
+---
+
+## 🧪 10. Проверите разумевање
+
+* Зашто Борн–Опенхајмерова пројекција $P$ има бесконачан ранг, иако свака $P(y)$ има ранг један? — *Зато што $\operatorname{Ran}P = \{\psi_y(x) f(y)\}$ садржи по једно стање за сваку таласну функцију језгара $f \in L^2(\mathbb{R}^{3M})$.*
+* Којег су реда корекција $v$ и грешка $w$ у теореми 12.1? — *$v = O(\kappa)$ мора се задржати; $w = O(\kappa^2)$ је прво што се занемарује.*
+* Где се тачно у адијабатској теореми користи спектрални процеп? — *Да би се ограничио оператор $(\bar H_s - E_s)^{-1}$, тако да свака парцијална интеграција донесе фактор $\varepsilon$.*
+* Зашто $e^{i\gamma_C}$ има смисла, а само $\gamma_C$ нема? — *Калибрациона промена помера $\gamma_C$ за $\oint d\chi \in 2\pi\mathbb{Z}$.*
+* Спин ½ прати правац поља дуж екватора. Шта се дешава са његовим стањем? — *$\Omega = 2\pi$, па је $\gamma = -\pi$ и стање се враћа помножено са $-1$.*
+* Ако је $\psi_y$ реално, може ли ипак постојати геометријска фаза? — *Да: локално је $\mathcal{A} = 0$, али око конусног пресека холономија је $-1$.*
+
+---
+
+## 📚 11. Додатна литература
+
+* S. J. Gustafson, I. M. Sigal, *Mathematical Concepts of Quantum Mechanics*, 3rd ed., Universitext, Springer (2020), Chapter 12.
+* M. Born, R. Oppenheimer, "Zur Quantentheorie der Molekeln", *Annalen der Physik* 84, 457 (1927).
+* T. Kato, "On the adiabatic theorem of quantum mechanics", *J. Phys. Soc. Japan* 5, 435 (1950).
+* M. V. Berry, "Quantal phase factors accompanying adiabatic changes", *Proc. R. Soc. Lond. A* 392, 45 (1984).
+* B. Simon, "Holonomy, the quantum adiabatic theorem, and Berry's phase", *Phys. Rev. Lett.* 51, 2167 (1983).
+* F. Wilczek, A. Zee, "Appearance of gauge structure in simple dynamical systems", *Phys. Rev. Lett.* 52, 2111 (1984).
+* C. A. Mead, D. G. Truhlar, *J. Chem. Phys.* 70, 2284 (1979).
+* D. J. Thouless, M. Kohmoto, M. P. Nightingale, M. den Nijs, "Quantized Hall conductance in a two-dimensional periodic potential", *Phys. Rev. Lett.* 49, 405 (1982).
+* J. P. Provost, G. Vallée, "Riemannian structure on manifolds of quantum states", *Commun. Math. Phys.* 76, 289 (1980).
+</script>
+
+</body>
+</html>

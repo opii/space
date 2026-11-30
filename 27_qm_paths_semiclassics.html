@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Path Integrals, Semiclassics & Resonances</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="27_qm_paths_semiclassics.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🛤️ Path Integrals, Semiclassics & Resonances
+
+> 🧭 **Part III · A Guided Reading of Gustafson & Sigal** — book chapters 15–17. Start at the [map of the book](20_qm_map.html).
+
+These three chapters are where quantum mechanics meets classical mechanics and geometry. Chapter 15 writes the quantum propagator $e^{-itH/\hbar}$ as a "sum over all paths", each path weighted by $e^{iS/\hbar}$, where $S$ is the classical action. Chapter 16 lets $\hbar \to 0$ in that sum. The stationary phase method then picks out the classical trajectories, so energy levels, ground states and Green's functions can be written in terms of classical data: actions, periods, Jacobi fields and geodesics. Chapter 17 describes resonances, which are "eigenvalues that moved into the complex plane", using complex deformation. It then computes tunnelling lifetimes from *instantons*, which are classical paths in the upside-down potential.
+
+> ⚠️ **Common confusion**: Much of Chapters 15–17 is *formal*. The path integral is not a Lebesgue integral, and the book says openly that it gives "intelligent guesses" that rigorous tools must confirm later. The genuine theorems here are the Trotter product formula (Thm 15.2), the finite-dimensional stationary phase theorem (Thm 16.1), the lemmas about the classical action (§16.5), Jacobi's theorem (Thm 16.15), and the complex-deformation statements (Prop 17.2). The rest is powerful heuristics. Units: $\hbar$ and $m$ are kept explicit in Chapters 15–16 (after §16's rescaling, $\hbar$ becomes a dimensionless small parameter). Much of Chapter 17 sets $m = 1$.
+
+## 🧰 0. Math You Will Meet Here
+
+* **Trotter product formula** (operator theory): $e^{A+B} = \lim_n (e^{A/n}e^{B/n})^n$, even when $A$ and $B$ do not commute. It is what makes "time slicing" work.
+* **Strong operator convergence**: $A_n \to A$ *strongly* if $A_n\psi \to A\psi$ for every vector $\psi$. This is weaker than convergence in operator norm.
+* **Oscillatory integrals & stationary phase** (asymptotic analysis): in $\int f e^{iS/\hbar}$, as $\hbar \to 0$ only the neighbourhoods of critical points of $S$ contribute.
+* **Laplace's method**: the same idea for $\int f e^{-S/\hbar}$, where the minima of $S$ dominate.
+* **Gaussian & Fresnel integrals** and their analytic continuation, including the trick of rotating the integration contour.
+* **Calculus of variations** (G&S Ch. 26): action functionals on path spaces, critical paths, the Hessian (second variation) as a differential operator, Jacobi fields, conjugate points and the Morse index.
+* **Functional determinants**: zeta-regularized $\det$ of a differential operator, and the Gelfand–Yaglom formula for ratios of such determinants.
+* **Legendre transform & Hamilton–Jacobi equation**: trading the time $t$ for the energy $E$, and the action as a generating function.
+* **Riemannian geometry**: trajectories as geodesics of the Jacobi metric, and tunnelling exponents as Agmon distances.
+* **Complex analysis**: analytic and meromorphic continuation, second Riemann sheets, poles.
+* **Non-self-adjoint spectral theory**: complex scaling turns a self-adjoint $H$ into an operator $H(\theta)$ whose complex eigenvalues are the resonances.
+* **Sturm–Liouville oscillation theory**: the $n$-th eigenfunction of a 1D Schrödinger operator has $n-1$ zeros. It is used here to count negative modes.
+
+---
+
+## 🛤️ 1. The Feynman Path Integral (Ch. 15)
+
+### A. The Big Idea
+
+A particle in $\mathbb{R}^d$ is described by the Schrödinger operator $H = -\frac{\hbar^2}{2m}\Delta + V(x)$, and its state evolves as $\psi(t) = U(t)\psi_0$ with $U(t) = e^{-iHt/\hbar}$. Like a matrix acting on a vector, $U(t)$ acts by an integral kernel:
+
+$$(U(t)\psi_0)(y) = \int_{\mathbb{R}^d} U_t(y,x)\,\psi_0(x)\,dx$$
+
+The kernel $U_t(y,x)$ is the **propagator**: the amplitude for going from $x$ to $y$ in time $t$. Feynman's representation of the propagator is:
+
+$$U_t(y,x) = \int_{P_{x,y,t}} e^{iS(\varphi,t)/\hbar}\,\mathcal{D}\varphi, \qquad S(\varphi,t) = \int_0^t \Big(\frac{m}{2}\lvert\dot\varphi(s)\rvert^2 - V(\varphi(s))\Big)\,ds$$
+
+In words, sum over *all* paths from $x$ to $y$. Each path contributes a unit complex number whose phase is its classical action measured in units of $\hbar$.
+
+> 📌 **Parameter Index**:
+> * $U_t(y,x)$: propagator (integral kernel of $e^{-iHt/\hbar}$)
+> * $P_{x,y,t} = \{\varphi:[0,t]\to\mathbb{R}^d \mid \varphi(0)=x,\ \varphi(t)=y,\ \int_0^t\lvert\dot\varphi\rvert^2<\infty\}$: space of paths
+> * $S(\varphi,t)$: classical action (kinetic minus potential energy, integrated over time)
+> * $\mathcal{D}\varphi$: formal "measure" on paths, defined only through the limit below
+> * $\hbar$: Planck's constant; $m$: mass; $V$: potential
+
+> 💡 **Intuition**: The left side is quantum and the right side involves only the classical action. When $\hbar$ is small compared to typical actions, $e^{iS/\hbar}$ oscillates wildly from path to path and nearby paths cancel. The exception is near paths where $S$ is *stationary*, which by the principle of least action ([Lagrangian mechanics](17_lagrangian_mechanics_inertia.html)) are the classical trajectories. Chapter 16 builds on exactly this.
+
+### B. The Method: Time Slicing via the Trotter Product Formula
+
+The difficulty is that $H = H_0 + V$, with $H_0 = -\frac{\hbar^2}{2m}\Delta$, and $H_0$ and $V$ do not commute, so $e^{-iHt/\hbar} \neq e^{-iH_0t/\hbar}e^{-iVt/\hbar}$. Each factor alone is explicit, though. The operator $e^{-iVt/\hbar}$ is multiplication by the function $e^{-iV(x)t/\hbar}$. The operator $e^{-iH_0 s/\hbar}$ has the Gaussian kernel (G&S (2.23); see [foundations](21_qm_foundations.html)):
+
+$$e^{-iH_0 s/\hbar}(y,x) = \Big(\frac{2\pi i\hbar s}{m}\Big)^{-d/2} \exp\Big(\frac{im\lvert y-x\rvert^2}{2\hbar s}\Big)$$
+
+This is a spreading complex Gaussian: a free particle released at $x$ is found near $y$ with a phase equal to the free action $m\lvert y-x\rvert^2/(2s)$ divided by $\hbar$.
+
+**Step 1 (Trotter).** Cut $[0,t]$ into $n$ slices of length $t/n$. By the Trotter product formula (part E below),
+
+$$e^{-iHt/\hbar} = \operatorname*{s-lim}_{n\to\infty} K_n^{\,n}, \qquad K_n := e^{-iH_0 t/(\hbar n)}\, e^{-iVt/(\hbar n)}$$
+
+Physically, this alternates short free flights with short potential "kicks", and in the limit the alternation reproduces the true evolution.
+
+**Step 2 (compose kernels).** The kernel of a product of integral operators is the integral over the intermediate points of the product of the kernels, just as in matrix multiplication with sums replaced by integrals (G&S Prop 25.12):
+
+$$U_t(y,x) = \lim_{n\to\infty}\int\!\cdots\!\int K_n(y,x_{n-1})\cdots K_n(x_2,x_1)\,K_n(x_1,x)\;dx_1\cdots dx_{n-1}$$
+
+**Step 3 (insert the Gaussians).** Since $V$ acts by multiplication, $K_n(y,x) = e^{-iH_0t/(\hbar n)}(y,x)\,e^{-iV(x)t/(\hbar n)}$. With $x_0 = x$ and $x_n = y$, this gives
+
+$$U_t(y,x) = \lim_{n\to\infty}\Big(\frac{2\pi i\hbar t}{mn}\Big)^{-nd/2}\int\!\cdots\!\int e^{iS_n/\hbar}\,dx_1\cdots dx_{n-1}, \qquad S_n = \sum_{k=0}^{n-1}\Big(\frac{m}{2}\frac{\lvert x_{k+1}-x_k\rvert^2}{(t/n)^2} - V(x_k)\Big)\frac{t}{n}$$
+
+**Step 4 (read it geometrically).** Let $\varphi_n$ be the polygonal path through the points $(kt/n,\,x_k)$. On the $k$-th slice its velocity is $(x_{k+1}-x_k)/(t/n)$, so $S_n$ is a Riemann sum for the action of $\varphi_n$. Integrating over the $n-1$ free vertices means integrating over the space $P^n_{x,y,t}$ of polygonal paths:
+
+$$U_t(y,x) = \lim_{n\to\infty}\int_{P^n_{x,y,t}} e^{iS_n/\hbar}\,\mathcal{D}\varphi_n, \qquad \mathcal{D}\varphi_n = \Big(\frac{2\pi i\hbar t}{nm}\Big)^{-nd/2} d\varphi_n(\tfrac{t}{n})\cdots d\varphi_n(\tfrac{(n-1)t}{n})$$
+
+This is the precise meaning of the formal path integral above (G&S (15.2) → (15.3)). The book evaluates $V$ at the right end of each slice, which corresponds to the opposite order of the two factors in $K_n$. The limit is the same.
+
+> ⚠️ **Common confusion**: $\mathcal{D}\varphi$ is not a measure. The normalization $(2\pi i\hbar t/nm)^{-nd/2}$ has no limit, and there is no Lebesgue measure on an infinite-dimensional space. Only the limit of the whole expression makes sense. In imaginary time ($t = -i\tau$, so $e^{iS/\hbar} \to e^{-S_e/\hbar}$, see §3B), the oscillating weight becomes a positive Gaussian weight, and the path integral *can* be made rigorous via Wiener measure (Remark 16.8).
+
+### C. Other Finite-Dimensional Approximations
+
+The path space is affine: fix any path $\varphi_{xy}$ from $x$ to $y$; then every path is $\varphi_{xy}$ plus a "fluctuation" vanishing at both ends:
+
+$$P_{x,y,t} = \varphi_{xy} + P_{0,0,t}, \qquad P^n_{x,y,t} := \varphi_{xy} + \operatorname{span}\{\xi_1,\dots,\xi_n\}$$
+
+Here $P_{0,0,t}$ is a Hilbert space (a Hilbert space is an inner-product vector space that is complete, the infinite-dimensional analogue of $\mathbb{R}^n$), and $\{\xi_j\}$ is an orthonormal basis of it. Two choices matter:
+
+1. $\varphi_{xy}$ piecewise linear and $\xi_j$ "hat" splines. This recovers the polygonal time slicing above.
+2. $\varphi_{xy} = \bar\varphi$ a **classical path** (a critical point of $S$), and $\xi_j$ the **eigenfunctions of the Hessian** $S''(\bar\varphi)$. These are the "normal modes" of fluctuations around the classical path, and they drive Chapter 16.
+
+One expects the limit, when it exists, not to depend on the approximation chosen.
+
+### D. Generalizations (§15.2)
+
+**Phase-space path integral.** For Hamiltonians $H(x,p)$ that are not quadratic in $p$, one integrates over position paths $\varphi$ (from $x$ to $y$) *and* unconstrained momentum paths $\pi$:
+
+$$U_t(y,x) = \int e^{\frac{i}{\hbar}\int_0^t \left(\dot\varphi\cdot\pi - H(\varphi,\pi)\right)ds}\,\mathcal{D}\varphi\,\mathcal{D}\pi$$
+
+The exponent is the action in Hamiltonian form $\int(p\,\dot q - H)\,dt$ (see [Hamiltonian mechanics](18_hamiltonian_quantum_transition.html)). The derivation uses Trotter, the approximation $e^{-i\epsilon H}\approx 1 - i\epsilon H$ for small $\epsilon$, and the composition rule for symbols of pseudodifferential operators. When $H = p^2/2m + V$, the Gaussian integral over $\pi$ gives back the configuration-space formula, which is a Legendre transform in disguise.
+
+**Magnetic field.** With vector potential $A(x)$ and charge $e$,
+
+$$H(x,p) = \frac{1}{2m}\big(p - eA(x)\big)^2 + V(x), \qquad L(x,\dot x) = \frac{m}{2}\lvert\dot x\rvert^2 - V(x) + e\,\dot x\cdot A(x)$$
+
+and the propagator is still $\int e^{iS/\hbar}\mathcal{D}\varphi$ with $S = \int_0^t L\,ds$. There is one subtlety. The term $\int A(\varphi)\cdot\dot\varphi\,ds$ must be discretized at the **midpoint**, $\sum_k A(\frac{x_k+x_{k+1}}{2})\cdot(x_{k+1}-x_k)$, or with the trapezoid rule, and not at the left or right endpoint. The reason is that typical paths in the sliced integral are rough: $\lvert x_{k+1}-x_k\rvert \sim \sqrt{t/n}$, so the endpoint rules differ by $\frac12\sum \nabla A\,(\Delta x)^2$, which does not vanish. This is the same phenomenon as Itô vs Stratonovich integrals in stochastic calculus. On the quantum side it reflects the fact that $A(x)$ and $p = -i\hbar\nabla$ do not commute.
+
+### E. The Trotter Product Formula (§15.3)
+
+**Theorem 15.2 (Trotter).** Let $A, B$ be bounded, or let $A$, $B$ and $A+B$ be self-adjoint and bounded from below. (A *self-adjoint* operator is the infinite-dimensional analogue of a symmetric matrix, with real spectrum. *Bounded from below* means $\langle\psi, A\psi\rangle \ge -c\lVert\psi\rVert^2$.) Then for $\operatorname{Re}\lambda \le 0$:
+
+$$e^{\lambda(A+B)} = \operatorname*{s-lim}_{n\to\infty}\big(e^{\lambda A/n}\,e^{\lambda B/n}\big)^n$$
+
+Here $\operatorname{s-lim}$ is the strong limit: $\lVert A_n\psi - A\psi\rVert \to 0$ for each $\psi$. Path integrals use $\lambda = -it/\hbar$ (unitary evolution), and $\lambda = -\beta$ gives the heat semigroup used for partition functions. Non-uniform slicings work too.
+
+**Proof (bounded case).** Take $\lambda = 1$, $S_n = e^{(A+B)/n}$, $T_n = e^{A/n}e^{B/n}$. A telescoping identity converts the global error into a sum of local errors:
+
+$$S_n^n - T_n^n = \sum_{k=0}^{n-1} T_n^{k}\,(S_n - T_n)\,S_n^{\,n-k-1} \quad\Longrightarrow\quad \lVert S_n^n - T_n^n\rVert \le n\,e^{\lVert A\rVert + \lVert B\rVert}\,\lVert S_n - T_n\rVert$$
+
+A Taylor expansion gives $S_n - T_n = -\frac{1}{2n^2}[A,B] + O(n^{-3})$, so the total error is $O(1/n)$. In words, a local error $O(1/n^2)$ over $n$ steps gives a global error $O(1/n)$. The unbounded case needs more work (the book refers to the literature).
+
+> 🎯 **Why a mathematician cares**: This is the operator splitting used for numerical PDEs (Lie splitting). The same "local error × number of steps" bookkeeping proves convergence of Euler's method for ODEs, and the symmetric version $e^{A/2n}e^{B/n}e^{A/2n}$ (Strang splitting) improves the error to $O(1/n^2)$. Sanity check: if $[A,B]=0$, then $S_n = T_n$ and the formula is exact for every $n$.
+
+> 🔗 **Math touch-points**: operator theory (exponentials of non-commuting operators, strong convergence), Fourier analysis (Gaussian kernel of the free evolution), numerical analysis (operator splitting), measure theory (no Lebesgue measure on path space; Wiener measure in imaginary time), Lagrangian & Hamiltonian mechanics (action, phase-space form), stochastic calculus (midpoint rule).
+
+---
+
+## 🔭 2. Semi-classical Analysis I: Stationary Phase, Propagators, Green's Functions (Ch. 16.1–16.2)
+
+### A. The Big Idea and the Small Parameter
+
+**Semi-classical analysis** finds the asymptotics of quantum quantities (propagators, energy levels) as $\hbar/S_{\mathrm{typ}} \to 0$, where $S_{\mathrm{typ}}$ is a typical classical action, and expresses them through classical quantities. The recipe is: path integral + stationary phase, applied formally in infinite dimensions. The critical points are then the classical paths, and the Hessians become *differential operators*. So two new tools are needed: determinants of operators (§25.12) and the calculus of variations (Ch. 26).
+
+Since $\hbar$ has units, "$\hbar \to 0$" means: rescale. Let $g \approx \sup\lvert V\rvert$ be the size of the potential and $L \approx g/\sup\lvert\nabla V\rvert$ its length scale. In the variable $x' = x/L$:
+
+$$H = g\,H', \qquad H' = -\frac{\hbar'^2}{2m'}\Delta_{x'} + V'(x'), \qquad V'(x') = g^{-1}V(Lx'), \qquad \frac{\hbar'}{\sqrt{m'}} = \frac{\hbar}{L\sqrt{mg}}$$
+
+Now $V'$ has unit size and varies on unit scale, and $\hbar'/\sqrt{m'}$ is a dimensionless number. Sanity check from the book: for $V \sim 100\,me^4/\hbar^2$ (100 times the atomic energy unit) varying on the Bohr radius $L = \hbar^2/(me^2)$, this number is $1/10$. From now on everything is dimensionless and "$\hbar$" means this small number.
+
+### B. The Stationary Phase Method (Thm 16.1)
+
+Consider $I(\hbar) = \int_{\mathbb{R}^d} f(\varphi)\,e^{iS(\varphi)/\hbar}\,d\varphi$ with $f \in C_0^\infty$ (smooth with compact support) and $S$ smooth and real.
+
+**Theorem 16.1.** (1) If $\operatorname{supp} f$ contains no critical point of $S$, then $I(\hbar) = O(\hbar^N)$ for every $N$. (2) If $\operatorname{supp} f$ contains exactly one critical point $\bar\varphi$, and it is non-degenerate ($\nabla S(\bar\varphi) = 0$, with the Hessian matrix $S''(\bar\varphi)$ invertible), then as $\hbar \to 0$
+
+$$I(\hbar) = (2\pi\hbar)^{d/2}\,\lvert\det S''(\bar\varphi)\rvert^{-1/2}\,e^{\frac{i\pi}{4}\operatorname{sgn} S''(\bar\varphi)}\,f(\bar\varphi)\,e^{iS(\bar\varphi)/\hbar}\,\big[1 + O(\hbar)\big]$$
+
+The integral is controlled by one point. Its value is (Gaussian width)$^d$ × (curvature of the phase)$^{-1/2}$ × the integrand at that point.
+
+> 📌 **Parameter Index**:
+> * $S$: phase function; $\bar\varphi$: its critical point
+> * $S''(\bar\varphi)$: Hessian matrix (second derivatives) at $\bar\varphi$
+> * $\operatorname{sgn} A$: number of positive minus number of negative eigenvalues of the symmetric matrix $A$
+> * $(2\pi\hbar)^{d/2}$: the integrand is coherent only in a box of side $\sim\sqrt\hbar$ around $\bar\varphi$
+
+**Proof ideas.** *Part (1), integration by parts:* the operator $L = \frac{\hbar}{i}\frac{\nabla S}{\lvert\nabla S\rvert^2}\cdot\nabla$ satisfies $L\,e^{iS/\hbar} = e^{iS/\hbar}$. Insert $L^N$ and move it onto $f$. Each step produces a factor $\hbar$, and $\lvert\nabla S\rvert$ is bounded below on $\operatorname{supp} f$. *Part (2), formal version:* substitute $\varphi = \bar\varphi + \sqrt{\hbar}\,\alpha$, so that $S(\varphi)/\hbar = S(\bar\varphi)/\hbar + \frac12\alpha^T S''(\bar\varphi)\alpha + O(\sqrt\hbar\lvert\alpha\rvert^3)$, and use the Fresnel integral
+
+$$\lim_{R\to\infty}\int_{\lvert\alpha\rvert\le R} e^{\,i\alpha^T S''(\bar\varphi)\alpha/2}\,d\alpha = (2\pi)^{d/2}\,\lvert\det S''(\bar\varphi)\rvert^{-1/2}\,e^{\,i\pi\operatorname{sgn} S''(\bar\varphi)/4}$$
+
+Diagonalize $S''$: each eigen-direction with eigenvalue $\mu$ contributes $\sqrt{2\pi/\lvert\mu\rvert}\,e^{\pm i\pi/4}$. The Fresnel formula itself is obtained by **analytic continuation** of the convergent Gaussian $\int e^{-a\alpha^TS''\alpha/2}d\alpha$ from $\operatorname{Re}a>0$ to $a = -i$, with care in choosing the branch of the square root. The formal argument is not rigorous, because the remainder integrals diverge. *Part (2), rigorous version:* the **Morse lemma** provides a change of variables $\Phi$ (with $\Phi(\bar\varphi) = \bar\varphi$ and $D\Phi(\bar\varphi) = 1$) that makes $S$ *exactly* quadratic near $\bar\varphi$. Then the **Plancherel formula** $\int ab = \int \hat a(\xi)\hat b(-\xi)\,d\xi$ and the explicit Fourier transform of a Gaussian "chirp" give the result:
+
+$$\widehat{e^{\,ix^TAx/(2\hbar)}}(\xi) = \hbar^{d/2}\,\lvert\det A\rvert^{-1/2}\,e^{i\pi\operatorname{sgn}A/4}\,e^{-i\hbar\,\xi^TA^{-1}\xi/2}$$
+
+The last factor is $1 + O(\hbar\lvert\xi\rvert^2)$.
+
+> 💡 **Laplace's method (the real version)**: For $\int f e^{-S/\hbar}$ the minima of $S$ dominate and no phase appears: $\int f e^{-S/\hbar} \approx (2\pi\hbar)^{d/2}(\det S''(\bar\varphi))^{-1/2} f(\bar\varphi) e^{-S(\bar\varphi)/\hbar}$. *Tiny example (Stirling)*: $n! = \int_0^\infty x^n e^{-x}dx = n^{n+1}\int_0^\infty e^{-n(s - \ln s)}ds$. Here $1/\hbar \leftrightarrow n$ and $S(s) = s - \ln s$, which has its minimum at $s=1$ with $S(1) = 1$ and $S''(1) = 1$. Hence $n! \approx n^{n+1}\sqrt{2\pi/n}\,e^{-n} = \sqrt{2\pi n}\,(n/e)^n$.
+
+### C. The Semiclassical Propagator
+
+Plug the path integral into the stationary phase formula, formally:
+
+$$e^{-iHt/\hbar}(y,x) = \sum_{\bar\varphi}\, M_{\bar\varphi}\,\big(\det S''(\bar\varphi)\big)^{-1/2}\,e^{iS(\bar\varphi)/\hbar}\,\big(1 + O(\sqrt\hbar)\big)$$
+
+The sum runs over the critical points of $S$, i.e. the **classical paths** from $x$ to $y$ in time $t$. $M_{\bar\varphi}$ is a normalization constant, assumed independent of $\bar\varphi$ and $V$. The Hessian (second variation) at a classical path is a Schrödinger operator in the time variable $s$:
+
+$$S''(\bar\varphi) = -m\,\partial_s^2 - \nabla^2 V(\bar\varphi(s)), \qquad \xi(0) = \xi(t) = 0$$
+
+It acts on $L^2([0,t];\mathbb{R}^d)$, the space of square-integrable functions $\xi$ on $[0,t]$, with zero boundary conditions, because variations must keep the endpoints fixed. Here $\nabla^2V$ is the Hessian matrix of $V$ evaluated along the path.
+
+**Calibration with the free particle.** For $V = 0$ the only critical point is the straight line $\varphi_0(s) = x + (y-x)s/t$, with $S_0(\varphi_0) = m\lvert y-x\rvert^2/2t$ and $S_0''(\varphi_0) = -m\partial_s^2$. Matching with the exact free kernel fixes $M = (\det(-m\partial_s^2))^{1/2}(2\pi i\hbar t/m)^{-d/2}$, and hence:
+
+$$e^{-iHt/\hbar}(y,x) = \sum_{\bar\varphi} \Big(\frac{2\pi i\hbar t}{m}\Big)^{-d/2}\left(\frac{\det(-m\partial_s^2)}{\det S''(\bar\varphi)}\right)^{1/2} e^{iS(\bar\varphi)/\hbar}\,\big(1 + O(\sqrt\hbar)\big)$$
+
+This is G&S (16.6). The quantum propagator is a sum over classical paths $\bar\varphi$ of $e^{iS(\bar\varphi)/\hbar}$, each weighted by how "stiff" the action is around that path (a ratio of determinants).
+
+**Semi-rigorous derivation (normal modes).** Use approximation 2 of §1C: $\varphi^{(n)} = \bar\varphi + \sum_{j=1}^n a_j\xi_j$ with $S''(\bar\varphi)\xi_j = \mu_j\xi_j$. Then $S(\varphi^{(n)}) = S(\bar\varphi) + \frac12\sum_j\mu_j a_j^2 + O(\lvert a\rvert^3)$, and the $n$ Fresnel integrals give $C_n(2\pi i\hbar)^{n/2}(\mu_1\cdots\mu_n)^{-1/2}e^{iS(\bar\varphi)/\hbar}$. The unknown constants $C_n$ cancel in the ratio with the free propagator, which leaves $\prod_j \mu_j^{(0)}/\mu_j$. That product converges even though each $\prod_j\mu_j$ diverges.
+
+### D. Determinants of Operators & the Jacobi Equation (§25.12)
+
+The eigenvalues of $-\partial_s^2 + q(s)$ on $[0,T]$ with zero boundary values grow like $(\pi n/T)^2$, so the plain product of eigenvalues is infinite. There are two remedies:
+
+$$\det A := e^{-\zeta_A'(0)}, \quad \zeta_A(s) = \sum_{\lambda\in\sigma(A)}\lambda^{-s}; \qquad\qquad \frac{\det A}{\det B} = \frac{\det J_A(T)}{\det J_B(T)}$$
+
+The left formula is **zeta regularization**. The series converges for $\operatorname{Re}s$ large and is continued analytically to $s = 0$. For a positive matrix it gives back the usual determinant, since $-\zeta'(0) = \sum\ln\lambda$. The continuation is usually done through the **heat kernel** (a Mellin transform, based on $\lambda^{-s} = \frac{1}{\Gamma(s)}\int_0^\infty t^{s-1}e^{-t\lambda}dt$):
+
+$$\zeta_A(s) = \frac{1}{\Gamma(s)}\int_0^\infty t^{s-1}\,\operatorname{Tr}e^{-tA}\,dt$$
+
+The trace $\operatorname{Tr}e^{-tA} = \int e^{-tA}(x,x)\,dx$ is easier to handle than $\operatorname{Tr}A^{-s}$. Ratios of determinants are better still: $\det A/\det B = \det(AB^{-1})$ often makes sense without any regularization (Remark 25.72). The right formula (G&S (25.54), known as the **Gelfand–Yaglom formula**) holds for Schrödinger-type operators $A, B$ on $L^2([0,T];\mathbb{R}^d)$ with zero boundary values. $J_A$ is the $d\times d$ matrix solution of the initial value problem
+
+$$A\,J_A = 0, \qquad J_A(0) = 0, \qquad \dot J_A(0) = \mathbb{1}$$
+
+So a ratio of two infinite-dimensional determinants is computed by solving **one linear ODE**. It is plausible because $A$ has eigenvalue $0$ exactly when some nonzero solution of $A\xi = 0$ with $\xi(0)=0$ also has $\xi(T)=0$, i.e. exactly when $\det J_A(T) = 0$ (Problem 25.74). For $A = S''(\bar\varphi)$, $J_A$ is the **Jacobi matrix**, $J(s) = \partial\varphi_v(s)/\partial v$, which measures how the classical path at time $s$ moves when the initial velocity $v$ is changed.
+
+### E. Worked Example: The Harmonic Oscillator (exact)
+
+Take $d = 1$ and $V = \frac12 m\omega^2x^2$. The Hessian $S'' = -m\partial_s^2 - m\omega^2$ is the same for every path, and the expansion is exact because $S$ is quadratic. Gelfand–Yaglom: $-m\ddot J - m\omega^2J = 0$, $J(0)=0$, $\dot J(0)=1$ gives $J(s) = \sin(\omega s)/\omega$, while the free operator gives $J_0(s) = s$. So $\det(-m\partial_s^2)/\det S'' = \omega t/\sin\omega t$. The classical action (book's Problem 16.11, with the mass restored) is
+
+$$S_0(x,y,t) = \frac{m\omega}{2\sin\omega t}\Big[(x^2+y^2)\cos\omega t - 2xy\Big]$$
+
+and (16.6) yields, for $0 < t < \pi/\omega$, the exact **Mehler kernel**:
+
+$$e^{-iHt/\hbar}(y,x) = \Big(\frac{m\omega}{2\pi i\hbar\sin\omega t}\Big)^{1/2}\exp\Big(\frac{im\omega}{2\hbar\sin\omega t}\big[(x^2+y^2)\cos\omega t - 2xy\big]\Big)$$
+
+*Sanity check:* as $\omega\to0$, $\sin\omega t \approx \omega t$ and $\cos\omega t \to 1$, and we recover the free Gaussian kernel. *Geometry:* at $t = \pi/\omega$ the prefactor blows up. Every classical path leaving $x$, whatever its initial velocity, arrives at $-x$ at time $\pi/\omega$, so $-x$ is a **conjugate point** and $J(\pi/\omega) = 0$. Past it, one Hessian eigenvalue is negative, and through $\operatorname{sgn}$ in Thm 16.1 the propagator picks up a phase $e^{-i\pi/2}$ for each conjugate point passed. By Morse's index theorem (G&S Thm 26.26), the number of negative Hessian eigenvalues equals the number of conjugate points.
+
+### F. Green's Function in the Semiclassical Limit (§16.2)
+
+The **Green's function** of an operator $A$ is the integral kernel of its **resolvent** $(A-z)^{-1}$: $G_A(x,y,z) = (A-z)^{-1}(y,x)$. Its poles in $z$ are the eigenvalues. For self-adjoint $A$ it is the time-Laplace transform of the propagator:
+
+$$(A - z)^{-1} = \frac{i}{\hbar}\int_0^\infty e^{-iAt/\hbar}\,e^{izt/\hbar}\,dt \qquad (\operatorname{Im}z > 0)$$
+
+*Check:* the integrand is $e^{-i(A-z)t/\hbar}$, which decays because $\operatorname{Im}z > 0$, and integrating gives $\frac{\hbar}{i}(A-z)^{-1}$. Insert (16.6), set $z = E + i0$, and apply stationary phase **a second time**, now in the variable $t$. The phase $S_0(x,y,t) + Et$ is stationary when
+
+$$\frac{\partial S_0}{\partial t}(x,y,\bar t) = -E$$
+
+and the classical path of duration $\bar t$ is then a path of **energy** $E$ (Lemma 16.13). The result, G&S (16.7), is:
+
+$$(H-E)^{-1}(y,x) \approx \frac{i}{\hbar}\sum_{\omega_E} D_{\omega_E}^{1/2}\,e^{iW_{\omega_E}(x,y,E)/\hbar}, \qquad W(x,y,E) = \big(S_0(x,y,t) + Et\big)\big\rvert_{t=\bar t}$$
+
+> 📌 **Parameter Index**:
+> * $\omega_E$: classical paths from $x$ to $y$ at fixed energy $E$ (any duration)
+> * $S_0(x,y,t)$: action of the classical path from $x$ to $y$ in time $t$
+> * $W$: Legendre transform of $S_0$ in $t$, the **reduced action** $W = \int_{\omega_E}k\cdot dx$
+> * $k = m\dot\varphi$: momentum; $D_{\omega_E}$: amplitude built from second derivatives of $W$
+
+The amplitude is given by Lemma 16.3:
+
+$$D_{\omega_E} = \Big(\frac{1}{2\pi i\hbar}\frac{\partial^2S_0}{\partial t^2}\Big)^{d-1}\det\Big(\frac{\partial^2W}{\partial x\,\partial y}\frac{\partial^2W}{\partial E^2} - \frac{\partial^2W}{\partial x\,\partial E}\frac{\partial^2W}{\partial y\,\partial E}\Big) \;\overset{d=1}{=}\; -\frac{\partial^2W}{\partial x\,\partial E}\frac{\partial^2W}{\partial y\,\partial E}$$
+
+In $d$ dimensions the last product is the $d\times d$ matrix $(\partial_{x_i}\partial_EW)(\partial_{y_j}\partial_EW)$. *Method:* Gelfand–Yaglom plus formula (16.13) below give $\frac{\det(-m\partial_s^2)}{\det S''(\bar\varphi)} = \left(\frac{t}{m}\right)^d\det\left(-\frac{\partial^2 S_0}{\partial x\partial y}\right)$. Then the chain rule for the Legendre transform does the rest (Prop 16.4): $\partial_E W = t$ and $\partial_E^2 W = -(\partial_t^2 S_0)^{-1}$. Legendre duality inverts second derivatives, as it does for convex functions. In $d=1$ the term $\partial_x\partial_y W$ drops out. Differentiating the Hamilton–Jacobi equation $h(x, -\partial_x W) = E$ in $y$ gives $\frac{\partial h}{\partial k}\,\partial_x\partial_yW = 0$, and $\partial h/\partial k$ is the velocity, which is nonzero.
+
+> 🔗 **Math touch-points**: asymptotic analysis (stationary phase, Laplace's method, Morse lemma), Fourier analysis (Plancherel, Gaussian chirps), spectral theory of Sturm–Liouville operators, functional determinants (zeta function, Gelfand–Yaglom), ODEs (Jacobi equation), convex analysis (Legendre transform), Morse theory (index = number of conjugate points).
+
+---
+
+## 🎼 3. Semi-classical Analysis II: Quantization, Ground States & the Geometry of the Action (Ch. 16.3–16.6)
+
+### A. Bohr–Sommerfeld Quantization (§16.3)
+
+Take $d = 1$ and a potential well. The eigenvalues of $H$ are the poles of $E\mapsto(H-E)^{-1}(y,x)$, so we feed (16.7) the classical paths from $x$ to $y$ at energy $E$. There are infinitely many: a "primitive" path $\varphi_{xy}$ (four of them, according to the initial and final directions), plus $n$ extra laps of the periodic orbit $\alpha$ of energy $E$: $\varphi_n = \varphi_{xy} \pm n\alpha$. The reduced actions add up:
+
+$$W_{\varphi_n} = W_{\varphi_{xy}} + n\oint_\alpha k\,dx, \qquad \oint_\alpha k\,dx = \int_0^T\big(L(\alpha,\dot\alpha) + E\big)ds$$
+
+Here $T$ is the period of $\alpha$. The second equality uses energy conservation $\frac{m}{2}\dot\alpha^2 + V(\alpha) = E$, which gives $L + E = m\dot\alpha^2 = k\,\dot\alpha$. For the amplitudes, $\partial_xW = \mp\sqrt{2m(E-V(x))}$ and $\partial_yW = \pm\sqrt{2m(E-V(y))}$, so $D = -m^2/(k(x)k(y))$, where $k(x) = \pm\sqrt{2m(E-V(x))}$ is the local momentum. At a **turning point** $k$ passes through $0$ and changes sign: think of $k$ as living on the Riemann surface of the square root and crossing to the other sheet. One lap has two turning points, so $D^{1/2}_{\varphi_n} = (-1)^n D^{1/2}_{\varphi_{xy}}$, a phase $e^{-i\pi}$ per lap. Summing the geometric series:
+
+$$G_E(y,x) \approx \sum_{n=0}^\infty N\,e^{\,i\left(W_{\varphi_{xy}}/\hbar + n\left(\oint_\alpha k\,dx/\hbar - \pi\right)\right)} = \frac{N\,e^{iW_{\varphi_{xy}}/\hbar}}{1 - e^{\,i\left(\oint_\alpha k\,dx/\hbar - \pi\right)}}$$
+
+There is a pole exactly when the denominator vanishes, which gives the **Bohr–Sommerfeld quantization condition**:
+
+$$\oint_{\alpha} k\,dx = 2\pi\hbar\Big(j + \frac12\Big), \qquad j = 0, 1, 2, \dots$$
+
+The energy enters through the orbit $\alpha = \alpha(E)$, so this is an equation for the energy levels that uses only classical data.
+
+> 💡 **Intuition**: $\oint k\,dx$ is the **area** enclosed by the orbit in the phase plane $(x,k)$. Each quantum state takes up phase-space area $2\pi\hbar$, and the $\frac12$ comes from the two turning-point phases. *Worked example (Problem 16.5)*: for $V = \frac12m\omega^2x^2$ the orbit is the ellipse $\frac{k^2}{2m} + \frac{m\omega^2x^2}{2} = E$, with semi-axes $\sqrt{2mE}$ and $\sqrt{2E/m\omega^2}$ and area $2\pi E/\omega$. Hence $E_j = \hbar\omega(j + \frac12)$, which is **exact**.
+
+### B. Ground-State Energy via Imaginary Time (§16.4)
+
+Let $V(x)\to\infty$ as $\lvert x\rvert\to\infty$ (a confining potential), so the spectrum is discrete: $E_0 < E_1 \le \dots \to \infty$. Define the **partition function** and the **free energy** (see [quantum statistics](28_qm_statistics_open_systems.html)):
+
+$$Z(\beta) = \operatorname{tr} e^{-\beta H} = \sum_n e^{-\beta E_n}, \qquad F(\beta) = -\frac{1}{\beta}\ln Z(\beta) \;\xrightarrow{\ \beta\to\infty\ }\; E_0$$
+
+The limit holds because $F(\beta) = E_0 - \frac1\beta\ln\big(1 + \sum_{n\ge1}e^{-\beta(E_n - E_0)}\big)$, and as $\beta\to\infty$ (temperature $1/\beta\to 0$) the system freezes into its ground state. The book cites the Feynman–Kac theorem of §18.3 for this. Next, write $Z$ as an **imaginary-time path integral** (Problem 15.1). With the **Wick rotation** $t = -i\tau$ (real time replaced by imaginary time), the weight $e^{iS/\hbar}$ becomes $e^{-S_e/\hbar}$, and the trace means integrating the kernel over $y = x$, i.e. over periodic paths:
+
+$$Z(\tau/\hbar) = \int_{\varphi(0)=\varphi(\tau)} e^{-S_e(\varphi)/\hbar}\,\mathcal{D}\varphi, \qquad S_e(\varphi) = \int_0^\tau\Big(\frac{m}{2}\lvert\dot\varphi\rvert^2 + V(\varphi)\Big)ds$$
+
+The **Euclidean action** $S_e$ has $+V$. Its critical points solve $m\ddot\varphi = +\nabla V(\varphi)$, i.e. Newton's law in the **inverted potential** $-V$. This picture is the key to Chapter 17. Laplace's method (G&S (16.12)), with the sum over the minimal paths $\omega$ of $S_e$ and a constant $N$, gives
+
+$$Z(\tau/\hbar) \approx \sum_{\omega} N\,B_\omega^{1/2}\,e^{-S_e(\omega)/\hbar}, \qquad B_\omega = \frac{\det S_0''(\omega_0)}{\det S_e''(\omega)}, \qquad S_0(\varphi) = \int_0^\tau\frac m2\lvert\dot\varphi\rvert^2$$
+
+*Computation ($d=1$, single minimum at $x_0$, $V''(x_0) = m\omega^2$).* The minimal path is constant, $\omega(s)\equiv x_0$ (sitting on the hilltop of $-V$), with $S_e = \tau V(x_0)$ and $S_e'' = -m\partial_s^2 + m\omega^2$. Gelfand–Yaglom with $J(s) = \sinh(\omega s)/\omega$ versus $J_0(s) = s$ gives $B = \omega\tau/\sinh(\omega\tau) = 2\omega\tau/(e^{\omega\tau} - e^{-\omega\tau})$. Its square root contains $e^{-\omega\tau/2}$, which in $F = -\frac{\hbar}{\tau}\ln Z$ becomes $+\frac{\hbar\omega}{2}$. As $\tau\to\infty$:
+
+$$E_0 \approx V(x_0) + \frac{1}{2}\hbar\omega, \qquad \omega = \sqrt{V''(x_0)/m}$$
+
+This is the classical minimum energy plus the zero-point energy of the harmonic oscillator that best fits the bottom of the well. It suggests that the low-lying spectrum is approximately that oscillator's spectrum.
+
+### C. The Action of the Critical Path (§16.5)
+
+Let $S_0(x,y,t) := S(\bar\varphi)$ be the action of the classical path from $x$ to $y$ in time $t$, regarded as a **function of its endpoints and duration**, and let $k(s) = \partial L/\partial\dot\varphi$ be the momentum. The basic facts are:
+
+$$\frac{\partial S_0}{\partial x} = -k(0), \qquad \frac{\partial S_0}{\partial y} = k(t), \qquad \frac{\partial^2 S_0}{\partial x\,\partial y} = -m\,J(t)^{-1}, \qquad \frac{\partial S_0}{\partial t} = -h\Big(y, \frac{\partial S_0}{\partial y}\Big)$$
+
+* **Lemma 16.9** (first two formulas): differentiate under the integral and integrate by parts. The bulk term is the Euler–Lagrange expression, which vanishes on a classical path, so only boundary terms survive, and $\partial\bar\varphi/\partial x$ equals $1$ at $s=0$ and $0$ at $s=t$.
+* **(16.13)** (third formula): $\partial k(0)/\partial y$ is the inverse of $\partial y/\partial k(0) = J(t)/m$, the sensitivity of the endpoint to the initial momentum. **Prop 16.10**: if $y$ is **conjugate** to $x$ ($J(t)$ singular, so classical paths from $x$ refocus at $y$), then $\det\partial_x\partial_y S_0 = \infty$. For the oscillator $\partial_x\partial_yS_0 = -m\omega/\sin\omega t$, which is infinite at $t = n\pi/\omega$.
+* **Lemma 16.12** (Hamilton–Jacobi, fourth formula; $h$ is the classical Hamiltonian): lengthening the time interval moves the endpoint condition, and the boundary terms assemble into $-(k\cdot\dot{\bar\varphi} - L) = -h$.
+
+*Payoff (Van Vleck form).* Combining (16.13) with Gelfand–Yaglom rewrites (16.6) using **only the classical function** $S_0(x,y,t)$:
+
+$$e^{-iHt/\hbar}(y,x) \approx \sum_{\bar\varphi}(2\pi i\hbar)^{-d/2}\Big[\det\Big(-\frac{\partial^2 S_0}{\partial x\,\partial y}\Big)\Big]^{1/2} e^{iS_0(x,y,t)/\hbar}$$
+
+This is known as the Van Vleck formula (the book does not use the name). *Check:* for the oscillator, $-\partial_x\partial_yS_0 = m\omega/\sin\omega t$, which reproduces the Mehler prefactor of §2E.
+
+**From time to energy.** The Legendre transform (16.15) defines the reduced action, and it satisfies the *time-independent* Hamilton–Jacobi equation (Lemma 16.14):
+
+$$W(x,y,E) = \big(S_0 + Et\big)\big\rvert_{\partial_tS_0 = -E} = \int_{\bar\varphi}k\cdot dx, \qquad h\Big(x, -\frac{\partial W}{\partial x}\Big) = E$$
+
+For $h = \lvert k\rvert^2/2m + V$ the last equation is $\lvert\nabla W\rvert^2 = 2m(E - V)$, the **eikonal equation** of geometric optics with "refractive index" $\sqrt{2m(E-V)}$. That points directly to geodesics.
+
+### D. Connection to Geodesics (§16.6)
+
+**Theorem 16.15 (Jacobi).** On the classically allowed region $\{V \le E\}$, a classical trajectory of energy $E$ is, after reparametrization, a geodesic of the Riemannian metric
+
+$$\langle u, v\rangle_x = 2\big(E - V(x)\big)_+\,u\cdot v, \qquad f_+ := \max(f, 0)$$
+
+The particle moves like a light ray in a medium whose refractive index $\sqrt{2(E-V)}$ is high where the potential is low. This is Fermat's principle for mechanics (Maupertuis' principle in Jacobi's form).
+
+*Proof idea (two steps).* (1) On the energy shell $M = \{\varphi: \frac m2\lvert\dot\varphi\rvert^2 + V(\varphi) \equiv E\}$ we have $L = m\lvert\dot\varphi\rvert^2 - E$ and $m\lvert\dot\varphi\rvert^2 = \lvert\dot\varphi\rvert\sqrt{2m(E - V(\varphi))}$. So up to a constant, the action on $M$ equals the **length functional**
+
+$$\mathcal{L}(\varphi) = \int \sqrt{2m\big(E - V(\varphi)\big)}\;\lvert\dot\varphi\rvert\,ds$$
+
+which is the length in the metric above, multiplied by the constant $\sqrt m$ (constants do not change geodesics). (2) Length does not depend on the parametrization, and any path in $\{V<E\}$ can be reparametrized (solve an ODE for the new time) so that it has energy $E$. Hence critical points of length and of action coincide as curves. Problem 16.16 asks you to check that the Euler–Lagrange equation of $\mathcal L$ on $M$ is Newton's equation.
+
+> 🎯 **Why a mathematician cares**: The Jacobi metric $e^{2u}\lvert dx\rvert^2$ with $e^{2u} = 2(E-V)$ is *conformally flat*, the same kind of metric as the Poincaré disk metric $4\lvert dz\rvert^2/(1-\lvert z\rvert^2)^2$ ([Poincaré curves](02_poincare_curves.html)). In 2D its Gaussian curvature is $K = -e^{-2u}\Delta u$, and nearby geodesics obey the Jacobi field equation $\ddot J + KJ = 0$ (in arc length). Positive curvature refocuses them (conjugate points, as in §3C), and negative curvature spreads them apart, the geometric source of chaotic dynamics ([curvature & Gauss–Bonnet](06_gauss_bonnet.html)). The mechanical Jacobi equation $S''(\bar\varphi)J = 0$ and the geometric one are both second-variation equations. In the *forbidden* region $\{V > E\}$ the analogous metric $2(V-E)_+\lvert dx\rvert^2$ is the **Agmon metric**, which measures tunnelling (§5A).
+
+> 🔗 **Math touch-points**: symplectic geometry (phase-space area), Riemann surfaces (branches of $\sqrt{E-V}$), Laplace's method, calculus of variations (first & second variation, conjugate points), PDE (Hamilton–Jacobi and eikonal equations), Legendre transform, Riemannian geometry (Jacobi metric, conformal metrics, curvature, geodesics), ODEs (Jacobi equation).
+
+---
+
+## ⏳ 4. Resonances I: Complex Deformation (Ch. 17.1–17.3)
+
+### A. The Big Idea
+
+A **resonance** is a *metastable* state: it behaves like a bound state (a normalizable eigenstate) for a long time and then breaks up. Strictly speaking it belongs to the continuous spectrum, so it is a scattering state, and the self-adjoint $H$ has no eigenvalue there. Many states treated as bound states in simple models (for example excited atomic states, which decay by emitting photons; see [photons & radiation](29_qm_photons_qed_rg.html), book Ch. 23) are really resonances. The slogan is "a resonance is an eigenvalue that moved into the complex plane":
+
+$$z_* = E_r - i\Gamma, \qquad e^{-iz_*t/\hbar} = e^{-iE_rt/\hbar}\,e^{-\Gamma t/\hbar}$$
+
+The real part $E_r$ is the energy. The imaginary part $-\Gamma < 0$ makes the state decay, and its lifetime is of order $\hbar/\Gamma$. A self-adjoint operator cannot have complex eigenvalues, so the method is to deform $H$ into a *non-self-adjoint* operator $H(\theta)$ whose spectrum shows them.
+
+### B. Complex Deformation and Complex Scaling
+
+**Definition 17.1.** A family $H(\theta)$, $\lvert\theta\rvert<\epsilon$, is a **complex deformation** of $H$ if $H(0) = H$, $\theta\mapsto H(\theta)$ is analytic, and for real $\theta$
+
+$$H(\theta) = U(\theta)^{-1}\,H\,U(\theta)$$
+
+where $U(\theta)$, $\theta\in\mathbb{R}$, is a one-parameter unitary group (unitary = norm-preserving, the analogue of an orthogonal matrix) that leaves the domain of $H$ invariant. For real $\theta$, $H(\theta)$ is unitarily equivalent to $H$ and has the same spectrum. For complex $\theta$ it is not self-adjoint, and part of its spectrum can move.
+
+**Dilations.** The main example is $U(\theta)\psi(x) = e^{d\theta/2}\psi(e^\theta x)$, a unitary version of the rescaling $x\mapsto e^\theta x$. Conjugating with it gives
+
+$$H(\theta) = e^{-2\theta}\Big(-\frac{\hbar^2}{2m}\Delta\Big) + V(e^{\theta}x)$$
+
+The book writes $U(\theta)^{-1}HU(\theta)$. With $U$ defined as above, this formula is actually $U(\theta)HU(\theta)^{-1}$. The two conventions differ by $\theta\mapsto-\theta$, and nothing depends on the choice. If $\theta\mapsto V(e^\theta x)$ continues analytically (as operators from the Sobolev space $H^2$ to $L^2$; such $V$ are called **dilation analytic**), this is a complex deformation. The method is known as *complex scaling* (the Aguilar–Balslev–Combes theory).
+
+**Example (hydrogen).** $H_\theta = e^{-2\theta}\big(-\frac{\hbar^2}{2m}\Delta\big) - e^{-\theta}\frac{\alpha}{\lvert x\rvert}$ has
+
+$$\sigma(H_\theta) = \{e_j^{\mathrm{hydr}}\}\cup e^{-2i\operatorname{Im}\theta}[0,\infty)$$
+
+The eigenvalues $e_j^{\mathrm{hydr}}$ stay where they are, and the continuous spectrum $[0,\infty)$ rotates about the threshold $0$ by the angle $2\operatorname{Im}\theta$ into the lower half-plane. (Hydrogen alone has no resonances.) In general, for $\operatorname{Im}\theta > 0$: **(1)** the real eigenvalues of $H(\theta)$ are exactly the eigenvalues of $H$, and the complex ones lie in $\mathbb{C}_- = \{\operatorname{Im}z<0\}$; **(2)** the complex eigenvalues are locally independent of $\theta$. Hence the definition: the resonances of $H$ are the non-real eigenvalues of $H(\theta)$, where $\sigma_{\mathrm{p}}$ denotes the set of eigenvalues (the point spectrum):
+
+$$\operatorname{Res}(H) := \sigma_{\mathrm{p}}\big(H(\theta)\big)\setminus\mathbb{R}, \qquad \operatorname{Im}\theta>0$$
+
+```
+                         Im z
+                          ^
+   eigenvalues of H       |
+   (they do not move)     | 0      [0, oo): continuous spectrum of H
+ -----*------*----*--*----+======================================> Re z
+                          |`.            x
+                          |   `.               x    <- resonances,
+                          |     `.    x                exposed in the
+                          |        `.                  wedge
+                          |          `.
+                          |            `.   continuous spectrum of
+                          |              `.  H(theta), rotated down
+                          |                `. by the angle 2 Im(theta)
+```
+
+**Embedded eigenvalues become resonances.** Often $H = H_0 + \kappa W$, where $H_0$ has an eigenvalue $\lambda_0$ *embedded* in its continuous spectrum and $\kappa$ is a small coupling constant. After complex scaling, the continuous spectrum moves away and $\lambda_0$ becomes an isolated eigenvalue of $H_0(\theta)$. Standard isolated-eigenvalue perturbation theory (the Feshbach–Schur map, [perturbation theory](23_qm_atoms_perturbation.html)) then yields a complex eigenvalue $z(\kappa) = \lambda_0 + O(\kappa)$ of $H(\theta)$, which is the resonance. Examples: an atom in a constant electric field (Stark effect), and time-periodic perturbations (§11.3). For the latter, the Floquet Hamiltonian $K_\kappa = H_\kappa(t) - i\hbar\partial_t$ on $L^2(\mathbb{R}^n\times S_T)$ has unperturbed eigenvalues $E_m + \hbar\omega n$ sitting inside $\bigcup_n(\hbar\omega n + [0,\infty))$. Complex scaling rotates every half-line, isolates the eigenvalues, and justifies the expansions (11.24), (11.27) of the book.
+
+### C. Resonances as Poles; Metastability
+
+For real $\theta$, unitarity gives an identity between resolvent matrix elements (with $\Psi_\theta = U_\theta\Psi$ and $\operatorname{Im}z>0$):
+
+$$\langle\Psi, (H-z)^{-1}\Phi\rangle = \langle\Psi_{\bar\theta}, (H_\theta - z)^{-1}\Phi_\theta\rangle$$
+
+For $\Psi, \Phi$ in a dense set of "analytic vectors" (e.g. $\bigcup_{a>0}\operatorname{Ran}\chi_{\lvert T\rvert\le a}$, where $T$ is the generator of $U_\theta$), continue the right side first in $\theta$ into the upper half-plane and then in $z$ downward across the real axis. This is the **Combes argument**. The left side is analytic off the spectrum of $H$, and the right side provides its continuation onto a **second Riemann sheet**. Real eigenvalues of $H_\theta$ give real poles (eigenvalues of $H$), and complex eigenvalues of $H_\theta$ give poles of the continued matrix element. Physically they show up as bumps in scattering cross-sections and poles of the scattering matrix: near a pole, a matrix element $\approx c/(E - z_*)$ has modulus squared $\lvert c\rvert^2/((E-E_r)^2 + \Gamma^2)$, a Lorentzian bump of width $\sim\Gamma$ (the Breit–Wigner shape).
+
+**Metastability (17.5).** For resonances that come from embedded eigenvalues, it is proven that an initial state $\psi_0$ close to the unperturbed eigenvector evolves as
+
+$$e^{-iHt/\hbar}\psi_0 = e^{-iz_*t/\hbar}\varphi_* + O_{\mathrm{loc}}(t^{-\alpha}) + O_{\mathrm{res}}(\kappa^{\beta}), \qquad z_* = \lambda_* + O(\kappa)\in\mathbb{C}_-$$
+
+The state decays exponentially like the resonance eigenvector $\varphi_*$, up to a remainder that is small *locally* ($\lVert(1+\lvert x\rvert)^{-\nu}O_{\mathrm{loc}}\rVert\le Ct^{-\alpha}$, meaning the escaping part has left any bounded region) and a remainder of size $\kappa^\beta$. The book calls $-\operatorname{Im}z_*$ the **width** (decay probability per unit time) and $(-\operatorname{Im}z_*)^{-1}$ the **lifetime**. Conventions for factors of $2$ and $\hbar$ vary: $\lvert e^{-iz_*t/\hbar}\rvert^2 = e^{-2\Gamma t/\hbar}$, and physicists often write $z_* = E - i\Gamma/2$.
+
+### D. A Toy Model: Rotating a Contour (§17.2)
+
+**Tunnelling.** Let $V$ have a well at $x_0$ separated by a barrier from a region where $V$ is lower than $V(x_0)$ (it may even tend to $-\infty$, in which case $H$ is unbounded below). A particle in the well stays there for a long time, like a bound state, and then tunnels out, so its state is really a scattering state. One expects that **(1)** the resonance energy is close to a bound-state energy of the well, and **(2)** the lifetime is set by the height and thickness of the barrier and by $\hbar$ (classically there is no tunnelling). The plan is to copy §3B (partition function → free energy), but now $Z(\beta) = \operatorname{Tr}e^{-\beta H} = \infty$.
+
+**The toy integral.** $Z(\lambda) = \int_0^\infty e^{-\lambda a^2/2}da$ converges only for $\operatorname{Re}\lambda>0$, where it equals $(2\lambda/\pi)^{-1/2}$. Substitute $a = e^{-\theta}b$:
+
+$$Z(\lambda) = e^{-\theta}\int_0^\infty e^{-\lambda e^{-2\theta}b^2/2}\,db, \qquad \operatorname{Re}\big(\lambda e^{-2\theta}\big) > 0$$
+
+The formula is valid as long as the condition on the right holds. The right side is analytic in $\theta$ and independent of $\operatorname{Re}\theta$ (a real rescaling of the integration variable), so it does not depend on $\theta$ at all. For $\lambda<0$ choose $\pi/4 < \operatorname{Im}\theta < 3\pi/4$, and the formula *defines* the continuation, which lives on the second sheet of $\lambda^{-1/2}$: $Z(\lambda) = -i(2\lvert\lambda\rvert/\pi)^{-1/2}$, **purely imaginary**. *Check:* with $\theta = i\pi/2$, $e^{-\theta} = -i$ and $e^{-2\theta} = -1$, so $Z = -i\int_0^\infty e^{-\lvert\lambda\rvert b^2/2}db = -i\sqrt{\pi/2\lvert\lambda\rvert}$. The pattern recurs throughout the chapter: real deformations by a symmetry change nothing, so analytic ones change nothing either, and they can be used to *define* quantities where the original expression diverges.
+
+### E. The Resonance Free Energy (§17.3)
+
+Assume there is a complex deformation with $\operatorname{Tr}e^{-\beta H(\theta)}<\infty$ for $\operatorname{Im}\theta>0$. (In the book's example $V = -Cx^3$ for $x\ge0$ (and $0$ for $x\le0$), the choice $\theta = -i\pi/3$ turns $V(e^\theta x) = -Ce^{3\theta}x^3$ into the confining $+Cx^3$. The book stresses that a rigorous definition of $e^{-\beta H(\theta)}$ is delicate and works formally.)
+
+**Proposition 17.2.** If $\operatorname{Tr}e^{-\beta H(\theta)}<\infty$ for $\theta$ in a set $\Omega$, then it is independent of $\theta\in\Omega$. *Proof:* for real $s$, $e^{-\beta H(\theta+s)} = U(s)^{-1}e^{-\beta H(\theta)}U(s)$, and the trace is cyclic, $\operatorname{Tr}(AB) = \operatorname{Tr}(BA)$, so the trace does not depend on $\operatorname{Re}\theta$. Being analytic, it is constant. This is the same argument as for the toy integral. The book then defines:
+
+$$Z(\beta) = \operatorname{Tr}e^{-\beta H(\theta)}, \quad F(\beta) = -\frac1\beta\ln Z(\beta), \quad E(\beta) = \operatorname{Re}F, \quad \Gamma(\beta) = -\operatorname{Im}F, \quad z_r = E_r - i\Gamma_r := \lim_{\beta\to\infty}F(\beta)$$
+
+> 📌 **Parameter Index**:
+> * $Z(\beta)$: *adiabatic* (deformed) partition function, which is now complex
+> * $F(\beta)$: resonance free energy; $E(\beta)$: resonance energy at temperature $1/\beta$
+> * $\Gamma(\beta)$: resonance width (decay probability per unit time); $T(\beta) = 1/\Gamma(\beta)$: lifetime
+> * $z_r$: zero-temperature resonance eigenvalue, the analogue of $E_0 = \lim F$ in §3B
+
+When $\lvert\operatorname{Im}Z\rvert\ll\lvert\operatorname{Re}Z\rvert$, expanding the logarithm gives $E(\beta)\approx-\frac1\beta\ln\operatorname{Re}Z(\beta)$ and $\Gamma(\beta)\approx\frac1\beta\frac{\operatorname{Im}Z(\beta)}{\operatorname{Re}Z(\beta)}$. For times $1/\Delta E \ll t \ll 1/\Gamma$ (where $\Delta E$ is a typical level spacing of $H(\theta)$), a state $\psi_0$ spectrally concentrated near $E_r$ evolves as $e^{-izt/\hbar}\psi_0$ with $z = z_r$, i.e. it decays like $e^{-\Gamma_rt/\hbar}$, as a metastable state should. (Remark 17.3: for potentials like $-Cx^3$ one must choose a self-adjoint extension of $H$, and often the trace must be regularized. The path-integral answers agree with rigorous results where these exist.)
+
+> 🔗 **Math touch-points**: spectral theory of non-self-adjoint operators, analytic families of operators, complex analysis (analytic and meromorphic continuation, Riemann sheets, contour rotation), Lie groups (one-parameter unitary groups, dilations), trace cyclicity, Laplace transform (resolvent ↔ propagator).
+
+---
+
+## 🌋 5. Resonances II: Instantons, Temperature & Quantization (Ch. 17.4–17.8)
+
+### A. Instantons: Tunnelling as Motion in the Upside-Down Potential (§17.4)
+
+Take the tunnelling potential with the bottom of the well at $x = 0$, $V(0) = 0$, and the exit point $a$ beyond the barrier where $V(a) = 0$ again. Here $m = 1$. As in §3B,
+
+$$Z(\tau/\hbar) \approx \sum_\omega N\,B_\omega^{1/2}\,e^{-S_e(\omega)/\hbar}, \qquad B_\omega = \frac{\det S_0''(\omega_0)}{\det S_e''(\omega)}$$
+
+The sum is over $\tau$-periodic critical points of $S_e$, i.e. periodic motions in $-V$. Here $S_0''(\omega_0) = -\partial_s^2$ is the free reference operator, and all operators act on $L^2([0,\tau])$ with zero boundary values. For large $\tau$ there are two such motions:
+
+* the **static path** $\omega_s\equiv0$, which rests on the hilltop of $-V$: $S_e(\omega_s) = 0$, $S_e''(\omega_s) = -\partial_s^2 + \Omega^2$ with $\Omega^2 = V''(0)$, and $B_{\omega_s} = \frac{\Omega\tau}{\sinh\Omega\tau}\approx 2\Omega\tau\,e^{-\Omega\tau}$;
+* the **bounce** or **instanton** $\omega_b$: it leaves the hilltop at $0$, rolls through the valley of $-V$ (the inverted barrier), turns at $a$, and comes back: $0\to a\to0$. It is localized in imaginary time, and the name comes from "instant".
+
+```
+  V(x)          barrier top
+   ^              .--.
+   |            .'    '.
+   | .        .'        '.
+   |  '.    .'            '.
+   |    '--'                '.                      escape
+ --+-----0--------------------a--------------------------> x
+   |   well                    '.
+   | (would-be                   '-.
+   |  bound state)                  '--..___  to infinity
+
+  -V(x)       (imaginary time: Newton's law in the upside-down potential)
+   ^                                                    ..--''
+   |                                              ..--''
+ --+-----0--------------------a---------....--''-----------> x
+   |   .' '.                .'
+   |  '     '.            .'
+   |          '.        .'       static path: rests on the hilltop 0
+   |            '-.__.-'         bounce:      0 ---> a ---> 0
+```
+
+The bounce's prefactor is worked out in §5C (G&S (17.9)):
+
+$$B_{\omega_b}^{1/2} = -i\,\tau\,S_b^{1/2}\left(\frac{\lvert\det\nolimits^{\perp}S_e''(\omega_b)\rvert}{\det S_0''(\omega_0)}\right)^{-1/2}, \qquad S_b := S_e(\omega_b) = \oint_{\omega_b}k\,dx, \qquad \det\nolimits^{\perp}A := \det\big(A\big\rvert_{(\operatorname{Null}A)^\perp}\big)$$
+
+Here $\det^\perp$ is the determinant with the zero eigenvalue left out. The static path dominates $\operatorname{Re}Z$, and the bounce supplies $\operatorname{Im}Z$, which is proportional to $\tau$. So $\tau$ cancels in $\Gamma\approx\frac{\hbar}{\tau}\big\lvert\frac{\operatorname{Im}Z}{\operatorname{Re}Z}\big\rvert$, and with $\tau = \hbar\beta\to\infty$:
+
+$$E \approx \frac{\hbar\Omega}{2}, \qquad \Gamma \approx \hbar\,S_b^{1/2}\left(\frac{\lvert\det\nolimits^{\perp}S_e''(\omega_b)\rvert}{\det S_e''(\omega_s)}\right)^{-1/2} e^{-S_b/\hbar} = C\,e^{-S_b/\hbar}$$
+
+> 📌 **Parameter Index**:
+> * $E\approx\hbar\Omega/2$: the resonance energy is the zero-point energy of the well (as in §3B)
+> * $S_b$: action of the bounce, the **tunnelling exponent**
+> * $\det S_e''(\omega_s)\approx e^{\Omega\tau}/(2\Omega)$ (in Gelfand–Yaglom normalization, $J(\tau) = \sinh(\Omega\tau)/\Omega$)
+> * The overall sign of $\operatorname{Im}Z$ depends on the direction of the contour rotation. The physical branch is the one with $\Gamma>0$ (the book's §17.3 and §17.4 formulas differ by this sign).
+
+**Geometry of the exponent.** On the bounce (energy $0$ in $-V$), $\frac12\dot\omega_b^2 = V(\omega_b)$, so $k = \sqrt{2V}$ and, with the mass restored,
+
+$$S_b = 2\int_0^a\sqrt{2m\,V(x)}\;dx$$
+
+This is the length of the round trip $0\to a\to0$ in the **Agmon metric** $2m(V-E)_+\lvert dx\rvert^2$ with $E = 0$, the mirror image of the Jacobi metric of §3D (the book writes the metric without the constant factor). It is the classic WKB/Gamow tunnelling exponent. The exponential dependence on $\sqrt{m}$ and on the barrier explains why lifetimes of unstable nuclei are so sensitive to parameters: isotopes with different masses can have very different lifetimes.
+
+*Worked example (cubic well, $m=1$).* For $V(x) = \frac12\Omega^2x^2(1 - x/a)$, the barrier top is at $x = 2a/3$ with height $\Delta V = \frac{2}{27}\Omega^2a^2$, and $S_b = 2\Omega a^2\int_0^1u\sqrt{1-u}\,du = \frac{8}{15}\Omega a^2 = \frac{36}{5}\frac{\Delta V}{\Omega}$. So $\Gamma\propto e^{-36\Delta V/(5\hbar\Omega)}$. A barrier five quanta high ($\Delta V = 5\hbar\Omega$) gives $e^{-36}\approx2\times10^{-16}$, and raising it by $10\%$ slows the decay by a further factor $e^{3.6}\approx37$.
+
+### B. Positive Temperature: Tunnelling vs Thermal Activation (§17.5)
+
+At temperature $T = 1/\beta > 0$ the period $\tau = \hbar\beta$ is finite, and three $\tau$-periodic critical paths compete:
+
+$$\omega_1\equiv x_{\min}, \qquad \ddot\omega_2 = V'(\omega_2),\ \ \omega_2(s+\tau) = \omega_2(s), \qquad \omega_3\equiv x_{\max}$$
+
+$\omega_1$ rests at the bottom of the well and is the minimum. $\omega_2$ is a periodic orbit in $-V$ and a saddle of Morse index $1$ (the *Morse index* is the number of negative Hessian eigenvalues). $\omega_3$ rests on the barrier top and is also a saddle, because $V''(x_{\max})<0$. We have $S_e(\omega_k) = V(\omega_k)\tau$ for $k = 1,3$, and $S_e(\omega_1) < S_e(\omega_2), S_e(\omega_3)$. The decay rate is a sum of two contributions, each normalized by the static path:
+
+$$\Gamma = -\frac{1}{\tau B_{\omega_1}}\Big(\operatorname{Im}B_{\omega_2}\,e^{-S_e(\omega_2)/\hbar} + \operatorname{Im}B_{\omega_3}\,e^{-S_e(\omega_3)/\hbar}\Big)$$
+
+* $\omega_3$ means **thermal activation** over the barrier. With $V(x_{\min}) = 0$, $e^{-S_e(\omega_3)/\hbar} = e^{-\beta V(x_{\max})}$, the Boltzmann (Arrhenius) factor. It dominates at high temperature (small $\tau$), because only the constant path $\omega_3$ can have an arbitrarily small period.
+* $\omega_2$ means **quantum tunnelling**. At low temperature (large $\tau$) it sits near the bottom of the well and $S_e(\omega_2)<S_e(\omega_3)$.
+* The **crossover** happens at $\tau_c\approx2\pi/\Omega_{\max}$, where $\Omega_{\max}^2 = -V''(x_{\max})$, i.e. at temperature $T_c\approx\hbar\Omega_{\max}/2\pi$. (For $\tau<\tau_c$ the decay rate differs from $\Gamma$ by a factor $\tau\Omega_{\max}/2\pi$.) If the energy of the periodic orbits in $-V$ depends continuously on their period, the tunnelling orbit bifurcates from $\omega_3$ and slides down the barrier as $\tau$ grows past $\tau_c$. Otherwise the escape route *jumps*. The geometry of the barrier decides which happens.
+
+**Physical picture (Laplace's method again).** The particle sits at energy $E$ with Boltzmann probability $\propto e^{-E/T}$ and tunnels from there with probability $\propto e^{-S_E/\hbar}$, where $S_E$ is the action of the minimal under-barrier path at energy $E$. Hence
+
+$$\int e^{-E/T - S_E/\hbar}\,dE \approx e^{-E_0/T - S_{E_0}/\hbar}, \qquad \frac{1}{T} + \frac{1}{\hbar}\frac{\partial S_E}{\partial E}\Big|_{E_0} = 0$$
+
+Since $-\partial S_E/\partial E$ is the (imaginary-time) period of the under-barrier orbit, the optimal energy $E_0$ is the one whose orbit has period exactly $\hbar/T = \tau$.
+
+### C. The Bounce's Determinant: Negative Mode and Zero Mode (§17.6–17.7)
+
+The bounce has two features that make $[\det S_e''(\omega_b)]^{-1/2}$ ill-defined:
+
+$$S_e''(\omega_b)\,\dot\omega_b = 0, \qquad \lambda_0 < 0 = \lambda_1 < \lambda_2 \le \lambda_3 \le \cdots$$
+
+* **Zero mode.** The action is invariant under time translations, but the bounce happens at a particular moment, so every shift $\omega_b(\cdot + c)$ is also critical. Differentiating $\partial S_e(\omega_b(\cdot+c)) = 0$ in $c$ gives $S_e''(\omega_b)\dot\omega_b = 0$, and the Gaussian integral along this direction diverges.
+* **Negative mode.** $\dot\omega_b$ has exactly one zero (at the turning point $a$). By **Sturm–Liouville oscillation theory** the eigenfunction with one zero belongs to the *second* eigenvalue. Since that eigenvalue is $0$, there is exactly one negative eigenvalue $\lambda_0$, and the bounce is a saddle point, not a minimum.
+
+Expand $\varphi = \omega_b + \sum_k a_k\xi_k$ in the eigenbasis of $S_e''(\omega_b)$, so that $S_e(\varphi)\approx S_b + \frac12\sum_k\lambda_ka_k^2$. Two of the Gaussian integrals are infinite, and each is handled separately:
+
+* **Negative mode:** define $\int e^{-\lambda_0a_0^2/2\hbar}da_0$ by analytic continuation, exactly as in §4D. It becomes **purely imaginary**, $\propto -i\,\lvert\lambda_0\rvert^{-1/2}$. This factor $-i$ is the source of $\operatorname{Im}Z$, and hence of the decay: the instability of the saddle is the instability of the state.
+* **Zero mode (collective coordinate):** by the virial identity $S_b = \int\dot\omega_b^2\,ds$, so $\xi_1 = S_b^{-1/2}\dot\omega_b$ is the normalized zero mode. Moving along it shifts the bounce in time, $\omega_b + c_1\xi_1\approx\omega_b(\cdot + c_1S_b^{-1/2})$. Trading $c_1$ for the time shift $s_0$ ($dc_1 = S_b^{1/2}ds_0$) and integrating over $s_0\in[0,\tau]$ gives G&S (17.12):
+
+$$\int\frac{dc_1}{\sqrt{2\pi\hbar}} \;\longrightarrow\; \sqrt{\frac{S_b}{2\pi\hbar}}\;\tau$$
+
+Together these give (17.9): the factor $\tau$ (the bounce can happen at any time in $[0,\tau]$, which is why $\operatorname{Im}Z\propto\tau$ and $\Gamma$ is a *rate*), the factor $-i$ (negative mode), $S_b^{1/2}$ (zero-mode Jacobian), and $\det^\perp$ for all the remaining modes.
+
+> 🎯 **Why a mathematician cares**: This is Laplace's method on a *degenerate* critical set. When the critical points form a whole curve (here the orbit of the symmetry), you integrate exactly along the curve, which gives its length, and do Gaussian integrals only in the transverse directions (a Morse–Bott situation). Zero modes produced by symmetries, and their "collective coordinate" treatment, appear throughout field theory.
+
+### D. Bohr–Sommerfeld for Resonances (§17.8)
+
+Start from the path-integral Green's function (17.13) and look for closed critical orbits ($x = y$) at fixed energy $E$:
+
+$$G_H(E,y,x) = \frac{i}{\hbar}\int_0^\infty\!\!\int_{P_{x,y,t}} e^{i(S(\varphi,t) + Et)/\hbar}\,\mathcal{D}\varphi\,dt$$
+
+In the real phase plane, the energy curve $\frac{p^2}{2m} + V(x) = E$ consists of the oval inside the well and the outside branch, separated by the forbidden barrier. If phase space is complexified, $\mathbb{R}\times\mathbb{R}\to\mathbb{C}\times\mathbb{C}$, the curve becomes **connected**: under the barrier $p$ is imaginary. So complex paths $\alpha(\sigma) = \psi(-i\sigma)$ in imaginary time $t = -i\tau$ are included as well, with $S(\alpha,-i\tau) = iA(\psi,\tau)$ and $A = \int_0^\tau(\frac m2\dot\psi^2 + V(\psi))d\sigma$, the Euclidean action again. There are two primitive closed orbits: the real orbit $\varphi_1$ oscillating in the well, and the imaginary-time orbit $\psi_2$ bouncing under the barrier:
+
+$$W_1(E) = \oint_{\varphi_1}k\,dx,\ \ m\ddot\varphi_1 = -\nabla V(\varphi_1); \qquad W_2(E) = \oint_{\psi_2}\lvert k\rvert\,dx,\ \ m\ddot\psi_2 = +\nabla V(\psi_2)$$
+
+The real orbit contributes a phase $e^{iW_1/\hbar}$ per lap, and the under-barrier orbit a real damping factor $e^{-W_2/\hbar}$. A general closed orbit is a word $(1, m_1, 1, m_2, \dots)$: one real lap, $m_1$ barrier laps, one real lap, and so on. Summing two nested geometric series:
+
+$$\sum_{n\ge0}\ \sum_{m_1,\dots,m_n\ge0} e^{\,i(1+n)W_1/\hbar - (m_1+\cdots+m_n)W_2/\hbar} = \frac{e^{iW_1/\hbar}\big(1 - e^{-W_2/\hbar}\big)}{1 - e^{-W_2/\hbar} - e^{iW_1/\hbar}}$$
+
+Resonances are the singularities. Write $E = E_0 - i\,\Delta E$, expand $e^{iW_1(E)/\hbar}$ to first order and $e^{-W_2/\hbar}$ to zeroth order. The result is the **Bohr–Sommerfeld rule for resonances**:
+
+$$W_1(E_0) = 2\pi\hbar n, \qquad \Delta E = \hbar\Big(\frac{\partial W_1}{\partial E}(E_0)\Big)^{-1}e^{-W_2(E_0)/\hbar}$$
+
+*Meaning:* since $\partial W_1/\partial E$ is the period $T(E_0)$ of the oscillation in the well (recall $\partial_EW = t$), $\Delta E = \hbar\cdot\frac{1}{T(E_0)}\cdot e^{-W_2/\hbar}$. The width is (attempts per unit time) × (tunnelling probability per attempt), which is Gamow's picture of α-decay. For low-lying levels, $W_2(E_0)$ is close to the bounce action $S_b$ of §5A, so the two methods agree. (The book's derivation is up to constants and drops the turning-point phases of §3A. Restoring them turns the first condition into $W_1(E_0) = 2\pi\hbar(n+\frac12)$, the ordinary Bohr–Sommerfeld rule of the well. The real parts of the resonances are the would-be bound states, and the imaginary parts are exponentially small.)
+
+> 🔗 **Math touch-points**: Morse theory (index of critical points, saddles), Sturm–Liouville oscillation theory, symmetries & collective coordinates (Morse–Bott Laplace method), complex analysis (continuation of Gaussian integrals, complexified phase space), Riemannian geometry (Agmon metric), combinatorics of orbit words (geometric series), statistical mechanics (Boltzmann weights, Arrhenius law).
+
+---
+
+## 📊 6. Summary Table
+
+| Concept | Mathematical object | Method / theorem | Book |
+| :--- | :--- | :--- | :--- |
+| Propagator | kernel $U_t(y,x)$ of $e^{-itH/\hbar}$ | Trotter product formula + composition of Gaussian kernels | §15.1, Thm 15.2 |
+| Path integral | formal $\int e^{iS/\hbar}\mathcal{D}\varphi$ over $P_{x,y,t}$ | limit of finite-dimensional (polygonal / normal-mode) approximations | (15.2)–(15.3) |
+| Magnetic path integral | action with $e\,\dot x\cdot A(x)$ | midpoint discretization | §15.2 |
+| Stationary phase | $\int fe^{iS/\hbar}$ as $\hbar\to0$ | integration by parts, Morse lemma, Fresnel integrals | Thm 16.1 |
+| Semiclassical propagator | sum over classical paths of $(\det)^{-1/2}e^{iS/\hbar}$ | stationary phase in path space; ratio with the free case | (16.5)–(16.6) |
+| Functional determinant | $\det A/\det B$ for Sturm–Liouville operators | zeta regularization; Gelfand–Yaglom via the Jacobi matrix | §25.12, (25.54) |
+| Green's function | kernel of $(H-E)^{-1}$ | Laplace transform in $t$ + stationary phase in $t$; Legendre transform | (16.7)–(16.10) |
+| Bohr–Sommerfeld | $\oint k\,dx = 2\pi\hbar(j+\frac12)$ | geometric series over laps; turning-point phases | §16.3 |
+| Ground-state energy | $E_0\approx V(x_0)+\frac12\hbar\omega$ | $F(\beta)\to E_0$; imaginary-time path integral; Laplace's method | §16.4 |
+| Action of the critical path | $S_0(x,y,t)$, $\partial_x\partial_yS_0 = -mJ(t)^{-1}$ | first & second variation; Hamilton–Jacobi | §16.5 |
+| Jacobi metric | $2(E-V)_+\,u\cdot v$ | Maupertuis principle; reparametrization invariance | Thm 16.15 |
+| Resonance | complex eigenvalue of $H(\theta)$, $\operatorname{Im}\theta>0$ | complex deformation (dilation analyticity) | Def 17.1, §17.1 |
+| Resonance as a pole | pole of $\langle\Psi,(H-z)^{-1}\Phi\rangle$ on the second sheet | Combes argument | (17.3) |
+| Resonance free energy | $F(\beta) = -\beta^{-1}\ln\operatorname{Tr}e^{-\beta H(\theta)}$ | $\theta$-independence via trace cyclicity | Prop 17.2 |
+| Tunnelling rate | $\Gamma\propto e^{-S_b/\hbar}$ | instanton (bounce) in $-V$; negative & zero modes | §17.4–17.7 |
+| Thermal crossover | $\tau_c\approx2\pi/\Omega_{\max}$ | competition of critical paths | §17.5 |
+| Resonance Bohr–Sommerfeld | $W_1(E_0) = 2\pi\hbar n$, $\Delta E\propto e^{-W_2/\hbar}$ | complexified phase space, sums over orbit words | §17.8 |
+
+## 🧪 7. Check Your Understanding
+
+* Why is the Trotter formula, rather than $e^{A+B} = e^Ae^B$, the basis of the path integral? *Kinetic and potential energy do not commute, but alternating $n$ short free flights and potential kicks converges to $e^{-iHt/\hbar}$ with error $O(1/n)$.*
+* In the stationary phase formula, where does the factor $\hbar^{d/2}$ come from? *From the width $\sim\sqrt\hbar$ of the region around the critical point where the phase stays nearly constant, once in each of the $d$ directions.*
+* Why does the harmonic-oscillator propagator blow up at $t = \pi/\omega$? *All classical paths from $x$ refocus at $-x$, which is a conjugate point ($J(t)=0$), so the Hessian has a zero eigenvalue and the prefactor diverges.*
+* Where does the $\frac12$ in the Bohr–Sommerfeld rule come from in G&S's derivation? *From the sign change of the momentum $k$ at the two turning points of each lap, which gives a phase $e^{-i\pi}$ per lap.*
+* Why must the bounce's Hessian have a negative eigenvalue, and why does that matter? *$\dot\omega_b$ is a zero mode with one zero, so by Sturm–Liouville theory exactly one eigenvalue lies below it. The continued Gaussian integral over that mode is imaginary, which produces $\operatorname{Im}Z$ and hence the decay rate.*
+* How can resonances exist if a self-adjoint $H$ has no complex eigenvalues? *They are complex eigenvalues of the complex-scaled $H(\theta)$, or equivalently poles of resolvent matrix elements continued onto the second Riemann sheet. Physically they appear as long-lived states and Lorentzian bumps in cross-sections.*
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🛤️ Интеграли по путањама, семикласика и резонанције
+
+> 🧭 **Део III · Вођено читање Густафсона и Сигала (Gustafson & Sigal)** — поглавља 15–17 књиге. Почните од [мапе књиге](20_qm_map.html).
+
+Ова три поглавља су место где се квантна механика среће са класичном механиком и геометријом. Поглавље 15 записује квантни пропагатор $e^{-itH/\hbar}$ као „суму по свим путањама“, при чему свака путања има тежину $e^{iS/\hbar}$, где је $S$ класично дејство. Поглавље 16 пушта $\hbar \to 0$ у тој суми. Метод стационарне фазе тада издваја класичне трајекторије, па се енергетски нивои, основна стања и Гринове функције (Green) могу записати преко класичних података: дејстава, периода, Јакобијевих поља (Jacobi) и геодезијских линија. Поглавље 17 помоћу комплексне деформације описује резонанције, које су „сопствене вредности које су се помериле у комплексну раван“. Затим рачуна времена живота при тунеловању из *инстантона*, који су класичне путање у обрнутом потенцијалу.
+
+> ⚠️ **Честа забуна**: Велики део поглавља 15–17 је *формалан*. Интеграл по путањама није Лебегов интеграл (Lebesgue), и књига отворено каже да он даје „интелигентна нагађања“ која ригорозни алати касније морају да потврде. Праве теореме овде су Тротерова формула производа (Trotter; теор. 15.2), коначнодимензиона теорема о стационарној фази (теор. 16.1), леме о класичном дејству (§16.5), Јакобијева теорема (теор. 16.15) и тврђења о комплексној деформацији (став 17.2). Остало је моћна хеуристика. Јединице: $\hbar$ и $m$ се у поглављима 15–16 експлицитно задржавају (после скалирања у §16, $\hbar$ постаје бездимензиони мали параметар). Велики део поглавља 17 узима $m = 1$.
+
+## 🧰 0. Математика коју ћете овде срести
+
+* **Тротерова формула производа** (теорија оператора): $e^{A+B} = \lim_n (e^{A/n}e^{B/n})^n$, чак и када $A$ и $B$ не комутирају. Управо она омогућава „сечење времена“.
+* **Јака конвергенција оператора**: $A_n \to A$ *јако* ако $A_n\psi \to A\psi$ за сваки вектор $\psi$. Ово је слабије од конвергенције по операторској норми.
+* **Осцилаторни интеграли и стационарна фаза** (асимптотска анализа): у $\int f e^{iS/\hbar}$, када $\hbar \to 0$, доприносе само околине критичних тачака функције $S$.
+* **Лапласов метод** (Laplace): иста идеја за $\int f e^{-S/\hbar}$, где доминирају минимуми функције $S$.
+* **Гаусови и Френелови интеграли** (Gauss, Fresnel) и њихово аналитичко продужење, укључујући трик ротације контуре интеграције.
+* **Варијациони рачун** (G&S, гл. 26): функционали дејства на просторима путања, критичне путање, хесијан (друга варијација) као диференцијални оператор, Јакобијева поља, конјуговане тачке и Морсов индекс (Morse).
+* **Функционалне детерминанте**: зета-регуларизована $\det$ диференцијалног оператора и Гељфанд–Јагломова формула (Gelfand–Yaglom) за количнике таквих детерминанти.
+* **Лежандрова трансформација и Хамилтон–Јакобијева једначина** (Legendre, Hamilton–Jacobi): замена времена $t$ енергијом $E$ и дејство као генераторна функција.
+* **Риманова геометрија** (Riemann): трајекторије као геодезијске линије Јакобијеве метрике и експоненти тунеловања као Агмонова растојања (Agmon).
+* **Комплексна анализа**: аналитичко и мероморфно продужење, други Риманови листови, полови.
+* **Спектрална теорија несамоадјунгованих оператора**: комплексно скалирање претвара самоадјунгован $H$ у оператор $H(\theta)$ чије су комплексне сопствене вредности резонанције.
+* **Штурм–Лиувилова теорија осцилација** (Sturm–Liouville): $n$-та сопствена функција једнодимензионог Шредингеровог оператора (Schrödinger) има $n-1$ нула. Овде се користи за пребројавање негативних модова.
+
+---
+
+## 🛤️ 1. Фајнманов интеграл по путањама (гл. 15)
+
+### А. Основна идеја
+
+Честица у $\mathbb{R}^d$ описана је Шредингеровим оператором $H = -\frac{\hbar^2}{2m}\Delta + V(x)$, а њено стање еволуира као $\psi(t) = U(t)\psi_0$, где је $U(t) = e^{-iHt/\hbar}$. Као матрица која делује на вектор, $U(t)$ делује преко интегралног језгра:
+
+$$(U(t)\psi_0)(y) = \int_{\mathbb{R}^d} U_t(y,x)\,\psi_0(x)\,dx$$
+
+Језгро $U_t(y,x)$ је **пропагатор**: амплитуда преласка из $x$ у $y$ за време $t$. Фајнманова (Feynman) репрезентација пропагатора је:
+
+$$U_t(y,x) = \int_{P_{x,y,t}} e^{iS(\varphi,t)/\hbar}\,\mathcal{D}\varphi, \qquad S(\varphi,t) = \int_0^t \Big(\frac{m}{2}\lvert\dot\varphi(s)\rvert^2 - V(\varphi(s))\Big)\,ds$$
+
+Речима: сабирамо по *свим* путањама од $x$ до $y$. Свака путања доприноси комплексним бројем модула један, чија је фаза њено класично дејство мерено у јединицама $\hbar$.
+
+> 📌 **Индекс параметара**:
+> * $U_t(y,x)$: пропагатор (интегрално језгро оператора $e^{-iHt/\hbar}$)
+> * $P_{x,y,t} = \{\varphi:[0,t]\to\mathbb{R}^d \mid \varphi(0)=x,\ \varphi(t)=y,\ \int_0^t\lvert\dot\varphi\rvert^2<\infty\}$: простор путања
+> * $S(\varphi,t)$: класично дејство (кинетичка минус потенцијална енергија, интегрисано по времену)
+> * $\mathcal{D}\varphi$: формална „мера“ на путањама, дефинисана само преко граничног прелаза наведеног ниже
+> * $\hbar$: Планкова константа (Planck); $m$: маса; $V$: потенцијал
+
+> 💡 **Интуиција**: Лева страна је квантна, а десна садржи само класично дејство. Када је $\hbar$ мало у поређењу са типичним дејствима, $e^{iS/\hbar}$ дивље осцилује од путање до путање и суседне путање се поништавају. Изузетак су околине путања на којима је $S$ *стационарно*, а то су, по принципу најмањег дејства ([Лагранжева механика](17_lagrangian_mechanics_inertia.html)), класичне трајекторије. Поглавље 16 надовезује се управо на ово.
+
+### Б. Метод: сечење времена помоћу Тротерове формуле производа
+
+Тешкоћа је у томе што је $H = H_0 + V$, са $H_0 = -\frac{\hbar^2}{2m}\Delta$, а $H_0$ и $V$ не комутирају, па је $e^{-iHt/\hbar} \neq e^{-iH_0t/\hbar}e^{-iVt/\hbar}$. Ипак, сваки фактор понаособ је експлицитан. Оператор $e^{-iVt/\hbar}$ је множење функцијом $e^{-iV(x)t/\hbar}$. Оператор $e^{-iH_0 s/\hbar}$ има Гаусово језгро (G&S (2.23); видети [основе](21_qm_foundations.html)):
+
+$$e^{-iH_0 s/\hbar}(y,x) = \Big(\frac{2\pi i\hbar s}{m}\Big)^{-d/2} \exp\Big(\frac{im\lvert y-x\rvert^2}{2\hbar s}\Big)$$
+
+Ово је комплексна Гаусова функција која се шири: слободна честица пуштена у $x$ налази се близу $y$ са фазом једнаком слободном дејству $m\lvert y-x\rvert^2/(2s)$ подељеном са $\hbar$.
+
+**Корак 1 (Тротер).** Исечемо $[0,t]$ на $n$ интервала дужине $t/n$. По Тротеровој формули производа (део Д ниже),
+
+$$e^{-iHt/\hbar} = \operatorname*{s-lim}_{n\to\infty} K_n^{\,n}, \qquad K_n := e^{-iH_0 t/(\hbar n)}\, e^{-iVt/(\hbar n)}$$
+
+Физички, ово смењује кратке слободне летове са кратким потенцијалним „ударцима“, а у граници то смењивање репродукује праву еволуцију.
+
+**Корак 2 (композиција језгара).** Језгро производа интегралних оператора је интеграл производа језгара по међутачкама, баш као код множења матрица у коме су суме замењене интегралима (G&S, став 25.12):
+
+$$U_t(y,x) = \lim_{n\to\infty}\int\!\cdots\!\int K_n(y,x_{n-1})\cdots K_n(x_2,x_1)\,K_n(x_1,x)\;dx_1\cdots dx_{n-1}$$
+
+**Корак 3 (убацивање Гаусових језгара).** Пошто $V$ делује множењем, $K_n(y,x) = e^{-iH_0t/(\hbar n)}(y,x)\,e^{-iV(x)t/(\hbar n)}$. Са $x_0 = x$ и $x_n = y$ ово даје
+
+$$U_t(y,x) = \lim_{n\to\infty}\Big(\frac{2\pi i\hbar t}{mn}\Big)^{-nd/2}\int\!\cdots\!\int e^{iS_n/\hbar}\,dx_1\cdots dx_{n-1}, \qquad S_n = \sum_{k=0}^{n-1}\Big(\frac{m}{2}\frac{\lvert x_{k+1}-x_k\rvert^2}{(t/n)^2} - V(x_k)\Big)\frac{t}{n}$$
+
+**Корак 4 (геометријско читање).** Нека је $\varphi_n$ полигонална путања кроз тачке $(kt/n,\,x_k)$. На $k$-том интервалу њена брзина је $(x_{k+1}-x_k)/(t/n)$, па је $S_n$ Риманова сума за дејство путање $\varphi_n$. Интеграција по $n-1$ слободних темена значи интеграцију по простору $P^n_{x,y,t}$ полигоналних путања:
+
+$$U_t(y,x) = \lim_{n\to\infty}\int_{P^n_{x,y,t}} e^{iS_n/\hbar}\,\mathcal{D}\varphi_n, \qquad \mathcal{D}\varphi_n = \Big(\frac{2\pi i\hbar t}{nm}\Big)^{-nd/2} d\varphi_n(\tfrac{t}{n})\cdots d\varphi_n(\tfrac{(n-1)t}{n})$$
+
+Ово је прецизно значење формалног интеграла по путањама изнад (G&S (15.2) → (15.3)). Књига рачуна $V$ на десном крају сваког интервала, што одговара обрнутом редоследу два фактора у $K_n$. Гранична вредност је иста.
+
+> ⚠️ **Честа забуна**: $\mathcal{D}\varphi$ није мера. Нормализација $(2\pi i\hbar t/nm)^{-nd/2}$ нема граничну вредност, а на бесконачнодимензионом простору не постоји Лебегова мера. Смисла има само гранична вредност целог израза. У имагинарном времену ($t = -i\tau$, па $e^{iS/\hbar} \to e^{-S_e/\hbar}$, видети §3Б) осцилаторна тежина постаје позитивна Гаусова тежина, и интеграл по путањама *може* да се учини ригорозним преко Винерове мере (Wiener; напомена 16.8).
+
+### В. Друге коначнодимензионе апроксимације
+
+Простор путања је афини: фиксирајмо било коју путању $\varphi_{xy}$ од $x$ до $y$; тада је свака путања једнака $\varphi_{xy}$ плус „флуктуација“ која се анулира на оба краја:
+
+$$P_{x,y,t} = \varphi_{xy} + P_{0,0,t}, \qquad P^n_{x,y,t} := \varphi_{xy} + \operatorname{span}\{\xi_1,\dots,\xi_n\}$$
+
+Овде је $P_{0,0,t}$ Хилбертов простор (Hilbert; Хилбертов простор је комплетан векторски простор са скаларним производом, бесконачнодимензиони аналогон простора $\mathbb{R}^n$), а $\{\xi_j\}$ је његова ортонормирана база. Важна су два избора:
+
+1. $\varphi_{xy}$ по деловима линеарна, а $\xi_j$ „шеширасти“ сплајнови. Ово враћа полигонално сечење времена изнад.
+2. $\varphi_{xy} = \bar\varphi$ **класична путања** (критична тачка функционала $S$), а $\xi_j$ **сопствене функције хесијана** $S''(\bar\varphi)$. То су „нормални модови“ флуктуација око класичне путање и они покрећу поглавље 16.
+
+Очекује се да гранична вредност, када постоји, не зависи од изабране апроксимације.
+
+### Г. Уопштења (§15.2)
+
+**Интеграл по путањама у фазном простору.** За хамилтонијане $H(x,p)$ који нису квадратни по $p$, интегрише се по путањама положаја $\varphi$ (од $x$ до $y$) *и* по путањама импулса $\pi$ без ограничења:
+
+$$U_t(y,x) = \int e^{\frac{i}{\hbar}\int_0^t \left(\dot\varphi\cdot\pi - H(\varphi,\pi)\right)ds}\,\mathcal{D}\varphi\,\mathcal{D}\pi$$
+
+Експонент је дејство у Хамилтоновом облику $\int(p\,\dot q - H)\,dt$ (видети [Хамилтонову механику](18_hamiltonian_quantum_transition.html)). Извођење користи Тротерову формулу, апроксимацију $e^{-i\epsilon H}\approx 1 - i\epsilon H$ за мало $\epsilon$ и правило композиције симбола псеудодиференцијалних оператора. Када је $H = p^2/2m + V$, Гаусов интеграл по $\pi$ враћа формулу у конфигурационом простору, што је прерушена Лежандрова трансформација.
+
+**Магнетно поље.** Са векторским потенцијалом $A(x)$ и наелектрисањем $e$,
+
+$$H(x,p) = \frac{1}{2m}\big(p - eA(x)\big)^2 + V(x), \qquad L(x,\dot x) = \frac{m}{2}\lvert\dot x\rvert^2 - V(x) + e\,\dot x\cdot A(x)$$
+
+а пропагатор је и даље $\int e^{iS/\hbar}\mathcal{D}\varphi$ са $S = \int_0^t L\,ds$. Постоји једна суптилност. Члан $\int A(\varphi)\cdot\dot\varphi\,ds$ мора да се дискретизује у **средишњој тачки**, $\sum_k A(\frac{x_k+x_{k+1}}{2})\cdot(x_{k+1}-x_k)$, или трапезним правилом, а не у левој или десној крајњој тачки. Разлог је то што су типичне путање у исеченом интегралу грубе: $\lvert x_{k+1}-x_k\rvert \sim \sqrt{t/n}$, па се правила крајњих тачака разликују за $\frac12\sum \nabla A\,(\Delta x)^2$, што не тежи нули. Ово је исти феномен као Итов наспрам Стратоновичевог интеграла (Itô, Stratonovich) у стохастичком рачуну. На квантној страни то одражава чињеницу да $A(x)$ и $p = -i\hbar\nabla$ не комутирају.
+
+### Д. Тротерова формула производа (§15.3)
+
+**Теорема 15.2 (Тротер).** Нека су $A, B$ ограничени, или нека су $A$, $B$ и $A+B$ самоадјунговани и ограничени одоздо. (*Самоадјунгован* оператор је бесконачнодимензиони аналогон симетричне матрице, са реалним спектром. *Ограничен одоздо* значи $\langle\psi, A\psi\rangle \ge -c\lVert\psi\rVert^2$.) Тада за $\operatorname{Re}\lambda \le 0$:
+
+$$e^{\lambda(A+B)} = \operatorname*{s-lim}_{n\to\infty}\big(e^{\lambda A/n}\,e^{\lambda B/n}\big)^n$$
+
+Овде је $\operatorname{s-lim}$ јака гранична вредност: $\lVert A_n\psi - A\psi\rVert \to 0$ за свако $\psi$. Интеграли по путањама користе $\lambda = -it/\hbar$ (унитарна еволуција), а $\lambda = -\beta$ даје топлотну полугрупу која се користи за партиционе функције. Раде и неуниформна сечења.
+
+**Доказ (ограничени случај).** Узмимо $\lambda = 1$, $S_n = e^{(A+B)/n}$, $T_n = e^{A/n}e^{B/n}$. Телескопски идентитет претвара глобалну грешку у суму локалних грешака:
+
+$$S_n^n - T_n^n = \sum_{k=0}^{n-1} T_n^{k}\,(S_n - T_n)\,S_n^{\,n-k-1} \quad\Longrightarrow\quad \lVert S_n^n - T_n^n\rVert \le n\,e^{\lVert A\rVert + \lVert B\rVert}\,\lVert S_n - T_n\rVert$$
+
+Тејлоров развој (Taylor) даје $S_n - T_n = -\frac{1}{2n^2}[A,B] + O(n^{-3})$, па је укупна грешка $O(1/n)$. Речима, локална грешка $O(1/n^2)$ у $n$ корака даје глобалну грешку $O(1/n)$. Неограничени случај захтева више рада (књига упућује на литературу).
+
+> 🎯 **Зашто је ово занимљиво математичару**: Ово је раздвајање оператора које се користи у нумеричком решавању парцијалних диференцијалних једначина (Лијево раздвајање, Lie). Исто књиговодство „локална грешка × број корака“ доказује конвергенцију Ојлеровог метода (Euler) за обичне диференцијалне једначине, а симетрична верзија $e^{A/2n}e^{B/n}e^{A/2n}$ (Странгово раздвајање, Strang) смањује грешку на $O(1/n^2)$. Провера: ако је $[A,B]=0$, онда је $S_n = T_n$ и формула је тачна за свако $n$.
+
+> 🔗 **Додирне тачке са математиком**: теорија оператора (експоненцијали некомутирајућих оператора, јака конвергенција), Фуријеова анализа (Fourier; Гаусово језгро слободне еволуције), нумеричка анализа (раздвајање оператора), теорија мере (нема Лебегове мере на простору путања; Винерова мера у имагинарном времену), Лагранжева и Хамилтонова механика (дејство, облик у фазном простору), стохастички рачун (правило средишње тачке).
+
+---
+
+## 🔭 2. Семикласична анализа I: стационарна фаза, пропагатори, Гринове функције (гл. 16.1–16.2)
+
+### А. Основна идеја и мали параметар
+
+**Семикласична анализа** налази асимптотику квантних величина (пропагатора, енергетских нивоа) када $\hbar/S_{\mathrm{typ}} \to 0$, где је $S_{\mathrm{typ}}$ типично класично дејство, и изражава их преко класичних величина. Рецепт је: интеграл по путањама + стационарна фаза, примењени формално у бесконачној димензији. Критичне тачке су тада класичне путање, а хесијани постају *диференцијални оператори*. Зато су потребна два нова алата: детерминанте оператора (§25.12) и варијациони рачун (гл. 26).
+
+Пошто $\hbar$ има јединице, „$\hbar \to 0$“ значи: скалирајмо. Нека је $g \approx \sup\lvert V\rvert$ величина потенцијала, а $L \approx g/\sup\lvert\nabla V\rvert$ његова дужинска скала. У променљивој $x' = x/L$:
+
+$$H = g\,H', \qquad H' = -\frac{\hbar'^2}{2m'}\Delta_{x'} + V'(x'), \qquad V'(x') = g^{-1}V(Lx'), \qquad \frac{\hbar'}{\sqrt{m'}} = \frac{\hbar}{L\sqrt{mg}}$$
+
+Сада $V'$ има јединичну величину и мења се на јединичној скали, а $\hbar'/\sqrt{m'}$ је бездимензиони број. Провера из књиге: за $V \sim 100\,me^4/\hbar^2$ (100 пута већи од атомске јединице енергије) који се мења на скали Боровог радијуса (Bohr) $L = \hbar^2/(me^2)$, тај број је $1/10$. Од сада је све бездимензионо и „$\hbar$“ значи овај мали број.
+
+### Б. Метод стационарне фазе (теор. 16.1)
+
+Посматрајмо $I(\hbar) = \int_{\mathbb{R}^d} f(\varphi)\,e^{iS(\varphi)/\hbar}\,d\varphi$, где је $f \in C_0^\infty$ (глатка, са компактним носачем), а $S$ глатка и реална.
+
+**Теорема 16.1.** (1) Ако $\operatorname{supp} f$ не садржи ниједну критичну тачку функције $S$, онда је $I(\hbar) = O(\hbar^N)$ за свако $N$. (2) Ако $\operatorname{supp} f$ садржи тачно једну критичну тачку $\bar\varphi$ и она је недегенерисана ($\nabla S(\bar\varphi) = 0$, а хесијанска матрица $S''(\bar\varphi)$ је инвертибилна), онда када $\hbar \to 0$
+
+$$I(\hbar) = (2\pi\hbar)^{d/2}\,\lvert\det S''(\bar\varphi)\rvert^{-1/2}\,e^{\frac{i\pi}{4}\operatorname{sgn} S''(\bar\varphi)}\,f(\bar\varphi)\,e^{iS(\bar\varphi)/\hbar}\,\big[1 + O(\hbar)\big]$$
+
+Интеграл контролише једна тачка. Његова вредност је (Гаусова ширина)$^d$ × (кривина фазе)$^{-1/2}$ × подинтегрална функција у тој тачки.
+
+> 📌 **Индекс параметара**:
+> * $S$: фазна функција; $\bar\varphi$: њена критична тачка
+> * $S''(\bar\varphi)$: хесијанска матрица (други изводи) у $\bar\varphi$
+> * $\operatorname{sgn} A$: број позитивних минус број негативних сопствених вредности симетричне матрице $A$
+> * $(2\pi\hbar)^{d/2}$: подинтегрална функција је кохерентна само у коцки странице $\sim\sqrt\hbar$ око $\bar\varphi$
+
+**Идеје доказа.** *Део (1), парцијална интеграција:* оператор $L = \frac{\hbar}{i}\frac{\nabla S}{\lvert\nabla S\rvert^2}\cdot\nabla$ задовољава $L\,e^{iS/\hbar} = e^{iS/\hbar}$. Убацимо $L^N$ и пребацимо га на $f$. Сваки корак даје фактор $\hbar$, а $\lvert\nabla S\rvert$ је ограничен одоздо на $\operatorname{supp} f$. *Део (2), формална верзија:* сменимо $\varphi = \bar\varphi + \sqrt{\hbar}\,\alpha$, тако да је $S(\varphi)/\hbar = S(\bar\varphi)/\hbar + \frac12\alpha^T S''(\bar\varphi)\alpha + O(\sqrt\hbar\lvert\alpha\rvert^3)$, и искористимо Френелов интеграл
+
+$$\lim_{R\to\infty}\int_{\lvert\alpha\rvert\le R} e^{\,i\alpha^T S''(\bar\varphi)\alpha/2}\,d\alpha = (2\pi)^{d/2}\,\lvert\det S''(\bar\varphi)\rvert^{-1/2}\,e^{\,i\pi\operatorname{sgn} S''(\bar\varphi)/4}$$
+
+Дијагонализујмо $S''$: сваки сопствени правац са сопственом вредношћу $\mu$ доприноси са $\sqrt{2\pi/\lvert\mu\rvert}\,e^{\pm i\pi/4}$. Сама Френелова формула добија се **аналитичким продужењем** конвергентног Гаусовог интеграла $\int e^{-a\alpha^TS''\alpha/2}d\alpha$ са $\operatorname{Re}a>0$ на $a = -i$, уз пажљив избор гране квадратног корена. Формални аргумент није ригорозан, јер интеграли остатка дивергирају. *Део (2), ригорозна верзија:* **Морсова лема** даје смену променљивих $\Phi$ (са $\Phi(\bar\varphi) = \bar\varphi$ и $D\Phi(\bar\varphi) = 1$) која чини $S$ *тачно* квадратном близу $\bar\varphi$. Затим **Планшерелова формула** (Plancherel) $\int ab = \int \hat a(\xi)\hat b(-\xi)\,d\xi$ и експлицитна Фуријеова трансформација Гаусовог „чирпа“ дају резултат:
+
+$$\widehat{e^{\,ix^TAx/(2\hbar)}}(\xi) = \hbar^{d/2}\,\lvert\det A\rvert^{-1/2}\,e^{i\pi\operatorname{sgn}A/4}\,e^{-i\hbar\,\xi^TA^{-1}\xi/2}$$
+
+Последњи фактор је $1 + O(\hbar\lvert\xi\rvert^2)$.
+
+> 💡 **Лапласов метод (реална верзија)**: За $\int f e^{-S/\hbar}$ доминирају минимуми функције $S$ и не појављује се фаза: $\int f e^{-S/\hbar} \approx (2\pi\hbar)^{d/2}(\det S''(\bar\varphi))^{-1/2} f(\bar\varphi) e^{-S(\bar\varphi)/\hbar}$. *Мали пример (Стирлинг, Stirling)*: $n! = \int_0^\infty x^n e^{-x}dx = n^{n+1}\int_0^\infty e^{-n(s - \ln s)}ds$. Овде $1/\hbar \leftrightarrow n$ и $S(s) = s - \ln s$, која има минимум у $s=1$, са $S(1) = 1$ и $S''(1) = 1$. Отуда $n! \approx n^{n+1}\sqrt{2\pi/n}\,e^{-n} = \sqrt{2\pi n}\,(n/e)^n$.
+
+### В. Семикласични пропагатор
+
+Убацимо, формално, интеграл по путањама у формулу стационарне фазе:
+
+$$e^{-iHt/\hbar}(y,x) = \sum_{\bar\varphi}\, M_{\bar\varphi}\,\big(\det S''(\bar\varphi)\big)^{-1/2}\,e^{iS(\bar\varphi)/\hbar}\,\big(1 + O(\sqrt\hbar)\big)$$
+
+Сума иде по критичним тачкама функционала $S$, тј. по **класичним путањама** од $x$ до $y$ за време $t$. $M_{\bar\varphi}$ је нормализациона константа за коју се претпоставља да не зависи од $\bar\varphi$ и $V$. Хесијан (друга варијација) на класичној путањи је Шредингеров оператор по временској променљивој $s$:
+
+$$S''(\bar\varphi) = -m\,\partial_s^2 - \nabla^2 V(\bar\varphi(s)), \qquad \xi(0) = \xi(t) = 0$$
+
+Он делује на $L^2([0,t];\mathbb{R}^d)$, простору квадратно интеграбилних функција $\xi$ на $[0,t]$, са нултим граничним условима, јер варијације морају да оставе крајње тачке фиксним. Овде је $\nabla^2V$ хесијанска матрица потенцијала $V$ израчуната дуж путање.
+
+**Калибрација слободном честицом.** За $V = 0$ једина критична тачка је права линија $\varphi_0(s) = x + (y-x)s/t$, са $S_0(\varphi_0) = m\lvert y-x\rvert^2/2t$ и $S_0''(\varphi_0) = -m\partial_s^2$. Поређење са тачним слободним језгром фиксира $M = (\det(-m\partial_s^2))^{1/2}(2\pi i\hbar t/m)^{-d/2}$, па је:
+
+$$e^{-iHt/\hbar}(y,x) = \sum_{\bar\varphi} \Big(\frac{2\pi i\hbar t}{m}\Big)^{-d/2}\left(\frac{\det(-m\partial_s^2)}{\det S''(\bar\varphi)}\right)^{1/2} e^{iS(\bar\varphi)/\hbar}\,\big(1 + O(\sqrt\hbar)\big)$$
+
+Ово је G&S (16.6). Квантни пропагатор је сума израза $e^{iS(\bar\varphi)/\hbar}$ по класичним путањама $\bar\varphi$, при чему је сваки сабирак отежан тиме колико је дејство „круто“ око те путање (количником детерминанти).
+
+**Полуригорозно извођење (нормални модови).** Користимо апроксимацију 2 из §1В: $\varphi^{(n)} = \bar\varphi + \sum_{j=1}^n a_j\xi_j$ са $S''(\bar\varphi)\xi_j = \mu_j\xi_j$. Тада је $S(\varphi^{(n)}) = S(\bar\varphi) + \frac12\sum_j\mu_j a_j^2 + O(\lvert a\rvert^3)$, а $n$ Френелових интеграла даје $C_n(2\pi i\hbar)^{n/2}(\mu_1\cdots\mu_n)^{-1/2}e^{iS(\bar\varphi)/\hbar}$. Непознате константе $C_n$ скраћују се у количнику са слободним пропагатором, што оставља $\prod_j \mu_j^{(0)}/\mu_j$. Тај производ конвергира иако сваки $\prod_j\mu_j$ дивергира.
+
+### Г. Детерминанте оператора и Јакобијева једначина (§25.12)
+
+Сопствене вредности оператора $-\partial_s^2 + q(s)$ на $[0,T]$ са нултим граничним вредностима расту као $(\pi n/T)^2$, па је обичан производ сопствених вредности бесконачан. Постоје два лека:
+
+$$\det A := e^{-\zeta_A'(0)}, \quad \zeta_A(s) = \sum_{\lambda\in\sigma(A)}\lambda^{-s}; \qquad\qquad \frac{\det A}{\det B} = \frac{\det J_A(T)}{\det J_B(T)}$$
+
+Лева формула је **зета-регуларизација**. Ред конвергира за велико $\operatorname{Re}s$ и аналитички се продужава до $s = 0$. За позитивну матрицу она враћа обичну детерминанту, јер је $-\zeta'(0) = \sum\ln\lambda$. Продужење се обично изводи преко **топлотног језгра** (Мелинова трансформација (Mellin), заснована на $\lambda^{-s} = \frac{1}{\Gamma(s)}\int_0^\infty t^{s-1}e^{-t\lambda}dt$):
+
+$$\zeta_A(s) = \frac{1}{\Gamma(s)}\int_0^\infty t^{s-1}\,\operatorname{Tr}e^{-tA}\,dt$$
+
+Траг $\operatorname{Tr}e^{-tA} = \int e^{-tA}(x,x)\,dx$ лакши је за руковање од $\operatorname{Tr}A^{-s}$. Количници детерминанти су још бољи: $\det A/\det B = \det(AB^{-1})$ често има смисла без икакве регуларизације (напомена 25.72). Десна формула (G&S (25.54), позната као **Гељфанд–Јагломова формула**) важи за операторе Шредингеровог типа $A, B$ на $L^2([0,T];\mathbb{R}^d)$ са нултим граничним вредностима. $J_A$ је матрично решење димензије $d\times d$ почетног проблема
+
+$$A\,J_A = 0, \qquad J_A(0) = 0, \qquad \dot J_A(0) = \mathbb{1}$$
+
+Дакле, количник две бесконачнодимензионе детерминанте рачуна се решавањем **једне линеарне обичне диференцијалне једначине**. То је уверљиво јер $A$ има сопствену вредност $0$ тачно када неко ненула решење једначине $A\xi = 0$ са $\xi(0)=0$ задовољава и $\xi(T)=0$, тј. тачно када је $\det J_A(T) = 0$ (задатак 25.74). За $A = S''(\bar\varphi)$, $J_A$ је **Јакобијева матрица**, $J(s) = \partial\varphi_v(s)/\partial v$, која мери како се класична путања у тренутку $s$ помера када се промени почетна брзина $v$.
+
+### Д. Решен пример: хармонијски осцилатор (тачно)
+
+Узмимо $d = 1$ и $V = \frac12 m\omega^2x^2$. Хесијан $S'' = -m\partial_s^2 - m\omega^2$ исти је за сваку путању, а развој је тачан јер је $S$ квадратно. Гељфанд–Јаглом: $-m\ddot J - m\omega^2J = 0$, $J(0)=0$, $\dot J(0)=1$ даје $J(s) = \sin(\omega s)/\omega$, док слободни оператор даје $J_0(s) = s$. Дакле, $\det(-m\partial_s^2)/\det S'' = \omega t/\sin\omega t$. Класично дејство (задатак 16.11 из књиге, са враћеном масом) је
+
+$$S_0(x,y,t) = \frac{m\omega}{2\sin\omega t}\Big[(x^2+y^2)\cos\omega t - 2xy\Big]$$
+
+и (16.6) даје, за $0 < t < \pi/\omega$, тачно **Мелерово језгро** (Mehler):
+
+$$e^{-iHt/\hbar}(y,x) = \Big(\frac{m\omega}{2\pi i\hbar\sin\omega t}\Big)^{1/2}\exp\Big(\frac{im\omega}{2\hbar\sin\omega t}\big[(x^2+y^2)\cos\omega t - 2xy\big]\Big)$$
+
+*Провера:* када $\omega\to0$, $\sin\omega t \approx \omega t$ и $\cos\omega t \to 1$, па добијамо слободно Гаусово језгро. *Геометрија:* у $t = \pi/\omega$ предфактор експлодира. Свака класична путања која полази из $x$, ма која била њена почетна брзина, стиже у $-x$ у тренутку $\pi/\omega$, па је $-x$ **конјугована тачка** и $J(\pi/\omega) = 0$. После ње је једна сопствена вредност хесијана негативна, и преко $\operatorname{sgn}$ у теор. 16.1 пропагатор добија фазу $e^{-i\pi/2}$ за сваку пређену конјуговану тачку. По Морсовој теореми о индексу (G&S, теор. 26.26), број негативних сопствених вредности хесијана једнак је броју конјугованих тачака.
+
+### Ђ. Гринова функција у семикласичној граници (§16.2)
+
+**Гринова функција** оператора $A$ је интегрално језгро његове **резолвенте** $(A-z)^{-1}$: $G_A(x,y,z) = (A-z)^{-1}(y,x)$. Њени полови по $z$ су сопствене вредности. За самоадјунгован $A$ она је временска Лапласова трансформација пропагатора:
+
+$$(A - z)^{-1} = \frac{i}{\hbar}\int_0^\infty e^{-iAt/\hbar}\,e^{izt/\hbar}\,dt \qquad (\operatorname{Im}z > 0)$$
+
+*Провера:* подинтегрална функција је $e^{-i(A-z)t/\hbar}$, која опада јер је $\operatorname{Im}z > 0$, а интеграција даје $\frac{\hbar}{i}(A-z)^{-1}$. Убацимо (16.6), ставимо $z = E + i0$ и применимо стационарну фазу **по други пут**, сада по променљивој $t$. Фаза $S_0(x,y,t) + Et$ је стационарна када је
+
+$$\frac{\partial S_0}{\partial t}(x,y,\bar t) = -E$$
+
+а класична путања трајања $\bar t$ је тада путања **енергије** $E$ (лема 16.13). Резултат, G&S (16.7), гласи:
+
+$$(H-E)^{-1}(y,x) \approx \frac{i}{\hbar}\sum_{\omega_E} D_{\omega_E}^{1/2}\,e^{iW_{\omega_E}(x,y,E)/\hbar}, \qquad W(x,y,E) = \big(S_0(x,y,t) + Et\big)\big\rvert_{t=\bar t}$$
+
+> 📌 **Индекс параметара**:
+> * $\omega_E$: класичне путање од $x$ до $y$ при фиксној енергији $E$ (било ког трајања)
+> * $S_0(x,y,t)$: дејство класичне путање од $x$ до $y$ за време $t$
+> * $W$: Лежандрова трансформација функције $S_0$ по $t$, **редуковано дејство** $W = \int_{\omega_E}k\cdot dx$
+> * $k = m\dot\varphi$: импулс; $D_{\omega_E}$: амплитуда изграђена од других извода функције $W$
+
+Амплитуда је дата лемом 16.3:
+
+$$D_{\omega_E} = \Big(\frac{1}{2\pi i\hbar}\frac{\partial^2S_0}{\partial t^2}\Big)^{d-1}\det\Big(\frac{\partial^2W}{\partial x\,\partial y}\frac{\partial^2W}{\partial E^2} - \frac{\partial^2W}{\partial x\,\partial E}\frac{\partial^2W}{\partial y\,\partial E}\Big) \;\overset{d=1}{=}\; -\frac{\partial^2W}{\partial x\,\partial E}\frac{\partial^2W}{\partial y\,\partial E}$$
+
+У $d$ димензија последњи производ је $d\times d$ матрица $(\partial_{x_i}\partial_EW)(\partial_{y_j}\partial_EW)$. *Метод:* Гељфанд–Јаглом заједно са формулом (16.13) ниже даје $\frac{\det(-m\partial_s^2)}{\det S''(\bar\varphi)} = \left(\frac{t}{m}\right)^d\det\left(-\frac{\partial^2 S_0}{\partial x\partial y}\right)$. Затим правило ланца за Лежандрову трансформацију обавља остало (став 16.4): $\partial_E W = t$ и $\partial_E^2 W = -(\partial_t^2 S_0)^{-1}$. Лежандрова дуалност обрће друге изводе, као и код конвексних функција. У $d=1$ члан $\partial_x\partial_y W$ отпада. Диференцирање Хамилтон–Јакобијеве једначине $h(x, -\partial_x W) = E$ по $y$ даје $\frac{\partial h}{\partial k}\,\partial_x\partial_yW = 0$, а $\partial h/\partial k$ је брзина, која је различита од нуле.
+
+> 🔗 **Додирне тачке са математиком**: асимптотска анализа (стационарна фаза, Лапласов метод, Морсова лема), Фуријеова анализа (Планшерел, Гаусови чирпови), спектрална теорија Штурм–Лиувилових оператора, функционалне детерминанте (зета-функција, Гељфанд–Јаглом), обичне диференцијалне једначине (Јакобијева једначина), конвексна анализа (Лежандрова трансформација), Морсова теорија (индекс = број конјугованих тачака).
+
+---
+
+## 🎼 3. Семикласична анализа II: квантизација, основна стања и геометрија дејства (гл. 16.3–16.6)
+
+### А. Бор–Зомерфелдова квантизација (§16.3)
+
+Узмимо $d = 1$ и потенцијалну јаму. Сопствене вредности оператора $H$ су полови пресликавања $E\mapsto(H-E)^{-1}(y,x)$, па у (16.7) убацујемо класичне путање од $x$ до $y$ при енергији $E$. Има их бесконачно много: „примитивна“ путања $\varphi_{xy}$ (четири такве, према почетном и крајњем смеру), плус $n$ додатних кругова периодичне орбите $\alpha$ енергије $E$: $\varphi_n = \varphi_{xy} \pm n\alpha$. Редукована дејства се сабирају:
+
+$$W_{\varphi_n} = W_{\varphi_{xy}} + n\oint_\alpha k\,dx, \qquad \oint_\alpha k\,dx = \int_0^T\big(L(\alpha,\dot\alpha) + E\big)ds$$
+
+Овде је $T$ период орбите $\alpha$. Друга једнакост користи одржање енергије $\frac{m}{2}\dot\alpha^2 + V(\alpha) = E$, што даје $L + E = m\dot\alpha^2 = k\,\dot\alpha$. За амплитуде, $\partial_xW = \mp\sqrt{2m(E-V(x))}$ и $\partial_yW = \pm\sqrt{2m(E-V(y))}$, па је $D = -m^2/(k(x)k(y))$, где је $k(x) = \pm\sqrt{2m(E-V(x))}$ локални импулс. У **повратној тачки** $k$ пролази кроз $0$ и мења знак: замислите да $k$ живи на Римановој површи квадратног корена и прелази на други лист. Један круг има две повратне тачке, па је $D^{1/2}_{\varphi_n} = (-1)^n D^{1/2}_{\varphi_{xy}}$, што је фаза $e^{-i\pi}$ по кругу. Сабирањем геометријског реда:
+
+$$G_E(y,x) \approx \sum_{n=0}^\infty N\,e^{\,i\left(W_{\varphi_{xy}}/\hbar + n\left(\oint_\alpha k\,dx/\hbar - \pi\right)\right)} = \frac{N\,e^{iW_{\varphi_{xy}}/\hbar}}{1 - e^{\,i\left(\oint_\alpha k\,dx/\hbar - \pi\right)}}$$
+
+Пол постоји тачно када се именилац анулира, што даје **Бор–Зомерфелдов услов квантизације** (Bohr–Sommerfeld):
+
+$$\oint_{\alpha} k\,dx = 2\pi\hbar\Big(j + \frac12\Big), \qquad j = 0, 1, 2, \dots$$
+
+Енергија улази преко орбите $\alpha = \alpha(E)$, па је ово једначина за енергетске нивое која користи само класичне податке.
+
+> 💡 **Интуиција**: $\oint k\,dx$ је **површина** коју орбита обухвата у фазној равни $(x,k)$. Свако квантно стање заузима површину $2\pi\hbar$ у фазном простору, а $\frac12$ потиче од фаза двеју повратних тачака. *Решен пример (задатак 16.5)*: за $V = \frac12m\omega^2x^2$ орбита је елипса $\frac{k^2}{2m} + \frac{m\omega^2x^2}{2} = E$, са полуосама $\sqrt{2mE}$ и $\sqrt{2E/m\omega^2}$ и површином $2\pi E/\omega$. Отуда $E_j = \hbar\omega(j + \frac12)$, што је **тачно**.
+
+### Б. Енергија основног стања преко имагинарног времена (§16.4)
+
+Нека $V(x)\to\infty$ када $\lvert x\rvert\to\infty$ (потенцијал који заробљава), тако да је спектар дискретан: $E_0 < E_1 \le \dots \to \infty$. Дефинишимо **партициону функцију** и **слободну енергију** (видети [квантну статистику](28_qm_statistics_open_systems.html)):
+
+$$Z(\beta) = \operatorname{tr} e^{-\beta H} = \sum_n e^{-\beta E_n}, \qquad F(\beta) = -\frac{1}{\beta}\ln Z(\beta) \;\xrightarrow{\ \beta\to\infty\ }\; E_0$$
+
+Гранична вредност важи јер је $F(\beta) = E_0 - \frac1\beta\ln\big(1 + \sum_{n\ge1}e^{-\beta(E_n - E_0)}\big)$, а када $\beta\to\infty$ (температура $1/\beta\to 0$) систем се замрзава у свом основном стању. Књига за ово наводи Фајнман–Кацову теорему (Feynman–Kac) из §18.3. Затим запишимо $Z$ као **интеграл по путањама у имагинарном времену** (задатак 15.1). **Виковом ротацијом** (Wick) $t = -i\tau$ (реално време замењено имагинарним) тежина $e^{iS/\hbar}$ постаје $e^{-S_e/\hbar}$, а траг значи интеграцију језгра по $y = x$, тј. по периодичним путањама:
+
+$$Z(\tau/\hbar) = \int_{\varphi(0)=\varphi(\tau)} e^{-S_e(\varphi)/\hbar}\,\mathcal{D}\varphi, \qquad S_e(\varphi) = \int_0^\tau\Big(\frac{m}{2}\lvert\dot\varphi\rvert^2 + V(\varphi)\Big)ds$$
+
+**Еуклидско дејство** $S_e$ има $+V$. Његове критичне тачке решавају $m\ddot\varphi = +\nabla V(\varphi)$, тј. Њутнов закон (Newton) у **обрнутом потенцијалу** $-V$. Ова слика је кључ за поглавље 17. Лапласов метод (G&S (16.12)), са сумом по минималним путањама $\omega$ дејства $S_e$ и константом $N$, даје
+
+$$Z(\tau/\hbar) \approx \sum_{\omega} N\,B_\omega^{1/2}\,e^{-S_e(\omega)/\hbar}, \qquad B_\omega = \frac{\det S_0''(\omega_0)}{\det S_e''(\omega)}, \qquad S_0(\varphi) = \int_0^\tau\frac m2\lvert\dot\varphi\rvert^2$$
+
+*Рачун ($d=1$, један минимум у $x_0$, $V''(x_0) = m\omega^2$).* Минимална путања је константна, $\omega(s)\equiv x_0$ (стоји на врху брда потенцијала $-V$), са $S_e = \tau V(x_0)$ и $S_e'' = -m\partial_s^2 + m\omega^2$. Гељфанд–Јаглом са $J(s) = \sinh(\omega s)/\omega$ наспрам $J_0(s) = s$ даје $B = \omega\tau/\sinh(\omega\tau) = 2\omega\tau/(e^{\omega\tau} - e^{-\omega\tau})$. Његов квадратни корен садржи $e^{-\omega\tau/2}$, што у $F = -\frac{\hbar}{\tau}\ln Z$ постаје $+\frac{\hbar\omega}{2}$. Када $\tau\to\infty$:
+
+$$E_0 \approx V(x_0) + \frac{1}{2}\hbar\omega, \qquad \omega = \sqrt{V''(x_0)/m}$$
+
+Ово је класична минимална енергија плус енергија нулте тачке хармонијског осцилатора који најбоље апроксимира дно јаме. То сугерише да је ниско лежећи спектар приближно спектар тог осцилатора.
+
+### В. Дејство критичне путање (§16.5)
+
+Нека је $S_0(x,y,t) := S(\bar\varphi)$ дејство класичне путање од $x$ до $y$ за време $t$, посматрано као **функција њених крајњих тачака и трајања**, и нека је $k(s) = \partial L/\partial\dot\varphi$ импулс. Основне чињенице су:
+
+$$\frac{\partial S_0}{\partial x} = -k(0), \qquad \frac{\partial S_0}{\partial y} = k(t), \qquad \frac{\partial^2 S_0}{\partial x\,\partial y} = -m\,J(t)^{-1}, \qquad \frac{\partial S_0}{\partial t} = -h\Big(y, \frac{\partial S_0}{\partial y}\Big)$$
+
+* **Лема 16.9** (прве две формуле): диференцирамо под интегралом и парцијално интегришемо. Унутрашњи члан је Ојлер–Лагранжев израз, који се анулира на класичној путањи, па преживљавају само гранични чланови, а $\partial\bar\varphi/\partial x$ је једнако $1$ у $s=0$ и $0$ у $s=t$.
+* **(16.13)** (трећа формула): $\partial k(0)/\partial y$ је инверз величине $\partial y/\partial k(0) = J(t)/m$, осетљивости крајње тачке на почетни импулс. **Став 16.10**: ако је $y$ **конјугована** тачки $x$ ($J(t)$ сингуларна, па се класичне путање из $x$ поново фокусирају у $y$), онда је $\det\partial_x\partial_y S_0 = \infty$. За осцилатор је $\partial_x\partial_yS_0 = -m\omega/\sin\omega t$, што је бесконачно у $t = n\pi/\omega$.
+* **Лема 16.12** (Хамилтон–Јакоби, четврта формула; $h$ је класични хамилтонијан): продужење временског интервала помера услов у крајњој тачки, а гранични чланови се слажу у $-(k\cdot\dot{\bar\varphi} - L) = -h$.
+
+*Добитак (Ван Флеков облик, Van Vleck).* Комбиновањем (16.13) са Гељфанд–Јагломом, (16.6) се преписује користећи **само класичну функцију** $S_0(x,y,t)$:
+
+$$e^{-iHt/\hbar}(y,x) \approx \sum_{\bar\varphi}(2\pi i\hbar)^{-d/2}\Big[\det\Big(-\frac{\partial^2 S_0}{\partial x\,\partial y}\Big)\Big]^{1/2} e^{iS_0(x,y,t)/\hbar}$$
+
+Ово је такозвана Ван Флекова формула (књига не користи тај назив). *Провера:* за осцилатор је $-\partial_x\partial_yS_0 = m\omega/\sin\omega t$, што репродукује Мелеров предфактор из §2Д.
+
+**Од времена до енергије.** Лежандрова трансформација (16.15) дефинише редуковано дејство, које задовољава *временски независну* Хамилтон–Јакобијеву једначину (лема 16.14):
+
+$$W(x,y,E) = \big(S_0 + Et\big)\big\rvert_{\partial_tS_0 = -E} = \int_{\bar\varphi}k\cdot dx, \qquad h\Big(x, -\frac{\partial W}{\partial x}\Big) = E$$
+
+За $h = \lvert k\rvert^2/2m + V$ последња једначина гласи $\lvert\nabla W\rvert^2 = 2m(E - V)$, што је **једначина ејконала** геометријске оптике са „индексом преламања“ $\sqrt{2m(E-V)}$. То директно упућује на геодезијске линије.
+
+### Г. Веза са геодезијским линијама (§16.6)
+
+**Теорема 16.15 (Јакоби).** У класично дозвољеној области $\{V \le E\}$, класична трајекторија енергије $E$ је, после репараметризације, геодезијска линија Риманове метрике
+
+$$\langle u, v\rangle_x = 2\big(E - V(x)\big)_+\,u\cdot v, \qquad f_+ := \max(f, 0)$$
+
+Честица се креће као светлосни зрак у средини чији је индекс преламања $\sqrt{2(E-V)}$ велик тамо где је потенцијал низак. Ово је Фермаов принцип (Fermat) за механику (Мопертијев принцип (Maupertuis) у Јакобијевом облику).
+
+*Идеја доказа (два корака).* (1) На енергетској љусци $M = \{\varphi: \frac m2\lvert\dot\varphi\rvert^2 + V(\varphi) \equiv E\}$ имамо $L = m\lvert\dot\varphi\rvert^2 - E$ и $m\lvert\dot\varphi\rvert^2 = \lvert\dot\varphi\rvert\sqrt{2m(E - V(\varphi))}$. Дакле, до на константу, дејство на $M$ једнако је **функционалу дужине**
+
+$$\mathcal{L}(\varphi) = \int \sqrt{2m\big(E - V(\varphi)\big)}\;\lvert\dot\varphi\rvert\,ds$$
+
+што је дужина у горњој метрици помножена константом $\sqrt m$ (константе не мењају геодезијске линије). (2) Дужина не зависи од параметризације, а свака путања у $\{V<E\}$ може да се репараметризује (решавањем обичне диференцијалне једначине за ново време) тако да има енергију $E$. Отуда се критичне тачке дужине и дејства поклапају као криве. Задатак 16.16 тражи да проверите да је Ојлер–Лагранжева једначина функционала $\mathcal L$ на $M$ Њутнова једначина.
+
+> 🎯 **Зашто је ово занимљиво математичару**: Јакобијева метрика $e^{2u}\lvert dx\rvert^2$ са $e^{2u} = 2(E-V)$ је *конформно равна*, исте врсте као метрика Поенкареовог диска (Poincaré) $4\lvert dz\rvert^2/(1-\lvert z\rvert^2)^2$ ([Поенкареове криве](02_poincare_curves.html)). У 2D њена Гаусова кривина је $K = -e^{-2u}\Delta u$, а суседне геодезијске линије задовољавају једначину Јакобијевог поља $\ddot J + KJ = 0$ (по дужини лука). Позитивна кривина их поново фокусира (конјуговане тачке, као у §3В), а негативна их раздваја, што је геометријски извор хаотичне динамике ([кривина и Гаус–Боне](06_gauss_bonnet.html)). Механичка Јакобијева једначина $S''(\bar\varphi)J = 0$ и геометријска су обе једначине друге варијације. У *забрањеној* области $\{V > E\}$ аналогна метрика $2(V-E)_+\lvert dx\rvert^2$ је **Агмонова метрика**, која мери тунеловање (§5А).
+
+> 🔗 **Додирне тачке са математиком**: симплектичка геометрија (површина у фазном простору), Риманове површи (гране функције $\sqrt{E-V}$), Лапласов метод, варијациони рачун (прва и друга варијација, конјуговане тачке), парцијалне диференцијалне једначине (Хамилтон–Јакобијева и једначина ејконала), Лежандрова трансформација, Риманова геометрија (Јакобијева метрика, конформне метрике, кривина, геодезијске линије), обичне диференцијалне једначине (Јакобијева једначина).
+
+---
+
+## ⏳ 4. Резонанције I: комплексна деформација (гл. 17.1–17.3)
+
+### А. Основна идеја
+
+**Резонанција** је *метастабилно* стање: дуго се понаша као везано стање (нормализабилно сопствено стање), а затим се распада. Строго говорећи, оно припада непрекидном спектру, па је стање расејања, а самоадјунговани $H$ тамо нема сопствену вредност. Многа стања која се у једноставним моделима третирају као везана (на пример побуђена атомска стања, која се распадају емисијом фотона; видети [фотоне и зрачење](29_qm_photons_qed_rg.html), гл. 23 књиге) заправо су резонанције. Слоган гласи: „резонанција је сопствена вредност која се померила у комплексну раван“:
+
+$$z_* = E_r - i\Gamma, \qquad e^{-iz_*t/\hbar} = e^{-iE_rt/\hbar}\,e^{-\Gamma t/\hbar}$$
+
+Реални део $E_r$ је енергија. Имагинарни део $-\Gamma < 0$ чини да стање опада, а његово време живота је реда $\hbar/\Gamma$. Самоадјунговани оператор не може имати комплексне сопствене вредности, па је метод да се $H$ деформише у *несамоадјунговани* оператор $H(\theta)$ чији их спектар показује.
+
+### Б. Комплексна деформација и комплексно скалирање
+
+**Дефиниција 17.1.** Фамилија $H(\theta)$, $\lvert\theta\rvert<\epsilon$, је **комплексна деформација** оператора $H$ ако је $H(0) = H$, пресликавање $\theta\mapsto H(\theta)$ аналитичко и за реално $\theta$
+
+$$H(\theta) = U(\theta)^{-1}\,H\,U(\theta)$$
+
+где је $U(\theta)$, $\theta\in\mathbb{R}$, једнопараметарска унитарна група (унитаран = чува норму, аналогон ортогоналне матрице) која оставља домен оператора $H$ инваријантним. За реално $\theta$, $H(\theta)$ је унитарно еквивалентан са $H$ и има исти спектар. За комплексно $\theta$ није самоадјунгован, и део његовог спектра може да се помери.
+
+**Дилатације.** Главни пример је $U(\theta)\psi(x) = e^{d\theta/2}\psi(e^\theta x)$, унитарна верзија скалирања $x\mapsto e^\theta x$. Конјугација њиме даје
+
+$$H(\theta) = e^{-2\theta}\Big(-\frac{\hbar^2}{2m}\Delta\Big) + V(e^{\theta}x)$$
+
+Књига пише $U(\theta)^{-1}HU(\theta)$. Са $U$ дефинисаним као горе, ова формула је заправо $U(\theta)HU(\theta)^{-1}$. Две конвенције се разликују за $\theta\mapsto-\theta$, и ништа не зависи од избора. Ако се $\theta\mapsto V(e^\theta x)$ аналитички продужава (као оператори из Собољевљевог простора (Sobolev) $H^2$ у $L^2$; такви $V$ зову се **дилатационо аналитички**), ово је комплексна деформација. Метод је познат као *комплексно скалирање* (Агилар–Балслев–Комбова теорија, Aguilar–Balslev–Combes).
+
+**Пример (водоник).** $H_\theta = e^{-2\theta}\big(-\frac{\hbar^2}{2m}\Delta\big) - e^{-\theta}\frac{\alpha}{\lvert x\rvert}$ има
+
+$$\sigma(H_\theta) = \{e_j^{\mathrm{hydr}}\}\cup e^{-2i\operatorname{Im}\theta}[0,\infty)$$
+
+Сопствене вредности $e_j^{\mathrm{hydr}}$ остају где јесу, а непрекидни спектар $[0,\infty)$ ротира око прага $0$ за угао $2\operatorname{Im}\theta$ у доњу полураван. (Сам водоник нема резонанција.) У општем случају, за $\operatorname{Im}\theta > 0$: **(1)** реалне сопствене вредности оператора $H(\theta)$ су тачно сопствене вредности оператора $H$, а комплексне леже у $\mathbb{C}_- = \{\operatorname{Im}z<0\}$; **(2)** комплексне сопствене вредности локално не зависе од $\theta$. Отуда дефиниција: резонанције оператора $H$ су нереалне сопствене вредности оператора $H(\theta)$, где $\sigma_{\mathrm{p}}$ означава скуп сопствених вредности (тачкасти спектар):
+
+$$\operatorname{Res}(H) := \sigma_{\mathrm{p}}\big(H(\theta)\big)\setminus\mathbb{R}, \qquad \operatorname{Im}\theta>0$$
+
+```
+                         Im z
+                          ^
+   сопствене вредности H  |
+   (не померају се)       | 0      [0, oo): непрекидни спектар оператора H
+ -----*------*----*--*----+======================================> Re z
+                          |`.            x
+                          |   `.               x    <- резонанције,
+                          |     `.    x                откривене у
+                          |        `.                  клину
+                          |          `.
+                          |            `.   непрекидни спектар
+                          |              `.  оператора H(theta), ротиран
+                          |                `. надоле за угао 2 Im(theta)
+```
+
+**Уграђене сопствене вредности постају резонанције.** Често је $H = H_0 + \kappa W$, где $H_0$ има сопствену вредност $\lambda_0$ *уграђену* у свој непрекидни спектар, а $\kappa$ је мала константа спреге. После комплексног скалирања непрекидни спектар се одмиче и $\lambda_0$ постаје изолована сопствена вредност оператора $H_0(\theta)$. Стандардна теорија пертурбација изолованих сопствених вредности (Фешбах–Шурово пресликавање (Feshbach–Schur), [теорија пертурбација](23_qm_atoms_perturbation.html)) тада даје комплексну сопствену вредност $z(\kappa) = \lambda_0 + O(\kappa)$ оператора $H(\theta)$, која је резонанција. Примери: атом у константном електричном пољу (Штарков ефекат, Stark) и временски периодичне пертурбације (§11.3). За ове друге, Флокеов хамилтонијан (Floquet) $K_\kappa = H_\kappa(t) - i\hbar\partial_t$ на $L^2(\mathbb{R}^n\times S_T)$ има непертурбоване сопствене вредности $E_m + \hbar\omega n$ које леже унутар $\bigcup_n(\hbar\omega n + [0,\infty))$. Комплексно скалирање ротира сваку полуправу, изолује сопствене вредности и оправдава развоје (11.24), (11.27) из књиге.
+
+### В. Резонанције као полови; метастабилност
+
+За реално $\theta$, унитарност даје идентитет између матричних елемената резолвенте (са $\Psi_\theta = U_\theta\Psi$ и $\operatorname{Im}z>0$):
+
+$$\langle\Psi, (H-z)^{-1}\Phi\rangle = \langle\Psi_{\bar\theta}, (H_\theta - z)^{-1}\Phi_\theta\rangle$$
+
+За $\Psi, \Phi$ из густог скупа „аналитичких вектора“ (нпр. $\bigcup_{a>0}\operatorname{Ran}\chi_{\lvert T\rvert\le a}$, где је $T$ генератор групе $U_\theta$), продужимо десну страну најпре по $\theta$ у горњу полураван, а затим по $z$ надоле преко реалне осе. Ово је **Комбов аргумент**. Лева страна је аналитичка ван спектра оператора $H$, а десна страна даје њено продужење на **други Риманов лист**. Реалне сопствене вредности оператора $H_\theta$ дају реалне полове (сопствене вредности оператора $H$), а комплексне сопствене вредности оператора $H_\theta$ дају полове продуженог матричног елемента. Физички, они се појављују као избочине у ефикасним пресецима расејања и као полови матрице расејања: близу пола, матрични елемент $\approx c/(E - z_*)$ има квадрат модула $\lvert c\rvert^2/((E-E_r)^2 + \Gamma^2)$, што је Лоренцова избочина (Lorentz) ширине $\sim\Gamma$ (Брајт–Вигнеров облик, Breit–Wigner).
+
+**Метастабилност (17.5).** За резонанције које потичу од уграђених сопствених вредности доказано је да почетно стање $\psi_0$ блиско непертурбованом сопственом вектору еволуира као
+
+$$e^{-iHt/\hbar}\psi_0 = e^{-iz_*t/\hbar}\varphi_* + O_{\mathrm{loc}}(t^{-\alpha}) + O_{\mathrm{res}}(\kappa^{\beta}), \qquad z_* = \lambda_* + O(\kappa)\in\mathbb{C}_-$$
+
+Стање експоненцијално опада као сопствени вектор резонанције $\varphi_*$, до на остатак који је мали *локално* ($\lVert(1+\lvert x\rvert)^{-\nu}O_{\mathrm{loc}}\rVert\le Ct^{-\alpha}$, што значи да је део који бежи напустио сваку ограничену област) и остатак величине $\kappa^\beta$. Књига назива $-\operatorname{Im}z_*$ **ширином** (вероватноћа распада у јединици времена), а $(-\operatorname{Im}z_*)^{-1}$ **временом живота**. Конвенције за факторе $2$ и $\hbar$ варирају: $\lvert e^{-iz_*t/\hbar}\rvert^2 = e^{-2\Gamma t/\hbar}$, а физичари често пишу $z_* = E - i\Gamma/2$.
+
+### Г. Модел-играчка: ротација контуре (§17.2)
+
+**Тунеловање.** Нека $V$ има јаму у $x_0$, одвојену баријером од области у којој је $V$ мањи од $V(x_0)$ (може чак тежити ка $-\infty$, у ком случају $H$ није ограничен одоздо). Честица у јами остаје у њој дуго, као везано стање, а затим тунелује напоље, па је њено стање заправо стање расејања. Очекује се **(1)** да енергија резонанције буде блиска енергији везаног стања јаме и **(2)** да време живота одређују висина и дебљина баријере и $\hbar$ (класично тунеловања нема). План је да се копира §3Б (партициона функција → слободна енергија), али сада је $Z(\beta) = \operatorname{Tr}e^{-\beta H} = \infty$.
+
+**Интеграл-играчка.** $Z(\lambda) = \int_0^\infty e^{-\lambda a^2/2}da$ конвергира само за $\operatorname{Re}\lambda>0$, где је једнак $(2\lambda/\pi)^{-1/2}$. Сменимо $a = e^{-\theta}b$:
+
+$$Z(\lambda) = e^{-\theta}\int_0^\infty e^{-\lambda e^{-2\theta}b^2/2}\,db, \qquad \operatorname{Re}\big(\lambda e^{-2\theta}\big) > 0$$
+
+Формула важи док год важи услов десно. Десна страна је аналитичка по $\theta$ и не зависи од $\operatorname{Re}\theta$ (реално скалирање променљиве интеграције), па уопште не зависи од $\theta$. За $\lambda<0$ изаберимо $\pi/4 < \operatorname{Im}\theta < 3\pi/4$, и формула *дефинише* продужење, које живи на другом листу функције $\lambda^{-1/2}$: $Z(\lambda) = -i(2\lvert\lambda\rvert/\pi)^{-1/2}$, **чисто имагинарно**. *Провера:* са $\theta = i\pi/2$, $e^{-\theta} = -i$ и $e^{-2\theta} = -1$, па је $Z = -i\int_0^\infty e^{-\lvert\lambda\rvert b^2/2}db = -i\sqrt{\pi/2\lvert\lambda\rvert}$. Образац се понавља кроз цело поглавље: реалне деформације помоћу симетрије ништа не мењају, па ни аналитичке не мењају ништа, и могу да се користе да се *дефинишу* величине тамо где оригинални израз дивергира.
+
+### Д. Слободна енергија резонанције (§17.3)
+
+Претпоставимо да постоји комплексна деформација са $\operatorname{Tr}e^{-\beta H(\theta)}<\infty$ за $\operatorname{Im}\theta>0$. (У примеру из књиге, $V = -Cx^3$ за $x\ge0$ (и $0$ за $x\le0$), избор $\theta = -i\pi/3$ претвара $V(e^\theta x) = -Ce^{3\theta}x^3$ у заробљавајући $+Cx^3$. Књига наглашава да је ригорозна дефиниција оператора $e^{-\beta H(\theta)}$ деликатна и ради формално.)
+
+**Став 17.2.** Ако је $\operatorname{Tr}e^{-\beta H(\theta)}<\infty$ за $\theta$ из скупа $\Omega$, онда тај траг не зависи од $\theta\in\Omega$. *Доказ:* за реално $s$, $e^{-\beta H(\theta+s)} = U(s)^{-1}e^{-\beta H(\theta)}U(s)$, а траг је цикличан, $\operatorname{Tr}(AB) = \operatorname{Tr}(BA)$, па траг не зависи од $\operatorname{Re}\theta$. Пошто је аналитичан, он је константан. Ово је исти аргумент као за интеграл-играчку. Књига затим дефинише:
+
+$$Z(\beta) = \operatorname{Tr}e^{-\beta H(\theta)}, \quad F(\beta) = -\frac1\beta\ln Z(\beta), \quad E(\beta) = \operatorname{Re}F, \quad \Gamma(\beta) = -\operatorname{Im}F, \quad z_r = E_r - i\Gamma_r := \lim_{\beta\to\infty}F(\beta)$$
+
+> 📌 **Индекс параметара**:
+> * $Z(\beta)$: *адијабатска* (деформисана) партициона функција, која је сада комплексна
+> * $F(\beta)$: слободна енергија резонанције; $E(\beta)$: енергија резонанције на температури $1/\beta$
+> * $\Gamma(\beta)$: ширина резонанције (вероватноћа распада у јединици времена); $T(\beta) = 1/\Gamma(\beta)$: време живота
+> * $z_r$: сопствена вредност резонанције на нултој температури, аналогон величине $E_0 = \lim F$ из §3Б
+
+Када је $\lvert\operatorname{Im}Z\rvert\ll\lvert\operatorname{Re}Z\rvert$, развој логаритма даје $E(\beta)\approx-\frac1\beta\ln\operatorname{Re}Z(\beta)$ и $\Gamma(\beta)\approx\frac1\beta\frac{\operatorname{Im}Z(\beta)}{\operatorname{Re}Z(\beta)}$. За времена $1/\Delta E \ll t \ll 1/\Gamma$ (где је $\Delta E$ типично растојање између нивоа оператора $H(\theta)$), стање $\psi_0$ спектрално концентрисано близу $E_r$ еволуира као $e^{-izt/\hbar}\psi_0$ са $z = z_r$, тј. опада као $e^{-\Gamma_rt/\hbar}$, како и приличи метастабилном стању. (Напомена 17.3: за потенцијале попут $-Cx^3$ мора се изабрати самоадјунговано проширење оператора $H$, а траг често мора да се регуларизује. Одговори добијени интегралима по путањама слажу се са ригорозним резултатима тамо где они постоје.)
+
+> 🔗 **Додирне тачке са математиком**: спектрална теорија несамоадјунгованих оператора, аналитичке фамилије оператора, комплексна анализа (аналитичко и мероморфно продужење, Риманови листови, ротација контуре), Лијеве групе (једнопараметарске унитарне групе, дилатације), цикличност трага, Лапласова трансформација (резолвента ↔ пропагатор).
+
+---
+
+## 🌋 5. Резонанције II: инстантони, температура и квантизација (гл. 17.4–17.8)
+
+### А. Инстантони: тунеловање као кретање у обрнутом потенцијалу (§17.4)
+
+Узмимо потенцијал тунеловања са дном јаме у $x = 0$, $V(0) = 0$, и излазном тачком $a$ иза баријере, где је поново $V(a) = 0$. Овде је $m = 1$. Као у §3Б,
+
+$$Z(\tau/\hbar) \approx \sum_\omega N\,B_\omega^{1/2}\,e^{-S_e(\omega)/\hbar}, \qquad B_\omega = \frac{\det S_0''(\omega_0)}{\det S_e''(\omega)}$$
+
+Сума иде по $\tau$-периодичним критичним тачкама дејства $S_e$, тј. по периодичним кретањима у $-V$. Овде је $S_0''(\omega_0) = -\partial_s^2$ слободни референтни оператор, а сви оператори делују на $L^2([0,\tau])$ са нултим граничним вредностима. За велико $\tau$ постоје два таква кретања:
+
+* **статичка путања** $\omega_s\equiv0$, која мирује на врху брда потенцијала $-V$: $S_e(\omega_s) = 0$, $S_e''(\omega_s) = -\partial_s^2 + \Omega^2$ са $\Omega^2 = V''(0)$, и $B_{\omega_s} = \frac{\Omega\tau}{\sinh\Omega\tau}\approx 2\Omega\tau\,e^{-\Omega\tau}$;
+* **одскок** (bounce) или **инстантон** $\omega_b$: напушта врх брда у $0$, котрља се кроз долину потенцијала $-V$ (обрнуту баријеру), окреће се у $a$ и враћа се: $0\to a\to0$. Локализован је у имагинарном времену, а назив потиче од речи „instant“ (тренутак).
+
+```
+  V(x)          врх баријере
+   ^              .--.
+   |            .'    '.
+   | .        .'        '.
+   |  '.    .'            '.
+   |    '--'                '.                      бекство
+ --+-----0--------------------a--------------------------> x
+   |   јама                    '.
+   | (наизглед                   '-.
+   |  везано стање)                 '--..___  у бесконачност
+
+  -V(x)       (имагинарно време: Њутнов закон у обрнутом потенцијалу)
+   ^                                                    ..--''
+   |                                              ..--''
+ --+-----0--------------------a---------....--''-----------> x
+   |   .' '.                .'
+   |  '     '.            .'
+   |          '.        .'       статичка путања: мирује на врху брда 0
+   |            '-.__.-'         одскок:          0 ---> a ---> 0
+```
+
+Предфактор одскока израчунат је у §5В (G&S (17.9)):
+
+$$B_{\omega_b}^{1/2} = -i\,\tau\,S_b^{1/2}\left(\frac{\lvert\det\nolimits^{\perp}S_e''(\omega_b)\rvert}{\det S_0''(\omega_0)}\right)^{-1/2}, \qquad S_b := S_e(\omega_b) = \oint_{\omega_b}k\,dx, \qquad \det\nolimits^{\perp}A := \det\big(A\big\rvert_{(\operatorname{Null}A)^\perp}\big)$$
+
+Овде је $\det^\perp$ детерминанта без нулте сопствене вредности. Статичка путања доминира у $\operatorname{Re}Z$, а одскок даје $\operatorname{Im}Z$, које је пропорционално са $\tau$. Зато се $\tau$ скраћује у $\Gamma\approx\frac{\hbar}{\tau}\big\lvert\frac{\operatorname{Im}Z}{\operatorname{Re}Z}\big\rvert$, а са $\tau = \hbar\beta\to\infty$:
+
+$$E \approx \frac{\hbar\Omega}{2}, \qquad \Gamma \approx \hbar\,S_b^{1/2}\left(\frac{\lvert\det\nolimits^{\perp}S_e''(\omega_b)\rvert}{\det S_e''(\omega_s)}\right)^{-1/2} e^{-S_b/\hbar} = C\,e^{-S_b/\hbar}$$
+
+> 📌 **Индекс параметара**:
+> * $E\approx\hbar\Omega/2$: енергија резонанције је енергија нулте тачке јаме (као у §3Б)
+> * $S_b$: дејство одскока, **експонент тунеловања**
+> * $\det S_e''(\omega_s)\approx e^{\Omega\tau}/(2\Omega)$ (у Гељфанд–Јагломовој нормализацији, $J(\tau) = \sinh(\Omega\tau)/\Omega$)
+> * Укупни знак величине $\operatorname{Im}Z$ зависи од смера ротације контуре. Физичка грана је она са $\Gamma>0$ (формуле из §17.3 и §17.4 књиге разликују се у овом знаку).
+
+**Геометрија експонента.** На одскоку (енергија $0$ у $-V$) важи $\frac12\dot\omega_b^2 = V(\omega_b)$, па је $k = \sqrt{2V}$ и, са враћеном масом,
+
+$$S_b = 2\int_0^a\sqrt{2m\,V(x)}\;dx$$
+
+Ово је дужина повратног пута $0\to a\to0$ у **Агмоновој метрици** $2m(V-E)_+\lvert dx\rvert^2$ са $E = 0$, што је огледална слика Јакобијеве метрике из §3Г (књига пише метрику без константног фактора). То је класични WKB/Гамовљев експонент тунеловања (Gamow). Експоненцијална зависност од $\sqrt{m}$ и од баријере објашњава зашто су времена живота нестабилних језгара толико осетљива на параметре: изотопи различитих маса могу имати веома различита времена живота.
+
+*Решен пример (кубна јама, $m=1$).* За $V(x) = \frac12\Omega^2x^2(1 - x/a)$, врх баријере је у $x = 2a/3$, са висином $\Delta V = \frac{2}{27}\Omega^2a^2$, а $S_b = 2\Omega a^2\int_0^1u\sqrt{1-u}\,du = \frac{8}{15}\Omega a^2 = \frac{36}{5}\frac{\Delta V}{\Omega}$. Дакле, $\Gamma\propto e^{-36\Delta V/(5\hbar\Omega)}$. Баријера висока пет кваната ($\Delta V = 5\hbar\Omega$) даје $e^{-36}\approx2\times10^{-16}$, а њено подизање за $10\%$ успорава распад за додатни фактор $e^{3.6}\approx37$.
+
+### Б. Позитивна температура: тунеловање наспрам термалне активације (§17.5)
+
+На температури $T = 1/\beta > 0$ период $\tau = \hbar\beta$ је коначан, и надмећу се три $\tau$-периодичне критичне путање:
+
+$$\omega_1\equiv x_{\min}, \qquad \ddot\omega_2 = V'(\omega_2),\ \ \omega_2(s+\tau) = \omega_2(s), \qquad \omega_3\equiv x_{\max}$$
+
+$\omega_1$ мирује на дну јаме и представља минимум. $\omega_2$ је периодична орбита у $-V$ и седло Морсовог индекса $1$ (*Морсов индекс* је број негативних сопствених вредности хесијана). $\omega_3$ мирује на врху баријере и такође је седло, јер је $V''(x_{\max})<0$. Важи $S_e(\omega_k) = V(\omega_k)\tau$ за $k = 1,3$, и $S_e(\omega_1) < S_e(\omega_2), S_e(\omega_3)$. Брзина распада је збир два доприноса, од којих је сваки нормализован статичком путањом:
+
+$$\Gamma = -\frac{1}{\tau B_{\omega_1}}\Big(\operatorname{Im}B_{\omega_2}\,e^{-S_e(\omega_2)/\hbar} + \operatorname{Im}B_{\omega_3}\,e^{-S_e(\omega_3)/\hbar}\Big)$$
+
+* $\omega_3$ значи **термалну активацију** преко баријере. Са $V(x_{\min}) = 0$, $e^{-S_e(\omega_3)/\hbar} = e^{-\beta V(x_{\max})}$, што је Болцманов (Аренијусов) фактор (Boltzmann, Arrhenius). Он доминира на високој температури (мало $\tau$), јер само константна путања $\omega_3$ може имати произвољно мали период.
+* $\omega_2$ значи **квантно тунеловање**. На ниској температури (велико $\tau$) она се налази близу дна јаме и $S_e(\omega_2)<S_e(\omega_3)$.
+* **Прелаз** се дешава у $\tau_c\approx2\pi/\Omega_{\max}$, где је $\Omega_{\max}^2 = -V''(x_{\max})$, тј. на температури $T_c\approx\hbar\Omega_{\max}/2\pi$. (За $\tau<\tau_c$ брзина распада се разликује од $\Gamma$ за фактор $\tau\Omega_{\max}/2\pi$.) Ако енергија периодичних орбита у $-V$ непрекидно зависи од њиховог периода, тунелска орбита се бифуркацијом одваја од $\omega_3$ и клизи низ баријеру док $\tau$ расте изнад $\tau_c$. У супротном пут бекства *скаче*. Геометрија баријере одлучује шта ће се десити.
+
+**Физичка слика (поново Лапласов метод).** Честица се налази на енергији $E$ са Болцмановом вероватноћом $\propto e^{-E/T}$ и одатле тунелује са вероватноћом $\propto e^{-S_E/\hbar}$, где је $S_E$ дејство минималне подбаријерне путање на енергији $E$. Отуда
+
+$$\int e^{-E/T - S_E/\hbar}\,dE \approx e^{-E_0/T - S_{E_0}/\hbar}, \qquad \frac{1}{T} + \frac{1}{\hbar}\frac{\partial S_E}{\partial E}\Big|_{E_0} = 0$$
+
+Пошто је $-\partial S_E/\partial E$ период подбаријерне орбите (у имагинарном времену), оптимална енергија $E_0$ је она чија орбита има период тачно $\hbar/T = \tau$.
+
+### В. Детерминанта одскока: негативни мод и нулти мод (§17.6–17.7)
+
+Одскок има две особине због којих $[\det S_e''(\omega_b)]^{-1/2}$ није добро дефинисано:
+
+$$S_e''(\omega_b)\,\dot\omega_b = 0, \qquad \lambda_0 < 0 = \lambda_1 < \lambda_2 \le \lambda_3 \le \cdots$$
+
+* **Нулти мод.** Дејство је инваријантно у односу на временске транслације, али се одскок дешава у одређеном тренутку, па је и сваки померај $\omega_b(\cdot + c)$ критичан. Диференцирање $\partial S_e(\omega_b(\cdot+c)) = 0$ по $c$ даје $S_e''(\omega_b)\dot\omega_b = 0$, а Гаусов интеграл дуж тог правца дивергира.
+* **Негативни мод.** $\dot\omega_b$ има тачно једну нулу (у повратној тачки $a$). По **Штурм–Лиувиловој теорији осцилација** сопствена функција са једном нулом припада *другој* сопственој вредности. Пошто је та сопствена вредност $0$, постоји тачно једна негативна сопствена вредност $\lambda_0$, и одскок је седласта тачка, а не минимум.
+
+Развијмо $\varphi = \omega_b + \sum_k a_k\xi_k$ у сопственој бази оператора $S_e''(\omega_b)$, тако да је $S_e(\varphi)\approx S_b + \frac12\sum_k\lambda_ka_k^2$. Два Гаусова интеграла су бесконачна, и сваки се третира засебно:
+
+* **Негативни мод:** дефинишемо $\int e^{-\lambda_0a_0^2/2\hbar}da_0$ аналитичким продужењем, тачно као у §4Г. Он постаје **чисто имагинаран**, $\propto -i\,\lvert\lambda_0\rvert^{-1/2}$. Овај фактор $-i$ је извор величине $\operatorname{Im}Z$, а самим тим и распада: нестабилност седла је нестабилност стања.
+* **Нулти мод (колективна координата):** по виријалном идентитету $S_b = \int\dot\omega_b^2\,ds$, па је $\xi_1 = S_b^{-1/2}\dot\omega_b$ нормирани нулти мод. Кретање дуж њега помера одскок у времену, $\omega_b + c_1\xi_1\approx\omega_b(\cdot + c_1S_b^{-1/2})$. Заменом $c_1$ временским померајем $s_0$ ($dc_1 = S_b^{1/2}ds_0$) и интеграцијом по $s_0\in[0,\tau]$ добија се G&S (17.12):
+
+$$\int\frac{dc_1}{\sqrt{2\pi\hbar}} \;\longrightarrow\; \sqrt{\frac{S_b}{2\pi\hbar}}\;\tau$$
+
+Заједно ово даје (17.9): фактор $\tau$ (одскок може да се деси у било ком тренутку из $[0,\tau]$, због чега је $\operatorname{Im}Z\propto\tau$, а $\Gamma$ је *брзина*), фактор $-i$ (негативни мод), $S_b^{1/2}$ (јакобијан нултог мода) и $\det^\perp$ за све преостале модове.
+
+> 🎯 **Зашто је ово занимљиво математичару**: Ово је Лапласов метод на *дегенерисаном* критичном скупу. Када критичне тачке чине целу криву (овде орбиту симетрије), интегрише се тачно дуж криве, што даје њену дужину, а Гаусови интеграли се рачунају само у трансверзалним правцима (Морс–Ботова ситуација, Morse–Bott). Нулти модови које производе симетрије, и њихово третирање преко „колективних координата“, појављују се свуда у теорији поља.
+
+### Г. Бор–Зомерфелд за резонанције (§17.8)
+
+Пођимо од Гринове функције изражене интегралом по путањама (17.13) и потражимо затворене критичне орбите ($x = y$) при фиксној енергији $E$:
+
+$$G_H(E,y,x) = \frac{i}{\hbar}\int_0^\infty\!\!\int_{P_{x,y,t}} e^{i(S(\varphi,t) + Et)/\hbar}\,\mathcal{D}\varphi\,dt$$
+
+У реалној фазној равни, енергетска крива $\frac{p^2}{2m} + V(x) = E$ састоји се од овала унутар јаме и спољашње гране, раздвојених забрањеном баријером. Ако се фазни простор комплексификује, $\mathbb{R}\times\mathbb{R}\to\mathbb{C}\times\mathbb{C}$, крива постаје **повезана**: испод баријере $p$ је имагинарно. Зато се укључују и комплексне путање $\alpha(\sigma) = \psi(-i\sigma)$ у имагинарном времену $t = -i\tau$, са $S(\alpha,-i\tau) = iA(\psi,\tau)$ и $A = \int_0^\tau(\frac m2\dot\psi^2 + V(\psi))d\sigma$, што је поново еуклидско дејство. Постоје две примитивне затворене орбите: реална орбита $\varphi_1$ која осцилује у јами и орбита у имагинарном времену $\psi_2$ која одскаче испод баријере:
+
+$$W_1(E) = \oint_{\varphi_1}k\,dx,\ \ m\ddot\varphi_1 = -\nabla V(\varphi_1); \qquad W_2(E) = \oint_{\psi_2}\lvert k\rvert\,dx,\ \ m\ddot\psi_2 = +\nabla V(\psi_2)$$
+
+Реална орбита доприноси фазом $e^{iW_1/\hbar}$ по кругу, а подбаријерна орбита реалним фактором пригушења $e^{-W_2/\hbar}$. Општа затворена орбита је реч $(1, m_1, 1, m_2, \dots)$: један реални круг, $m_1$ кругова испод баријере, један реални круг и тако даље. Сабирањем два угнеждена геометријска реда:
+
+$$\sum_{n\ge0}\ \sum_{m_1,\dots,m_n\ge0} e^{\,i(1+n)W_1/\hbar - (m_1+\cdots+m_n)W_2/\hbar} = \frac{e^{iW_1/\hbar}\big(1 - e^{-W_2/\hbar}\big)}{1 - e^{-W_2/\hbar} - e^{iW_1/\hbar}}$$
+
+Резонанције су сингуларитети. Запишимо $E = E_0 - i\,\Delta E$, развијмо $e^{iW_1(E)/\hbar}$ до првог реда, а $e^{-W_2/\hbar}$ до нултог реда. Резултат је **Бор–Зомерфелдово правило за резонанције**:
+
+$$W_1(E_0) = 2\pi\hbar n, \qquad \Delta E = \hbar\Big(\frac{\partial W_1}{\partial E}(E_0)\Big)^{-1}e^{-W_2(E_0)/\hbar}$$
+
+*Значење:* пошто је $\partial W_1/\partial E$ период $T(E_0)$ осциловања у јами (подсетимо се, $\partial_EW = t$), $\Delta E = \hbar\cdot\frac{1}{T(E_0)}\cdot e^{-W_2/\hbar}$. Ширина је (број покушаја у јединици времена) × (вероватноћа тунеловања по покушају), што је Гамовљева слика α-распада. За ниско лежеће нивое, $W_2(E_0)$ је блиско дејству одскока $S_b$ из §5А, па се две методе слажу. (Извођење у књизи важи до на константе и изоставља фазе повратних тачака из §3А. Њихово враћање претвара први услов у $W_1(E_0) = 2\pi\hbar(n+\frac12)$, обично Бор–Зомерфелдово правило за јаму. Реални делови резонанција су наизглед везана стања, а имагинарни делови су експоненцијално мали.)
+
+> 🔗 **Додирне тачке са математиком**: Морсова теорија (индекс критичних тачака, седла), Штурм–Лиувилова теорија осцилација, симетрије и колективне координате (Морс–Ботов Лапласов метод), комплексна анализа (продужење Гаусових интеграла, комплексификовани фазни простор), Риманова геометрија (Агмонова метрика), комбинаторика речи орбита (геометријски редови), статистичка механика (Болцманове тежине, Аренијусов закон).
+
+---
+
+## 📊 6. Збирна табела
+
+| Појам | Математички објекат | Метод / теорема | Књига |
+| :--- | :--- | :--- | :--- |
+| Пропагатор | језгро $U_t(y,x)$ оператора $e^{-itH/\hbar}$ | Тротерова формула производа + композиција Гаусових језгара | §15.1, теор. 15.2 |
+| Интеграл по путањама | формални $\int e^{iS/\hbar}\mathcal{D}\varphi$ по $P_{x,y,t}$ | граница коначнодимензионих апроксимација (полигоналних / по нормалним модовима) | (15.2)–(15.3) |
+| Магнетни интеграл по путањама | дејство са $e\,\dot x\cdot A(x)$ | дискретизација у средишњој тачки | §15.2 |
+| Стационарна фаза | $\int fe^{iS/\hbar}$ када $\hbar\to0$ | парцијална интеграција, Морсова лема, Френелови интеграли | теор. 16.1 |
+| Семикласични пропагатор | сума израза $(\det)^{-1/2}e^{iS/\hbar}$ по класичним путањама | стационарна фаза у простору путања; количник са слободним случајем | (16.5)–(16.6) |
+| Функционална детерминанта | $\det A/\det B$ за Штурм–Лиувилове операторе | зета-регуларизација; Гељфанд–Јаглом преко Јакобијеве матрице | §25.12, (25.54) |
+| Гринова функција | језгро оператора $(H-E)^{-1}$ | Лапласова трансформација по $t$ + стационарна фаза по $t$; Лежандрова трансформација | (16.7)–(16.10) |
+| Бор–Зомерфелд | $\oint k\,dx = 2\pi\hbar(j+\frac12)$ | геометријски ред по круговима; фазе повратних тачака | §16.3 |
+| Енергија основног стања | $E_0\approx V(x_0)+\frac12\hbar\omega$ | $F(\beta)\to E_0$; интеграл по путањама у имагинарном времену; Лапласов метод | §16.4 |
+| Дејство критичне путање | $S_0(x,y,t)$, $\partial_x\partial_yS_0 = -mJ(t)^{-1}$ | прва и друга варијација; Хамилтон–Јакоби | §16.5 |
+| Јакобијева метрика | $2(E-V)_+\,u\cdot v$ | Мопертијев принцип; инваријантност у односу на репараметризацију | теор. 16.15 |
+| Резонанција | комплексна сопствена вредност оператора $H(\theta)$, $\operatorname{Im}\theta>0$ | комплексна деформација (дилатациона аналитичност) | деф. 17.1, §17.1 |
+| Резонанција као пол | пол функције $\langle\Psi,(H-z)^{-1}\Phi\rangle$ на другом листу | Комбов аргумент | (17.3) |
+| Слободна енергија резонанције | $F(\beta) = -\beta^{-1}\ln\operatorname{Tr}e^{-\beta H(\theta)}$ | независност од $\theta$ преко цикличности трага | став 17.2 |
+| Брзина тунеловања | $\Gamma\propto e^{-S_b/\hbar}$ | инстантон (одскок) у $-V$; негативни и нулти модови | §17.4–17.7 |
+| Термални прелаз | $\tau_c\approx2\pi/\Omega_{\max}$ | надметање критичних путања | §17.5 |
+| Бор–Зомерфелд за резонанције | $W_1(E_0) = 2\pi\hbar n$, $\Delta E\propto e^{-W_2/\hbar}$ | комплексификовани фазни простор, суме по речима орбита | §17.8 |
+
+## 🧪 7. Проверите разумевање
+
+* Зашто је основа интеграла по путањама Тротерова формула, а не $e^{A+B} = e^Ae^B$? *Кинетичка и потенцијална енергија не комутирају, али смењивање $n$ кратких слободних летова и потенцијалних удараца конвергира ка $e^{-iHt/\hbar}$ са грешком $O(1/n)$.*
+* Одакле у формули стационарне фазе потиче фактор $\hbar^{d/2}$? *Од ширине $\sim\sqrt\hbar$ области око критичне тачке у којој фаза остаје скоро константна, једном за сваки од $d$ праваца.*
+* Зашто пропагатор хармонијског осцилатора експлодира у $t = \pi/\omega$? *Све класичне путање из $x$ поново се фокусирају у $-x$, што је конјугована тачка ($J(t)=0$), па хесијан има нулту сопствену вредност и предфактор дивергира.*
+* Одакле у извођењу Густафсона и Сигала потиче $\frac12$ у Бор–Зомерфелдовом правилу? *Од промене знака импулса $k$ у две повратне тачке сваког круга, што даје фазу $e^{-i\pi}$ по кругу.*
+* Зашто хесијан одскока мора имати негативну сопствену вредност и зашто је то важно? *$\dot\omega_b$ је нулти мод са једном нулом, па по Штурм–Лиувиловој теорији тачно једна сопствена вредност лежи испод њега. Продужени Гаусов интеграл по том моду је имагинаран, што производи $\operatorname{Im}Z$, а тиме и брзину распада.*
+* Како резонанције могу постојати ако самоадјунговани $H$ нема комплексних сопствених вредности? *Оне су комплексне сопствене вредности комплексно скалираног оператора $H(\theta)$, или, еквивалентно, полови матричних елемената резолвенте продужених на други Риманов лист. Физички се појављују као дуговечна стања и Лоренцове избочине у ефикасним пресецима.*
+</script>
+
+</body>
+</html>

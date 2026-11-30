@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Many-Particle Systems: Clusters, Thresholds & the HVZ Theorem</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="25_qm_many_body_hvz.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🧩 Many-Particle Systems: Clusters, Thresholds & the HVZ Theorem
+
+> 🧭 **Part III · A Guided Reading of Gustafson & Sigal** — book chapter 13. Start at the [map of the book](20_qm_map.html).
+
+One particle in a potential well is the textbook case: bound states below zero, scattering above. With three or more particles everything gets richer: a molecule can lose one atom, an atom can lose one electron, two fragments can fly apart while each keeps its own internal structure. Chapter 13 shows that all of this is encoded in the **geometry of configuration space at infinity** — and gives the central theorem of many-body spectral theory, the **HVZ theorem**. [Chapter 19](19_many_particle_born_oppenheimer.html) introduced the many-particle Hamiltonian; here we learn what its spectrum looks like and why.
+
+## 🧰 0. Math You Will Meet Here
+* **Mass-weighted inner product**: a Euclidean geometry on configuration space in which kinetic energy is simply $\frac{1}{2}\lvert p\rvert^2$.
+* **Orthogonal decompositions & tensor products**: $\mathbb{R}^{3n} = X \oplus X^\perp$ turns into $L^2(\mathbb{R}^{3n}) = L^2(X) \otimes L^2(X^\perp)$ — separation of variables in operator language.
+* **Set partitions**: break-ups of a system are partitions of $\{1, \dots, n\}$; their number is a Bell number.
+* **Weyl sequences**: approximate eigenvectors that escape to infinity — the tool that detects continuous spectrum.
+* **Partitions of unity & the IMS localization formula**: cut configuration space into regions and estimate the energy in each.
+* **Min-max principle & trial functions**: to prove an eigenvalue exists, exhibit a state with low enough energy.
+* **Exponential weights (Agmon / Combes–Thomas method)**: conjugate $H$ by $e^{f}$ to prove that bound states decay exponentially.
+* **Strong limits & wave operators**: compare the true dynamics with a simpler one as $t \to \infty$.
+
+---
+
+## 📜 1. A Short History
+
+* **1951 — Tosio Kato**: atomic Hamiltonians with Coulomb forces are self-adjoint — quantum dynamics of atoms is mathematically well defined.
+* **1960 — Grigory Zhislin**: locates the essential spectrum of atoms and proves that neutral atoms and positive ions have **infinitely many** bound states.
+* **1964 — Clasine van Winter** and **1966 — Walter Hunziker**: the general theorem for $n$ bodies. The initials **H**unziker, **v**an Winter, **Z**hislin name the HVZ theorem.
+* **1970 — Vitaly Efimov**: three particles with short-range forces can have infinitely many bound states — observed in ultracold caesium atoms in 2006.
+* **1977 — Robert N. Hill**: the hydrogen anion $\text{H}^-$ has **exactly one** bound state.
+* **1984 — Elliott Lieb**: an atom of nuclear charge $Z$ binds fewer than $2Z + 1$ electrons.
+* **1987 — Israel Michael Sigal & Avy Soffer**: **asymptotic completeness** for short-range $N$-body scattering — every state eventually becomes bound clusters flying apart. (Sigal is a co-author of the book.) New proofs and long-range extensions followed (Graf 1990, Dereziński 1993).
+
+---
+
+## ⚛️ 2. The Many-Particle Schrödinger Operator (§13.1)
+
+### A. The Operator
+For $n$ particles of masses $m_1, \dots, m_n$ at positions $x_j \in \mathbb{R}^3$ interacting in pairs:
+
+$$H_n = \sum_{j=1}^{n} \frac{1}{2m_j}\,p_j^2 + V(x), \qquad p_j = -i\hbar\nabla_{x_j}, \qquad V(x) = \frac{1}{2}\sum_{i \neq j} V_{ij}(x_i - x_j)$$
+
+acting on $L^2(\mathbb{R}^{3n})$. In words: total kinetic energy plus the sum of all pair interactions, each depending only on the **relative** position of two particles.
+
+> 📌 **Parameter Index**:
+> * $x = (x_1, \dots, x_n) \in \mathbb{R}^{3n}$: a point of configuration space
+> * $p_j^2/2m_j = -\frac{\hbar^2}{2m_j}\Delta_{x_j}$: kinetic energy of particle $j$
+> * $V_{ij}$: pair potential between particles $i$ and $j$, with $V_{ij}(x) \to 0$ as $\lvert x\rvert \to \infty$
+
+### B. Self-Adjointness: Coulomb Is "$L^2 + L^\infty$"
+If every $V_{ij} \in L^2(\mathbb{R}^3) + L^\infty(\mathbb{R}^3)$ — a square-integrable piece plus a bounded piece — then $H_n$ is self-adjoint and bounded below (as in Thm 10.1). Coulomb qualifies through a neat split:
+
+$$\frac{1}{\lvert y\rvert} = \underbrace{\frac{e^{-\lvert y\rvert}}{\lvert y\rvert}}_{\in L^2(\mathbb{R}^3)} + \underbrace{\frac{1 - e^{-\lvert y\rvert}}{\lvert y\rvert}}_{\in L^\infty(\mathbb{R}^3)}$$
+
+The singular part near $0$ is square-integrable in three dimensions ($\int_0^1 r^{-2}\,r^2\,dr < \infty$), and the slowly decaying tail is bounded.
+
+### C. Three Obstacles
+1. **Identical particles** — the wavefunction must be symmetric or antisymmetric (see [Chapter 19](19_many_particle_born_oppenheimer.html)).
+2. **Translation invariance** — shifting all particles together changes nothing, so the spectrum of $H_n$ is **purely continuous**; the centre of mass must be removed (§3).
+3. **$V$ does not vanish at infinity in all directions.** Send $x \to \infty$ along the plane $x_1 = x_2$: particles 1 and 2 stay together while particle 3 runs away, and
+
+$$V(x) \to V_{12}(0) \neq 0$$
+
+Configuration space has "valleys" running off to infinity along the **collision planes** $x_i = x_j$. This single geometric fact is responsible for almost everything that makes many-body spectra different from one-body spectra.
+
+---
+
+## 🎯 3. Separating the Centre of Mass (§13.2)
+
+### A. Two Bodies: the Reduced Mass
+Change variables to relative position and centre of mass:
+
+$$y = x_1 - x_2, \qquad z = \frac{m_1 x_1 + m_2 x_2}{m_1 + m_2} \quad\Longrightarrow\quad H_2 \cong \frac{1}{2\mu}p_y^2 + V(y) \;+\; \frac{1}{2M}p_z^2$$
+
+with **reduced mass** $\mu = \frac{m_1 m_2}{m_1 + m_2}$ and **total mass** $M = m_1 + m_2$. In tensor-product form $H_2 \cong H \otimes 1 + 1 \otimes H_{\text{CM}}$: a one-body problem for the relative motion, plus a free particle for the centre of mass. (For hydrogen this is why spectroscopic lines contain $\mu$, not $m_e$.)
+
+### B. The Mass-Weighted Geometry
+For $n$ bodies, give $\mathbb{R}^{3n}$ the inner product
+
+$$\langle x, y \rangle := \sum_{i=1}^{n} m_i\, x_i \cdot y_i$$
+
+and split it into two orthogonal subspaces:
+
+$$X = \Big\{x : \sum_i m_i x_i = 0\Big\} \ \text{(internal motion)}, \qquad X^\perp = \{x : x_1 = \dots = x_n\} \ \text{(centre-of-mass motion)}$$
+
+> 💡 **Intuition**: in this metric the classical kinetic energy is $\frac{1}{2}\sum_i m_i\lvert\dot x_i\rvert^2 = \frac{1}{2}\langle \dot x, \dot x\rangle$ — the whole system behaves like **one particle of mass 1** in $\mathbb{R}^{3n}$ (compare the kinetic-energy metric in [Chapter 17](17_lagrangian_mechanics_inertia.html)). Laplacians in this metric automatically carry the right masses: $\Delta = \sum_j \frac{1}{m_j}\Delta_{x_j}$.
+
+### C. The Separation Formula
+Since $V$ depends only on differences $x_i - x_j$, it is unchanged by the projection $\pi_X$ onto $X$: $V(x) = V(\pi_X x)$. Together with $\Delta = \Delta_X \otimes 1 + 1 \otimes \Delta_{X^\perp}$ this gives
+
+$$H_n = H \otimes 1_{X^\perp} + 1_X \otimes T_{\text{CM}}, \qquad H = -\frac{\hbar^2}{2}\Delta_X + V(x) \ \text{ on } L^2(X), \qquad T_{\text{CM}} = -\frac{\hbar^2}{2}\Delta_{X^\perp}$$
+
+$H$ — the Hamiltonian **in the centre-of-mass frame** — is the main object of many-body theory. From now on "spectrum" means the spectrum of $H$.
+
+---
+
+## 🧩 4. Break-ups: Cluster Decompositions (§13.3)
+
+### A. Definitions
+A **cluster decomposition** $a = \{C_1, \dots, C_s\}$ is a partition of the particle labels $\{1, \dots, n\}$ into non-empty disjoint **clusters**; $\#(a) = s$ is the number of clusters. Each $a$ splits the potential into the part **inside** clusters and the part **between** clusters:
+
+$$V_a(x) = \sum_{(ij) \subset a} V_{ij}(x_i - x_j), \qquad I_a(x) = \sum_{(ij) \not\subset a} V_{ij}(x_i - x_j), \qquad H = H_a + I_a$$
+
+where $H_a = -\frac{\hbar^2}{2}\Delta_X + V_a$ describes the clusters as **non-interacting** subsystems. Here $(ij) \subset a$ means "$i$ and $j$ lie in the same cluster".
+
+### B. Example: Three Particles
+For $n = 3$ there are five decompositions — the partitions of $\{1, 2, 3\}$:
+
+```
+            BREAK-UPS OF 3 PARTICLES  (partitions of {1, 2, 3})
+
+    #(a) = 1                 {(123)}                 nothing broken: H itself
+                          ╱     │     ╲
+    #(a) = 2      {(12)(3)}  {(13)(2)}  {(23)(1)}    a pair + a free particle
+                          ╲     │     ╱
+    #(a) = 3              {(1)(2)(3)}                everything apart
+```
+
+The number of break-ups grows fast (Bell numbers): $5$ for three particles, $15$ for four, $52$ for five, $115\,975$ for ten. Each one is a possible "way to fall apart".
+
+### C. Why $H_a$ Has Only Continuous Spectrum
+If $\#(a) > 1$, $H_a$ commutes with translations that move the clusters **rigidly relative to each other** (shifts $h$ with $h_i = h_j$ whenever $i, j$ are in the same cluster). Clusters that don't interact move freely, and free motion has continuous spectrum: $\sigma(H_a) = [\Sigma_a, \infty)$ with $\Sigma_a = \inf\sigma(H_a)$.
+
+---
+
+## 🏔️ 5. The HVZ Theorem (§13.4)
+
+### A. Statement (G&S Thm 13.5)
+
+$$\sigma_{\text{ess}}(H) = [\Sigma, \infty), \qquad \Sigma = \min_{\#(a) \ge 2} \Sigma_a, \qquad \Sigma_a = \inf \sigma(H_a)$$
+
+In words: **the continuous spectrum starts exactly at the cheapest way to break the system into two or more independent pieces.** Below $\Sigma$ there can only be isolated eigenvalues of finite multiplicity — the genuine bound states. $\Sigma$ is the **ionization (or dissociation) threshold**.
+
+> 📌 **Parameter Index**:
+> * $\sigma_{\text{ess}}(H)$: essential spectrum — continuous spectrum plus eigenvalues of infinite multiplicity
+> * $\Sigma_a$: lowest energy of the system broken up according to $a$
+> * $\Sigma$: lowest break-up energy over all genuine break-ups ($\#(a) \ge 2$)
+
+### B. Proof, Step 1: Weyl Sequences That Fly Apart ($[\Sigma, \infty) \subset \sigma(H)$)
+**Weyl's criterion**: $\lambda \in \sigma(H)$ if there are unit vectors $\psi_k$ with $\lVert (H - \lambda)\psi_k \rVert \to 0$ ("approximate eigenvectors"). Take $\lambda \in \sigma(H_a)$ and an approximate eigenvector $\psi$ of $H_a$. Translate the clusters apart by $sh$:
+
+$$\lVert (H - \lambda)T_{sh}\psi \rVert \le \underbrace{\lVert (H_a - \lambda)\psi \rVert}_{\text{small}} + \underbrace{\lVert I_a\, T_{sh}\psi \rVert}_{\to 0 \text{ as } s \to \infty}$$
+
+because $H_a$ commutes with $T_{sh}$ and the inter-cluster forces vanish when clusters are far apart. So every energy of a broken-up system is an energy of the full system: $\sigma(H_a) \subset \sigma(H)$, hence $[\Sigma, \infty) \subset \sigma(H)$. Since $T_{sh}\psi$ escapes to infinity, these energies are in the **essential** spectrum.
+
+### C. Proof, Step 2: Geometric Partition of Unity ($\sigma_{\text{ess}}(H) \subset [\Sigma, \infty)$)
+Cover the "sphere at infinity" of $X$ by regions $S_a$, one for each break-up $a$ with $\#(a) \ge 2$, in which the clusters of $a$ are far apart: $\lvert x_j - x_k\rvert \ge \varepsilon\lvert x\rvert$ whenever $j, k$ are in different clusters. Choose smooth functions $j_a$ supported there, homogeneous of degree $0$ for $\lvert x\rvert \ge 1$, with $\sum_a j_a^2 = 1$. The **IMS localization formula** (Ismagilov, Morgan, Simon, Sigal) states
+
+$$H = \sum_{\#(a) \ge 2} j_a\,H\,j_a \;-\; \frac{\hbar^2}{2}\sum_{\#(a) \ge 2} \lvert\nabla j_a\rvert^2$$
+
+It follows from the double commutator $[j, [j, H]] = -\hbar^2\lvert\nabla j\rvert^2$ — only the kinetic energy fails to commute with multiplication by $j$. On the support of $j_a$ the inter-cluster potential is small, and $\lvert\nabla j_a\rvert^2 \lesssim \lvert x\rvert^{-2}$, so
+
+$$H = \sum_{\#(a) \ge 2} j_a\,H_a\,j_a + K, \qquad K(x) \to 0 \text{ as } \lvert x\rvert \to \infty$$
+
+A perturbation that vanishes at infinity does not change the essential spectrum, and each $j_a H_a j_a \ge \Sigma_a j_a^2 \ge \Sigma j_a^2$. Summing gives $\sum_a j_a H_a j_a \ge \Sigma$, hence $\sigma_{\text{ess}}(H) \subset [\Sigma, \infty)$. ∎
+
+> 💡 **Intuition**: the partition of unity is an **atlas** of the region at infinity — each chart is a "channel" in which the system looks like a particular set of independent fragments. Locally the energy is that of the fragments; gluing the charts costs only $O(\lvert x\rvert^{-2})$.
+
+### D. The Geometry for Three Particles on a Line
+After removing the centre of mass, three particles on a line live in the plane $X \cong \mathbb{R}^2$. The three collision lines $x_i = x_j$ pass through the origin:
+
+```
+        3 PARTICLES ON A LINE, CENTRE OF MASS REMOVED:  X ≅ ℝ²
+
+                 x1 = x2  ╲           ╱  x1 = x3
+                           ╲         ╱
+                            ╲       ╱
+                             ╲     ╱
+                              ╲   ╱
+      x2 = x3  ───────────────  ●  ───────────────  x2 = x3
+                              ╱   ╲
+                             ╱     ╲
+                            ╱       ╲
+                           ╱         ╲
+                 x1 = x3  ╱           ╲  x1 = x2
+
+   far out along a line x_i = x_j :  pair (ij) together, third far  →  {(ij)(k)}
+   far out between the lines      :  all three apart                →  {(1)(2)(3)}
+```
+
+The HVZ theorem says: the continuous spectrum is decided by what happens **far out along these valleys**.
+
+---
+
+## 🪜 6. Intra- vs Inter-Cluster Motion & Thresholds (§13.5)
+
+### A. Splitting Every Break-up
+Each decomposition $a$ splits $X$ again, into motion **inside** the clusters and motion **of** the clusters:
+
+$$X = X^a \oplus X_a, \qquad H_a = H^a \otimes 1 + 1 \otimes T_a$$
+
+with $X^a = \{x \in X : \sum_{j \in C_i} m_j x_j = 0 \ \forall i\}$ (every cluster at rest at its own centre of mass) and $X_a = \{x \in X : x_i = x_j \text{ if } (ij) \subset a\}$ (each cluster a single point). $H^a$ is the internal Hamiltonian of the clusters; $T_a$ the free kinetic energy of their centres of mass.
+
+### B. Thresholds: a Staircase of Continua
+Applying HVZ inductively to every subsystem gives the full picture:
+
+$$\sigma_{\text{ess}}(H) = \bigcup_{\lambda \in \tau(H)} [\lambda, \infty), \qquad \tau(H) = \bigcup_{\#(a) \ge 2} \sigma_d(H^a) \;\cup\; \{0\}$$
+
+In words: every bound-state energy of every proper subsystem is a **threshold**, and from each threshold a branch of continuous spectrum starts — the energy at which the system can break into those particular bound fragments, with the excess as kinetic energy of the fragments.
+
+### C. Worked Example: Helium
+Treat the nucleus as infinitely heavy (the setting of the book's Chapter 10) and use Hartree units. The cheapest break-up is $\text{He}^+(1s) + e^-$, with energy $-Z^2/2 = -2$:
+
+```
+       SPECTRUM OF HELIUM  (infinitely heavy nucleus, Hartree units)
+
+   energy ▲
+          │  · · · · · · · · · · · · · · · ·   0       He²⁺ + e + e  (full break-up)
+          │  · · · · · · · · · · · · · · · ·  −0.5     He⁺(n = 2) + e
+          │  · · · continuous spectrum · · ·  −0.78    2s² state: embedded resonance
+          │  · · · · · · · · · · · · · · · ·  −2 = Σ   He⁺(1s) + e   ← HVZ threshold
+          │  ───────────────────────────────   ⋮       Rydberg series accumulating at Σ
+          │  ───────────────────────────────  −2.175   1s2s ³S
+          │  ───────────────────────────────  −2.904   ground state 1s² ¹S
+          └──────────────────────────────────────────────────►
+```
+
+The thresholds are the hydrogen-like levels of $\text{He}^+$, $-2/n^2$, accumulating at $0$. The doubly excited state $2s^2$ lies **inside** the continuum: it is not a true bound state but an auto-ionizing **resonance** (see the [resonances page](27_qm_paths_semiclassics.html)). The ionization energy $-2 - (-2.904) \approx 0.904$ Hartree $\approx 24.6$ eV is the measured value.
+
+---
+
+## 📉 7. Exponential Decay of Bound States (§13.6)
+
+### A. Statement (G&S Thm 13.7)
+If $H\Psi = E\Psi$ with $E < \Sigma$ (a bound state below the threshold), then
+
+$$\int_X \lvert\Psi(x)\rvert^2\, e^{2\alpha\lvert x\rvert}\,dx < \infty \qquad \text{for every } \alpha < \frac{\sqrt{2(\Sigma - E)}}{\hbar}$$
+
+with $\lvert x\rvert$ measured in the mass-weighted metric. In words: **a bound state decays exponentially, and the rate is set by its distance to the threshold.** Sanity check — hydrogen ($\hbar = m = 1$): $E = -\frac{1}{2}$, $\Sigma = 0$, so $\alpha < 1$, matching the ground state $e^{-r}$.
+
+> 💡 **Intuition**: far out, the system must "borrow" at least $\Sigma - E$ of energy to break up — the classically forbidden region. As in tunnelling, the wavefunction there decays like $e^{-\sqrt{2(\Sigma - E)}\,\lvert x\rvert/\hbar}$. Weakly bound states ($E$ just below $\Sigma$) are therefore **huge** — Rydberg atoms, halo nuclei, Efimov molecules.
+
+### B. Method: Conjugating by an Exponential Weight
+Put $\Phi = e^{f}\Psi$ with a weight $f \approx \alpha\lvert x\rvert$. Then $\Phi$ solves $(H_f - E)\Phi = 0$, where
+
+$$H_f := e^{f} H e^{-f} = H - \frac{\hbar^2}{2}\Big(\lvert\nabla_X f\rvert^2 - \nabla_X f \cdot \nabla_X - \nabla_X \cdot \nabla_X f\Big)$$
+
+The bracket's last two terms form an anti-self-adjoint operator, so they drop out of the real part of $\langle J\Phi, (H_f - E) J\Phi\rangle$ for a cutoff $J$ living far out. The HVZ localization gives $JHJ \ge (\Sigma - o(1))J^2$ there, hence the positivity
+
+$$\operatorname{Re}\langle J\Phi, (H_f - E)J\Phi\rangle \;\ge\; \Big(\Sigma - E - \frac{\hbar^2\alpha^2}{2} - o(1)\Big)\lVert J\Phi\rVert^2$$
+
+which stays positive exactly when $\alpha < \sqrt{2(\Sigma - E)}/\hbar$. Since $(H_f - E)J\Phi = [H_f, J]\Phi$ lives only on a bounded shell, this bounds $\lVert J\Phi\rVert$, uniformly as the weights approach $\alpha\lvert x\rvert$. This **Agmon / Combes–Thomas** trick is a standard tool of spectral theory.
+
+---
+
+## ♾️ 8. How Many Bound States? (§13.7)
+
+### A. Two Bodies: Range Decides
+For $n = 2$ (Section 8.3), a potential decaying **faster** than $\lvert x\rvert^{-2}$ has finitely many bound states, while a long-range **attractive** tail like Coulomb $-1/\lvert x\rvert$ produces infinitely many (the hydrogen series $-\frac{1}{2n^2}$). The borderline $\lvert x\rvert^{-2}$ is the decay at which potential and kinetic energy scale the same way.
+
+### B. Many Bodies: the Threshold Decides (Zhislin's Argument)
+For $n > 2$ the decay of the inter-cluster potentials alone does not decide; the **nature of the threshold** $\Sigma$ does. Suppose the cheapest break-up is into two clusters with opposite total charges, so far apart they attract like $-q/\lvert x_a\rvert$ with $q > 0$. Build trial states from the fragments' ground state $\Psi^a$ and spread-out functions of the inter-cluster distance:
+
+$$\varphi_k(x) = \Psi^a(x^a)\,f_k(x_a), \qquad f_k(x_a) = k^{-3/2} f(x_a/k), \qquad k = 1, 2, 4, 8, \dots$$
+
+Dilating by $k$ scales the kinetic energy like $k^{-2}$ and the Coulomb attraction like $k^{-1}$, so
+
+$$\langle \varphi_k, (H - \Sigma)\varphi_k \rangle \;\le\; -\frac{c_1\,q}{k} + \frac{c_2}{k^2} \;<\; 0 \qquad \text{for large } k$$
+
+The $\varphi_k$ have disjoint supports, hence are orthogonal and do not "talk" to each other through $H$. By the **min-max principle**, $H$ has infinitely many eigenvalues below $\Sigma$. This is why neutral atoms and positive ions (cheapest break-up: ion + electron) have infinite Rydberg series.
+
+### C. Contrasts That Show the Threshold Matters
+* $\text{H}^-$ (a proton and two electrons) breaks up into a **neutral** H atom plus an electron — no Coulomb tail between the fragments — and it has **exactly one** bound state (Hill 1977).
+* **Efimov effect**: three particles with only **short-range** forces, but tuned so that a two-body system sits exactly at a zero-energy resonance, have **infinitely many** three-body bound states, with energies accumulating at $0$ geometrically (ratio about $515$ for identical bosons).
+* **How many electrons can an atom hold?** Lieb (1984): fewer than $2Z + 1$. That the true maximum is only about $Z + 1$ or $Z + 2$ (the *ionization conjecture*) is still open — see the [atoms page](23_qm_atoms_perturbation.html).
+
+---
+
+## 🎱 9. Scattering Channels & Asymptotic Completeness (§13.8)
+
+### A. Channels
+Unlike one-body scattering, a many-body state can leave in many different **channels**: a channel $(a, m)$ is a break-up $a$ together with a bound state $\psi^{a,m}$ of the internal Hamiltonian $H^a$ (energy $E^{a,m}$). In it the fragments are bound and their centres of mass move freely:
+
+$$\mathcal{H}_{a,m} = \psi^{a,m} \otimes L^2(X_a), \qquad H_{a,m} = E^{a,m} + T_a$$
+
+> 💡 **Example** — an electron hitting a hydrogen atom: elastic $e + \text{H}(1s)$; excitation $e + \text{H}(2s), e + \text{H}(2p), \dots$; ionization $e + e + p$; and the bound channel $\text{H}^-$.
+
+### B. Wave Operators
+For each channel, compare the true evolution with the channel evolution:
+
+$$\Omega^+_{a,m} = \operatorname*{s-lim}_{t \to \infty} e^{iHt/\hbar}\,e^{-iH_{a,m}t/\hbar}$$
+
+If $\Omega^+_{a,m}$ exists, the state $\psi = \Omega^+_{a,m}(\psi^{a,m} \otimes f)$ behaves for large $t$ exactly like bound fragments flying apart freely: $e^{-iHt/\hbar}\psi - e^{-iH_{a,m}t/\hbar}(\psi^{a,m} \otimes f) \to 0$. Different channels give **orthogonal** sets of outgoing states.
+
+### C. Asymptotic Completeness
+Suppose the inter-cluster potentials decay like
+
+$$\lvert \partial^\alpha I_a(x) \rvert \le C\,\lvert x\rvert_a^{-\mu - \lvert\alpha\rvert}, \qquad \lvert x\rvert_a = \min_{(jk) \not\subset a} \lvert x_j - x_k\rvert, \quad \lvert\alpha\rvert \le 2$$
+
+For **short-range** systems ($\mu > 1$) the wave operators exist and are complete:
+
+$$L^2(X) = \bigoplus_{(a, m)} \operatorname{Ran}\Omega^+_{a,m}$$
+
+In words: **every state eventually ends up as a superposition of bound states and bound fragments flying apart** — nothing else can happen. (The bound states of $H$ itself are the channel with $\#(a) = 1$.) Proved by Sigal & Soffer (1987), with later proofs by Graf and others. For **long-range** forces ($\mu \le 1$, e.g. Coulomb between charged fragments) the free channel motion must be corrected by a slowly varying phase, because the fragments are never truly free; with that modification completeness has been proved for $\mu$ not too small.
+
+> 🔗 **Math touch-points**: spectral theory of self-adjoint operators, geometry of subspace arrangements, partitions of unity, variational methods, strong operator limits, propagation estimates.
+
+---
+
+## 📊 10. Summary Table
+
+| Concept | Mathematical object | Method / theorem | Book |
+| :--- | :--- | :--- | :--- |
+| Many-body Hamiltonian | $\sum_j \frac{p_j^2}{2m_j} + \frac{1}{2}\sum_{i \ne j} V_{ij}$ | Self-adjoint if $V_{ij} \in L^2 + L^\infty$ | §13.1 |
+| Removing translations | $\mathbb{R}^{3n} = X \oplus X^\perp$ | Mass-weighted metric, tensor product | §13.2 |
+| Ways to fall apart | Cluster decomposition $a$, $H = H_a + I_a$ | Partitions of $\{1, \dots, n\}$ | §13.3 |
+| Start of the continuum | $\sigma_{\text{ess}}(H) = [\Sigma, \infty)$ | HVZ: Weyl sequences + IMS localization | §13.4 |
+| Thresholds | $\tau(H) = \bigcup_a \sigma_d(H^a) \cup \{0\}$ | Induction over subsystems | §13.5 |
+| Size of bound states | $e^{\alpha\lvert x\rvert}\Psi \in L^2$, $\alpha < \sqrt{2(\Sigma - E)}/\hbar$ | Exponential weights (Agmon) | §13.6 |
+| Infinitely many bound states | Trial states $\Psi^a f_k$ | Dilations + min-max (Zhislin) | §13.7 |
+| Fate of every state | $L^2(X) = \bigoplus \operatorname{Ran}\Omega^+_{a,m}$ | Asymptotic completeness | §13.8 |
+
+---
+
+## 🧪 11. Check Your Understanding
+
+* Why does $H_n$ (before removing the centre of mass) have no eigenvalues at all? — *Because $H_n = H \otimes 1 + 1 \otimes T_{\text{CM}}$ and the free centre-of-mass operator $T_{\text{CM}}$ has no eigenvalues (plane waves are not normalizable), so neither does $H_n$.*
+* What is $\Sigma$ for the hydrogen atom with an infinitely heavy proton? — *The only break-up is "electron far away", so $\Sigma = 0$.*
+* Why does the potential not decay in all directions of configuration space? — *Along a collision plane $x_i = x_j$ the pair $(ij)$ stays together and $V_{ij}(0)$ remains.*
+* Which term in the IMS formula pays for "gluing" the regions together? — *$-\frac{\hbar^2}{2}\sum_a \lvert\nabla j_a\rvert^2 = O(\lvert x\rvert^{-2})$, which vanishes at infinity.*
+* Why does $\text{H}^-$ have only one bound state while He has infinitely many? — *He breaks up into two oppositely charged fragments ($\text{He}^+ + e^-$) attracting like $-1/r$; $\text{H}^-$ breaks up into a neutral atom and an electron.*
+* What does asymptotic completeness forbid? — *States that neither stay bound nor separate into bound fragments, e.g. particles that wander forever without settling into a channel.*
+
+---
+
+## 📚 12. Further Reading
+
+* S. J. Gustafson, I. M. Sigal, *Mathematical Concepts of Quantum Mechanics*, 3rd ed., Universitext, Springer (2020), Chapter 13.
+* W. Hunziker, "On the spectra of Schrödinger multiparticle Hamiltonians", *Helv. Phys. Acta* 39, 451 (1966).
+* H. L. Cycon, R. G. Froese, W. Kirsch, B. Simon, *Schrödinger Operators*, Springer (1987) — HVZ theorem and IMS localization.
+* I. M. Sigal, A. Soffer, "The N-particle scattering problem: asymptotic completeness for short-range systems", *Annals of Math.* 126, 35 (1987).
+* J. Dereziński, C. Gérard, *Scattering Theory of Classical and Quantum N-Particle Systems*, Springer (1997).
+* V. Efimov, "Energy levels arising from resonant two-body forces in a three-body system", *Phys. Lett. B* 33, 563 (1970).
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🧩 Системи више честица: кластери, прагови и HVZ теорема
+
+> 🧭 **Део III · Вођено читање Густафсона и Сигала (Gustafson & Sigal)** — поглавље 13 књиге. Почните од [мапе књиге](20_qm_map.html).
+
+Једна честица у потенцијалној јами је уџбенички случај: везана стања испод нуле, расејање изнад. Са три или више честица све постаје богатије: молекул може да изгуби један атом, атом може да изгуби један електрон, два фрагмента могу да се разлете док сваки задржава сопствену унутрашњу структуру. Поглавље 13 показује да је све ово кодирано у **геометрији конфигурационог простора у бесконачности** — и доноси централну теорему спектралне теорије система многих тела, **HVZ теорему**. [Поглавље 19](19_many_particle_born_oppenheimer.html) увело је хамилтонијан система више честица; овде сазнајемо како изгледа његов спектар и зашто.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Скаларни производ отежан масама**: еуклидска геометрија на конфигурационом простору у којој је кинетичка енергија просто $\frac{1}{2}\lvert p\rvert^2$.
+* **Ортогонална разлагања и тензорски производи**: $\mathbb{R}^{3n} = X \oplus X^\perp$ прелази у $L^2(\mathbb{R}^{3n}) = L^2(X) \otimes L^2(X^\perp)$ — раздвајање променљивих на језику оператора.
+* **Партиције скупа**: распади система су партиције скупа $\{1, \dots, n\}$; њихов број је Белов (Bell) број.
+* **Вејлови (Weyl) низови**: приближни сопствени вектори који беже у бесконачност — алат који открива непрекидни спектар.
+* **Разлагања јединице и IMS формула локализације**: исеците конфигурациони простор на области и процените енергију у свакој од њих.
+* **Минимакс принцип и пробне функције**: да бисте доказали да сопствена вредност постоји, покажите стање довољно ниске енергије.
+* **Експоненцијалне тежине (Агмонова (Agmon) / Комб–Томасова (Combes–Thomas) метода)**: конјугујте $H$ са $e^{f}$ да бисте доказали да везана стања опадају експоненцијално.
+* **Јаки лимеси и таласни оператори**: упоредите праву динамику са једноставнијом када $t \to \infty$.
+
+---
+
+## 📜 1. Кратка историја
+
+* **1951 — Тосио Като (Tosio Kato)**: атомски хамилтонијани са Кулоновим (Coulomb) силама су самоадјунговани — квантна динамика атома је математички добро дефинисана.
+* **1960 — Григориј Жислин (Grigory Zhislin)**: одређује есенцијални спектар атома и доказује да неутрални атоми и позитивни јони имају **бесконачно много** везаних стања.
+* **1964 — Класине ван Винтер (Clasine van Winter)** и **1966 — Валтер Хунцикер (Walter Hunziker)**: општа теорема за $n$ тела. Иницијали **H**unziker, **v**an Winter, **Z**hislin дају име HVZ теореми.
+* **1970 — Виталиј Ефимов (Vitaly Efimov)**: три честице са силама кратког домета могу имати бесконачно много везаних стања — опажено у ултрахладним атомима цезијума 2006. године.
+* **1977 — Роберт Н. Хил (Robert N. Hill)**: анјон водоника $\text{H}^-$ има **тачно једно** везано стање.
+* **1984 — Елиот Либ (Elliott Lieb)**: атом са наелектрисањем језгра $Z$ веже мање од $2Z + 1$ електрона.
+* **1987 — Израел Мајкл Сигал (Israel Michael Sigal) и Ави Софер (Avy Soffer)**: **асимптотска потпуност** за расејање $N$ тела кратког домета — свако стање на крају постаје скуп везаних кластера који се разлећу. (Сигал је коаутор књиге.) Уследили су нови докази и проширења на силе дугог домета (Граф (Graf) 1990, Дерезињски (Dereziński) 1993).
+
+---
+
+## ⚛️ 2. Шредингеров (Schrödinger) оператор система више честица (§13.1)
+
+### А. Оператор
+За $n$ честица маса $m_1, \dots, m_n$ у положајима $x_j \in \mathbb{R}^3$ које интерагују у паровима:
+
+$$H_n = \sum_{j=1}^{n} \frac{1}{2m_j}\,p_j^2 + V(x), \qquad p_j = -i\hbar\nabla_{x_j}, \qquad V(x) = \frac{1}{2}\sum_{i \neq j} V_{ij}(x_i - x_j)$$
+
+који делује на $L^2(\mathbb{R}^{3n})$. Речима: укупна кинетичка енергија плус збир свих интеракција парова, од којих свака зависи само од **релативног** положаја две честице.
+
+> 📌 **Индекс параметара**:
+> * $x = (x_1, \dots, x_n) \in \mathbb{R}^{3n}$: тачка конфигурационог простора
+> * $p_j^2/2m_j = -\frac{\hbar^2}{2m_j}\Delta_{x_j}$: кинетичка енергија честице $j$
+> * $V_{ij}$: потенцијал пара између честица $i$ и $j$, при чему $V_{ij}(x) \to 0$ када $\lvert x\rvert \to \infty$
+
+### Б. Самоадјунгованост: Кулонов потенцијал је „$L^2 + L^\infty$“
+Ако је сваки $V_{ij} \in L^2(\mathbb{R}^3) + L^\infty(\mathbb{R}^3)$ — део интеграбилан са квадратом плус ограничен део — онда је $H_n$ самоадјунгован и ограничен одоздо (као у теореми 10.1). Кулонов потенцијал испуњава овај услов захваљујући елегантном раздвајању:
+
+$$\frac{1}{\lvert y\rvert} = \underbrace{\frac{e^{-\lvert y\rvert}}{\lvert y\rvert}}_{\in L^2(\mathbb{R}^3)} + \underbrace{\frac{1 - e^{-\lvert y\rvert}}{\lvert y\rvert}}_{\in L^\infty(\mathbb{R}^3)}$$
+
+Сингуларни део близу $0$ је интеграбилан са квадратом у три димензије ($\int_0^1 r^{-2}\,r^2\,dr < \infty$), а реп који споро опада је ограничен.
+
+### В. Три препреке
+1. **Идентичне честице** — таласна функција мора бити симетрична или антисиметрична (видети [Поглавље 19](19_many_particle_born_oppenheimer.html)).
+2. **Транслациона инваријантност** — заједничко померање свих честица ништа не мења, па је спектар оператора $H_n$ **чисто непрекидан**; центар масе мора се уклонити (§3).
+3. **$V$ не нестаје у бесконачности у свим правцима.** Пустите $x \to \infty$ дуж равни $x_1 = x_2$: честице 1 и 2 остају заједно док честица 3 одлази, и
+
+$$V(x) \to V_{12}(0) \neq 0$$
+
+Конфигурациони простор има „долине“ које се протежу у бесконачност дуж **равни судара** $x_i = x_j$. Ова једна геометријска чињеница одговорна је за скоро све по чему се спектри система многих тела разликују од спектара једног тела.
+
+---
+
+## 🎯 3. Издвајање центра масе (§13.2)
+
+### А. Два тела: редукована маса
+Пређимо на променљиве релативног положаја и центра масе:
+
+$$y = x_1 - x_2, \qquad z = \frac{m_1 x_1 + m_2 x_2}{m_1 + m_2} \quad\Longrightarrow\quad H_2 \cong \frac{1}{2\mu}p_y^2 + V(y) \;+\; \frac{1}{2M}p_z^2$$
+
+са **редукованом масом** $\mu = \frac{m_1 m_2}{m_1 + m_2}$ и **укупном масом** $M = m_1 + m_2$. У облику тензорског производа $H_2 \cong H \otimes 1 + 1 \otimes H_{\text{CM}}$: проблем једног тела за релативно кретање, плус слободна честица за центар масе. (Код водоника је то разлог што спектралне линије садрже $\mu$, а не $m_e$.)
+
+### Б. Геометрија отежана масама
+За $n$ тела опремимо $\mathbb{R}^{3n}$ скаларним производом
+
+$$\langle x, y \rangle := \sum_{i=1}^{n} m_i\, x_i \cdot y_i$$
+
+и разложимо га на два ортогонална потпростора:
+
+$$X = \Big\{x : \sum_i m_i x_i = 0\Big\} \ \text{(internal motion)}, \qquad X^\perp = \{x : x_1 = \dots = x_n\} \ \text{(centre-of-mass motion)}$$
+
+> 💡 **Интуиција**: у овој метрици класична кинетичка енергија је $\frac{1}{2}\sum_i m_i\lvert\dot x_i\rvert^2 = \frac{1}{2}\langle \dot x, \dot x\rangle$ — цео систем се понаша као **једна честица масе 1** у $\mathbb{R}^{3n}$ (упоредите метрику кинетичке енергије у [Поглављу 17](17_lagrangian_mechanics_inertia.html)). Лапласијани у овој метрици аутоматски носе праве масе: $\Delta = \sum_j \frac{1}{m_j}\Delta_{x_j}$.
+
+### В. Формула раздвајања
+Пошто $V$ зависи само од разлика $x_i - x_j$, пројекција $\pi_X$ на $X$ га не мења: $V(x) = V(\pi_X x)$. Заједно са $\Delta = \Delta_X \otimes 1 + 1 \otimes \Delta_{X^\perp}$ ово даје
+
+$$H_n = H \otimes 1_{X^\perp} + 1_X \otimes T_{\text{CM}}, \qquad H = -\frac{\hbar^2}{2}\Delta_X + V(x) \ \text{ on } L^2(X), \qquad T_{\text{CM}} = -\frac{\hbar^2}{2}\Delta_{X^\perp}$$
+
+$H$ — хамилтонијан **у систему центра масе** — главни је објекат теорије система многих тела. Од сада „спектар“ значи спектар оператора $H$.
+
+---
+
+## 🧩 4. Распади: декомпозиције на кластере (§13.3)
+
+### А. Дефиниције
+**Декомпозиција на кластере** $a = \{C_1, \dots, C_s\}$ је партиција скупа ознака честица $\{1, \dots, n\}$ на непразне дисјунктне **кластере**; $\#(a) = s$ је број кластера. Свака декомпозиција $a$ дели потенцијал на део **унутар** кластера и део **између** кластера:
+
+$$V_a(x) = \sum_{(ij) \subset a} V_{ij}(x_i - x_j), \qquad I_a(x) = \sum_{(ij) \not\subset a} V_{ij}(x_i - x_j), \qquad H = H_a + I_a$$
+
+где $H_a = -\frac{\hbar^2}{2}\Delta_X + V_a$ описује кластере као подсистеме **без међусобне интеракције**. Овде $(ij) \subset a$ значи „$i$ и $j$ леже у истом кластеру“.
+
+### Б. Пример: три честице
+За $n = 3$ постоји пет декомпозиција — партиција скупа $\{1, 2, 3\}$:
+
+```
+            РАСПАДИ 3 ЧЕСТИЦЕ  (партиције скупа {1, 2, 3})
+
+    #(a) = 1                 {(123)}                 без распада: сам H
+                          ╱     │     ╲
+    #(a) = 2      {(12)(3)}  {(13)(2)}  {(23)(1)}    пар + слободна честица
+                          ╲     │     ╱
+    #(a) = 3              {(1)(2)(3)}                све раздвојено
+```
+
+Број распада брзо расте (Белови бројеви): $5$ за три честице, $15$ за четири, $52$ за пет, $115\,975$ за десет. Сваки од њих је један могући „начин да се систем распадне“.
+
+### В. Зашто $H_a$ има само непрекидни спектар
+Ако је $\#(a) > 1$, $H_a$ комутира са транслацијама које померају кластере **круто једне у односу на друге** (померања $h$ са $h_i = h_j$ кад год су $i, j$ у истом кластеру). Кластери који не интерагују крећу се слободно, а слободно кретање има непрекидни спектар: $\sigma(H_a) = [\Sigma_a, \infty)$, где је $\Sigma_a = \inf\sigma(H_a)$.
+
+---
+
+## 🏔️ 5. HVZ теорема (§13.4)
+
+### А. Исказ (G&S, теорема 13.5)
+
+$$\sigma_{\text{ess}}(H) = [\Sigma, \infty), \qquad \Sigma = \min_{\#(a) \ge 2} \Sigma_a, \qquad \Sigma_a = \inf \sigma(H_a)$$
+
+Речима: **непрекидни спектар почиње тачно код најјефтинијег начина да се систем разбије на два или више независних делова.** Испод $\Sigma$ могу постојати само изоловане сопствене вредности коначне вишеструкости — права везана стања. $\Sigma$ је **праг јонизације (или дисоцијације)**.
+
+> 📌 **Индекс параметара**:
+> * $\sigma_{\text{ess}}(H)$: есенцијални спектар — непрекидни спектар плус сопствене вредности бесконачне вишеструкости
+> * $\Sigma_a$: најнижа енергија система распаднутог према $a$
+> * $\Sigma$: најнижа енергија распада по свим правим распадима ($\#(a) \ge 2$)
+
+### Б. Доказ, корак 1: Вејлови низови који се разлећу ($[\Sigma, \infty) \subset \sigma(H)$)
+**Вејлов критеријум**: $\lambda \in \sigma(H)$ ако постоје јединични вектори $\psi_k$ са $\lVert (H - \lambda)\psi_k \rVert \to 0$ („приближни сопствени вектори“). Узмимо $\lambda \in \sigma(H_a)$ и приближни сопствени вектор $\psi$ оператора $H_a$. Размакнимо кластере транслацијом за $sh$:
+
+$$\lVert (H - \lambda)T_{sh}\psi \rVert \le \underbrace{\lVert (H_a - \lambda)\psi \rVert}_{\text{small}} + \underbrace{\lVert I_a\, T_{sh}\psi \rVert}_{\to 0 \text{ as } s \to \infty}$$
+
+јер $H_a$ комутира са $T_{sh}$, а силе између кластера нестају када су кластери далеко један од другог. Дакле, свака енергија распаднутог система је енергија целог система: $\sigma(H_a) \subset \sigma(H)$, па је $[\Sigma, \infty) \subset \sigma(H)$. Пошто $T_{sh}\psi$ бежи у бесконачност, ове енергије припадају **есенцијалном** спектру.
+
+### В. Доказ, корак 2: геометријско разлагање јединице ($\sigma_{\text{ess}}(H) \subset [\Sigma, \infty)$)
+Покријмо „сферу у бесконачности“ простора $X$ областима $S_a$, по једном за сваки распад $a$ са $\#(a) \ge 2$, у којима су кластери из $a$ далеко један од другог: $\lvert x_j - x_k\rvert \ge \varepsilon\lvert x\rvert$ кад год су $j, k$ у различитим кластерима. Изаберимо глатке функције $j_a$ са носачем у тим областима, хомогене степена $0$ за $\lvert x\rvert \ge 1$, такве да је $\sum_a j_a^2 = 1$. **IMS формула локализације** (Исмагилов (Ismagilov), Морган (Morgan), Сајмон (Simon), Сигал) гласи
+
+$$H = \sum_{\#(a) \ge 2} j_a\,H\,j_a \;-\; \frac{\hbar^2}{2}\sum_{\#(a) \ge 2} \lvert\nabla j_a\rvert^2$$
+
+Она следи из двоструког комутатора $[j, [j, H]] = -\hbar^2\lvert\nabla j\rvert^2$ — само кинетичка енергија не комутира са множењем са $j$. На носачу функције $j_a$ потенцијал између кластера је мали, а $\lvert\nabla j_a\rvert^2 \lesssim \lvert x\rvert^{-2}$, па је
+
+$$H = \sum_{\#(a) \ge 2} j_a\,H_a\,j_a + K, \qquad K(x) \to 0 \text{ as } \lvert x\rvert \to \infty$$
+
+Пертурбација која нестаје у бесконачности не мења есенцијални спектар, а сваки члан задовољава $j_a H_a j_a \ge \Sigma_a j_a^2 \ge \Sigma j_a^2$. Сабирањем се добија $\sum_a j_a H_a j_a \ge \Sigma$, па је $\sigma_{\text{ess}}(H) \subset [\Sigma, \infty)$. ∎
+
+> 💡 **Интуиција**: разлагање јединице је **атлас** области у бесконачности — свака карта је „канал“ у коме систем изгледа као одређени скуп независних фрагмената. Локално, енергија је енергија фрагмената; лепљење карата кошта само $O(\lvert x\rvert^{-2})$.
+
+### Г. Геометрија за три честице на правој
+Након уклањања центра масе, три честице на правој живе у равни $X \cong \mathbb{R}^2$. Три праве судара $x_i = x_j$ пролазе кроз координатни почетак:
+
+```
+        3 ЧЕСТИЦЕ НА ПРАВОЈ, БЕЗ ЦЕНТРА МАСЕ:  X ≅ ℝ²
+
+                 x1 = x2  ╲           ╱  x1 = x3
+                           ╲         ╱
+                            ╲       ╱
+                             ╲     ╱
+                              ╲   ╱
+      x2 = x3  ───────────────  ●  ───────────────  x2 = x3
+                              ╱   ╲
+                             ╱     ╲
+                            ╱       ╲
+                           ╱         ╲
+                 x1 = x3  ╱           ╲  x1 = x2
+
+   далеко дуж праве x_i = x_j     :  пар (ij) заједно, трећа далеко →  {(ij)(k)}
+   далеко између правих           :  све три честице раздвојене     →  {(1)(2)(3)}
+```
+
+HVZ теорема каже: о непрекидном спектру одлучује оно што се дешава **далеко дуж ових долина**.
+
+---
+
+## 🪜 6. Кретање унутар и између кластера и прагови (§13.5)
+
+### А. Раздвајање сваког распада
+Свака декомпозиција $a$ поново дели $X$, на кретање **унутар** кластера и кретање **самих** кластера:
+
+$$X = X^a \oplus X_a, \qquad H_a = H^a \otimes 1 + 1 \otimes T_a$$
+
+где је $X^a = \{x \in X : \sum_{j \in C_i} m_j x_j = 0 \ \forall i\}$ (сваки кластер мирује у сопственом центру масе) и $X_a = \{x \in X : x_i = x_j \text{ if } (ij) \subset a\}$ (сваки кластер је једна тачка). $H^a$ је унутрашњи хамилтонијан кластера; $T_a$ слободна кинетичка енергија њихових центара масе.
+
+### Б. Прагови: степениште континуума
+Индуктивна примена HVZ теореме на сваки подсистем даје потпуну слику:
+
+$$\sigma_{\text{ess}}(H) = \bigcup_{\lambda \in \tau(H)} [\lambda, \infty), \qquad \tau(H) = \bigcup_{\#(a) \ge 2} \sigma_d(H^a) \;\cup\; \{0\}$$
+
+Речима: свака енергија везаног стања сваког правог подсистема је **праг**, и од сваког прага почиње грана непрекидног спектра — енергија при којој се систем може разбити баш на те везане фрагменте, при чему вишак одлази у кинетичку енергију фрагмената.
+
+### В. Решен пример: хелијум
+Сматрајмо језгро бесконачно тешким (поставка из поглавља 10 књиге) и користимо Хартријеве (Hartree) јединице. Најјефтинији распад је $\text{He}^+(1s) + e^-$, са енергијом $-Z^2/2 = -2$:
+
+```
+       СПЕКТАР ХЕЛИЈУМА  (бесконачно тешко језгро, Хартријеве јединице)
+
+ енергија ▲
+          │  · · · · · · · · · · · · · · · ·   0       He²⁺ + e + e  (потпуни распад)
+          │  · · · · · · · · · · · · · · · ·  −0,5     He⁺(n = 2) + e
+          │  · · · непрекидни спектар  · · ·  −0,78    стање 2s²: уроњена резонанција
+          │  · · · · · · · · · · · · · · · ·  −2 = Σ   He⁺(1s) + e   ← HVZ праг
+          │  ───────────────────────────────   ⋮       Ридбергова серија која се гомила код Σ
+          │  ───────────────────────────────  −2,175   1s2s ³S
+          │  ───────────────────────────────  −2,904   основно стање 1s² ¹S
+          └──────────────────────────────────────────────────►
+```
+
+Прагови су водонику слични нивои јона $\text{He}^+$, $-2/n^2$, који се гомилају код $0$. Двоструко побуђено стање $2s^2$ лежи **унутар** континуума: то није право везано стање, већ аутојонизујућа **резонанција** (видети [страницу о резонанцијама](27_qm_paths_semiclassics.html)). Енергија јонизације $-2 - (-2.904) \approx 0.904$ хартрија $\approx 24.6$ eV је измерена вредност.
+
+---
+
+## 📉 7. Експоненцијално опадање везаних стања (§13.6)
+
+### А. Исказ (G&S, теорема 13.7)
+Ако је $H\Psi = E\Psi$ са $E < \Sigma$ (везано стање испод прага), онда
+
+$$\int_X \lvert\Psi(x)\rvert^2\, e^{2\alpha\lvert x\rvert}\,dx < \infty \qquad \text{for every } \alpha < \frac{\sqrt{2(\Sigma - E)}}{\hbar}$$
+
+при чему се $\lvert x\rvert$ мери у метрици отежаној масама. Речима: **везано стање опада експоненцијално, а брзину опадања одређује његово растојање до прага.** Провера смислености — водоник ($\hbar = m = 1$): $E = -\frac{1}{2}$, $\Sigma = 0$, па је $\alpha < 1$, што се слаже са основним стањем $e^{-r}$.
+
+> 💡 **Интуиција**: далеко напољу систем мора да „позајми“ бар $\Sigma - E$ енергије да би се распао — то је класично забрањена област. Као код тунеловања, таласна функција ту опада као $e^{-\sqrt{2(\Sigma - E)}\,\lvert x\rvert/\hbar}$. Слабо везана стања ($E$ тик испод $\Sigma$) су зато **огромна** — Ридбергови (Rydberg) атоми, хало језгра, Ефимовљеви молекули.
+
+### Б. Метода: конјуговање експоненцијалном тежином
+Ставимо $\Phi = e^{f}\Psi$ са тежином $f \approx \alpha\lvert x\rvert$. Тада $\Phi$ решава $(H_f - E)\Phi = 0$, где је
+
+$$H_f := e^{f} H e^{-f} = H - \frac{\hbar^2}{2}\Big(\lvert\nabla_X f\rvert^2 - \nabla_X f \cdot \nabla_X - \nabla_X \cdot \nabla_X f\Big)$$
+
+Последња два члана у загради чине антисамоадјунгован оператор, па испадају из реалног дела израза $\langle J\Phi, (H_f - E) J\Phi\rangle$ за функцију одсецања $J$ која живи далеко напољу. HVZ локализација ту даје $JHJ \ge (\Sigma - o(1))J^2$, а одатле следи позитивност
+
+$$\operatorname{Re}\langle J\Phi, (H_f - E)J\Phi\rangle \;\ge\; \Big(\Sigma - E - \frac{\hbar^2\alpha^2}{2} - o(1)\Big)\lVert J\Phi\rVert^2$$
+
+која остаје позитивна тачно када је $\alpha < \sqrt{2(\Sigma - E)}/\hbar$. Пошто $(H_f - E)J\Phi = [H_f, J]\Phi$ живи само на ограниченој љусци, ово ограничава $\lVert J\Phi\rVert$, униформно док се тежине приближавају $\alpha\lvert x\rvert$. Овај **Агмон / Комб–Томасов** трик је стандардни алат спектралне теорије.
+
+---
+
+## ♾️ 8. Колико везаних стања? (§13.7)
+
+### А. Два тела: одлучује домет
+За $n = 2$ (одељак 8.3), потенцијал који опада **брже** од $\lvert x\rvert^{-2}$ има коначно много везаних стања, док **привлачни** реп дугог домета, попут Кулоновог $-1/\lvert x\rvert$, даје бесконачно много (серија водоника $-\frac{1}{2n^2}$). Гранични случај $\lvert x\rvert^{-2}$ је опадање при коме се потенцијална и кинетичка енергија скалирају на исти начин.
+
+### Б. Више тела: одлучује праг (Жислинов аргумент)
+За $n > 2$ само опадање потенцијала између кластера не одлучује; одлучује **природа прага** $\Sigma$. Претпоставимо да је најјефтинији распад онај на два кластера супротних укупних наелектрисања, тако да се на великом растојању привлаче као $-q/\lvert x_a\rvert$, где је $q > 0$. Конструишимо пробна стања од основног стања фрагмената $\Psi^a$ и развучених функција растојања између кластера:
+
+$$\varphi_k(x) = \Psi^a(x^a)\,f_k(x_a), \qquad f_k(x_a) = k^{-3/2} f(x_a/k), \qquad k = 1, 2, 4, 8, \dots$$
+
+Дилатација за фактор $k$ скалира кинетичку енергију као $k^{-2}$, а Кулоново привлачење као $k^{-1}$, па је
+
+$$\langle \varphi_k, (H - \Sigma)\varphi_k \rangle \;\le\; -\frac{c_1\,q}{k} + \frac{c_2}{k^2} \;<\; 0 \qquad \text{for large } k$$
+
+Функције $\varphi_k$ имају дисјунктне носаче, па су ортогоналне и не „разговарају“ једна са другом преко $H$. По **минимакс принципу**, $H$ има бесконачно много сопствених вредности испод $\Sigma$. Зато неутрални атоми и позитивни јони (најјефтинији распад: јон + електрон) имају бесконачне Ридбергове серије.
+
+### В. Контрасти који показују да је праг битан
+* $\text{H}^-$ (протон и два електрона) распада се на **неутралан** атом H плус електрон — без Кулоновог репа између фрагмената — и има **тачно једно** везано стање (Хил 1977).
+* **Ефимовљев ефекат**: три честице са силама искључиво **кратког домета**, али подешене тако да систем два тела лежи тачно на резонанцији нулте енергије, имају **бесконачно много** везаних стања три тела, чије се енергије геометријски гомилају код $0$ (однос око $515$ за идентичне бозоне).
+* **Колико електрона атом може да задржи?** Либ (1984): мање од $2Z + 1$. Да је прави максимум само око $Z + 1$ или $Z + 2$ (*хипотеза о јонизацији*) још увек је отворено питање — видети [страницу о атомима](23_qm_atoms_perturbation.html).
+
+---
+
+## 🎱 9. Канали расејања и асимптотска потпуност (§13.8)
+
+### А. Канали
+За разлику од расејања једног тела, стање система многих тела може да оде у многе различите **канале**: канал $(a, m)$ је распад $a$ заједно са везаним стањем $\psi^{a,m}$ унутрашњег хамилтонијана $H^a$ (енергије $E^{a,m}$). У њему су фрагменти везани, а њихови центри масе се крећу слободно:
+
+$$\mathcal{H}_{a,m} = \psi^{a,m} \otimes L^2(X_a), \qquad H_{a,m} = E^{a,m} + T_a$$
+
+> 💡 **Пример** — електрон који удара у атом водоника: еластични канал $e + \text{H}(1s)$; побуђивање $e + \text{H}(2s), e + \text{H}(2p), \dots$; јонизација $e + e + p$; и везани канал $\text{H}^-$.
+
+### Б. Таласни оператори
+За сваки канал упоредите праву еволуцију са еволуцијом у каналу:
+
+$$\Omega^+_{a,m} = \operatorname*{s-lim}_{t \to \infty} e^{iHt/\hbar}\,e^{-iH_{a,m}t/\hbar}$$
+
+Ако $\Omega^+_{a,m}$ постоји, стање $\psi = \Omega^+_{a,m}(\psi^{a,m} \otimes f)$ се за велико $t$ понаша тачно као везани фрагменти који се слободно разлећу: $e^{-iHt/\hbar}\psi - e^{-iH_{a,m}t/\hbar}(\psi^{a,m} \otimes f) \to 0$. Различити канали дају **ортогоналне** скупове одлазних стања.
+
+### В. Асимптотска потпуност
+Претпоставимо да потенцијали између кластера опадају као
+
+$$\lvert \partial^\alpha I_a(x) \rvert \le C\,\lvert x\rvert_a^{-\mu - \lvert\alpha\rvert}, \qquad \lvert x\rvert_a = \min_{(jk) \not\subset a} \lvert x_j - x_k\rvert, \quad \lvert\alpha\rvert \le 2$$
+
+За системе **кратког домета** ($\mu > 1$) таласни оператори постоје и потпуни су:
+
+$$L^2(X) = \bigoplus_{(a, m)} \operatorname{Ran}\Omega^+_{a,m}$$
+
+Речима: **свако стање на крају постаје суперпозиција везаних стања и везаних фрагмената који се разлећу** — ништа друго не може да се догоди. (Везана стања самог $H$ чине канал са $\#(a) = 1$.) Доказали су Сигал и Софер (1987), а касније доказе дали су Граф и други. За силе **дугог домета** ($\mu \le 1$, нпр. Кулонова сила између наелектрисаних фрагмената) слободно кретање у каналу мора се кориговати споро променљивом фазом, јер фрагменти никада нису заиста слободни; уз ту модификацију потпуност је доказана за $\mu$ које није сувише мало.
+
+> 🔗 **Додирне тачке са математиком**: спектрална теорија самоадјунгованих оператора, геометрија распореда потпростора, разлагања јединице, варијационе методе, јаки операторски лимеси, оцене пропагације.
+
+---
+
+## 📊 10. Збирна табела
+
+| Појам | Математички објекат | Метода / теорема | Књига |
+| :--- | :--- | :--- | :--- |
+| Хамилтонијан система многих тела | $\sum_j \frac{p_j^2}{2m_j} + \frac{1}{2}\sum_{i \ne j} V_{ij}$ | Самоадјунгован ако је $V_{ij} \in L^2 + L^\infty$ | §13.1 |
+| Уклањање транслација | $\mathbb{R}^{3n} = X \oplus X^\perp$ | Метрика отежана масама, тензорски производ | §13.2 |
+| Начини распада | Декомпозиција на кластере $a$, $H = H_a + I_a$ | Партиције скупа $\{1, \dots, n\}$ | §13.3 |
+| Почетак континуума | $\sigma_{\text{ess}}(H) = [\Sigma, \infty)$ | HVZ: Вејлови низови + IMS локализација | §13.4 |
+| Прагови | $\tau(H) = \bigcup_a \sigma_d(H^a) \cup \{0\}$ | Индукција по подсистемима | §13.5 |
+| Величина везаних стања | $e^{\alpha\lvert x\rvert}\Psi \in L^2$, $\alpha < \sqrt{2(\Sigma - E)}/\hbar$ | Експоненцијалне тежине (Агмон) | §13.6 |
+| Бесконачно много везаних стања | Пробна стања $\Psi^a f_k$ | Дилатације + минимакс (Жислин) | §13.7 |
+| Судбина сваког стања | $L^2(X) = \bigoplus \operatorname{Ran}\Omega^+_{a,m}$ | Асимптотска потпуност | §13.8 |
+
+---
+
+## 🧪 11. Проверите разумевање
+
+* Зашто $H_n$ (пре уклањања центра масе) уопште нема сопствених вредности? — *Зато што је $H_n = H \otimes 1 + 1 \otimes T_{\text{CM}}$, а слободни оператор центра масе $T_{\text{CM}}$ нема сопствених вредности (равни таласи нису нормирљиви), па их нема ни $H_n$.*
+* Колико је $\Sigma$ за атом водоника са бесконачно тешким протоном? — *Једини распад је „електрон далеко“, па је $\Sigma = 0$.*
+* Зашто потенцијал не опада у свим правцима конфигурационог простора? — *Дуж равни судара $x_i = x_j$ пар $(ij)$ остаје заједно и $V_{ij}(0)$ не нестаје.*
+* Који члан у IMS формули плаћа „лепљење“ области? — *$-\frac{\hbar^2}{2}\sum_a \lvert\nabla j_a\rvert^2 = O(\lvert x\rvert^{-2})$, који нестаје у бесконачности.*
+* Зашто $\text{H}^-$ има само једно везано стање, а He бесконачно много? — *He се распада на два супротно наелектрисана фрагмента ($\text{He}^+ + e^-$) који се привлаче као $-1/r$; $\text{H}^-$ се распада на неутралан атом и електрон.*
+* Шта асимптотска потпуност забрањује? — *Стања која нити остају везана нити се раздвајају на везане фрагменте, нпр. честице које вечно лутају, а да се никада не сместе у неки канал.*
+
+---
+
+## 📚 12. Додатна литература
+
+* S. J. Gustafson, I. M. Sigal, *Mathematical Concepts of Quantum Mechanics*, 3rd ed., Universitext, Springer (2020), Chapter 13.
+* W. Hunziker, "On the spectra of Schrödinger multiparticle Hamiltonians", *Helv. Phys. Acta* 39, 451 (1966).
+* H. L. Cycon, R. G. Froese, W. Kirsch, B. Simon, *Schrödinger Operators*, Springer (1987) — HVZ теорема и IMS локализација.
+* I. M. Sigal, A. Soffer, "The N-particle scattering problem: asymptotic completeness for short-range systems", *Annals of Math.* 126, 35 (1987).
+* J. Dereziński, C. Gérard, *Scattering Theory of Classical and Quantum N-Particle Systems*, Springer (1997).
+* V. Efimov, "Energy levels arising from resonant two-body forces in a three-body system", *Phys. Lett. B* 33, 563 (1970).
+</script>
+
+</body>
+</html>

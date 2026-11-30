@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Mean Fields & Second Quantization</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="26_qm_mean_field_fock.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🫧 Mean Fields & Second Quantization
+
+> 🧭 **Part III · A Guided Reading of Gustafson & Sigal** — book chapters 14 and 20. Start at the [map of the book](20_qm_map.html).
+
+The $n$-body Schrödinger equation from the [many-particle page](19_many_particle_born_oppenheimer.html) is linear, but its unknown depends on $3n$ space variables, which makes it hopeless to solve for large $n$. Chapter 14 trades **dimension for nonlinearity**: restricting the quantum action to product states (bosons) or Slater determinants (fermions) produces the **Hartree**, **Hartree–Fock** and **Gross–Pitaevskii** equations, which are nonlinear PDEs in only 3 space variables. Chapter 20 builds the algebra behind this: **Fock space** and **creation/annihilation operators**, in which all particle numbers live together and the many-body Hamiltonian becomes a polynomial in two operator-valued fields. Its punchline closes the loop: the mean-field regime is a **classical limit** of the second-quantized theory, with $1/n$ in the role of Planck's constant, and the classical field equation is again the Hartree equation.
+
+```
+      n-body Schrödinger equation   iħ ∂Ψ/∂t = H_n Ψ
+      linear PDE in 3n space variables (+ time)
+               │                                    │
+   Ch. 14: restrict the action           Ch. 20: Fock space, fields
+   to product states / Slater            a(x), a*(x); rescale
+   determinants (variational)            a = ψ_g / √g,  g ~ 1/n
+               │                                    │
+               ▼                                    ▼
+   Hartree / Hartree–Fock /              classical Hamiltonian
+   Gross–Pitaevskii equations   ◄─────   field theory as g → 0
+   nonlinear PDE in 3 space variables    (theorem (20.43))
+```
+
+## 🧰 0. Math You Will Meet Here
+* **Calculus of variations**: functionals such as an action $S[\psi]$ or an energy $E[\psi]$ on spaces of functions; their critical points satisfy Euler–Lagrange equations (see the [Lagrangian mechanics page](17_lagrangian_mechanics_inertia.html)).
+* **Wirtinger derivatives**: for complex fields, treat $\psi$ and $\bar\psi$ as independent variables; the derivative in $\bar\psi$ gives the field equation.
+* **Lagrange multipliers**: minimizing energy at fixed particle number turns an eigenvalue into a multiplier, the *chemical potential*.
+* **Convolution**: $(f*g)(x) = \int f(x-y)\,g(y)\,dy$, the way a particle density generates a potential.
+* **Nonlinear dispersive PDE**: the nonlinear Schrödinger (NLS) family; global existence versus finite-time blow-up; solitary waves; orbital stability.
+* **Symmetric and antisymmetric tensor products**: bosonic and fermionic $n$-particle spaces, symmetrization projections, determinants.
+* **Direct sums and operator algebras**: Fock space $\bigoplus_n \mathcal{F}_n$; the canonical commutation and anticommutation relations (CCR/CAR).
+* **Infinite-dimensional Hamiltonian systems**: Poisson brackets on spaces of functions, Wick quantization, the Duhamel formula.
+* **Reduced density matrices and trace class**: compressing an $n$-body state into a one-particle operator whose eigenvalues are occupation probabilities.
+* **Complex analysis and convexity in statistical mechanics**: partition functions as generating functions, Cauchy's integral formula, steepest descent, Legendre transforms, and the Bose function $g_{3/2}$ with its value $\zeta(3/2)$.
+
+---
+
+## 🫧 1. Self-consistent Approximations (Ch. 14)
+
+### A. The Big Idea
+The guiding approximation is to take the $n$-body wave function to be a product of $n$ copies of one function of 3 variables (bosons), or a determinant built from $n$ such functions (fermions). The price is that the equation for these one-particle functions becomes **nonlinear**: each particle moves in the average potential created by all the others, and that potential depends on the unknown itself, so it must be found **self-consistently**. The approximation is expected to improve as $n$ grows. The book works mostly with spinless bosons; spin adds only notation.
+
+### B. Key Objects: the Boson Hamiltonian and the Mean-Field Heuristic (§14.1)
+For $n$ identical spinless bosons of mass $m$ in an external potential $V$, interacting through a pair potential $v$:
+
+$$H_n = \sum_{j=1}^{n} h_{x_j} + \frac{1}{2}\sum_{i\neq j} v(x_i - x_j), \qquad h_x = -\frac{\hbar^2}{2m}\Delta_x + V(x), \qquad i\hbar\,\partial_t\Psi = H_n\Psi$$
+
+Each particle has its own kinetic and external energy, and every pair interacts once (the $\frac12$ compensates for counting the pair $(i,j)$ and $(j,i)$).
+
+> 📌 **Parameter Index**:
+> * $x_j \in \mathbb{R}^d$ ($d = 1, 2, 3$): position of particle $j$; $\Psi(x_1, \dots, x_n, t)$: the $n$-body wave function
+> * $h_x$: one-particle Schrödinger operator (kinetic energy plus external potential)
+> * $V$: external potential (for example a trap); $v$: pair interaction, assumed even, $v(-x) = v(x)$
+> * State space: $\bigotimes_s^n L^2(\mathbb{R}^d) = L^2_{\mathrm{sym}}(\mathbb{R}^{dn})$, the symmetric tensor product, i.e. square-integrable functions unchanged under swapping any two arguments $x_i \leftrightarrow x_j$ (that is what "bosons" means)
+
+**The heuristic.** Particle $i$ feels the potential
+
+$$W(x_i) = V(x_i) + \sum_{j\neq i} v(x_i - x_j) = V(x_i) + (v*\rho_{\mathrm{micro}})(x_i) - v(0), \qquad \rho_{\mathrm{micro}}(x) = \sum_{j=1}^{n}\delta(x - x_j)$$
+
+The convolution with the sum of delta functions reproduces $v(x_i - x_j)$ for every $j$, including $j = i$; that extra term is the constant $v(0)$, which is dropped (assuming it is finite). The quantum average of the "microscopic density" $\rho_{\mathrm{micro}}$ is the **one-particle density**
+
+$$\rho_{\mathrm{QM}}(x,t) = \langle \Psi, \rho_{\mathrm{micro}}(x)\,\Psi\rangle = n\int \lvert\Psi(x, x_2, \dots, x_n, t)\rvert^2\,dx_2\cdots dx_n, \qquad \int \rho_{\mathrm{QM}}\,dx = n$$
+
+Mean-field theory replaces $\rho_{\mathrm{micro}}$ by a smooth density $\rho^{\mathrm{MF}}$ with the same total mass $n$, so that each particle obeys a *linear* one-body equation $i\hbar\,\partial_t\psi = (h + v*\rho^{\mathrm{MF}})\psi$. If all particles occupy the same state $\psi$, normalized by $\int\lvert\psi\rvert^2 dx = n$, the natural closure is $\rho^{\mathrm{MF}} = \lvert\psi\rvert^2$, and the equation becomes nonlinear.
+
+### C. Main Results: Three Nonlinear Equations
+**Hartree equation (HE)**, (14.3)/(14.10):
+
+$$i\hbar\,\partial_t\psi = \big(h + v*\lvert\psi\rvert^2\big)\psi, \qquad \int_{\mathbb{R}^3}\lvert\psi\rvert^2\,dx = n$$
+
+This is a one-particle Schrödinger equation whose potential $v*\lvert\psi\rvert^2$ is produced by the particle cloud itself. The nonlinearity is cubic ($\bar\psi\psi\psi$) and nonlocal (it involves an integral over space).
+
+**Gross–Pitaevskii equation (GPE)**, (14.4). If $v$ has very short range, it can be replaced by a point interaction, $v(x) \to 4\pi a\,\delta(x)$, and the convolution becomes a product:
+
+$$i\hbar\,\partial_t\psi = h\psi + 4\pi a\,\lvert\psi\rvert^2\psi$$
+
+The **scattering length** $a$ is a single number summarizing how a short-range potential deflects slow particles: at low energy a repulsive potential acts like a hard ball of radius $a$, while $a < 0$ means effective attraction. (Physically the coupling is $4\pi\hbar^2 a/m$; the book absorbs the units.) This is the cubic **nonlinear Schrödinger equation**, the workhorse of the theories of superfluidity and Bose–Einstein condensation.
+
+**Hartree–Fock equations (HFE)**, (14.12), for $n$ spinless fermions in orbitals $\psi_1, \dots, \psi_n$:
+
+$$i\hbar\,\partial_t\psi_j = \Big(h + v*\sum_{i=1}^{n}\lvert\psi_i\rvert^2\Big)\psi_j - \sum_{i=1}^{n}\big(v*(\bar\psi_i\psi_j)\big)\psi_i, \qquad j = 1, \dots, n$$
+
+The first ("direct") term is the Hartree potential of all orbitals; the second ("exchange") term comes from antisymmetry and has no classical analogue. *Sanity check:* for $i = j$ the two terms cancel, $(v*\lvert\psi_j\rvert^2)\psi_j - (v*(\bar\psi_j\psi_j))\psi_j = 0$, so no particle interacts with itself.
+
+**Validity (stated in §14.1, proved in the cited literature).** For the many-body solution with product initial data,
+
+$$i\hbar\,\partial_t\Psi = H_n\Psi, \quad \Psi\big|_{t=0} = \bigotimes_1^n\psi_0 \qquad\Longrightarrow\qquad \Psi - \bigotimes_1^n\psi_t \longrightarrow 0 \quad\text{(in a suitable weak sense)}$$
+
+where $\psi_t$ solves (HE) in the **mean-field regime** ($v \to gv$ with $n \to \infty$, $g \to 0$, $ng$ fixed; Hepp, Ginibre–Velo, Bardos–Golse–Mauser and coauthors, Fröhlich and coauthors), and (GPE) in the **Gross–Pitaevskii regime** ($n \to \infty$, $a \to 0$, $4\pi n a =: \lambda$ fixed; Erdős–Schlein–Yau, Pickl). "Weak sense" matters: what converges are reduced density matrices (see G below), not the vectors $\Psi$ in norm.
+
+> ⚠️ **Common confusion**: in the Gross–Pitaevskii regime the coupling constant is set by the scattering length $a$, not by the naive integral $\int v$. Short-distance correlations between pairs of particles renormalize the interaction, and capturing this is the hard part of the rigorous derivation.
+
+### D. Methods & Proof Ideas: the Variational Route (Props. 14.1, 14.3)
+The heuristic above does not say what to do for fermions. The book's second derivation does: write the Schrödinger equation as an Euler–Lagrange equation and restrict the action to a smaller, *nonlinear* set of states.
+
+**Wirtinger derivative.** For a functional $E(\psi)$ of $\psi = \psi_1 + i\psi_2$, set $d_{\bar\psi}E := (d_{\psi_1} + i\,d_{\psi_2})E$; the critical-point equation $d_{\bar\psi}E = 0$ is called the Euler–Lagrange equation. This is twice the usual Wirtinger derivative $\partial_{\bar\psi} = \frac12(\partial_{\psi_1} + i\,\partial_{\psi_2})$, which we use below; the factor does not affect critical points. In practice: treat $\psi$ and $\bar\psi$ as independent and differentiate in $\bar\psi$. For example $\partial_{\bar\psi}\lvert\psi\rvert^4 = \partial_{\bar\psi}(\psi^2\bar\psi^2) = 2\lvert\psi\rvert^2\psi$.
+
+**Prop. 14.1 (action principle).** The Schrödinger equation $i\hbar\,\partial_t\Psi = H_n\Psi$ is the Euler–Lagrange equation of
+
+$$S(\Psi) = \int\Big(-\hbar\,\operatorname{Im}\langle\Psi, \partial_t\Psi\rangle - \langle\Psi, H_n\Psi\rangle\Big)\,dt = \iint \bar\Psi\,\big(i\hbar\,\partial_t - H_n\big)\Psi\,dx\,dt \;+\; \text{boundary terms}$$
+
+*Proof idea:* $-\hbar\operatorname{Im}\langle\Psi,\partial_t\Psi\rangle = \operatorname{Re}\langle\Psi, i\hbar\,\partial_t\Psi\rangle$, and the imaginary part of $\langle\Psi, i\hbar\,\partial_t\Psi\rangle$ equals $\frac{\hbar}{2}\frac{d}{dt}\lVert\Psi\rVert^2$, a total derivative. Varying $\bar\Psi \to \bar\Psi + \lambda\xi$ with a test function $\xi$ gives $\iint \xi\,(i\hbar\,\partial_t - H_n)\Psi = 0$ for all $\xi$, hence the equation. (The book's sketch writes the operator with a sign slip; the version above is the consistent one.)
+
+**Prop. 14.3 (Hartree action).** Restrict $S$ to the nonlinear set $\{\Psi = \bigotimes_1^n\psi : \psi \in H^1(\mathbb{R}^3)\}$, where $(\bigotimes_1^n\psi)(x_1, \dots, x_n) = \psi(x_1)\cdots\psi(x_n)$ and $H^1$ is the Sobolev space of functions with $\psi, \nabla\psi \in L^2$ (finite kinetic energy). For $\lVert\psi\rVert = 1$ and $w := (n-1)v$, in the book's units with $h = -\Delta + V$:
+
+$$S_H(\psi) := \frac{1}{n}\,S\Big(\bigotimes_1^n\psi\Big) = \iint\Big(-\hbar\operatorname{Im}(\bar\psi\,\partial_t\psi) - \lvert\nabla\psi\rvert^2 - V\lvert\psi\rvert^2 - \frac{1}{2}\lvert\psi\rvert^2\,\big(w*\lvert\psi\rvert^2\big)\Big)\,dx\,dt$$
+
+*Proof idea (counting):* integrals of products factorize. Each of the $n$ one-body terms gives the same 3-dimensional integral times $\lVert\psi\rVert^{2(n-1)} = 1$, which the prefactor $\frac1n$ cancels. There are $n(n-1)$ ordered pairs, each contributing $\iint\lvert\psi(x)\rvert^2 v(x-x')\lvert\psi(x')\rvert^2$; after the $\frac12$ and the $\frac1n$, the factor $(n-1)$ is absorbed into $w$. The regime $w = (n-1)v = O(1)$ is the **mean-field regime**: interaction and kinetic energy per particle are of the same order.
+
+Taking $\partial_{\bar\psi}$ of the integrand (the interaction term contributes twice, cancelling its $\frac12$) gives the Euler–Lagrange equation (14.9):
+
+$$i\hbar\,\partial_t\psi = \big(h + w*\lvert\psi\rvert^2\big)\psi, \qquad \lVert\psi\rVert = 1$$
+
+Rescaling $\psi \to \sqrt{n-1}\,\psi$ (so $\lVert\psi\rVert^2 = n - 1 \approx n$) turns $w*\lvert\psi\rvert^2$ into $v*\lvert\psi\rvert^2$, which is (HE).
+
+**Fermions.** Restricting $S$ instead to Slater determinants (familiar from the [many-particle page](19_many_particle_born_oppenheimer.html))
+
+$$\Psi = \bigwedge_1^n\psi_j := \det\big[\psi_i(x_j)\big]_{i,j=1}^{n}, \qquad \psi_i \in H^1(\mathbb{R}^3)$$
+
+and varying each $\bar\psi_j$ yields the Hartree–Fock system (HFE). The exchange term is the trace left by the minus signs of the determinant.
+
+> 🎯 **Why a mathematician cares**: this is a general recipe, known in the literature as the Dirac–Frenkel time-dependent variational principle: to approximate a Hamiltonian flow, restrict its action to a submanifold of trial states and take the Euler–Lagrange flow there. Linear dynamics in huge dimension becomes nonlinear dynamics in small dimension. The calculus-of-variations background is in the [math toolbox page](30_qm_math_toolbox.html) (book Ch. 26).
+
+### E. Structure: Symmetries, Conservation Laws, Density Matrices
+The book lists the main features of (HE), (HFE) and (GPE):
+
+1. **Well-posedness.** For $d = 2, 3$ and $v$ positive definite (its Fourier transform is $\ge 0$), (HE) and (HFE) have solutions for all times. (GPE) has global solutions if $a > 0$, but for $a < 0$ some initial data **blow up** in finite time.
+2. **Hamiltonian structure.** All three are infinite-dimensional Hamiltonian systems (made explicit in §20.6; see section 2.H below).
+3. **Symmetries.** Gauge invariance $\psi \to e^{i\alpha}\psi$, $\alpha \in \mathbb{R}$; and, when the external potential vanishes ($V = 0$; the book writes $v = 0$ here, but the pair interaction $v(x-y)$ is already translation invariant), translations $\psi(x) \to \psi(x+y)$, $y \in \mathbb{R}^3$, and Galilean boosts (formula below).
+4. **Orbital freedom.** (HFE) is invariant under time-independent unitary mixing $\psi_j \to \sum_k U_{jk}\psi_k$.
+5. **Conservation laws.** Energy $E(\psi)$ and particle number $N(\psi)$ are conserved (by Noether's theorem, from time-translation and gauge symmetry respectively); (HFE) also conserves all inner products $\langle\psi_i, \psi_j\rangle$.
+
+The Galilean boost with velocity $u \in \mathbb{R}^3$ (for $V = 0$) is
+
+$$\psi(x,t) \;\longmapsto\; e^{\,i\left(m u\cdot x - \frac{1}{2}m\lvert u\rvert^2 t\right)/\hbar}\;\psi(x - ut,\, t)$$
+
+The phase gives the boosted state the extra momentum $mu$ and the extra kinetic energy $\frac12 m\lvert u\rvert^2$. (With the opposite sign of the $\lvert u\rvert^2 t$ term, as the printed formula seems to have, the transformed function would not solve the equation.)
+
+For (GPE) the conserved quantities are
+
+$$E(\psi) = \int_{\mathbb{R}^3}\Big(\frac{\hbar^2}{2m}\lvert\nabla\psi\rvert^2 + V\lvert\psi\rvert^2 + 2\pi a\,\lvert\psi\rvert^4\Big)\,dx, \qquad N(\psi) = \int_{\mathbb{R}^3}\lvert\psi\rvert^2\,dx$$
+
+and for (HE) the quartic term is replaced by $\frac12\iint\lvert\psi(x)\rvert^2 v(x-y)\lvert\psi(y)\rvert^2\,dx\,dy$. *Sanity check:* $\partial_{\bar\psi}E = h\psi + 4\pi a\lvert\psi\rvert^2\psi$, exactly the right-hand side of (GPE); the factor 2 between $2\pi a$ and $4\pi a$ comes from differentiating $\lvert\psi\rvert^4$. These quantities match their microscopic counterparts: for $\Psi = \bigotimes_1^n(n^{-1/2}\psi)$ with $N(\psi) = n$, the one-particle density $\rho_{\mathrm{QM}}$ of $\Psi$ equals exactly $\lvert\psi\rvert^2$, and a direct count gives $\langle\Psi, H_n\Psi\rangle = E_H(\psi) - \frac{1}{2n}\iint\lvert\psi(x)\rvert^2v(x-y)\lvert\psi(y)\rvert^2\,dx\,dy$, where $E_H$ is the Hartree energy: the error is a relative correction of order $1/n$ to the interaction energy.
+
+**Density-matrix form of Hartree–Fock (14.13).** By item 4 the individual orbitals are not physical; only their span is. So encode them in the orthogonal projection $\gamma = \sum_i \lvert\psi_i\rangle\langle\psi_i\rvert$, with integral kernel $\gamma(x,y) = \sum_i\psi_i(x)\overline{\psi_i(y)}$. Then (HFE) is equivalent to
+
+$$i\hbar\,\partial_t\gamma = \big[h(\gamma), \gamma\big], \qquad h(\gamma) = h + v*\rho_\gamma - \operatorname{ex}(\gamma), \qquad \rho_\gamma(x) = \gamma(x,x), \quad \operatorname{ex}(\gamma)(x,y) = v(x-y)\,\gamma(x,y)$$
+
+This has the shape of the quantum Liouville equation $i\hbar\dot\gamma = [H, \gamma]$, but the "Hamiltonian" $h(\gamma)$ depends on $\gamma$, which is the nonlinearity. *Check:* $(\operatorname{ex}(\gamma)\psi_j)(x) = \int v(x-y)\sum_i\psi_i(x)\bar\psi_i(y)\psi_j(y)\,dy = \sum_i(v*(\bar\psi_i\psi_j))(x)\,\psi_i(x)$, the exchange term. The book extends this to general density operators in §18.6 (see the [quantum statistics page](28_qm_statistics_open_systems.html)).
+
+### F. Ground States: Constrained Minimization and Nonlinear Eigenvalues
+A **bound state** of (GPE) is a stationary solution $\psi(x,t) = \varphi_\mu(x)\,e^{i\mu t}$ with profile $\varphi_\mu \in H^2(\mathbb{R}^3)$. Substituting gives the stationary GPE (14.14):
+
+$$h\varphi_\mu + 4\pi a\,\lvert\varphi_\mu\rvert^2\varphi_\mu = -\hbar\mu\,\varphi_\mu$$
+
+Here $-\hbar\mu$ acts as a **nonlinear eigenvalue**: the "operator" $h + 4\pi a\lvert\varphi\rvert^2$ depends on the eigenfunction itself. A **ground state** is a bound state whose profile solves the constrained minimization problem
+
+$$E(\varphi_\mu) = \min\big\{E(\psi) \,:\, N(\psi) = n\big\}$$
+
+*Method (Lagrange multipliers, §26.5):* at a constrained minimizer $\partial_{\bar\psi}E = \lambda\,\partial_{\bar\psi}N$, i.e. $h\varphi + 4\pi a\lvert\varphi\rvert^2\varphi = \lambda\varphi$, which is (14.14) with $\lambda = -\hbar\mu$. Equivalently, $\varphi_\mu$ is a critical point of $E_\mu(\psi) := E(\psi) + \hbar\mu N(\psi)$. In statistical mechanics $\mu$ is the **chemical potential**, the energy cost of adding one particle (for a Lagrange multiplier, $\lambda = dE_{\min}/dn$). *Sanity check:* for $a = 0$ the problem is linear (the Rayleigh–Ritz principle), the minimizer is $\sqrt{n}\,\phi_0$ with $\phi_0$ the ground state of $h$, and $\lambda = e_0$ is its lowest eigenvalue: adding one non-interacting boson costs exactly $e_0$.
+
+**Existence.** The book lists three cases with a ground state: (1) $h$ has a ground state and $\frac{2m}{\hbar^2}n\lvert a\rvert \ll 1$ (weak nonlinearity, a perturbation of the linear problem); (2) $V$ has a minimum, $\frac{2m}{\hbar^2}n\lvert a\rvert \gg 1$ and $a < 0$ (strong attraction, the most delicate case); (3) $V(x) \to \infty$ as $\lvert x\rvert \to \infty$ (a *confining* trap) and $a > 0$. Remark 14.4 adds a test for positive profiles $\varphi_\mu > 0$ (from the stability theory of Grillakis, Shatah and Strauss): with $\delta(\mu) := \lVert\varphi_\mu\rVert^2$,
+
+$$\delta'(\mu) > 0 \quad\Longrightarrow\quad \varphi_\mu \ \text{minimizes } E(\psi) \text{ under } N(\psi) = \delta(\mu) \ \text{(at least locally, modulo phases)}$$
+
+So a one-variable calculus condition on the family of solutions certifies a variational property. Physically, if $\varphi_\mu$ is the GP ground state, then $\bigotimes_1^n\varphi_\mu$ is close to the ground state of the $n$-body Hamiltonian of a Bose–Einstein condensate (rigorous results by Lieb, Seiringer and Yngvason).
+
+**Stability (orbital vs. asymptotic).** Do solutions that start near $\varphi_\mu e^{i\alpha}$ stay near the family of stationary states? Because of gauge symmetry, "near" can only mean near *some* stationary solution up to a phase:
+
+$$\psi(t) \approx \varphi_{\mu'}\,e^{i(\mu' t + \beta(t))} \ \ \forall\, t \ \ \text{(orbital stability)}, \qquad \big\lVert\psi(t) - \varphi_{\mu'}\,e^{i(\mu' t + \beta(t))}\big\rVert \to 0 \ \ \text{(asymptotic stability)}$$
+
+with $\mu'$ close to $\mu$ and a time-dependent phase $\beta(t)$. Orbital stability is Lyapunov stability of dynamical systems taken modulo the symmetry group. Facts from the book: for the *linear* Schrödinger equation, bound states (even embedded eigenvalues) are orbitally but in general not asymptotically stable. For (GPE) with confining $V$, ground states are orbitally but not asymptotically stable: there is no infinity to which the excess energy could disperse. If $V \to 0$ at infinity, asymptotic stability has been proved in some cases. For most nonlinear equations on unbounded domains, most stationary states are not even orbitally stable.
+
+### G. Appendix: Bose–Einstein Condensation at $T = 0$ (§14.2)
+Bose–Einstein condensation (BEC) was predicted by Einstein in 1925 from the ideal Bose gas and observed in 1995 by the groups of Cornell and Wieman (Boulder) and of Ketterle (MIT).
+
+**No interaction.** For $H_n = \sum_i\big(-\frac{\hbar^2}{2m}\Delta_{x_i} + V(x_i)\big)$, separation of variables gives the ground-state energy $ne_0$ and the ground state $\bigotimes_1^n\phi_0$, where $e_0$ and $\phi_0$ are the lowest eigenvalue and eigenfunction of $h$. At zero temperature, *all particles are in the same state*.
+
+**With interaction**, the ground state $\Phi_{n,0}$ of $H_n$ is no longer a product. To ask "how many particles are in a given one-particle state", compress $\Phi_{n,0}$ into the **one-particle density matrix**: take the projection $P_{\Phi_{n,0}}$ and trace out $n-1$ particles (the partial trace of §19.1):
+
+$$\gamma_1^n := \operatorname{Tr}_{n-1}P_{\Phi_{n,0}}, \qquad \gamma_1^n(x,y) = \int\Phi_{n,0}(x, x_2, \dots, x_n)\,\overline{\Phi_{n,0}(y, x_2, \dots, x_n)}\,dx_2\cdots dx_n$$
+
+It satisfies $0 \le \gamma_1^n \le 1$, $\operatorname{Tr}\gamma_1^n = 1$, and $\Phi_{n,0} = \bigotimes_1^n\phi_0 \iff \gamma_1^n = P_{\phi_0}$. As a trace-class operator (a compact operator whose eigenvalues are summable) it has a spectral decomposition
+
+$$\gamma_1^n = \sum_{j\ge1}\lambda_j\,P_{\chi_j}, \qquad \lambda_1 \ge \lambda_2 \ge \dots \ge 0, \qquad \sum_{j\ge1}\lambda_j = 1$$
+
+where $\lambda_j$ is the probability that a given particle is found in the state $\chi_j$. The **Penrose–Onsager criterion** declares 100% condensation when
+
+$$\lambda_1 = \max\operatorname{spec}\gamma_1^n \longrightarrow 1 \quad (n \to \infty), \qquad\text{which implies}\qquad \gamma_1^n - P_{\chi_1} \to 0$$
+
+so for large $n$ almost all particles occupy $\chi_1$.
+
+**Theorem (Lieb–Seiringer 2002, cited in §14.2).** For the ground state of trapped interacting bosons in the Gross–Pitaevskii limit $n \to \infty$, $a \to 0$ with $na = \lambda/(4\pi)$ fixed,
+
+$$\big\lVert\gamma_1^n - P_{\varphi_n^{GP}}\big\rVert_{\mathrm{tr}} \longrightarrow 0$$
+
+where $\varphi_n^{GP}$ is the (normalized) Gross–Pitaevskii ground state and $\lVert A\rVert_{\mathrm{tr}} = \operatorname{Tr}\lvert A\rvert$ is the trace norm (for self-adjoint $A$, the sum of the absolute values of the eigenvalues). The ground-state energies converge as well. This is BEC proved, together with the identification of the condensate wave function.
+
+**Worked example (two bosons, two orthonormal orbitals $\phi \perp \chi$).** For $\Phi = \phi\otimes\phi$ the kernel is $\gamma(x,y) = \phi(x)\bar\phi(y)$, so $\gamma = P_\phi$ and $\lambda_1 = 1$. For the symmetric state $\Phi = \frac{1}{\sqrt2}(\phi\otimes\chi + \chi\otimes\phi)$ the cross terms vanish by orthogonality and
+
+$$\gamma(x,y) = \tfrac12\,\phi(x)\overline{\phi(y)} + \tfrac12\,\chi(x)\overline{\chi(y)}, \qquad \gamma = \tfrac12 P_\phi + \tfrac12 P_\chi, \qquad \lambda_1 = \tfrac12$$
+
+so there is no condensation. More generally, the symmetrized state with $n-k$ particles in $\phi$ and $k$ in $\chi$ has $\gamma = \frac{n-k}{n}P_\phi + \frac{k}{n}P_\chi$: for fixed $k$ and $n \to \infty$ it condenses even though it is not a product. The criterion measures occupation fractions, not exact factorization.
+
+### H. Methods Toolbox (Ch. 14)
+The techniques of the chapter, named, with what each does and why it works:
+
+* **Self-consistent (mean-field) closure** *(approximation)*: replace the fluctuating potential $\sum_{j\ne i}v(x_i - x_j)$ by its average $v*\rho$ and demand $\rho = \lvert\psi\rvert^2$. It works when each particle feels many others weakly, so fluctuations average out, a law-of-large-numbers effect.
+* **Contact-interaction replacement** *(approximation)*: $v \to 4\pi a\,\delta$ when the range of $v$ is much shorter than the distance between particles; at low energy the scattering length $a$ is the only property of $v$ that survives.
+* **Action principle with Wirtinger derivatives** *(variational)*: dynamics are critical points of $S(\Psi)$, and the field equation is $\partial_{\bar\psi}(\text{integrand}) = 0$ with $\psi$ and $\bar\psi$ treated as independent.
+* **Restriction to a trial manifold** *(variational / approximation)*: evaluate $S$ only on product states or on Slater determinants and take Euler–Lagrange equations there. The residual $(i\hbar\,\partial_t - H_n)\Psi$ is then orthogonal to every variation inside the manifold, so the approximate flow is the best one the manifold allows.
+* **Factorization and counting** *(algebraic)*: $\int\prod_{j=1}^n\lvert\psi(x_j)\rvert^2\,dx = \lVert\psi\rVert^{2n}$, plus the count of $n$ one-body terms and $n(n-1)$ ordered pairs, reduces a $3n$-dimensional expectation to 3- and 6-dimensional integrals.
+* **Normalization scaling** *(transform)*: $\psi \to \sqrt{n-1}\,\psi$ moves the large parameter from the coupling $w = (n-1)v$ into the norm $\lVert\psi\rVert^2 = n-1$.
+* **Conservation laws from symmetries** *(dynamical)*: gauge invariance conserves $N$ and time-translation invariance conserves $E$. With the field equation written as $i\hbar\,\partial_t\psi = \partial_{\bar\psi}E$, both proofs are one line, using only that $h + v*\lvert\psi\rvert^2$ is self-adjoint and $E$ is real:
+
+$$\frac{d}{dt}N(\psi) = \frac{2}{\hbar}\operatorname{Im}\big\langle\psi, (h + v*\lvert\psi\rvert^2)\psi\big\rangle = 0, \qquad \frac{d}{dt}E(\psi) = 2\operatorname{Re}\big\langle\partial_{\bar\psi}E, \partial_t\psi\big\rangle = \frac{2}{\hbar}\operatorname{Re}\big(-i\,\lVert\partial_{\bar\psi}E\rVert^2\big) = 0$$
+
+* **A priori bounds and the blow-up alternative** *(estimate)*: local solutions extend as long as $\lVert\nabla\psi\rVert$ stays finite. For $a > 0$ and $V \ge 0$, energy conservation gives $\frac{\hbar^2}{2m}\lVert\nabla\psi(t)\rVert^2 \le E(\psi_0)$, so solutions are global. For $a < 0$ this bound is lost, and the virial (variance) identity, which bounds $\frac{d^2}{dt^2}\int\lvert x\rvert^2\lvert\psi\rvert^2dx$ by a positive multiple of $E$ (for $V = 0$ and data of finite variance), forces blow-up when $E < 0$: a positive quantity cannot stay concave with a fixed negative bound on its second derivative forever.
+* **Lagrange multipliers** *(variational)*: at a minimizer of $E$ on $\{N = n\}$, $\partial_{\bar\psi}E = \lambda\,\partial_{\bar\psi}N$; the multiplier is the nonlinear eigenvalue, and $\lambda = dE_{\min}/dn$.
+* **Direct method of the calculus of variations** *(existence)*: $E$ is bounded below, $E(\psi) \ge \langle\psi, h\psi\rangle \ge e_0\,N(\psi)$ for $a \ge 0$. A minimizing sequence has bounded $\lVert\nabla\psi\rVert^2 + \int V\lvert\psi\rvert^2$; for confining $V$ such sets are compact in $L^2$, so a subsequence converges, the constraint passes to the limit, and lower semicontinuity of $E$ yields a minimizer. This is the "straightforward" case 3 above.
+* **Lyapunov functional for orbital stability** *(dynamical / variational)*: $E_\mu = E + \hbar\mu N$ is conserved and has a critical point at $\varphi_\mu$. If it is a strict minimum modulo phases, solutions starting nearby cannot escape its sublevel sets. The Grillakis–Shatah–Strauss theory turns this into the criterion $\delta'(\mu) > 0$.
+* **Separation of variables** *(spectral)*: for $H_n = \sum_ih_{x_i}$, eigenfunctions are products and eigenvalues are sums, so $\inf\operatorname{spec}H_n = ne_0$.
+* **Partial trace plus spectral theorem** *(spectral)*: compress $\Phi \mapsto \gamma_1^n$, then diagonalize the compact operator $\gamma_1^n$; its largest eigenvalue measures condensation (Penrose–Onsager).
+
+> 🔗 **Math touch-points**: calculus of variations (action principles, Wirtinger derivatives, Lagrange multipliers), nonlinear PDE (Hartree and cubic NLS equations, well-posedness, blow-up, solitary waves, orbital stability), Hamiltonian dynamics and Noether's theorem, Fourier analysis (convolutions, positive-definite potentials), spectral theory of trace-class operators (reduced density matrices), linear algebra of determinants.
+
+---
+
+## 🪜 2. The Second Quantization (Ch. 20)
+
+### A. The Big Idea
+Working at fixed $n$ means bookkeeping with symmetrized functions of $3n$ variables. **Second quantization** puts all particle numbers into one Hilbert space and introduces operators that add or remove a single particle. States, Hamiltonians and densities then become polynomials in these operators, and their commutation relations do the combinatorics automatically. The particle number may fluctuate while its average stays fixed. The same language describes quantum fields such as photons (book Ch. 21–22; see the [photons & QED page](29_qm_photons_qed_rg.html)), and it reveals the mean-field limit of Chapter 14 as a classical limit.
+
+### B. Fock Space and Creation/Annihilation Operators (§20.1)
+For bosons, the **Fock space** is the direct sum of all $n$-particle spaces:
+
+$$\mathcal{F}_{\mathrm{bos}} = \bigoplus_{n=0}^{\infty}\mathcal{F}_n, \quad \mathcal{F}_0 = \mathbb{C}, \quad \mathcal{F}_n = L^2_{\mathrm{sym}}(\mathbb{R}^{3n}), \qquad \langle\Psi, \Phi\rangle = \sum_{n=0}^{\infty}\int\overline{\Psi_n}\,\Phi_n\,d^{3n}x$$
+
+A vector is a sequence $\Phi = (\Phi_0, \Phi_1, \Phi_2, \dots)$ with $\sum_n\lVert\Phi_n\rVert^2 < \infty$; for a normalized $\Phi$, $\lVert\Phi_n\rVert^2$ is the probability of finding exactly $n$ particles. (A *direct sum* is an orthogonal stacking of spaces, like a block vector with infinitely many blocks.) The **vacuum** is $\Omega = (1, 0, 0, \dots)$. The **second-quantized Schrödinger operator** acts sector by sector, $H = \bigoplus_n H_n$ with $H_0 = 0$ and $H_1 = h$, so $H\Omega = 0$; for real bounded pair potentials it is self-adjoint (Problem 20.1).
+
+The **annihilation** and **creation operators** for $f \in L^2(\mathbb{R}^3)$ are (20.5)–(20.6):
+
+$$\big(a(f)\Psi\big)_n(x_1, \dots, x_n) = \sqrt{n+1}\int\overline{f(x)}\,\Psi_{n+1}(x, x_1, \dots, x_n)\,dx, \qquad \big(a^*(f)\Phi\big)_{n+1} = \sqrt{n+1}\,P^S_{n+1}\big(f\otimes\Phi_n\big)$$
+
+with $a(f)\Omega = 0$ and the symmetrizer $(P^S_nF)(x_1, \dots, x_n) = \frac{1}{n!}\sum_{\pi\in S_n}F(x_{\pi(1)}, \dots, x_{\pi(n)})$. In words, $a(f)$ removes one particle after projecting it onto $f$ ($n+1 \to n$), and $a^*(f)$ adds a particle in state $f$ and symmetrizes ($n \to n+1$). The factors $\sqrt{n+1}$ make them mutually adjoint, $\langle a^*(f)\Phi, \Psi\rangle = \langle\Phi, a(f)\Psi\rangle$ (20.7). *Proof idea:* write out $\langle\Phi, a(f)\Psi\rangle$, relabel the integration variables, and use the symmetry of $\Psi_{n+1}$ to replace $\overline{\Phi_n(x_1,\dots,x_n)f(x_{n+1})}$ by its symmetrization.
+
+> 📌 **Parameter Index**:
+> * $\Psi_n, \Phi_n$: the $n$-particle components of $\Psi, \Phi \in \mathcal{F}_{\mathrm{bos}}$
+> * $S_n$: the group of permutations of $n$ indices; $P^S_n$: orthogonal projection of $L^2(\mathbb{R}^{3n})$ onto symmetric functions
+> * $\overline{f(x)}$: the complex conjugate, which makes $a(f)$ antilinear and $a^*(f)$ linear in $f$ (the bars are lost in the text extraction of the book)
+
+The **canonical commutation relations (CCR)**, (20.8):
+
+$$[a(f), a^*(g)] = \langle f, g\rangle, \qquad [a(f), a(g)] = [a^*(f), a^*(g)] = 0$$
+
+It is convenient to use the formal fields $a(x) = a(\delta_x)$, $a^*(x) = a^*(\delta_x)$, so that $a(f) = \int\overline{f(x)}\,a(x)\,dx$, $a^*(f) = \int f(x)\,a^*(x)\,dx$, and $[a(x), a^*(y)] = \delta(x-y)$ (20.9)–(20.10). These are **operator-valued distributions**: like $\delta$, they make sense only after integration against a test function. Finally, every vector can be built from the vacuum (Proposition 1 of §20.1):
+
+$$\Phi = \sum_{n\ge0}\frac{1}{\sqrt{n!}}\int\Phi_n(x_1, \dots, x_n)\,a^*(x_1)\cdots a^*(x_n)\,\Omega\;d^{3n}x$$
+
+*Proof idea:* by induction on $n$, $\big(a^*(y_n)\cdots a^*(y_1)\Omega\big)_m = \sqrt{n!}\,P^S_n\big(\prod_j\delta(x_j - y_j)\big)\,\delta_{nm}$ (20.12); integrating this against the symmetric $\Phi_n$ returns $\sqrt{n!}\,\Phi_n$.
+
+### C. Worked Example: Counting with $a$ and $a^*$
+**One particle.** $a^*(f)\Omega = (0, f, 0, \dots)$. Then $a(g)a^*(f)\Omega = \langle g, f\rangle\Omega$ while $a^*(f)a(g)\Omega = 0$, which is the CCR evaluated on the vacuum.
+
+**The Hartree state is a power of $a^*$.** By induction, $(a^*(f)^n\Omega)_n = \sqrt{n!}\,f^{\otimes n}$, so for $\lVert f\rVert = 1$
+
+$$\frac{1}{\sqrt{n!}}\,a^*(f)^n\,\Omega = \big(0, \dots, 0, \underbrace{f\otimes\cdots\otimes f}_{n\text{-th slot}}, 0, \dots\big)$$
+
+This is exactly the product state $\bigotimes_1^n\psi$ of Chapter 14: in Fock language, the Hartree ansatz means "apply $a^*(\psi)$ $n$ times".
+
+**The number operator** $N := \int a^*(x)a(x)\,dx$ acts as multiplication by $n$ on $\mathcal{F}_n$, and $[N, a^*(f)] = \int a^*(x)\,[a(x), a^*(f)]\,dx = \int a^*(x)f(x)\,dx = a^*(f)$: creation raises the particle number by one.
+
+**Unboundedness.** $a^*(f)f^{\otimes n} = \sqrt{n+1}\,f^{\otimes(n+1)}$ has norm $\sqrt{n+1}$ for $\lVert f\rVert = 1$, so $a^*(f)$ is unbounded. The more bosons already occupy $f$, the larger the amplitude to add one more ("Bose enhancement").
+
+### D. The Many-Body Hamiltonian in Second-Quantized Form (§20.2)
+**One-particle operators.** For an operator $b$ on $L^2(\mathbb{R}^3)$ with integral kernel $b(x,y)$ (so $b_x a(x) = \int b(x,y)a(y)\,dy$), define (20.14)–(20.16):
+
+$$d\Gamma(b) := \int a^*(x)\,b_x\,a(x)\,dx = \bigoplus_{n=0}^{\infty}\sum_{i=1}^{n}b_{x_i} = \sum_{i,j}b_{ij}\,a_i^*a_j, \qquad b_{ij} = \langle f_i, b f_j\rangle, \quad a_i^{\#} = a^{\#}(f_i)$$
+
+On the $n$-particle sector, $d\Gamma(b)$ applies $b$ to each particle in turn and adds the results. In an orthonormal basis $\{f_i\}$ it is the matrix of $b$ "sandwiched" between creators and annihilators: $a_i^* b_{ij} a_j$ removes a particle from $f_j$ and puts it back into $f_i$ with amplitude $b_{ij}$. (The book's (20.16) prints $a_i$ on the right; it should be $a_j$.) Examples: the free Hamiltonian $H_0 = d\Gamma(-\frac{\hbar^2}{2m}\Delta)$, the number operator $N = d\Gamma(\mathbf{1})$, the total momentum $P = d\Gamma(-i\hbar\nabla)$, and $H_W = d\Gamma(h)$ with $h = -\frac{\hbar^2}{2m}\Delta + W$.
+
+**A Lie-algebra homomorphism** (Problem 20.7):
+
+$$\big[d\Gamma(b_1), d\Gamma(b_2)\big] = d\Gamma\big([b_1, b_2]\big) \qquad\Longrightarrow\qquad [H_0, N] = 0, \quad [H_0, P] = 0$$
+
+Commutators of one-particle operators are computed at the one-particle level. Since $\mathbf{1}$ commutes with everything and $-\Delta$ commutes with $-i\nabla$, particle number and total momentum are conserved. *Proof idea:* in each sector, $b_1$ acting on particle $i$ commutes with $b_2$ acting on particle $j \ne i$, so only the terms with $i = j$ survive.
+
+**Two-particle operators.** The pair interaction becomes (20.20)–(20.21)
+
+$$\mathbb{V} = \frac{1}{2}\iint a^*(x)\,a^*(y)\,v(x-y)\,a(y)\,a(x)\,dx\,dy, \qquad (\mathbb{V}\Phi)_n = \frac{1}{2}\sum_{i\neq j}v(x_i - x_j)\,\Phi_n$$
+
+Read it right to left: annihilate particles at $x$ and $y$, multiply by $v(x-y)$, and recreate them. *Proof idea:* in $a(y)a(x)\prod_k a^*(x_k)\Omega$, move each annihilator to the right using $a(y)a^*(z) = a^*(z)a(y) + \delta(y-z)$ and $a(\cdot)\Omega = 0$; every commutation "hits" one particle, producing $\sum_{i}\sum_{j\ne i}\delta(y - x_i)\,\delta(x - x_j)\prod_{k\ne i,j}a^*(x_k)\Omega$ (20.22)–(20.23). The order $a(y)a(x)$ is the standard one; for bosons it equals the book's $a(x)a(y)$, while for fermions only $a(y)a(x)$ gives the correct sign. Altogether (20.25):
+
+$$H = \int a^*(x)\Big(-\frac{\hbar^2}{2m}\Delta_x + W(x)\Big)a(x)\,dx + \frac{1}{2}\iint a^*(x)\,a^*(y)\,v(x-y)\,a(y)\,a(x)\,dx\,dy$$
+
+This single formula contains the whole family of $n$-body Schrödinger operators (20.1), and $n$ no longer appears. One checks $[\mathbb{V}, N] = [H, N] = 0$ and, for $W = 0$, $[H, P] = 0$ (Problem 20.8).
+
+### E. Quantum Fields and Their Evolution (§20.3)
+In the Heisenberg picture, $a(x,t) := e^{iHt/\hbar}a(x)e^{-iHt/\hbar}$ obeys $i\hbar\,\partial_t a(x,t) = -[H, a(x,t)]$. Computing the commutator gives (20.27):
+
+$$i\hbar\,\partial_t a(x,t) = \Big(-\frac{\hbar^2}{2m}\Delta_x + W(x)\Big)a(x,t) + \int v(x-y)\,a^*(y,t)\,a(y,t)\,dy\;a(x,t)$$
+
+*Method (commutator calculus):* $[a^*(y)h_y a(y), a(x)] = [a^*(y), a(x)]\,h_y a(y) = -\delta(x-y)\,h_y a(y)$, so $[d\Gamma(h), a(x)] = -h_x a(x)$; the interaction term is handled the same way. For $v = 0$ this is literally the one-particle Schrödinger equation, but for an **operator-valued** function $a(x,t)$, a **quantum field**. "First quantization" turned $x$ and $p$ into operators; "second quantization" turns the wave function itself into an operator, hence the name.
+
+> 💡 **Intuition**: replace the operator $a(x,t)$ by a complex function $\psi(x,t)$, and $a^*a$ by $\lvert\psi\rvert^2$. Then (20.27) becomes the Hartree equation $i\hbar\,\partial_t\psi = (h + v*\lvert\psi\rvert^2)\psi$. Section H below makes this replacement a theorem.
+
+### F. Relation to the Harmonic Oscillator (§20.4)
+Let $W$ be positive and confining, so $h = -\frac{\hbar^2}{2m}\Delta + W$ has purely discrete spectrum $\lambda_1 \le \lambda_2 \le \dots \to \infty$ with an orthonormal eigenbasis $\{f_j\}$. In this basis the matrix $b_{ij}$ is diagonal and (20.28) reads
+
+$$H_W = d\Gamma(h) = \sum_j\lambda_j\,a_j^*a_j$$
+
+Compare the $r$-dimensional harmonic oscillator of §7.4 (see the [spectrum & scattering page](22_qm_spectrum_scattering.html)):
+
+$$H_{ho} = -\frac{\hbar^2}{2m}\Delta + \frac{1}{2}\sum_{i=1}^{r}m\omega_i^2x_i^2 = \sum_{i=1}^{r}\hbar\omega_i\Big(a_i^*a_i + \frac{1}{2}\Big), \qquad a_j = \frac{m\omega_jx_j + ip_j}{\sqrt{2m\hbar\omega_j}}, \quad [a_i, a_j^*] = \delta_{ij}$$
+
+With $\hbar\omega_j = \lambda_j$ and up to the zero-point constant $\frac12\sum_i\hbar\omega_i$, $H_W$ is an *infinite family of independent oscillators*, one per orbital: "$n_j$ particles in orbital $f_j$" is the same as "oscillator $j$ in its $n_j$-th excited level". The spectrum follows from the oscillator algebra:
+
+$$H_W\prod_j\frac{(a_j^*)^{n_j}}{\sqrt{n_j!}}\,\Omega = \Big(\sum_j\lambda_jn_j\Big)\prod_j\frac{(a_j^*)^{n_j}}{\sqrt{n_j!}}\,\Omega, \qquad n_j \in \{0, 1, 2, \dots\}, \quad \sum_jn_j < \infty$$
+
+*Sanity check (one mode):* from $[a, a^*] = 1$, $N = a^*a$ satisfies $Na^* = a^*(N + 1)$, so if $N\phi = n\phi$ then $N(a^*\phi) = (n+1)\,a^*\phi$. The numbers $n_j$ are called **occupation numbers**; this formula reappears for the ideal Bose gas in section I.
+
+### G. Scalar Fermions (§20.5)
+For spinless fermions, use antisymmetric functions:
+
+$$\mathcal{F}_{\mathrm{fermi}} = \bigoplus_{n=0}^{\infty}L^2_{\mathrm{asym}}(\mathbb{R}^{3n}), \qquad \Psi(x_{\pi(1)}, \dots, x_{\pi(n)}) = (-1)^{\#(\pi)}\,\Psi(x_1, \dots, x_n)$$
+
+where $\#(\pi)$ is the number of transpositions in $\pi$. The annihilator $a(f)$ is given by the same formula as before, and $(a^*(f)\Phi)_{n+1} = \sqrt{n+1}\,P^A_{n+1}\big(f(x_1)\Phi_n(x_2, \dots, x_{n+1})\big)$ with the antisymmetrizer $P^A_n$ (the symmetrizer with signs $(-1)^{\#(\pi)}$). Now commutators become **anticommutators** $[A, B]_+ := AB + BA$, the **canonical anticommutation relations (CAR)**:
+
+$$[a(f), a^*(g)]_+ = \langle f, g\rangle, \qquad [a(f), a(g)]_+ = [a^*(f), a^*(g)]_+ = 0$$
+
+(The book's (20.35) prints $[a^*(f), a(g)]_+ = 0$ in the second relation; that would contradict the first, so $[a^*(f), a^*(g)]_+$ is meant.) Three consequences:
+
+* **Pauli exclusion:** $a^*(f)^2 = \frac12[a^*(f), a^*(f)]_+ = 0$, so two fermions can never occupy the same state.
+* **Boundedness** (Problem 20.10): $\lVert a(f)\Phi\rVert^2 + \lVert a^*(f)\Phi\rVert^2 = \langle\Phi, [a(f), a^*(f)]_+\Phi\rangle = \lVert f\rVert^2\lVert\Phi\rVert^2$, so $\lVert a^{\#}(f)\rVert \le \lVert f\rVert$. Fermionic field operators are bounded, unlike the bosonic ones.
+* **Slater determinants are monomials**, as shown next.
+
+By induction, expanding the determinant along its first row,
+
+$$a^*(f_1)\cdots a^*(f_n)\,\Omega = \frac{1}{\sqrt{n!}}\det\big[f_i(x_j)\big]_{i,j=1}^{n} \qquad \text{(in the } n\text{-particle slot)}$$
+
+For orthonormal $f_i$ this is the normalized Slater determinant of the [many-particle page](19_many_particle_born_oppenheimer.html), so the Hartree–Fock trial states of Chapter 14 are exactly the vectors $a^*(\psi_1)\cdots a^*(\psi_n)\Omega$. *Check for* $n = 2$: $\sqrt2\,P^A_2(f_1\otimes f_2) = \frac{1}{\sqrt2}\big(f_1(x_1)f_2(x_2) - f_1(x_2)f_2(x_1)\big)$.
+
+The Hamiltonian keeps the form (20.25) with the operator order $a(y)a(x)$.
+
+### H. The Mean-Field Regime as a Classical Limit (§20.6)
+Insert a coupling constant, $v \to gv$, and consider $g \ll 1$, $n \gg 1$ with $ng = O(1)$, so that kinetic and interaction energies are of the same order (the same regime as $w = (n-1)v = O(1)$ in §14.1). Rescale the fields:
+
+$$a(f) = \frac{1}{\sqrt g}\,\psi_g(f), \quad a^*(f) = \frac{1}{\sqrt g}\,\psi_g^*(f), \qquad [\psi_g(x), \psi_g^*(y)] = g\,\delta(x-y), \qquad H = \frac{1}{g}\hat H$$
+
+$$\hat H = \int\psi_g^*(x)\,h_x\,\psi_g(x)\,dx + \frac{1}{2}\iint\psi_g^*(x)\,\psi_g^*(y)\,v(x-y)\,\psi_g(y)\,\psi_g(x)\,dx\,dy, \qquad h_x = -\frac{\hbar^2}{2m}\Delta + W(x)$$
+
+(The book's (20.36) and (20.38) omit the $\frac12$; it is needed to obtain the Hartree equation below.) In a state with about $n$ particles, $\psi_g$ has size $\sqrt{gn} = O(1)$, while the commutator is $O(g)$. This is the situation of $[x, p] = i\hbar$ with $\hbar \to 0$: **$g$ plays the role of Planck's constant**, and in the limit $\psi_g, \psi_g^*$ commute, so they become classical fields.
+
+**The classical theory.** The phase space consists of complex functions $\psi(x)$, and observables are functionals $A(\bar\psi, \psi)$. The Poisson bracket and the Hamiltonian functional are (20.37)–(20.38):
+
+$$\{A, B\} = \frac{i}{\hbar}\int\Big(\frac{\partial A}{\partial\psi(x)}\frac{\partial B}{\partial\bar\psi(x)} - \frac{\partial A}{\partial\bar\psi(x)}\frac{\partial B}{\partial\psi(x)}\Big)\,dx, \qquad \mathcal{H}(\bar\psi, \psi) = \int\bar\psi\,h\,\psi\,dx + \frac{1}{2}\iint\lvert\psi(x)\rvert^2\,v(x-y)\,\lvert\psi(y)\rvert^2\,dx\,dy$$
+
+Hamilton's equation $\partial_t\psi = \{\mathcal{H}, \psi\}$ (20.39) becomes (20.40):
+
+$$i\hbar\,\partial_t\psi = \frac{\partial\mathcal{H}}{\partial\bar\psi} = \Big(-\frac{\hbar^2}{2m}\Delta + W + v*\lvert\psi\rvert^2\Big)\psi$$
+
+which is exactly the **Hartree equation**. So (HE) is a Hamiltonian system whose Hamiltonian is the Hartree energy (item 2 of section 1.E). *Sanity check:* $\{\psi(x), \bar\psi(y)\} = \frac{i}{\hbar}\delta(x-y)$ mirrors $\frac{i}{g\hbar}[\psi_g(x), \psi_g^*(y)] = \frac{i}{\hbar}\delta(x-y)$; this is the commutator-to-bracket dictionary of canonical quantization (see the [Hamiltonian mechanics page](18_hamiltonian_quantum_transition.html)).
+
+**Wick quantization.** Analytic functionals (20.41), with kernels $a_{pq}$ of bounded operators, are quantized by putting all $\psi_g^*$ to the left of all $\psi_g$ ("normal ordering"), (20.42):
+
+$$A(\bar\psi, \psi) = \sum_{p,q}\int\prod_{i=1}^{p}\bar\psi(x_i)\;a_{pq}(x; y)\prod_{j=1}^{q}\psi(y_j)\,d^px\,d^qy \;\;\longmapsto\;\; \hat A = \sum_{p,q}\int\prod_{i=1}^{p}\psi_g^*(x_i)\;a_{pq}(x; y)\prod_{j=1}^{q}\psi_g(y_j)\,d^px\,d^qy$$
+
+$A$ is called the **Wick symbol** of $\hat A$. Examples: $N(\psi) = \int\lvert\psi\rvert^2 \mapsto \int\psi_g^*\psi_g = g\,N$ (with $N$ the number operator), and $\mathcal{H} \mapsto \hat H$.
+
+**Theorem (20.43)** (Fröhlich–Knowles–Pizzo; Anapolitanos–Sigal; here $\hbar = 1$). Let $\Phi_t$ be the Hartree flow, $\alpha_t^{cl}(A) := A\circ\Phi_t$ the classical evolution of observables, and $\alpha_t(\hat A) := e^{i\hat Ht/g}\,\hat A\,e^{-i\hat Ht/g}$ the quantum (Heisenberg) evolution. For a suitable class of observables, on states $\Psi$ with $\lVert N\Psi\rVert \le c/g$, and for $0 \le t \le \tau := 1/(8\lVert v\rVert_\infty)$:
+
+$$\alpha_t(\hat A) = \widehat{\alpha_t^{cl}(A)} + O(g) \qquad (g \to 0)$$
+
+"Quantize, then evolve" equals "evolve classically, then quantize" up to $O(g) = O(1/n)$. This is the field-theoretic analogue of Egorov's theorem in semiclassical analysis (see the [path integrals & semiclassics page](27_qm_paths_semiclassics.html)).
+
+**Proof sketch (Duhamel principle).** Differentiate the interpolation $s \mapsto \alpha_{t-s}\big(\widehat{\alpha_s^{cl}(A)}\big)$ and integrate from $0$ to $t$:
+
+$$\alpha_t(\hat A) - \widehat{\alpha_t^{cl}(A)} = \int_0^t\alpha_{t-s}\Big(R\big(\alpha_s^{cl}(A)\big)\Big)\,ds, \qquad R(A) := \frac{i}{g}[\hat H, \hat A] - \widehat{\{\mathcal{H}, A\}}$$
+
+Since $\alpha_{t-s}$ is conjugation by a unitary, it preserves operator norms, and the full quantum evolution **drops out of the estimate**: $\lVert\alpha_t(\hat A) - \widehat{\alpha_t^{cl}(A)}\rVert \le \int_0^t\lVert R(A\circ\Phi_s)\rVert\,ds$ (norms on the sectors with at most $n$ particles). The remainder is controlled by Wick's commutator formula (20.46)–(20.47): if $B$ is a monomial of degree $m$ in $\psi$ and in $\bar\psi$,
+
+$$[\hat A, \hat B] = \widehat{C}, \qquad C = \sum_{k=1}^{m}\frac{g^k}{k!}\Big(\partial_\psi^kA\cdot\partial_{\bar\psi}^kB - \partial_\psi^kB\cdot\partial_{\bar\psi}^kA\Big)$$
+
+where "$\cdot$" contracts (integrates over) the $k$ differentiated variables. The $k = 1$ term is $g$ times the Poisson bracket (up to the factor $i$), and the higher terms come from the extra $\delta$'s produced when normal-ordering. Since $\hat H$ is at most quartic (degree 2 in each of $\psi, \bar\psi$), the series stops at $k = 2$:
+
+$$i[\hat H, \hat A] = g\,\widehat{\{\mathcal{H}, A\}} + \frac{g^2}{2}\,\widehat{\{\mathbb{V}, A\}_2} \qquad\Longrightarrow\qquad R(A) = \frac{g}{2}\,\widehat{\{\mathbb{V}, A\}_2} = O(g)$$
+
+with $\{\cdot,\cdot\}_2$ the double-contraction ($k = 2$) term. What remains, and what the book skips, is a bound on the classical evolution $A\circ\Phi_s$ in a suitable norm; this is where $t \le \tau$ enters.
+
+> 💡 **Intuition**: the mean-field regime is the **quasi-classical regime** of the many-body field theory, with $1/n = g$ as the effective Planck constant: as the number of particles grows, the system starts to behave classically. Conversely, Fröhlich–Knowles–Pizzo show that quantizing the classical Hartree field theory (20.37)–(20.38) gives back the many-body theory (20.25). A useful companion object, standard in the rigorous literature since Hepp and Ginibre–Velo, is the **coherent state** $C(\psi) = e^{-\lVert\psi\rVert^2/2}e^{a^*(\psi)}\Omega$: it satisfies $a(x)C(\psi) = \psi(x)C(\psi)$, its $n$-particle component is $e^{-\lVert\psi\rVert^2/2}\psi^{\otimes n}/\sqrt{n!}$, and its particle number is Poisson distributed with mean $\lVert\psi\rVert^2$. On such a state the field operator literally acts as the number $\psi(x)$.
+
+### I. Appendix: the Ideal Bose Gas and Bose–Einstein Condensation (§20.7)
+Here $\hbar = 1$, Boltzmann's constant is 1, $T = 1/\beta$. Put non-interacting bosons in the box $\Lambda = [-\frac{L}{2}, \frac{L}{2}]^d$ with periodic boundary conditions (a flat torus), volume $V = L^d$, and use the **grand canonical Gibbs state**:
+
+$$H_\Lambda = \int_\Lambda a^*(x)\Big(-\frac{1}{2m}\Delta_\Lambda\Big)a(x)\,dx, \qquad \rho_{\beta,\mu} = \frac{e^{-\beta(H_\Lambda - \mu N_\Lambda)}}{Z_\Lambda(\beta, \mu)}, \qquad Z_\Lambda(\beta, \mu) = \operatorname{Tr}e^{-\beta(H_\Lambda - \mu N_\Lambda)}$$
+
+$\rho_{\beta,\mu}$ maximizes entropy at fixed average energy and average particle number, and $\beta$ and $\mu$ are the two Lagrange multipliers (§18.3, see the [quantum statistics page](28_qm_statistics_open_systems.html)).
+
+**Spectrum and partition function.** Momenta form the lattice $k \in \frac{2\pi}{L}\mathbb{Z}^d$ with energies $\varepsilon_k = \lvert k\rvert^2/2m$. By section F, the eigenvectors are $\prod_k(a^*(k))^{n_k}\Omega$, so $\sigma(H_\Lambda) = \{\sum_k\varepsilon_kn_k : n_k = 0, 1, 2, \dots\}$. Summing over all occupation numbers, the trace factorizes into geometric series (20.51)–(20.52):
+
+$$Z_\Lambda(\beta, \mu) = \sum_{\{n_k\}}z^{\sum_kn_k}\,e^{-\beta\sum_k\varepsilon_kn_k} = \prod_k\sum_{n=0}^{\infty}\big(ze^{-\beta\varepsilon_k}\big)^n = \prod_k\frac{1}{1 - ze^{-\beta\varepsilon_k}}, \qquad z = e^{\beta\mu}$$
+
+$z$ is the **fugacity**. Convergence requires $ze^{-\beta\varepsilon_k} < 1$ for all $k$; since $\varepsilon_0 = 0$, this forces $0 \le z < 1$, i.e. $\mu < 0$. Compactly, $Z_\Lambda = \det\big(1 - ze^{-\beta H_{1,\Lambda}}\big)^{-1}$ with $H_{1,\Lambda} = -\frac{1}{2m}\Delta_\Lambda$.
+
+**Pressure, density, equation of state.** With $P_V := \frac{1}{\beta V}\ln Z_\Lambda$ and $n = z\,\partial_z\ln Z_\Lambda$:
+
+$$P_V = -\frac{1}{\beta V}\sum_k\ln\big(1 - ze^{-\beta\varepsilon_k}\big), \qquad \frac{n}{V} = \frac{1}{V}\sum_k\frac{ze^{-\beta\varepsilon_k}}{1 - ze^{-\beta\varepsilon_k}}$$
+
+Each summand $n_k = \operatorname{Tr}(a^*(k)a(k)\,\rho_{\beta,\mu}) = 1/(z^{-1}e^{\beta\varepsilon_k} - 1)$ is the mean occupation of mode $k$, the **Bose–Einstein distribution**. As $V \to \infty$ the sums are Riemann sums, $\frac{(2\pi)^d}{V}\sum_kf(k) \to \int f(k)\,dk$, so $P_V \to P(\beta, \mu) = -\frac{1}{(2\pi)^d\beta}\int\ln(1 - ze^{-\beta\varepsilon_k})\,dk$. Rescaling $k \to k/\sqrt\beta$ shows that $V\beta P \propto \beta^{-d/2}$ at fixed $z$, and with $E = -\partial_\beta\ln Z_\Lambda\big|_z$ one gets $E = \frac{d}{2}PV$, i.e. for $d = 3$ (20.57):
+
+$$E = \frac{3}{2}\,PV$$
+
+*Sanity check:* this is the same relation as for the classical monatomic ideal gas.
+
+**Canonical from grand canonical (method: generating functions).** Since $Z_\Lambda = \sum_{n\ge0}Z_{\Lambda,n}(\beta)\,z^n$ with $Z_{\Lambda,n} = \operatorname{Tr}e^{-\beta H_{\Lambda,n}}$, Cauchy's integral formula extracts the fixed-$n$ partition function (20.59):
+
+$$Z_{\Lambda,n}(\beta) = \frac{1}{2\pi i}\oint_{\lvert z\rvert=\varepsilon}Z_\Lambda(\beta, \mu)\,\frac{dz}{z^{n+1}} = \frac{1}{2\pi i}\oint_{\lvert z\rvert=\varepsilon}e^{V\left(\beta P_\Lambda(\beta, \mu) - \nu\ln z\right)}\,\frac{dz}{z}, \qquad \nu = \frac{n}{V}$$
+
+For large $V$, steepest descent localizes the integral at the saddle point $\partial_\mu P_\Lambda(\beta, \mu) = \nu$, giving $Z_{\Lambda,n} \approx c\,e^{-\beta\mu n}Z_\Lambda(\beta, \mu)$ with $\lvert\ln c\rvert$ bounded, hence
+
+$$P_{\Lambda,n}(\beta) := \frac{1}{\beta V}\ln Z_{\Lambda,n}(\beta) \;\approx\; \Big(P_\Lambda(\beta, \mu) - \mu\nu\Big)\Big|_{\partial_\mu P_\Lambda(\beta, \mu) = \nu}$$
+
+This is a **Legendre transform** exchanging $\mu$ and $\nu$, the same duality as between Lagrangian and Hamiltonian mechanics. (The book prints $-\beta\mu n$ inside the bracket; dividing $\ln Z_{\Lambda,n} \approx -\beta\mu n + \beta VP_\Lambda$ by $\beta V$ gives $-\mu\nu$.)
+
+**Bose–Einstein condensation (§20.7.1, $d = 3$).** If $z$ comes within $O(1/V)$ of 1, the $k = 0$ term $n_0 = z/(1-z)$ is macroscopic and must be kept separately from the integral. With $k = \sqrt{2m/\beta}\,k'$ and spherical coordinates, (20.61)–(20.62) become
+
+$$\rho = \frac{n_0}{V} + \lambda^{-3}g_{3/2}(z), \qquad \lambda = \sqrt{2\pi\beta/m}, \qquad g_{3/2}(z) = \sum_{\ell=1}^{\infty}\frac{z^\ell}{\ell^{3/2}} = \frac{4}{\sqrt\pi}\int_0^\infty\frac{ze^{-x^2}}{1 - ze^{-x^2}}\,x^2\,dx$$
+
+> 📌 **Parameter Index**:
+> * $\rho = n/V$: density; $n_0$: mean number of particles with momentum $k = 0$
+> * $\lambda$: the thermal wavelength, the quantum "size" of a particle at temperature $T$
+> * $g_{3/2}$: the Bose function; increasing on $[0,1]$ with $g_{3/2}(0) = 0$, $g_{3/2}(1) = \zeta(3/2) \approx 2.612$ finite, and $g_{3/2}'(1) = \infty$ (the book's integral formula omits the factor $4/\sqrt\pi$)
+
+The whole phenomenon is the finiteness of $g_{3/2}(1)$. If $\rho\lambda^3 < g_{3/2}(1)$, the equation $\rho\lambda^3 = g_{3/2}(z)$ has a unique solution $z < 1$ independent of $V$, and $n_0/V = O(1/V) \to 0$. If $\rho\lambda^3 > g_{3/2}(1)$, it has no solution with $z < 1$, so $z$ is pushed to $1 - O(1/V)$ and the excess density must sit in the $k = 0$ mode. In the thermodynamic limit:
+
+$$\frac{n_0}{V} \;\longrightarrow\; \begin{cases} 0, & \rho\lambda^3 \le g_{3/2}(1),\\[2pt] \rho - \lambda^{-3}g_{3/2}(1) > 0, & \rho\lambda^3 > g_{3/2}(1).\end{cases}$$
+
+A macroscopic fraction of all particles occupies the single zero-momentum state: **Bose–Einstein condensation**. Solving $\rho\lambda^3 = g_{3/2}(1)$ for $T = 2\pi/(m\lambda^2)$ gives the critical temperature, and since $\lambda^{-3} \propto T^{3/2}$ the condensate fraction follows (the curve of Fig. 20.2):
+
+$$T_c = \frac{2\pi}{m}\Big(\frac{\rho}{g_{3/2}(1)}\Big)^{2/3}, \qquad \frac{n_0}{n} = 1 - \Big(\frac{T}{T_c}\Big)^{3/2} \quad (T < T_c)$$
+
+```
+   n₀/n
+    1 ┤●●●
+      │    ●●●
+      │        ●●
+      │          ●●
+      │            ●
+      │             ●
+    0 ┼──────────────●●●●●●●●●●──►  T
+      0             T_c
+```
+
+**A phase transition.** At $T = 0$ all particles are condensed; for $T \ge T_c$ none are (macroscopically); for $0 < T < T_c$ both phases coexist. The specific heat $C_V = \partial E/\partial T$ is continuous at $T_c$ but its $T$-derivative jumps, which the book classifies as a transition "of the second kind"; below $T_c$, $C_V/n$ grows like $T^{3/2}$, and at high temperature it tends to the classical value $\frac32$. The book also notes that the thermodynamics of BEC mirrors ordinary gas–liquid condensation, and that the modern theories of superfluidity and superconductivity treat the condensate wave function (the **order parameter**) by mean-field equations of Gross–Pitaevskii and Ginzburg–Landau type, which brings us back to Chapter 14.
+
+> ⚠️ **Common confusion**: the book contains two different BEC statements. §14.2: *interacting* bosons, $T = 0$, trapped, Gross–Pitaevskii limit, which is a theorem (Lieb–Seiringer). §20.7: *non-interacting* bosons, $T > 0$, thermodynamic limit, obtained by explicit computation. The case of interacting bosons at positive temperature in the thermodynamic limit is not covered; as the book says, one still "has to argue" that condensation persists, and in the continuum this remains a famous open problem.
+
+### J. Methods Toolbox (Ch. 20)
+The techniques of the chapter, named, with what each does and why it works:
+
+* **Direct-sum (Fock) construction** *(algebraic)*: one Hilbert space for all particle numbers; operators that conserve $n$ act block-diagonally, $H = \bigoplus_nH_n$.
+* **Symmetrization projections** *(algebraic)*: $P^S_n$ and $P^A_n$ are orthogonal projections ($P^2 = P = P^*$), so bosonic or fermionic symmetry is imposed simply by projecting.
+* **Adjointness by relabeling** *(algebraic)*: renaming integration variables and using the symmetry of $\Psi_{n+1}$ proves $a^*(f) = a(f)^*$.
+* **Pull-through / normal ordering** *(algebraic)*: move annihilators to the right with $a(y)a^*(z) = a^*(z)a(y) + \delta(y-z)$ (for fermions, $-a^*(z)a(y) + \delta(y-z)$) and kill them on $\Omega$. Each move "hits" one particle, which proves (20.11), (20.21) and (20.27).
+* **Basis insertion** *(rigorization)*: inserting $\sum_n\lvert f_n\rangle\langle f_n\rvert = \mathbf{1}$ turns the formal $\int a^*(x)b_xa(x)\,dx$ into $\sum_{ij}b_{ij}a_i^*a_j$, which is well defined on vectors with finitely many particles.
+* **Second quantization of one-body operators** *(algebraic)*: $b \mapsto d\Gamma(b)$ is a Lie-algebra homomorphism, so conservation laws are checked on one particle.
+* **Commutator calculus for Heisenberg equations** *(dynamical)*: Leibniz rules $[AB, C] = A[B, C] + [A, C]B$ and $[AB, C] = A[B, C]_+ - [A, C]_+B$ (fermions) reduce every computation to the CCR or CAR.
+* **Normal-mode diagonalization** *(spectral)*: in the eigenbasis of $h$, $d\Gamma(h) = \sum_j\lambda_ja_j^*a_j$ is a sum of commuting oscillators, and its spectrum $\{\sum_j\lambda_jn_j\}$ follows from the ladder relation $Na^* = a^*(N+1)$.
+* **Anticommutator norm identity** *(estimate)*: $\lVert a(f)\Phi\rVert^2 + \lVert a^*(f)\Phi\rVert^2 = \lVert f\rVert^2\lVert\Phi\rVert^2$, so fermionic fields are bounded.
+* **Quasi-classical rescaling** *(asymptotic)*: $\psi_g = \sqrt g\,a$ keeps fields $O(1)$ on $n \sim 1/g$ particles while their commutator is $O(g)$, which is the analogue of $\hbar \to 0$.
+* **Wick quantization and Wick's commutator formula** *(algebraic / asymptotic)*: normal-ordered quantization of symbols; the commutator of two Wick operators is a finite series in $g$ whose first term is the Poisson bracket.
+* **Duhamel principle plus unitarity** *(dynamical / estimate)*: compare two evolutions by integrating the derivative of an interpolation; since unitary conjugation preserves norms, only the one-step remainder $R(A)$ must be estimated.
+* **Coherent states** *(algebraic; standard context beyond the book's text)*: eigenvectors of all $a(x)$, which make the "field operator becomes the classical field" picture literal.
+* **Maximum entropy with Lagrange multipliers** *(variational)*: the Gibbs state maximizes entropy at fixed $\langle H\rangle$ and $\langle N\rangle$, with multipliers $\beta$ and $\mu$ (§18.3).
+* **Trace over occupation numbers** *(spectral / algebraic)*: computing the trace in the eigenbasis turns $Z$ into a product of geometric series, one per mode.
+* **Log-derivatives of the partition function** *(algebraic)*: $\ln Z$ generates all averages,
+
+$$\bar n = z\,\partial_z\ln Z_\Lambda, \qquad n_k = -\frac{1}{\beta}\,\frac{\partial\ln Z_\Lambda}{\partial\varepsilon_k}, \qquad E = -\partial_\beta\ln Z_\Lambda\big|_{z}$$
+
+* **Riemann sums** *(asymptotic)*: the thermodynamic limit $\frac{(2\pi)^d}{V}\sum_kf(k) \to \int f(k)\,dk$, valid when no single mode carries a finite fraction of the sum.
+* **Isolating the singular mode** *(asymptotic)*: when $z \to 1$ the $k = 0$ summand $n_0 = z/(1-z)$ is of order $V$ and is not captured by the Riemann sum; split it off before taking the limit.
+* **Scaling changes of variables** *(transform)*: $k \to k/\sqrt\beta$ gives $V\beta P \propto \beta^{-d/2}$, hence $E = \frac d2PV$; $k = \sqrt{2m/\beta}\,k'$ produces $\lambda^{-3}g_{3/2}(z)$.
+* **Cauchy integral plus steepest descent** *(asymptotic)*: extract the coefficient $Z_{\Lambda,n}$ of $z^n$ by a contour integral; the exponent is proportional to $V$, so the integral concentrates at its saddle point.
+* **Legendre transform** *(transform)*: $\mu \leftrightarrow \nu = n/V$ connects the grand canonical and canonical pressures.
+* **Monotonicity and intermediate-value analysis** *(existence)*: $g_{3/2}$ is continuous and increasing from $0$ to the finite value $g_{3/2}(1)$, so $\rho\lambda^3 = g_{3/2}(z)$ is solvable with $z < 1$ exactly when $\rho\lambda^3 \le g_{3/2}(1)$. Otherwise condensation is forced.
+
+> 🔗 **Math touch-points**: operator algebras (CCR/CAR, $d\Gamma$ as a Lie-algebra homomorphism), functional analysis (direct sums, bounded vs. unbounded operators, operator-valued distributions), infinite-dimensional Hamiltonian mechanics (Poisson brackets, Wick quantization, quasi-classical limits, Duhamel formula), combinatorics (symmetrizers, determinants, occupation numbers), complex analysis (generating functions, Cauchy's formula, steepest descent), convex analysis (Legendre transform), special functions ($g_{3/2}$, $\zeta(3/2)$), statistical mechanics (Gibbs states, phase transitions).
+
+---
+
+## 📊 3. Summary Table
+
+| Concept | Mathematical object | Method / theorem | Book |
+| :--- | :--- | :--- | :--- |
+| Mean-field heuristic | potential $V + v*\rho$ | replace $\rho_{\mathrm{micro}}$ by $\lvert\psi\rvert^2$ | §14.1 |
+| Hartree equation | cubic nonlocal NLS | action restricted to $\bigotimes_1^n\psi$ | Prop. 14.3, (14.10) |
+| Hartree–Fock | orbitals / projection $\gamma$ | action on Slater determinants; $i\hbar\dot\gamma = [h(\gamma), \gamma]$ | (14.12)–(14.13) |
+| Gross–Pitaevskii | local cubic NLS | $v \to 4\pi a\delta$; GP limit $na$ fixed | (14.4) |
+| Ground state | constrained minimizer of $E$ at $N = n$ | Lagrange multiplier = chemical potential | (14.14), Rem. 14.4 |
+| Stability | orbital vs. asymptotic | Lyapunov stability modulo symmetry | §14.1 |
+| BEC at $T = 0$ | one-particle density matrix $\gamma_1^n$ | Penrose–Onsager criterion; Lieb–Seiringer theorem | §14.2 |
+| Fock space | $\bigoplus_n L^2_{\mathrm{sym}}$ or $\bigoplus_n L^2_{\mathrm{asym}}$ | direct sum, vacuum $\Omega$ | (20.2), (20.32) |
+| CCR / CAR | $a(f), a^*(f)$ | $[a(f), a^*(g)]_{\mp} = \langle f, g\rangle$ | (20.8), (20.35) |
+| Many-body Hamiltonian | $d\Gamma(h) + \mathbb{V}$ | $[d\Gamma(b_1), d\Gamma(b_2)] = d\Gamma([b_1, b_2])$ | (20.25) |
+| Quantum field | $a(x,t)$ | Heisenberg equation, commutator calculus | (20.27) |
+| Normal modes | $\sum_j\lambda_ja_j^*a_j$ | independent harmonic oscillators | (20.28)–(20.30) |
+| Mean-field limit | Hartree flow as classical field theory | Wick quantization, Duhamel, $g = 1/n$ as "$\hbar$" | (20.43) |
+| Ideal Bose gas | $Z = \prod_k(1 - ze^{-\beta\varepsilon_k})^{-1}$ | geometric series, Riemann sums, Legendre transform | (20.52), (20.57) |
+| BEC (ideal gas) | condition $\rho\lambda^3 > g_{3/2}(1)$ | finiteness of $\zeta(3/2)$ | §20.7.1 |
+
+## 🧪 4. Check Your Understanding
+* Why does the Hartree–Fock equation contain no interaction of an orbital with itself? — *For $i = j$ the direct and exchange terms cancel: $(v*\lvert\psi_j\rvert^2)\psi_j - (v*(\bar\psi_j\psi_j))\psi_j = 0$.*
+* What is $\mu$ in the stationary Gross–Pitaevskii equation, mathematically and physically? — *The Lagrange multiplier of the constraint $N(\psi) = n$, which is the chemical potential, the energy cost $dE_{\min}/dn$ of adding a particle.*
+* Which Fock-space vector is the Hartree product state $\bigotimes_1^n\psi$? — *$\frac{1}{\sqrt{n!}}a^*(\psi)^n\Omega$ for $\lVert\psi\rVert = 1$.*
+* Why are fermionic $a(f), a^*(f)$ bounded while bosonic ones are not? — *The CAR give $\lVert a(f)\Phi\rVert^2 + \lVert a^*(f)\Phi\rVert^2 = \lVert f\rVert^2\lVert\Phi\rVert^2$, whereas the bosonic $a^*(f)$ maps $f^{\otimes n}$ to a vector of norm $\sqrt{n+1}$.*
+* What plays the role of Planck's constant in the mean-field limit, and why? — *$g \approx 1/n$: the rescaled fields satisfy $[\psi_g(x), \psi_g^*(y)] = g\,\delta(x-y)$, so they commute as $g \to 0$.*
+* Why does the ideal Bose gas in $d = 2$ not condense? — *There $\rho\lambda^2 = g_1(z) = -\ln(1-z)$, which tends to $\infty$ as $z \to 1$, so a solution $z < 1$ always exists and $n_0/V \to 0$.*
+
+## 📚 5. Further Reading
+* S. J. Gustafson, I. M. Sigal, *Mathematical Concepts of Quantum Mechanics*, 3rd ed., Universitext, Springer (2020), Chapters 14 and 20.
+* K. Hepp, "The classical limit for quantum mechanical correlation functions", *Comm. Math. Phys.* 35 (1974) 265–277.
+* L. Erdős, B. Schlein, H.-T. Yau, "Derivation of the Gross–Pitaevskii equation for the dynamics of Bose–Einstein condensate", *Ann. of Math.* 172 (2010).
+* E. H. Lieb, R. Seiringer, J. Yngvason, "Bosons in a trap: A rigorous derivation of the Gross–Pitaevskii energy functional", *Phys. Rev. A* 61 (2000).
+* E. H. Lieb, R. Seiringer, "Proof of Bose–Einstein condensation for dilute trapped gases", *Phys. Rev. Lett.* 88 (2002).
+* J. Fröhlich, A. Knowles, A. Pizzo, "Atomism and quantization", *J. Phys. A* 40 (2007) 3033–3045.
+* M. Grillakis, J. Shatah, W. Strauss, "Stability theory of solitary waves in the presence of symmetry I", *J. Funct. Anal.* 74 (1987) 160–197.
+* K. Huang, *Statistical Mechanics*, Wiley (1963).
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🫧 Средња поља и друга квантизација
+
+> 🧭 **Део III · Вођено читање Густафсона и Сигала (Gustafson & Sigal)** — поглавља 14 и 20 књиге. Почните од [мапе књиге](20_qm_map.html).
+
+Шредингерова (Schrödinger) једначина за $n$ тела са [странице о системима више честица](19_many_particle_born_oppenheimer.html) је линеарна, али њена непозната зависи од $3n$ просторних променљивих, па је за велико $n$ њено решавање безнадежно. Поглавље 14 мења **димензију за нелинеарност**: ограничавање квантног дејства на производна стања (бозони) или Слејтерове (Slater) детерминанте (фермиони) даје **Хартријеву** (Hartree), **Хартри–Фокову** (Hartree–Fock) и **Грос–Питајевскијеву** (Gross–Pitaevskii) једначину, које су нелинеарне ПДЈ по само 3 просторне променљиве. Поглавље 20 гради алгебру која стоји иза тога: **Фоков простор** и **операторе креације и анихилације**, у којима сви бројеви честица живе заједно, а хамилтонијан система више честица постаје полином по два поља са операторским вредностима. Његова поента затвара круг: режим средњег поља је **класична граница** теорије друге квантизације, у којој $1/n$ игра улогу Планкове (Planck) константе, а класична једначина поља је опет Хартријева једначина.
+
+```
+      Шредингерова једначина за n тела   iħ ∂Ψ/∂t = H_n Ψ
+      линеарна ПДЈ по 3n просторних координата (+ време)
+               │                                    │
+   гл. 14: рестрикција дејства           гл. 20: Фоков простор, поља
+   на производна стања / Слејтерове      a(x), a*(x); скалирање
+   детерминанте (варијационо)            a = ψ_g / √g,  g ~ 1/n
+               │                                    │
+               ▼                                    ▼
+   једначине Хартрија / Хартри–Фока /    класична хамилтонијанска
+   Грос–Питајевског             ◄─────   теорија поља за g → 0
+   нелинеарна ПДЈ по 3 координате        (теорема (20.43))
+```
+
+## 🧰 0. Математика коју ћете овде срести
+* **Варијациони рачун**: функционали као што су дејство $S[\psi]$ или енергија $E[\psi]$ на просторима функција; њихове критичне тачке задовољавају Ојлер–Лагранжеве (Euler–Lagrange) једначине (видети [страницу о Лагранжевој механици](17_lagrangian_mechanics_inertia.html)).
+* **Виртингерови (Wirtinger) изводи**: код комплексних поља $\psi$ и $\bar\psi$ се третирају као независне променљиве; извод по $\bar\psi$ даје једначину поља.
+* **Лагранжеви множиоци**: минимизација енергије при фиксираном броју честица претвара сопствену вредност у множилац, *хемијски потенцијал*.
+* **Конволуција**: $(f*g)(x) = \int f(x-y)\,g(y)\,dy$, начин на који густина честица ствара потенцијал.
+* **Нелинеарне дисперзивне ПДЈ**: породица нелинеарних Шредингерових једначина (NLS); глобално постојање решења наспрам експлозије у коначном времену; солитарни таласи; орбитална стабилност.
+* **Симетрични и антисиметрични тензорски производи**: бозонски и фермионски простори $n$ честица, пројектори симетризације, детерминанте.
+* **Директне суме и алгебре оператора**: Фоков простор $\bigoplus_n \mathcal{F}_n$; канонске комутационе и антикомутационе релације (CCR/CAR).
+* **Бесконачнодимензиони хамилтоновски системи**: Пуасонове (Poisson) заграде на просторима функција, Викова (Wick) квантизација, Дијамелова (Duhamel) формула.
+* **Редуковане матрице густине и класа трага**: сажимање стања $n$ тела у једночестични оператор чије су сопствене вредности вероватноће попуњености.
+* **Комплексна анализа и конвексност у статистичкој механици**: партиционе функције као функције генератрисе, Кошијева (Cauchy) интегрална формула, метод најстрмијег пада, Лежандрове (Legendre) трансформације и Бозеова (Bose) функција $g_{3/2}$ са вредношћу $\zeta(3/2)$.
+
+---
+
+## 🫧 1. Самосагласне апроксимације (гл. 14)
+
+### А. Основна идеја
+Водећа апроксимација је да се таласна функција $n$ тела узме као производ $n$ копија једне функције 3 променљиве (бозони), или као детерминанта састављена од $n$ таквих функција (фермиони). Цена је то што једначина за те једночестичне функције постаје **нелинеарна**: свака честица се креће у просечном потенцијалу који стварају све остале, а тај потенцијал зависи од саме непознате, па се мора одредити **самосагласно**. Очекује се да апроксимација постаје све боља како $n$ расте. Књига углавном ради са бозонима без спина; спин додаје само нотацију.
+
+### Б. Кључни објекти: бозонски хамилтонијан и хеуристика средњег поља (§14.1)
+За $n$ идентичних бозона без спина, масе $m$, у спољашњем потенцијалу $V$, који интерагују преко потенцијала пара $v$:
+
+$$H_n = \sum_{j=1}^{n} h_{x_j} + \frac{1}{2}\sum_{i\neq j} v(x_i - x_j), \qquad h_x = -\frac{\hbar^2}{2m}\Delta_x + V(x), \qquad i\hbar\,\partial_t\Psi = H_n\Psi$$
+
+Свака честица има сопствену кинетичку и спољашњу енергију, а сваки пар интерагује једном (фактор $\frac12$ компензује то што се пар броји и као $(i,j)$ и као $(j,i)$).
+
+> 📌 **Индекс параметара**:
+> * $x_j \in \mathbb{R}^d$ ($d = 1, 2, 3$): положај честице $j$; $\Psi(x_1, \dots, x_n, t)$: таласна функција $n$ тела
+> * $h_x$: једночестични Шредингеров оператор (кинетичка енергија плус спољашњи потенцијал)
+> * $V$: спољашњи потенцијал (на пример замка); $v$: интеракција пара, за коју се претпоставља да је парна, $v(-x) = v(x)$
+> * Простор стања: $\bigotimes_s^n L^2(\mathbb{R}^d) = L^2_{\mathrm{sym}}(\mathbb{R}^{dn})$, симетрични тензорски производ, тј. квадратно интеграбилне функције које се не мењају при замени било која два аргумента $x_i \leftrightarrow x_j$ (то је значење речи „бозони“)
+
+**Хеуристика.** Честица $i$ осећа потенцијал
+
+$$W(x_i) = V(x_i) + \sum_{j\neq i} v(x_i - x_j) = V(x_i) + (v*\rho_{\mathrm{micro}})(x_i) - v(0), \qquad \rho_{\mathrm{micro}}(x) = \sum_{j=1}^{n}\delta(x - x_j)$$
+
+Конволуција са сумом делта функција репродукује $v(x_i - x_j)$ за свако $j$, укључујући и $j = i$; тај вишак је константа $v(0)$, која се одбацује (уз претпоставку да је коначна). Квантни просек „микроскопске густине“ $\rho_{\mathrm{micro}}$ је **једночестична густина**
+
+$$\rho_{\mathrm{QM}}(x,t) = \langle \Psi, \rho_{\mathrm{micro}}(x)\,\Psi\rangle = n\int \lvert\Psi(x, x_2, \dots, x_n, t)\rvert^2\,dx_2\cdots dx_n, \qquad \int \rho_{\mathrm{QM}}\,dx = n$$
+
+Теорија средњег поља замењује $\rho_{\mathrm{micro}}$ глатком густином $\rho^{\mathrm{MF}}$ са истом укупном масом $n$, тако да свака честица задовољава *линеарну* једночестичну једначину $i\hbar\,\partial_t\psi = (h + v*\rho^{\mathrm{MF}})\psi$. Ако све честице заузимају исто стање $\psi$, нормирано са $\int\lvert\psi\rvert^2 dx = n$, природно затварање је $\rho^{\mathrm{MF}} = \lvert\psi\rvert^2$, и једначина постаје нелинеарна.
+
+### В. Главни резултати: три нелинеарне једначине
+**Хартријева једначина (HE)**, (14.3)/(14.10):
+
+$$i\hbar\,\partial_t\psi = \big(h + v*\lvert\psi\rvert^2\big)\psi, \qquad \int_{\mathbb{R}^3}\lvert\psi\rvert^2\,dx = n$$
+
+Ово је једночестична Шредингерова једначина чији потенцијал $v*\lvert\psi\rvert^2$ ствара сам облак честица. Нелинеарност је кубна ($\bar\psi\psi\psi$) и нелокална (садржи интеграл по простору).
+
+**Грос–Питајевскијева једначина (GPE)**, (14.4). Ако $v$ има веома кратак домет, може се заменити тачкастом интеракцијом, $v(x) \to 4\pi a\,\delta(x)$, и конволуција постаје производ:
+
+$$i\hbar\,\partial_t\psi = h\psi + 4\pi a\,\lvert\psi\rvert^2\psi$$
+
+**Дужина расејања** $a$ је један број који сажима како потенцијал кратког домета скреће споре честице: при ниској енергији одбојни потенцијал делује као тврда кугла полупречника $a$, док $a < 0$ значи ефективно привлачење. (Физички, константа спреге је $4\pi\hbar^2 a/m$; књига апсорбује јединице.) Ово је кубна **нелинеарна Шредингерова једначина**, главно оруђе теорија суперфлуидности и Бозе–Ајнштајнове (Bose–Einstein) кондензације.
+
+**Хартри–Фокове једначине (HFE)**, (14.12), за $n$ фермиона без спина у орбиталама $\psi_1, \dots, \psi_n$:
+
+$$i\hbar\,\partial_t\psi_j = \Big(h + v*\sum_{i=1}^{n}\lvert\psi_i\rvert^2\Big)\psi_j - \sum_{i=1}^{n}\big(v*(\bar\psi_i\psi_j)\big)\psi_i, \qquad j = 1, \dots, n$$
+
+Први („директни“) члан је Хартријев потенцијал свих орбитала; други („изменски“) члан потиче од антисиметрије и нема класичан аналогон. *Провера:* за $i = j$ два члана се поништавају, $(v*\lvert\psi_j\rvert^2)\psi_j - (v*(\bar\psi_j\psi_j))\psi_j = 0$, па ниједна честица не интерагује сама са собом.
+
+**Важење (исказано у §14.1, доказано у цитираној литератури).** За решење проблема више тела са производним почетним условом,
+
+$$i\hbar\,\partial_t\Psi = H_n\Psi, \quad \Psi\big|_{t=0} = \bigotimes_1^n\psi_0 \qquad\Longrightarrow\qquad \Psi - \bigotimes_1^n\psi_t \longrightarrow 0 \quad\text{(in a suitable weak sense)}$$
+
+где $\psi_t$ решава (HE) у **режиму средњег поља** ($v \to gv$ са $n \to \infty$, $g \to 0$, $ng$ фиксирано; Хеп (Hepp), Жинибр–Вело (Ginibre–Velo), Бардос–Голс–Маузер (Bardos–Golse–Mauser) и сарадници, Фрелих (Fröhlich) и сарадници), а (GPE) у **Грос–Питајевскијевом режиму** ($n \to \infty$, $a \to 0$, $4\pi n a =: \lambda$ фиксирано; Ердеш–Шлајн–Јау (Erdős–Schlein–Yau), Пикл (Pickl)). „Слаби смисао“ је битан: конвергирају редуковане матрице густине (видети Е ниже), а не вектори $\Psi$ у норми.
+
+> ⚠️ **Честа забуна**: у Грос–Питајевскијевом режиму константу спреге одређује дужина расејања $a$, а не наивни интеграл $\int v$. Корелације између парова честица на малим растојањима ренормализују интеракцију, а обухватање тог ефекта је тежак део строгог извођења.
+
+### Г. Методе и идеје доказа: варијациони пут (ставови 14.1, 14.3)
+Горња хеуристика не каже шта радити са фермионима. Друго извођење у књизи то каже: Шредингерова једначина се запише као Ојлер–Лагранжева једначина, а дејство се ограничи на мањи, *нелинеаран* скуп стања.
+
+**Виртингеров извод.** За функционал $E(\psi)$ од $\psi = \psi_1 + i\psi_2$ ставимо $d_{\bar\psi}E := (d_{\psi_1} + i\,d_{\psi_2})E$; једначина критичне тачке $d_{\bar\psi}E = 0$ назива се Ојлер–Лагранжевом једначином. То је двоструки уобичајени Виртингеров извод $\partial_{\bar\psi} = \frac12(\partial_{\psi_1} + i\,\partial_{\psi_2})$, који користимо у наставку; фактор не утиче на критичне тачке. У пракси: $\psi$ и $\bar\psi$ се третирају као независне и диференцира се по $\bar\psi$. На пример, $\partial_{\bar\psi}\lvert\psi\rvert^4 = \partial_{\bar\psi}(\psi^2\bar\psi^2) = 2\lvert\psi\rvert^2\psi$.
+
+**Став 14.1 (принцип дејства).** Шредингерова једначина $i\hbar\,\partial_t\Psi = H_n\Psi$ је Ојлер–Лагранжева једначина функционала
+
+$$S(\Psi) = \int\Big(-\hbar\,\operatorname{Im}\langle\Psi, \partial_t\Psi\rangle - \langle\Psi, H_n\Psi\rangle\Big)\,dt = \iint \bar\Psi\,\big(i\hbar\,\partial_t - H_n\big)\Psi\,dx\,dt \;+\; \text{boundary terms}$$
+
+*Идеја доказа:* $-\hbar\operatorname{Im}\langle\Psi,\partial_t\Psi\rangle = \operatorname{Re}\langle\Psi, i\hbar\,\partial_t\Psi\rangle$, а имагинарни део од $\langle\Psi, i\hbar\,\partial_t\Psi\rangle$ једнак је $\frac{\hbar}{2}\frac{d}{dt}\lVert\Psi\rVert^2$, тоталном изводу. Варирање $\bar\Psi \to \bar\Psi + \lambda\xi$ са тест-функцијом $\xi$ даје $\iint \xi\,(i\hbar\,\partial_t - H_n)\Psi = 0$ за свако $\xi$, одакле следи једначина. (Скица у књизи пише оператор са грешком у знаку; горња верзија је конзистентна.)
+
+**Став 14.3 (Хартријево дејство).** Ограничимо $S$ на нелинеаран скуп $\{\Psi = \bigotimes_1^n\psi : \psi \in H^1(\mathbb{R}^3)\}$, где је $(\bigotimes_1^n\psi)(x_1, \dots, x_n) = \psi(x_1)\cdots\psi(x_n)$, а $H^1$ простор Собољева (Sobolev), тј. простор функција са $\psi, \nabla\psi \in L^2$ (коначна кинетичка енергија). За $\lVert\psi\rVert = 1$ и $w := (n-1)v$, у јединицама књиге са $h = -\Delta + V$:
+
+$$S_H(\psi) := \frac{1}{n}\,S\Big(\bigotimes_1^n\psi\Big) = \iint\Big(-\hbar\operatorname{Im}(\bar\psi\,\partial_t\psi) - \lvert\nabla\psi\rvert^2 - V\lvert\psi\rvert^2 - \frac{1}{2}\lvert\psi\rvert^2\,\big(w*\lvert\psi\rvert^2\big)\Big)\,dx\,dt$$
+
+*Идеја доказа (пребројавање):* интеграли производа се факторишу. Сваки од $n$ једночестичних чланова даје исти тродимензиони интеграл помножен са $\lVert\psi\rVert^{2(n-1)} = 1$, што префактор $\frac1n$ поништава. Постоји $n(n-1)$ уређених парова, од којих сваки доприноси $\iint\lvert\psi(x)\rvert^2 v(x-x')\lvert\psi(x')\rvert^2$; после $\frac12$ и $\frac1n$, фактор $(n-1)$ се апсорбује у $w$. Режим $w = (n-1)v = O(1)$ је **режим средњег поља**: интеракција и кинетичка енергија по честици истог су реда.
+
+Узимањем $\partial_{\bar\psi}$ подинтегралне функције (интеракциони члан доприноси двапут, чиме се поништава његово $\frac12$) добија се Ојлер–Лагранжева једначина (14.9):
+
+$$i\hbar\,\partial_t\psi = \big(h + w*\lvert\psi\rvert^2\big)\psi, \qquad \lVert\psi\rVert = 1$$
+
+Скалирање $\psi \to \sqrt{n-1}\,\psi$ (тако да је $\lVert\psi\rVert^2 = n - 1 \approx n$) претвара $w*\lvert\psi\rvert^2$ у $v*\lvert\psi\rvert^2$, што је (HE).
+
+**Фермиони.** Ако се $S$ уместо тога ограничи на Слејтерове детерминанте (познате са [странице о системима више честица](19_many_particle_born_oppenheimer.html))
+
+$$\Psi = \bigwedge_1^n\psi_j := \det\big[\psi_i(x_j)\big]_{i,j=1}^{n}, \qquad \psi_i \in H^1(\mathbb{R}^3)$$
+
+и варира свако $\bar\psi_j$, добија се Хартри–Фоков систем (HFE). Изменски члан је траг који остављају знакови минус у детерминанти.
+
+> 🎯 **Зашто је ово занимљиво математичару**: ово је општи рецепт, у литератури познат као Дирак–Френкелов (Dirac–Frenkel) временски зависни варијациони принцип: да би се апроксимирао хамилтоновски ток, његово дејство се ограничи на подмногострукост пробних стања и тамо се узме Ојлер–Лагранжев ток. Линеарна динамика у огромној димензији постаје нелинеарна динамика у малој димензији. Позадина из варијационог рачуна налази се на [страници са математичким алатима](30_qm_math_toolbox.html) (гл. 26 књиге).
+
+### Д. Структура: симетрије, закони одржања, матрице густине
+Књига наводи главне особине (HE), (HFE) и (GPE):
+
+1. **Добра постављеност.** За $d = 2, 3$ и позитивно дефинитно $v$ (његова Фуријеова (Fourier) трансформација је $\ge 0$), (HE) и (HFE) имају решења за сва времена. (GPE) има глобална решења ако је $a > 0$, али за $a < 0$ нека почетна стања **експлодирају** у коначном времену.
+2. **Хамилтоновска структура.** Све три су бесконачнодимензиони хамилтоновски системи (експлицитно у §20.6; видети одељак 2.Ж ниже).
+3. **Симетрије.** Калибрациона инваријантност $\psi \to e^{i\alpha}\psi$, $\alpha \in \mathbb{R}$; и, када спољашњи потенцијал ишчезава ($V = 0$; књига овде пише $v = 0$, али интеракција пара $v(x-y)$ је већ транслационо инваријантна), транслације $\psi(x) \to \psi(x+y)$, $y \in \mathbb{R}^3$, и Галилејеви (Galilei) бустови (формула ниже).
+4. **Слобода избора орбитала.** (HFE) је инваријантна при временски независном унитарном мешању $\psi_j \to \sum_k U_{jk}\psi_k$.
+5. **Закони одржања.** Енергија $E(\psi)$ и број честица $N(\psi)$ се одржавају (по Нетериној (Noether) теореми, из инваријантности при временским транслацијама, односно калибрационе симетрије); (HFE) одржава и све скаларне производе $\langle\psi_i, \psi_j\rangle$.
+
+Галилејев буст брзином $u \in \mathbb{R}^3$ (за $V = 0$) је
+
+$$\psi(x,t) \;\longmapsto\; e^{\,i\left(m u\cdot x - \frac{1}{2}m\lvert u\rvert^2 t\right)/\hbar}\;\psi(x - ut,\, t)$$
+
+Фаза даје бустованом стању додатни импулс $mu$ и додатну кинетичку енергију $\frac12 m\lvert u\rvert^2$. (Са супротним знаком члана $\lvert u\rvert^2 t$, какав изгледа да стоји у одштампаној формули, трансформисана функција не би решавала једначину.)
+
+За (GPE) одржане величине су
+
+$$E(\psi) = \int_{\mathbb{R}^3}\Big(\frac{\hbar^2}{2m}\lvert\nabla\psi\rvert^2 + V\lvert\psi\rvert^2 + 2\pi a\,\lvert\psi\rvert^4\Big)\,dx, \qquad N(\psi) = \int_{\mathbb{R}^3}\lvert\psi\rvert^2\,dx$$
+
+а за (HE) квартни члан се замењује са $\frac12\iint\lvert\psi(x)\rvert^2 v(x-y)\lvert\psi(y)\rvert^2\,dx\,dy$. *Провера:* $\partial_{\bar\psi}E = h\psi + 4\pi a\lvert\psi\rvert^2\psi$, што је тачно десна страна (GPE); фактор 2 између $2\pi a$ и $4\pi a$ потиче од диференцирања $\lvert\psi\rvert^4$. Ове величине одговарају својим микроскопским парњацима: за $\Psi = \bigotimes_1^n(n^{-1/2}\psi)$ са $N(\psi) = n$, једночестична густина $\rho_{\mathrm{QM}}$ стања $\Psi$ тачно је једнака $\lvert\psi\rvert^2$, а директно пребројавање даје $\langle\Psi, H_n\Psi\rangle = E_H(\psi) - \frac{1}{2n}\iint\lvert\psi(x)\rvert^2v(x-y)\lvert\psi(y)\rvert^2\,dx\,dy$, где је $E_H$ Хартријева енергија: грешка је релативна корекција реда $1/n$ у енергији интеракције.
+
+**Хартри–Фок у облику матрице густине (14.13).** Према тачки 4, појединачне орбитале нису физичке; физички је само њихов линеал. Зато их кодирамо у ортогонални пројектор $\gamma = \sum_i \lvert\psi_i\rangle\langle\psi_i\rvert$, са интегралним језгром $\gamma(x,y) = \sum_i\psi_i(x)\overline{\psi_i(y)}$. Тада је (HFE) еквивалентно са
+
+$$i\hbar\,\partial_t\gamma = \big[h(\gamma), \gamma\big], \qquad h(\gamma) = h + v*\rho_\gamma - \operatorname{ex}(\gamma), \qquad \rho_\gamma(x) = \gamma(x,x), \quad \operatorname{ex}(\gamma)(x,y) = v(x-y)\,\gamma(x,y)$$
+
+Ово има облик квантне Лиувилове (Liouville) једначине $i\hbar\dot\gamma = [H, \gamma]$, али „хамилтонијан“ $h(\gamma)$ зависи од $\gamma$, и у томе је нелинеарност. *Провера:* $(\operatorname{ex}(\gamma)\psi_j)(x) = \int v(x-y)\sum_i\psi_i(x)\bar\psi_i(y)\psi_j(y)\,dy = \sum_i(v*(\bar\psi_i\psi_j))(x)\,\psi_i(x)$, што је изменски члан. Књига ово проширује на опште операторе густине у §18.6 (видети [страницу о квантној статистици](28_qm_statistics_open_systems.html)).
+
+### Ђ. Основна стања: условна минимизација и нелинеарне сопствене вредности
+**Везано стање** једначине (GPE) је стационарно решење $\psi(x,t) = \varphi_\mu(x)\,e^{i\mu t}$ са профилом $\varphi_\mu \in H^2(\mathbb{R}^3)$. Заменом се добија стационарна GPE (14.14):
+
+$$h\varphi_\mu + 4\pi a\,\lvert\varphi_\mu\rvert^2\varphi_\mu = -\hbar\mu\,\varphi_\mu$$
+
+Овде $-\hbar\mu$ игра улогу **нелинеарне сопствене вредности**: „оператор“ $h + 4\pi a\lvert\varphi\rvert^2$ зависи од саме сопствене функције. **Основно стање** је везано стање чији профил решава проблем условне минимизације
+
+$$E(\varphi_\mu) = \min\big\{E(\psi) \,:\, N(\psi) = n\big\}$$
+
+*Метода (Лагранжеви множиоци, §26.5):* у тачки условног минимума важи $\partial_{\bar\psi}E = \lambda\,\partial_{\bar\psi}N$, тј. $h\varphi + 4\pi a\lvert\varphi\rvert^2\varphi = \lambda\varphi$, што је (14.14) са $\lambda = -\hbar\mu$. Еквивалентно, $\varphi_\mu$ је критична тачка функционала $E_\mu(\psi) := E(\psi) + \hbar\mu N(\psi)$. У статистичкој механици $\mu$ је **хемијски потенцијал**, енергетска цена додавања једне честице (за Лагранжев множилац важи $\lambda = dE_{\min}/dn$). *Провера:* за $a = 0$ проблем је линеаран (Рејли–Рицов (Rayleigh–Ritz) принцип), минимизатор је $\sqrt{n}\,\phi_0$, где је $\phi_0$ основно стање оператора $h$, а $\lambda = e_0$ је његова најнижа сопствена вредност: додавање једног неинтерагујућег бозона кошта тачно $e_0$.
+
+**Постојање.** Књига наводи три случаја у којима постоји основно стање: (1) $h$ има основно стање и $\frac{2m}{\hbar^2}n\lvert a\rvert \ll 1$ (слаба нелинеарност, пертурбација линеарног проблема); (2) $V$ има минимум, $\frac{2m}{\hbar^2}n\lvert a\rvert \gg 1$ и $a < 0$ (јако привлачење, најделикатнији случај); (3) $V(x) \to \infty$ када $\lvert x\rvert \to \infty$ (*задржавајућа* замка) и $a > 0$. Напомена 14.4 додаје тест за позитивне профиле $\varphi_\mu > 0$ (из теорије стабилности Грилакиса (Grillakis), Шатаха (Shatah) и Штрауса (Strauss)): уз $\delta(\mu) := \lVert\varphi_\mu\rVert^2$,
+
+$$\delta'(\mu) > 0 \quad\Longrightarrow\quad \varphi_\mu \ \text{minimizes } E(\psi) \text{ under } N(\psi) = \delta(\mu) \ \text{(at least locally, modulo phases)}$$
+
+Дакле, услов из анализе једне променљиве, постављен на фамилију решења, потврђује варијационо својство. Физички, ако је $\varphi_\mu$ Грос–Питајевскијево основно стање, онда је $\bigotimes_1^n\varphi_\mu$ близу основног стања хамилтонијана $n$ тела Бозе–Ајнштајновог кондензата (строги резултати Либа (Lieb), Зајрингера (Seiringer) и Ингвасона (Yngvason)).
+
+**Стабилност (орбитална наспрам асимптотске).** Да ли решења која крећу близу $\varphi_\mu e^{i\alpha}$ остају близу фамилије стационарних стања? Због калибрационе симетрије, „близу“ може значити само близу *неког* стационарног решења до на фазу:
+
+$$\psi(t) \approx \varphi_{\mu'}\,e^{i(\mu' t + \beta(t))} \ \ \forall\, t \ \ \text{(orbital stability)}, \qquad \big\lVert\psi(t) - \varphi_{\mu'}\,e^{i(\mu' t + \beta(t))}\big\rVert \to 0 \ \ \text{(asymptotic stability)}$$
+
+уз $\mu'$ блиско $\mu$ и временски зависну фазу $\beta(t)$. Орбитална стабилност је стабилност у смислу Љапунова (Lyapunov) из теорије динамичких система, узета по модулу групе симетрија. Чињенице из књиге: за *линеарну* Шредингерову једначину везана стања (чак и уграђене сопствене вредности) су орбитално, али у општем случају не и асимптотски стабилна. За (GPE) са задржавајућим $V$ основна стања су орбитално, али не и асимптотски стабилна: не постоји бесконачност у коју би се вишак енергије могао распршити. Ако $V \to 0$ у бесконачности, асимптотска стабилност је доказана у неким случајевима. За већину нелинеарних једначина на неограниченим доменима већина стационарних стања није чак ни орбитално стабилна.
+
+### Е. Додатак: Бозе–Ајнштајнова кондензација на $T = 0$ (§14.2)
+Бозе–Ајнштајнову кондензацију (BEC) предвидео је Ајнштајн 1925. на основу идеалног Бозеовог гаса, а 1995. уочиле су је групе Корнела (Cornell) и Вимана (Wieman) (Боулдер) и Кетерлеа (Ketterle) (MIT).
+
+**Без интеракције.** За $H_n = \sum_i\big(-\frac{\hbar^2}{2m}\Delta_{x_i} + V(x_i)\big)$ раздвајање променљивих даје енергију основног стања $ne_0$ и основно стање $\bigotimes_1^n\phi_0$, где су $e_0$ и $\phi_0$ најнижа сопствена вредност и сопствена функција оператора $h$. На нултој температури *све честице су у истом стању*.
+
+**Са интеракцијом** основно стање $\Phi_{n,0}$ хамилтонијана $H_n$ више није производ. Да бисмо питали „колико је честица у датом једночестичном стању“, сажимамо $\Phi_{n,0}$ у **једночестичну матрицу густине**: узмемо пројектор $P_{\Phi_{n,0}}$ и елиминишемо $n-1$ честица узимањем трага (парцијални траг из §19.1):
+
+$$\gamma_1^n := \operatorname{Tr}_{n-1}P_{\Phi_{n,0}}, \qquad \gamma_1^n(x,y) = \int\Phi_{n,0}(x, x_2, \dots, x_n)\,\overline{\Phi_{n,0}(y, x_2, \dots, x_n)}\,dx_2\cdots dx_n$$
+
+Она задовољава $0 \le \gamma_1^n \le 1$, $\operatorname{Tr}\gamma_1^n = 1$ и $\Phi_{n,0} = \bigotimes_1^n\phi_0 \iff \gamma_1^n = P_{\phi_0}$. Као оператор класе трага (компактни оператор чије су сопствене вредности сумабилне) има спектрално разлагање
+
+$$\gamma_1^n = \sum_{j\ge1}\lambda_j\,P_{\chi_j}, \qquad \lambda_1 \ge \lambda_2 \ge \dots \ge 0, \qquad \sum_{j\ge1}\lambda_j = 1$$
+
+где је $\lambda_j$ вероватноћа да се дата честица нађе у стању $\chi_j$. **Пенроуз–Онзагеров** (Penrose–Onsager) **критеријум** проглашава кондензацију од 100% када
+
+$$\lambda_1 = \max\operatorname{spec}\gamma_1^n \longrightarrow 1 \quad (n \to \infty), \qquad\text{which implies}\qquad \gamma_1^n - P_{\chi_1} \to 0$$
+
+па за велико $n$ скоро све честице заузимају $\chi_1$.
+
+**Теорема (Либ–Зајрингер 2002, цитирано у §14.2).** За основно стање заробљених интерагујућих бозона у Грос–Питајевскијевој граници $n \to \infty$, $a \to 0$ са фиксираним $na = \lambda/(4\pi)$,
+
+$$\big\lVert\gamma_1^n - P_{\varphi_n^{GP}}\big\rVert_{\mathrm{tr}} \longrightarrow 0$$
+
+где је $\varphi_n^{GP}$ (нормирано) Грос–Питајевскијево основно стање, а $\lVert A\rVert_{\mathrm{tr}} = \operatorname{Tr}\lvert A\rvert$ норма трага (за самоадјунговано $A$, збир апсолутних вредности сопствених вредности). Енергије основног стања такође конвергирају. Ово је доказана BEC, заједно са идентификацијом таласне функције кондензата.
+
+**Решен пример (два бозона, две ортонормиране орбитале $\phi \perp \chi$).** За $\Phi = \phi\otimes\phi$ језгро је $\gamma(x,y) = \phi(x)\bar\phi(y)$, па је $\gamma = P_\phi$ и $\lambda_1 = 1$. За симетрично стање $\Phi = \frac{1}{\sqrt2}(\phi\otimes\chi + \chi\otimes\phi)$ мешовити чланови ишчезавају због ортогоналности и
+
+$$\gamma(x,y) = \tfrac12\,\phi(x)\overline{\phi(y)} + \tfrac12\,\chi(x)\overline{\chi(y)}, \qquad \gamma = \tfrac12 P_\phi + \tfrac12 P_\chi, \qquad \lambda_1 = \tfrac12$$
+
+па нема кондензације. Општије, симетризовано стање са $n-k$ честица у $\phi$ и $k$ у $\chi$ има $\gamma = \frac{n-k}{n}P_\phi + \frac{k}{n}P_\chi$: за фиксирано $k$ и $n \to \infty$ оно се кондензује иако није производ. Критеријум мери уделе попуњености, а не тачну факторизацију.
+
+### Ж. Збирка метода (гл. 14)
+Технике овог поглавља, поименично, са оним што свака ради и зашто функционише:
+
+* **Самосагласно затварање (средње поље)** *(апроксимација)*: флуктуирајући потенцијал $\sum_{j\ne i}v(x_i - x_j)$ замењује се својим просеком $v*\rho$ и захтева се $\rho = \lvert\psi\rvert^2$. Ово функционише када свака честица слабо осећа многе друге, па се флуктуације усредњавају, што је ефекат закона великих бројева.
+* **Замена контактном интеракцијом** *(апроксимација)*: $v \to 4\pi a\,\delta$ када је домет потенцијала $v$ много краћи од растојања између честица; при ниској енергији дужина расејања $a$ је једино својство потенцијала $v$ које преживљава.
+* **Принцип дејства са Виртингеровим изводима** *(варијационо)*: кретања су критичне тачке функционала $S(\Psi)$, а једначина поља је $\partial_{\bar\psi}(\text{integrand}) = 0$, при чему се $\psi$ и $\bar\psi$ третирају као независне.
+* **Рестрикција на многострукост пробних стања** *(варијационо / апроксимација)*: $S$ се рачуна само на производним стањима или на Слејтеровим детерминантама и тамо се узимају Ојлер–Лагранжеве једначине. Остатак $(i\hbar\,\partial_t - H_n)\Psi$ је тада ортогоналан на сваку варијацију унутар многострукости, па је приближни ток најбољи који многострукост допушта.
+* **Факторизација и пребројавање** *(алгебарско)*: $\int\prod_{j=1}^n\lvert\psi(x_j)\rvert^2\,dx = \lVert\psi\rVert^{2n}$, уз пребројавање $n$ једночестичних чланова и $n(n-1)$ уређених парова, своди очекивану вредност у $3n$ димензија на интеграле у 3 и 6 димензија.
+* **Скалирање нормирања** *(трансформација)*: $\psi \to \sqrt{n-1}\,\psi$ премешта велики параметар из спреге $w = (n-1)v$ у норму $\lVert\psi\rVert^2 = n-1$.
+* **Закони одржања из симетрија** *(динамичко)*: калибрациона инваријантност одржава $N$, а инваријантност при временским транслацијама одржава $E$. Када се једначина поља запише као $i\hbar\,\partial_t\psi = \partial_{\bar\psi}E$, оба доказа стају у један ред и користе само то да је $h + v*\lvert\psi\rvert^2$ самоадјунгован и да је $E$ реално:
+
+$$\frac{d}{dt}N(\psi) = \frac{2}{\hbar}\operatorname{Im}\big\langle\psi, (h + v*\lvert\psi\rvert^2)\psi\big\rangle = 0, \qquad \frac{d}{dt}E(\psi) = 2\operatorname{Re}\big\langle\partial_{\bar\psi}E, \partial_t\psi\big\rangle = \frac{2}{\hbar}\operatorname{Re}\big(-i\,\lVert\partial_{\bar\psi}E\rVert^2\big) = 0$$
+
+* **Априорне оцене и алтернатива експлозије** *(оцена)*: локална решења се продужавају све док $\lVert\nabla\psi\rVert$ остаје коначно. За $a > 0$ и $V \ge 0$ одржање енергије даје $\frac{\hbar^2}{2m}\lVert\nabla\psi(t)\rVert^2 \le E(\psi_0)$, па су решења глобална. За $a < 0$ ова оцена се губи, а виријални (варијансни) идентитет, који ограничава $\frac{d^2}{dt^2}\int\lvert x\rvert^2\lvert\psi\rvert^2dx$ позитивним умношком од $E$ (за $V = 0$ и почетне податке коначне варијансе), намеће експлозију када је $E < 0$: позитивна величина не може заувек остати конкавна са фиксном негативном границом за други извод.
+* **Лагранжеви множиоци** *(варијационо)*: у минимуму функционала $E$ на $\{N = n\}$ важи $\partial_{\bar\psi}E = \lambda\,\partial_{\bar\psi}N$; множилац је нелинеарна сопствена вредност, а $\lambda = dE_{\min}/dn$.
+* **Директна метода варијационог рачуна** *(егзистенција)*: $E$ је ограничен одоздо, $E(\psi) \ge \langle\psi, h\psi\rangle \ge e_0\,N(\psi)$ за $a \ge 0$. Минимизирајући низ има ограничено $\lVert\nabla\psi\rVert^2 + \int V\lvert\psi\rvert^2$; за задржавајуће $V$ такви скупови су компактни у $L^2$, па подниз конвергира, услов прелази у граничну вредност, а полунепрекидност одоздо функционала $E$ даје минимизатор. Ово је „једноставан“ случај 3 изнад.
+* **Љапуновљев функционал за орбиталну стабилност** *(динамичко / варијационо)*: $E_\mu = E + \hbar\mu N$ се одржава и има критичну тачку у $\varphi_\mu$. Ако је то строги минимум по модулу фаза, решења која крећу у близини не могу да напусте његове скупове испод нивоа. Теорија Грилакиса–Шатаха–Штрауса претвара ово у критеријум $\delta'(\mu) > 0$.
+* **Раздвајање променљивих** *(спектрално)*: за $H_n = \sum_ih_{x_i}$ сопствене функције су производи, а сопствене вредности збирови, па је $\inf\operatorname{spec}H_n = ne_0$.
+* **Парцијални траг плус спектрална теорема** *(спектрално)*: сажмемо $\Phi \mapsto \gamma_1^n$, а затим дијагонализујемо компактни оператор $\gamma_1^n$; његова највећа сопствена вредност мери кондензацију (Пенроуз–Онзагер).
+
+> 🔗 **Додирне тачке са математиком**: варијациони рачун (принципи дејства, Виртингерови изводи, Лагранжеви множиоци), нелинеарне ПДЈ (Хартријева и кубна NLS једначина, добра постављеност, експлозија, солитарни таласи, орбитална стабилност), хамилтоновска динамика и Нетерина теорема, Фуријеова анализа (конволуције, позитивно дефинитни потенцијали), спектрална теорија оператора класе трага (редуковане матрице густине), линеарна алгебра детерминанти.
+
+---
+
+## 🪜 2. Друга квантизација (гл. 20)
+
+### А. Основна идеја
+Рад при фиксираном $n$ значи књиговодство са симетризованим функцијама $3n$ променљивих. **Друга квантизација** смешта све бројеве честица у један Хилбертов (Hilbert) простор и уводи операторе који додају или уклањају по једну честицу. Стања, хамилтонијани и густине тада постају полиноми по тим операторима, а њихове комутационе релације аутоматски обављају комбинаторику. Број честица може да флуктуира, док његова средња вредност остаје фиксирана. Исти језик описује квантна поља као што су фотони (гл. 21–22 књиге; видети [страницу о фотонима и квантној електродинамици](29_qm_photons_qed_rg.html)), а открива и да је граница средњег поља из поглавља 14 класична граница.
+
+### Б. Фоков простор и оператори креације и анихилације (§20.1)
+За бозоне, **Фоков простор** је директна сума свих простора $n$ честица:
+
+$$\mathcal{F}_{\mathrm{bos}} = \bigoplus_{n=0}^{\infty}\mathcal{F}_n, \quad \mathcal{F}_0 = \mathbb{C}, \quad \mathcal{F}_n = L^2_{\mathrm{sym}}(\mathbb{R}^{3n}), \qquad \langle\Psi, \Phi\rangle = \sum_{n=0}^{\infty}\int\overline{\Psi_n}\,\Phi_n\,d^{3n}x$$
+
+Вектор је низ $\Phi = (\Phi_0, \Phi_1, \Phi_2, \dots)$ са $\sum_n\lVert\Phi_n\rVert^2 < \infty$; за нормирано $\Phi$, $\lVert\Phi_n\rVert^2$ је вероватноћа да се нађе тачно $n$ честица. (*Директна сума* је ортогонално слагање простора, попут блоковског вектора са бесконачно много блокова.) **Вакуум** је $\Omega = (1, 0, 0, \dots)$. **Шредингеров оператор у другој квантизацији** делује сектор по сектор, $H = \bigoplus_n H_n$ са $H_0 = 0$ и $H_1 = h$, па је $H\Omega = 0$; за реалне ограничене потенцијале пара он је самоадјунгован (задатак 20.1).
+
+Оператори **анихилације** и **креације** за $f \in L^2(\mathbb{R}^3)$ су (20.5)–(20.6):
+
+$$\big(a(f)\Psi\big)_n(x_1, \dots, x_n) = \sqrt{n+1}\int\overline{f(x)}\,\Psi_{n+1}(x, x_1, \dots, x_n)\,dx, \qquad \big(a^*(f)\Phi\big)_{n+1} = \sqrt{n+1}\,P^S_{n+1}\big(f\otimes\Phi_n\big)$$
+
+са $a(f)\Omega = 0$ и симетризатором $(P^S_nF)(x_1, \dots, x_n) = \frac{1}{n!}\sum_{\pi\in S_n}F(x_{\pi(1)}, \dots, x_{\pi(n)})$. Речима, $a(f)$ уклања једну честицу пошто је пројектује на $f$ ($n+1 \to n$), а $a^*(f)$ додаје честицу у стању $f$ и симетризује ($n \to n+1$). Фактори $\sqrt{n+1}$ чине их међусобно адјунгованим, $\langle a^*(f)\Phi, \Psi\rangle = \langle\Phi, a(f)\Psi\rangle$ (20.7). *Идеја доказа:* распише се $\langle\Phi, a(f)\Psi\rangle$, преименују се интеграционе променљиве и искористи симетрија функције $\Psi_{n+1}$ да се $\overline{\Phi_n(x_1,\dots,x_n)f(x_{n+1})}$ замени својом симетризацијом.
+
+> 📌 **Индекс параметара**:
+> * $\Psi_n, \Phi_n$: компоненте $n$ честица вектора $\Psi, \Phi \in \mathcal{F}_{\mathrm{bos}}$
+> * $S_n$: група пермутација $n$ индекса; $P^S_n$: ортогонални пројектор простора $L^2(\mathbb{R}^{3n})$ на симетричне функције
+> * $\overline{f(x)}$: комплексна конјугација, због које је $a(f)$ антилинеаран, а $a^*(f)$ линеаран по $f$ (цртице су изгубљене при екстракцији текста књиге)
+
+**Канонске комутационе релације (CCR)**, (20.8):
+
+$$[a(f), a^*(g)] = \langle f, g\rangle, \qquad [a(f), a(g)] = [a^*(f), a^*(g)] = 0$$
+
+Згодно је користити формална поља $a(x) = a(\delta_x)$, $a^*(x) = a^*(\delta_x)$, тако да је $a(f) = \int\overline{f(x)}\,a(x)\,dx$, $a^*(f) = \int f(x)\,a^*(x)\,dx$ и $[a(x), a^*(y)] = \delta(x-y)$ (20.9)–(20.10). То су **дистрибуције са операторским вредностима**: као и $\delta$, имају смисла тек после интеграције са тест-функцијом. Најзад, сваки вектор може се изградити из вакуума (став 1 из §20.1):
+
+$$\Phi = \sum_{n\ge0}\frac{1}{\sqrt{n!}}\int\Phi_n(x_1, \dots, x_n)\,a^*(x_1)\cdots a^*(x_n)\,\Omega\;d^{3n}x$$
+
+*Идеја доказа:* индукцијом по $n$, $\big(a^*(y_n)\cdots a^*(y_1)\Omega\big)_m = \sqrt{n!}\,P^S_n\big(\prod_j\delta(x_j - y_j)\big)\,\delta_{nm}$ (20.12); интеграција овога са симетричном $\Phi_n$ враћа $\sqrt{n!}\,\Phi_n$.
+
+### В. Решен пример: бројање помоћу $a$ и $a^*$
+**Једна честица.** $a^*(f)\Omega = (0, f, 0, \dots)$. Тада је $a(g)a^*(f)\Omega = \langle g, f\rangle\Omega$, док је $a^*(f)a(g)\Omega = 0$, што је CCR израчуната на вакууму.
+
+**Хартријево стање је степен оператора $a^*$.** Индукцијом, $(a^*(f)^n\Omega)_n = \sqrt{n!}\,f^{\otimes n}$, па за $\lVert f\rVert = 1$
+
+$$\frac{1}{\sqrt{n!}}\,a^*(f)^n\,\Omega = \big(0, \dots, 0, \underbrace{f\otimes\cdots\otimes f}_{n\text{-th slot}}, 0, \dots\big)$$
+
+Ово је тачно производно стање $\bigotimes_1^n\psi$ из поглавља 14: на Фоковом језику, Хартријев анзац значи „примени $a^*(\psi)$ $n$ пута“.
+
+**Оператор броја** $N := \int a^*(x)a(x)\,dx$ делује као множење са $n$ на $\mathcal{F}_n$, а $[N, a^*(f)] = \int a^*(x)\,[a(x), a^*(f)]\,dx = \int a^*(x)f(x)\,dx = a^*(f)$: креација повећава број честица за један.
+
+**Неограниченост.** $a^*(f)f^{\otimes n} = \sqrt{n+1}\,f^{\otimes(n+1)}$ има норму $\sqrt{n+1}$ за $\lVert f\rVert = 1$, па је $a^*(f)$ неограничен. Што више бозона већ заузима $f$, то је већа амплитуда за додавање још једног („Бозеово појачање“).
+
+### Г. Хамилтонијан више тела у облику друге квантизације (§20.2)
+**Једночестични оператори.** За оператор $b$ на $L^2(\mathbb{R}^3)$ са интегралним језгром $b(x,y)$ (тако да је $b_x a(x) = \int b(x,y)a(y)\,dy$) дефинишемо (20.14)–(20.16):
+
+$$d\Gamma(b) := \int a^*(x)\,b_x\,a(x)\,dx = \bigoplus_{n=0}^{\infty}\sum_{i=1}^{n}b_{x_i} = \sum_{i,j}b_{ij}\,a_i^*a_j, \qquad b_{ij} = \langle f_i, b f_j\rangle, \quad a_i^{\#} = a^{\#}(f_i)$$
+
+На сектору $n$ честица, $d\Gamma(b)$ примењује $b$ редом на сваку честицу и сабира резултате. У ортонормираној бази $\{f_i\}$ то је матрица оператора $b$ „уметнута“ између креатора и анихилатора: $a_i^* b_{ij} a_j$ уклања честицу из $f_j$ и враћа је у $f_i$ са амплитудом $b_{ij}$. (Формула (20.16) у књизи има $a_i$ десно; треба да стоји $a_j$.) Примери: слободни хамилтонијан $H_0 = d\Gamma(-\frac{\hbar^2}{2m}\Delta)$, оператор броја $N = d\Gamma(\mathbf{1})$, укупни импулс $P = d\Gamma(-i\hbar\nabla)$ и $H_W = d\Gamma(h)$ са $h = -\frac{\hbar^2}{2m}\Delta + W$.
+
+**Хомоморфизам Лијевих (Lie) алгебри** (задатак 20.7):
+
+$$\big[d\Gamma(b_1), d\Gamma(b_2)\big] = d\Gamma\big([b_1, b_2]\big) \qquad\Longrightarrow\qquad [H_0, N] = 0, \quad [H_0, P] = 0$$
+
+Комутатори једночестичних оператора рачунају се на једночестичном нивоу. Пошто $\mathbf{1}$ комутира са свиме, а $-\Delta$ комутира са $-i\nabla$, број честица и укупни импулс се одржавају. *Идеја доказа:* у сваком сектору $b_1$ који делује на честицу $i$ комутира са $b_2$ који делује на честицу $j \ne i$, па преживљавају само чланови са $i = j$.
+
+**Двочестични оператори.** Интеракција пара постаје (20.20)–(20.21)
+
+$$\mathbb{V} = \frac{1}{2}\iint a^*(x)\,a^*(y)\,v(x-y)\,a(y)\,a(x)\,dx\,dy, \qquad (\mathbb{V}\Phi)_n = \frac{1}{2}\sum_{i\neq j}v(x_i - x_j)\,\Phi_n$$
+
+Чита се здесна налево: анихилирају се честице у $x$ и $y$, множи се са $v(x-y)$ и оне се поново креирају. *Идеја доказа:* у $a(y)a(x)\prod_k a^*(x_k)\Omega$ сваки анихилатор се помера удесно помоћу $a(y)a^*(z) = a^*(z)a(y) + \delta(y-z)$ и $a(\cdot)\Omega = 0$; свака комутација „погађа“ једну честицу и даје $\sum_{i}\sum_{j\ne i}\delta(y - x_i)\,\delta(x - x_j)\prod_{k\ne i,j}a^*(x_k)\Omega$ (20.22)–(20.23). Поредак $a(y)a(x)$ је стандардан; за бозоне је једнак поретку $a(x)a(y)$ из књиге, док за фермионе само $a(y)a(x)$ даје исправан знак. Укупно (20.25):
+
+$$H = \int a^*(x)\Big(-\frac{\hbar^2}{2m}\Delta_x + W(x)\Big)a(x)\,dx + \frac{1}{2}\iint a^*(x)\,a^*(y)\,v(x-y)\,a(y)\,a(x)\,dx\,dy$$
+
+Ова једна формула садржи читаву фамилију Шредингерових оператора $n$ тела (20.1), а $n$ се у њој више не појављује. Проверава се да је $[\mathbb{V}, N] = [H, N] = 0$ и, за $W = 0$, $[H, P] = 0$ (задатак 20.8).
+
+### Д. Квантна поља и њихова еволуција (§20.3)
+У Хајзенберговој (Heisenberg) слици $a(x,t) := e^{iHt/\hbar}a(x)e^{-iHt/\hbar}$ задовољава $i\hbar\,\partial_t a(x,t) = -[H, a(x,t)]$. Израчунавање комутатора даје (20.27):
+
+$$i\hbar\,\partial_t a(x,t) = \Big(-\frac{\hbar^2}{2m}\Delta_x + W(x)\Big)a(x,t) + \int v(x-y)\,a^*(y,t)\,a(y,t)\,dy\;a(x,t)$$
+
+*Метода (комутаторски рачун):* $[a^*(y)h_y a(y), a(x)] = [a^*(y), a(x)]\,h_y a(y) = -\delta(x-y)\,h_y a(y)$, па је $[d\Gamma(h), a(x)] = -h_x a(x)$; интеракциони члан се третира на исти начин. За $v = 0$ ово је буквално једночестична Шредингерова једначина, али за функцију **са операторским вредностима** $a(x,t)$, тј. за **квантно поље**. „Прва квантизација“ претворила је $x$ и $p$ у операторе; „друга квантизација“ претвара саму таласну функцију у оператор, отуда и име.
+
+> 💡 **Интуиција**: замените оператор $a(x,t)$ комплексном функцијом $\psi(x,t)$, а $a^*a$ са $\lvert\psi\rvert^2$. Тада (20.27) постаје Хартријева једначина $i\hbar\,\partial_t\psi = (h + v*\lvert\psi\rvert^2)\psi$. Одељак Ж ниже претвара ову замену у теорему.
+
+### Ђ. Веза са хармонијским осцилатором (§20.4)
+Нека је $W$ позитиван и задржавајући, тако да $h = -\frac{\hbar^2}{2m}\Delta + W$ има чисто дискретан спектар $\lambda_1 \le \lambda_2 \le \dots \to \infty$ са ортонормираном сопственом базом $\{f_j\}$. У тој бази матрица $b_{ij}$ је дијагонална и (20.28) гласи
+
+$$H_W = d\Gamma(h) = \sum_j\lambda_j\,a_j^*a_j$$
+
+Упоредите са $r$-димензионим хармонијским осцилатором из §7.4 (видети [страницу о спектру и расејању](22_qm_spectrum_scattering.html)):
+
+$$H_{ho} = -\frac{\hbar^2}{2m}\Delta + \frac{1}{2}\sum_{i=1}^{r}m\omega_i^2x_i^2 = \sum_{i=1}^{r}\hbar\omega_i\Big(a_i^*a_i + \frac{1}{2}\Big), \qquad a_j = \frac{m\omega_jx_j + ip_j}{\sqrt{2m\hbar\omega_j}}, \quad [a_i, a_j^*] = \delta_{ij}$$
+
+Уз $\hbar\omega_j = \lambda_j$ и до на константу нулте тачке $\frac12\sum_i\hbar\omega_i$, $H_W$ је *бесконачна фамилија независних осцилатора*, по један за сваку орбиталу: „$n_j$ честица у орбитали $f_j$“ исто је што и „осцилатор $j$ на свом $n_j$-том побуђеном нивоу“. Спектар следи из алгебре осцилатора:
+
+$$H_W\prod_j\frac{(a_j^*)^{n_j}}{\sqrt{n_j!}}\,\Omega = \Big(\sum_j\lambda_jn_j\Big)\prod_j\frac{(a_j^*)^{n_j}}{\sqrt{n_j!}}\,\Omega, \qquad n_j \in \{0, 1, 2, \dots\}, \quad \sum_jn_j < \infty$$
+
+*Провера (један мод):* из $[a, a^*] = 1$ следи да $N = a^*a$ задовољава $Na^* = a^*(N + 1)$, па ако је $N\phi = n\phi$, онда је $N(a^*\phi) = (n+1)\,a^*\phi$. Бројеви $n_j$ зову се **бројеви попуњености**; ова формула се поново појављује за идеални Бозеов гас у одељку З.
+
+### Е. Скаларни фермиони (§20.5)
+За фермионе без спина користе се антисиметричне функције:
+
+$$\mathcal{F}_{\mathrm{fermi}} = \bigoplus_{n=0}^{\infty}L^2_{\mathrm{asym}}(\mathbb{R}^{3n}), \qquad \Psi(x_{\pi(1)}, \dots, x_{\pi(n)}) = (-1)^{\#(\pi)}\,\Psi(x_1, \dots, x_n)$$
+
+где је $\#(\pi)$ број транспозиција у $\pi$. Анихилатор $a(f)$ дат је истом формулом као раније, а $(a^*(f)\Phi)_{n+1} = \sqrt{n+1}\,P^A_{n+1}\big(f(x_1)\Phi_n(x_2, \dots, x_{n+1})\big)$, са антисиметризатором $P^A_n$ (симетризатор са знаковима $(-1)^{\#(\pi)}$). Сада комутатори постају **антикомутатори** $[A, B]_+ := AB + BA$, тј. **канонске антикомутационе релације (CAR)**:
+
+$$[a(f), a^*(g)]_+ = \langle f, g\rangle, \qquad [a(f), a(g)]_+ = [a^*(f), a^*(g)]_+ = 0$$
+
+(Формула (20.35) у књизи у другој релацији има $[a^*(f), a(g)]_+ = 0$; то би противречило првој, па се мисли на $[a^*(f), a^*(g)]_+$.) Три последице:
+
+* **Паулијев (Pauli) принцип искључења:** $a^*(f)^2 = \frac12[a^*(f), a^*(f)]_+ = 0$, па два фермиона никада не могу заузети исто стање.
+* **Ограниченост** (задатак 20.10): $\lVert a(f)\Phi\rVert^2 + \lVert a^*(f)\Phi\rVert^2 = \langle\Phi, [a(f), a^*(f)]_+\Phi\rangle = \lVert f\rVert^2\lVert\Phi\rVert^2$, па је $\lVert a^{\#}(f)\rVert \le \lVert f\rVert$. Фермионски оператори поља су ограничени, за разлику од бозонских.
+* **Слејтерове детерминанте су мономи**, као што се показује у наставку.
+
+Индукцијом, развијањем детерминанте по првој врсти,
+
+$$a^*(f_1)\cdots a^*(f_n)\,\Omega = \frac{1}{\sqrt{n!}}\det\big[f_i(x_j)\big]_{i,j=1}^{n} \qquad \text{(in the } n\text{-particle slot)}$$
+
+За ортонормиране $f_i$ ово је нормирана Слејтерова детерминанта са [странице о системима више честица](19_many_particle_born_oppenheimer.html), па су Хартри–Фокова пробна стања из поглавља 14 управо вектори $a^*(\psi_1)\cdots a^*(\psi_n)\Omega$. *Провера за* $n = 2$: $\sqrt2\,P^A_2(f_1\otimes f_2) = \frac{1}{\sqrt2}\big(f_1(x_1)f_2(x_2) - f_1(x_2)f_2(x_1)\big)$.
+
+Хамилтонијан задржава облик (20.25) са поретком оператора $a(y)a(x)$.
+
+### Ж. Режим средњег поља као класична граница (§20.6)
+Уведимо константу спреге, $v \to gv$, и посматрајмо $g \ll 1$, $n \gg 1$ са $ng = O(1)$, тако да су кинетичка енергија и енергија интеракције истог реда (исти режим као $w = (n-1)v = O(1)$ у §14.1). Скалирајмо поља:
+
+$$a(f) = \frac{1}{\sqrt g}\,\psi_g(f), \quad a^*(f) = \frac{1}{\sqrt g}\,\psi_g^*(f), \qquad [\psi_g(x), \psi_g^*(y)] = g\,\delta(x-y), \qquad H = \frac{1}{g}\hat H$$
+
+$$\hat H = \int\psi_g^*(x)\,h_x\,\psi_g(x)\,dx + \frac{1}{2}\iint\psi_g^*(x)\,\psi_g^*(y)\,v(x-y)\,\psi_g(y)\,\psi_g(x)\,dx\,dy, \qquad h_x = -\frac{\hbar^2}{2m}\Delta + W(x)$$
+
+(Формуле (20.36) и (20.38) у књизи изостављају $\frac12$; он је потребан да би се у наставку добила Хартријева једначина.) У стању са око $n$ честица, $\psi_g$ је величине $\sqrt{gn} = O(1)$, док је комутатор $O(g)$. То је ситуација као код $[x, p] = i\hbar$ са $\hbar \to 0$: **$g$ игра улогу Планкове константе**, а у граници $\psi_g, \psi_g^*$ комутирају, па постају класична поља.
+
+**Класична теорија.** Фазни простор чине комплексне функције $\psi(x)$, а опсервабле су функционали $A(\bar\psi, \psi)$. Пуасонова заграда и хамилтонов функционал су (20.37)–(20.38):
+
+$$\{A, B\} = \frac{i}{\hbar}\int\Big(\frac{\partial A}{\partial\psi(x)}\frac{\partial B}{\partial\bar\psi(x)} - \frac{\partial A}{\partial\bar\psi(x)}\frac{\partial B}{\partial\psi(x)}\Big)\,dx, \qquad \mathcal{H}(\bar\psi, \psi) = \int\bar\psi\,h\,\psi\,dx + \frac{1}{2}\iint\lvert\psi(x)\rvert^2\,v(x-y)\,\lvert\psi(y)\rvert^2\,dx\,dy$$
+
+Хамилтонова (Hamilton) једначина $\partial_t\psi = \{\mathcal{H}, \psi\}$ (20.39) постаје (20.40):
+
+$$i\hbar\,\partial_t\psi = \frac{\partial\mathcal{H}}{\partial\bar\psi} = \Big(-\frac{\hbar^2}{2m}\Delta + W + v*\lvert\psi\rvert^2\Big)\psi$$
+
+што је тачно **Хартријева једначина**. Дакле, (HE) је хамилтоновски систем чији је хамилтонијан Хартријева енергија (тачка 2 одељка 1.Д). *Провера:* $\{\psi(x), \bar\psi(y)\} = \frac{i}{\hbar}\delta(x-y)$ одражава $\frac{i}{g\hbar}[\psi_g(x), \psi_g^*(y)] = \frac{i}{\hbar}\delta(x-y)$; то је речник канонске квантизације који комутатор преводи у заграду (видети [страницу о хамилтоновој механици](18_hamiltonian_quantum_transition.html)).
+
+**Викова квантизација.** Аналитички функционали (20.41), са језгрима $a_{pq}$ ограничених оператора, квантују се тако што се сви $\psi_g^*$ ставе лево од свих $\psi_g$ („нормално уређење“), (20.42):
+
+$$A(\bar\psi, \psi) = \sum_{p,q}\int\prod_{i=1}^{p}\bar\psi(x_i)\;a_{pq}(x; y)\prod_{j=1}^{q}\psi(y_j)\,d^px\,d^qy \;\;\longmapsto\;\; \hat A = \sum_{p,q}\int\prod_{i=1}^{p}\psi_g^*(x_i)\;a_{pq}(x; y)\prod_{j=1}^{q}\psi_g(y_j)\,d^px\,d^qy$$
+
+$A$ се зове **Виков симбол** оператора $\hat A$. Примери: $N(\psi) = \int\lvert\psi\rvert^2 \mapsto \int\psi_g^*\psi_g = g\,N$ (где је $N$ оператор броја) и $\mathcal{H} \mapsto \hat H$.
+
+**Теорема (20.43)** (Фрелих–Ноулс–Пицо (Fröhlich–Knowles–Pizzo); Анаполитанос–Сигал (Anapolitanos–Sigal); овде $\hbar = 1$). Нека је $\Phi_t$ Хартријев ток, $\alpha_t^{cl}(A) := A\circ\Phi_t$ класична еволуција опсервабли, а $\alpha_t(\hat A) := e^{i\hat Ht/g}\,\hat A\,e^{-i\hat Ht/g}$ квантна (Хајзенбергова) еволуција. За погодну класу опсервабли, на стањима $\Psi$ са $\lVert N\Psi\rVert \le c/g$ и за $0 \le t \le \tau := 1/(8\lVert v\rVert_\infty)$:
+
+$$\alpha_t(\hat A) = \widehat{\alpha_t^{cl}(A)} + O(g) \qquad (g \to 0)$$
+
+„Квантуј, па пусти да еволуира“ једнако је „пусти да еволуира класично, па квантуј“ до на $O(g) = O(1/n)$. Ово је теоријско-пољски аналогон теореме Јегорова (Egorov) из семикласичне анализе (видети [страницу о интегралима по путањама и семикласици](27_qm_paths_semiclassics.html)).
+
+**Скица доказа (Дијамелов принцип).** Диференцира се интерполација $s \mapsto \alpha_{t-s}\big(\widehat{\alpha_s^{cl}(A)}\big)$ и интеграли од $0$ до $t$:
+
+$$\alpha_t(\hat A) - \widehat{\alpha_t^{cl}(A)} = \int_0^t\alpha_{t-s}\Big(R\big(\alpha_s^{cl}(A)\big)\Big)\,ds, \qquad R(A) := \frac{i}{g}[\hat H, \hat A] - \widehat{\{\mathcal{H}, A\}}$$
+
+Пошто је $\alpha_{t-s}$ конјугација унитарним оператором, она чува операторске норме, па пуна квантна еволуција **испада из оцене**: $\lVert\alpha_t(\hat A) - \widehat{\alpha_t^{cl}(A)}\rVert \le \int_0^t\lVert R(A\circ\Phi_s)\rVert\,ds$ (норме на секторима са највише $n$ честица). Остатак се контролише Виковом комутаторском формулом (20.46)–(20.47): ако је $B$ моном степена $m$ по $\psi$ и по $\bar\psi$,
+
+$$[\hat A, \hat B] = \widehat{C}, \qquad C = \sum_{k=1}^{m}\frac{g^k}{k!}\Big(\partial_\psi^kA\cdot\partial_{\bar\psi}^kB - \partial_\psi^kB\cdot\partial_{\bar\psi}^kA\Big)$$
+
+где „$\cdot$“ контрахује (интеграли по) $k$ диференцираних променљивих. Члан $k = 1$ је $g$ пута Пуасонова заграда (до на фактор $i$), а виши чланови потичу од додатних $\delta$-функција које настају при нормалном уређивању. Пошто је $\hat H$ највише четвртог степена (степена 2 по сваком од $\psi, \bar\psi$), ред се зауставља на $k = 2$:
+
+$$i[\hat H, \hat A] = g\,\widehat{\{\mathcal{H}, A\}} + \frac{g^2}{2}\,\widehat{\{\mathbb{V}, A\}_2} \qquad\Longrightarrow\qquad R(A) = \frac{g}{2}\,\widehat{\{\mathbb{V}, A\}_2} = O(g)$$
+
+где је $\{\cdot,\cdot\}_2$ члан двоструке контракције ($k = 2$). Оно што преостаје, а што књига прескаче, јесте оцена класичне еволуције $A\circ\Phi_s$ у погодној норми; ту улази услов $t \le \tau$.
+
+> 💡 **Интуиција**: режим средњег поља је **квазикласични режим** теорије поља више тела, у којем $1/n = g$ игра улогу ефективне Планкове константе: како број честица расте, систем почиње да се понаша класично. Обратно, Фрелих, Ноулс и Пицо показују да квантизација класичне Хартријеве теорије поља (20.37)–(20.38) враћа теорију више тела (20.25). Користан пратећи објекат, стандардан у строгој литератури још од Хепа и Жинибра–Вела, јесте **кохерентно стање** $C(\psi) = e^{-\lVert\psi\rVert^2/2}e^{a^*(\psi)}\Omega$: оно задовољава $a(x)C(\psi) = \psi(x)C(\psi)$, његова компонента $n$ честица је $e^{-\lVert\psi\rVert^2/2}\psi^{\otimes n}/\sqrt{n!}$, а број честица у њему има Пуасонову расподелу са средњом вредношћу $\lVert\psi\rVert^2$. На таквом стању оператор поља буквално делује као број $\psi(x)$.
+
+### З. Додатак: идеални Бозеов гас и Бозе–Ајнштајнова кондензација (§20.7)
+Овде је $\hbar = 1$, Болцманова (Boltzmann) константа је 1, $T = 1/\beta$. Ставимо неинтерагујуће бозоне у кутију $\Lambda = [-\frac{L}{2}, \frac{L}{2}]^d$ са периодичним граничним условима (раван торус), запремине $V = L^d$, и употребимо **велико канонско Гибсово (Gibbs) стање**:
+
+$$H_\Lambda = \int_\Lambda a^*(x)\Big(-\frac{1}{2m}\Delta_\Lambda\Big)a(x)\,dx, \qquad \rho_{\beta,\mu} = \frac{e^{-\beta(H_\Lambda - \mu N_\Lambda)}}{Z_\Lambda(\beta, \mu)}, \qquad Z_\Lambda(\beta, \mu) = \operatorname{Tr}e^{-\beta(H_\Lambda - \mu N_\Lambda)}$$
+
+$\rho_{\beta,\mu}$ максимизује ентропију при фиксираној средњој енергији и средњем броју честица, а $\beta$ и $\mu$ су два Лагранжева множиоца (§18.3, видети [страницу о квантној статистици](28_qm_statistics_open_systems.html)).
+
+**Спектар и партициона функција.** Импулси чине решетку $k \in \frac{2\pi}{L}\mathbb{Z}^d$ са енергијама $\varepsilon_k = \lvert k\rvert^2/2m$. Према одељку Ђ, сопствени вектори су $\prod_k(a^*(k))^{n_k}\Omega$, па је $\sigma(H_\Lambda) = \{\sum_k\varepsilon_kn_k : n_k = 0, 1, 2, \dots\}$. Сумирањем по свим бројевима попуњености траг се факторише на геометријске редове (20.51)–(20.52):
+
+$$Z_\Lambda(\beta, \mu) = \sum_{\{n_k\}}z^{\sum_kn_k}\,e^{-\beta\sum_k\varepsilon_kn_k} = \prod_k\sum_{n=0}^{\infty}\big(ze^{-\beta\varepsilon_k}\big)^n = \prod_k\frac{1}{1 - ze^{-\beta\varepsilon_k}}, \qquad z = e^{\beta\mu}$$
+
+$z$ је **фугацитет**. Конвергенција захтева $ze^{-\beta\varepsilon_k} < 1$ за свако $k$; пошто је $\varepsilon_0 = 0$, то намеће $0 \le z < 1$, тј. $\mu < 0$. Сажето, $Z_\Lambda = \det\big(1 - ze^{-\beta H_{1,\Lambda}}\big)^{-1}$ са $H_{1,\Lambda} = -\frac{1}{2m}\Delta_\Lambda$.
+
+**Притисак, густина, једначина стања.** Уз $P_V := \frac{1}{\beta V}\ln Z_\Lambda$ и $n = z\,\partial_z\ln Z_\Lambda$:
+
+$$P_V = -\frac{1}{\beta V}\sum_k\ln\big(1 - ze^{-\beta\varepsilon_k}\big), \qquad \frac{n}{V} = \frac{1}{V}\sum_k\frac{ze^{-\beta\varepsilon_k}}{1 - ze^{-\beta\varepsilon_k}}$$
+
+Сваки сабирак $n_k = \operatorname{Tr}(a^*(k)a(k)\,\rho_{\beta,\mu}) = 1/(z^{-1}e^{\beta\varepsilon_k} - 1)$ је средња попуњеност мода $k$, тј. **Бозе–Ајнштајнова расподела**. Када $V \to \infty$, суме су Риманове (Riemann) суме, $\frac{(2\pi)^d}{V}\sum_kf(k) \to \int f(k)\,dk$, па $P_V \to P(\beta, \mu) = -\frac{1}{(2\pi)^d\beta}\int\ln(1 - ze^{-\beta\varepsilon_k})\,dk$. Скалирање $k \to k/\sqrt\beta$ показује да је $V\beta P \propto \beta^{-d/2}$ при фиксираном $z$, а са $E = -\partial_\beta\ln Z_\Lambda\big|_z$ добија се $E = \frac{d}{2}PV$, тј. за $d = 3$ (20.57):
+
+$$E = \frac{3}{2}\,PV$$
+
+*Провера:* ово је иста релација као за класичан једноатомски идеални гас.
+
+**Канонско из великог канонског (метода: функције генератрисе).** Пошто је $Z_\Lambda = \sum_{n\ge0}Z_{\Lambda,n}(\beta)\,z^n$ са $Z_{\Lambda,n} = \operatorname{Tr}e^{-\beta H_{\Lambda,n}}$, Кошијева интегрална формула издваја партициону функцију при фиксираном $n$ (20.59):
+
+$$Z_{\Lambda,n}(\beta) = \frac{1}{2\pi i}\oint_{\lvert z\rvert=\varepsilon}Z_\Lambda(\beta, \mu)\,\frac{dz}{z^{n+1}} = \frac{1}{2\pi i}\oint_{\lvert z\rvert=\varepsilon}e^{V\left(\beta P_\Lambda(\beta, \mu) - \nu\ln z\right)}\,\frac{dz}{z}, \qquad \nu = \frac{n}{V}$$
+
+За велико $V$ метод најстрмијег пада локализује интеграл у седластој тачки $\partial_\mu P_\Lambda(\beta, \mu) = \nu$, што даје $Z_{\Lambda,n} \approx c\,e^{-\beta\mu n}Z_\Lambda(\beta, \mu)$ са ограниченим $\lvert\ln c\rvert$, па је
+
+$$P_{\Lambda,n}(\beta) := \frac{1}{\beta V}\ln Z_{\Lambda,n}(\beta) \;\approx\; \Big(P_\Lambda(\beta, \mu) - \mu\nu\Big)\Big|_{\partial_\mu P_\Lambda(\beta, \mu) = \nu}$$
+
+Ово је **Лежандрова трансформација** која размењује $\mu$ и $\nu$, иста дуалност као између лагранжевске и хамилтоновске механике. (Књига у загради пише $-\beta\mu n$; дељењем $\ln Z_{\Lambda,n} \approx -\beta\mu n + \beta VP_\Lambda$ са $\beta V$ добија се $-\mu\nu$.)
+
+**Бозе–Ајнштајнова кондензација (§20.7.1, $d = 3$).** Ако се $z$ приближи јединици на $O(1/V)$, члан $k = 0$, $n_0 = z/(1-z)$, постаје макроскопски и мора се задржати одвојено од интеграла. Са $k = \sqrt{2m/\beta}\,k'$ и сферним координатама, (20.61)–(20.62) постају
+
+$$\rho = \frac{n_0}{V} + \lambda^{-3}g_{3/2}(z), \qquad \lambda = \sqrt{2\pi\beta/m}, \qquad g_{3/2}(z) = \sum_{\ell=1}^{\infty}\frac{z^\ell}{\ell^{3/2}} = \frac{4}{\sqrt\pi}\int_0^\infty\frac{ze^{-x^2}}{1 - ze^{-x^2}}\,x^2\,dx$$
+
+> 📌 **Индекс параметара**:
+> * $\rho = n/V$: густина; $n_0$: средњи број честица са импулсом $k = 0$
+> * $\lambda$: топлотна таласна дужина, квантна „величина“ честице на температури $T$
+> * $g_{3/2}$: Бозеова функција; растућа на $[0,1]$, са $g_{3/2}(0) = 0$, коначним $g_{3/2}(1) = \zeta(3/2) \approx 2.612$ и $g_{3/2}'(1) = \infty$ (интегрална формула у књизи изоставља фактор $4/\sqrt\pi$)
+
+Цела појава почива на коначности вредности $g_{3/2}(1)$. Ако је $\rho\lambda^3 < g_{3/2}(1)$, једначина $\rho\lambda^3 = g_{3/2}(z)$ има јединствено решење $z < 1$ независно од $V$, и $n_0/V = O(1/V) \to 0$. Ако је $\rho\lambda^3 > g_{3/2}(1)$, она нема решење са $z < 1$, па је $z$ потиснуто на $1 - O(1/V)$, а вишак густине мора да се смести у мод $k = 0$. У термодинамичкој граници:
+
+$$\frac{n_0}{V} \;\longrightarrow\; \begin{cases} 0, & \rho\lambda^3 \le g_{3/2}(1),\\[2pt] \rho - \lambda^{-3}g_{3/2}(1) > 0, & \rho\lambda^3 > g_{3/2}(1).\end{cases}$$
+
+Макроскопски део свих честица заузима једно једино стање нултог импулса: **Бозе–Ајнштајнова кондензација**. Решавање $\rho\lambda^3 = g_{3/2}(1)$ по $T = 2\pi/(m\lambda^2)$ даје критичну температуру, а пошто је $\lambda^{-3} \propto T^{3/2}$, из тога следи удео кондензата (крива са сл. 20.2):
+
+$$T_c = \frac{2\pi}{m}\Big(\frac{\rho}{g_{3/2}(1)}\Big)^{2/3}, \qquad \frac{n_0}{n} = 1 - \Big(\frac{T}{T_c}\Big)^{3/2} \quad (T < T_c)$$
+
+```
+   n₀/n
+    1 ┤●●●
+      │    ●●●
+      │        ●●
+      │          ●●
+      │            ●
+      │             ●
+    0 ┼──────────────●●●●●●●●●●──►  T
+      0             T_c
+```
+
+**Фазни прелаз.** На $T = 0$ све честице су у кондензату; за $T \ge T_c$ ниједна није (макроскопски); за $0 < T < T_c$ обе фазе коегзистирају. Специфична топлота $C_V = \partial E/\partial T$ непрекидна је у $T_c$, али њен извод по $T$ има скок, што књига класификује као прелаз „друге врсте“; испод $T_c$, $C_V/n$ расте као $T^{3/2}$, а на високој температури тежи класичној вредности $\frac32$. Књига такође примећује да термодинамика BEC одражава обичну кондензацију гаса у течност и да савремене теорије суперфлуидности и суперпроводности описују таласну функцију кондензата (**параметар уређења**) једначинама средњег поља Грос–Питајевскијевог и Гинзбург–Ландауовог (Ginzburg–Landau) типа, што нас враћа на поглавље 14.
+
+> ⚠️ **Честа забуна**: књига садржи два различита тврђења о BEC. §14.2: *интерагујући* бозони, $T = 0$, у замци, Грос–Питајевскијева граница, што је теорема (Либ–Зајрингер). §20.7: *неинтерагујући* бозони, $T > 0$, термодинамичка граница, што се добија експлицитним рачуном. Случај интерагујућих бозона на позитивној температури у термодинамичкој граници није обухваћен; како књига каже, и даље „треба аргументовати“ да кондензација опстаје, а у континууму је то и даље чувени отворени проблем.
+
+### И. Збирка метода (гл. 20)
+Технике овог поглавља, поименично, са оним што свака ради и зашто функционише:
+
+* **Конструкција директне суме (Фокова)** *(алгебарско)*: један Хилбертов простор за све бројеве честица; оператори који чувају $n$ делују блок-дијагонално, $H = \bigoplus_nH_n$.
+* **Пројектори симетризације** *(алгебарско)*: $P^S_n$ и $P^A_n$ су ортогонални пројектори ($P^2 = P = P^*$), па се бозонска или фермионска симетрија намеће просто пројектовањем.
+* **Адјунгованост преименовањем** *(алгебарско)*: преименовање интеграционих променљивих и симетрија функције $\Psi_{n+1}$ доказују $a^*(f) = a(f)^*$.
+* **Провлачење / нормално уређење** *(алгебарско)*: анихилатори се померају удесно помоћу $a(y)a^*(z) = a^*(z)a(y) + \delta(y-z)$ (за фермионе $-a^*(z)a(y) + \delta(y-z)$) и поништавају на $\Omega$. Сваки корак „погађа“ једну честицу, чиме се доказују (20.11), (20.21) и (20.27).
+* **Уметање базе** *(строго заснивање)*: уметање $\sum_n\lvert f_n\rangle\langle f_n\rvert = \mathbf{1}$ претвара формални израз $\int a^*(x)b_xa(x)\,dx$ у $\sum_{ij}b_{ij}a_i^*a_j$, који је добро дефинисан на векторима са коначно много честица.
+* **Друга квантизација једночестичних оператора** *(алгебарско)*: $b \mapsto d\Gamma(b)$ је хомоморфизам Лијевих алгебри, па се закони одржања проверавају на једној честици.
+* **Комутаторски рачун за Хајзенбергове једначине** *(динамичко)*: Лајбницова (Leibniz) правила $[AB, C] = A[B, C] + [A, C]B$ и $[AB, C] = A[B, C]_+ - [A, C]_+B$ (фермиони) своде сваки рачун на CCR или CAR.
+* **Дијагонализација по нормалним модовима** *(спектрално)*: у сопственој бази оператора $h$, $d\Gamma(h) = \sum_j\lambda_ja_j^*a_j$ је збир осцилатора који међусобно комутирају, а његов спектар $\{\sum_j\lambda_jn_j\}$ следи из лествичасте релације $Na^* = a^*(N+1)$.
+* **Нормски идентитет за антикомутатор** *(оцена)*: $\lVert a(f)\Phi\rVert^2 + \lVert a^*(f)\Phi\rVert^2 = \lVert f\rVert^2\lVert\Phi\rVert^2$, па су фермионска поља ограничена.
+* **Квазикласично скалирање** *(асимптотско)*: $\psi_g = \sqrt g\,a$ одржава поља реда $O(1)$ на $n \sim 1/g$ честица, док је њихов комутатор $O(g)$, што је аналогон граници $\hbar \to 0$.
+* **Викова квантизација и Викова комутаторска формула** *(алгебарско / асимптотско)*: нормално уређена квантизација симбола; комутатор два Викова оператора је коначан ред по $g$ чији је први члан Пуасонова заграда.
+* **Дијамелов принцип плус унитарност** *(динамичко / оцена)*: две еволуције се упоређују интеграцијом извода интерполације; пошто унитарна конјугација чува норме, треба оценити само једнокорачни остатак $R(A)$.
+* **Кохерентна стања** *(алгебарско; стандардни контекст изван текста књиге)*: сопствени вектори свих $a(x)$, који слику „оператор поља постаје класично поље“ чине буквалном.
+* **Максимална ентропија са Лагранжевим множиоцима** *(варијационо)*: Гибсово стање максимизује ентропију при фиксираним $\langle H\rangle$ и $\langle N\rangle$, са множиоцима $\beta$ и $\mu$ (§18.3).
+* **Траг по бројевима попуњености** *(спектрално / алгебарско)*: рачунање трага у сопственој бази претвара $Z$ у производ геометријских редова, по један за сваки мод.
+* **Логаритамски изводи партиционе функције** *(алгебарско)*: $\ln Z$ генерише све средње вредности,
+
+$$\bar n = z\,\partial_z\ln Z_\Lambda, \qquad n_k = -\frac{1}{\beta}\,\frac{\partial\ln Z_\Lambda}{\partial\varepsilon_k}, \qquad E = -\partial_\beta\ln Z_\Lambda\big|_{z}$$
+
+* **Риманове суме** *(асимптотско)*: термодинамичка граница $\frac{(2\pi)^d}{V}\sum_kf(k) \to \int f(k)\,dk$, која важи када ниједан појединачни мод не носи коначан удео суме.
+* **Издвајање сингуларног мода** *(асимптотско)*: када $z \to 1$, сабирак $k = 0$, $n_0 = z/(1-z)$, реда је $V$ и Риманова сума га не обухвата; треба га одвојити пре узимања границе.
+* **Смене променљивих скалирањем** *(трансформација)*: $k \to k/\sqrt\beta$ даје $V\beta P \propto \beta^{-d/2}$, одакле $E = \frac d2PV$; $k = \sqrt{2m/\beta}\,k'$ даје $\lambda^{-3}g_{3/2}(z)$.
+* **Кошијев интеграл плус најстрмији пад** *(асимптотско)*: коефицијент $Z_{\Lambda,n}$ уз $z^n$ издваја се контурним интегралом; експонент је сразмеран са $V$, па се интеграл концентрише у својој седластој тачки.
+* **Лежандрова трансформација** *(трансформација)*: $\mu \leftrightarrow \nu = n/V$ повезује велики канонски и канонски притисак.
+* **Монотоност и теорема о међувредности** *(егзистенција)*: $g_{3/2}$ је непрекидна и расте од $0$ до коначне вредности $g_{3/2}(1)$, па је $\rho\lambda^3 = g_{3/2}(z)$ решиво са $z < 1$ тачно када је $\rho\lambda^3 \le g_{3/2}(1)$. У супротном је кондензација неизбежна.
+
+> 🔗 **Додирне тачке са математиком**: алгебре оператора (CCR/CAR, $d\Gamma$ као хомоморфизам Лијевих алгебри), функционална анализа (директне суме, ограничени наспрам неограничених оператора, дистрибуције са операторским вредностима), бесконачнодимензиона хамилтонова механика (Пуасонове заграде, Викова квантизација, квазикласичне границе, Дијамелова формула), комбинаторика (симетризатори, детерминанте, бројеви попуњености), комплексна анализа (функције генератрисе, Кошијева формула, најстрмији пад), конвексна анализа (Лежандрова трансформација), специјалне функције ($g_{3/2}$, $\zeta(3/2)$), статистичка механика (Гибсова стања, фазни прелази).
+
+---
+
+## 📊 3. Збирна табела
+
+| Појам | Математички објекат | Метода / теорема | Књига |
+| :--- | :--- | :--- | :--- |
+| Хеуристика средњег поља | потенцијал $V + v*\rho$ | замена $\rho_{\mathrm{micro}}$ са $\lvert\psi\rvert^2$ | §14.1 |
+| Хартријева једначина | кубна нелокална NLS | дејство ограничено на $\bigotimes_1^n\psi$ | став 14.3, (14.10) |
+| Хартри–Фок | орбитале / пројектор $\gamma$ | дејство на Слејтеровим детерминантама; $i\hbar\dot\gamma = [h(\gamma), \gamma]$ | (14.12)–(14.13) |
+| Грос–Питајевски | локална кубна NLS | $v \to 4\pi a\delta$; GP граница, $na$ фиксирано | (14.4) |
+| Основно стање | условни минимизатор од $E$ при $N = n$ | Лагранжев множилац = хемијски потенцијал | (14.14), напомена 14.4 |
+| Стабилност | орбитална наспрам асимптотске | стабилност у смислу Љапунова по модулу симетрије | §14.1 |
+| BEC на $T = 0$ | једночестична матрица густине $\gamma_1^n$ | Пенроуз–Онзагеров критеријум; Либ–Зајрингерова теорема | §14.2 |
+| Фоков простор | $\bigoplus_n L^2_{\mathrm{sym}}$ или $\bigoplus_n L^2_{\mathrm{asym}}$ | директна сума, вакуум $\Omega$ | (20.2), (20.32) |
+| CCR / CAR | $a(f), a^*(f)$ | $[a(f), a^*(g)]_{\mp} = \langle f, g\rangle$ | (20.8), (20.35) |
+| Хамилтонијан више тела | $d\Gamma(h) + \mathbb{V}$ | $[d\Gamma(b_1), d\Gamma(b_2)] = d\Gamma([b_1, b_2])$ | (20.25) |
+| Квантно поље | $a(x,t)$ | Хајзенбергова једначина, комутаторски рачун | (20.27) |
+| Нормални модови | $\sum_j\lambda_ja_j^*a_j$ | независни хармонијски осцилатори | (20.28)–(20.30) |
+| Граница средњег поља | Хартријев ток као класична теорија поља | Викова квантизација, Дијамел, $g = 1/n$ као „$\hbar$“ | (20.43) |
+| Идеални Бозеов гас | $Z = \prod_k(1 - ze^{-\beta\varepsilon_k})^{-1}$ | геометријски редови, Риманове суме, Лежандрова трансформација | (20.52), (20.57) |
+| BEC (идеални гас) | услов $\rho\lambda^3 > g_{3/2}(1)$ | коначност $\zeta(3/2)$ | §20.7.1 |
+
+## 🧪 4. Проверите разумевање
+* Зашто Хартри–Фокова једначина не садржи интеракцију орбитале саме са собом? — *За $i = j$ директни и изменски члан се поништавају: $(v*\lvert\psi_j\rvert^2)\psi_j - (v*(\bar\psi_j\psi_j))\psi_j = 0$.*
+* Шта је $\mu$ у стационарној Грос–Питајевскијевој једначини, математички и физички? — *Лагранжев множилац услова $N(\psi) = n$, што је хемијски потенцијал, енергетска цена $dE_{\min}/dn$ додавања честице.*
+* Који вектор Фоковог простора је Хартријево производно стање $\bigotimes_1^n\psi$? — *$\frac{1}{\sqrt{n!}}a^*(\psi)^n\Omega$ за $\lVert\psi\rVert = 1$.*
+* Зашто су фермионски $a(f), a^*(f)$ ограничени, а бозонски нису? — *CAR дају $\lVert a(f)\Phi\rVert^2 + \lVert a^*(f)\Phi\rVert^2 = \lVert f\rVert^2\lVert\Phi\rVert^2$, док бозонски $a^*(f)$ слика $f^{\otimes n}$ у вектор норме $\sqrt{n+1}$.*
+* Шта игра улогу Планкове константе у граници средњег поља и зашто? — *$g \approx 1/n$: скалирана поља задовољавају $[\psi_g(x), \psi_g^*(y)] = g\,\delta(x-y)$, па комутирају када $g \to 0$.*
+* Зашто се идеални Бозеов гас у $d = 2$ не кондензује? — *Тамо је $\rho\lambda^2 = g_1(z) = -\ln(1-z)$, што тежи ка $\infty$ када $z \to 1$, па решење $z < 1$ увек постоји и $n_0/V \to 0$.*
+
+## 📚 5. Додатна литература
+* S. J. Gustafson, I. M. Sigal, *Mathematical Concepts of Quantum Mechanics*, 3rd ed., Universitext, Springer (2020), Chapters 14 and 20.
+* K. Hepp, "The classical limit for quantum mechanical correlation functions", *Comm. Math. Phys.* 35 (1974) 265–277.
+* L. Erdős, B. Schlein, H.-T. Yau, "Derivation of the Gross–Pitaevskii equation for the dynamics of Bose–Einstein condensate", *Ann. of Math.* 172 (2010).
+* E. H. Lieb, R. Seiringer, J. Yngvason, "Bosons in a trap: A rigorous derivation of the Gross–Pitaevskii energy functional", *Phys. Rev. A* 61 (2000).
+* E. H. Lieb, R. Seiringer, "Proof of Bose–Einstein condensation for dilute trapped gases", *Phys. Rev. Lett.* 88 (2002).
+* J. Fröhlich, A. Knowles, A. Pizzo, "Atomism and quantization", *J. Phys. A* 40 (2007) 3033–3045.
+* M. Grillakis, J. Shatah, W. Strauss, "Stability theory of solitary waves in the presence of symmetry I", *J. Funct. Anal.* 74 (1987) 160–197.
+* K. Huang, *Statistical Mechanics*, Wiley (1963).
+</script>
+
+</body>
+</html>

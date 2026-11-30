@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Spectrum, Bound States & Scattering</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="22_qm_spectrum_scattering.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🎼 Spectrum, Bound States & Scattering
+
+> 🧭 **Part III · A Guided Reading of Gustafson & Sigal** — book chapters 6–9. Start at the [map of the book](20_qm_map.html).
+
+Chapters 6–9 are the mathematical heart of the book. A quantum observable is a self-adjoint operator, and almost everything physical about it is encoded in one set of numbers, its **spectrum**: which values a measurement can return, which states stay localized and which fly apart, how many bound states an atom has, how a particle scatters off a target. Chapter 6 builds the general theory (resolvent, discrete vs essential spectrum, Weyl sequences, Bloch bands, angular momentum). Chapter 7 is a gallery of exactly solvable models that doubles as a catalogue of methods. Chapter 8 turns eigenvalue problems into minimization problems, and Chapter 9 studies the states that escape to infinity.
+
+> 📏 **Units**: the book keeps $\hbar$ and the particle mass $m$ explicit almost everywhere, writes the Coulomb potential in Gaussian units ($-e^2Z/\lvert x\rvert$), sets $\hbar = e = 1$, $m = \tfrac12$ in §7.7, and drops $\hbar$ in the scattering proofs of §9.3. We follow the same conventions.
+
+## 🧰 0. Math You Will Meet Here
+
+* **Hilbert space $L^2(\mathbb{R}^d)$**: square-integrable complex functions with inner product $\langle \psi, \varphi \rangle = \int \overline{\psi}\,\varphi\,dx$ (linear in the second slot); think of it as $\mathbb{C}^n$ with $n = \infty$.
+* **Self-adjoint operator**: the infinite-dimensional analogue of a Hermitian matrix, $\langle \varphi, A\psi \rangle = \langle A\varphi, \psi \rangle$ on a carefully chosen domain $D(A)$; it has real spectrum and generates the unitary time evolution $e^{-iHt/\hbar}$.
+* **Spectrum and resolvent**: the "generalized eigenvalues" of an operator, detected as the points $z$ where $(A-z)^{-1}$ fails to exist as a bounded operator.
+* **Weyl sequences**: approximate eigenvectors, $\lVert (A-\lambda)\psi_n \rVert \to 0$; they detect continuous spectrum, where true eigenvectors do not exist.
+* **Hilbert–Schmidt (compact) operators**: integral operators with $\iint \lvert K(x,y)\rvert^2\,dx\,dy < \infty$; they behave like matrices and convert "spreading out" into "tending to zero".
+* **Operator-valued contour integrals**: Cauchy's formula $\frac{1}{2\pi i}\oint (z-A)^{-1}dz$ applied to operators produces spectral projections.
+* **Fourier analysis and direct integrals**: the Fourier transform diagonalizes $-\Delta$; its lattice version (the Bloch–Floquet transform) diagonalizes periodic operators fibre by fibre.
+* **Ladder-operator (Lie-algebra) methods**: commutation relations alone determine the spectra of angular momentum, the harmonic oscillator and Landau levels.
+* **Separation of variables and special functions**: spherical harmonics, Legendre functions, Gaussians times polynomials, theta functions.
+* **Calculus of variations**: eigenvalues as minima and min-max values of the energy functional $\psi \mapsto \langle \psi, H\psi\rangle$.
+* **Gauge fields and topology**: vector potentials as connections; on non-simply-connected spaces a field-free potential can still change the spectrum.
+* **Dispersive estimates**: the free Schrödinger flow decays like $t^{-3/2}$ pointwise; together with the Duhamel formula this controls scattering.
+
+---
+
+## 🎻 1. Spectrum and Dynamics (Ch. 6)
+
+### A. The Big Idea
+
+A Hermitian $n\times n$ matrix is completely described by its eigenvalues and an orthonormal eigenbasis. For the **Schrödinger operator** (the energy observable of one particle in a potential), acting on $L^2(\mathbb{R}^d)$,
+
+$$H = -\frac{\hbar^2}{2m}\Delta + V(x),$$
+
+this description breaks down: the free part $-\Delta$ has no eigenvectors at all in $L^2$, yet it clearly has "energies". Chapter 6 replaces "eigenvalue" by the more robust notion of **spectrum**. It splits the spectrum into a **discrete** part (honest isolated eigenvalues) and an **essential** part (continua, accumulation points, infinite multiplicities), and shows that this mathematical split *is* the physical split between particles that stay bound and particles that escape.
+
+> 📌 **Parameter Index**:
+> * $\Delta = \sum_j \partial^2/\partial x_j^2$: the Laplacian; $-\frac{\hbar^2}{2m}\Delta$ is the kinetic energy $\frac{p^2}{2m}$ with momentum $p = -i\hbar\nabla$
+> * $V(x)$: real potential, acting by multiplication
+> * $\hbar$: reduced Planck constant; $m$: particle mass
+
+### B. Spectrum via the Resolvent
+
+**Definition (G&S Def 6.1).** For an operator $A$ on a Hilbert space $\mathcal{H}$,
+
+$$\sigma(A) = \{\lambda \in \mathbb{C} \mid (A - \lambda)^{-1} \notin \mathcal{B}(\mathcal{H})\}, \qquad \rho(A) = \mathbb{C}\setminus\sigma(A), \qquad R(z) = (A-z)^{-1}\ \ (z\in\rho(A)).$$
+
+Here $\mathcal{B}(\mathcal{H})$ denotes the bounded operators on $\mathcal{H}$. In words: the spectrum is where $A-\lambda$ cannot be inverted with a bounded inverse; its complement $\rho(A)$ is the **resolvent set**, and the bounded operator $R(z)$ is the **resolvent**. The spectrum is always **closed** (Thm 6.3), and for self-adjoint $A$ it is **real** (Thm 6.4).
+
+*Sanity check*: for $A = \operatorname{diag}(1,3)$ the resolvent $\operatorname{diag}\big(\tfrac{1}{1-z}, \tfrac{1}{3-z}\big)$ blows up exactly at $z = 1, 3$, so the spectrum is the set of singularities of the resolvent. In infinite dimensions $A - \lambda$ can be injective and still not invertible: the inverse exists but is unbounded.
+
+The standard examples (Problem 6.2) all use one trick, **Fourier diagonalization**: conjugating by the Fourier transform $\mathcal{F}$ turns a differential operator into multiplication by a function $f(k)$, whose inverse is multiplication by $1/(f(k)-\lambda)$.
+
+| Operator on $L^2(\mathbb{R}^d)$ | Spectrum | Reason |
+| :--- | :--- | :--- |
+| identity $\mathbf{1}$ | $\{1\}$ | $(1-\lambda)^{-1}$ exists for $\lambda \ne 1$ |
+| position $x_j$ | $\mathbb{R}$ | multiplication by $x_j$ |
+| momentum $p_j = -i\hbar\partial_j$ | $\mathbb{R}$ | $\mathcal{F}$ turns it into multiplication by $\hbar k_j$ |
+| potential $V(x)$, continuous | $\overline{\operatorname{Ran} V}$ | $1/(V(x)-\lambda)$ is bounded iff $\lambda$ stays away from the values of $V$ |
+| $-\Delta$ | $[0,\infty)$ | $\mathcal{F}$ turns it into multiplication by $\lvert k\rvert^2$ |
+| $f(p) = \mathcal{F}^{-1} f \mathcal{F}$ | $\overline{\operatorname{Ran} f}$ | same reason |
+
+> ⚠️ **Common confusion**: $x_j$ has spectrum $\mathbb{R}$ but no eigenfunctions, since "$x\psi = \lambda\psi$" would force $\psi$ to be a delta function, which is not in $L^2$. Spectrum is not the same as the set of eigenvalues once the dimension is infinite. (The book writes $\sigma(V) = \operatorname{Ran}(V)$; strictly it is the *closure* of the range, because spectra are closed.)
+
+### C. Spectrum and Measurement Outcomes
+
+Born's rule (§3.2) says that the probability that the observable $A$ takes a value in a set $\Omega$, in the state $\psi$, is $\langle \psi, \chi_\Omega(A)\psi\rangle$, where $\chi_\Omega(A)$ is "the indicator function of $\Omega$ applied to $A$". The book defines it by a **Cauchy integral**, the **Riesz projection**:
+
+$$\operatorname{Prob}_\psi(A \in \Omega) = \langle \psi, \chi_\Omega(A)\psi \rangle, \qquad \chi_\Omega(A) = \frac{1}{2\pi i}\oint_{\partial\Omega} (z - A)^{-1}\, dz .$$
+
+This is literally Cauchy's integral formula for the function $\chi_\Omega(\lambda)$, with the number $\lambda$ replaced by the operator $A$.
+
+> 📌 **Parameter Index**:
+> * $\Omega \subset \mathbb{C}$: a region whose boundary curve $\partial\Omega$ avoids $\sigma(A)$, traversed counterclockwise
+> * $(z-A)^{-1}$: the resolvent, an analytic operator-valued function of $z \in \rho(A)$
+> * $\chi_\Omega(A)$: an orthogonal projection, $\chi_\Omega(A)^2 = \chi_\Omega(A)$, called the "probability observable"
+
+*Proof ideas (complex analysis)*: if $\Omega$ contains no spectrum, the resolvent is analytic inside $\Omega$ and Cauchy's theorem gives $\chi_\Omega(A) = 0$; more generally $\chi_\Omega(A) = \chi_{\Omega\cap\sigma(A)}(A)$. If $A\psi = \lambda\psi$, then $(z-A)^{-1}\psi = (z-\lambda)^{-1}\psi$ and the residue theorem gives $\chi_\Omega(A)\psi = \chi_\Omega(\lambda)\psi$, so a measurement in an eigenstate returns $\lambda$ with certainty. Hence
+
+$$\chi_\Omega(A) \ne 0 \iff \Omega \cap \sigma(A) \ne \emptyset .$$
+
+So the spectrum is exactly the set of values that a measurement of $A$ can return.
+
+For a superposition $\psi = \sum_i a_i\psi_i$ of orthonormal eigenvectors one gets $\operatorname{Prob}_\psi(A\in\Omega) = \sum_i \lvert a_i\rvert^2\operatorname{Prob}_{\psi_i}(A\in\Omega)$, so the coefficients $a_i$ are probability amplitudes. For $A = H$, the spectrum is the set of allowed energies.
+
+### D. Discrete vs Essential Spectrum
+
+$$\sigma_d(A) = \big\{\lambda\in\sigma(A) \ \big\vert\ \exists\,\varepsilon>0:\ \sigma(A)\cap\{\lvert z-\lambda\rvert<\varepsilon\} = \{\lambda\},\ \ 0<\dim\operatorname{Null}(A-\lambda)<\infty\big\}, \qquad \sigma_{ess}(A) = \sigma(A)\setminus\sigma_d(A).$$
+
+So the **discrete spectrum** consists of the isolated eigenvalues of finite **multiplicity** $\dim\operatorname{Null}(A-\lambda)$, where "isolated" means that a small disc around $\lambda$ contains no other spectrum. Everything else, such as continuous bands, accumulation points of eigenvalues and eigenvalues of infinite multiplicity, is **essential spectrum**.
+
+Facts from Problems 6.8–6.12:
+* $\sigma_{ess}(p_j) = \sigma_{ess}(x_j) = \mathbb{R}$ and $\sigma_{ess}(-\Delta) = [0,\infty)$: these operators have no discrete spectrum at all.
+* Both parts are invariant under unitary conjugation $A\mapsto U^*AU$, and every accumulation point of $\sigma(A)$ lies in $\sigma_{ess}(A)$.
+* For self-adjoint $A$, the closed span $V$ of all eigenvectors and its orthogonal complement $V^\perp$ are **invariant subspaces**, so the Hilbert space splits into a "discrete" part and an "essential" part that $A$ never mixes.
+
+> ⚠️ **Common confusion**: some authors say "point" and "continuous" spectrum instead (Remark 6.7), but the two pairs of words do not match exactly. An eigenvalue of infinite multiplicity, such as a Landau level in §7.5, is an eigenvalue, yet it belongs to the essential spectrum.
+
+### E. Bound States vs Decaying States
+
+Now add dynamics: $\psi_t = e^{-iHt/\hbar}\psi_0$ solves the Schrödinger equation $i\hbar\,\partial_t\psi = H\psi$. Let $\mathcal{H}_b$ be the closed span of the eigenfunctions of $H$.
+
+**Bound states (6.9).** If $\psi_0 \in \mathcal{H}_b$ (normalized), the particle stays in a fixed ball for all time, up to any small error:
+
+$$\forall\, \varepsilon > 0\ \ \exists\, R: \qquad \inf_{t} \int_{\lvert x\rvert \le R} \lvert \psi_t(x)\rvert^2\, dx \ \ge\ 1 - \varepsilon .$$
+
+*Proof idea (eigenfunction expansion)*: an eigenfunction only picks up a phase, $e^{-iHt/\hbar}\psi_j = e^{-i\lambda_j t/\hbar}\psi_j$, so $\lvert\psi_t\rvert$ does not move; for $\psi_0 = \sum_{j=1}^N a_j\psi_j$ the triangle and Cauchy–Schwarz inequalities bound the mass outside the ball by the tails of the finitely many $\psi_j$, and an approximation (continuity) argument handles infinite sums.
+
+**Decaying states (6.10).** If $\psi_0 \perp \mathcal{H}_b$, the particle leaves every ball, on time average:
+
+$$\lim_{T\to\infty}\frac{1}{T}\int_0^T \!\! \int_{\lvert x\rvert\le R}\lvert\psi_t(x)\rvert^2\,dx\,dt = 0 \qquad \forall\, R > 0 .$$
+
+The book calls this the **Ruelle theorem**; it is part of what is more widely known as the RAGE theorem. The sketch in the book assumes a bounded $V$ and uses three reusable tools:
+
+1. **Local compactness**: write $\psi_t = (-\Delta+\lambda)^{-1}B\,\varphi_t$ with the bounded operator $B = (-\Delta+\lambda)(H+\lambda)^{-1}$ and $\varphi_t = (H+\lambda)\psi_t$. The localized resolvent $\chi_\Omega(-\Delta+\lambda)^{-1}$ has a square-integrable kernel, i.e. it is Hilbert–Schmidt.
+2. **Tensor-doubling trick**: $\lvert\langle f,\varphi_t\rangle\rvert^2 = \langle f\otimes\bar f,\ e^{-itL/\hbar}(\varphi_0\otimes\bar\varphi_0)\rangle$ with $L = H\otimes 1 - 1\otimes H$, so a quadratic quantity becomes a linear one for a new evolution.
+3. **Time averaging kills oscillations**: $\frac1T\int_0^T e^{-it\mu}\,dt = \frac{e^{-iT\mu}-1}{-iT\mu}\to 0$ for every frequency $\mu\ne0$, and $\varphi_0\otimes\bar\varphi_0$ has no component in the kernel of $L$ when $\varphi_0 \perp \mathcal{H}_b$.
+
+> 🎯 **Why a mathematician cares**: this is a dictionary between **spectral type and long-time behaviour**. Discrete spectrum means localized ("bound", "stable") motion; essential spectrum means locally decaying ("scattering") motion. The averaging step is the same mechanism as in von Neumann's mean ergodic theorem. Note that "stable" here describes localization in space, not orbital stability in the sense of dynamical systems.
+
+### F. Weyl Sequences and Spectra of Schrödinger Operators
+
+How do we find essential spectrum when there are no eigenvectors? We use **approximate eigenvectors**. The general criterion is in the book's operator-theory supplement (Thm 25.57, Weyl): for self-adjoint $A$,
+
+$$\lambda\in\sigma_{ess}(A) \iff \exists\,\psi_n:\ \ \lVert\psi_n\rVert = 1,\quad \psi_n \rightharpoonup 0,\quad \lVert(A-\lambda)\psi_n\rVert\to0 .$$
+
+Such a sequence is a **Weyl sequence**. "$\psi_n \rightharpoonup 0$" (weak convergence) means $\langle\varphi,\psi_n\rangle\to0$ for every fixed $\varphi$: the sequence escapes every fixed direction. For Schrödinger operators, "escaping" can be made geometric.
+
+**Definition 6.13 (spreading sequence).** A sequence $\{\psi_n\}\subset D(A)$ with (1) $\lVert\psi_n\rVert = 1$; (2) for every bounded set $B$, $\operatorname{supp}\psi_n\cap B = \emptyset$ for large $n$; (3) $\lVert(A-\lambda)\psi_n\rVert\to0$.
+
+*Example*: for $H_0 = -\frac{\hbar^2}{2m}\Delta$ in $\mathbb{R}^3$ and any $\lambda = \frac{\lvert k\rvert^2}{2m}\ge0$,
+
+$$\psi_n(x) = n^{-3/2}\, f\big(\lvert x\rvert/n\big)\, e^{ik\cdot x/\hbar}, \qquad f\in C^\infty,\ \ f(r) = 0\ \ (r\le1) .$$
+
+This is a plane wave with momentum $k$ inside a wider and wider envelope pushed off to infinity. Each derivative of the envelope costs a factor $1/n$, so $\lVert(H_0-\lambda)\psi_n\rVert = O(1/n)$.
+
+**Theorem 6.15 (Weyl–Zhislin).** If $V$ is real, continuous and bounded below, then $\sigma_{ess}(H)$ is exactly the set of $\lambda$ that admit a spreading sequence:
+
+$$\lambda\in\sigma_{ess}(H)\iff\exists\,\psi_n\in D(H):\ \ \lVert\psi_n\rVert = 1,\ \ \operatorname{supp}\psi_n\subset\{\lvert x\rvert\ge R_n\},\ R_n\to\infty,\ \ \lVert(H-\lambda)\psi_n\rVert\to0 .$$
+
+*Proof idea*: a spreading sequence makes $\lVert(H-\lambda)^{-1}\rVert$ infinite, so $\lambda\in\sigma(H)$, and $\lambda$ cannot be an isolated eigenvalue because the finitely many eigenfunctions are fixed $L^2$ functions while $\psi_n$ runs away. Conversely, local compactness ($\chi_\Omega(-\Delta+1)^{-1}$ has kernel $\chi_\Omega(x)\,C\,e^{-\lvert x-y\rvert}/\lvert x-y\rvert$) shows that a Weyl-type sequence loses its mass in every bounded set; cutting off the remainder costs only the commutator $[H,\chi] = -\frac{\hbar^2}{2m}\big(2\nabla\chi\cdot\nabla + \Delta\chi\big)$, which is small for slowly varying cutoffs. This **localization with commutator control** returns as the IMS formula in the many-body chapter ([HVZ page](25_qm_many_body_hvz.html)).
+
+Two theorems cover the main cases, **Theorem 6.16** (decaying potentials, left) and **Theorem 6.18** (confining potentials, right), both for continuous $V$:
+
+$$V(x)\xrightarrow[\lvert x\rvert\to\infty]{}0 \ \Longrightarrow\ \sigma_{ess}(H) = [0,\infty); \qquad V\ge0,\ \ V(x)\xrightarrow[\lvert x\rvert\to\infty]{}\infty \ \Longrightarrow\ \sigma(H) = \{\lambda_1\le\lambda_2\le\cdots\},\ \ \lambda_n\to\infty .$$
+
+In words: a potential that dies out at infinity leaves the free continuum $[0,\infty)$ intact, so it can only add **negative** isolated eigenvalues, possibly accumulating at $0$. The point $0$, the bottom of the essential spectrum, is the **ionization threshold**. A confining potential, by contrast, has purely discrete spectrum, and its eigenfunctions form an orthonormal basis.
+
+*Proof ideas*: for Thm 6.16 (**stability of Weyl sequences under perturbation**), the triangle inequality gives $\big\lvert\lVert(H-\lambda)\psi_n\rVert - \lVert(H_0-\lambda)\psi_n\rVert\big\rvert\le\lVert V\psi_n\rVert\to0$ on any spreading sequence, so $H$ and $H_0$ have the same spreading sequences (Problem 6.17 extends this to the Coulomb-type potentials of condition (2.8)). For Thm 6.18, on a spreading sequence $\langle\psi_n,(H-\lambda)\psi_n\rangle\ge\inf_{\operatorname{supp}\psi_n}V-\lambda\to\infty$, so none exists. Completeness of the eigenfunctions comes from **Liouville's theorem**: for $f$ orthogonal to all eigenfunctions, $z\mapsto(H-z)^{-1}f$ would be an entire, suitably bounded function of $z$, hence zero.
+
+**Theorem 6.21 (boxes).** On a bounded box (parallelepiped) $\Lambda$ with Dirichlet or periodic boundary conditions, $-\Delta+V$ has purely discrete spectrum accumulating only at $+\infty$: a compact domain leaves no room to escape.
+
+```
+ Spectrum of H = -(ħ²/2m)Δ + V  with  V(x) → 0 at infinity  (e.g. hydrogen)
+
+   E₁          E₂      E₃    E₄  …    0
+ ──●───────────●───────●─────●───●─●●●┼━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━▶ energy
+   └─────── discrete spectrum ───────┘└────── essential spectrum ───────┘
+     isolated eigenvalues < 0            [0, ∞): no L² eigenvectors
+     ⇒ bound states, stay localized      ⇒ scattering states, escape
+```
+
+### G. Periodic Potentials: Bloch–Floquet Bands
+
+An electron in a crystal feels a potential that is periodic with respect to a **Bravais lattice**
+
+$$\mathcal{L} = \{m_1s_1+m_2s_2+m_3s_3 \mid m_i\in\mathbb{Z}\}, \qquad V(x+s) = V(x)\ \ \forall s\in\mathcal{L}, \qquad T_sH = HT_s .$$
+
+Here $s_1,s_2,s_3$ are linearly independent vectors and $T_sf(x) = f(x+s)$ are the lattice translations, a commuting family of unitary operators. We diagonalize them *together with* $H$, exactly as a circulant matrix is diagonalized by the discrete Fourier transform.
+
+**Bloch–Floquet transform (Prop. 6.23).** For a quasi-momentum $k$ in a cell $\Omega^*$ of the dual lattice,
+
+$$(Uv)_k(x) = \sum_{t\in\mathcal{L}} e^{-ik\cdot t}\, v(x+t), \qquad U H U^{-1} = \int_{\Omega^*}^{\oplus} H_k\, dk .$$
+
+The operator $U$ is unitary and cuts the problem on $\mathbb{R}^3$ into a continuous family of problems on one cell.
+
+> 📌 **Parameter Index**:
+> * $\Omega$, $\Omega^*$: fundamental cells of $\mathcal{L}$ and of the dual lattice $\mathcal{L}^* = \{k' \mid e^{ik'\cdot t} = 1\ \forall t\in\mathcal{L}\}$ (a version of the physicists' Brillouin zone)
+> * $e^{ik\cdot t}$: a character of the lattice, i.e. a homomorphism $\mathcal{L}\to U(1)$; $k$ and $k+k'$ with $k'\in\mathcal{L}^*$ give the same character
+> * $H_k$: the same differential operator on the single cell $\Omega$, with *twisted* boundary conditions $v(x+t) = e^{ik\cdot t}v(x)$
+> * $\int^\oplus$: a **direct integral**, a continuous direct sum of copies of $L^2(\Omega)$, one fibre per $k$
+
+*Proof idea*: $U$ is an isometry by Fubini's theorem and the orthogonality of characters, $\int_{\Omega^*}e^{ik\cdot(s-t)}dk = \delta_{st}$; its adjoint is written down explicitly; and $T_t(Uv)_k = e^{ik\cdot t}(Uv)_k$ shows that $U$ produces the twisted boundary conditions and intertwines $H$ with $H_k$.
+
+**Theorem 6.24 (band structure).**
+
+$$\sigma(H) = \bigcup_{k\in\Omega^*}\sigma(H_k) = \bigcup_{n\ge1}\{\lambda_n(k) \mid k\in\Omega^*\}, \qquad \psi_k(x) = e^{ik\cdot x}\varphi_k(x),\ \ \varphi_k(x+t) = \varphi_k(x)\ \ \forall t\in\mathcal{L}.$$
+
+Each $H_k$ lives on a bounded cell, so by Thm 6.21 it has discrete eigenvalues $\lambda_1(k)\le\lambda_2(k)\le\cdots$. As $k$ varies they sweep out intervals, the **bands**, possibly separated by **gaps**. The second formula is **Bloch's theorem**: eigenfunctions are plane waves modulated by periodic functions.
+
+*Tiny example (empty lattice in 1D)*: take $V\equiv0$, $\mathcal{L} = \mathbb{Z}$, $\Omega^* = [-\pi,\pi)$. The twisted problem $-\psi'' = \lambda\psi$ on $[0,1]$ with $\psi(x+1) = e^{ik}\psi(x)$ is solved by $e^{i(k+2\pi n)x}$, $n\in\mathbb{Z}$, so $\lambda_n(k) = (k+2\pi n)^2$: the parabola $\xi^2$ "folded" into the zone. The bands touch and together fill $[0,\infty)$, as they must for the free Laplacian. A small periodic $V$ typically separates the branches where they cross ($k = 0, \pm\pi$) and opens gaps of forbidden energies, which is the mathematical root of the band theory of solids.
+
+> 🎯 **Why a mathematician cares**: this is harmonic analysis on the abelian group $\mathcal{L}\cong\mathbb{Z}^3$. Its dual group (the group of characters) is the torus $\mathbb{R}^3/\mathcal{L}^*$, and $U$ is the Fourier transform on $\mathcal{L}$ applied fibrewise. A problem with essential spectrum on $\mathbb{R}^3$ is reduced to a *family* of discrete-spectrum problems on a compact cell.
+
+### H. Angular Momentum from Commutators
+
+The **angular momentum** operators are $L = x\times p$ with $p = -i\hbar\nabla$; the operators $\frac{1}{i\hbar}L_j$ generate rotations (the Lie group $SO(3)$). Everything follows from the commutation relations
+
+$$[L_k, L_l] = i\hbar\,\epsilon_{klm}L_m, \qquad L^2 = L_1^2+L_2^2+L_3^2, \qquad [L^2, L_k] = 0 .$$
+
+> 📌 **Parameter Index**:
+> * $[A,B] = AB-BA$: the commutator
+> * $\epsilon_{klm}$: the Levi-Civita symbol, $\epsilon_{123} = 1$, antisymmetric under swapping any two indices
+> * $L^2$: the squared magnitude of angular momentum; it acts only on angles
+
+**Theorem 6.28 (algebraic).** If self-adjoint $L_j$ satisfy these relations and $L^2$ has purely discrete spectrum, then
+
+$$\sigma(L^2) \subset \{\hbar^2\, l(l+1) \mid l = 0,\tfrac12,1,\tfrac32,\dots\}, \qquad \dim\operatorname{Null}\big(L^2-\hbar^2l(l+1)\big) = 2l+1 .$$
+
+*Proof (the ladder-operator method)*:
+1. $L^2$ and $L_3$ commute, so choose joint eigenvectors: $L^2\varphi = \lambda\varphi$, $L_3\varphi = \mu\varphi$.
+2. $L_\pm = L_1\pm iL_2$ satisfy $[L_3,L_\pm] = \pm\hbar L_\pm$, i.e. $L_3L_\pm = L_\pm(L_3\pm\hbar)$: they **raise or lower** $\mu$ by $\hbar$ without changing $\lambda$.
+3. $L^2\ge L_3^2$ forces $\mu^2\le\lambda$, so the ladder must stop at $\pm\mu_*$ with $L_+\varphi_{top} = 0$ and $L_-\varphi_{bottom} = 0$.
+4. The identity $L^2 = L_\pm L_\mp \mp\hbar L_3 + L_3^2$, evaluated on the bottom rung, gives $\lambda = \mu_*(\mu_*+\hbar)$; with $\mu_* = \hbar l$ this is $\lambda = \hbar^2l(l+1)$.
+5. Climbing from $-\hbar l$ to $+\hbar l$ in steps of $\hbar$ requires $2l\in\{0,1,2,\dots\}$ and gives $2l+1$ rungs.
+
+**Theorem 6.27 (orbital angular momentum).** For $L = x\times p$ only **integer** $l$ occur, because in spherical coordinates $L_3 = -i\hbar\,\partial_\phi$ and the eigenfunctions $e^{im\phi}$ must be $2\pi$-periodic, so $m\in\mathbb{Z}$. The joint eigenfunctions are the **spherical harmonics**:
+
+$$L^2Y_l^m = \hbar^2 l(l+1)\,Y_l^m,\qquad L_3Y_l^m = \hbar m\,Y_l^m,\qquad Y_l^m(\theta,\phi) = c_{lm}\,P_l^{\lvert m\rvert}(\cos\theta)\,e^{im\phi},$$
+
+with $l = 0,1,2,\dots$, $m = -l,\dots,l$, and the associated Legendre functions $P_l^k(u) = \frac{(1-u^2)^{k/2}}{2^l\, l!}\frac{d^{l+k}}{du^{l+k}}(u^2-1)^l$. Geometrically, $L^2 = -\hbar^2\Delta_{S^2}$, where $\Delta_{S^2}$ is the Laplace–Beltrami operator of the round unit sphere (Problem 6.30). So the $Y_l^m$ are the vibration modes of a sphere, and the spectrum is discrete because $S^2$ is compact.
+
+*Tiny example*: $l = 1$ gives three states $m = -1, 0, 1$ (the three "$p$-orbitals" of chemistry), all with $L^2 = 2\hbar^2$. The half-integer values allowed by the algebra but excluded for $x\times p$ are realized by **spin**; see [spin–orbit coupling](13_spin_orbit_coupling.html).
+
+> 🔗 **Math touch-points**: spectral theory of unbounded operators; complex analysis (Cauchy and residue theorems, Liouville's theorem); Fourier analysis and harmonic analysis on lattices; Hilbert–Schmidt and compact operators; ergodic averaging; the Lie algebra $\mathfrak{so}(3)$ and its representations; the Laplace–Beltrami operator on $S^2$.
+
+---
+
+## 🧩 2. Special Cases and Extensions (Ch. 7)
+
+### A. The Big Idea
+
+Chapter 7 is a gallery of models whose spectra can be computed by hand. Each one showcases a **method** that is reused later in the book:
+
+| Model | Method | Spectrum |
+| :--- | :--- | :--- |
+| square well, box, torus | separation of variables, boundary conditions | box: $\frac{\hbar^2\pi^2}{2mL^2}\sum_j n_j^2$ |
+| central potential, hydrogen | angular momentum plus a radial ODE | $-\frac{me^4Z^2}{2\hbar^2 n^2}$ |
+| harmonic oscillator | ladder operators $a, a^*$ | $\sum_i\hbar\omega_i(n_i+\frac12)$ |
+| constant magnetic field | ladder operators, holomorphic functions | $\hbar\omega_b(n+\frac12)$, infinitely degenerate |
+| flux on a torus, Aharonov–Bohm | gauge transformations and topology | depends on the flux modulo $\Phi_0$ |
+| Abrikosov lattice | lowest Landau level, theta functions | $b = \kappa^2/(2k+1)$ |
+| ideal quantum gas, atoms | tensor products, (anti)symmetrization | sums of one-particle energies |
+
+### B. Square Well, Box and Torus
+
+**Finite well** in 1D (depth $V_0$, width $a$): $\sigma_{ess}(H) = [0,\infty)$ and $\sigma_d(H)\subset(-V_0,0)$. Solving piecewise and **matching** $\psi$ and $\psi'$ at $x = \pm a/2$ gives the eigenvalue equations for even (first) and odd (second) bound states:
+
+$$k\tan\frac{ak}{2} = K, \qquad k\cot\frac{ak}{2} = -K, \qquad k = \frac{\sqrt{2m(E+V_0)}}{\hbar},\quad K = \frac{\sqrt{-2mE}}{\hbar}.$$
+
+Here $k$ is the wave number inside the well and $K$ the decay rate $e^{-K\lvert x\rvert}$ outside. *Worked check*: put $z = ak/2$ and $z_0 = \frac{a}{2\hbar}\sqrt{2mV_0}$; the even equation becomes $\tan z = \sqrt{z_0^2-z^2}/z$. The left side increases from $0$, the right side decreases from $+\infty$, so they always cross once: **every 1D square well, however shallow, has a bound state**. Counting crossings gives $\lceil 2z_0/\pi\rceil$ bound states in total. In 3D this fails (§8.3).
+
+**Infinite box** $W = [0,L]^3$ with Dirichlet conditions $\psi|_{\partial W} = 0$ (the limit $V_0\to\infty$ of the shifted well $H+V_0$): **separation of variables**, $\psi = \prod_j\psi_j(x_j)$, splits the PDE into three 1D problems and gives
+
+$$\psi_n(x) = \prod_{j=1}^3\sin\frac{\pi n_jx_j}{L},\qquad E_n = \frac{\hbar^2\pi^2}{2mL^2}\big(n_1^2+n_2^2+n_3^2\big),\qquad n_j = 1,2,\dots$$
+
+The ground state $E_{(1,1,1)} = \frac{3\hbar^2\pi^2}{2mL^2}$ is non-degenerate; the degeneracy of $E_n$ is the number of ways to write $n_1^2+n_2^2+n_3^2$ as an ordered sum of three squares of positive integers.
+
+**Torus** $\mathbb{T}^3 = \mathbb{R}^3/L\mathbb{Z}^3$ (periodic boundary conditions): the eigenfunctions are products of $\sin$ and $\cos$ of $2\pi n_jx_j/L$, and
+
+$$E_n = \frac{2\pi^2\hbar^2}{mL^2}\sum_{j=1}^3 n_j^2, \qquad n_j = 0,1,2,\dots,$$
+
+with the constant function as non-degenerate ground state of energy $0$. Compared with the box, the level spacing is larger and the degeneracy higher.
+
+### C. Spherical Symmetry and the Hydrogen Atom
+
+If $V = V(\lvert x\rvert)$, then $H$ commutes with rotations, hence with $L$ and $L^2$. In spherical coordinates $(r,\theta,\phi)$:
+
+$$-\hbar^2\Delta = -\hbar^2\Delta_r + \frac{L^2}{r^2}, \qquad \Delta_r = \frac{\partial^2}{\partial r^2} + \frac{2}{r}\frac{\partial}{\partial r}.$$
+
+The Laplacian splits into a radial part and the angular part $L^2$, which commutes with dilations and never touches $r$. The ansatz $\psi = R(r)\,Y_l^m(\theta,\phi)$ reduces the PDE to the **radial ODE**
+
+$$\Big(\frac{\hbar^2}{2m}\Big[-\Delta_r + \frac{l(l+1)}{r^2}\Big] + V(r)\Big)R = ER,$$
+
+in which $\frac{\hbar^2l(l+1)}{2mr^2}$ acts as a repulsive **centrifugal barrier**.
+
+**Hydrogen-like atom** (nucleus of charge $Ze$ fixed at the origin):
+
+$$H = -\frac{\hbar^2}{2m}\Delta - \frac{e^2Z}{\lvert x\rvert}, \qquad E_n = -\frac{me^4Z^2}{2\hbar^2}\,\frac{1}{n^2}, \qquad n = 1,2,3,\dots$$
+
+By Thm 6.16 (extended to Coulomb), $\sigma_{ess}(H) = [0,\infty)$. The **power-series method** for the radial ODE (factor off the behaviour $\rho^l$ at $0$ and $e^{-\rho/2}$ at infinity, then demand that the remaining series terminates) shows that square-integrable solutions exist only when $n := \frac{e^2Z}{\hbar}\sqrt{\frac{m}{-2E}}$ is an integer $\ge l+1$, with $R_{nl}(r) = \rho^le^{-\rho/2}F_{nl}(\rho)$, $\rho = \frac{2me^2Z}{n\hbar^2}\,r$, and $F_{nl}$ a polynomial.
+
+> 📌 **Parameter Index**:
+> * $n$: principal quantum number; $l = 0,\dots,n-1$; $m_l = -l,\dots,l$ (the index of $Y_l^{m_l}$)
+> * degeneracy of $E_n$: $\sum_{l=0}^{n-1}(2l+1) = n^2$ (without spin)
+> * $\frac{me^4}{2\hbar^2}\approx 13.6\ \text{eV}$: the Rydberg energy, the ionization energy of hydrogen ($Z = 1$)
+> * $E_n\to0$: infinitely many bound states accumulating at the bottom of the essential spectrum
+
+The differences $E_{n_i}-E_{n_f} = R\big(\frac{1}{n_f^2}-\frac{1}{n_i^2}\big)$ reproduce the pre-quantum **Balmer–Rydberg formula** for spectral lines. The degeneracy in $l$ is special to the $1/r$ potential (a hidden symmetry generated by the Runge–Lenz vector); relativistic and spin–orbit effects partially lift it, producing the **fine structure** on the [spin–orbit coupling page](13_spin_orbit_coupling.html). The infinitely heavy nucleus is replaced by a genuine two-body problem in Ch. 13.
+
+### D. The Harmonic Oscillator
+
+$$H_{ho} = -\frac{\hbar^2}{2m}\Delta + \frac m2\sum_{i=1}^r\omega_i^2x_i^2, \qquad \sigma(H_{ho}) = \Big\{\sum_{i=1}^r\hbar\omega_i\Big(n_i+\frac12\Big) \ \Big\vert\ n_i = 0,1,2,\dots\Big\}.$$
+
+This is Theorem 7.5, for the oscillator on $L^2(\mathbb{R}^r)$: the potential is confining, so the spectrum is discrete (Thm 6.18), and the levels are equally spaced in each direction, with zero-point energy $\frac12\hbar\omega_i$. The method is **creation and annihilation operators**:
+
+$$a_j = \frac{m\omega_jx_j + ip_j}{\sqrt{2m\hbar\omega_j}},\qquad a_j^* = \frac{m\omega_jx_j - ip_j}{\sqrt{2m\hbar\omega_j}},\qquad [a_i,a_j^*] = \delta_{ij},\qquad H_{ho} = \sum_{i=1}^r\hbar\omega_i\Big(a_i^*a_i + \frac12\Big).$$
+
+> 📌 **Parameter Index**:
+> * $\omega_i$: angular frequency in direction $i$
+> * $a_i$, $a_i^*$: mutually adjoint first-order differential operators (lowering and raising)
+> * $N_i = a_i^*a_i$: the "number operator", with eigenvalues $0,1,2,\dots$
+
+*Proof*:
+1. **Positivity**: $\langle\psi,N_i\psi\rangle = \lVert a_i\psi\rVert^2\ge0$, so the energy is at least $\sum_i\frac12\hbar\omega_i$, with equality iff $a_i\psi = 0$ for all $i$.
+2. **Ground state**: $a_i\psi = 0$ is the first-order ODE $(m\omega_ix_i + \hbar\partial_{x_i})\psi = 0$, solved by the Gaussian $\psi_0(x) = \prod_i\big(\frac{m\omega_i}{\pi\hbar}\big)^{1/4}e^{-m\omega_ix_i^2/2\hbar}$.
+3. **Excited states**: $N_ia_i^* = a_i^*(N_i+1)$, so each $a_i^*$ climbs one rung, and $\psi_n = \prod_i\frac{1}{\sqrt{n_i!}}(a_i^*)^{n_i}\psi_0$ is a normalized eigenfunction (Thm 7.7).
+4. **Nothing else**: $N_ia_i = a_i(N_i-1)$, so repeatedly lowering an eigenvector would make $N_i$ negative unless the chain ends at $\psi_0$; this forces integer eigenvalues and eigenvectors proportional to $\psi_n$.
+
+> 🎯 **Why a mathematician cares**: the $\psi_n$ form an orthonormal basis, identifying $L^2(\mathbb{R}^r)$ with a **bosonic Fock space** (Remark 7.8), the germ of second quantization ([page 26](26_qm_mean_field_fock.html)). The **ground-state representation**, conjugation by the positive ground state $f\mapsto\psi_0^{-1}f$, maps $H_{ho}-E_0$ to a differential operator on $L^2(\psi_0^2\,dx)$ that (for $\hbar = 1$, $2m = 1$) generates the **Ornstein–Uhlenbeck process** of probability theory (Remark 7.9).
+
+### E. Constant Magnetic Field: Landau Levels
+
+A charge $e$ in a magnetic field $B = \operatorname{curl}A$ has the Hamiltonian
+
+$$H(A) = \frac{1}{2m}(p-eA)^2, \qquad H(A+\nabla\chi) = e^{ie\chi/\hbar}\,H(A)\,e^{-ie\chi/\hbar}.$$
+
+The second formula is **gauge symmetry**: adding a gradient to $A$ is a unitary change of phase, so on $\mathbb{R}^n$ the spectrum depends only on $B$, and one may **fix the gauge** (choose the most convenient $A$) before computing. For $B = (0,0,b)$, $H(A) = H_A + \frac{p_3^2}{2m}$, so $\sigma(H(A)) = \sigma(H_A)+[0,\infty)$, and everything reduces to the planar operator $H_A = \frac{1}{2m}\sum_{i=1}^2(p_i-eA_i)^2$.
+
+**Theorem 7.13 (Landau levels).**
+
+$$\sigma(H_A) = \Big\{\hbar\omega_b\Big(n+\frac12\Big) \ \Big\vert\ n = 0,1,2,\dots\Big\}, \qquad \omega_b = \frac{eb}{m}, \qquad \dim\operatorname{Null}\Big(H_A-\hbar\omega_b\Big(n+\frac12\Big)\Big) = \infty .$$
+
+The cyclotron frequency $\omega_b$ is the frequency of the classical circular orbit. The levels look exactly like a 1D oscillator, but each one is infinitely degenerate. Three methods prove it:
+
+1. **Ladder operators**: with $\nabla_A = \nabla - \frac{ie}{\hbar}A$, set $\alpha = \hbar[(\nabla_A)_1 + i(\nabla_A)_2]$. Then $[\alpha,\alpha^*] = 2e\hbar b$ (the commutator *is* the curvature $\operatorname{curl}A$) and $H_A = \frac{1}{2m}(\alpha^*\alpha + e\hbar b)$, an oscillator in disguise.
+2. **Holomorphic functions**: in the symmetric gauge $A = \frac b2(-x_2,x_1)$, with $z = x_1+ix_2$ and $\bar\partial = \frac12(\partial_1+i\partial_2)$, one finds $\alpha = 2\hbar\bar\partial + \frac{be}{2}z$, and $\alpha\psi = 0$ iff $e^{be\lvert z\rvert^2/4\hbar}\psi$ is holomorphic.
+3. **Partial Fourier transform**: in the Landau gauge $A = b(-x_2,0)$, Fourier transforming in $x_1$ gives $\frac{1}{2m}p_2^2 + \frac{m\omega_b^2}{2}\big(x_2 + \frac{k_1}{eb}\big)^2$, an oscillator in $x_2$ whose centre $-k_1/eb$ is a free parameter, which is the source of the infinite degeneracy.
+
+Method 2 identifies the **lowest Landau level** with a space of holomorphic functions:
+
+$$V_0 = \Big\{f(z)\,e^{-\lvert z\rvert^2/4\ell^2} \ :\ \bar\partial f = 0,\ f(z)\,e^{-\lvert z\rvert^2/4\ell^2}\in L^2(\mathbb{R}^2)\Big\}, \qquad \ell = \sqrt{\hbar/(eb)} .$$
+
+To produce a basis, the book uses a **second ladder pair** $\beta = 2\hbar\partial + \frac{be}{2}\bar z$, $\beta^* = -2\hbar\bar\partial + \frac{be}{2}z$, which commutes with $\alpha,\alpha^*$ and so moves *within* each level: $(\beta^*)^k\psi_0\propto z^k\psi_0$. The functions $z^k e^{-\lvert z\rvert^2/4\ell^2}$, $k = 0,1,2,\dots$, form an orthogonal basis of $V_0$ and are eigenfunctions of $L_3$ with eigenvalue $\hbar k$; the higher levels are $V_n = (\alpha^*)^nV_0$. Here $\ell$ is the **magnetic length**.
+
+> 💡 **Intuition**: Landau levels are eigenvalues, yet they lie in the **essential** spectrum because their multiplicity is infinite. Each level holds one state per flux quantum, i.e. $\frac{eb}{2\pi\hbar}$ states per unit area, which is the counting behind the quantum Hall effect.
+
+### F. Topology Enters: Flux on a Torus and the Aharonov–Bohm Effect
+
+**Flux on a torus.** On the flat torus $\mathbb{T}^2 = \mathbb{R}^2/\mathcal{L}$ with periods $L_1, L_2$, take a *constant* $A = (A_1,A_2)$. Then $B = \operatorname{curl}A = 0$, yet
+
+$$E_n(A) = \frac{1}{2m}\sum_{j=1}^2\Big(\frac{2\pi\hbar}{L_j}\Big)^2\Big(n_j - \frac{\Phi_j}{\Phi_0}\Big)^2,\qquad n_j\in\mathbb{Z},\qquad \Phi_j = A_jL_j,\qquad \Phi_0 = \frac{2\pi\hbar}{e}.$$
+
+The eigenfunctions are still plane waves $e^{2\pi i(n_1x_1/L_1+n_2x_2/L_2)}$, but every momentum is shifted by $eA$. The gauge transformation $e^{ieA\cdot x/\hbar}$ that removes $A$ on $\mathbb{R}^2$ is not periodic, so it is not allowed on the torus. What survives are the **fluxes** $\Phi_j = \oint_{\gamma_j}A$ around the two non-contractible loops $\gamma_j$ of the torus, and they matter only modulo the **flux quantum** $\Phi_0$. Geometrically, $A$ is a **flat connection** on a line bundle and $e^{2\pi i\Phi_j/\Phi_0}$ are its **holonomies** (Remark 7.21).
+
+**Aharonov–Bohm (§7.6).** In the plane, take a radial potential $U(\lvert x\rvert)$ and
+
+$$A(x) = \frac{\hbar\alpha}{e}\,\frac{x^\perp}{\lvert x\rvert^2},\quad x^\perp = (-x_2,x_1) \qquad\Longrightarrow\qquad \operatorname{curl}A\big\vert_{\mathbb{R}^2\setminus\{0\}} = 0,\qquad \oint_{\lvert x\rvert = r}A = \alpha\,\Phi_0 .$$
+
+This is an infinitely thin solenoid at the origin ($B = \alpha\Phi_0\,\delta_0$): the particle lives on $\mathbb{R}^2\setminus\{0\}$, where it never meets a magnetic field. (For a general profile $A = f(r)x^\perp/r^2$ the book computes $\operatorname{curl}A = 2g+rg'$ with $g = f/r^2$, which vanishes for constant $f$.) A **Fourier series in the angle**, $\psi = \sum_{\ell\in\mathbb{Z}}\psi_\ell(r)e^{i\ell\theta}$, separates the operator into radial pieces:
+
+$$H_\alpha = \bigoplus_{\ell\in\mathbb{Z}}H_{\alpha,\ell},\qquad H_{\alpha,\ell} = -\frac{\hbar^2}{2m}\Delta_r + \frac{\hbar^2(\ell-\alpha)^2}{2mr^2} + U(r),\qquad \Delta_r = \frac1r\partial_r\,r\,\partial_r .$$
+
+**The flux shifts the effective angular momentum from $\ell$ to $\ell-\alpha$.** Hence the eigenvalues (and the scattering data) depend on $\alpha$, although $B = 0$ wherever the particle can be. The dependence is **periodic**: $H_{\alpha+1}$ is unitarily equivalent to $H_\alpha$ (relabel $\ell\to\ell+1$, i.e. multiply by $e^{i\theta}$), while in between the eigenvalues move continuously, which is called **spectral flow**. With several thin fluxes, $\alpha = (\alpha_1,\dots,\alpha_r)$ naturally lives on the torus $\mathbb{T}^r = \mathbb{R}^r/\mathbb{Z}^r$.
+
+> 🎯 **Why a mathematician cares**: $\mathbb{R}^2\setminus\{0\}$ is not simply connected, so a curl-free $A$ need not be a gradient (de Rham cohomology at work). Such *topological vector potentials* are flat connections with observable holonomy $e^{ie\oint A/\hbar} = e^{2\pi i\alpha}$. Compare [Gauss–Bonnet](06_gauss_bonnet.html): there, parallel transport around a loop rotates a tangent vector by the enclosed integral of Gaussian curvature; here, transport around a loop multiplies the wave function by the phase $e^{ie\Phi/\hbar}$, where $\Phi$ is the enclosed magnetic flux (the integral of the curvature of $A$). Both are "holonomy = integral of curvature" via Stokes' theorem. The adiabatic version of the same idea is the Berry phase ([page 24](24_qm_born_oppenheimer_berry.html)).
+
+### G. Linearized Ginzburg–Landau: Abrikosov Lattices
+
+A type-II superconductor in a magnetic field forms a lattice of vortices, a discovery for which A. A. Abrikosov received the Nobel Prize (2003). The key linear problem (units $\hbar = e = 1$, $m = \frac12$) is: find $b$ and $\psi\ne0$ with
+
+$$-\Delta_A\psi = \kappa^2\psi,\qquad \operatorname{curl}A = b,\qquad \psi(x+s) = e^{ig_s(x)}\psi(x)\ \ \ \forall s\in\mathcal{L}.$$
+
+> 📌 **Parameter Index**:
+> * $\Delta_A = (\nabla - iA)^2$: the covariant Laplacian; $b$: the constant magnetic field
+> * $\kappa>0$: a material constant (the Ginzburg–Landau parameter)
+> * $\mathcal{L}$: a lattice in $\mathbb{R}^2$; $g_s$: real phase functions, so $\psi$ is periodic only up to a phase ("gauge-periodic")
+
+Consistency of the phases (translating by $s$ then $t$ must agree with $t$ then $s$, a **cocycle condition**) forces **flux quantization** through a fundamental cell $\Omega$:
+
+$$b\,\lvert\Omega\rvert = \int_\Omega\operatorname{curl}A = \oint_{\partial\Omega}A = 2\pi n,\qquad n\in\mathbb{Z}.$$
+
+*Proof idea (§7.9)*: by Stokes' theorem the flux is a line integral around the cell; opposite sides differ by $\nabla g_s$, so the boundary integral reduces to values of the $g_s$, which the cocycle condition pins to $2\pi\mathbb{Z}$.
+
+**Theorem 7.23.** Non-trivial solutions exist iff $b = \kappa^2/(2k+1)$, $k = 0,1,2,\dots$; for the largest value $b = \kappa^2$ there are exactly $n$ linearly independent solutions.
+
+*Proof idea*: in these units Thm 7.13 says that $-\Delta_A$ has eigenvalues $(2k+1)b$, so $\kappa^2 = (2k+1)b$. For $k = 0$ the solutions lie in the lowest Landau level, $\psi = e^{\frac b4(z^2-\lvert z\rvert^2)}\Theta(z)$ with $\Theta$ entire. Normalizing the lattice to periods $1$ and $\tau$ ($\operatorname{Im}\tau>0$), gauge-periodicity becomes
+
+$$\Theta(z+1) = \Theta(z),\qquad \Theta(z+\tau) = e^{-2\pi inz}e^{-i\pi n\tau}\,\Theta(z).$$
+
+The first condition gives a Fourier series $\Theta = \sum_kc_ke^{2\pi ikz}$, and the second gives the recursion $c_{k+n} = e^{i\pi n\tau}e^{2\pi ik\tau}c_k$. So $c_0,\dots,c_{n-1}$ are free, and the solutions form an $n$-dimensional space of **theta functions**. For $n = 1$ this is Abrikosov's original vortex-lattice solution (to leading order).
+
+> 🎯 **Why a mathematician cares**: gauge-periodic functions are sections of a line bundle over the torus $\mathbb{C}/\mathcal{L}$, and the flux integer $n$ is its degree (first Chern number). "Exactly $n$ solutions" matches the Riemann–Roch count of holomorphic sections of a degree-$n$ line bundle on an elliptic curve. The classification of the cocycles $g_s$ (§7.9) is credited in the book to A. Weil and R. Gunning.
+
+### H. Ideal Quantum Gas and Atomic Ground States
+
+For $N$ identical non-interacting particles in an external potential $U$,
+
+$$H_{igas} = \sum_{j=1}^N\Big(-\frac{\hbar^2}{2m}\Delta_{x_j} + U(x_j)\Big),$$
+
+a sum of commuting one-particle operators on a tensor product. Let $e_1\le e_2\le\cdots$ be the one-particle eigenvalues with eigenfunctions (orbitals) $\varphi_j$. Then:
+
+* **Bosons** (symmetric wave functions): everyone sits in the lowest orbital, $\Phi = \varphi_1(x_1)\cdots\varphi_1(x_N)$, $E^{(N)} = Ne_1$.
+* **Spinless fermions** (antisymmetric, Pauli principle): fill the $N$ lowest orbitals with a Slater determinant $\bigwedge_{j=1}^N\varphi_j$, $E^{(N)} = \sum_{j=1}^Ne_j$ (see [Slater determinants](19_many_particle_born_oppenheimer.html)).
+* **Spin-½ fermions**: each orbital holds two particles, $E^{(N)} = 2\sum_{j=1}^{N/2}e_j$ for even $N$.
+
+**Application to atoms.** An **operator lower bound by dropping a positive term**: removing the electron–electron repulsion gives $H_{at}\ge H^{el}_{igas}$, the ideal gas in the nuclear potential $-e^2Z/\lvert x\rvert$ (§5.3). If electrons were bosons this would give a bound of order $-Z^2N$. With Fermi statistics, the hydrogen level $E_k\propto -Z^2/k^2$ has $k^2$ orbitals, so the electrons fill shells $k\le K$ with $\sum_{k\le K}k^2\approx K^3/3\sim N$, i.e. $K\sim N^{1/3}$, and
+
+$$E^{(N)}_{igas}\ \sim\ -Z^2\sum_{k\le K}k^2\cdot\frac{1}{k^2} = -Z^2K\ \sim\ -Z^2N^{1/3}.$$
+
+For a neutral atom ($N = Z$) this is of order $-Z^{7/3}$ instead of the "bosonic" $-Z^3$: **the Pauli principle makes matter far less tightly bound**, and $Z^{7/3}$ is the correct large-$Z$ order (the Thomas–Fermi law). Realistic estimates keep the repulsion through a mean field and need the Lieb–Thirring inequalities.
+
+> 🔗 **Math touch-points**: separation of variables and Sturm–Liouville ODEs; special functions (spherical harmonics, Legendre functions, Gaussians, theta functions); Lie-algebraic ladder methods; complex analysis (holomorphic functions, Fourier series of entire functions); gauge theory, connections and holonomy; topology of non-simply-connected spaces; line bundles and Chern numbers; tensor products and symmetric/antisymmetric subspaces; stochastic processes (Ornstein–Uhlenbeck).
+
+---
+
+## ⚓ 3. Bound States and Variational Principle (Ch. 8)
+
+### A. The Big Idea
+
+Solving $H\psi = \lambda\psi$ exactly is rare. Chapter 8 instead **minimizes the energy functional** $\psi\mapsto\langle\psi,H\psi\rangle$, a problem of the calculus of variations, and uses well-chosen test functions. This proves that bound states exist, gives upper bounds on their energies, shows that eigenfunctions decay exponentially, and counts how many bound states there are.
+
+### B. The Ritz Variational Principle
+
+**Theorem 8.1.** For a self-adjoint operator $H$:
+
+$$\inf_{\psi\in D(H),\ \lVert\psi\rVert = 1}\langle\psi,H\psi\rangle = \inf\sigma(H).$$
+
+Moreover, the infimum is attained iff $\inf\sigma(H)$ is an eigenvalue (the minimizers are exactly the ground states), and if a single **test function** has $\langle\psi,H\psi\rangle<\inf\sigma_{ess}(H)$, then $H$ has an eigenvalue below its essential spectrum. In words: the lowest point of the spectrum is the lowest possible average energy, and any trial state with energy below the continuum proves that a bound state exists.
+
+> 📌 **Parameter Index**:
+> * $\langle\psi,H\psi\rangle$: the expectation value (average) of the energy in the state $\psi$; for $\lVert\psi\rVert = 1$ it is the Rayleigh quotient of linear algebra
+> * $\inf\sigma(H)$: the ground-state energy if it is an eigenvalue; otherwise the bottom of the continuum
+
+*Proof ideas*: (Thm 8.2) $\sigma(H)\subset[a,\infty)$ implies $H\ge a$, first for bounded $H$ via the **Neumann series** $(H+b)^{-1} = b^{-1}\sum_{j\ge0}(-H/b)^j$ (positive for $b>2\lVert H\rVert$) and the identity $(H+c)^{-1} = (H+b)^{-1} + \int_c^b(H+\lambda)^{-2}d\lambda$, then for unbounded $H$ by applying this to the resolvent. (Thm 8.3) Conversely, if $z<\mu := \inf\langle\psi,H\psi\rangle$, expanding $\lVert(H-z)\psi\rVert^2$ gives $\lVert(H-z)\psi\rVert\ge(\mu-z)\lVert\psi\rVert$, so $H-z$ is invertible. A constrained minimizer satisfies the Euler–Lagrange equation $H\psi = \lambda\psi$, with $\lambda$ the Lagrange multiplier of the constraint $\lVert\psi\rVert = 1$.
+
+### C. Worked Example: Hydrogen by a Trial Function
+
+For $H = -\frac{\hbar^2}{2m}\Delta - \frac{e^2}{\lvert x\rvert}$ take the normalized trial function $\psi_\mu(x) = \sqrt{\mu^3/\pi}\,e^{-\mu\lvert x\rvert}$, $\mu>0$. Using $\int_0^\infty e^{-\alpha r}r^2\,dr = 2\alpha^{-3}$ and $\int_0^\infty e^{-\alpha r}r\,dr = \alpha^{-2}$ in spherical coordinates:
+
+$$\langle\psi_\mu,H\psi_\mu\rangle = \frac{\hbar^2}{2m}\mu^2 - e^2\mu, \qquad \min_{\mu>0}\langle\psi_\mu,H\psi_\mu\rangle = -\frac{me^4}{2\hbar^2}\quad\Big(\mu_* = \frac{me^2}{\hbar^2}\Big).$$
+
+Kinetic energy grows like $\mu^2$ when the state is squeezed, the Coulomb energy falls like $-e^2\mu$, and the balance point $\mu_*$ is the inverse Bohr radius. Since $-\frac{me^4}{2\hbar^2}<0 = \inf\sigma_{ess}(H)$, hydrogen has a bound state with $\lambda_1\le-\frac{me^4}{2\hbar^2}$. Combined with the uncertainty-principle bound $\lambda_1 > -\frac{2me^4}{\hbar^2}$ of Ch. 5 ([page 21](21_qm_foundations.html)), this pins the ground energy within a factor of 4. In fact this trial function is the exact ground state, so the upper bound is an equality.
+
+### D. The Min-Max Principle
+
+**Theorem 8.4.** $H$ has at least $n$ eigenvalues (counted with multiplicity) below $\inf\sigma_{ess}(H)$ iff $\lambda_n<\inf\sigma_{ess}(H)$, where
+
+$$\lambda_n = \inf_{\substack{X\subset D(H)\\ \dim X = n}}\ \ \max_{\substack{\psi\in X\\ \lVert\psi\rVert = 1}}\ \langle\psi,H\psi\rangle ;$$
+
+in that case $\lambda_n$ is exactly the $n$-th eigenvalue (in increasing order).
+
+In words: test all $n$-dimensional subspaces $X$, record the worst (largest) energy in each, and take the best of these worst cases. *Matrix sanity check*: for a $3\times3$ symmetric matrix with eigenvalues $\lambda_1\le\lambda_2\le\lambda_3$, every plane contains a unit vector orthogonal to the first eigenvector, where the Rayleigh quotient is $\ge\lambda_2$, and the plane of the first two eigenvectors achieves exactly $\lambda_2$ (the Courant–Fischer theorem).
+
+*Proof idea (induction)*: restrict $H$ to the orthogonal complement of the first $m-1$ eigenvectors (an invariant subspace), apply the Ritz principle there, and note that every $m$-dimensional $X$ contains a unit vector orthogonal to those $m-1$ eigenvectors.
+
+Consequences used throughout the book:
+* **Test-space criterion**: if some $n$-dimensional $X$ has $\mu_n := \sup_{\psi\in X,\lVert\psi\rVert = 1}\langle\psi,H\psi\rangle<\inf\sigma_{ess}(H)$, then $H$ has at least $n$ eigenvalues there, and $\lambda_n\le\mu_n$.
+* **Monotonicity**: $A\le B$ implies $\lambda_j(A)\le\lambda_j(B)$ (given a mild domain condition).
+* **Max-min form**: $\lambda_n = \sup_{\dim X = n-1}\ \inf_{\psi\in X^\perp,\ \lVert\psi\rVert = 1}\langle\psi,H\psi\rangle$. The printed formula takes $\dim X = n$, which would produce $\lambda_{n+1}$, so read it with $n-1$.
+* **Approximate eigenvalues**: if $\lVert(A-\lambda)\psi\rVert\le\varepsilon\lVert\psi\rVert$ for self-adjoint $A$, then $\sigma(A)\cap[\lambda-\varepsilon,\lambda+\varepsilon]\ne\emptyset$, because $\lVert(A-z)^{-1}\rVert\le1/\operatorname{dist}(z,\sigma(A))$.
+
+### E. Exponential Decay of Bound States
+
+**Theorem 8.6.** Let $V$ be continuous with $V(x)\to0$ as $\lvert x\rvert\to\infty$, and let $H\psi = E\psi$ with $E<0$ (below the ionization threshold). Then
+
+$$\int_{\mathbb{R}^d}\lvert\psi(x)\rvert^2\,e^{2\alpha\lvert x\rvert}\,dx<\infty\qquad\forall\,\alpha<\frac{\sqrt{2m\lvert E\rvert}}{\hbar}.$$
+
+In words: a bound state decays at least like $e^{-\alpha\lvert x\rvert}$, and the deeper the level lies below the threshold, the faster it decays. (The book states $\alpha<\sqrt{-E}$, i.e. in units with $\hbar^2/2m = 1$.) *Sanity check*: the hydrogen ground state $e^{-r/a_0}$, with $a_0 = \hbar^2/(me^2)$ and $E = -\frac{me^4}{2\hbar^2}$, has $\sqrt{2m\lvert E\rvert}/\hbar = 1/a_0$, so the theorem is sharp. The heuristic: where $V\approx0$, the equation $-\frac{\hbar^2}{2m}\psi'' = E\psi$ has the solutions $e^{\pm\sqrt{2m\lvert E\rvert}\,r/\hbar}$.
+
+*Method: conjugation by an exponential weight* (an Agmon-type estimate):
+1. Conjugate: $H_f = e^fHe^{-f} = H - \frac{\hbar^2}{2m}\big(\lvert\nabla f\rvert^2 - \nabla f\cdot\nabla - \nabla\cdot\nabla f\big)$. The last two terms form an anti-self-adjoint operator, so they drop out of $\operatorname{Re}\langle\phi,H_f\phi\rangle$.
+2. Far out, $V$ is tiny ($JHJ\ge-\epsilon J^2$ for a cutoff $J$ supported in $\lvert x\rvert\ge R$), hence $\operatorname{Re}\langle J\Phi,(H_f-E)J\Phi\rangle\ge\delta\lVert J\Phi\rVert^2$ with $\delta = -E-\epsilon-\frac{\hbar^2}{2m}\sup\lvert\nabla f\rvert^2>0$ as long as $\lvert\nabla f\rvert\le\alpha$.
+3. $\Phi = e^f\psi$ solves $(H_f-E)J\Phi = [H_f,J]\Phi$, and the commutator lives where $\nabla J\ne0$, a bounded shell. This bounds $\lVert J\Phi\rVert$ uniformly, and letting $f$ increase to $\alpha\sqrt{1+\lvert x\rvert^2}$ gives the claim.
+
+### F. How Many Bound States?
+
+Setting: $H = -\frac{\hbar^2}{2m}\Delta + V$ on $L^2(\mathbb{R}^3)$ with $V\to0$ at infinity, so bound states are negative eigenvalues.
+
+**None.** If $V\ge0$, then $H\ge0$ and there is nothing below $\sigma_{ess} = [0,\infty)$. If $V$ is **repulsive**, $x\cdot\nabla V\le0$, there are no eigenvalues at all, by the **virial argument**. Let $A = \frac{1}{2\hbar}(x\cdot p + p\cdot x)$, the generator of the dilations $\psi(x)\mapsto e^{3\theta/2}\psi(e^\theta x)$. For an eigenfunction, $\langle\psi,i[H,A]\psi\rangle = \langle\psi,i[H-\lambda,A]\psi\rangle = -2\operatorname{Im}\langle(H-\lambda)\psi,A\psi\rangle = 0$ (formally), but
+
+$$i[H,A] = -\frac{\hbar^2}{m}\Delta - x\cdot\nabla V\ \ge\ -\frac{\hbar^2}{m}\Delta \qquad\Longrightarrow\qquad \langle\psi,i[H,A]\psi\rangle\ \ge\ \frac{\hbar^2}{m}\lVert\nabla\psi\rVert^2>0,$$
+
+a contradiction. In words: dilating an eigenstate cannot change its energy to first order, yet for a repulsive potential every dilation outward strictly lowers the energy. (We put $\frac{1}{2\hbar}$ into $A$ so that it generates exactly this dilation group; the book's formula corresponds to $\hbar = 1$.)
+
+**Infinitely many: Coulomb.** The method is **dilated test functions with disjoint supports**. For $V = -q/\lvert x\rvert$ ($q>0$), pick a smooth unit-norm $u$ supported in the shell $1<\lvert x\rvert<2$ and dilate it: $u_n(x) = n^{-3/2}u(x/n)$, $n = 1,2,4,8,\dots$ These have disjoint supports, so they are orthonormal with $\langle u_m,Hu_n\rangle = 0$ for $m\ne n$, and scaling gives
+
+$$\langle u_n,Hu_n\rangle = \frac{1}{n^2}\,\frac{\hbar^2}{2m}\int\lvert\nabla u\rvert^2\,dy - \frac1n\,q\int\frac{\lvert u(y)\rvert^2}{\lvert y\rvert}\,dy\ <\ 0\qquad(n\gg1) .$$
+
+Kinetic energy scales like $n^{-2}$ and Coulomb energy like $n^{-1}$, so far from the nucleus the potential wins. Taking spans of more and more $u_n$ and applying the min-max principle gives infinitely many negative eigenvalues, without solving anything.
+
+**The $\lvert x\rvert^{-2}$ borderline.** For $V = c\lvert x\rvert^{-\alpha}$ at large $\lvert x\rvert$ the same test shows: if $\alpha<2$ and $c<0$, there are infinitely many bound states. The threshold $\alpha = 2$ comes from **Hardy's inequality** (the uncertainty principle of Ch. 5), an inequality between quadratic forms on $L^2(\mathbb{R}^3)$:
+
+$$-\Delta\ \ge\ \frac{1}{4\lvert x\rvert^2},$$
+
+so kinetic energy dominates at infinity if $\alpha>2$, or if $\alpha = 2$ and $\frac{2m}{\hbar^2}c>-\frac14$.
+
+**Finitely many for $\alpha>2$: the Birman–Schwinger principle.** Write $V = -U$ with $U\ge0$. For $\lambda<0$, the eigenvalue equation can be inverted (the homogeneous Lippmann–Schwinger equation), and with $v = U^{1/2}\varphi$:
+
+$$H\varphi = \lambda\varphi\iff K(\lambda)v = v,\qquad K(\lambda) = U^{1/2}\Big(-\frac{\hbar^2}{2m}\Delta-\lambda\Big)^{-1}U^{1/2}.$$
+
+So the negative eigenvalues of $H$ correspond to the values of $\lambda$ at which the positive **Birman–Schwinger operator** $K(\lambda)$ has eigenvalue $1$. Now $K(\lambda)$ is **increasing** in $\lambda$ (its derivative is $U^{1/2}(\cdot)^{-2}U^{1/2}>0$) and tends to $0$ as $\lambda\to-\infty$. Hence each eigenvalue branch $\nu_m(\lambda)$ crosses the level $1$ exactly once iff $\nu_m(0)>1$. Writing $N_-(H)$ for the number of negative eigenvalues of $H$ (with multiplicity),
+
+$$N_-(H) = \#\{m \mid \nu_m(0)>1\}\ \le\ \sum_m\nu_m(0)^2 = \operatorname{tr}K(0)^2 .$$
+
+With the explicit kernel $\big(-\frac{\hbar^2}{2m}\Delta-\lambda\big)^{-1}(x,y) = \frac{m}{2\pi\hbar^2}\,\frac{e^{-\sqrt{2m\lvert\lambda\rvert}\,\lvert x-y\rvert/\hbar}}{\lvert x-y\rvert}$ this becomes the **Birman–Schwinger bound**
+
+$$N_-(H)\ \le\ \Big(\frac{m}{2\pi\hbar^2}\Big)^2\iint_{\mathbb{R}^3\times\mathbb{R}^3}\frac{\lvert V(x)\rvert\,\lvert V(y)\rvert}{\lvert x-y\rvert^2}\,dx\,dy,$$
+
+which is finite when $V\sim\lvert x\rvert^{-\alpha}$ with $\alpha>2$.
+
+> ⚠️ **Common confusion**: the printed chain (8.22) contains a square root, $\#\{\nu_m>1\}\le\big(\sum\nu_m^2\big)^{1/2}$, which does not follow: $N$ eigenvalues slightly above $1$ give $\sum\nu_m^2\approx N$, not $N^2$. The correct elementary bound is $\#\{\nu_m>1\}\le\sum\nu_m^2$, as above. The conclusion (finitely many bound states for $\alpha>2$) is unaffected.
+
+> 💡 **Intuition**: a weak enough potential in 3D, with $\operatorname{tr}K(0)^2<1$, has **no** bound states at all, unlike in 1D, where §7.1 showed that every square well binds. Dimension matters.
+
+> 🔗 **Math touch-points**: calculus of variations (Rayleigh quotient, Euler–Lagrange equation with a Lagrange multiplier); min-max theory of quadratic forms (Courant–Fischer for matrices); elliptic PDE decay estimates (exponential weights, commutators); scaling arguments; Hardy's inequality; integral operators, Hilbert–Schmidt norms and traces.
+
+---
+
+## 🌊 4. Scattering States (Ch. 9)
+
+### A. The Big Idea
+
+States orthogonal to all bound states leave every ball (§1.E). Once far away they no longer feel a decaying potential, so they should **move freely**. Scattering theory makes this precise. With $H_0 = -\frac{\hbar^2}{2m}\Delta$ and $\mathcal{H}_b$ the span of the eigenfunctions of $H$, the question is whether for every $\psi_0\in\mathcal{H}_b^\perp$ there is a free state $\varphi_0$ with
+
+$$\big\lVert e^{-iHt/\hbar}\psi_0 - e^{-iH_0t/\hbar}\varphi_0\big\rVert\ \xrightarrow[t\to\infty]{}\ 0 .$$
+
+A "yes" for every such $\psi_0$ is **asymptotic completeness**: every state eventually either stays bound or moves freely. It is the central problem of mathematical scattering theory. The standing assumption is
+
+$$\lvert\partial_x^\beta V(x)\rvert\le C(1+\lvert x\rvert)^{-\mu-\lvert\beta\rvert}\qquad(\lvert\beta\rvert\le2),$$
+
+where $\beta$ is a multi-index of derivatives (the book calls it $\alpha$). Everything depends on the decay rate $\mu$: the force $-\nabla V$ decays like $\lvert x\rvert^{-\mu-1}$.
+
+### B. Wave Operators and Asymptotic Completeness
+
+For **short-range** potentials ($\mu>1$) the **wave operators**
+
+$$\Omega^\pm\varphi = \lim_{t\to\pm\infty}e^{iHt/\hbar}\,e^{-iH_0t/\hbar}\,\varphi$$
+
+exist for every $\varphi\in L^2(\mathbb{R}^3)$. Read the formula right to left: evolve $\varphi$ freely to time $t$, then run the true dynamics back to time $0$. The result $\psi = \Omega^+\varphi$ is the state at time $0$ whose true evolution looks like the free evolution of $\varphi$ in the far future. Properties:
+
+* **Isometry**: $\lVert\Omega^\pm\varphi\rVert = \lVert\varphi\rVert$, as a limit of products of unitary operators.
+* **No overlap with bound states**: $\operatorname{Ran}\Omega^\pm\subset\mathcal{H}_b^\perp$, because $\langle g,e^{-iH_0t/\hbar}\varphi_0\rangle = O(t^{-3/2})\to0$ for every eigenfunction $g$ (the free flow disperses; first for $g,\varphi_0\in L^1$, then by density).
+* **Intertwining**: $e^{-iHt/\hbar}\Omega^\pm = \Omega^\pm e^{-iH_0t/\hbar}$, hence $H\Omega^\pm = \Omega^\pm H_0$.
+
+**Asymptotic completeness** and the **scattering operator**:
+
+$$\mathcal{H}_{sc} := \operatorname{Ran}\Omega^+ = \operatorname{Ran}\Omega^- = \mathcal{H}_b^\perp,\qquad L^2(\mathbb{R}^3) = \mathcal{H}_b\oplus\mathcal{H}_{sc}, \qquad S = (\Omega^+)^*\,\Omega^-, \qquad SH_0 = H_0S .$$
+
+Under completeness, $H$ restricted to $\mathcal{H}_b^\perp$ is unitarily equivalent to the free $H_0$, so its spectrum there is the continuum $[0,\infty)$. The operator $S$ maps the incoming asymptotic state $\varphi_-$ to the outgoing one $\varphi_+$ and commutes with $H_0$: energy is conserved in a collision.
+
+```
+   past (t → −∞)                  now (t = 0)               future (t → +∞)
+   moves like e^{-iH₀t/ħ}φ₋       true state ψ        moves like e^{-iH₀t/ħ}φ₊
+
+           φ₋  ──────── Ω₋ ────────▶  ψ  ──────── (Ω₊)* ────────▶  φ₊
+           φ₋  ─────────────────── S = (Ω₊)* Ω₋ ───────────────────▶  φ₊
+```
+
+In the kernel picture, $H\Omega^\pm = \Omega^\pm H_0$ produces **generalized eigenfunctions** $\psi^\pm(x,k)$ (Fourier transforms of the kernels of $\Omega^\pm$) with $H\psi^\pm = \frac{\lvert k\rvert^2}{2m}\psi^\pm$, which behave like a plane wave plus an $O(1/\lvert x\rvert)$ correction. These are bounded but not square-integrable: the stationary picture of scattering.
+
+### C. Short vs Long Range
+
+For **long-range** potentials ($\mu\le1$, e.g. Coulomb) the particle never becomes free in the naive sense, and the comparison dynamics must be modified: $e^{-iH_0t/\hbar}$ is replaced by $e^{-iS(p,t)}$ with
+
+$$\frac{\partial}{\partial t}S(k,t) = \frac{\lvert k\rvert^2}{2m} + V\Big(\frac{k}{m}\,t\Big)\qquad\Big(\tfrac12<\mu\le1\Big).$$
+
+The free phase is corrected by the potential evaluated along the classical free path $x = kt/m$. For Coulomb, $V(kt/m)\propto1/t$, so the correction grows like $\log t$. With this modification asymptotic completeness holds again; for $0<\mu\le\frac12$ the modifier is more complicated.
+
+> 💡 **Intuition**: the dividing line $\mu = 1$ is whether the potential felt along a straight free path is integrable in time: $\int^\infty\lvert V(kt/m)\rvert\,dt<\infty$ iff $\mu>1$. Coulomb gives $\int^\infty dt/t = \infty$, a logarithmic divergence.
+
+### D. Cook's Method (Thm 9.2)
+
+**Theorem 9.2.** If $V\in L^2(\mathbb{R}^3)$, the wave operators $\Omega^\pm$ exist. (Here $\hbar = 1$.)
+
+*Method (Cook's method)*: write the difference as the integral of a derivative. With $\Omega_t = e^{iHt}e^{-iH_0t}$ and $H-H_0 = V$:
+
+$$\Omega_t\varphi - \Omega_{t'}\varphi = i\int_{t'}^t e^{iHs}\,V\,e^{-iH_0s}\varphi\,ds \qquad\Longrightarrow\qquad \lVert\Omega_t\varphi - \Omega_{t'}\varphi\rVert\le\int_{t'}^t\lVert Ve^{-iH_0s}\varphi\rVert\,ds .$$
+
+If the integrand is integrable on $[1,\infty)$, then $\Omega_t\varphi$ is a Cauchy family and converges. The integrand is controlled by the **dispersive estimate** of the free flow:
+
+$$\big\lvert(e^{-iH_0t/\hbar}\varphi)(x)\big\rvert\ \le\ \Big(\frac{2\pi\hbar\lvert t\rvert}{m}\Big)^{-3/2}\int_{\mathbb{R}^3}\lvert\varphi(y)\rvert\,dy .$$
+
+A free wave packet spreads over a volume of order $t^3$, so its height drops like $t^{-3/2}$. Hence $\lVert Ve^{-iH_0s}\varphi\rVert\le C\,s^{-3/2}\lVert V\rVert_{L^2}\lVert\varphi\rVert_{L^1}$, which is integrable. A **density argument** finishes the proof: the limit exists on the dense subspace $L^1\cap L^2$, and since $\lVert\Omega_t\rVert = 1$ uniformly in $t$, it extends to all of $L^2$.
+
+### E. Completeness for Small Potentials (Thm 9.3)
+
+**Theorem 9.3.** If $V\in L^1\cap L^\infty$ with sufficiently small norms, then $\operatorname{Ran}\Omega^\pm = L^2(\mathbb{R}^3)$: there are no bound states and asymptotic completeness holds.
+
+*Method (Duhamel formula plus a bootstrap)*. The **Duhamel formula** is the operator version of variation of constants for $\dot y = Ay + f$:
+
+$$e^{-isH}\psi = e^{-isH_0}\psi - i\int_0^s e^{-i(s-\tau)H_0}\,V\,e^{-i\tau H}\psi\,d\tau .$$
+
+It says: the true evolution is the free evolution plus the free propagation of everything the potential has done in the meantime.
+
+1. **Decay bootstrap**: measure decay in the norm $\lVert f\rVert_{L^2+L^\infty} = \inf_{f = g+h}\big(\lVert g\rVert_{L^2}+\lVert h\rVert_{L^\infty}\big)$ and let $M(t) = \sup_{0\le s\le t}(1+s)^{3/2}\lVert e^{-isH}\psi\rVert_{L^2+L^\infty}$. The dispersive estimate and Hölder's inequality give $M(t)\le C\big[\lVert\psi\rVert_{L^1\cap L^2} + \lVert V\rVert_{L^1\cap L^\infty}M(t)\big]$. If $C\lVert V\rVert_{L^1\cap L^\infty}\le\frac12$, the last term can be absorbed, so $M(t)$ stays bounded: the *full* evolution decays like $(1+\lvert t\rvert)^{-3/2}$, just like the free one.
+2. **Cook's method in reverse**: $W(t) = e^{iH_0t}e^{-iHt}$ then converges to some $W_\pm$, with $\Omega_\pm W_\pm = 1$; hence $\Omega_\pm$ is onto, i.e. unitary.
+
+> 🎯 **Why a mathematician cares**: this is the standard template of dispersive PDE, used for nonlinear Schrödinger and wave equations too: Duhamel's formula, a dispersive decay estimate, and a bootstrap that closes an inequality for $M(t)$. The smallness assumption is what rules out bound states; the general short-range theorem, with bound states present, needs much deeper tools (see the book's literature notes).
+
+### F. One Dimension: Potential Step and Square Well
+
+In 1D one solves $-\frac{\hbar^2}{2m}\psi'' + V\psi = E\psi$ piecewise with plane waves and matches $\psi$ and $\psi'$; the solutions are bounded but not in $L^2$ (generalized eigenfunctions).
+
+**Potential step** $V(x) = V_0$ for $x>0$, $V(x) = 0$ for $x\le0$ ($V_0>0$). An incoming wave $Ae^{ik_0x}$ produces a reflected wave $Be^{-ik_0x}$ and a transmitted wave on the right. For $0<E<V_0$ the right-hand wave is evanescent, $e^{-Kx}$ with $K = \sqrt{2m(V_0-E)}/\hbar$, and $\frac BA = \frac{k_0-iK}{k_0+iK}$ has modulus $1$: **total reflection**, with some penetration into the classically forbidden region. For $E>V_0$:
+
+$$\frac BA = \frac{\sqrt E-\sqrt{E-V_0}}{\sqrt E+\sqrt{E-V_0}},\qquad R(E) = \Big\lvert\frac BA\Big\rvert^2 = \frac{1}{V_0^2}\Big[2E-V_0-2\sqrt{E(E-V_0)}\Big]^2\ \approx\ 1-4\sqrt{\frac{E-V_0}{V_0}}\quad(E\downarrow V_0).$$
+
+$R(E)$ is the **reflection coefficient**, the fraction of the incoming wave that bounces back. Just above the step almost everything is reflected, whereas a classical particle would simply pass over the step.
+
+**Square well** (depth $V_0$, width $a$) at energy $E>0$, with a wave incoming from the left:
+
+$$C(E) = \Big[\cos(\bar ka) - i\,\frac{\bar k^2+k^2}{2\bar kk}\sin(\bar ka)\Big]^{-1},\qquad T(E) = \lvert C(E)\rvert^2 = \Big[1+\frac{V_0^2\sin^2(\bar ka)}{4E(E+V_0)}\Big]^{-1}.$$
+
+> 📌 **Parameter Index**:
+> * $k = \sqrt{2mE}/\hbar$: wave number outside the well; $\bar k = \sqrt{2m(E+V_0)}/\hbar$: wave number inside
+> * $C(E)$: transmitted amplitude; $T(E)$: **transmission coefficient**, with $0<T\le1$
+> * **resonances**: $T = 1$ exactly when $\sin(\bar ka) = 0$, i.e. $E_n = -V_0 + \frac{n^2\pi^2\hbar^2}{2ma^2}>0$
+
+At a resonance the well is perfectly transparent: an integer number of half-wavelengths fits inside it, and $E_n$ sits at a level of the infinite well of width $a$ measured from the bottom $-V_0$. Resonances are studied systematically later in the book ([page 27](27_qm_paths_semiclassics.html)).
+
+> 🔗 **Math touch-points**: strong limits of unitary groups; intertwining operators and unitary equivalence; dispersive estimates and oscillatory integrals; the Duhamel (variation of constants) formula; bootstrap and continuity arguments; $L^p$ spaces and Hölder's inequality; generalized eigenfunction expansions; matching conditions for ODEs.
+
+---
+
+## 📊 5. Summary Table
+
+| Concept | Mathematical object | Method / theorem | Book |
+| :--- | :--- | :--- | :--- |
+| spectrum | $\sigma(A)$: where $(A-z)^{-1}$ is not bounded | resolvent, Fourier transform | Def 6.1 |
+| measurement probabilities | Riesz projection $\chi_\Omega(A)$ | Cauchy integral, residues | §6.2 |
+| bound vs decaying states | discrete vs essential spectral subspaces | tensor doubling, time averaging | §6.4 |
+| essential spectrum | spreading (Weyl) sequences | Weyl–Zhislin theorem | Thm 6.15 |
+| decaying / confining $V$ | $\sigma_{ess} = [0,\infty)$ / purely discrete | Weyl sequences, Liouville | Thms 6.16, 6.18 |
+| crystals | direct integral $\int^\oplus H_k\,dk$ | Bloch–Floquet transform, bands | Thm 6.24 |
+| angular momentum | $\hbar^2l(l+1)$, multiplicity $2l+1$ | ladder operators $L_\pm$ | Thms 6.27–6.28 |
+| hydrogen | $E_n = -\frac{me^4Z^2}{2\hbar^2n^2}$, degeneracy $n^2$ | separation of variables, radial ODE | §7.3 |
+| harmonic oscillator | $\sum_i\hbar\omega_i(n_i+\frac12)$ | creation/annihilation operators | Thm 7.5 |
+| Landau levels | $\hbar\omega_b(n+\frac12)$, infinite multiplicity | ladder operators, holomorphic functions | Thm 7.13 |
+| Aharonov–Bohm | $H_{\alpha+1}\cong H_\alpha$ | gauge plus topology, flat connections | §7.6 |
+| Abrikosov lattice | $b = \kappa^2/(2k+1)$, $n$ solutions | theta functions, flux quantization | Thm 7.23 |
+| ground-state energy | $\inf\sigma(H) = \inf\langle\psi,H\psi\rangle$ | Ritz principle, test functions | Thm 8.1 |
+| excited states | $\lambda_n = \inf_{\dim X = n}\max_{X}\langle\psi,H\psi\rangle$ | min-max principle | Thm 8.4 |
+| decay of eigenfunctions | $e^{\alpha\lvert x\rvert}\psi\in L^2$ | exponential weights, commutators | Thm 8.6 |
+| number of bound states | $N_-(H)\le\operatorname{tr}K(0)^2$ | virial, scaling, Birman–Schwinger | §8.3 |
+| scattering | $\Omega^\pm$, $S = (\Omega^+)^*\Omega^-$ | Cook's method, Duhamel, dispersive estimate | Thms 9.2–9.3 |
+| 1D scattering | $R(E)$, $T(E)$, resonances | matching conditions | §9.4 |
+
+## 🧪 6. Check Your Understanding
+
+* Why does $-\Delta$ on $L^2(\mathbb{R}^3)$ have spectrum $[0,\infty)$ but no eigenvalues? *The Fourier transform turns it into multiplication by $\lvert k\rvert^2$; the inverse of $\lvert k\rvert^2-\lambda$ is unbounded exactly for $\lambda\ge0$, but the sphere $\lvert k\rvert^2 = \lambda$ has measure zero, so there is no $L^2$ eigenfunction.*
+* The hydrogen eigenvalues $E_n$ accumulate at $0$. Is $0$ in the discrete or the essential spectrum? *Essential: it is an accumulation point (indeed $\sigma_{ess} = [0,\infty)$), while each $E_n<0$ is an isolated eigenvalue of finite multiplicity $n^2$.*
+* Why is a Landau level in the essential spectrum although it is an eigenvalue? *Its multiplicity is infinite, and the discrete spectrum only contains isolated eigenvalues of finite multiplicity.*
+* Why do the dilated test functions $u_n(x) = n^{-3/2}u(x/n)$ give infinitely many bound states for $-q/\lvert x\rvert$ but not for $-q/\lvert x\rvert^3$? *Kinetic energy scales like $n^{-2}$; a $\lvert x\rvert^{-1}$ potential scales like $n^{-1}$ and wins, while $\lvert x\rvert^{-3}$ scales like $n^{-3}$ and loses.*
+* Why does the Aharonov–Bohm spectrum depend on $\alpha$ although $B = 0$ where the particle moves? *The punctured plane is not simply connected, so $A$ is not a gradient there; the flux enters as the shift $\ell\to\ell-\alpha$ and matters only modulo $1$.*
+* What must be integrable in Cook's method, and why does Coulomb fail? *$\lVert Ve^{-iH_0s}\varphi\rVert$ must be integrable in $s$; along free paths a Coulomb potential decays like $1/s$, whose integral diverges logarithmically.*
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🎼 Спектар, везана стања и расејање
+
+> 🧭 **Део III · Вођено читање Густафсона и Сигала (Gustafson & Sigal)** — поглавља 6–9 књиге. Почните од [мапе књиге](20_qm_map.html).
+
+Поглавља 6–9 су математичко срце књиге. Квантна опсервабла је самоадјунговани оператор, и скоро све што је физички важно о њој кодирано је у једном скупу бројева, њеном **спектру**: које вредности мерење може да врати, која стања остају локализована а која се разлећу, колико везаних стања има атом, како се честица расејава на мети. Поглавље 6 гради општу теорију (резолвента, дискретни наспрам есенцијалног спектра, Вејлови низови (Weyl), Блохове зоне (Bloch), момент импулса). Поглавље 7 је галерија тачно решивих модела која је уједно и каталог метода. Поглавље 8 претвара проблеме сопствених вредности у проблеме минимизације, а поглавље 9 проучава стања која беже у бесконачност.
+
+> 📏 **Јединице**: књига скоро свуда експлицитно задржава $\hbar$ и масу честице $m$, Кулонов (Coulomb) потенцијал пише у Гаусовим јединицама ($-e^2Z/\lvert x\rvert$), у §7.7 ставља $\hbar = e = 1$, $m = \tfrac12$, а у доказима о расејању у §9.3 изоставља $\hbar$. Пратимо исте конвенције.
+
+## 🧰 0. Математика коју ћете овде срести
+
+* **Хилбертов (Hilbert) простор $L^2(\mathbb{R}^d)$**: квадратно интеграбилне комплексне функције са скаларним производом $\langle \psi, \varphi \rangle = \int \overline{\psi}\,\varphi\,dx$ (линеарним по другом аргументу); замислите га као $\mathbb{C}^n$ са $n = \infty$.
+* **Самоадјунговани оператор**: бесконачнодимензиони аналогон ермитске матрице, $\langle \varphi, A\psi \rangle = \langle A\varphi, \psi \rangle$ на пажљиво изабраном домену $D(A)$; има реалан спектар и генерише унитарну временску еволуцију $e^{-iHt/\hbar}$.
+* **Спектар и резолвента**: „уопштене сопствене вредности“ оператора, препознате као тачке $z$ у којима $(A-z)^{-1}$ не постоји као ограничени оператор.
+* **Вејлови низови**: приближни сопствени вектори, $\lVert (A-\lambda)\psi_n \rVert \to 0$; они откривају непрекидни спектар, где прави сопствени вектори не постоје.
+* **Хилберт–Шмитови (Hilbert–Schmidt) (компактни) оператори**: интегрални оператори са $\iint \lvert K(x,y)\rvert^2\,dx\,dy < \infty$; понашају се као матрице и „разливање“ претварају у „тежњу ка нули“.
+* **Операторски контурни интеграли**: Кошијева (Cauchy) формула $\frac{1}{2\pi i}\oint (z-A)^{-1}dz$ примењена на операторе даје спектралне пројекторе.
+* **Фуријеова (Fourier) анализа и директни интеграли**: Фуријеова трансформација дијагонализује $-\Delta$; њена решеткаста верзија (Блох–Флокеова (Bloch–Floquet) трансформација) дијагонализује периодичне операторе влакно по влакно.
+* **Методе оператора лествице (Лијеве (Lie) алгебре)**: саме комутационе релације одређују спектре момента импулса, хармонијског осцилатора и Ландауових (Landau) нивоа.
+* **Раздвајање променљивих и специјалне функције**: сферни хармоници, Лежандрове (Legendre) функције, Гаусове функције помножене полиномима, тета-функције.
+* **Варијациони рачун**: сопствене вредности као минимуми и минимакс вредности енергијског функционала $\psi \mapsto \langle \psi, H\psi\rangle$.
+* **Калибрациона поља и топологија**: векторски потенцијали као конексије; на просторима који нису просто повезани потенцијал без поља и даље може да промени спектар.
+* **Дисперзивне оцене**: слободни Шредингеров (Schrödinger) ток тачкасто опада као $t^{-3/2}$; заједно са Диамеловом (Duhamel) формулом ово контролише расејање.
+
+---
+
+## 🎻 1. Спектар и динамика (гл. 6)
+
+### А. Основна идеја
+
+Ермитска матрица $n\times n$ потпуно је описана својим сопственим вредностима и ортонормираном сопственом базом. За **Шредингеров оператор** (опсервабла енергије једне честице у потенцијалу), који делује на $L^2(\mathbb{R}^d)$,
+
+$$H = -\frac{\hbar^2}{2m}\Delta + V(x),$$
+
+овај опис се руши: слободни део $-\Delta$ уопште нема сопствене векторе у $L^2$, а ипак очигледно има „енергије“. Поглавље 6 замењује „сопствену вредност“ робуснијим појмом **спектра**. Оно дели спектар на **дискретни** део (праве изоловане сопствене вредности) и **есенцијални** део (континууми, тачке нагомилавања, бесконачне вишеструкости) и показује да ова математичка подела *јесте* физичка подела између честица које остају везане и честица које беже.
+
+> 📌 **Индекс параметара**:
+> * $\Delta = \sum_j \partial^2/\partial x_j^2$: лапласијан; $-\frac{\hbar^2}{2m}\Delta$ је кинетичка енергија $\frac{p^2}{2m}$ са импулсом $p = -i\hbar\nabla$
+> * $V(x)$: реалан потенцијал, делује множењем
+> * $\hbar$: редукована Планкова (Planck) константа; $m$: маса честице
+
+### Б. Спектар преко резолвенте
+
+**Дефиниција (G&S, деф. 6.1).** За оператор $A$ на Хилбертовом простору $\mathcal{H}$,
+
+$$\sigma(A) = \{\lambda \in \mathbb{C} \mid (A - \lambda)^{-1} \notin \mathcal{B}(\mathcal{H})\}, \qquad \rho(A) = \mathbb{C}\setminus\sigma(A), \qquad R(z) = (A-z)^{-1}\ \ (z\in\rho(A)).$$
+
+Овде $\mathcal{B}(\mathcal{H})$ означава ограничене операторе на $\mathcal{H}$. Речима: спектар је тамо где се $A-\lambda$ не може инвертовати са ограниченим инверзом; његов комплемент $\rho(A)$ је **резолвентни скуп**, а ограничени оператор $R(z)$ је **резолвента**. Спектар је увек **затворен** (теор. 6.3), а за самоадјунговано $A$ он је **реалан** (теор. 6.4).
+
+*Брза провера*: за $A = \operatorname{diag}(1,3)$ резолвента $\operatorname{diag}\big(\tfrac{1}{1-z}, \tfrac{1}{3-z}\big)$ експлодира тачно у $z = 1, 3$, па је спектар скуп сингуларитета резолвенте. У бесконачној димензији $A - \lambda$ може бити инјективан, а ипак неинвертибилан: инверз постоји, али је неограничен.
+
+Стандардни примери (задатак 6.2) сви користе један трик, **Фуријеову дијагонализацију**: конјугација Фуријеовом трансформацијом $\mathcal{F}$ претвара диференцијални оператор у множење функцијом $f(k)$, чији је инверз множење са $1/(f(k)-\lambda)$.
+
+| Оператор на $L^2(\mathbb{R}^d)$ | Спектар | Разлог |
+| :--- | :--- | :--- |
+| идентитет $\mathbf{1}$ | $\{1\}$ | $(1-\lambda)^{-1}$ постоји за $\lambda \ne 1$ |
+| положај $x_j$ | $\mathbb{R}$ | множење са $x_j$ |
+| импулс $p_j = -i\hbar\partial_j$ | $\mathbb{R}$ | $\mathcal{F}$ га претвара у множење са $\hbar k_j$ |
+| потенцијал $V(x)$, непрекидан | $\overline{\operatorname{Ran} V}$ | $1/(V(x)-\lambda)$ је ограничен акко се $\lambda$ држи даље од вредности функције $V$ |
+| $-\Delta$ | $[0,\infty)$ | $\mathcal{F}$ га претвара у множење са $\lvert k\rvert^2$ |
+| $f(p) = \mathcal{F}^{-1} f \mathcal{F}$ | $\overline{\operatorname{Ran} f}$ | исти разлог |
+
+> ⚠️ **Честа забуна**: $x_j$ има спектар $\mathbb{R}$, али нема сопствених функција, јер би „$x\psi = \lambda\psi$“ натерало $\psi$ да буде делта-функција, која није у $L^2$. Чим је димензија бесконачна, спектар није исто што и скуп сопствених вредности. (Књига пише $\sigma(V) = \operatorname{Ran}(V)$; строго узев, то је *затворење* слике, јер су спектри затворени.)
+
+### В. Спектар и исходи мерења
+
+Борново (Born) правило (§3.2) каже да је вероватноћа да опсервабла $A$ узме вредност у скупу $\Omega$, у стању $\psi$, једнака $\langle \psi, \chi_\Omega(A)\psi\rangle$, где је $\chi_\Omega(A)$ „индикаторска функција скупа $\Omega$ примењена на $A$“. Књига је дефинише **Кошијевим интегралом**, **Рисовим (Riesz) пројектором**:
+
+$$\operatorname{Prob}_\psi(A \in \Omega) = \langle \psi, \chi_\Omega(A)\psi \rangle, \qquad \chi_\Omega(A) = \frac{1}{2\pi i}\oint_{\partial\Omega} (z - A)^{-1}\, dz .$$
+
+Ово је буквално Кошијева интегрална формула за функцију $\chi_\Omega(\lambda)$, у којој је број $\lambda$ замењен оператором $A$.
+
+> 📌 **Индекс параметара**:
+> * $\Omega \subset \mathbb{C}$: област чија гранична крива $\partial\Omega$ заобилази $\sigma(A)$, обилажена у смеру супротном од казаљке на сату
+> * $(z-A)^{-1}$: резолвента, аналитичка операторска функција од $z \in \rho(A)$
+> * $\chi_\Omega(A)$: ортогонални пројектор, $\chi_\Omega(A)^2 = \chi_\Omega(A)$, назван „опсервабла вероватноће“
+
+*Идеје доказа (комплексна анализа)*: ако $\Omega$ не садржи спектар, резолвента је аналитичка унутар $\Omega$ и Кошијева теорема даје $\chi_\Omega(A) = 0$; уопштеније, $\chi_\Omega(A) = \chi_{\Omega\cap\sigma(A)}(A)$. Ако је $A\psi = \lambda\psi$, онда је $(z-A)^{-1}\psi = (z-\lambda)^{-1}\psi$ и теорема о резидуумима даје $\chi_\Omega(A)\psi = \chi_\Omega(\lambda)\psi$, па мерење у сопственом стању са сигурношћу враћа $\lambda$. Отуда
+
+$$\chi_\Omega(A) \ne 0 \iff \Omega \cap \sigma(A) \ne \emptyset .$$
+
+Дакле, спектар је тачно скуп вредности које мерење опсервабле $A$ може да врати.
+
+За суперпозицију $\psi = \sum_i a_i\psi_i$ ортонормираних сопствених вектора добија се $\operatorname{Prob}_\psi(A\in\Omega) = \sum_i \lvert a_i\rvert^2\operatorname{Prob}_{\psi_i}(A\in\Omega)$, па су коефицијенти $a_i$ амплитуде вероватноће. За $A = H$ спектар је скуп дозвољених енергија.
+
+### Г. Дискретни наспрам есенцијалног спектра
+
+$$\sigma_d(A) = \big\{\lambda\in\sigma(A) \ \big\vert\ \exists\,\varepsilon>0:\ \sigma(A)\cap\{\lvert z-\lambda\rvert<\varepsilon\} = \{\lambda\},\ \ 0<\dim\operatorname{Null}(A-\lambda)<\infty\big\}, \qquad \sigma_{ess}(A) = \sigma(A)\setminus\sigma_d(A).$$
+
+Дакле, **дискретни спектар** чине изоловане сопствене вредности коначне **вишеструкости** $\dim\operatorname{Null}(A-\lambda)$, где „изолована“ значи да мали диск око $\lambda$ не садржи други спектар. Све остало, као што су непрекидне зоне, тачке нагомилавања сопствених вредности и сопствене вредности бесконачне вишеструкости, јесте **есенцијални спектар**.
+
+Чињенице из задатака 6.8–6.12:
+* $\sigma_{ess}(p_j) = \sigma_{ess}(x_j) = \mathbb{R}$ и $\sigma_{ess}(-\Delta) = [0,\infty)$: ови оператори уопште немају дискретни спектар.
+* Оба дела су инваријантна при унитарној конјугацији $A\mapsto U^*AU$, а свака тачка нагомилавања скупа $\sigma(A)$ лежи у $\sigma_{ess}(A)$.
+* За самоадјунговано $A$, затворени линеал $V$ свих сопствених вектора и његов ортогонални комплемент $V^\perp$ су **инваријантни потпростори**, па се Хилбертов простор цепа на „дискретни“ и „есенцијални“ део, које $A$ никада не меша.
+
+> ⚠️ **Честа забуна**: неки аутори уместо тога кажу „тачкасти“ и „непрекидни“ спектар (напомена 6.7), али се ова два пара речи не поклапају тачно. Сопствена вредност бесконачне вишеструкости, као што је Ландауов ниво у §7.5, јесте сопствена вредност, а ипак припада есенцијалном спектру.
+
+### Д. Везана стања наспрам опадајућих стања
+
+Сада додајмо динамику: $\psi_t = e^{-iHt/\hbar}\psi_0$ решава Шредингерову једначину $i\hbar\,\partial_t\psi = H\psi$. Нека је $\mathcal{H}_b$ затворени линеал сопствених функција оператора $H$.
+
+**Везана стања (6.9).** Ако је $\psi_0 \in \mathcal{H}_b$ (нормирано), честица заувек остаје у фиксираној кугли, до на произвољно малу грешку:
+
+$$\forall\, \varepsilon > 0\ \ \exists\, R: \qquad \inf_{t} \int_{\lvert x\rvert \le R} \lvert \psi_t(x)\rvert^2\, dx \ \ge\ 1 - \varepsilon .$$
+
+*Идеја доказа (развој по сопственим функцијама)*: сопствена функција добија само фазу, $e^{-iHt/\hbar}\psi_j = e^{-i\lambda_j t/\hbar}\psi_j$, па се $\lvert\psi_t\rvert$ не помера; за $\psi_0 = \sum_{j=1}^N a_j\psi_j$ неједнакост троугла и Коши–Шварцова (Cauchy–Schwarz) неједнакост ограничавају масу изван кугле реповима коначно много функција $\psi_j$, а аргумент апроксимације (непрекидности) покрива бесконачне суме.
+
+**Опадајућа стања (6.10).** Ако је $\psi_0 \perp \mathcal{H}_b$, честица напушта сваку куглу, у временском просеку:
+
+$$\lim_{T\to\infty}\frac{1}{T}\int_0^T \!\! \int_{\lvert x\rvert\le R}\lvert\psi_t(x)\rvert^2\,dx\,dt = 0 \qquad \forall\, R > 0 .$$
+
+Књига ово зове **Руелова (Ruelle) теорема**; она је део онога што је шире познато као RAGE теорема. Скица у књизи претпоставља ограничено $V$ и користи три алата за вишекратну употребу:
+
+1. **Локална компактност**: напишимо $\psi_t = (-\Delta+\lambda)^{-1}B\,\varphi_t$ са ограниченим оператором $B = (-\Delta+\lambda)(H+\lambda)^{-1}$ и $\varphi_t = (H+\lambda)\psi_t$. Локализована резолвента $\chi_\Omega(-\Delta+\lambda)^{-1}$ има квадратно интеграбилно језгро, тј. она је Хилберт–Шмитова.
+2. **Трик тензорског удвостручавања**: $\lvert\langle f,\varphi_t\rangle\rvert^2 = \langle f\otimes\bar f,\ e^{-itL/\hbar}(\varphi_0\otimes\bar\varphi_0)\rangle$ са $L = H\otimes 1 - 1\otimes H$, па квадратна величина постаје линеарна за нову еволуцију.
+3. **Временско усредњавање убија осцилације**: $\frac1T\int_0^T e^{-it\mu}\,dt = \frac{e^{-iT\mu}-1}{-iT\mu}\to 0$ за сваку фреквенцију $\mu\ne0$, а $\varphi_0\otimes\bar\varphi_0$ нема компоненту у језгру оператора $L$ када је $\varphi_0 \perp \mathcal{H}_b$.
+
+> 🎯 **Зашто је ово занимљиво математичару**: ово је речник између **спектралног типа и понашања за дуга времена**. Дискретни спектар значи локализовано („везано“, „стабилно“) кретање; есенцијални спектар значи локално опадајуће кретање („расејање“). Корак усредњавања је исти механизам као у фон Нојмановој (von Neumann) средњој ергодичкој теореми. Приметите да „стабилно“ овде описује локализацију у простору, а не орбиталну стабилност у смислу динамичких система.
+
+### Ђ. Вејлови низови и спектри Шредингерових оператора
+
+Како да нађемо есенцијални спектар када нема сопствених вектора? Користимо **приближне сопствене векторе**. Општи критеријум налази се у додатку књиге о теорији оператора (теор. 25.57, Вејл): за самоадјунговано $A$,
+
+$$\lambda\in\sigma_{ess}(A) \iff \exists\,\psi_n:\ \ \lVert\psi_n\rVert = 1,\quad \psi_n \rightharpoonup 0,\quad \lVert(A-\lambda)\psi_n\rVert\to0 .$$
+
+Такав низ је **Вејлов низ**. „$\psi_n \rightharpoonup 0$“ (слаба конвергенција) значи $\langle\varphi,\psi_n\rangle\to0$ за свако фиксирано $\varphi$: низ бежи из сваког фиксираног правца. За Шредингерове операторе „бежање“ се може учинити геометријским.
+
+**Дефиниција 6.13 (разливајући низ).** Низ $\{\psi_n\}\subset D(A)$ такав да (1) $\lVert\psi_n\rVert = 1$; (2) за сваки ограничени скуп $B$ важи $\operatorname{supp}\psi_n\cap B = \emptyset$ за велико $n$; (3) $\lVert(A-\lambda)\psi_n\rVert\to0$.
+
+*Пример*: за $H_0 = -\frac{\hbar^2}{2m}\Delta$ у $\mathbb{R}^3$ и свако $\lambda = \frac{\lvert k\rvert^2}{2m}\ge0$,
+
+$$\psi_n(x) = n^{-3/2}\, f\big(\lvert x\rvert/n\big)\, e^{ik\cdot x/\hbar}, \qquad f\in C^\infty,\ \ f(r) = 0\ \ (r\le1) .$$
+
+Ово је раван талас са импулсом $k$ унутар све шире обвојнице гурнуте ка бесконачности. Сваки извод обвојнице доноси фактор $1/n$, па је $\lVert(H_0-\lambda)\psi_n\rVert = O(1/n)$.
+
+**Теорема 6.15 (Вејл–Жислин (Weyl–Zhislin)).** Ако је $V$ реално, непрекидно и ограничено одоздо, онда је $\sigma_{ess}(H)$ тачно скуп оних $\lambda$ које допуштају разливајући низ:
+
+$$\lambda\in\sigma_{ess}(H)\iff\exists\,\psi_n\in D(H):\ \ \lVert\psi_n\rVert = 1,\ \ \operatorname{supp}\psi_n\subset\{\lvert x\rvert\ge R_n\},\ R_n\to\infty,\ \ \lVert(H-\lambda)\psi_n\rVert\to0 .$$
+
+*Идеја доказа*: разливајући низ чини $\lVert(H-\lambda)^{-1}\rVert$ бесконачним, па је $\lambda\in\sigma(H)$, а $\lambda$ не може бити изолована сопствена вредност јер су коначно многе сопствене функције фиксиране $L^2$ функције, док $\psi_n$ бежи. Обрнуто, локална компактност ($\chi_\Omega(-\Delta+1)^{-1}$ има језгро $\chi_\Omega(x)\,C\,e^{-\lvert x-y\rvert}/\lvert x-y\rvert$) показује да низ Вејловог типа губи своју масу у сваком ограниченом скупу; одсецање остатка кошта само комутатор $[H,\chi] = -\frac{\hbar^2}{2m}\big(2\nabla\chi\cdot\nabla + \Delta\chi\big)$, који је мали за споро променљива одсецања. Ова **локализација са контролом комутатора** враћа се као IMS формула у поглављу о многочестичним системима ([страница HVZ](25_qm_many_body_hvz.html)).
+
+Две теореме покривају главне случајеве, **теорема 6.16** (опадајући потенцијали, лево) и **теорема 6.18** (конфинирајући потенцијали, десно), обе за непрекидно $V$:
+
+$$V(x)\xrightarrow[\lvert x\rvert\to\infty]{}0 \ \Longrightarrow\ \sigma_{ess}(H) = [0,\infty); \qquad V\ge0,\ \ V(x)\xrightarrow[\lvert x\rvert\to\infty]{}\infty \ \Longrightarrow\ \sigma(H) = \{\lambda_1\le\lambda_2\le\cdots\},\ \ \lambda_n\to\infty .$$
+
+Речима: потенцијал који ишчезава у бесконачности оставља слободни континуум $[0,\infty)$ нетакнутим, па може да дода само **негативне** изоловане сопствене вредности, које се евентуално нагомилавају у $0$. Тачка $0$, дно есенцијалног спектра, јесте **праг јонизације**. Конфинирајући потенцијал, насупрот томе, има чисто дискретан спектар, а његове сопствене функције чине ортонормирану базу.
+
+*Идеје доказа*: за теор. 6.16 (**стабилност Вејлових низова при пертурбацији**) неједнакост троугла даје $\big\lvert\lVert(H-\lambda)\psi_n\rVert - \lVert(H_0-\lambda)\psi_n\rVert\big\rvert\le\lVert V\psi_n\rVert\to0$ на сваком разливајућем низу, па $H$ и $H_0$ имају исте разливајуће низове (задатак 6.17 ово проширује на потенцијале Кулоновог типа из услова (2.8)). За теор. 6.18, на разливајућем низу важи $\langle\psi_n,(H-\lambda)\psi_n\rangle\ge\inf_{\operatorname{supp}\psi_n}V-\lambda\to\infty$, па такав низ не постоји. Потпуност сопствених функција следи из **Лиувилове (Liouville) теореме**: за $f$ ортогонално на све сопствене функције, $z\mapsto(H-z)^{-1}f$ била би цела, погодно ограничена функција од $z$, дакле нула.
+
+**Теорема 6.21 (кутије).** На ограниченој кутији (паралелепипеду) $\Lambda$ са Дирихлеовим (Dirichlet) или периодичним граничним условима, $-\Delta+V$ има чисто дискретан спектар који се нагомилава само у $+\infty$: компактна област не оставља простора за бекство.
+
+```
+ Спектар оператора H = -(ħ²/2m)Δ + V  са  V(x) → 0 у бесконачности  (нпр. водоник)
+
+   E₁          E₂      E₃    E₄  …    0
+ ──●───────────●───────●─────●───●─●●●┼━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━▶ енергија
+   └─────── дискретни спектар ───────┘└────── есенцијални спектар ──────┘
+     изоловане сопствене вредности < 0   [0, ∞): нема L² сопствених вектора
+     ⇒ везана стања, остају локализована ⇒ стања расејања, беже
+```
+
+### Е. Периодични потенцијали: Блох–Флокеове зоне
+
+Електрон у кристалу осећа потенцијал који је периодичан у односу на **Бравеову (Bravais) решетку**
+
+$$\mathcal{L} = \{m_1s_1+m_2s_2+m_3s_3 \mid m_i\in\mathbb{Z}\}, \qquad V(x+s) = V(x)\ \ \forall s\in\mathcal{L}, \qquad T_sH = HT_s .$$
+
+Овде су $s_1,s_2,s_3$ линеарно независни вектори, а $T_sf(x) = f(x+s)$ су транслације решетке, комутирајућа фамилија унитарних оператора. Дијагонализујемо их *заједно са* $H$, тачно као што се циркулантна матрица дијагонализује дискретном Фуријеовом трансформацијом.
+
+**Блох–Флокеова трансформација (тврђење 6.23).** За квазиимпулс $k$ у ћелији $\Omega^*$ дуалне решетке,
+
+$$(Uv)_k(x) = \sum_{t\in\mathcal{L}} e^{-ik\cdot t}\, v(x+t), \qquad U H U^{-1} = \int_{\Omega^*}^{\oplus} H_k\, dk .$$
+
+Оператор $U$ је унитаран и сече проблем на $\mathbb{R}^3$ на непрекидну фамилију проблема на једној ћелији.
+
+> 📌 **Индекс параметара**:
+> * $\Omega$, $\Omega^*$: фундаменталне ћелије решетке $\mathcal{L}$ и дуалне решетке $\mathcal{L}^* = \{k' \mid e^{ik'\cdot t} = 1\ \forall t\in\mathcal{L}\}$ (верзија Брилуенове (Brillouin) зоне физичара)
+> * $e^{ik\cdot t}$: карактер решетке, тј. хомоморфизам $\mathcal{L}\to U(1)$; $k$ и $k+k'$ са $k'\in\mathcal{L}^*$ дају исти карактер
+> * $H_k$: исти диференцијални оператор на једној ћелији $\Omega$, са *уврнутим* граничним условима $v(x+t) = e^{ik\cdot t}v(x)$
+> * $\int^\oplus$: **директни интеграл**, непрекидна директна сума копија простора $L^2(\Omega)$, по једно влакно за свако $k$
+
+*Идеја доказа*: $U$ је изометрија по Фубинијевој (Fubini) теореми и ортогоналности карактера, $\int_{\Omega^*}e^{ik\cdot(s-t)}dk = \delta_{st}$; његов адјунговани оператор се експлицитно исписује; а $T_t(Uv)_k = e^{ik\cdot t}(Uv)_k$ показује да $U$ производи уврнуте граничне услове и преплиће $H$ са $H_k$.
+
+**Теорема 6.24 (зонска структура).**
+
+$$\sigma(H) = \bigcup_{k\in\Omega^*}\sigma(H_k) = \bigcup_{n\ge1}\{\lambda_n(k) \mid k\in\Omega^*\}, \qquad \psi_k(x) = e^{ik\cdot x}\varphi_k(x),\ \ \varphi_k(x+t) = \varphi_k(x)\ \ \forall t\in\mathcal{L}.$$
+
+Сваки $H_k$ живи на ограниченој ћелији, па по теор. 6.21 има дискретне сопствене вредности $\lambda_1(k)\le\lambda_2(k)\le\cdots$. Док $k$ варира, оне пребрисавају интервале, **зоне**, које су евентуално раздвојене **процепима**. Друга формула је **Блохова теорема**: сопствене функције су равни таласи модулисани периодичним функцијама.
+
+*Мали пример (празна решетка у 1D)*: узмимо $V\equiv0$, $\mathcal{L} = \mathbb{Z}$, $\Omega^* = [-\pi,\pi)$. Уврнути проблем $-\psi'' = \lambda\psi$ на $[0,1]$ са $\psi(x+1) = e^{ik}\psi(x)$ решавају функције $e^{i(k+2\pi n)x}$, $n\in\mathbb{Z}$, па је $\lambda_n(k) = (k+2\pi n)^2$: парабола $\xi^2$ „пресавијена“ у зону. Зоне се додирују и заједно попуњавају $[0,\infty)$, као што и морају за слободни лапласијан. Мали периодични $V$ типично раздваја гране тамо где се секу ($k = 0, \pm\pi$) и отвара процепе забрањених енергија, што је математички корен зонске теорије чврстих тела.
+
+> 🎯 **Зашто је ово занимљиво математичару**: ово је хармонијска анализа на абелској групи $\mathcal{L}\cong\mathbb{Z}^3$. Њена дуална група (група карактера) је торус $\mathbb{R}^3/\mathcal{L}^*$, а $U$ је Фуријеова трансформација на $\mathcal{L}$ примењена по влакнима. Проблем са есенцијалним спектром на $\mathbb{R}^3$ своди се на *фамилију* проблема са дискретним спектром на компактној ћелији.
+
+### Ж. Момент импулса из комутатора
+
+Оператори **момента импулса** су $L = x\times p$ са $p = -i\hbar\nabla$; оператори $\frac{1}{i\hbar}L_j$ генеришу ротације (Лијева група $SO(3)$). Све следи из комутационих релација
+
+$$[L_k, L_l] = i\hbar\,\epsilon_{klm}L_m, \qquad L^2 = L_1^2+L_2^2+L_3^2, \qquad [L^2, L_k] = 0 .$$
+
+> 📌 **Индекс параметара**:
+> * $[A,B] = AB-BA$: комутатор
+> * $\epsilon_{klm}$: Леви-Чивитин (Levi-Civita) симбол, $\epsilon_{123} = 1$, антисиметричан при замени било која два индекса
+> * $L^2$: квадрат интензитета момента импулса; делује само на углове
+
+**Теорема 6.28 (алгебарска).** Ако самоадјунговани $L_j$ задовољавају ове релације и $L^2$ има чисто дискретан спектар, онда
+
+$$\sigma(L^2) \subset \{\hbar^2\, l(l+1) \mid l = 0,\tfrac12,1,\tfrac32,\dots\}, \qquad \dim\operatorname{Null}\big(L^2-\hbar^2l(l+1)\big) = 2l+1 .$$
+
+*Доказ (метода оператора лествице)*:
+1. $L^2$ и $L_3$ комутирају, па бирамо заједничке сопствене векторе: $L^2\varphi = \lambda\varphi$, $L_3\varphi = \mu\varphi$.
+2. $L_\pm = L_1\pm iL_2$ задовољавају $[L_3,L_\pm] = \pm\hbar L_\pm$, тј. $L_3L_\pm = L_\pm(L_3\pm\hbar)$: они **подижу или спуштају** $\mu$ за $\hbar$ не мењајући $\lambda$.
+3. $L^2\ge L_3^2$ намеће $\mu^2\le\lambda$, па лествица мора да се заустави у $\pm\mu_*$ са $L_+\varphi_{top} = 0$ и $L_-\varphi_{bottom} = 0$.
+4. Идентитет $L^2 = L_\pm L_\mp \mp\hbar L_3 + L_3^2$, израчунат на најнижем пречагу, даје $\lambda = \mu_*(\mu_*+\hbar)$; са $\mu_* = \hbar l$ ово је $\lambda = \hbar^2l(l+1)$.
+5. Пењање од $-\hbar l$ до $+\hbar l$ у корацима $\hbar$ захтева $2l\in\{0,1,2,\dots\}$ и даје $2l+1$ пречага.
+
+**Теорема 6.27 (орбитални момент импулса).** За $L = x\times p$ јављају се само **целобројни** $l$, јер је у сферним координатама $L_3 = -i\hbar\,\partial_\phi$, а сопствене функције $e^{im\phi}$ морају бити $2\pi$-периодичне, па је $m\in\mathbb{Z}$. Заједничке сопствене функције су **сферни хармоници**:
+
+$$L^2Y_l^m = \hbar^2 l(l+1)\,Y_l^m,\qquad L_3Y_l^m = \hbar m\,Y_l^m,\qquad Y_l^m(\theta,\phi) = c_{lm}\,P_l^{\lvert m\rvert}(\cos\theta)\,e^{im\phi},$$
+
+са $l = 0,1,2,\dots$, $m = -l,\dots,l$, и придруженим Лежандровим функцијама $P_l^k(u) = \frac{(1-u^2)^{k/2}}{2^l\, l!}\frac{d^{l+k}}{du^{l+k}}(u^2-1)^l$. Геометријски, $L^2 = -\hbar^2\Delta_{S^2}$, где је $\Delta_{S^2}$ Лаплас–Белтрамијев (Laplace–Beltrami) оператор округле јединичне сфере (задатак 6.30). Дакле, $Y_l^m$ су модови вибрација сфере, а спектар је дискретан јер је $S^2$ компактна.
+
+*Мали пример*: $l = 1$ даје три стања $m = -1, 0, 1$ (три „$p$-орбитале“ из хемије), сва са $L^2 = 2\hbar^2$. Полуцеле вредности које алгебра дозвољава, али које су искључене за $x\times p$, остварује **спин**; видети [спин–орбитну спрегу](13_spin_orbit_coupling.html).
+
+> 🔗 **Додирне тачке са математиком**: спектрална теорија неограничених оператора; комплексна анализа (Кошијева теорема и теорема о резидуумима, Лиувилова теорема); Фуријеова анализа и хармонијска анализа на решеткама; Хилберт–Шмитови и компактни оператори; ергодичко усредњавање; Лијева алгебра $\mathfrak{so}(3)$ и њене репрезентације; Лаплас–Белтрамијев оператор на $S^2$.
+
+---
+
+## 🧩 2. Специјални случајеви и проширења (гл. 7)
+
+### А. Основна идеја
+
+Поглавље 7 је галерија модела чији се спектри могу израчунати ручно. Сваки од њих приказује **методу** која се касније поново користи у књизи:
+
+| Модел | Метода | Спектар |
+| :--- | :--- | :--- |
+| правоугаона јама, кутија, торус | раздвајање променљивих, гранични услови | кутија: $\frac{\hbar^2\pi^2}{2mL^2}\sum_j n_j^2$ |
+| централни потенцијал, водоник | момент импулса плус радијална ОДЈ | $-\frac{me^4Z^2}{2\hbar^2 n^2}$ |
+| хармонијски осцилатор | оператори лествице $a, a^*$ | $\sum_i\hbar\omega_i(n_i+\frac12)$ |
+| константно магнетно поље | оператори лествице, холоморфне функције | $\hbar\omega_b(n+\frac12)$, бесконачно дегенерисан |
+| флукс на торусу, Ахаронов–Бом (Aharonov–Bohm) | калибрационе трансформације и топологија | зависи од флукса по модулу $\Phi_0$ |
+| Абрикосовљева (Abrikosov) решетка | најнижи Ландауов ниво, тета-функције | $b = \kappa^2/(2k+1)$ |
+| идеални квантни гас, атоми | тензорски производи, (анти)симетризација | збирови једночестичних енергија |
+
+### Б. Правоугаона јама, кутија и торус
+
+**Коначна јама** у 1D (дубине $V_0$, ширине $a$): $\sigma_{ess}(H) = [0,\infty)$ и $\sigma_d(H)\subset(-V_0,0)$. Решавање по деловима и **спајање** $\psi$ и $\psi'$ у $x = \pm a/2$ дају једначине за сопствене вредности парних (прва) и непарних (друга) везаних стања:
+
+$$k\tan\frac{ak}{2} = K, \qquad k\cot\frac{ak}{2} = -K, \qquad k = \frac{\sqrt{2m(E+V_0)}}{\hbar},\quad K = \frac{\sqrt{-2mE}}{\hbar}.$$
+
+Овде је $k$ таласни број унутар јаме, а $K$ брзина опадања $e^{-K\lvert x\rvert}$ изван ње. *Провера на примеру*: ставимо $z = ak/2$ и $z_0 = \frac{a}{2\hbar}\sqrt{2mV_0}$; парна једначина постаје $\tan z = \sqrt{z_0^2-z^2}/z$. Лева страна расте од $0$, десна опада од $+\infty$, па се увек секу тачно једном: **свака 1D правоугаона јама, ма колико плитка, има везано стање**. Пребројавање пресека даје укупно $\lceil 2z_0/\pi\rceil$ везаних стања. У 3D ово не важи (§8.3).
+
+**Бесконачна кутија** $W = [0,L]^3$ са Дирихлеовим условима $\psi|_{\partial W} = 0$ (гранични случај $V_0\to\infty$ померене јаме $H+V_0$): **раздвајање променљивих**, $\psi = \prod_j\psi_j(x_j)$, цепа ПДЈ на три 1D проблема и даје
+
+$$\psi_n(x) = \prod_{j=1}^3\sin\frac{\pi n_jx_j}{L},\qquad E_n = \frac{\hbar^2\pi^2}{2mL^2}\big(n_1^2+n_2^2+n_3^2\big),\qquad n_j = 1,2,\dots$$
+
+Основно стање $E_{(1,1,1)} = \frac{3\hbar^2\pi^2}{2mL^2}$ није дегенерисано; дегенерација нивоа $E_n$ једнака је броју начина да се $n_1^2+n_2^2+n_3^2$ запише као уређени збир три квадрата позитивних целих бројева.
+
+**Торус** $\mathbb{T}^3 = \mathbb{R}^3/L\mathbb{Z}^3$ (периодични гранични услови): сопствене функције су производи функција $\sin$ и $\cos$ од $2\pi n_jx_j/L$, и
+
+$$E_n = \frac{2\pi^2\hbar^2}{mL^2}\sum_{j=1}^3 n_j^2, \qquad n_j = 0,1,2,\dots,$$
+
+са константном функцијом као недегенерисаним основним стањем енергије $0$. У поређењу са кутијом, размак између нивоа је већи, а дегенерација виша.
+
+### В. Сферна симетрија и атом водоника
+
+Ако је $V = V(\lvert x\rvert)$, онда $H$ комутира са ротацијама, па тиме и са $L$ и $L^2$. У сферним координатама $(r,\theta,\phi)$:
+
+$$-\hbar^2\Delta = -\hbar^2\Delta_r + \frac{L^2}{r^2}, \qquad \Delta_r = \frac{\partial^2}{\partial r^2} + \frac{2}{r}\frac{\partial}{\partial r}.$$
+
+Лапласијан се цепа на радијални део и угаони део $L^2$, који комутира са дилатацијама и никада не дира $r$. Анзац $\psi = R(r)\,Y_l^m(\theta,\phi)$ своди ПДЈ на **радијалну ОДЈ**
+
+$$\Big(\frac{\hbar^2}{2m}\Big[-\Delta_r + \frac{l(l+1)}{r^2}\Big] + V(r)\Big)R = ER,$$
+
+у којој $\frac{\hbar^2l(l+1)}{2mr^2}$ делује као одбојна **центрифугална баријера**.
+
+**Водонику сличан атом** (језгро наелектрисања $Ze$ фиксирано у координатном почетку):
+
+$$H = -\frac{\hbar^2}{2m}\Delta - \frac{e^2Z}{\lvert x\rvert}, \qquad E_n = -\frac{me^4Z^2}{2\hbar^2}\,\frac{1}{n^2}, \qquad n = 1,2,3,\dots$$
+
+По теор. 6.16 (проширеној на Кулонов случај), $\sigma_{ess}(H) = [0,\infty)$. **Метода степених редова** за радијалну ОДЈ (издвојимо понашање $\rho^l$ у $0$ и $e^{-\rho/2}$ у бесконачности, па захтевамо да се преостали ред прекине) показује да квадратно интеграбилна решења постоје само када је $n := \frac{e^2Z}{\hbar}\sqrt{\frac{m}{-2E}}$ цео број $\ge l+1$, при чему је $R_{nl}(r) = \rho^le^{-\rho/2}F_{nl}(\rho)$, $\rho = \frac{2me^2Z}{n\hbar^2}\,r$, а $F_{nl}$ полином.
+
+> 📌 **Индекс параметара**:
+> * $n$: главни квантни број; $l = 0,\dots,n-1$; $m_l = -l,\dots,l$ (индекс у $Y_l^{m_l}$)
+> * дегенерација нивоа $E_n$: $\sum_{l=0}^{n-1}(2l+1) = n^2$ (без спина)
+> * $\frac{me^4}{2\hbar^2}\approx 13.6\ \text{eV}$: Ридбергова (Rydberg) енергија, енергија јонизације водоника ($Z = 1$)
+> * $E_n\to0$: бесконачно много везаних стања која се нагомилавају на дну есенцијалног спектра
+
+Разлике $E_{n_i}-E_{n_f} = R\big(\frac{1}{n_f^2}-\frac{1}{n_i^2}\big)$ репродукују предквантну **Балмер–Ридбергову (Balmer–Rydberg) формулу** за спектралне линије. Дегенерација по $l$ својствена је потенцијалу $1/r$ (скривена симетрија коју генерише Рунге–Ленцов (Runge–Lenz) вектор); релативистички и спин–орбитни ефекти је делимично уклањају и стварају **фину структуру** на [страници о спин–орбитној спрези](13_spin_orbit_coupling.html). Бесконачно тешко језгро замењује се правим проблемом два тела у гл. 13.
+
+### Г. Хармонијски осцилатор
+
+$$H_{ho} = -\frac{\hbar^2}{2m}\Delta + \frac m2\sum_{i=1}^r\omega_i^2x_i^2, \qquad \sigma(H_{ho}) = \Big\{\sum_{i=1}^r\hbar\omega_i\Big(n_i+\frac12\Big) \ \Big\vert\ n_i = 0,1,2,\dots\Big\}.$$
+
+Ово је теорема 7.5, за осцилатор на $L^2(\mathbb{R}^r)$: потенцијал је конфинирајући, па је спектар дискретан (теор. 6.18), а нивои су еквидистантни у сваком правцу, са енергијом нулте тачке $\frac12\hbar\omega_i$. Методу чине **оператори креације и анихилације**:
+
+$$a_j = \frac{m\omega_jx_j + ip_j}{\sqrt{2m\hbar\omega_j}},\qquad a_j^* = \frac{m\omega_jx_j - ip_j}{\sqrt{2m\hbar\omega_j}},\qquad [a_i,a_j^*] = \delta_{ij},\qquad H_{ho} = \sum_{i=1}^r\hbar\omega_i\Big(a_i^*a_i + \frac12\Big).$$
+
+> 📌 **Индекс параметара**:
+> * $\omega_i$: кружна фреквенција у правцу $i$
+> * $a_i$, $a_i^*$: међусобно адјунговани диференцијални оператори првог реда (спуштања и подизања)
+> * $N_i = a_i^*a_i$: „оператор броја“, са сопственим вредностима $0,1,2,\dots$
+
+*Доказ*:
+1. **Позитивност**: $\langle\psi,N_i\psi\rangle = \lVert a_i\psi\rVert^2\ge0$, па је енергија најмање $\sum_i\frac12\hbar\omega_i$, са једнакошћу акко је $a_i\psi = 0$ за свако $i$.
+2. **Основно стање**: $a_i\psi = 0$ је ОДЈ првог реда $(m\omega_ix_i + \hbar\partial_{x_i})\psi = 0$, коју решава Гаусова функција $\psi_0(x) = \prod_i\big(\frac{m\omega_i}{\pi\hbar}\big)^{1/4}e^{-m\omega_ix_i^2/2\hbar}$.
+3. **Побуђена стања**: $N_ia_i^* = a_i^*(N_i+1)$, па сваки $a_i^*$ пење за један пречаг, а $\psi_n = \prod_i\frac{1}{\sqrt{n_i!}}(a_i^*)^{n_i}\psi_0$ је нормирана сопствена функција (теор. 7.7).
+4. **Ништа друго**: $N_ia_i = a_i(N_i-1)$, па би узастопно спуштање сопственог вектора учинило $N_i$ негативним, осим ако се ланац не заврши у $\psi_0$; ово намеће целобројне сопствене вредности и сопствене векторе пропорционалне са $\psi_n$.
+
+> 🎯 **Зашто је ово занимљиво математичару**: функције $\psi_n$ чине ортонормирану базу, чиме се $L^2(\mathbb{R}^r)$ идентификује са **бозонским Фоковим (Fock) простором** (напомена 7.8), клицом друге квантизације ([страница 26](26_qm_mean_field_fock.html)). **Репрезентација основног стања**, конјугација позитивним основним стањем $f\mapsto\psi_0^{-1}f$, пресликава $H_{ho}-E_0$ у диференцијални оператор на $L^2(\psi_0^2\,dx)$ који (за $\hbar = 1$, $2m = 1$) генерише **Орнстајн–Уленбеков (Ornstein–Uhlenbeck) процес** из теорије вероватноће (напомена 7.9).
+
+### Д. Константно магнетно поље: Ландауови нивои
+
+Наелектрисање $e$ у магнетном пољу $B = \operatorname{curl}A$ има хамилтонијан
+
+$$H(A) = \frac{1}{2m}(p-eA)^2, \qquad H(A+\nabla\chi) = e^{ie\chi/\hbar}\,H(A)\,e^{-ie\chi/\hbar}.$$
+
+Друга формула је **калибрациона симетрија**: додавање градијента вектору $A$ је унитарна промена фазе, па на $\mathbb{R}^n$ спектар зависи само од $B$, и пре рачунања се може **фиксирати калибрација** (изабрати најпогодније $A$). За $B = (0,0,b)$ је $H(A) = H_A + \frac{p_3^2}{2m}$, па је $\sigma(H(A)) = \sigma(H_A)+[0,\infty)$, и све се своди на равански оператор $H_A = \frac{1}{2m}\sum_{i=1}^2(p_i-eA_i)^2$.
+
+**Теорема 7.13 (Ландауови нивои).**
+
+$$\sigma(H_A) = \Big\{\hbar\omega_b\Big(n+\frac12\Big) \ \Big\vert\ n = 0,1,2,\dots\Big\}, \qquad \omega_b = \frac{eb}{m}, \qquad \dim\operatorname{Null}\Big(H_A-\hbar\omega_b\Big(n+\frac12\Big)\Big) = \infty .$$
+
+Циклотронска фреквенција $\omega_b$ је фреквенција класичне кружне орбите. Нивои изгледају тачно као код 1D осцилатора, али је сваки бесконачно дегенерисан. Три методе то доказују:
+
+1. **Оператори лествице**: са $\nabla_A = \nabla - \frac{ie}{\hbar}A$ ставимо $\alpha = \hbar[(\nabla_A)_1 + i(\nabla_A)_2]$. Тада је $[\alpha,\alpha^*] = 2e\hbar b$ (комутатор *јесте* кривина $\operatorname{curl}A$) и $H_A = \frac{1}{2m}(\alpha^*\alpha + e\hbar b)$, прерушени осцилатор.
+2. **Холоморфне функције**: у симетричној калибрацији $A = \frac b2(-x_2,x_1)$, са $z = x_1+ix_2$ и $\bar\partial = \frac12(\partial_1+i\partial_2)$, добија се $\alpha = 2\hbar\bar\partial + \frac{be}{2}z$, и $\alpha\psi = 0$ акко је $e^{be\lvert z\rvert^2/4\hbar}\psi$ холоморфна.
+3. **Делимична Фуријеова трансформација**: у Ландауовој калибрацији $A = b(-x_2,0)$, Фуријеова трансформација по $x_1$ даје $\frac{1}{2m}p_2^2 + \frac{m\omega_b^2}{2}\big(x_2 + \frac{k_1}{eb}\big)^2$, осцилатор по $x_2$ чији је центар $-k_1/eb$ слободан параметар, што је извор бесконачне дегенерације.
+
+Метода 2 идентификује **најнижи Ландауов ниво** са простором холоморфних функција:
+
+$$V_0 = \Big\{f(z)\,e^{-\lvert z\rvert^2/4\ell^2} \ :\ \bar\partial f = 0,\ f(z)\,e^{-\lvert z\rvert^2/4\ell^2}\in L^2(\mathbb{R}^2)\Big\}, \qquad \ell = \sqrt{\hbar/(eb)} .$$
+
+Да би добила базу, књига користи **други пар оператора лествице** $\beta = 2\hbar\partial + \frac{be}{2}\bar z$, $\beta^* = -2\hbar\bar\partial + \frac{be}{2}z$, који комутира са $\alpha,\alpha^*$ и зато се креће *унутар* сваког нивоа: $(\beta^*)^k\psi_0\propto z^k\psi_0$. Функције $z^k e^{-\lvert z\rvert^2/4\ell^2}$, $k = 0,1,2,\dots$, чине ортогоналну базу простора $V_0$ и сопствене су функције оператора $L_3$ са сопственом вредношћу $\hbar k$; виши нивои су $V_n = (\alpha^*)^nV_0$. Овде је $\ell$ **магнетна дужина**.
+
+> 💡 **Интуиција**: Ландауови нивои су сопствене вредности, а ипак леже у **есенцијалном** спектру јер им је вишеструкост бесконачна. Сваки ниво садржи по једно стање по квантуму флукса, тј. $\frac{eb}{2\pi\hbar}$ стања по јединици површине, што је бројање у основи квантног Холовог (Hall) ефекта.
+
+### Ђ. Топологија ступа на сцену: флукс на торусу и Ахаронов–Бомов ефекат
+
+**Флукс на торусу.** На равном торусу $\mathbb{T}^2 = \mathbb{R}^2/\mathcal{L}$ са периодима $L_1, L_2$ узмимо *константно* $A = (A_1,A_2)$. Тада је $B = \operatorname{curl}A = 0$, а ипак
+
+$$E_n(A) = \frac{1}{2m}\sum_{j=1}^2\Big(\frac{2\pi\hbar}{L_j}\Big)^2\Big(n_j - \frac{\Phi_j}{\Phi_0}\Big)^2,\qquad n_j\in\mathbb{Z},\qquad \Phi_j = A_jL_j,\qquad \Phi_0 = \frac{2\pi\hbar}{e}.$$
+
+Сопствене функције су и даље равни таласи $e^{2\pi i(n_1x_1/L_1+n_2x_2/L_2)}$, али је сваки импулс померен за $eA$. Калибрациона трансформација $e^{ieA\cdot x/\hbar}$ која уклања $A$ на $\mathbb{R}^2$ није периодична, па није дозвољена на торусу. Преживљавају **флуксеви** $\Phi_j = \oint_{\gamma_j}A$ око две неконтрактибилне петље $\gamma_j$ торуса, и они су битни само по модулу **квантума флукса** $\Phi_0$. Геометријски, $A$ је **равна конексија** на линијском раслојењу, а $e^{2\pi i\Phi_j/\Phi_0}$ су њене **холономије** (напомена 7.21).
+
+**Ахаронов–Бом (§7.6).** У равни узмимо радијални потенцијал $U(\lvert x\rvert)$ и
+
+$$A(x) = \frac{\hbar\alpha}{e}\,\frac{x^\perp}{\lvert x\rvert^2},\quad x^\perp = (-x_2,x_1) \qquad\Longrightarrow\qquad \operatorname{curl}A\big\vert_{\mathbb{R}^2\setminus\{0\}} = 0,\qquad \oint_{\lvert x\rvert = r}A = \alpha\,\Phi_0 .$$
+
+Ово је бесконачно танак соленоид у координатном почетку ($B = \alpha\Phi_0\,\delta_0$): честица живи на $\mathbb{R}^2\setminus\{0\}$, где никада не наилази на магнетно поље. (За општи профил $A = f(r)x^\perp/r^2$ књига израчунава $\operatorname{curl}A = 2g+rg'$ са $g = f/r^2$, што ишчезава за константно $f$.) **Фуријеов ред по углу**, $\psi = \sum_{\ell\in\mathbb{Z}}\psi_\ell(r)e^{i\ell\theta}$, раздваја оператор на радијалне делове:
+
+$$H_\alpha = \bigoplus_{\ell\in\mathbb{Z}}H_{\alpha,\ell},\qquad H_{\alpha,\ell} = -\frac{\hbar^2}{2m}\Delta_r + \frac{\hbar^2(\ell-\alpha)^2}{2mr^2} + U(r),\qquad \Delta_r = \frac1r\partial_r\,r\,\partial_r .$$
+
+**Флукс помера ефективни момент импулса са $\ell$ на $\ell-\alpha$.** Отуда сопствене вредности (и подаци расејања) зависе од $\alpha$, иако је $B = 0$ свуда где честица може да буде. Зависност је **периодична**: $H_{\alpha+1}$ је унитарно еквивалентан са $H_\alpha$ (преименовање $\ell\to\ell+1$, тј. множење са $e^{i\theta}$), док се између тога сопствене вредности непрекидно померају, што се назива **спектрални ток**. Са више танких флуксева, $\alpha = (\alpha_1,\dots,\alpha_r)$ природно живи на торусу $\mathbb{T}^r = \mathbb{R}^r/\mathbb{Z}^r$.
+
+> 🎯 **Зашто је ово занимљиво математичару**: $\mathbb{R}^2\setminus\{0\}$ није просто повезан, па $A$ без ротора не мора бити градијент (де Рамова (de Rham) кохомологија на делу). Такви *тополошки векторски потенцијали* су равне конексије са опсервабилном холономијом $e^{ie\oint A/\hbar} = e^{2\pi i\alpha}$. Упоредите са [Гаус–Бонеом](06_gauss_bonnet.html) (Gauss–Bonnet): тамо паралелни пренос дуж петље ротира тангентни вектор за обухваћени интеграл Гаусове кривине; овде пренос дуж петље множи таласну функцију фазом $e^{ie\Phi/\hbar}$, где је $\Phi$ обухваћени магнетни флукс (интеграл кривине конексије $A$). Оба су „холономија = интеграл кривине“ преко Стоксове (Stokes) теореме. Адијабатска верзија исте идеје је Беријева (Berry) фаза ([страница 24](24_qm_born_oppenheimer_berry.html)).
+
+### Е. Линеаризовани Гинзбург–Ландау: Абрикосовљеве решетке
+
+Суперпроводник другог типа у магнетном пољу образује решетку вртлога, откриће за које је А. А. Абрикосов добио Нобелову награду (2003). Кључни линеарни проблем (јединице $\hbar = e = 1$, $m = \frac12$) гласи: наћи $b$ и $\psi\ne0$ такве да
+
+$$-\Delta_A\psi = \kappa^2\psi,\qquad \operatorname{curl}A = b,\qquad \psi(x+s) = e^{ig_s(x)}\psi(x)\ \ \ \forall s\in\mathcal{L}.$$
+
+> 📌 **Индекс параметара**:
+> * $\Delta_A = (\nabla - iA)^2$: коваријантни лапласијан; $b$: константно магнетно поље
+> * $\kappa>0$: константа материјала (Гинзбург–Ландауов (Ginzburg–Landau) параметар)
+> * $\mathcal{L}$: решетка у $\mathbb{R}^2$; $g_s$: реалне фазне функције, па је $\psi$ периодична само до на фазу („калибрационо периодична“)
+
+Сагласност фаза (транслација за $s$ па за $t$ мора се поклапати са транслацијом за $t$ па за $s$, **услов коцикла**) намеће **квантизацију флукса** кроз фундаменталну ћелију $\Omega$:
+
+$$b\,\lvert\Omega\rvert = \int_\Omega\operatorname{curl}A = \oint_{\partial\Omega}A = 2\pi n,\qquad n\in\mathbb{Z}.$$
+
+*Идеја доказа (§7.9)*: по Стоксовој теореми флукс је линијски интеграл око ћелије; наспрамне странице се разликују за $\nabla g_s$, па се гранични интеграл своди на вредности функција $g_s$, које услов коцикла фиксира у $2\pi\mathbb{Z}$.
+
+**Теорема 7.23.** Нетривијална решења постоје акко је $b = \kappa^2/(2k+1)$, $k = 0,1,2,\dots$; за највећу вредност $b = \kappa^2$ постоји тачно $n$ линеарно независних решења.
+
+*Идеја доказа*: у овим јединицама теор. 7.13 каже да $-\Delta_A$ има сопствене вредности $(2k+1)b$, па је $\kappa^2 = (2k+1)b$. За $k = 0$ решења леже у најнижем Ландауовом нивоу, $\psi = e^{\frac b4(z^2-\lvert z\rvert^2)}\Theta(z)$ са целом функцијом $\Theta$. Када се решетка нормира на периоде $1$ и $\tau$ ($\operatorname{Im}\tau>0$), калибрациона периодичност постаје
+
+$$\Theta(z+1) = \Theta(z),\qquad \Theta(z+\tau) = e^{-2\pi inz}e^{-i\pi n\tau}\,\Theta(z).$$
+
+Први услов даје Фуријеов ред $\Theta = \sum_kc_ke^{2\pi ikz}$, а други даје рекурзију $c_{k+n} = e^{i\pi n\tau}e^{2\pi ik\tau}c_k$. Дакле, $c_0,\dots,c_{n-1}$ су слободни, а решења чине $n$-димензиони простор **тета-функција**. За $n = 1$ ово је Абрикосовљево оригинално решење за решетку вртлога (у водећем реду).
+
+> 🎯 **Зашто је ово занимљиво математичару**: калибрационо периодичне функције су сечења линијског раслојења над торусом $\mathbb{C}/\mathcal{L}$, а цео број флукса $n$ је његов степен (први Чернов (Chern) број). „Тачно $n$ решења“ поклапа се са Риман–Роховим (Riemann–Roch) бројањем холоморфних сечења линијског раслојења степена $n$ на елиптичкој кривој. Класификацију коцикала $g_s$ (§7.9) књига приписује А. Веју (A. Weil) и Р. Ганингу (R. Gunning).
+
+### Ж. Идеални квантни гас и основна стања атома
+
+За $N$ идентичних неинтерагујућих честица у спољашњем потенцијалу $U$,
+
+$$H_{igas} = \sum_{j=1}^N\Big(-\frac{\hbar^2}{2m}\Delta_{x_j} + U(x_j)\Big),$$
+
+збир комутирајућих једночестичних оператора на тензорском производу. Нека су $e_1\le e_2\le\cdots$ једночестичне сопствене вредности са сопственим функцијама (орбиталама) $\varphi_j$. Тада:
+
+* **Бозони** (симетричне таласне функције): сви седе у најнижој орбитали, $\Phi = \varphi_1(x_1)\cdots\varphi_1(x_N)$, $E^{(N)} = Ne_1$.
+* **Фермиони без спина** (антисиметрични, Паулијев (Pauli) принцип): попуњавају $N$ најнижих орбитала Слејтеровом (Slater) детерминантом $\bigwedge_{j=1}^N\varphi_j$, $E^{(N)} = \sum_{j=1}^Ne_j$ (видети [Слејтерове детерминанте](19_many_particle_born_oppenheimer.html)).
+* **Фермиони спина ½**: свака орбитала прима две честице, $E^{(N)} = 2\sum_{j=1}^{N/2}e_j$ за парно $N$.
+
+**Примена на атоме.** **Операторска доња граница одбацивањем позитивног члана**: уклањање електрон–електрон одбијања даје $H_{at}\ge H^{el}_{igas}$, идеални гас у потенцијалу језгра $-e^2Z/\lvert x\rvert$ (§5.3). Када би електрони били бозони, ово би дало границу реда $-Z^2N$. Са Фермијевом (Fermi) статистиком, ниво водоника $E_k\propto -Z^2/k^2$ има $k^2$ орбитала, па електрони попуњавају љуске $k\le K$ са $\sum_{k\le K}k^2\approx K^3/3\sim N$, тј. $K\sim N^{1/3}$, и
+
+$$E^{(N)}_{igas}\ \sim\ -Z^2\sum_{k\le K}k^2\cdot\frac{1}{k^2} = -Z^2K\ \sim\ -Z^2N^{1/3}.$$
+
+За неутралан атом ($N = Z$) ово је реда $-Z^{7/3}$ уместо „бозонског“ $-Z^3$: **Паулијев принцип чини материју далеко слабије везаном**, а $Z^{7/3}$ је тачан ред за велико $Z$ (Томас–Фермијев (Thomas–Fermi) закон). Реалистичне оцене задржавају одбијање кроз средње поље и захтевају Либ–Тирингове (Lieb–Thirring) неједнакости.
+
+> 🔗 **Додирне тачке са математиком**: раздвајање променљивих и Штурм–Лиувилове (Sturm–Liouville) ОДЈ; специјалне функције (сферни хармоници, Лежандрове функције, Гаусове функције, тета-функције); Лијеве алгебарске методе лествице; комплексна анализа (холоморфне функције, Фуријеови редови целих функција); теорија калибрационих поља, конексије и холономија; топологија простора који нису просто повезани; линијска раслојења и Чернови бројеви; тензорски производи и симетрични/антисиметрични потпростори; стохастички процеси (Орнстајн–Уленбек).
+
+---
+
+## ⚓ 3. Везана стања и варијациони принцип (гл. 8)
+
+### А. Основна идеја
+
+Тачно решавање једначине $H\psi = \lambda\psi$ је ретко. Поглавље 8 уместо тога **минимизује енергијски функционал** $\psi\mapsto\langle\psi,H\psi\rangle$, што је проблем варијационог рачуна, и користи добро изабране пробне функције. Тиме се доказује да везана стања постоје, добијају се горње границе за њихове енергије, показује се да сопствене функције експоненцијално опадају и пребројава се колико има везаних стања.
+
+### Б. Рицов (Ritz) варијациони принцип
+
+**Теорема 8.1.** За самоадјунговани оператор $H$:
+
+$$\inf_{\psi\in D(H),\ \lVert\psi\rVert = 1}\langle\psi,H\psi\rangle = \inf\sigma(H).$$
+
+Штавише, инфимум се достиже акко је $\inf\sigma(H)$ сопствена вредност (минимизатори су тачно основна стања), а ако једна **пробна функција** има $\langle\psi,H\psi\rangle<\inf\sigma_{ess}(H)$, онда $H$ има сопствену вредност испод свог есенцијалног спектра. Речима: најнижа тачка спектра је најнижа могућа средња енергија, а свако пробно стање са енергијом испод континуума доказује да везано стање постоји.
+
+> 📌 **Индекс параметара**:
+> * $\langle\psi,H\psi\rangle$: очекивана вредност (средња вредност) енергије у стању $\psi$; за $\lVert\psi\rVert = 1$ то је Рејлијев (Rayleigh) количник из линеарне алгебре
+> * $\inf\sigma(H)$: енергија основног стања ако је она сопствена вредност; иначе дно континуума
+
+*Идеје доказа*: (теор. 8.2) $\sigma(H)\subset[a,\infty)$ повлачи $H\ge a$, најпре за ограничено $H$ преко **Нојмановог (Neumann) реда** $(H+b)^{-1} = b^{-1}\sum_{j\ge0}(-H/b)^j$ (позитиван за $b>2\lVert H\rVert$) и идентитета $(H+c)^{-1} = (H+b)^{-1} + \int_c^b(H+\lambda)^{-2}d\lambda$, а затим за неограничено $H$ применом овога на резолвенту. (теор. 8.3) Обрнуто, ако је $z<\mu := \inf\langle\psi,H\psi\rangle$, развијање израза $\lVert(H-z)\psi\rVert^2$ даје $\lVert(H-z)\psi\rVert\ge(\mu-z)\lVert\psi\rVert$, па је $H-z$ инвертибилан. Условни минимизатор задовољава Ојлер–Лагранжеву (Euler–Lagrange) једначину $H\psi = \lambda\psi$, где је $\lambda$ Лагранжев множилац услова $\lVert\psi\rVert = 1$.
+
+### В. Решен пример: водоник помоћу пробне функције
+
+За $H = -\frac{\hbar^2}{2m}\Delta - \frac{e^2}{\lvert x\rvert}$ узмимо нормирану пробну функцију $\psi_\mu(x) = \sqrt{\mu^3/\pi}\,e^{-\mu\lvert x\rvert}$, $\mu>0$. Користећи $\int_0^\infty e^{-\alpha r}r^2\,dr = 2\alpha^{-3}$ и $\int_0^\infty e^{-\alpha r}r\,dr = \alpha^{-2}$ у сферним координатама:
+
+$$\langle\psi_\mu,H\psi_\mu\rangle = \frac{\hbar^2}{2m}\mu^2 - e^2\mu, \qquad \min_{\mu>0}\langle\psi_\mu,H\psi_\mu\rangle = -\frac{me^4}{2\hbar^2}\quad\Big(\mu_* = \frac{me^2}{\hbar^2}\Big).$$
+
+Кинетичка енергија расте као $\mu^2$ када се стање сабија, Кулонова енергија опада као $-e^2\mu$, а тачка равнотеже $\mu_*$ је реципрочни Боров (Bohr) радијус. Пошто је $-\frac{me^4}{2\hbar^2}<0 = \inf\sigma_{ess}(H)$, водоник има везано стање са $\lambda_1\le-\frac{me^4}{2\hbar^2}$. У комбинацији са границом из принципа неодређености $\lambda_1 > -\frac{2me^4}{\hbar^2}$ из гл. 5 ([страница 21](21_qm_foundations.html)), ово одређује енергију основног стања до на фактор 4. Заправо, ова пробна функција је тачно основно стање, па је горња граница једнакост.
+
+### Г. Минимакс принцип
+
+**Теорема 8.4.** $H$ има бар $n$ сопствених вредности (рачунајући вишеструкост) испод $\inf\sigma_{ess}(H)$ акко је $\lambda_n<\inf\sigma_{ess}(H)$, где је
+
+$$\lambda_n = \inf_{\substack{X\subset D(H)\\ \dim X = n}}\ \ \max_{\substack{\psi\in X\\ \lVert\psi\rVert = 1}}\ \langle\psi,H\psi\rangle ;$$
+
+у том случају $\lambda_n$ је тачно $n$-та сопствена вредност (у растућем поретку).
+
+Речима: испитајте све $n$-димензионе потпросторе $X$, забележите најгору (највећу) енергију у сваком и узмите најбољи од тих најгорих случајева. *Провера на матрицама*: за симетричну матрицу $3\times3$ са сопственим вредностима $\lambda_1\le\lambda_2\le\lambda_3$, свака раван садржи јединични вектор ортогоналан на први сопствени вектор, на коме је Рејлијев количник $\ge\lambda_2$, а раван прва два сопствена вектора достиже тачно $\lambda_2$ (Курант–Фишерова (Courant–Fischer) теорема).
+
+*Идеја доказа (индукција)*: ограничимо $H$ на ортогонални комплемент првих $m-1$ сопствених вектора (инваријантни потпростор), тамо применимо Рицов принцип и приметимо да сваки $m$-димензиони $X$ садржи јединични вектор ортогоналан на тих $m-1$ сопствених вектора.
+
+Последице које се користе кроз целу књигу:
+* **Критеријум пробног простора**: ако неки $n$-димензиони $X$ има $\mu_n := \sup_{\psi\in X,\lVert\psi\rVert = 1}\langle\psi,H\psi\rangle<\inf\sigma_{ess}(H)$, онда $H$ тамо има бар $n$ сопствених вредности, и $\lambda_n\le\mu_n$.
+* **Монотоност**: $A\le B$ повлачи $\lambda_j(A)\le\lambda_j(B)$ (уз благ услов на домен).
+* **Максимин облик**: $\lambda_n = \sup_{\dim X = n-1}\ \inf_{\psi\in X^\perp,\ \lVert\psi\rVert = 1}\langle\psi,H\psi\rangle$. Одштампана формула узима $\dim X = n$, што би дало $\lambda_{n+1}$, па је треба читати са $n-1$.
+* **Приближне сопствене вредности**: ако је $\lVert(A-\lambda)\psi\rVert\le\varepsilon\lVert\psi\rVert$ за самоадјунговано $A$, онда је $\sigma(A)\cap[\lambda-\varepsilon,\lambda+\varepsilon]\ne\emptyset$, јер је $\lVert(A-z)^{-1}\rVert\le1/\operatorname{dist}(z,\sigma(A))$.
+
+### Д. Експоненцијално опадање везаних стања
+
+**Теорема 8.6.** Нека је $V$ непрекидно са $V(x)\to0$ када $\lvert x\rvert\to\infty$, и нека је $H\psi = E\psi$ са $E<0$ (испод прага јонизације). Тада
+
+$$\int_{\mathbb{R}^d}\lvert\psi(x)\rvert^2\,e^{2\alpha\lvert x\rvert}\,dx<\infty\qquad\forall\,\alpha<\frac{\sqrt{2m\lvert E\rvert}}{\hbar}.$$
+
+Речима: везано стање опада бар као $e^{-\alpha\lvert x\rvert}$, и што дубље ниво лежи испод прага, то брже опада. (Књига наводи $\alpha<\sqrt{-E}$, тј. у јединицама са $\hbar^2/2m = 1$.) *Брза провера*: основно стање водоника $e^{-r/a_0}$, са $a_0 = \hbar^2/(me^2)$ и $E = -\frac{me^4}{2\hbar^2}$, има $\sqrt{2m\lvert E\rvert}/\hbar = 1/a_0$, па је теорема оштра. Хеуристика: тамо где је $V\approx0$, једначина $-\frac{\hbar^2}{2m}\psi'' = E\psi$ има решења $e^{\pm\sqrt{2m\lvert E\rvert}\,r/\hbar}$.
+
+*Метода: конјугација експоненцијалном тежином* (оцена Агмоновог (Agmon) типа):
+1. Конјугујмо: $H_f = e^fHe^{-f} = H - \frac{\hbar^2}{2m}\big(\lvert\nabla f\rvert^2 - \nabla f\cdot\nabla - \nabla\cdot\nabla f\big)$. Последња два члана чине антисамоадјунговани оператор, па испадају из $\operatorname{Re}\langle\phi,H_f\phi\rangle$.
+2. Далеко напољу $V$ је сићушно ($JHJ\ge-\epsilon J^2$ за одсецање $J$ са носачем у $\lvert x\rvert\ge R$), па је $\operatorname{Re}\langle J\Phi,(H_f-E)J\Phi\rangle\ge\delta\lVert J\Phi\rVert^2$ са $\delta = -E-\epsilon-\frac{\hbar^2}{2m}\sup\lvert\nabla f\rvert^2>0$ све док је $\lvert\nabla f\rvert\le\alpha$.
+3. $\Phi = e^f\psi$ решава $(H_f-E)J\Phi = [H_f,J]\Phi$, а комутатор живи тамо где је $\nabla J\ne0$, у ограниченој љусци. Ово униформно ограничава $\lVert J\Phi\rVert$, а пуштањем да $f$ расте до $\alpha\sqrt{1+\lvert x\rvert^2}$ добија се тврђење.
+
+### Ђ. Колико има везаних стања?
+
+Поставка: $H = -\frac{\hbar^2}{2m}\Delta + V$ на $L^2(\mathbb{R}^3)$ са $V\to0$ у бесконачности, па су везана стања негативне сопствене вредности.
+
+**Ниједно.** Ако је $V\ge0$, онда је $H\ge0$ и нема ничега испод $\sigma_{ess} = [0,\infty)$. Ако је $V$ **одбојан**, $x\cdot\nabla V\le0$, сопствених вредности уопште нема, по **виријалном аргументу**. Нека је $A = \frac{1}{2\hbar}(x\cdot p + p\cdot x)$ генератор дилатација $\psi(x)\mapsto e^{3\theta/2}\psi(e^\theta x)$. За сопствену функцију је $\langle\psi,i[H,A]\psi\rangle = \langle\psi,i[H-\lambda,A]\psi\rangle = -2\operatorname{Im}\langle(H-\lambda)\psi,A\psi\rangle = 0$ (формално), али
+
+$$i[H,A] = -\frac{\hbar^2}{m}\Delta - x\cdot\nabla V\ \ge\ -\frac{\hbar^2}{m}\Delta \qquad\Longrightarrow\qquad \langle\psi,i[H,A]\psi\rangle\ \ge\ \frac{\hbar^2}{m}\lVert\nabla\psi\rVert^2>0,$$
+
+што је контрадикција. Речима: дилатација сопственог стања не може да промени његову енергију у првом реду, а ипак за одбојни потенцијал свака дилатација ка споља строго снижава енергију. (Ставили смо $\frac{1}{2\hbar}$ у $A$ да би генерисао тачно ову групу дилатација; формула у књизи одговара случају $\hbar = 1$.)
+
+**Бесконачно много: Кулон.** Метода: **дилатиране пробне функције са дисјунктним носачима**. За $V = -q/\lvert x\rvert$ ($q>0$) изаберимо глатку функцију $u$ јединичне норме са носачем у љусци $1<\lvert x\rvert<2$ и дилатирајмо је: $u_n(x) = n^{-3/2}u(x/n)$, $n = 1,2,4,8,\dots$ Оне имају дисјунктне носаче, па су ортонормиране са $\langle u_m,Hu_n\rangle = 0$ за $m\ne n$, а скалирање даје
+
+$$\langle u_n,Hu_n\rangle = \frac{1}{n^2}\,\frac{\hbar^2}{2m}\int\lvert\nabla u\rvert^2\,dy - \frac1n\,q\int\frac{\lvert u(y)\rvert^2}{\lvert y\rvert}\,dy\ <\ 0\qquad(n\gg1) .$$
+
+Кинетичка енергија се скалира као $n^{-2}$, а Кулонова као $n^{-1}$, па далеко од језгра побеђује потенцијал. Узимањем линеала све више функција $u_n$ и применом минимакс принципа добија се бесконачно много негативних сопствених вредности, без решавања било чега.
+
+**Гранични случај $\lvert x\rvert^{-2}$.** За $V = c\lvert x\rvert^{-\alpha}$ при великом $\lvert x\rvert$ исти тест показује: ако је $\alpha<2$ и $c<0$, постоји бесконачно много везаних стања. Праг $\alpha = 2$ потиче од **Хардијеве (Hardy) неједнакости** (принцип неодређености из гл. 5), неједнакости између квадратних форми на $L^2(\mathbb{R}^3)$:
+
+$$-\Delta\ \ge\ \frac{1}{4\lvert x\rvert^2},$$
+
+па кинетичка енергија доминира у бесконачности ако је $\alpha>2$, или ако је $\alpha = 2$ и $\frac{2m}{\hbar^2}c>-\frac14$.
+
+**Коначно много за $\alpha>2$: Бирман–Швингеров (Birman–Schwinger) принцип.** Напишимо $V = -U$ са $U\ge0$. За $\lambda<0$ једначина за сопствене вредности може се инвертовати (хомогена Липман–Швингерова (Lippmann–Schwinger) једначина), а са $v = U^{1/2}\varphi$:
+
+$$H\varphi = \lambda\varphi\iff K(\lambda)v = v,\qquad K(\lambda) = U^{1/2}\Big(-\frac{\hbar^2}{2m}\Delta-\lambda\Big)^{-1}U^{1/2}.$$
+
+Дакле, негативне сопствене вредности оператора $H$ одговарају вредностима $\lambda$ за које позитивни **Бирман–Швингеров оператор** $K(\lambda)$ има сопствену вредност $1$. При томе је $K(\lambda)$ **растући** по $\lambda$ (његов извод је $U^{1/2}(\cdot)^{-2}U^{1/2}>0$) и тежи ка $0$ када $\lambda\to-\infty$. Отуда свака грана сопствених вредности $\nu_m(\lambda)$ сече ниво $1$ тачно једном акко је $\nu_m(0)>1$. Ако са $N_-(H)$ означимо број негативних сопствених вредности оператора $H$ (са вишеструкошћу),
+
+$$N_-(H) = \#\{m \mid \nu_m(0)>1\}\ \le\ \sum_m\nu_m(0)^2 = \operatorname{tr}K(0)^2 .$$
+
+Са експлицитним језгром $\big(-\frac{\hbar^2}{2m}\Delta-\lambda\big)^{-1}(x,y) = \frac{m}{2\pi\hbar^2}\,\frac{e^{-\sqrt{2m\lvert\lambda\rvert}\,\lvert x-y\rvert/\hbar}}{\lvert x-y\rvert}$ ово постаје **Бирман–Швингерова граница**
+
+$$N_-(H)\ \le\ \Big(\frac{m}{2\pi\hbar^2}\Big)^2\iint_{\mathbb{R}^3\times\mathbb{R}^3}\frac{\lvert V(x)\rvert\,\lvert V(y)\rvert}{\lvert x-y\rvert^2}\,dx\,dy,$$
+
+која је коначна када је $V\sim\lvert x\rvert^{-\alpha}$ са $\alpha>2$.
+
+> ⚠️ **Честа забуна**: одштампани низ неједнакости (8.22) садржи квадратни корен, $\#\{\nu_m>1\}\le\big(\sum\nu_m^2\big)^{1/2}$, што не следи: $N$ сопствених вредности мало изнад $1$ дају $\sum\nu_m^2\approx N$, а не $N^2$. Исправна елементарна граница је $\#\{\nu_m>1\}\le\sum\nu_m^2$, као горе. Закључак (коначно много везаних стања за $\alpha>2$) остаје непромењен.
+
+> 💡 **Интуиција**: довољно слаб потенцијал у 3D, са $\operatorname{tr}K(0)^2<1$, уопште **нема** везаних стања, за разлику од 1D, где је §7.1 показао да свака правоугаона јама везује. Димензија је битна.
+
+> 🔗 **Додирне тачке са математиком**: варијациони рачун (Рејлијев количник, Ојлер–Лагранжева једначина са Лагранжевим множиоцем); минимакс теорија квадратних форми (Курант–Фишер за матрице); оцене опадања за елиптичке ПДЈ (експоненцијалне тежине, комутатори); аргументи скалирања; Хардијева неједнакост; интегрални оператори, Хилберт–Шмитове норме и трагови.
+
+---
+
+## 🌊 4. Стања расејања (гл. 9)
+
+### А. Основна идеја
+
+Стања ортогонална на сва везана стања напуштају сваку куглу (§1.Д). Када су једном далеко, више не осећају потенцијал који опада, па би требало да се **крећу слободно**. Теорија расејања ово прецизира. Са $H_0 = -\frac{\hbar^2}{2m}\Delta$ и $\mathcal{H}_b$ као линеалом сопствених функција оператора $H$, питање је да ли за свако $\psi_0\in\mathcal{H}_b^\perp$ постоји слободно стање $\varphi_0$ такво да
+
+$$\big\lVert e^{-iHt/\hbar}\psi_0 - e^{-iH_0t/\hbar}\varphi_0\big\rVert\ \xrightarrow[t\to\infty]{}\ 0 .$$
+
+Одговор „да“ за свако такво $\psi_0$ јесте **асимптотска потпуност**: свако стање на крају или остаје везано или се креће слободно. То је централни проблем математичке теорије расејања. Стална претпоставка је
+
+$$\lvert\partial_x^\beta V(x)\rvert\le C(1+\lvert x\rvert)^{-\mu-\lvert\beta\rvert}\qquad(\lvert\beta\rvert\le2),$$
+
+где је $\beta$ мултииндекс извода (књига га означава са $\alpha$). Све зависи од брзине опадања $\mu$: сила $-\nabla V$ опада као $\lvert x\rvert^{-\mu-1}$.
+
+### Б. Таласни оператори и асимптотска потпуност
+
+За потенцијале **кратког домета** ($\mu>1$) **таласни оператори**
+
+$$\Omega^\pm\varphi = \lim_{t\to\pm\infty}e^{iHt/\hbar}\,e^{-iH_0t/\hbar}\,\varphi$$
+
+постоје за свако $\varphi\in L^2(\mathbb{R}^3)$. Читајте формулу здесна налево: пустите да $\varphi$ слободно еволуира до тренутка $t$, а затим вратите праву динамику уназад до тренутка $0$. Резултат $\psi = \Omega^+\varphi$ је стање у тренутку $0$ чија права еволуција у далекој будућности изгледа као слободна еволуција стања $\varphi$. Особине:
+
+* **Изометрија**: $\lVert\Omega^\pm\varphi\rVert = \lVert\varphi\rVert$, као граница производа унитарних оператора.
+* **Нема преклапања са везаним стањима**: $\operatorname{Ran}\Omega^\pm\subset\mathcal{H}_b^\perp$, јер је $\langle g,e^{-iH_0t/\hbar}\varphi_0\rangle = O(t^{-3/2})\to0$ за сваку сопствену функцију $g$ (слободни ток се распршује; најпре за $g,\varphi_0\in L^1$, затим по густини).
+* **Преплитање**: $e^{-iHt/\hbar}\Omega^\pm = \Omega^\pm e^{-iH_0t/\hbar}$, па је $H\Omega^\pm = \Omega^\pm H_0$.
+
+**Асимптотска потпуност** и **оператор расејања**:
+
+$$\mathcal{H}_{sc} := \operatorname{Ran}\Omega^+ = \operatorname{Ran}\Omega^- = \mathcal{H}_b^\perp,\qquad L^2(\mathbb{R}^3) = \mathcal{H}_b\oplus\mathcal{H}_{sc}, \qquad S = (\Omega^+)^*\,\Omega^-, \qquad SH_0 = H_0S .$$
+
+Уз потпуност, $H$ ограничен на $\mathcal{H}_b^\perp$ унитарно је еквивалентан слободном $H_0$, па је његов спектар тамо континуум $[0,\infty)$. Оператор $S$ пресликава долазеће асимптотско стање $\varphi_-$ у одлазеће $\varphi_+$ и комутира са $H_0$: енергија се одржава при судару.
+
+```
+   прошлост (t → −∞)              сада (t = 0)              будућност (t → +∞)
+   креће се као e^{-iH₀t/ħ}φ₋     право стање ψ       креће се као e^{-iH₀t/ħ}φ₊
+
+           φ₋  ──────── Ω₋ ────────▶  ψ  ──────── (Ω₊)* ────────▶  φ₊
+           φ₋  ─────────────────── S = (Ω₊)* Ω₋ ───────────────────▶  φ₊
+```
+
+У слици језгара, $H\Omega^\pm = \Omega^\pm H_0$ даје **уопштене сопствене функције** $\psi^\pm(x,k)$ (Фуријеове трансформације језгара оператора $\Omega^\pm$) са $H\psi^\pm = \frac{\lvert k\rvert^2}{2m}\psi^\pm$, које се понашају као раван талас плус корекција $O(1/\lvert x\rvert)$. Оне су ограничене, али нису квадратно интеграбилне: то је стационарна слика расејања.
+
+### В. Кратак наспрам дугог домета
+
+За потенцијале **дугог домета** ($\mu\le1$, нпр. Кулонов) честица никада не постаје слободна у наивном смислу, па се упоредна динамика мора модификовати: $e^{-iH_0t/\hbar}$ се замењује са $e^{-iS(p,t)}$, где је
+
+$$\frac{\partial}{\partial t}S(k,t) = \frac{\lvert k\rvert^2}{2m} + V\Big(\frac{k}{m}\,t\Big)\qquad\Big(\tfrac12<\mu\le1\Big).$$
+
+Слободна фаза коригује се потенцијалом израчунатим дуж класичне слободне путање $x = kt/m$. За Кулонов потенцијал је $V(kt/m)\propto1/t$, па корекција расте као $\log t$. Са овом модификацијом асимптотска потпуност поново важи; за $0<\mu\le\frac12$ модификатор је сложенији.
+
+> 💡 **Интуиција**: граница $\mu = 1$ одређена је тиме да ли је потенцијал који се осећа дуж праве слободне путање интеграбилан по времену: $\int^\infty\lvert V(kt/m)\rvert\,dt<\infty$ акко је $\mu>1$. Кулонов потенцијал даје $\int^\infty dt/t = \infty$, логаритамску дивергенцију.
+
+### Г. Кукова метода (теор. 9.2)
+
+**Теорема 9.2.** Ако је $V\in L^2(\mathbb{R}^3)$, таласни оператори $\Omega^\pm$ постоје. (Овде је $\hbar = 1$.)
+
+*Метода (Кукова (Cook) метода)*: напишимо разлику као интеграл извода. Са $\Omega_t = e^{iHt}e^{-iH_0t}$ и $H-H_0 = V$:
+
+$$\Omega_t\varphi - \Omega_{t'}\varphi = i\int_{t'}^t e^{iHs}\,V\,e^{-iH_0s}\varphi\,ds \qquad\Longrightarrow\qquad \lVert\Omega_t\varphi - \Omega_{t'}\varphi\rVert\le\int_{t'}^t\lVert Ve^{-iH_0s}\varphi\rVert\,ds .$$
+
+Ако је подинтегрална функција интеграбилна на $[1,\infty)$, онда је $\Omega_t\varphi$ Кошијева фамилија и конвергира. Подинтегрална функција контролише се **дисперзивном оценом** слободног тока:
+
+$$\big\lvert(e^{-iH_0t/\hbar}\varphi)(x)\big\rvert\ \le\ \Big(\frac{2\pi\hbar\lvert t\rvert}{m}\Big)^{-3/2}\int_{\mathbb{R}^3}\lvert\varphi(y)\rvert\,dy .$$
+
+Слободни таласни пакет разлива се по запремини реда $t^3$, па његова висина опада као $t^{-3/2}$. Отуда је $\lVert Ve^{-iH_0s}\varphi\rVert\le C\,s^{-3/2}\lVert V\rVert_{L^2}\lVert\varphi\rVert_{L^1}$, што је интеграбилно. **Аргумент густине** завршава доказ: граница постоји на густом потпростору $L^1\cap L^2$, а пошто је $\lVert\Omega_t\rVert = 1$ униформно по $t$, она се продужава на цео $L^2$.
+
+### Д. Потпуност за мале потенцијале (теор. 9.3)
+
+**Теорема 9.3.** Ако је $V\in L^1\cap L^\infty$ са довољно малим нормама, онда је $\operatorname{Ran}\Omega^\pm = L^2(\mathbb{R}^3)$: нема везаних стања и асимптотска потпуност важи.
+
+*Метода (Диамелова формула плус бутстреп (bootstrap))*. **Диамелова формула** је операторска верзија варијације констаната за $\dot y = Ay + f$:
+
+$$e^{-isH}\psi = e^{-isH_0}\psi - i\int_0^s e^{-i(s-\tau)H_0}\,V\,e^{-i\tau H}\psi\,d\tau .$$
+
+Она каже: права еволуција је слободна еволуција плус слободно простирање свега што је потенцијал у међувремену урадио.
+
+1. **Бутстреп за опадање**: мерите опадање у норми $\lVert f\rVert_{L^2+L^\infty} = \inf_{f = g+h}\big(\lVert g\rVert_{L^2}+\lVert h\rVert_{L^\infty}\big)$ и нека је $M(t) = \sup_{0\le s\le t}(1+s)^{3/2}\lVert e^{-isH}\psi\rVert_{L^2+L^\infty}$. Дисперзивна оцена и Хелдерова (Hölder) неједнакост дају $M(t)\le C\big[\lVert\psi\rVert_{L^1\cap L^2} + \lVert V\rVert_{L^1\cap L^\infty}M(t)\big]$. Ако је $C\lVert V\rVert_{L^1\cap L^\infty}\le\frac12$, последњи члан се може апсорбовати, па $M(t)$ остаје ограничено: *пуна* еволуција опада као $(1+\lvert t\rvert)^{-3/2}$, баш као слободна.
+2. **Кукова метода уназад**: $W(t) = e^{iH_0t}e^{-iHt}$ тада конвергира ка неком $W_\pm$, са $\Omega_\pm W_\pm = 1$; отуда је $\Omega_\pm$ сурјективан, тј. унитаран.
+
+> 🎯 **Зашто је ово занимљиво математичару**: ово је стандардни шаблон дисперзивних ПДЈ, који се користи и за нелинеарне Шредингерове и таласне једначине: Диамелова формула, дисперзивна оцена опадања и бутстреп који затвара неједнакост за $M(t)$. Претпоставка малености је оно што искључује везана стања; општа теорема за кратак домет, уз присутна везана стања, захтева много дубље алате (видети белешке о литератури у књизи).
+
+### Ђ. Једна димензија: потенцијална степеница и правоугаона јама
+
+У 1D се $-\frac{\hbar^2}{2m}\psi'' + V\psi = E\psi$ решава по деловима равним таласима и спајају се $\psi$ и $\psi'$; решења су ограничена, али нису у $L^2$ (уопштене сопствене функције).
+
+**Потенцијална степеница** $V(x) = V_0$ за $x>0$, $V(x) = 0$ за $x\le0$ ($V_0>0$). Долазећи талас $Ae^{ik_0x}$ производи одбијени талас $Be^{-ik_0x}$ и пропуштени талас на десној страни. За $0<E<V_0$ талас на десној страни је евансцентан, $e^{-Kx}$ са $K = \sqrt{2m(V_0-E)}/\hbar$, а $\frac BA = \frac{k_0-iK}{k_0+iK}$ има модуо $1$: **тотална рефлексија**, уз извесно продирање у класично забрањену област. За $E>V_0$:
+
+$$\frac BA = \frac{\sqrt E-\sqrt{E-V_0}}{\sqrt E+\sqrt{E-V_0}},\qquad R(E) = \Big\lvert\frac BA\Big\rvert^2 = \frac{1}{V_0^2}\Big[2E-V_0-2\sqrt{E(E-V_0)}\Big]^2\ \approx\ 1-4\sqrt{\frac{E-V_0}{V_0}}\quad(E\downarrow V_0).$$
+
+$R(E)$ је **коефицијент рефлексије**, део долазећег таласа који се одбија назад. Тик изнад степенице скоро све се одбија, док би класична честица једноставно прешла преко степенице.
+
+**Правоугаона јама** (дубине $V_0$, ширине $a$) при енергији $E>0$, са таласом који долази слева:
+
+$$C(E) = \Big[\cos(\bar ka) - i\,\frac{\bar k^2+k^2}{2\bar kk}\sin(\bar ka)\Big]^{-1},\qquad T(E) = \lvert C(E)\rvert^2 = \Big[1+\frac{V_0^2\sin^2(\bar ka)}{4E(E+V_0)}\Big]^{-1}.$$
+
+> 📌 **Индекс параметара**:
+> * $k = \sqrt{2mE}/\hbar$: таласни број изван јаме; $\bar k = \sqrt{2m(E+V_0)}/\hbar$: таласни број унутар јаме
+> * $C(E)$: пропуштена амплитуда; $T(E)$: **коефицијент трансмисије**, са $0<T\le1$
+> * **резонанције**: $T = 1$ тачно када је $\sin(\bar ka) = 0$, тј. $E_n = -V_0 + \frac{n^2\pi^2\hbar^2}{2ma^2}>0$
+
+На резонанцији је јама потпуно провидна: у њу стаје цео број полуталасних дужина, а $E_n$ се поклапа са нивоом бесконачне јаме ширине $a$ мереним од дна $-V_0$. Резонанције се систематски проучавају касније у књизи ([страница 27](27_qm_paths_semiclassics.html)).
+
+> 🔗 **Додирне тачке са математиком**: јаке границе унитарних група; оператори преплитања и унитарна еквиваленција; дисперзивне оцене и осцилаторни интеграли; Диамелова формула (варијација констаната); бутстреп аргументи и аргументи непрекидности; $L^p$ простори и Хелдерова неједнакост; развоји по уопштеним сопственим функцијама; услови спајања за ОДЈ.
+
+---
+
+## 📊 5. Збирна табела
+
+| Појам | Математички објекат | Метода / теорема | Књига |
+| :--- | :--- | :--- | :--- |
+| спектар | $\sigma(A)$: где $(A-z)^{-1}$ није ограничен | резолвента, Фуријеова трансформација | деф. 6.1 |
+| вероватноће мерења | Рисов пројектор $\chi_\Omega(A)$ | Кошијев интеграл, резидууми | §6.2 |
+| везана наспрам опадајућих стања | дискретни наспрам есенцијалних спектралних потпростора | тензорско удвостручавање, временско усредњавање | §6.4 |
+| есенцијални спектар | разливајући (Вејлови) низови | Вејл–Жислинова теорема | теор. 6.15 |
+| опадајући / конфинирајући $V$ | $\sigma_{ess} = [0,\infty)$ / чисто дискретан | Вејлови низови, Лиувил | теор. 6.16, 6.18 |
+| кристали | директни интеграл $\int^\oplus H_k\,dk$ | Блох–Флокеова трансформација, зоне | теор. 6.24 |
+| момент импулса | $\hbar^2l(l+1)$, вишеструкост $2l+1$ | оператори лествице $L_\pm$ | теор. 6.27–6.28 |
+| водоник | $E_n = -\frac{me^4Z^2}{2\hbar^2n^2}$, дегенерација $n^2$ | раздвајање променљивих, радијална ОДЈ | §7.3 |
+| хармонијски осцилатор | $\sum_i\hbar\omega_i(n_i+\frac12)$ | оператори креације/анихилације | теор. 7.5 |
+| Ландауови нивои | $\hbar\omega_b(n+\frac12)$, бесконачна вишеструкост | оператори лествице, холоморфне функције | теор. 7.13 |
+| Ахаронов–Бом | $H_{\alpha+1}\cong H_\alpha$ | калибрација плус топологија, равне конексије | §7.6 |
+| Абрикосовљева решетка | $b = \kappa^2/(2k+1)$, $n$ решења | тета-функције, квантизација флукса | теор. 7.23 |
+| енергија основног стања | $\inf\sigma(H) = \inf\langle\psi,H\psi\rangle$ | Рицов принцип, пробне функције | теор. 8.1 |
+| побуђена стања | $\lambda_n = \inf_{\dim X = n}\max_{X}\langle\psi,H\psi\rangle$ | минимакс принцип | теор. 8.4 |
+| опадање сопствених функција | $e^{\alpha\lvert x\rvert}\psi\in L^2$ | експоненцијалне тежине, комутатори | теор. 8.6 |
+| број везаних стања | $N_-(H)\le\operatorname{tr}K(0)^2$ | виријал, скалирање, Бирман–Швингер | §8.3 |
+| расејање | $\Omega^\pm$, $S = (\Omega^+)^*\Omega^-$ | Кукова метода, Диамел, дисперзивна оцена | теор. 9.2–9.3 |
+| расејање у 1D | $R(E)$, $T(E)$, резонанције | услови спајања | §9.4 |
+
+## 🧪 6. Проверите разумевање
+
+* Зашто $-\Delta$ на $L^2(\mathbb{R}^3)$ има спектар $[0,\infty)$, али нема сопствених вредности? *Фуријеова трансформација га претвара у множење са $\lvert k\rvert^2$; инверз од $\lvert k\rvert^2-\lambda$ је неограничен тачно за $\lambda\ge0$, али сфера $\lvert k\rvert^2 = \lambda$ има меру нула, па нема сопствене функције у $L^2$.*
+* Сопствене вредности водоника $E_n$ нагомилавају се у $0$. Да ли је $0$ у дискретном или у есенцијалном спектру? *У есенцијалном: то је тачка нагомилавања (заправо $\sigma_{ess} = [0,\infty)$), док је свако $E_n<0$ изолована сопствена вредност коначне вишеструкости $n^2$.*
+* Зашто је Ландауов ниво у есенцијалном спектру иако је сопствена вредност? *Његова вишеструкост је бесконачна, а дискретни спектар садржи само изоловане сопствене вредности коначне вишеструкости.*
+* Зашто дилатиране пробне функције $u_n(x) = n^{-3/2}u(x/n)$ дају бесконачно много везаних стања за $-q/\lvert x\rvert$, али не и за $-q/\lvert x\rvert^3$? *Кинетичка енергија се скалира као $n^{-2}$; потенцијал $\lvert x\rvert^{-1}$ скалира се као $n^{-1}$ и побеђује, док се $\lvert x\rvert^{-3}$ скалира као $n^{-3}$ и губи.*
+* Зашто Ахаронов–Бомов спектар зависи од $\alpha$ иако је $B = 0$ тамо где се честица креће? *Пробушена раван није просто повезана, па $A$ тамо није градијент; флукс улази као помак $\ell\to\ell-\alpha$ и битан је само по модулу $1$.*
+* Шта мора бити интеграбилно у Куковој методи и зашто Кулонов потенцијал не пролази? *$\lVert Ve^{-iH_0s}\varphi\rVert$ мора бити интеграбилно по $s$; дуж слободних путања Кулонов потенцијал опада као $1/s$, чији интеграл логаритамски дивергира.*
+</script>
+
+</body>
+</html>

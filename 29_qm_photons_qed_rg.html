@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Photons, Non-relativistic QED & the Renormalization Group</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="29_qm_photons_qed_rg.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 💡 Photons, Non-relativistic QED & the Renormalization Group
+
+> 🧭 **Part III · A Guided Reading of Gustafson & Sigal** — book chapters 21–24. Start at the [map of the book](20_qm_map.html).
+
+Until now the book quantized *particles* and kept light classical. Chapters 21–24 quantize the electromagnetic field itself, couple it to atoms, and prove what every chemistry student takes for granted: an atom in its ground state is stable, while an excited atom sooner or later emits a photon and drops to a lower level. This is the most technical part of the book. It uses infinite-dimensional Hamiltonian systems, Gaussian measures on spaces of distributions, Fock space and complex deformation, and it ends with a new method, the **spectral renormalization group**, which turns a hard spectral problem into a question about a dynamical system on a space of operators. Units: $\hbar = c = 1$ throughout.
+
+## 🧰 0. Math You Will Meet Here
+* **Variational (Gâteaux) derivative**: the derivative of a functional $F$ of a function $\varphi$ in the direction $\eta$, $\langle \partial_\varphi F, \eta\rangle = \frac{d}{ds}F(\varphi + s\eta)\big|_{s=0}$; it replaces partial derivatives when the "coordinates" are functions.
+* **Legendre transform & Poisson bracket**: the passage from Lagrangian to Hamiltonian form, exactly as for particles ([page 18](18_hamiltonian_quantum_transition.html)), with sums over coordinates replaced by integrals over space.
+* **Gaussian measures in infinite dimensions**: there is no Lebesgue measure on an infinite-dimensional space, but Gaussian measures exist; they are built from their finite-dimensional marginals ("cylinder sets").
+* **Wick (normal) ordering**: all creation operators to the left of all annihilation operators; algebraically, this is the theory of Hermite polynomials.
+* **Fock space**: the Hilbert space $\bigoplus_n S^n L^2$ of symmetric wave functions for "any number of identical particles".
+* **Direct integral (fiber decomposition)**: block-diagonalizing an operator that commutes with a group of symmetries, the way the discrete Fourier transform diagonalizes a circulant matrix.
+* **Relative boundedness & the Kato–Rellich theorem**: a perturbation that is small compared with $H_0$ keeps $H_0 + I$ self-adjoint (the infinite-dimensional analogue of "a symmetric matrix plus a small symmetric matrix is still symmetric", made delicate by unbounded operators).
+* **Complex deformation**: continue a unitary dilation analytically to complex angles; the continuous spectrum rotates away and resonances appear as complex eigenvalues.
+* **Feshbach–Schur map**: the Schur complement of a block matrix, used to remove degrees of freedom *without losing eigenvalues*; plus its "smooth" version.
+* **Dynamics on a Banach space**: fixed points, linearization, stable and unstable manifolds — the language of the renormalization group.
+
+---
+
+## 📻 1. Quantum Electro-Magnetic Field – Photons (Ch. 21)
+
+### A. The Big Idea
+To describe emission and absorption of light, the light itself must be quantum. The recipe is the one used for particles: write the classical theory as a Hamiltonian system, then replace canonical variables by operators. What is new is that a field has **infinitely many degrees of freedom**, one harmonic oscillator per wave vector $k$. In infinite dimensions the choice of representation decides whether the quantum theory makes sense at all. The book warms up with the scalar Klein–Gordon field and then treats Maxwell's equations.
+
+### B. A Field as an Infinite-Dimensional Hamiltonian System (§21.1)
+The **Klein–Gordon equation** for a real field $\varphi(x,t)$, $x\in\mathbb{R}^d$, is
+
+$$(\square + m^2)\varphi = 0, \qquad \square := \partial_t^2 - \Delta .$$
+
+Here $m \ge 0$ is a mass; for $m = 0$ this is the wave equation. It is the Euler–Lagrange equation $S'(\varphi) = 0$ of the **action**
+
+$$S(\varphi) = \int_0^T L(\varphi,\dot\varphi)\,dt, \qquad L(\varphi,\dot\varphi) = \int_{\mathbb{R}^d}\Big(\tfrac12\lvert\dot\varphi\rvert^2 - \tfrac12\lvert\nabla\varphi\rvert^2 - f(\varphi)\Big)dx .$$
+
+For general $f$ the Euler–Lagrange equation is the nonlinear Klein–Gordon equation $\square\varphi + f'(\varphi) = 0$; the choice $f(\varphi) = \tfrac12 m^2\varphi^2$ gives the linear one. The only change from [Lagrangian mechanics](17_lagrangian_mechanics_inertia.html) is that the configuration space $X$ is infinite-dimensional (for example the Sobolev space $H^1(\mathbb{R}^d)$ of functions with one square-integrable derivative) and that partial derivatives become variational ones, $-\partial_t(\partial_{\dot\varphi}L) + \partial_\varphi L = 0$.
+
+The **Legendre transform** sets $\pi := \partial_{\dot\varphi}L$ (here simply $\pi = \dot\varphi$) and $H(\varphi,\pi) := \langle\pi,\dot\varphi\rangle - L$. For Klein–Gordon this gives the energy
+
+$$H(\varphi,\pi) = \int_{\mathbb{R}^d}\Big(\tfrac12\lvert\pi\rvert^2 + \tfrac12\lvert\nabla\varphi\rvert^2 + f(\varphi)\Big)dx .$$
+
+**Thm 21.1** (assuming $\pi = \partial_{\dot\varphi}L$ can be solved uniquely for $\dot\varphi$): the Euler–Lagrange equation is equivalent to Hamilton's equations
+
+$$\dot\varphi = \partial_\pi H(\varphi,\pi), \qquad \dot\pi = -\partial_\varphi H(\varphi,\pi).$$
+
+Sanity check: $\dot\varphi = \pi$ and $\dot\pi = \Delta\varphi - f'(\varphi)$ together give back $\square\varphi + f'(\varphi) = 0$. With the **Poisson bracket**
+
+$$\{F,G\} = \int_{\mathbb{R}^d}\big(\partial_\varphi F\,\partial_\pi G - \partial_\pi F\,\partial_\varphi G\big)\,dx, \qquad \{\varphi(x),\pi(y)\} = \delta(x-y),$$
+
+every observable evolves by $\dot F = \{F,H\}$, and the point values $\varphi(x)$, $\pi(y)$ are canonical coordinates (all their other brackets vanish). A **Hamiltonian system** (Def. 21.7) is a triple $(Z,\{\cdot,\cdot\},H)$: a Banach phase space $Z$ (here $H^1\times H^1$), a Poisson bracket, and a Hamiltonian functional. The book prefers the bracket to a symplectic form because the bracket is what becomes the commutator.
+
+**Complexification (§21.1.4).** Let $C := (-\Delta + m^2)^{-1/2}$, an operator that in Fourier space multiplies by $1/\omega(k)$. For the free field ($f = \tfrac12m^2\varphi^2$) define the complex field $\alpha$ and its conjugate $\bar\alpha$:
+
+$$\alpha = \tfrac{1}{\sqrt2}\big(C^{-1/2}\varphi + i\,C^{1/2}\pi\big), \qquad \{\alpha(x),\bar\alpha(y)\} = -i\,\delta(x-y), \qquad H = \int\bar\alpha\,C^{-1}\alpha\,dx = \int\omega(k)\,\lvert\hat\alpha(k)\rvert^2\,dk .$$
+
+> 📌 **Parameter Index**:
+> * $\varphi(x)$, $\pi(x)$: field and its conjugate momentum (for Klein–Gordon $\pi = \dot\varphi$)
+> * $\omega(k) = \sqrt{\lvert k\rvert^2 + m^2}$: frequency of the mode with wave vector $k$ (the *dispersion law*)
+> * $C = (-\Delta + m^2)^{-1/2}$: the operator "multiply by $1/\omega(k)$ in Fourier space"
+> * $\hat\alpha(k)$: Fourier transform of $\alpha$, the complex amplitude of mode $k$
+
+The free Hamiltonian is now a weighted sum of squared amplitudes, $\int\omega\lvert\hat\alpha\rvert^2\,dk$. After Fourier transforming in $x$, each mode obeys $\ddot{\hat\varphi} + \omega(k)^2\hat\varphi = 0$: a free field is a **continuum of uncoupled harmonic oscillators**, and $\hat\alpha(k) = (\omega^{1/2}\hat\varphi + i\,\omega^{-1/2}\hat\pi)/\sqrt2$ is the familiar complex amplitude of each.
+
+### C. Quantization: Creation and Annihilation Operators (§21.2)
+Quantization replaces $\alpha\to a$, $\bar\alpha\to a^*$, following Dirac's rule $[\,\cdot\,,\cdot\,] = i\{\cdot,\cdot\}$:
+
+$$[a(k),a^*(k')] = \delta(k-k'), \qquad [a(k),a(k')] = [a^*(k),a^*(k')] = 0 .$$
+
+The **field Hamiltonian**, **number operator** and **field momentum** are
+
+$$H_f = \int\omega(k)\,a^*(k)a(k)\,dk, \qquad N = \int a^*(k)a(k)\,dk, \qquad P_f = \int k\,a^*(k)a(k)\,dk,$$
+
+and they commute with each other (Problem 21.10). The field operators are $\varphi = \tfrac{1}{\sqrt2}C^{1/2}(a + a^*)$ and $\pi = \tfrac{1}{i\sqrt2}C^{-1/2}(a - a^*)$, so that $[\varphi(x),\pi(y)] = i\,\delta(x-y)$. Here $a^*(k)$ ("creation") adds a quantum of momentum $k$ and energy $\omega(k)$, and $a(k)$ ("annihilation") removes one.
+
+On *which* Hilbert space do these act? For one oscillator one uses $L^2(\mathbb{R},dx)$. For infinitely many, "$L^2(\mathbb{R}^\infty,dx)$" is meaningless because there is no Lebesgue measure in infinite dimensions. (Relatedly, the Stone–von Neumann uniqueness theorem for the commutation relations fails for infinitely many degrees of freedom.) The book's solution is the **ground-state (Gaussian) representation**, which is clearest for a single oscillator.
+
+### D. Worked Example: One Oscillator in Its Ground-State Representation
+Take $h = \tfrac12(p^2 + \omega^2x^2)$ on $L^2(\mathbb{R},dx)$ with ground state $\psi_0(x) = (\omega/\pi)^{1/4}e^{-\omega x^2/2}$. The map $\psi\mapsto\psi/\psi_0$ is unitary from $L^2(dx)$ onto $L^2(d\mu)$, where $\mu$ is the Gaussian measure with mean $0$ and variance $1/(2\omega)$:
+
+$$d\mu(x) = \psi_0(x)^2\,dx = \sqrt{\omega/\pi}\;e^{-\omega x^2}\,dx .$$
+
+Conjugating $a = (2\omega)^{-1/2}(\omega x + \partial_x)$ and $a^*$ with this map (use $\psi_0'/\psi_0 = -\omega x$) gives
+
+$$a = \frac{1}{\sqrt{2\omega}}\frac{d}{dx}, \qquad a^* = -\frac{1}{\sqrt{2\omega}}\frac{d}{dx} + \sqrt{2\omega}\,x, \qquad \omega\,a^*a = -\frac12\frac{d^2}{dx^2} + \omega x\frac{d}{dx} .$$
+
+In this picture the ground state is the **constant function** $\Omega = 1$ (indeed $a\,1 = 0$), the annihilation operator is a pure derivative, and the creation operator is its adjoint with respect to $d\mu$; integration by parts against $e^{-\omega x^2}$ produces the extra term $2\omega x$. The eigenfunctions of $\omega a^*a$ are the Hermite polynomials $H_n(\sqrt\omega\,x)$ with eigenvalues $n\omega$. This is the book's formula (21.24). Nothing in it refers to $dx$, only to a Gaussian measure, and Gaussian measures *do* exist in infinite dimensions.
+
+### E. Gaussian Spaces (§21.3)
+For $r$ oscillators the same trick works on $L^2(\mathbb{R}^r,d\mu)$ with a product Gaussian. For the field, the variable $x\in\mathbb{R}^r$ becomes a field configuration $\varphi$, and the diagonal covariance becomes an operator $C$. The **Gaussian measure** $\mu_C$ with mean $0$ and covariance $C$ is defined by its finite-dimensional marginals: for test functions $f_1,\dots,f_n$, the vector $(\varphi(f_1),\dots,\varphi(f_n))$, with $\varphi(f) := \int f\varphi\,dx$, is an ordinary Gaussian on $\mathbb{R}^n$ with covariance matrix $(\langle f_i, Cf_j\rangle)_{ij}$. Consistency of these marginals extends $\mu_C$ to a genuine measure, characterized by
+
+$$\mathbb{E}\,\varphi(f) = 0, \qquad \mathbb{E}\,\varphi(f)\varphi(g) = \langle f, Cg\rangle, \qquad \mathbb{E}\,\varphi(x)\varphi(y) = C(x,y).$$
+
+$\mathbb{E}$ denotes the integral against $\mu_C$, $C(x,y)$ is the integral kernel of $C$, and the last identity is formal (point evaluations $\varphi(x)$ are not defined on distributions). **Where does the measure live?** Not on functions. As with Brownian paths (continuous but nowhere differentiable), typical field configurations are rough. The book uses the space of distributions $Q_s = \{f : (-\Delta + \lvert x\rvert^2 + 1)^{-s/2}f\in L^2\}$, with $s$ chosen so that the expected squared norm is finite:
+
+$$\mathbb{E}\,\lVert\varphi\rVert^2_{Q_s} = \operatorname{Tr}\big((-\Delta + \lvert x\rvert^2 + 1)^{-s}\,C\big) < \infty .$$
+
+This holds for $s > d$ when $C$ is bounded (the operator $(-\Delta + \lvert x\rvert^2 + 1)^{-s}$ is then trace class), and for $s > d - 1$ in the Klein–Gordon case. Polynomials in the $\varphi(f_j)$ are dense in $L^2(Q_s,d\mu_C)$.
+
+**Integration by parts** is the workhorse. Formally $d\mu_C = \text{const}\cdot e^{-\langle\varphi,C^{-1}\varphi\rangle/2}\mathcal D\varphi$, hence $\partial_\varphi\,d\mu_C = -C^{-1}\varphi\,d\mu_C$ and
+
+$$(-i\partial_\varphi)^* = -i\partial_\varphi + iC^{-1}\varphi, \qquad \pi := -i\partial_\varphi + \tfrac{i}{2}C^{-1}\varphi = \pi^* .$$
+
+So $-i\partial_\varphi$ alone is not symmetric, but its symmetrized version $\pi$ is self-adjoint on $L^2(Q_s,d\mu_C)$. A *self-adjoint* operator is the infinite-dimensional analogue of a symmetric matrix: real spectrum, a full set of (generalized) eigenvectors. In this representation $\varphi(x)$ acts by multiplication, $a(x) = C^{1/2}\partial_{\varphi(x)}$ is a derivative, $a^*(x) = -C^{1/2}\partial_{\varphi(x)} + C^{-1/2}\varphi(x)$, and $H_f = \int a^*(x)\,C^{-1}a(x)\,dx$. This is the field version of the worked example.
+
+> ⚠️ **Common confusion**: factors of $\sqrt2$. For the physical vacuum each mode has variance $1/(2\omega(k))$, as in the worked example. The book is not fully consistent about such factors between (21.24), (21.26) and (21.33). The structure matters more than these constants.
+
+### F. Wick Quantization (§21.4)
+Substituting operators naively into $H = \tfrac12\int(\pi^2 + (C^{-1}\varphi)^2)\,dx$ fails. For each mode,
+
+$$\tfrac12\big(\pi^2 + \omega^2\varphi^2\big) = \omega\,a^*a + \tfrac12\,\omega ,$$
+
+so the naive Hamiltonian is $H_f$ plus a **zero-point energy** $\tfrac12\omega(k)$ for every one of infinitely many oscillators, which adds up to $+\infty$. (The book makes this rigorous with unit boxes $B_\alpha$ in momentum space: $a_\alpha = \int_{B_\alpha}a$ satisfy $[a_\alpha,a_\beta^*] = \delta_{\alpha\beta}$, and $\sum_\alpha\omega_\alpha = \infty$.) **Wick quantization** fixes this once and for all. Expand a classical observable in $\bar\alpha$, $\alpha$ and replace them by $a^*$, $a$ with **all creation operators to the left**:
+
+$$B(\alpha,\bar\alpha) = \sum_{m,n}\int B_{mn}(x)\prod_{i=1}^{m}\bar\alpha(x_i)\prod_{i=m+1}^{m+n}\alpha(x_i)\,dx \;\longmapsto\; :\!B(a^*,a)\!: \;=\; \sum_{m,n}\int B_{mn}(x)\prod_{i=1}^{m}a^*(x_i)\prod_{i=m+1}^{m+n}a(x_i)\,dx .$$
+
+Here $x = (x_1,\dots,x_{m+n})$ and $B_{mn}$ are the coefficient functions of the power series. Every Wick monomial with an $a$ on the right kills the vacuum, so zero-point energies disappear:
+
+$$H_f = \tfrac12\int :\!\pi^2 + \lvert\nabla\varphi\rvert^2 + m^2\varphi^2\!:\,dx = \int a^*(x)\,C^{-1}a(x)\,dx, \qquad H_f\Omega = 0 .$$
+
+> 🎯 **Why a mathematician cares**: in the Gaussian picture, Wick ordering *is* the Hermite expansion. With $c = \langle f,Cf\rangle = \mathbb{E}\,\varphi(f)^2$: $:\!\varphi(f)^2\!: = \varphi(f)^2 - c$, in general $:\!\varphi(f)^n\!: = c^{n/2}\,\mathrm{He}_n\big(c^{-1/2}\varphi(f)\big)$ with the probabilists' Hermite polynomials $\mathrm{He}_n$, and $:\!e^{\varphi(f)}\!: = e^{\varphi(f) - c/2}$ (Problem 21.14). Wick powers of different degree are orthogonal; this is the **Wiener chaos** decomposition of stochastic analysis (Remark 21.19).
+
+### G. Fock Space (§21.5)
+The vacuum is $\Omega\equiv1$, the only solution of $a\Omega = 0$. **Thm 21.15**: every $F\in L^2(Q,d\mu_C)$ has a unique expansion
+
+$$F = \sum_{n=0}^{\infty}\frac{1}{\sqrt{n!}}\int F_n(x_1,\dots,x_n)\,a^*(x_1)\cdots a^*(x_n)\,\Omega\;dx_1\cdots dx_n, \qquad F_n\in L^2_{\text{sym}}(\mathbb{R}^{nd}), \qquad \lVert F\rVert^2 = \sum_n\lVert F_n\rVert^2 .$$
+
+The proof has three steps. (1) Only the symmetric part of $F_n$ contributes. (2) Different $n$ are orthogonal: commuting the $a$'s to the right gives $\langle\int F_n(a^*)^n\Omega, \int G_m(a^*)^m\Omega\rangle = \delta_{nm}\,n!\,\langle F_n,G_n\rangle$. (3) Products $\prod_j\varphi(f_j)\Omega$ are dense, and normal-ordering them shows they lie in the closed subspace of such sums, which is therefore everything. The result is a unitary isomorphism
+
+$$L^2(Q,d\mu_C)\;\cong\;\mathcal F := \bigoplus_{n=0}^{\infty}S^nL^2(\mathbb{R}^d), \qquad \mathcal F_0 = \mathbb{C}\,\Omega .$$
+
+> 📌 **Parameter Index**:
+> * $\mathcal F$: the **bosonic Fock space**; $\mathcal F_n = S^nL^2(\mathbb{R}^d)$ is the $n$-particle sector
+> * $S^n$: symmetric $n$-fold tensor power, i.e. functions $\psi_n(x_1,\dots,x_n)$ unchanged by permuting the $x_j$
+> * $\Omega$: the vacuum, the state with no particles ($\mathcal F_0 = \mathbb{C}$)
+
+Creation and annihilation operators move between sectors, and expectations become vacuum expectations, $\mathbb{E}(F) = \langle\Omega,F\Omega\rangle$:
+
+$$(a(f)\psi_n)(x_1,\dots,x_{n-1}) = \sqrt n\int\overline{f(y)}\,\psi_n(y,x_1,\dots,x_{n-1})\,dy, \qquad a^*(f)\psi_n = \sqrt{n+1}\;S(f\otimes\psi_n).$$
+
+$S$ symmetrizes the product. **Second quantization** lifts any one-particle operator $h$ to Fock space as $d\Gamma(h) := \int a^*(x)\,h\,a(x)\,dx$, which acts on $\mathcal F_n$ as $\sum_{j=1}^nh_{x_j}$ ($h$ applied to each particle in turn). Thus $N = d\Gamma(1)$, $P_f = d\Gamma(-i\nabla)$, and the Klein–Gordon Hamiltonian $H_f = d\Gamma(C^{-1})$ acts sector by sector:
+
+$$H_f = \bigoplus_{n=0}^{\infty}\sum_{j=1}^{n}\sqrt{-\Delta_{x_j} + m^2}, \qquad \sigma(H_f) = \{0\}\cup[m,\infty).$$
+
+The spectrum follows because on $\mathcal F_n$ the energy $\sum_{j=1}^n\omega(k_j)$ takes every value in $[nm,\infty)$. Physically these are free bosons of mass $m$, with a **mass gap** $m$ above the vacuum. Second quantization from the particle side is on the [mean-field & Fock page](26_qm_mean_field_fock.html).
+
+### H. Quantizing Maxwell's Equations: Photons (§21.6)
+Maxwell's equations in vacuum are
+
+$$\nabla\cdot E = 0, \qquad \nabla\times B = \partial_tE, \qquad \nabla\times E = -\partial_tB, \qquad \nabla\cdot B = 0 .$$
+
+The last two are constraints. They are solved by potentials $B = \nabla\times A$, $E = -\partial_tA - \nabla U$, which are fixed only up to a **gauge transformation** $A\mapsto A + \nabla\chi$, $U\mapsto U - \partial_t\chi$. In the **Coulomb gauge** $\nabla\cdot A = 0$ one can take $U = 0$, and everything reduces to
+
+$$\square A = 0, \qquad \nabla\cdot A = 0, \qquad S(A) = \tfrac12\int_0^T\!\!\int_{\mathbb{R}^3}\big(\lvert\dot A\rvert^2 - \lvert\nabla\times A\rvert^2\big)\,dx\,dt .$$
+
+This is a wave equation for a **transverse** (divergence-free) vector field, derived from the action $S(A)$. Repeating the Klein–Gordon steps gives a phase space of pairs of transverse fields $(A,E)$ with $-E$ conjugate to $A$, the energy $H = \tfrac12\int(\lvert E\rvert^2 + \lvert B\rvert^2)\,dx$, and brackets in which $\delta(x-y)$ is replaced by the kernel of the **transverse projection**
+
+$$T = 1 - \nabla\Delta^{-1}\nabla\cdot, \qquad \widehat T_{ij}(k) = \delta_{ij} - \frac{k_ik_j}{\lvert k\rvert^2} .$$
+
+$T$ removes the gradient part of a vector field (Helmholtz decomposition); in Fourier space it projects onto the plane orthogonal to $k$. Hamilton's equations take the compact form
+
+$$\dot\Phi = J_T\,\partial_\Phi H(\Phi), \qquad \Phi = (A,E), \qquad J_T = \begin{pmatrix} 0 & -T\\ T & 0\end{pmatrix},$$
+
+whose first row reproduces $\dot A = -TE = -E$ (Problem 21.21: this system is equivalent to Maxwell's equations). Quantization is the Klein–Gordon story with $m = 0$, so $C = (-\Delta)^{-1/2}$, and with vector-valued transverse operators. Choose two **polarization vectors** $e_\lambda(k)\perp k$, $\lambda = \pm1$. Then $[a_\lambda(k),a^*_{\lambda'}(k')] = \delta_{\lambda\lambda'}\delta(k-k')$ and, in the book's normalization,
+
+$$H_f = \sum_{\lambda=\pm1}\int\lvert k\rvert\,a^*_\lambda(k)a_\lambda(k)\,dk, \qquad A(x) = \sum_{\lambda=\pm1}\int\big(e^{ik\cdot x}a_\lambda(k) + e^{-ik\cdot x}a^*_\lambda(k)\big)\,e_\lambda(k)\,\frac{dk}{\sqrt{\omega(k)}} .$$
+
+The quanta are **photons**: massless bosons with $\omega(k) = \lvert k\rvert$ and two polarizations. Now $\sigma(H_f) = [0,\infty)$, and the vacuum eigenvalue $0$ sits *at the bottom of the continuous spectrum*, with no gap. This single fact causes most of the difficulties in Chapters 23–24.
+
+> 🎯 **Why a mathematician cares**: in covariant form (§22.1), $E$ and $B$ combine into a 2-form $F$ on Minkowski space. $dF = 0$ makes $F = dA$ exact, and the remaining equations read $d^*F = J$ with the 4-current $J = (\rho, j)$. So $A$ is a connection on a $U(1)$-bundle and $F$ is its curvature, the same geometry as the Berry connection on the [Born–Oppenheimer page](24_qm_born_oppenheimer_berry.html), and gauge transformations are changes of local trivialization.
+
+> 🔗 **Math touch-points**: calculus of variations in infinite dimensions; Hamiltonian systems on Banach spaces; Fourier analysis; Gaussian measures, cylinder sets and Wiener chaos (probability); Hermite polynomials; symmetric tensor algebras; Helmholtz decomposition; differential forms and $U(1)$ connections.
+
+---
+
+## ⚛️ 2. Standard Model of Non-relativistic Matter and Radiation (Ch. 22)
+
+### A. The Big Idea
+Couple quantum charged particles (electrons, with the nuclei held fixed) to the quantized field of Chapter 21. The result is **non-relativistic quantum electrodynamics (QED)**, already used by Fermi in his 1932 review of radiation theory. It is the quantization of Newton's equations with the Lorentz force coupled to Maxwell's equations, and the book calls it the most general quantum theory obtained by quantizing a classical system.
+
+### B. The Classical Starting Point (§22.1)
+For $n$ particles with masses $m_i$, charges $e_i$ and positions $x_i(t)$:
+
+$$m_i\ddot x_i = e_i\big(E + \dot x_i\times B\big)(x_i,t), \qquad \nabla\cdot E = \rho, \qquad \nabla\times B = \partial_tE + j ,$$
+
+together with the two homogeneous Maxwell equations. The charge and current densities are $\rho = \sum_ie_i\,\delta(x - x_i)$ and $j = \sum_ie_i\,\dot x_i\,\delta(x - x_i)$. These are the Euler–Lagrange equations of $S = S_p + S_{em} + S_{int}$, where $S_p = \int\sum_i\frac{m_i}{2}\lvert\dot x_i\rvert^2dt$, $S_{em} = \tfrac12\iint(\lvert\dot A + \nabla U\rvert^2 - \lvert\nabla\times A\rvert^2)$, and the coupling is
+
+$$S_{int} = \int_0^T\!\!\int_{\mathbb{R}^3}\big(-\rho\,U + j\cdot A\big)\,dx\,dt .$$
+
+Two ideas are worth extracting:
+* **Gauge invariance.** Under $A\mapsto A + \nabla\chi$, $U\mapsto U - \partial_t\chi$, the action changes by $\iint(\rho\,\partial_t\chi + j\cdot\nabla\chi)$. Integration by parts turns this into a boundary term plus $-\iint\chi\,(\partial_t\rho + \nabla\cdot j)$, and **charge conservation** $\partial_t\rho + \nabla\cdot j = 0$ kills the latter. So gauge symmetry and charge conservation are two sides of one coin.
+* **Elimination of $U$.** No $\dot U$ appears, so $U$ is not dynamical. In Coulomb gauge, varying $U$ gives $-\Delta U = \rho$. Solving this and substituting turns all $U$-terms into the **Coulomb potential** $V_{coul}(x) = \frac12\sum_{i\ne j}\frac{e_ie_j}{4\pi\lvert x_i - x_j\rvert}$ (in units where $\alpha = e^2/4\pi$), plus an infinite self-energy, which is dropped.
+
+With the canonical momenta $k_i = m_i\dot x_i + e_iA(x_i)$ the classical Hamiltonian is
+
+$$H = \sum_i\frac{1}{2m_i}\big(k_i - e_iA(x_i)\big)^2 + V_{coul}(x) + \tfrac12\int\big(\lvert E\rvert^2 + \lvert B\rvert^2\big)\,dx .$$
+
+### C. The Quantum Hamiltonian and the Ultraviolet Cut-off (§22.2)
+Quantize particles ($k_i\to p_i = -i\nabla_{x_i}$) and field together on $\mathcal H_{part}\otimes\mathcal H_f = L^2(\mathbb{R}^{3n})\otimes\mathcal F$:
+
+$$H = \sum_{i=1}^{n}\frac{1}{2m_i}\big(p_i - e_iA(x_i)\big)^2 + V_{coul}(x) + H_f .$$
+
+This is **minimal coupling**: replace each momentum $p$ by the covariant momentum $p - eA$ and add the field energy $H_f$. It is justified by the gauge principle, which makes the global phase symmetry of the particles local. As it stands, however, $H$ is meaningless: its domain contains no nonzero vector, because $A(x)$ is too rough. The one-photon part of $A(x)\Omega$ has squared norm proportional to $\int d^3k/\lvert k\rvert = \infty$. The remedy is an **ultraviolet cut-off**:
+
+$$A_\chi(x) = \int\big(e^{ik\cdot x}a(k) + \text{h.c.}\big)\,\frac{\chi(k)}{\sqrt{\omega(k)}}\,dk, \qquad H_{e\kappa} = \sum_{j=1}^{n}\frac{1}{2m_j}\big(p_j - e_jA_\chi(x_j)\big)^2 + V_{coul}(x) + H_f .$$
+
+> 📌 **Parameter Index**:
+> * $p_j = -i\nabla_{x_j}$: momentum operator of particle $j$; $m_j$ its **bare** mass, $e_j$ its charge
+> * $a(k) = \sum_\lambda e_\lambda(k)a_\lambda(k)$: photon annihilation operator (vector-valued, transverse); "h.c." means the Hermitian conjugate term
+> * $\chi(k)$: smooth cut-off function, $\approx1$ for $\lvert k\rvert\lesssim\kappa$, decaying beyond (its inverse Fourier transform $\check\chi$ is a smeared $\delta$-function)
+> * $V_{coul}$: Coulomb interaction between the particles (and with the fixed nuclei)
+
+$H_{e\kappa}$ is the **standard model of non-relativistic QED**. Physically one wants $\alpha^2m_{el}\ll\kappa\ll m_{el}$. The cut-off energy must exceed atomic energies (of order $\alpha^2m_{el}c^2\approx27$ eV) but stay below the electron rest energy $m_{el}c^2\approx511$ keV, where pair creation makes a non-relativistic theory wrong. The masses $m_j$ are **bare** masses, and the observed mass depends on $m$ and $\kappa$ (§G below). Quantizing in different gauges gives unitarily equivalent theories.
+
+### D. Translation Invariance and the Fiber Decomposition (§22.2.1–22.2.2)
+Shifting all particles and the field by the same $y$ commutes with $H_{e\kappa}$. These shifts form a unitary representation of $\mathbb{R}^3$ generated by the **total momentum**:
+
+$$T_y = e^{iy\cdot P_{tot}}, \qquad P_{tot} = \sum_jp_j\otimes\mathbf 1_f + \mathbf 1_{part}\otimes P_f, \qquad [H_{e\kappa},P_{tot}] = 0 .$$
+
+This is Noether's theorem in operator form: a symmetry gives a conserved quantity. A conserved quantity that commutes with $H$ lets one **block-diagonalize** $H$ by a Fourier transform in the center of mass. With $x'$ the particle coordinates relative to the center of mass, the map
+
+$$(U\Psi)_P(x') = \int_{\mathbb{R}^3}e^{i(P - P_f)\cdot y}\,\Psi(x' + y)\,dy, \qquad UH_{e\kappa}U^{-1} = \int_{\mathbb{R}^3}^{\oplus}H_{e\kappa}(P)\,dP$$
+
+is unitary (Lemma 1, proved by Fourier inversion). Here $\Psi(x' + y)$ means every particle is shifted by $y$, and $\int^\oplus$ means that $H$ acts separately on each fiber of fixed total momentum $P$. For a **single electron** ($n = 1$) no relative coordinate is left, each fiber is a copy of Fock space, and
+
+$$H(P) = \frac{1}{2m}\big(P - P_f - eA_\chi\big)^2 + H_f, \qquad A_\chi := A_\chi(0).$$
+
+Sanity check: without photons the fiber decomposition is just the Fourier transform, and $H(P) = \lvert P\rvert^2/2m$ is a number. With photons the electron can hand part of its momentum to the field, so $P - P_f$ is the electron's share and each fiber stays infinite-dimensional.
+
+### E. Rescaling: Two Roles of the Charge (§22.3)
+The charge enters twice: in the Coulomb potential, which binds the atom, and in the coupling to photons. Rescaling particle positions and photon momenta to atomic scales ($x\to x/\alpha$, $k\to\alpha^2k$, nuclei fixed) shows that $H_{e\kappa}$ is unitarily equivalent to $\alpha^2H(\varepsilon)$, where
+
+$$H(\varepsilon) = \sum_{j=1}^{n}\frac{1}{2m}\big(i\nabla_{x_j} + \varepsilon A_\chi(x_j)\big)^2 + V(x) + H_f, \qquad \varepsilon = 2\sqrt\pi\,\alpha^{3/2}\approx2\cdot10^{-3} .$$
+
+> 📌 **Parameter Index**:
+> * $\alpha = e^2/4\pi\approx1/137$: the fine-structure constant
+> * $\varepsilon$: the small **photon coupling** after rescaling
+> * $V(x)$: the rescaled Coulomb potential, now of order one; from here on any real $V$ with $V\in L^2 + L^\infty_\epsilon$ (an $L^2$ part plus an arbitrarily small bounded part)
+> * $H_{part} = -\sum_j\frac{1}{2m}\Delta_{x_j} + V$: the atom alone, self-adjoint under this condition on $V$
+
+The Coulomb interaction now sits inside $V$ at full strength, while the photon coupling $\varepsilon$ is tiny. The study of $H(\varepsilon)$ for small $\varepsilon$ is the theme of the rest of the book.
+
+### F. Self-adjointness: Relative Bounds and the Pull-through Formula (§22.3.1, §22.5)
+**Thm 22.1.** *If $\varepsilon$ is small enough, $H(\varepsilon)$ is self-adjoint on $D(H(0))$ and bounded below.* Take $n = m = 1$ and split
+
+$$H(\varepsilon) = H(0) + I(\varepsilon), \qquad H(0) = H_{part}\otimes\mathbf 1 + \mathbf 1\otimes H_f, \qquad I(\varepsilon) = -\varepsilon\,p\cdot A_\chi(x) + \tfrac12\varepsilon^2A_\chi(x)^2 ,$$
+
+where $\nabla\cdot A_\chi = 0$ was used to move $p$ past $A_\chi$. The heart of the proof is one inequality. For $a(f) = \int\overline{f(k)}\,a(k)\,dk$, Cauchy–Schwarz and $\int\omega(k)\lVert a(k)\psi\rVert^2dk = \langle\psi,H_f\psi\rangle$ give
+
+$$\lVert a(f)\psi\rVert\le\int\lvert f\rvert\,\lVert a(k)\psi\rVert\,dk\le\Big(\int\frac{\lvert f\rvert^2}{\omega}\,dk\Big)^{1/2}\lVert H_f^{1/2}\psi\rVert, \qquad \lVert a^*(f)\psi\rVert^2 = \lVert a(f)\psi\rVert^2 + \lVert f\rVert^2\lVert\psi\rVert^2 .$$
+
+The second identity is the commutation relation. With the cut-off both $\int\lvert\chi\rvert^2/\omega^2$ and $\int\lvert\chi\rvert^2/\omega$ are finite, so $\lVert A_\chi(x)(H_f + 1)^{-1/2}\rVert\le c$: **the field is controlled by the square root of the field energy**. Two further tricks finish the job. For a positive operator $B$, $\lVert B^{1/2}\psi\rVert^2 = \langle\psi,B\psi\rangle$, which turns the inequalities $H_{part}\le H(0)$ and $H_f\le H(0) + c'$ into norm bounds on square roots. And $\lVert p\,\psi\rVert\le c\,\lVert(H_{part} + c')^{1/2}\psi\rVert$ controls the momentum. "Sandwiching" each piece of $I(\varepsilon)$ between two factors $(H(0) + c')^{-1/2}$ then gives the **form bound** (Prop. 22.2) and, in the appendix, the **operator bound** (Prop. 22.3):
+
+$$\lvert\langle\psi,I(\varepsilon)\psi\rangle\rvert\le c\,\varepsilon\,\big(\langle\psi,H(0)\psi\rangle + \lVert\psi\rVert^2\big), \qquad \lVert I(\varepsilon)\psi\rVert\le c\,\varepsilon\,\big(\lVert H(0)\psi\rVert + \lVert\psi\rVert\big) .$$
+
+The **Kato–Rellich theorem** (G&S Thm 2.9) says: if $H_0$ is self-adjoint, $I$ is symmetric and $\lVert I\psi\rVert\le a\lVert H_0\psi\rVert + b\lVert\psi\rVert$ with $a < 1$, then $H_0 + I$ is self-adjoint on $D(H_0)$. Proof idea: $\lVert I(H_0 - i\lambda)^{-1}\rVert\le a + b/\lvert\lambda\rvert < 1$ for large $\lambda$, so $H_0 + I - i\lambda$ is invertible by a Neumann series. Here $a = c\varepsilon < 1$ for small $\varepsilon$; the form bound feeds the analogous form version (G&S Thm 2.11). (The book notes that other methods, Kato's inequality in the Gaussian representation or path integrals, give self-adjointness for *all* $\varepsilon$.)
+
+The appendix also needs bounds on products $a(g)a(f)$ (for the $A^2$ term). The tool is the **pull-through formula**, valid for bounded piecewise continuous $f$:
+
+$$a(k)\,f(H_f) = f\big(H_f + \omega(k)\big)\,a(k), \qquad f(H_f)\,a^*(k) = a^*(k)\,f\big(H_f + \omega(k)\big) .$$
+
+It says that removing a photon of momentum $k$ lowers the field energy by exactly $\omega(k)$. Proof idea: on $n$-photon states $f(H_f)\prod_ja^*(k_j)\Omega = f\big(\sum_j\omega(k_j)\big)\prod_ja^*(k_j)\Omega$. Sanity check with $f(\lambda) = \lambda$: $H_fa^*(k)\Omega = \omega(k)a^*(k)\Omega = a^*(k)(H_f + \omega(k))\Omega$. The formula is used constantly in Chapters 23–24.
+
+### G. Mass Renormalization (§22.4)
+What is the mass of an electron that drags a cloud of photons along? Classically, for $h = K(k) + V(x)$ with the kinetic energy $K$ minimal at $k = 0$, Hamilton's equations give $\dot x = \nabla K(k)\approx K''(0)k$, hence $\ddot x\approx K''(0)F$ with $F = -\nabla V$. So **mass is the inverse Hessian of the dispersion relation at zero momentum**, $m = K''(0)^{-1}$. Quantum mechanically, take one electron with bare mass $m$, its fiber Hamiltonians $H(P)$, and the energy of the "dressed" electron with total momentum $P$:
+
+$$E(P) := \inf\sigma\big(H(P)\big), \qquad m_{ren} := \frac{1}{\partial^2_{\lvert P\rvert}E(0)} .$$
+
+$E$ is rotation-invariant with a minimum at $P = 0$. In polar form $\operatorname{Hess}E(P) = \big(1 - \hat P\hat P^{T}\big)\frac{\partial_{\lvert P\rvert}E}{\lvert P\rvert} + \hat P\hat P^{T}\,\partial^2_{\lvert P\rvert}E$ with $\hat P = P/\lvert P\rvert$, and since $\partial_{\lvert P\rvert}E(0) = 0$ both terms tend to $\partial^2_{\lvert P\rvert}E(0)$, so the Hessian at $0$ is $\partial^2_{\lvert P\rvert}E(0)$ times the identity. Sanity check: at $e = 0$ the ground state of $H(P)$ is $\Omega$ and $E(P) = \lvert P\rvert^2/2m$ for $\lvert P\rvert < m$, so $m_{ren} = m$. The slow dressed electron moves with velocity $v = \nabla_PE(P)\approx P/m_{ren}$. The cited works (Bach–Chen–Fröhlich–Sigal, Chen, Chen–Fröhlich–Pizzo) prove that $E(P)$ is twice differentiable at $0$ and compute $m_{ren}$ to order $e^3$. Inverting $m_{ren} = m_{ren}(m,\kappa)$ makes the bare mass the one free parameter of the theory.
+
+> 🔗 **Math touch-points**: calculus of variations and Noether's theorem; gauge invariance; direct integrals and unitary representations of $\mathbb{R}^3$; Fourier analysis; relative boundedness and Kato–Rellich (perturbation theory of unbounded operators); Hessians of the dispersion relation.
+
+---
+
+## 🌈 3. Theory of Radiation (Ch. 23)
+
+### A. The Big Idea
+Two experimental facts must come out of $H(\varepsilon)$: (a) an atom in its lowest state is **stable** and localized; (b) an atom in an excited state, left alone in the vacuum, eventually **emits a photon** and drops to the ground state. Mathematically, (a) says that $H(\varepsilon)$ has a ground state, and (b) says that near the excited energies there are *no* eigenvalues, only **resonances** (metastable states).
+
+### B. Spectrum of the Uncoupled System (§23.1)
+At $\varepsilon = 0$ the atom and the field do not talk to each other. By the HVZ theorem, $\sigma(H_{part})$ consists of eigenvalues $E_0 < E_1\le\dots$ below a continuum ($[0,\infty)$ in the book's simplified picture). The field has $\sigma(H_f) = \{0\}\cup[0,\infty)$, with the simple eigenvalue $0$ belonging to the vacuum. Separation of variables gives eigenvectors $\psi_j\otimes\Omega$ (atom in state $j$, no photons) and generalized eigenvectors $\psi_j\otimes a^*(k_1)\cdots a^*(k_s)\Omega$ with energies $E_j + \sum_i\omega(k_i)$. Hence
+
+$$H(0) = H_{part}\otimes\mathbf 1 + \mathbf 1\otimes H_f, \qquad \sigma\big(H(0)\big) = \{E_j\}_{j\ge0}\;\cup\;\bigcup_{j\ge0}[E_j,\infty)\;\cup\;[0,\infty).$$
+
+```
+  BEFORE coupling: spectrum of H(0)      (energy grows to the right)
+
+  E0 ●════════════════════════════════════════════════════  [E0, ∞)
+          E1 ●════════════════════════════════════════════  [E1, ∞)
+                 E2 ●═════════════════════════════════════  [E2, ∞)
+                                   0 ═════════════════════  [0, ∞)
+
+  ●  eigenvalue: atom in state j, no photons
+  ═  branch:     atom in state j + photons of any energy
+
+  AFTER coupling: complex-deformed H(ε,θ), second sheet
+
+  E0(ε) ●            ground state: still a real eigenvalue
+          E1(ε) − iΓ1/2 ×    excited state → resonance, lifetime ~ 1/Γ1
+                 E2(ε) − iΓ2/2 ×
+```
+
+Every eigenvalue sits at the **threshold** (left end) of its own branch, and the excited ones $E_1, E_2,\dots$ are **embedded** in the continuum $[E_0,\infty)$. Without coupling, each state is stationary forever. Once the coupling is on, the state "excited atom, no photon" has the same energy as states "lower atom + one photon" and can decay into them. Standard perturbation theory needs *isolated* eigenvalues, so it applies to none of these, not even the ground state.
+
+### C. Complex Deformation and Resonances (§23.2)
+Resonances are defined by **complex deformation** (book §17.1; see the [semiclassics & resonances page](27_qm_paths_semiclassics.html)). Dilate the particles and the photons:
+
+$$U_\theta = U_{p\theta}\otimes U_{f\theta}, \qquad (U_{p\theta}\psi)(x) = e^{3n\theta/2}\psi(e^\theta x), \qquad U_{f\theta}\,a^\#(f)\,U_{f\theta}^{-1} = a^\#(u_\theta f), \quad (u_\theta f)(k) = e^{-3\theta/2}f(e^{-\theta}k) .$$
+
+Here $a^\#$ stands for $a$ or $a^*$, and $U_{f\theta}$ is the "second quantization" of the one-photon dilation $u_\theta$; as a consequence $U_{f\theta}H_fU_{f\theta}^{-1} = e^{-\theta}H_f$. Assume **(A)**: $V(e^\theta x)$ continues analytically in $\theta$ as a bounded operator from $D(\Delta)$ (true for Coulomb, where $V(e^\theta x) = e^{-\theta}V(x)$), and choose an analytic cut-off such as $\chi(k) = e^{-\lvert k\rvert^2}$. Then $H(\varepsilon,\theta) := U_\theta H(\varepsilon)U_\theta^{-1}$ extends to an analytic family of type A for $\lvert\operatorname{Im}\theta\rvert < \theta_0$ (fixed domain, $\theta\mapsto H(\varepsilon,\theta)\psi$ analytic). Concretely, in $I(\varepsilon)$ one replaces $a^\#(k)\to e^{-3\theta/2}a^\#(k)$ and, in the coupling functions only, $k\to e^{-\theta}k$, $x\to e^\theta x$; these expressions make sense for complex $\theta$. For $\operatorname{Im}\theta > 0$:
+* the continuous spectrum rotates into the lower half-plane, e.g. $\sigma(e^{-\theta}H_f) = \{0\}\cup e^{-i\operatorname{Im}\theta}[0,\infty)$;
+* the real eigenvalues of $H(\varepsilon,\theta)$ are exactly the eigenvalues of $H(\varepsilon)$;
+* the complex eigenvalues lie in the lower half-plane and are locally independent of $\theta$.
+
+The link to physics is the **Combes argument**. For real $\theta$, unitarity gives
+
+$$\big\langle\Psi,(H(\varepsilon) - z)^{-1}\Phi\big\rangle = \big\langle\Psi_{\bar\theta},(H(\varepsilon,\theta) - z)^{-1}\Phi_\theta\big\rangle, \qquad \Psi_\theta = U_\theta\Psi .$$
+
+For a dense set of "analytic" vectors, continue the right side analytically first in $\theta$ (into $\operatorname{Im}\theta > 0$) and then in $z$ across the real axis. The complex eigenvalues of $H(\varepsilon,\theta)$ are then **poles of the resolvent's matrix elements on the second Riemann sheet**. These poles are the **resonances**; physically they appear as bumps in scattering cross-sections. Note what the deformation does to the picture: each branch $[E_j,\infty)$ becomes a ray $E_j + e^{-i\operatorname{Im}\theta}[0,\infty)$ pointing downwards, so $E_1, E_2,\dots$ are no longer embedded. Each one is still the tip of its own ray, however, which is why a new method is needed.
+
+### D. The Main Result (Thm 23.1)
+**Theorem 23.1.** Let $\varepsilon\ne0$ be small, assume (V), and for (ii)–(iii) also (A). Then:
+* (i) $H(\varepsilon)$ has a **unique ground state** $\psi_\varepsilon$; it tends to $\psi_0\otimes\Omega$ as $\varepsilon\to0$ and is exponentially localized in the particle coordinates.
+* (ii) $H(\varepsilon)$ has **no other bound states**: the excited states $\psi_j\otimes\Omega$, $j\ge1$, are unstable. This uses a technical **Fermi Golden Rule** condition, which holds except in degenerate cases.
+* (iii) The excited eigenvalues $E_j$, $j\ge1$, turn into **resonances** of $H(\varepsilon)$.
+
+In formulas, with $\psi_0$ the ground state of $H_{part}$ and some $\delta > 0$:
+
+$$H(\varepsilon)\psi_\varepsilon = E_0(\varepsilon)\psi_\varepsilon, \qquad \psi_\varepsilon\xrightarrow{\ \varepsilon\to0\ }\psi_0\otimes\Omega, \qquad \lVert e^{\delta\lvert x\rvert}\psi_\varepsilon\rVert < \infty, \qquad E_j\ \leadsto\ \lambda_j(\varepsilon) = E_j(\varepsilon) - \tfrac{i}{2}\Gamma_j .$$
+
+A resonance $\lambda = E - i\Gamma/2$ describes a state that survives for a time of order $1/\Gamma$ and then decays (in the time evolution, $e^{-i\lambda t}$ has modulus $e^{-\Gamma t/2}$). The shift of the real part is the **Lamb shift**, measured by Lamb and Retherford in 1947 (Lamb received the 1955 Nobel Prize in Physics). To leading order $\Gamma_j$ is of order $\varepsilon^2$ and is given by **Fermi's Golden Rule**: $2\pi$ times the squared matrix elements of the interaction between "atom in state $j$, no photon" and "atom in a lower state + one photon" of the same total energy. Condition (ii) is that this number is positive.
+
+### E. Strategy of the Proof (§23.4)
+The book proves (i); (ii)–(iii) follow by running the same machinery on $H(\varepsilon,\theta)$. The ground-state energy sits at the bottom of a continuum, so only the atom's ground state $\psi_0$ and **low-energy photons** really matter. The first idea is to compress $H$ to that subspace,
+
+$$H\mapsto QHQ, \qquad Q = P_0\otimes E_{[0,\rho]}(H_f),$$
+
+where $P_0$ projects onto $\psi_0$ and $E_{[0,\rho]}(H_f)$ keeps only photon states of total energy $\le\rho$. This map is linear but destroys the spectrum. The **Feshbach–Schur map** (the [atoms & perturbation page](23_qm_atoms_perturbation.html), book §11.1) projects *without* losing spectral information, at the price of being nonlinear in $H$. The plan has three steps:
+
+1. **Pauli–Fierz transformation**: a unitary change of variables that improves the coupling at small photon momenta (the "infrared").
+2. **Elimination** of excited atomic states and of photons with energy $\ge\rho_0$ by the smooth Feshbach–Schur map. The output $H_0(\varepsilon,z)$ acts only on low-energy photon space.
+3. **Renormalization group** (Chapter 24): repeat elimination plus rescaling, shell by shell, down to energy $0$.
+
+### F. The Generalized Pauli–Fierz Transformation (§23.5)
+Take $n = m = 1$ and conjugate by a unitary built from the field:
+
+$$H_\varepsilon := e^{-i\varepsilon F(x)}H(\varepsilon)\,e^{i\varepsilon F(x)}, \qquad F(x) = \sum_\lambda\int\Big(\overline{f_{x,\lambda}(k)}\,a_\lambda(k) + f_{x,\lambda}(k)\,a^*_\lambda(k)\Big)\frac{d^3k}{\sqrt{\lvert k\rvert}} ,$$
+
+with $f_{x,\lambda}(k) = e^{-ik\cdot x}\frac{\chi(k)}{\sqrt{\lvert k\rvert}}\,\varphi\big(\lvert k\rvert^{1/2}e_\lambda(k)\cdot x\big)$, where $\varphi$ is bounded and smooth with $\varphi'(0) = 1$. A unitary conjugation does not change the spectrum. Two algebraic facts do the computation. Conjugating the momentum shifts it, $e^{-i\varepsilon F}p\,e^{i\varepsilon F} = p + \varepsilon\nabla_xF$, which replaces $A_\chi$ by $A_1 = A_\chi - \nabla F$. For the field energy, the **commutator expansion** stops after two terms, because $[F,[F,H_f]]$ is an ordinary function of $x$ (it contains no $a$ or $a^*$):
+
+$$e^{-i\varepsilon F}H_f\,e^{i\varepsilon F} = H_f - i\varepsilon\,[F,H_f] - \frac{\varepsilon^2}{2}\,\big[F,[F,H_f]\big] .$$
+
+The first commutator gives the new interaction $\varepsilon G(x)$, the second an extra potential. The result is $H_\varepsilon = \tfrac12(p - \varepsilon A_1(x))^2 + V_\varepsilon(x) + H_f + \varepsilon G(x)$, and the point is that the new coupling functions **vanish at small photon momenta**:
+
+$$\lvert\chi_{\lambda,x}(k)\rvert\le\text{const}\cdot\min\big(1,\sqrt{\lvert k\rvert}\,\langle x\rangle\big), \qquad \langle x\rangle = (1 + \lvert x\rvert^2)^{1/2} .$$
+
+Here $\chi_{\lambda,x}(k)$ is the coupling function of the new vector potential $A_1$; the original one, $e_\lambda(k)e^{-ik\cdot x}\chi(k)$, does not vanish at $k = 0$. The classical Pauli–Fierz choice $f = \chi(k)\,e_\lambda(k)\cdot x$ is a gauge transformation that trades the $p\cdot A$ coupling for an $x\cdot E$ (dipole) coupling. The electric field couples to soft photons more weakly than $A$, by a factor $\lvert k\rvert$, but $x\cdot E$ grows with $\lvert x\rvert$. The bounded function $\varphi$ keeps the gain at small $k$ without the growth at large $x$. Section 4.C shows why the extra $\sqrt{\lvert k\rvert}$ is decisive.
+
+### G. Eliminating Degrees of Freedom: the Smooth Feshbach–Schur Map (§23.6–23.8)
+The **smooth Feshbach–Schur map** replaces the projections $P$, $\bar P = 1 - P$ by a smooth **partition of unity** $P^2 + \bar P^2 = 1$. For $H = H_0 + I$ put $H_{\bar P} := H_0 + \bar PI\bar P$ and
+
+$$F_P(H - z) := H_0 - z + PIP - PI\bar P\,(H_{\bar P} - z)^{-1}\,\bar PIP, \qquad Q := P - \bar P(H_{\bar P} - z)^{-1}\bar PIP .$$
+
+It is defined when $IP$ and $PI$ are bounded and $H_{\bar P} - z$ is invertible on $\operatorname{Ran}\bar P$. **Thm 23.4**: $H$ and $F_P(H - z) + z$ are **isospectral at $z$** (Def. 23.3), meaning
+
+$$z\in\sigma(H)\iff z\in\sigma\big(F_P(H - z) + z\big), \qquad H\psi = z\psi\iff F_P(H - z)\varphi = 0, \quad \varphi = P\psi, \ \psi = Q\varphi .$$
+
+Choose $P_\rho = P_0\otimes\chi_\rho(H_f)$, where $\chi_\rho$ is a smooth cut-off equal to $1$ for $H_f\le\tfrac34\rho$ and $0$ for $H_f > \rho$. **Thm 23.5**: if $\lvert\varepsilon\rvert\ll\rho\le E_1 - E_0$, the map is defined and isospectral for all $z$ with $\operatorname{Re}z\le E_0 + \rho/4$. Invertibility comes from a **gap argument**. On $\operatorname{Ran}\bar P_\rho$ either the atom is excited (energy $\ge E_1$) or the photons carry energy $\ge\tfrac34\rho$, so
+
+$$\bar P\,(H_{0\varepsilon} - z)\,\bar P\ \ge\ \tfrac13(\delta + H_f)\,\bar P^2, \qquad \delta\ge\rho ,$$
+
+where $H_{0\varepsilon}$ is the unperturbed part of $H_\varepsilon$. The interaction $I$ is then handled by a **symmetric resolvent sandwich** (Prop. 23.10): with $R := \bar P(H_{0\varepsilon} - z)^{-1}$, which commutes with $\bar P$,
+
+$$\bar P\big(H_{\bar P} - z\big)\bar P = R^{-1/2}\,\big(1 + K\big)\,R^{-1/2}, \qquad K = R^{1/2}\,I\,R^{1/2}, \qquad \lVert K\rVert\le\tfrac12 \ \Rightarrow\ \big\lVert\bar P(H_{\bar P} - z)^{-1}\bar P\big\rVert\le2\lVert R\rVert\le\frac{6}{\rho} .$$
+
+Splitting $R$ symmetrically puts half of the "large" operator on each side of $I$. The relative bounds of §2.F then show $\lVert K\rVert\le C\varepsilon/\rho$, which is $\le\tfrac12$ when $\lvert\varepsilon\rvert\ll\rho$, and $1 + K$ is inverted by a Neumann series; $\lVert R\rVert\le3/\delta\le3/\rho$ comes from the gap estimate.
+
+Since $P_0$ has rank one, the output acts on the **photon space** only:
+
+$$H_0(\varepsilon,z) = \big\langle\psi_0,\,F_{P_{\rho_0}}(H_\varepsilon - z)\,\psi_0\big\rangle_{part}\Big|_{\operatorname{Ran}E_{[0,\rho_0]}(H_f)} .$$
+
+**Thm 23.6** brings it to *generalized normal (Wick) form*:
+
+$$H_0(\varepsilon,z) = h_{0,00}(H_f) + \sum_{r+s\ge1}\chi_{\rho_0}H_{0,rs}\chi_{\rho_0}, \qquad H_{0,rs} = \int\prod_{j=1}^{r}a^*(k_j)\;h_{0,rs}(H_f,k)\prod_{i=r+1}^{r+s}a(k_i)\,d^{r+s}k .$$
+
+$H_{0,rs}$ creates $r$ photons and annihilates $s$; its coupling function $h_{0,rs}$ depends on $z$ analytically, is small (powers of $\varepsilon$ relative to $\rho_0$), and carries the crucial factor $\sum_i\omega(k_i)^{1/2}$ inherited from Pauli–Fierz. The proof expands the resolvent in a Neumann series and moves every $a$ to the right and every $a^*$ to the left, using the commutation relations and the pull-through formula; a careful partial resummation avoids combinatorial blow-up. The norms of such terms are controlled by the **key bound** (Prop. 23.11):
+
+$$\big\lVert E_{[0,\rho]}(H_f)\,H_{rs}\,E_{[0,\rho]}(H_f)\big\rVert^2\le\rho^{\,r+s}\int_{\Omega_{rs}(\rho)}\frac{\sup_\mu\lvert h_{rs}(\mu,k)\rvert^2}{\prod_{j=1}^{r+s}\omega(k_j)}\,d^{r+s}k ,$$
+
+where $\Omega_{rs}(\rho)$ is the set where the created photons, and separately the annihilated ones, have total energy $\le\rho$. It is the multi-photon version of the Cauchy–Schwarz estimate of §2.F. Its first consequence is already sharp (**Thm 23.7**): if the ground state of $H_{part}$ is non-degenerate, then
+
+$$E_0(\varepsilon) := \inf\sigma\big(H(\varepsilon)\big) = E_0 + \Delta_0E + O\big(\varepsilon^{9/5}\big), \qquad \Delta_0E = O(\varepsilon^2),$$
+
+where the energy shift $\Delta_0E$ is explicitly computable.
+
+Iterating (Chapter 24) shows that for every $n$, $H_\varepsilon$ is isospectral, on a disc of radius $\rho^n$, to $E^{(n)} + w^{(n)}H_f + O(\varepsilon^2\rho^n)$. The interaction fades as one zooms in on the ground-state energy, a property called **infrared asymptotic freedom** (Remark 23.8).
+
+### H. Existence of the Ground State (§23.9)
+Rescale photon energies so that the window $[0,\rho_0]$ becomes $[0,1]$:
+
+$$S_\rho\big(a^\#(k)\big) = \rho^{-3/2}a^\#(\rho^{-1}k), \qquad S_\rho(H_f) = \rho H_f, \qquad H^{(0)}(\varepsilon,z) := \rho_0^{-1}S_{\rho_0}\big(H_0(\varepsilon,z)\big).$$
+
+$H^{(0)}$ satisfies the hypotheses of the main RG theorem (Thm 24.1). So it has a simple eigenvalue $\lambda^{(0)}(\varepsilon,z)$ near $0$, and the rest of its spectrum lies in a cone to the right. Solving $\lambda^{(0)}(\varepsilon,z) = 0$ for $z$ (uniquely, thanks to analyticity in $z$) gives $z = E_0(\varepsilon)$, a simple eigenvalue at the bottom of $\sigma(H_\varepsilon)$. The eigenvector is rebuilt with the map $Q$ and transported back by $e^{i\varepsilon F(x)}$.
+
+> 🔗 **Math touch-points**: spectra of tensor products, $\sigma(A\otimes1 + 1\otimes B) = \overline{\sigma(A) + \sigma(B)}$; analytic families of operators and complex deformation; meromorphic continuation and Riemann sheets; unitary (canonical) transformations; Schur complements; Neumann series; Cauchy–Schwarz estimates on Fock space.
+
+---
+
+## 🔍 4. Renormalization Group (Ch. 24)
+
+### A. The Big Idea
+In physics the renormalization group (RG) is associated with Kenneth Wilson (Nobel Prize 1982). Here it is a **method of spectral analysis**, developed by Bach, Fröhlich and Sigal in the late 1990s. Instead of studying one hard operator, one studies a **map on a space of operators**:
+
+1. collect all Hamiltonians of a certain form into a **Banach space** $\mathcal B$;
+2. build a map $R_\rho$ on $\mathcal B$ that is **isospectral**, **removes photons with energies in $[\rho,1]$**, and rescales so that the remaining window $[0,\rho]$ looks like $[0,1]$ again;
+3. read off spectral information from the **dynamics** of the iterates $R_\rho^n$: orbits flow towards very simple operators $wH_f$, whose spectrum is obvious.
+
+### B. A Banach Space of Operators (§24.1–24.2)
+The operators act on $\mathcal H_{red} = \operatorname{Ran}E_{[0,1]}(H_f)$ and have generalized normal form
+
+$$H = h_{00}(H_f) + \sum_{r+s\ge1}\chi_1H_{rs}\chi_1, \qquad H_{rs} = \int\prod_{j=1}^{r}a^*(k_j)\;h_{rs}(H_f,k_1,\dots,k_{r+s})\prod_{i=r+1}^{r+s}a(k_i)\,d^{r+s}k .$$
+
+An operator is identified with its sequence of **coupling functions** $(h_{rs})$; the identification is one-to-one. This makes the operators points of a Banach space $\mathcal B_{\xi\nu}$:
+
+$$\lVert H\rVert_{\xi\nu} = \sum_{r+s\ge0}\xi^{-(r+s)}\lVert h_{rs}\rVert_\nu, \qquad H = E\cdot\mathbf 1 + T(H_f) + W, \qquad E = \langle\Omega,H\Omega\rangle = h_{00}(0) .$$
+
+> 📌 **Parameter Index**:
+> * $h_{rs}(\mu,k)$: coupling function of the term with $r$ creation and $s$ annihilation operators; $\mu\in[0,1]$ is the value of $H_f$
+> * $\lVert h_{rs}\rVert_\nu$: sup-norm of $h_{rs}$ and $\partial_\mu h_{rs}$, weighted by $\omega(k_j)^{-\nu}$ (finite only if $h_{rs}$ vanishes like $\omega^\nu$ for soft photons)
+> * $\xi < 1$: penalizes terms with many photons
+> * $E\cdot\mathbf 1$: the constant (vacuum) part; $T(H_f) = h_{00}(H_f) - h_{00}(0)$ with $T(0) = 0$; $W = \sum_{r+s\ge1}\chi_1H_{rs}\chi_1$: the interaction
+> * $\chi_\rho = \chi_\rho(H_f)$: smooth cut-off to photon energies $\lesssim\rho$
+
+Non-self-adjoint operators are allowed, which is needed for resonances. Neighbourhoods of the free operator $H_f$ are described by **polydiscs**
+
+$$\mathcal D(\alpha,\beta,\gamma) = \Big\{H\in\mathcal B_{\xi\nu}:\ \lvert E\rvert\le\alpha,\ \ \sup_{r\ge0}\lvert T'(r) - 1\rvert\le\beta,\ \ \lVert W\rVert_{\xi\nu}\le\gamma\Big\}.$$
+
+### C. Scaling: Relevant, Marginal, Irrelevant
+Under the rescaling $\rho^{-1}S_\rho$ of §3.H, the coupling functions transform as
+
+$$\rho^{-1}S_\rho\big(H_{rs}\big) = \int(a^*)^r\,h^{(\rho)}_{rs}\,a^s, \qquad h^{(\rho)}_{rs}(H_f,k) = \rho^{\frac32(r+s) - 1}\,h_{rs}(\rho H_f,\rho k) .$$
+
+Each $a^\#$ contributes $\rho^{-3/2}$, each $dk$ contributes $\rho^3$, and the prefactor $\rho^{-1}$ undoes the shrinking of the energy window. Consequently:
+* $E\cdot\mathbf 1\mapsto\rho^{-1}E\cdot\mathbf 1$: **expands**, a *relevant* direction;
+* $wH_f\mapsto wH_f$: **invariant**, a *marginal* direction;
+* $W\mapsto$ an operator of norm $\le\rho^\nu\lVert W\rVert$: **contracts**, an *irrelevant* direction.
+
+Accordingly $\mathcal B_{\xi\nu} = \mathbb{C}\cdot\mathbf 1\oplus\mathcal T\oplus\mathcal W$ splits into expanding, essentially invariant and contracting parts; $\mathcal T$ splits further into $\mathbb{C}\cdot H_f$ and a contracting remainder.
+
+**Worked example: why Pauli–Fierz was necessary.** Take a one-photon term $\int a^*(k)\,h(k)\,dk$ with $h(k)\sim\lvert k\rvert^\beta$ near $k = 0$. Substituting $k = \rho q$:
+
+$$\rho^{-1}S_\rho\Big(\int a^*(k)\,h(k)\,dk\Big) = \rho^{-1}\rho^{-3/2}\rho^{3}\int a^*(q)\,h(\rho q)\,dq = \rho^{\frac12 + \beta}\int a^*(q)\,h(q)\,dq .$$
+
+For the raw QED coupling $h\sim\lvert k\rvert^{-1/2}$ (from $A$), the exponent is $0$. The interaction is then **marginal** and never dies out under RG: this is the infrared problem in a nutshell. After the Pauli–Fierz transformation $h\sim\lvert k\rvert^0$, the exponent is $\tfrac12$, and each RG step multiplies the interaction by $\sqrt\rho$. That single half-power makes the whole construction converge.
+
+### D. The Decimation Map is the (Smooth) Feshbach–Schur Map (§24.3)
+Let $\chi^2 + \bar\chi^2 = 1$ be a partition of unity, $\tau$ a linear projection on operators whose image commutes with $\chi$ and $\bar\chi$, with $\tau(\mathbf 1) = \mathbf 1$ and $\bar\tau = 1 - \tau$. Put $H_0 = \tau(H)$, $W = \bar\tau(H)$ and $H_{\tau,\bar\chi} = H_0 + \bar\chi W\bar\chi$. The **smooth Feshbach–Schur map** and its companion are
+
+$$F_{\tau,\chi}(H) = H_0 + \chi W\chi - \chi W\bar\chi\,H_{\tau,\bar\chi}^{-1}\,\bar\chi W\chi, \qquad Q_{\tau,\chi}(H) = \chi - \bar\chi\,H_{\tau,\bar\chi}^{-1}\,\bar\chi W\chi .$$
+
+The hypotheses are that $H_{\tau,\bar\chi}$ is boundedly invertible on $\operatorname{Ran}\bar\chi$ and that $W\chi$, $\chi W$ extend to bounded operators. **Thm 24.4 (isospectrality)**:
+
+$$\text{(i) } H\psi = 0\Rightarrow F_{\tau,\chi}(H)\,\chi\psi = 0; \quad \text{(ii) } F_{\tau,\chi}(H)\varphi = 0\Rightarrow H\,Q_{\tau,\chi}(H)\varphi = 0; \quad \text{(iii) } \dim\operatorname{Null}H = \dim\operatorname{Null}F_{\tau,\chi}(H).$$
+
+Moreover (iv) $H$ is boundedly invertible if and only if $F_{\tau,\chi}(H)$ is (on $\operatorname{Ran}\chi$), and self-adjointness is preserved. The engine is the identity $H\,Q_{\tau,\chi}(H) = \chi\,F_{\tau,\chi}(H)$, from which (ii) is immediate. If $\chi = P$ is a projection and $\tau = 0$, everything collapses to the ordinary Feshbach–Schur map of the [atoms & perturbation page](23_qm_atoms_perturbation.html):
+
+$$F_P(H) = P\big(H - H\bar P\,(\bar PH\bar P)^{-1}\,\bar PH\big)P .$$
+
+**Worked example (2×2).** For $H = \begin{pmatrix} a & b\\ b & d\end{pmatrix}$ and $P$ the projection on the first coordinate, $F_P(H - \lambda) = (a - \lambda) - \frac{b^2}{d - \lambda}$, the **Schur complement**. Since $\det(H - \lambda) = (d - \lambda)\,F_P(H - \lambda)$, $\lambda$ is an eigenvalue exactly when this $1\times1$ "effective Hamiltonian" vanishes, and $Q$ returns the eigenvector $(1, -b/(d - \lambda))$. With $a = 0$, $d = 2$, $b = 0.1$, solving $-\lambda - \frac{0.01}{2 - \lambda} = 0$ gives $\lambda = 1 - \sqrt{1.01}\approx-0.00499$, while second-order perturbation theory gives $-b^2/d = -0.005$. The map is *exact*, but nonlinear in $\lambda$.
+
+For the RG one takes $\tau(H) = h_{00}(H_f)$ and $\chi = \chi_\rho(H_f)$. The result is the **decimation map** $F_\rho$, which eliminates photon energies between $\rho$ and $1$. **Lemma 24.5** (for $0 < \rho < 1$, $\nu\le\tfrac12$, $\xi\le(4\pi)^{-1/2}$): the polydisc $\mathcal D(\rho/8, 1/8, \rho/8)$ lies in its domain. The proof is a one-liner worth remembering. Where $\bar\chi_\rho\ne0$ we have $H_f\ge\tfrac34\rho$, so
+
+$$\operatorname{Re}h_{00}(r)\ \ge\ r(1 - \beta) - \alpha\ \ge\ \tfrac34\rho\cdot\tfrac78 - \tfrac18\rho\ \ge\ \tfrac12\rho \qquad (r\ge\tfrac34\rho),$$
+
+and an interaction of norm $\le\rho/8$ cannot close this gap.
+
+### E. The Renormalization Map (§24.4)
+The **renormalization map** is decimation followed by rescaling:
+
+$$R_\rho := \rho^{-1}S_\rho\circ F_\rho\big|_{\operatorname{Ran}E_{[0,1]}(H_f)}, \qquad R_\rho\big(wH_f + z\mathbf 1\big) = wH_f + \rho^{-1}z\,\mathbf 1 .$$
+
+$\rho R_\rho(H)$ and $H$ are isospectral at $0$ (up to the rescaling). The second formula says that $\mathbb{C}H_f$ is a **line of fixed points** and $\mathbb{C}\cdot\mathbf 1$ an **unstable direction**. Sharp Feshbach–Schur maps compose well, $F_{P_1}\circ F_{P_2} = F_{P_1P_2}$ for commuting projections (Prop. 24.9), so $R_{\rho_2}\circ R_{\rho_1} = R_{\rho_1\rho_2}$: a semigroup, hence the name "group". Smooth ones compose this way only under extra conditions. As in any nonlinear dynamics, first **linearize** at a fixed point: $\partial R_\rho(wH_f)\,\xi = \rho^{-1}S_\rho(\xi)$, so the linear flow just applies the scaling of §4.C. **Thm 24.7** (for $0 < \rho < 1/2$, $\alpha,\beta\le\rho/8$, $\gamma\ll1$) says the full nonlinear map is a small perturbation of this:
+
+$$R_\rho - \rho^{-1}\epsilon_0:\ \mathcal D(\alpha,\beta,\gamma)\longrightarrow\mathcal D\big(c\gamma^2/\rho,\ \beta + c\gamma^2/\rho,\ c\rho^\nu\gamma\big), \qquad \epsilon_0(H) = \langle\Omega,H\Omega\rangle .$$
+
+Subtracting $\rho^{-1}\epsilon_0$ tames the expanding direction. The linearization would give $(0,\beta,\rho^\nu\gamma)$: the interaction $\gamma$ shrinks geometrically, and the nonlinear corrections are only quadratic in $\gamma$.
+
+### F. RG Dynamics and Spectra (§24.5)
+**Theorem 24.1.** Let $\mathcal D_s = \mathcal D(0,\beta_0,\gamma_0)$, i.e. operators of the form above with $h_{00}(0) = 0$, where $\beta_0$, $\gamma_0$ are sufficiently small. Then there is an analytic map $e:\mathcal D_s\to D(0,c\gamma_0^2)$ such that $e(H)$ is a simple eigenvalue of $H$ and
+
+$$\sigma(H)\subset e(H) + S, \qquad S = \big\{w\in\mathbb{C}:\ \operatorname{Re}w\ge0,\ \lvert\operatorname{Im}w\rvert\le\tfrac13\operatorname{Re}w\big\},$$
+
+and $e(H)\in\mathbb{R}$ if $H = H^*$. In words: there is exactly one eigenvalue at the tip of a thin cone that contains the rest of the spectrum. The proof is a **stable-manifold (shooting) argument**:
+
+```
+  vacuum energy <Ω, H Ω>   (relevant: multiplied by 1/ρ at every step)
+       ▲
+       │      λ < e: orbit escapes upward
+       │    ↗
+       │  ●───►───●───►───●───►───●───►  τ·H_f    λ = e: orbit reaches the fixed line
+       │ H−λ
+       │    ↘
+       │      λ > e: orbit escapes downward
+       └──────────────────────────────────────────►  w·H_f : line of fixed points (marginal)
+
+  interaction W (irrelevant): multiplied by at most ρ^ν at every step
+```
+
+**Tuning the relevant direction.** Shift the spectral parameter and consider $H - \lambda$. The vacuum part of $R^n_\rho(H - \lambda)$ is blown up by $\rho^{-1}$ at every step, so for a generic $\lambda$ the orbit escapes. Let $e_n$ be the unique zero of $\lambda\mapsto\langle\Omega,R^n_\rho(H - \lambda)\Omega\rangle$ in a small disc. Then
+
+$$\lvert e_n - e_{n-1}\rvert\le2\alpha_n\rho^n, \qquad e(H) := \lim_{n\to\infty}e_n ,$$
+
+where $(\alpha_n,\beta_n,\gamma_n)$ are the iterates of the polydisc radii under Thm 24.7. So $e(H)$ is the only $\lambda$ whose orbit stays bounded forever. The operators tuned this way form a codimension-one **local stable manifold** of the fixed-point line $\mathbb{C}H_f$; their orbits converge to a fixed point $\tau H_f$. The directions $\mathbb{C}\cdot\mathbf 1$, $\mathbb{C}H_f$ and $\mathcal T + \mathcal W$ are tangent to the unstable, fixed-point and stable manifolds.
+
+**The eigenvector is an infinite product.** Let $H^{(n)} = R^n_\rho(H - e)$, $Q^{(n)} = Q_{\tau,\chi}(H^{(n)})$, and let $\Gamma_\rho$ be the unitary rescaling behind $S_\rho$. The identity $HQ = \chi F(H)$ becomes the intertwining relation $H^{(n-1)}Q^{(n-1)}\Gamma_\rho^* = \rho\,\Gamma_\rho^*\chi_1H^{(n)}$, hence
+
+$$\Psi_k := Q^{(0)}\Gamma_\rho^*Q^{(1)}\Gamma_\rho^*\cdots Q^{(k-1)}\Omega, \qquad \lVert(H - e)\Psi_k\rVert\le2\gamma_k\to0, \qquad \lVert\Psi_\infty - \Omega\rVert\le\frac{32\gamma_0}{\rho}\,e^{32\gamma_0/\rho} .$$
+
+The convergence $\Psi_k\to\Psi_\infty$ is a **telescoping estimate**: since $\Omega = \Gamma_\rho^*\chi_\rho\Omega$, the vectors $\Psi_{k+1}$ and $\Psi_k$ differ only in the last factor ($Q^{(k)}$ instead of $\chi_\rho$), and $\lVert Q^{(j)} - \chi_\rho\rVert\le16\gamma_j/\rho$ gives $\lVert\Psi_{k+1} - \Psi_k\rVert\le\frac{16\gamma_k}{\rho}\prod_{j<k}\big(1 + \frac{16\gamma_j}{\rho}\big)\le\frac{16\gamma_k}{\rho}e^{32\gamma_0/\rho}$, using $\prod(1 + \lambda_j)\le e^{\sum\lambda_j}$ and $\sum_j\gamma_j\le2\gamma_0$. The bound on $\lVert\Psi_\infty - \Omega\rVert$ is $< 1$, so $\Psi_\infty\ne0$, and continuity gives $H\Psi_\infty = e\,\Psi_\infty$. Each factor $Q^{(j)}$ "dresses" the vacuum with the photons of one energy shell.
+
+**No spectrum below $e$** (self-adjoint case). The function $\lambda\mapsto\langle\Omega,R^n_\rho(H - \lambda)\Omega\rangle$ decreases with slope at most $-\tfrac45\rho^{-n}$. So for $\lambda$ slightly below $e$ the $n$-th renormalized operator is positive and invertible, and isospectrality carries this back to $H - \lambda$, giving $\sigma(H)\subset[e,\infty)$.
+
+> 🎯 **Why a mathematician cares**: the RG converts a **spectral problem** (an eigenvalue at the edge of continuous spectrum, where perturbation theory fails) into a **dynamical problem** (a hyperbolic fixed-point set, a stable manifold, contraction estimates). The eigenvalue is the coordinate that puts the operator on the stable manifold, and the eigenvector is the product of the "dressing" maps along the orbit. Applied to Chapter 23 this gives the ground state of an atom coupled to light; applied to the complex-deformed $H(\varepsilon,\theta)$ (operators in $\mathcal B$ need not be self-adjoint), it gives the resonances.
+
+> 🔗 **Math touch-points**: Banach spaces of operators and analytic maps between them; Schur complements; dynamical systems (fixed points, linearization, stable and unstable manifolds); scaling dimensions and power counting; infinite products and telescoping estimates.
+
+---
+
+## 📊 5. Summary Table
+
+| Concept | Mathematical object | Method / theorem | Book |
+| :--- | :--- | :--- | :--- |
+| Classical field as Hamiltonian system | $(Z,\{\cdot,\cdot\},H)$, $Z = H^1\times H^1$ | Legendre transform, Thm 21.1 | §21.1 |
+| Free quantum field | $H_f = \int\omega(k)\,a^*(k)a(k)\,dk$ | continuum of oscillators, CCR | §21.2 |
+| Gaussian space | $L^2(Q_s,d\mu_C)$, $\mathbb{E}\,\varphi(f)\varphi(g) = \langle f,Cg\rangle$ | cylinder sets, integration by parts | §21.3 |
+| Wick ordering | $:\!B(a^*,a)\!:$ | removes zero-point energy; Hermite polynomials | §21.4 |
+| Fock space | $\mathcal F = \bigoplus_nS^nL^2(\mathbb{R}^d)$ | Thm 21.15 | §21.5 |
+| Photons | $a_\lambda(k)$, $\omega(k) = \lvert k\rvert$, $\sigma(H_f) = [0,\infty)$ | Coulomb gauge, transverse projection $T$ | §21.6 |
+| Non-relativistic QED | $\sum_j\frac{1}{2m}(p_j - eA_\chi(x_j))^2 + V + H_f$ | minimal coupling, UV cut-off | §22.2 |
+| Fiber decomposition | $\int^\oplus H(P)\,dP$ | Fourier transform in the center of mass | §22.2.2 |
+| Self-adjointness | $H(0) + I(\varepsilon)$ | relative bounds, pull-through, Kato–Rellich | §22.3, §22.5 |
+| Pull-through formula | $a(k)f(H_f) = f(H_f + \omega(k))a(k)$ | check on $n$-photon states | §22.5 |
+| Renormalized mass | $m_{ren} = (\partial^2_{\lvert P\rvert}E(0))^{-1}$ | Hessian of the dispersion relation | §22.4 |
+| Resonances | complex eigenvalues of $H(\varepsilon,\theta)$ | complex deformation, Combes argument | §23.2 |
+| Infrared improvement | $e^{-i\varepsilon F}H(\varepsilon)e^{i\varepsilon F}$ | Pauli–Fierz transformation, commutator expansion | §23.5 |
+| Elimination of degrees of freedom | $H_0(\varepsilon,z)$ on $\operatorname{Ran}E_{[0,\rho_0]}(H_f)$ | smooth Feshbach–Schur, resolvent sandwich, key bound | §23.6–23.11 |
+| Ground state stable, excited states decay | Thm 23.1 | Pauli–Fierz + Feshbach–Schur + RG | §23.3–23.9 |
+| Decimation | $F_{\tau,\chi}(H)$, $HQ = \chi F(H)$ | smooth Feshbach–Schur, Thm 24.4 | §24.3 |
+| Renormalization map | $R_\rho = \rho^{-1}S_\rho\circ F_\rho$ | fixed points, linearization, Thm 24.7 | §24.4 |
+| Spectrum from RG | $e(H)$, $\sigma(H)\subset e(H) + S$ | stable manifold, Thm 24.1 | §24.5 |
+
+---
+
+## 🧪 6. Check Your Understanding
+
+* Why can't the quantum field live on "$L^2(\mathbb{R}^\infty,dx)$", and what replaces it? — *There is no Lebesgue measure in infinite dimensions; one uses the Gaussian (ground-state) measure $\mu_C$, in which the vacuum is the constant function $1$.*
+* What exactly does Wick ordering remove from the free Hamiltonian? — *The zero-point energies $\tfrac12\omega(k)$ of infinitely many oscillators, whose sum is infinite; afterwards $H_f\Omega = 0$.*
+* Why is even the ground state of the uncoupled atom-plus-field system not an isolated eigenvalue? — *Photons are massless, $\sigma(H_f) = [0,\infty)$, so $E_0$ is the threshold of the continuum $[E_0,\infty)$.*
+* How is a resonance detected mathematically? — *As a complex eigenvalue of the complex-deformed $H(\varepsilon,\theta)$, $\operatorname{Im}\theta > 0$, i.e. a pole of continued resolvent matrix elements on the second sheet.*
+* Under the RG map, which terms are relevant, marginal and irrelevant? — *The constant $E\cdot\mathbf 1$ (multiplied by $\rho^{-1}$), $wH_f$ (fixed), and the photon-number-changing terms $W$ (shrunk by $\rho^\nu$).*
+* Why is the Pauli–Fierz transformation needed before the RG? — *A one-photon coupling $h\sim\lvert k\rvert^\beta$ scales like $\rho^{1/2 + \beta}$; for raw QED $\beta = -\tfrac12$ (marginal), after Pauli–Fierz $\beta = 0$ (irrelevant).*
+* How is the eigenvalue $e(H)$ found in Thm 24.1? — *By tuning $\lambda$ so that the orbit of $H - \lambda$ stays on the stable manifold: $e = \lim e_n$, $e_n$ the zero of the vacuum coordinate after $n$ steps.*
+
+---
+
+## 📚 7. Further Reading
+
+* S. J. Gustafson, I. M. Sigal, *Mathematical Concepts of Quantum Mechanics*, 3rd ed., Universitext, Springer (2020), Chapters 21–24.
+* E. Fermi, "Quantum theory of radiation", *Rev. Mod. Phys.* 4 (1932) 87–132.
+* J. Glimm, A. Jaffe, *Quantum Physics: A Functional Integral Point of View*, Springer (1981).
+* V. Bach, J. Fröhlich, I. M. Sigal, "Quantum electrodynamics of confined nonrelativistic particles", *Adv. Math.* 137 (1998) 205–298 and 299–395.
+* V. Bach, Th. Chen, J. Fröhlich, I. M. Sigal, "Smooth Feshbach map and operator-theoretic renormalization group methods", *J. Funct. Anal.* 203 (2003) 44–92.
+* V. Bach, Th. Chen, J. Fröhlich, I. M. Sigal, "The renormalized electron mass in non-relativistic quantum electrodynamics", *J. Funct. Anal.* 243 (2007) 426–535.
+* J. Fröhlich, M. Griesemer, I. M. Sigal, "Spectral renormalization group analysis", *Rev. Math. Phys.* 21 (2009) 511–548.
+* I. M. Sigal, "Ground state and resonances in the standard model of the non-relativistic quantum electrodynamics", *J. Stat. Phys.* 134 (2009) 899–939.
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 💡 Фотони, нерелативистичка QED и ренормализациона група
+
+> 🧭 **Део III · Вођено читање Густафсона и Сигала (Gustafson & Sigal)** — поглавља 21–24 књиге. Почните од [мапе књиге](20_qm_map.html).
+
+До сада је књига квантовала *честице*, а светлост задржавала класичном. Поглавља 21–24 квантују сâмо електромагнетно поље, спрежу га са атомима и доказују оно што сваки студент хемије узима здраво за готово: атом у основном стању је стабилан, док побуђени атом пре или касније емитује фотон и пада на нижи ниво. Ово је најтехничкији део књиге. Користи бесконачнодимензионе хамилтоновске системе, Гаусове мере на просторима дистрибуција, Фоков простор и комплексну деформацију, а завршава се новом методом, **спектралном ренормализационом групом**, која тежак спектрални проблем претвара у питање о динамичком систему на простору оператора. Јединице: $\hbar = c = 1$ свуда.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Варијациони извод (Гатоов, Gâteaux)**: извод функционала $F$ од функције $\varphi$ у правцу $\eta$, $\langle \partial_\varphi F, \eta\rangle = \frac{d}{ds}F(\varphi + s\eta)\big|_{s=0}$; он замењује парцијалне изводе када су „координате“ функције.
+* **Лежандрова трансформација и Пуасонова заграда**: прелаз са лагранжевског на хамилтоновски облик, тачно као код честица ([страна 18](18_hamiltonian_quantum_transition.html)), при чему се суме по координатама замењују интегралима по простору.
+* **Гаусове мере у бесконачној димензији**: на бесконачнодимензионом простору не постоји Лебегова мера, али Гаусове мере постоје; граде се из својих коначнодимензионих маргинала („цилиндрични скупови“).
+* **Виково (нормално) уређење (Wick)**: сви оператори креације лево од свих оператора анихилације; алгебарски, то је теорија Ермитових (Hermite) полинома.
+* **Фоков простор**: Хилбертов простор $\bigoplus_n S^n L^2$ симетричних таласних функција за „произвољан број идентичних честица“.
+* **Директни интеграл (разлагање на влакна)**: блок-дијагонализација оператора који комутира са групом симетрија, на исти начин на који дискретна Фуријеова трансформација дијагонализује циркулантну матрицу.
+* **Релативна ограниченост и Като–Релихова (Kato–Rellich) теорема**: пертурбација која је мала у поређењу са $H_0$ оставља $H_0 + I$ самоадјунгованим (бесконачнодимензиони аналогон тврђења „симетрична матрица плус мала симетрична матрица је и даље симетрична“, које неограничени оператори чине деликатним).
+* **Комплексна деформација**: унитарна дилатација се аналитички продужава на комплексне углове; непрекидни спектар се ротацијом склања у страну, а резонанције се појављују као комплексне сопствене вредности.
+* **Фешбах–Шурово (Feshbach–Schur) пресликавање**: Шуров комплемент блок-матрице, којим се уклањају степени слободе *без губитка сопствених вредности*; уз то и његова „глатка“ верзија.
+* **Динамика на Банаховом (Banach) простору**: фиксне тачке, линеаризација, стабилне и нестабилне многострукости — језик ренормализационе групе.
+
+---
+
+## 📻 1. Квантно електромагнетно поље – фотони (гл. 21)
+
+### А. Основна идеја
+Да би се описали емисија и апсорпција светлости, и сама светлост мора бити квантна. Рецепт је исти као за честице: класична теорија се запише као хамилтоновски систем, а затим се канонске променљиве замене операторима. Ново је то што поље има **бесконачно много степени слободе**, по један хармонијски осцилатор за сваки таласни вектор $k$. У бесконачној димензији избор репрезентације одлучује о томе да ли квантна теорија уопште има смисла. Књига се загрева скаларним Клајн–Гордоновим (Klein–Gordon) пољем, а затим прелази на Максвелове (Maxwell) једначине.
+
+### Б. Поље као бесконачнодимензиони хамилтоновски систем (§21.1)
+**Клајн–Гордонова једначина** за реално поље $\varphi(x,t)$, $x\in\mathbb{R}^d$, гласи
+
+$$(\square + m^2)\varphi = 0, \qquad \square := \partial_t^2 - \Delta .$$
+
+Овде је $m \ge 0$ маса; за $m = 0$ ово је таласна једначина. То је Ојлер–Лагранжева једначина $S'(\varphi) = 0$ за **дејство**
+
+$$S(\varphi) = \int_0^T L(\varphi,\dot\varphi)\,dt, \qquad L(\varphi,\dot\varphi) = \int_{\mathbb{R}^d}\Big(\tfrac12\lvert\dot\varphi\rvert^2 - \tfrac12\lvert\nabla\varphi\rvert^2 - f(\varphi)\Big)dx .$$
+
+За опште $f$ Ојлер–Лагранжева једначина је нелинеарна Клајн–Гордонова једначина $\square\varphi + f'(\varphi) = 0$; избор $f(\varphi) = \tfrac12 m^2\varphi^2$ даје линеарну. Једина разлика у односу на [лагранжевску механику](17_lagrangian_mechanics_inertia.html) јесте то што је конфигурациони простор $X$ бесконачнодимензион (на пример Собољевљев (Sobolev) простор $H^1(\mathbb{R}^d)$ функција са једним квадратно интеграбилним изводом) и што парцијални изводи постају варијациони, $-\partial_t(\partial_{\dot\varphi}L) + \partial_\varphi L = 0$.
+
+**Лежандрова трансформација** уводи $\pi := \partial_{\dot\varphi}L$ (овде просто $\pi = \dot\varphi$) и $H(\varphi,\pi) := \langle\pi,\dot\varphi\rangle - L$. За Клајн–Гордоново поље ово даје енергију
+
+$$H(\varphi,\pi) = \int_{\mathbb{R}^d}\Big(\tfrac12\lvert\pi\rvert^2 + \tfrac12\lvert\nabla\varphi\rvert^2 + f(\varphi)\Big)dx .$$
+
+**Теор. 21.1** (под претпоставком да се $\pi = \partial_{\dot\varphi}L$ може једнозначно решити по $\dot\varphi$): Ојлер–Лагранжева једначина је еквивалентна Хамилтоновим једначинама
+
+$$\dot\varphi = \partial_\pi H(\varphi,\pi), \qquad \dot\pi = -\partial_\varphi H(\varphi,\pi).$$
+
+Провера: $\dot\varphi = \pi$ и $\dot\pi = \Delta\varphi - f'(\varphi)$ заједно враћају $\square\varphi + f'(\varphi) = 0$. Са **Пуасоновом заградом**
+
+$$\{F,G\} = \int_{\mathbb{R}^d}\big(\partial_\varphi F\,\partial_\pi G - \partial_\pi F\,\partial_\varphi G\big)\,dx, \qquad \{\varphi(x),\pi(y)\} = \delta(x-y),$$
+
+свака опсервабла еволуира по $\dot F = \{F,H\}$, а вредности у тачкама $\varphi(x)$, $\pi(y)$ су канонске координате (све остале њихове заграде се анулирају). **Хамилтоновски систем** (деф. 21.7) је тројка $(Z,\{\cdot,\cdot\},H)$: Банахов фазни простор $Z$ (овде $H^1\times H^1$), Пуасонова заграда и хамилтонијански функционал. Књига заграду претпоставља симплектичкој форми, јер управо заграда постаје комутатор.
+
+**Комплексификација (§21.1.4).** Нека је $C := (-\Delta + m^2)^{-1/2}$, оператор који у Фуријеовом простору множи са $1/\omega(k)$. За слободно поље ($f = \tfrac12m^2\varphi^2$) дефинишемо комплексно поље $\alpha$ и њему конјуговано поље $\bar\alpha$:
+
+$$\alpha = \tfrac{1}{\sqrt2}\big(C^{-1/2}\varphi + i\,C^{1/2}\pi\big), \qquad \{\alpha(x),\bar\alpha(y)\} = -i\,\delta(x-y), \qquad H = \int\bar\alpha\,C^{-1}\alpha\,dx = \int\omega(k)\,\lvert\hat\alpha(k)\rvert^2\,dk .$$
+
+> 📌 **Индекс параметара**:
+> * $\varphi(x)$, $\pi(x)$: поље и њему конјугован импулс (за Клајн–Гордоново поље $\pi = \dot\varphi$)
+> * $\omega(k) = \sqrt{\lvert k\rvert^2 + m^2}$: фреквенција мода са таласним вектором $k$ (*закон дисперзије*)
+> * $C = (-\Delta + m^2)^{-1/2}$: оператор „помножи са $1/\omega(k)$ у Фуријеовом простору“
+> * $\hat\alpha(k)$: Фуријеова трансформација од $\alpha$, комплексна амплитуда мода $k$
+
+Слободни хамилтонијан је сада тежинска сума квадрата амплитуда, $\int\omega\lvert\hat\alpha\rvert^2\,dk$. После Фуријеове трансформације по $x$, сваки мод задовољава $\ddot{\hat\varphi} + \omega(k)^2\hat\varphi = 0$: слободно поље је **континуум неспрегнутих хармонијских осцилатора**, а $\hat\alpha(k) = (\omega^{1/2}\hat\varphi + i\,\omega^{-1/2}\hat\pi)/\sqrt2$ је добро позната комплексна амплитуда сваког од њих.
+
+### В. Квантизација: оператори креације и анихилације (§21.2)
+Квантизација замењује $\alpha\to a$, $\bar\alpha\to a^*$, по Дираковом (Dirac) правилу $[\,\cdot\,,\cdot\,] = i\{\cdot,\cdot\}$:
+
+$$[a(k),a^*(k')] = \delta(k-k'), \qquad [a(k),a(k')] = [a^*(k),a^*(k')] = 0 .$$
+
+**Хамилтонијан поља**, **оператор броја** и **импулс поља** су
+
+$$H_f = \int\omega(k)\,a^*(k)a(k)\,dk, \qquad N = \int a^*(k)a(k)\,dk, \qquad P_f = \int k\,a^*(k)a(k)\,dk,$$
+
+и они међусобно комутирају (задатак 21.10). Оператори поља су $\varphi = \tfrac{1}{\sqrt2}C^{1/2}(a + a^*)$ и $\pi = \tfrac{1}{i\sqrt2}C^{-1/2}(a - a^*)$, тако да је $[\varphi(x),\pi(y)] = i\,\delta(x-y)$. Овде $a^*(k)$ („креација“) додаје један квант импулса $k$ и енергије $\omega(k)$, а $a(k)$ („анихилација“) један такав квант уклања.
+
+На *ком* Хилбертовом простору они делују? За један осцилатор користи се $L^2(\mathbb{R},dx)$. За бесконачно много њих „$L^2(\mathbb{R}^\infty,dx)$“ нема смисла, јер у бесконачној димензији нема Лебегове мере. (Сродно томе, Стоун–фон Нојманова (Stone–von Neumann) теорема о јединствености за комутационе релације не важи за бесконачно много степени слободе.) Решење које књига нуди је **репрезентација основног стања (Гаусова репрезентација)**, која је најпрегледнија за један осцилатор.
+
+### Г. Решен пример: један осцилатор у репрезентацији основног стања
+Узмимо $h = \tfrac12(p^2 + \omega^2x^2)$ на $L^2(\mathbb{R},dx)$ са основним стањем $\psi_0(x) = (\omega/\pi)^{1/4}e^{-\omega x^2/2}$. Пресликавање $\psi\mapsto\psi/\psi_0$ је унитарно из $L^2(dx)$ на $L^2(d\mu)$, где је $\mu$ Гаусова мера са средњом вредношћу $0$ и варијансом $1/(2\omega)$:
+
+$$d\mu(x) = \psi_0(x)^2\,dx = \sqrt{\omega/\pi}\;e^{-\omega x^2}\,dx .$$
+
+Конјуговањем оператора $a = (2\omega)^{-1/2}(\omega x + \partial_x)$ и $a^*$ овим пресликавањем (уз $\psi_0'/\psi_0 = -\omega x$) добија се
+
+$$a = \frac{1}{\sqrt{2\omega}}\frac{d}{dx}, \qquad a^* = -\frac{1}{\sqrt{2\omega}}\frac{d}{dx} + \sqrt{2\omega}\,x, \qquad \omega\,a^*a = -\frac12\frac{d^2}{dx^2} + \omega x\frac{d}{dx} .$$
+
+У овој слици основно стање је **константна функција** $\Omega = 1$ (заиста, $a\,1 = 0$), оператор анихилације је чист извод, а оператор креације је његов адјунгат у односу на $d\mu$; парцијална интеграција са тежином $e^{-\omega x^2}$ даје додатни члан $2\omega x$. Сопствене функције оператора $\omega a^*a$ су Ермитови полиноми $H_n(\sqrt\omega\,x)$ са сопственим вредностима $n\omega$. То је формула (21.24) из књиге. Ништа у њој не помиње $dx$, већ само Гаусову меру, а Гаусове мере у бесконачној димензији *постоје*.
+
+### Д. Гаусови простори (§21.3)
+За $r$ осцилатора исти трик ради на $L^2(\mathbb{R}^r,d\mu)$ са производом Гаусових мера. За поље, променљива $x\in\mathbb{R}^r$ постаје конфигурација поља $\varphi$, а дијагонална коваријанса постаје оператор $C$. **Гаусова мера** $\mu_C$ са средњом вредношћу $0$ и коваријансом $C$ дефинише се преко својих коначнодимензионих маргинала: за пробне функције $f_1,\dots,f_n$, вектор $(\varphi(f_1),\dots,\varphi(f_n))$, где је $\varphi(f) := \int f\varphi\,dx$, има обичну Гаусову расподелу на $\mathbb{R}^n$ са матрицом коваријансе $(\langle f_i, Cf_j\rangle)_{ij}$. Сагласност ових маргинала продужава $\mu_C$ до праве мере, која је окарактерисана са
+
+$$\mathbb{E}\,\varphi(f) = 0, \qquad \mathbb{E}\,\varphi(f)\varphi(g) = \langle f, Cg\rangle, \qquad \mathbb{E}\,\varphi(x)\varphi(y) = C(x,y).$$
+
+$\mathbb{E}$ означава интеграл по мери $\mu_C$, $C(x,y)$ је интегрално језгро оператора $C$, а последњи идентитет је формалан (вредности у тачки $\varphi(x)$ нису дефинисане за дистрибуције). **Где живи ова мера?** Не на функцијама. Као и код Браунових (Brown) путања (непрекидних, али нигде диференцијабилних), типичне конфигурације поља су неглатке. Књига користи простор дистрибуција $Q_s = \{f : (-\Delta + \lvert x\rvert^2 + 1)^{-s/2}f\in L^2\}$, при чему се $s$ бира тако да очекивани квадрат норме буде коначан:
+
+$$\mathbb{E}\,\lVert\varphi\rVert^2_{Q_s} = \operatorname{Tr}\big((-\Delta + \lvert x\rvert^2 + 1)^{-s}\,C\big) < \infty .$$
+
+Ово важи за $s > d$ када је $C$ ограничен (оператор $(-\Delta + \lvert x\rvert^2 + 1)^{-s}$ је тада класе трага), и за $s > d - 1$ у Клајн–Гордоновом случају. Полиноми по $\varphi(f_j)$ су густи у $L^2(Q_s,d\mu_C)$.
+
+**Парцијална интеграција** је главно радно оруђе. Формално је $d\mu_C = \text{const}\cdot e^{-\langle\varphi,C^{-1}\varphi\rangle/2}\mathcal D\varphi$, па је $\partial_\varphi\,d\mu_C = -C^{-1}\varphi\,d\mu_C$ и
+
+$$(-i\partial_\varphi)^* = -i\partial_\varphi + iC^{-1}\varphi, \qquad \pi := -i\partial_\varphi + \tfrac{i}{2}C^{-1}\varphi = \pi^* .$$
+
+Дакле, $-i\partial_\varphi$ сам није симетричан, али његова симетризована верзија $\pi$ јесте самоадјунгована на $L^2(Q_s,d\mu_C)$. *Самоадјунговани* оператор је бесконачнодимензиони аналогон симетричне матрице: реалан спектар, потпун скуп (уопштених) сопствених вектора. У овој репрезентацији $\varphi(x)$ делује множењем, $a(x) = C^{1/2}\partial_{\varphi(x)}$ је извод, $a^*(x) = -C^{1/2}\partial_{\varphi(x)} + C^{-1/2}\varphi(x)$, а $H_f = \int a^*(x)\,C^{-1}a(x)\,dx$. То је верзија решеног примера за поље.
+
+> ⚠️ **Честа забуна**: чиниоци $\sqrt2$. За физички вакуум сваки мод има варијансу $1/(2\omega(k))$, као у решеном примеру. Књига није потпуно доследна у погледу таквих чинилаца између (21.24), (21.26) и (21.33). Структура је важнија од ових константи.
+
+### Ђ. Викова квантизација (§21.4)
+Наивно убацивање оператора у $H = \tfrac12\int(\pi^2 + (C^{-1}\varphi)^2)\,dx$ не успева. За сваки мод је
+
+$$\tfrac12\big(\pi^2 + \omega^2\varphi^2\big) = \omega\,a^*a + \tfrac12\,\omega ,$$
+
+па је наивни хамилтонијан једнак $H_f$ плус **енергија нулте тачке** $\tfrac12\omega(k)$ за сваки од бесконачно много осцилатора, што се сабира у $+\infty$. (Књига ово чини строгим помоћу јединичних кутија $B_\alpha$ у импулсном простору: $a_\alpha = \int_{B_\alpha}a$ задовољавају $[a_\alpha,a_\beta^*] = \delta_{\alpha\beta}$, а $\sum_\alpha\omega_\alpha = \infty$.) **Викова квантизација** ово решава једном заувек. Класична опсервабла се развије по $\bar\alpha$, $\alpha$, а они се замене са $a^*$, $a$ тако да су **сви оператори креације лево**:
+
+$$B(\alpha,\bar\alpha) = \sum_{m,n}\int B_{mn}(x)\prod_{i=1}^{m}\bar\alpha(x_i)\prod_{i=m+1}^{m+n}\alpha(x_i)\,dx \;\longmapsto\; :\!B(a^*,a)\!: \;=\; \sum_{m,n}\int B_{mn}(x)\prod_{i=1}^{m}a^*(x_i)\prod_{i=m+1}^{m+n}a(x_i)\,dx .$$
+
+Овде је $x = (x_1,\dots,x_{m+n})$, а $B_{mn}$ су функције-коефицијенти степеног реда. Сваки Виков моном са $a$ на десној страни поништава вакуум, па енергије нулте тачке нестају:
+
+$$H_f = \tfrac12\int :\!\pi^2 + \lvert\nabla\varphi\rvert^2 + m^2\varphi^2\!:\,dx = \int a^*(x)\,C^{-1}a(x)\,dx, \qquad H_f\Omega = 0 .$$
+
+> 🎯 **Зашто је ово занимљиво математичару**: у Гаусовој слици, Виково уређење *јесте* Ермитов развој. Са $c = \langle f,Cf\rangle = \mathbb{E}\,\varphi(f)^2$: $:\!\varphi(f)^2\!: = \varphi(f)^2 - c$, у општем случају $:\!\varphi(f)^n\!: = c^{n/2}\,\mathrm{He}_n\big(c^{-1/2}\varphi(f)\big)$ са Ермитовим полиномима $\mathrm{He}_n$ у пробабилистичкој нормализацији, а $:\!e^{\varphi(f)}\!: = e^{\varphi(f) - c/2}$ (задатак 21.14). Викови степени различитог реда су ортогонални; то је разлагање на **Винеров хаос** (Wiener) из стохастичке анализе (напомена 21.19).
+
+### Е. Фоков простор (§21.5)
+Вакуум је $\Omega\equiv1$, једино решење једначине $a\Omega = 0$. **Теор. 21.15**: свака функција $F\in L^2(Q,d\mu_C)$ има јединствен развој
+
+$$F = \sum_{n=0}^{\infty}\frac{1}{\sqrt{n!}}\int F_n(x_1,\dots,x_n)\,a^*(x_1)\cdots a^*(x_n)\,\Omega\;dx_1\cdots dx_n, \qquad F_n\in L^2_{\text{sym}}(\mathbb{R}^{nd}), \qquad \lVert F\rVert^2 = \sum_n\lVert F_n\rVert^2 .$$
+
+Доказ има три корака. (1) Доприноси само симетрични део функције $F_n$. (2) Различита $n$ су међусобно ортогонална: пребацивање оператора $a$ надесно даје $\langle\int F_n(a^*)^n\Omega, \int G_m(a^*)^m\Omega\rangle = \delta_{nm}\,n!\,\langle F_n,G_n\rangle$. (3) Производи $\prod_j\varphi(f_j)\Omega$ су густи, а њихово нормално уређивање показује да леже у затвореном потпростору таквих сума, који је стога цео простор. Резултат је унитарни изоморфизам
+
+$$L^2(Q,d\mu_C)\;\cong\;\mathcal F := \bigoplus_{n=0}^{\infty}S^nL^2(\mathbb{R}^d), \qquad \mathcal F_0 = \mathbb{C}\,\Omega .$$
+
+> 📌 **Индекс параметара**:
+> * $\mathcal F$: **бозонски Фоков простор**; $\mathcal F_n = S^nL^2(\mathbb{R}^d)$ је $n$-честични сектор
+> * $S^n$: симетрични $n$-струки тензорски степен, тј. функције $\psi_n(x_1,\dots,x_n)$ које се не мењају при пермутацији променљивих $x_j$
+> * $\Omega$: вакуум, стање без честица ($\mathcal F_0 = \mathbb{C}$)
+
+Оператори креације и анихилације прелазе из сектора у сектор, а очекивања постају вакуумска очекивања, $\mathbb{E}(F) = \langle\Omega,F\Omega\rangle$:
+
+$$(a(f)\psi_n)(x_1,\dots,x_{n-1}) = \sqrt n\int\overline{f(y)}\,\psi_n(y,x_1,\dots,x_{n-1})\,dy, \qquad a^*(f)\psi_n = \sqrt{n+1}\;S(f\otimes\psi_n).$$
+
+$S$ симетризује производ. **Друга квантизација** подиже произвољан једночестични оператор $h$ на Фоков простор као $d\Gamma(h) := \int a^*(x)\,h\,a(x)\,dx$, који на $\mathcal F_n$ делује као $\sum_{j=1}^nh_{x_j}$ ($h$ примењен редом на сваку честицу). Тако је $N = d\Gamma(1)$, $P_f = d\Gamma(-i\nabla)$, а Клајн–Гордонов хамилтонијан $H_f = d\Gamma(C^{-1})$ делује сектор по сектор:
+
+$$H_f = \bigoplus_{n=0}^{\infty}\sum_{j=1}^{n}\sqrt{-\Delta_{x_j} + m^2}, \qquad \sigma(H_f) = \{0\}\cup[m,\infty).$$
+
+Спектар следи јер на $\mathcal F_n$ енергија $\sum_{j=1}^n\omega(k_j)$ узима све вредности из $[nm,\infty)$. Физички, то су слободни бозони масе $m$, са **масеним процепом** $m$ изнад вакуума. Друга квантизација са становишта честица обрађена је на [страни о средњем пољу и Фоковом простору](26_qm_mean_field_fock.html).
+
+### Ж. Квантизација Максвелових једначина: фотони (§21.6)
+Максвелове једначине у вакууму гласе
+
+$$\nabla\cdot E = 0, \qquad \nabla\times B = \partial_tE, \qquad \nabla\times E = -\partial_tB, \qquad \nabla\cdot B = 0 .$$
+
+Последње две су ограничења (везе). Решавају се потенцијалима $B = \nabla\times A$, $E = -\partial_tA - \nabla U$, који су одређени само до на **калибрациону трансформацију** $A\mapsto A + \nabla\chi$, $U\mapsto U - \partial_t\chi$. У **Кулоновој (Coulomb) калибрацији** $\nabla\cdot A = 0$ може се узети $U = 0$, и све се своди на
+
+$$\square A = 0, \qquad \nabla\cdot A = 0, \qquad S(A) = \tfrac12\int_0^T\!\!\int_{\mathbb{R}^3}\big(\lvert\dot A\rvert^2 - \lvert\nabla\times A\rvert^2\big)\,dx\,dt .$$
+
+Ово је таласна једначина за **трансверзално** (бездивергентно) векторско поље, изведена из дејства $S(A)$. Понављање корака из Клајн–Гордоновог случаја даје фазни простор парова трансверзалних поља $(A,E)$, где је $-E$ конјуговано са $A$, енергију $H = \tfrac12\int(\lvert E\rvert^2 + \lvert B\rvert^2)\,dx$ и заграде у којима је $\delta(x-y)$ замењено језгром **трансверзалног пројектора**
+
+$$T = 1 - \nabla\Delta^{-1}\nabla\cdot, \qquad \widehat T_{ij}(k) = \delta_{ij} - \frac{k_ik_j}{\lvert k\rvert^2} .$$
+
+$T$ уклања градијентни део векторског поља (Хелмхолцово (Helmholtz) разлагање); у Фуријеовом простору он пројектује на раван ортогоналну на $k$. Хамилтонове једначине добијају компактан облик
+
+$$\dot\Phi = J_T\,\partial_\Phi H(\Phi), \qquad \Phi = (A,E), \qquad J_T = \begin{pmatrix} 0 & -T\\ T & 0\end{pmatrix},$$
+
+чија прва врста даје $\dot A = -TE = -E$ (задатак 21.21: овај систем је еквивалентан Максвеловим једначинама). Квантизација је прича о Клајн–Гордоновом пољу са $m = 0$, дакле $C = (-\Delta)^{-1/2}$, и са векторским трансверзалним операторима. Изаберимо два **вектора поларизације** $e_\lambda(k)\perp k$, $\lambda = \pm1$. Тада је $[a_\lambda(k),a^*_{\lambda'}(k')] = \delta_{\lambda\lambda'}\delta(k-k')$ и, у нормализацији из књиге,
+
+$$H_f = \sum_{\lambda=\pm1}\int\lvert k\rvert\,a^*_\lambda(k)a_\lambda(k)\,dk, \qquad A(x) = \sum_{\lambda=\pm1}\int\big(e^{ik\cdot x}a_\lambda(k) + e^{-ik\cdot x}a^*_\lambda(k)\big)\,e_\lambda(k)\,\frac{dk}{\sqrt{\omega(k)}} .$$
+
+Кванти су **фотони**: безмасени бозони са $\omega(k) = \lvert k\rvert$ и две поларизације. Сада је $\sigma(H_f) = [0,\infty)$, а сопствена вредност вакуума $0$ налази се *на самом дну непрекидног спектра*, без процепа. Ова једна једина чињеница узрокује већину тешкоћа у поглављима 23–24.
+
+> 🎯 **Зашто је ово занимљиво математичару**: у коваријантном облику (§22.1), $E$ и $B$ се спајају у 2-форму $F$ на простору Минковског (Minkowski). Из $dF = 0$ следи да је $F = dA$ тачна форма, а преостале једначине гласе $d^*F = J$ са 4-струјом $J = (\rho, j)$. Дакле, $A$ је повезаност на $U(1)$-раслојењу, а $F$ је њена кривина, иста геометрија као код Беријеве (Berry) повезаности на [Борн–Опенхајмеровој страни](24_qm_born_oppenheimer_berry.html), а калибрационе трансформације су промене локалне тривијализације.
+
+> 🔗 **Додирне тачке са математиком**: варијациони рачун у бесконачној димензији; хамилтоновски системи на Банаховим просторима; Фуријеова анализа; Гаусове мере, цилиндрични скупови и Винеров хаос (вероватноћа); Ермитови полиноми; симетричне тензорске алгебре; Хелмхолцово разлагање; диференцијалне форме и $U(1)$ повезаности.
+
+---
+
+## ⚛️ 2. Стандардни модел нерелативистичке материје и зрачења (гл. 22)
+
+### А. Основна идеја
+Квантне наелектрисане честице (електроне, уз непокретна језгра) спрежемо са квантованим пољем из поглавља 21. Резултат је **нерелативистичка квантна електродинамика (QED)**, коју је већ Енрико Ферми (Enrico Fermi) користио у свом прегледу теорије зрачења из 1932. године. То је квантизација Њутнових једначина са Лоренцовом (Lorentz) силом, спрегнутих са Максвеловим једначинама, а књига је назива најопштијом квантном теоријом која се добија квантизацијом неког класичног система.
+
+### Б. Класична полазна тачка (§22.1)
+За $n$ честица са масама $m_i$, наелектрисањима $e_i$ и положајима $x_i(t)$:
+
+$$m_i\ddot x_i = e_i\big(E + \dot x_i\times B\big)(x_i,t), \qquad \nabla\cdot E = \rho, \qquad \nabla\times B = \partial_tE + j ,$$
+
+заједно са две хомогене Максвелове једначине. Густине наелектрисања и струје су $\rho = \sum_ie_i\,\delta(x - x_i)$ и $j = \sum_ie_i\,\dot x_i\,\delta(x - x_i)$. Ово су Ојлер–Лагранжеве једначине за $S = S_p + S_{em} + S_{int}$, где је $S_p = \int\sum_i\frac{m_i}{2}\lvert\dot x_i\rvert^2dt$, $S_{em} = \tfrac12\iint(\lvert\dot A + \nabla U\rvert^2 - \lvert\nabla\times A\rvert^2)$, а спрега је
+
+$$S_{int} = \int_0^T\!\!\int_{\mathbb{R}^3}\big(-\rho\,U + j\cdot A\big)\,dx\,dt .$$
+
+Вреди издвојити две идеје:
+* **Калибрациона инваријантност.** При $A\mapsto A + \nabla\chi$, $U\mapsto U - \partial_t\chi$ дејство се мења за $\iint(\rho\,\partial_t\chi + j\cdot\nabla\chi)$. Парцијална интеграција ово претвара у гранични члан плус $-\iint\chi\,(\partial_t\rho + \nabla\cdot j)$, а **одржање наелектрисања** $\partial_t\rho + \nabla\cdot j = 0$ анулира овај други члан. Дакле, калибрациона симетрија и одржање наелектрисања су две стране истог новчића.
+* **Елиминација променљиве $U$.** Нигде се не појављује $\dot U$, па $U$ није динамичка променљива. У Кулоновој калибрацији варирање по $U$ даје $-\Delta U = \rho$. Решавање ове једначине и замена претварају све чланове са $U$ у **Кулонов потенцијал** $V_{coul}(x) = \frac12\sum_{i\ne j}\frac{e_ie_j}{4\pi\lvert x_i - x_j\rvert}$ (у јединицама у којима је $\alpha = e^2/4\pi$), плус бесконачну сопствену енергију, која се одбацује.
+
+Са канонским импулсима $k_i = m_i\dot x_i + e_iA(x_i)$ класични хамилтонијан гласи
+
+$$H = \sum_i\frac{1}{2m_i}\big(k_i - e_iA(x_i)\big)^2 + V_{coul}(x) + \tfrac12\int\big(\lvert E\rvert^2 + \lvert B\rvert^2\big)\,dx .$$
+
+### В. Квантни хамилтонијан и ултраљубичасто одсецање (§22.2)
+Квантујемо заједно честице ($k_i\to p_i = -i\nabla_{x_i}$) и поље на $\mathcal H_{part}\otimes\mathcal H_f = L^2(\mathbb{R}^{3n})\otimes\mathcal F$:
+
+$$H = \sum_{i=1}^{n}\frac{1}{2m_i}\big(p_i - e_iA(x_i)\big)^2 + V_{coul}(x) + H_f .$$
+
+Ово је **минимална спрега**: сваки импулс $p$ замењује се коваријантним импулсом $p - eA$ и додаје се енергија поља $H_f$. Оправдање даје калибрациони принцип, који глобалну фазну симетрију честица чини локалном. Међутим, у овом облику $H$ нема смисла: његов домен не садржи ниједан ненула вектор, јер је $A(x)$ сувише неглатко. Једнофотонски део од $A(x)\Omega$ има квадрат норме пропорционалан са $\int d^3k/\lvert k\rvert = \infty$. Лек је **ултраљубичасто одсецање**:
+
+$$A_\chi(x) = \int\big(e^{ik\cdot x}a(k) + \text{h.c.}\big)\,\frac{\chi(k)}{\sqrt{\omega(k)}}\,dk, \qquad H_{e\kappa} = \sum_{j=1}^{n}\frac{1}{2m_j}\big(p_j - e_jA_\chi(x_j)\big)^2 + V_{coul}(x) + H_f .$$
+
+> 📌 **Индекс параметара**:
+> * $p_j = -i\nabla_{x_j}$: оператор импулса честице $j$; $m_j$ њена **гола** маса, $e_j$ њено наелектрисање
+> * $a(k) = \sum_\lambda e_\lambda(k)a_\lambda(k)$: оператор анихилације фотона (векторски, трансверзалан); „h.c.“ означава ермитски конјуговани члан
+> * $\chi(k)$: глатка функција одсецања, $\approx1$ за $\lvert k\rvert\lesssim\kappa$, а изван тога опада (њена инверзна Фуријеова трансформација $\check\chi$ је „размазана“ $\delta$-функција)
+> * $V_{coul}$: Кулонова интеракција између честица (и са непокретним језгрима)
+
+$H_{e\kappa}$ је **стандардни модел нерелативистичке QED**. Физички се захтева $\alpha^2m_{el}\ll\kappa\ll m_{el}$. Енергија одсецања мора да премаши атомске енергије (реда $\alpha^2m_{el}c^2\approx27$ eV), али да остане испод енергије мировања електрона $m_{el}c^2\approx511$ keV, где стварање парова чини нерелативистичку теорију погрешном. Масе $m_j$ су **голе** масе, а посматрана маса зависи од $m$ и $\kappa$ (пододељак Е ниже). Квантизација у различитим калибрацијама даје унитарно еквивалентне теорије.
+
+### Г. Транслациона инваријантност и разлагање на влакна (§22.2.1–22.2.2)
+Померање свих честица и поља за исто $y$ комутира са $H_{e\kappa}$. Ова померања чине унитарну репрезентацију групе $\mathbb{R}^3$ генерисану **укупним импулсом**:
+
+$$T_y = e^{iy\cdot P_{tot}}, \qquad P_{tot} = \sum_jp_j\otimes\mathbf 1_f + \mathbf 1_{part}\otimes P_f, \qquad [H_{e\kappa},P_{tot}] = 0 .$$
+
+Ово је Нетерина (Noether) теорема у операторском облику: симетрија даје одржану величину. Одржана величина која комутира са $H$ омогућава да се $H$ **блок-дијагонализује** Фуријеовом трансформацијом по центру масе. Ако је $x'$ ознака за координате честица у односу на центар масе, пресликавање
+
+$$(U\Psi)_P(x') = \int_{\mathbb{R}^3}e^{i(P - P_f)\cdot y}\,\Psi(x' + y)\,dy, \qquad UH_{e\kappa}U^{-1} = \int_{\mathbb{R}^3}^{\oplus}H_{e\kappa}(P)\,dP$$
+
+је унитарно (лема 1, доказује се Фуријеовом инверзијом). Овде $\Psi(x' + y)$ значи да је свака честица померена за $y$, а $\int^\oplus$ значи да $H$ делује засебно на сваком влакну фиксираног укупног импулса $P$. За **један електрон** ($n = 1$) не остаје ниједна релативна координата, свако влакно је копија Фоковог простора, и
+
+$$H(P) = \frac{1}{2m}\big(P - P_f - eA_\chi\big)^2 + H_f, \qquad A_\chi := A_\chi(0).$$
+
+Провера: без фотона разлагање на влакна је просто Фуријеова трансформација, а $H(P) = \lvert P\rvert^2/2m$ је број. Са фотонима електрон може да преда део свог импулса пољу, па је $P - P_f$ удео електрона, а свако влакно остаје бесконачнодимензионо.
+
+### Д. Скалирање: две улоге наелектрисања (§22.3)
+Наелектрисање се јавља двапут: у Кулоновом потенцијалу, који везује атом, и у спрези са фотонима. Скалирање положаја честица и импулса фотона на атомске скале ($x\to x/\alpha$, $k\to\alpha^2k$, језгра непокретна) показује да је $H_{e\kappa}$ унитарно еквивалентан са $\alpha^2H(\varepsilon)$, где је
+
+$$H(\varepsilon) = \sum_{j=1}^{n}\frac{1}{2m}\big(i\nabla_{x_j} + \varepsilon A_\chi(x_j)\big)^2 + V(x) + H_f, \qquad \varepsilon = 2\sqrt\pi\,\alpha^{3/2}\approx2\cdot10^{-3} .$$
+
+> 📌 **Индекс параметара**:
+> * $\alpha = e^2/4\pi\approx1/137$: константа фине структуре
+> * $\varepsilon$: мала **фотонска спрега** после скалирања
+> * $V(x)$: скалирани Кулонов потенцијал, сада реда јединице; одавде па надаље било који реалан $V$ са $V\in L^2 + L^\infty_\epsilon$ (део из $L^2$ плус произвољно мали ограничен део)
+> * $H_{part} = -\sum_j\frac{1}{2m}\Delta_{x_j} + V$: сам атом, самоадјунгован под овим условом на $V$
+
+Кулонова интеракција сада се налази у $V$ пуном јачином, док је фотонска спрега $\varepsilon$ сићушна. Проучавање оператора $H(\varepsilon)$ за мало $\varepsilon$ тема је остатка књиге.
+
+### Ђ. Самоадјунгованост: релативне оцене и формула провлачења (§22.3.1, §22.5)
+**Теор. 22.1.** *Ако је $\varepsilon$ довољно мало, $H(\varepsilon)$ је самоадјунгован на $D(H(0))$ и ограничен одоздо.* Узмимо $n = m = 1$ и раздвојимо
+
+$$H(\varepsilon) = H(0) + I(\varepsilon), \qquad H(0) = H_{part}\otimes\mathbf 1 + \mathbf 1\otimes H_f, \qquad I(\varepsilon) = -\varepsilon\,p\cdot A_\chi(x) + \tfrac12\varepsilon^2A_\chi(x)^2 ,$$
+
+где је искоришћено $\nabla\cdot A_\chi = 0$ да би се $p$ пребацио преко $A_\chi$. Срж доказа је једна неједнакост. За $a(f) = \int\overline{f(k)}\,a(k)\,dk$, Коши–Шварцова (Cauchy–Schwarz) неједнакост и $\int\omega(k)\lVert a(k)\psi\rVert^2dk = \langle\psi,H_f\psi\rangle$ дају
+
+$$\lVert a(f)\psi\rVert\le\int\lvert f\rvert\,\lVert a(k)\psi\rVert\,dk\le\Big(\int\frac{\lvert f\rvert^2}{\omega}\,dk\Big)^{1/2}\lVert H_f^{1/2}\psi\rVert, \qquad \lVert a^*(f)\psi\rVert^2 = \lVert a(f)\psi\rVert^2 + \lVert f\rVert^2\lVert\psi\rVert^2 .$$
+
+Други идентитет је комутациона релација. Уз одсецање су и $\int\lvert\chi\rvert^2/\omega^2$ и $\int\lvert\chi\rvert^2/\omega$ коначни, па је $\lVert A_\chi(x)(H_f + 1)^{-1/2}\rVert\le c$: **поље се контролише квадратним кореном енергије поља**. Још два трика завршавају посао. За позитиван оператор $B$ важи $\lVert B^{1/2}\psi\rVert^2 = \langle\psi,B\psi\rangle$, што неједнакости $H_{part}\le H(0)$ и $H_f\le H(0) + c'$ претвара у оцене норми квадратних корена. А $\lVert p\,\psi\rVert\le c\,\lVert(H_{part} + c')^{1/2}\psi\rVert$ контролише импулс. „Сендвичовање“ сваког дела од $I(\varepsilon)$ између два чиниоца $(H(0) + c')^{-1/2}$ тада даје **оцену форме** (тврђење 22.2) и, у додатку, **операторску оцену** (тврђење 22.3):
+
+$$\lvert\langle\psi,I(\varepsilon)\psi\rangle\rvert\le c\,\varepsilon\,\big(\langle\psi,H(0)\psi\rangle + \lVert\psi\rVert^2\big), \qquad \lVert I(\varepsilon)\psi\rVert\le c\,\varepsilon\,\big(\lVert H(0)\psi\rVert + \lVert\psi\rVert\big) .$$
+
+**Като–Релихова теорема** (G&S теор. 2.9) каже: ако је $H_0$ самоадјунгован, $I$ симетричан и $\lVert I\psi\rVert\le a\lVert H_0\psi\rVert + b\lVert\psi\rVert$ са $a < 1$, онда је $H_0 + I$ самоадјунгован на $D(H_0)$. Идеја доказа: $\lVert I(H_0 - i\lambda)^{-1}\rVert\le a + b/\lvert\lambda\rvert < 1$ за велико $\lambda$, па је $H_0 + I - i\lambda$ инвертибилан помоћу Нојмановог (Neumann) реда. Овде је $a = c\varepsilon < 1$ за мало $\varepsilon$; оцена форме се уводи у аналогну верзију теореме за форме (G&S теор. 2.11). (Књига напомиње да друге методе, Катова неједнакост у Гаусовој репрезентацији или интеграли по путањама, дају самоадјунгованост за *свако* $\varepsilon$.)
+
+Додатку су потребне и оцене производа $a(g)a(f)$ (за члан $A^2$). Оруђе је **формула провлачења** (pull-through), која важи за ограничене део по део непрекидне функције $f$:
+
+$$a(k)\,f(H_f) = f\big(H_f + \omega(k)\big)\,a(k), \qquad f(H_f)\,a^*(k) = a^*(k)\,f\big(H_f + \omega(k)\big) .$$
+
+Она каже да уклањање фотона импулса $k$ снижава енергију поља тачно за $\omega(k)$. Идеја доказа: на $n$-фотонским стањима $f(H_f)\prod_ja^*(k_j)\Omega = f\big(\sum_j\omega(k_j)\big)\prod_ja^*(k_j)\Omega$. Провера са $f(\lambda) = \lambda$: $H_fa^*(k)\Omega = \omega(k)a^*(k)\Omega = a^*(k)(H_f + \omega(k))\Omega$. Формула се стално користи у поглављима 23–24.
+
+### Е. Ренормализација масе (§22.4)
+Колика је маса електрона који за собом вуче облак фотона? Класично, за $h = K(k) + V(x)$ са кинетичком енергијом $K$ која је минимална у $k = 0$, Хамилтонове једначине дају $\dot x = \nabla K(k)\approx K''(0)k$, па је $\ddot x\approx K''(0)F$ са $F = -\nabla V$. Дакле, **маса је инверз хесијана дисперзионе релације при нултом импулсу**, $m = K''(0)^{-1}$. Квантномеханички, узмимо један електрон голе масе $m$, његове хамилтонијане на влакнима $H(P)$ и енергију „обученог“ електрона укупног импулса $P$:
+
+$$E(P) := \inf\sigma\big(H(P)\big), \qquad m_{ren} := \frac{1}{\partial^2_{\lvert P\rvert}E(0)} .$$
+
+$E$ је инваријантна у односу на ротације, са минимумом у $P = 0$. У поларном облику $\operatorname{Hess}E(P) = \big(1 - \hat P\hat P^{T}\big)\frac{\partial_{\lvert P\rvert}E}{\lvert P\rvert} + \hat P\hat P^{T}\,\partial^2_{\lvert P\rvert}E$ са $\hat P = P/\lvert P\rvert$, а пошто је $\partial_{\lvert P\rvert}E(0) = 0$, оба члана теже ка $\partial^2_{\lvert P\rvert}E(0)$, па је хесијан у $0$ једнак $\partial^2_{\lvert P\rvert}E(0)$ пута јединична матрица. Провера: за $e = 0$ основно стање од $H(P)$ је $\Omega$ и $E(P) = \lvert P\rvert^2/2m$ за $\lvert P\rvert < m$, па је $m_{ren} = m$. Спори обучени електрон креће се брзином $v = \nabla_PE(P)\approx P/m_{ren}$. Цитирани радови (Бах–Чен–Фрелих–Сигал (Bach–Chen–Fröhlich–Sigal), Чен (Chen), Чен–Фрелих–Пицо (Chen–Fröhlich–Pizzo)) доказују да је $E(P)$ двапут диференцијабилна у $0$ и рачунају $m_{ren}$ до реда $e^3$. Инвертовањем $m_{ren} = m_{ren}(m,\kappa)$ гола маса постаје једини слободни параметар теорије.
+
+> 🔗 **Додирне тачке са математиком**: варијациони рачун и Нетерина теорема; калибрациона инваријантност; директни интеграли и унитарне репрезентације групе $\mathbb{R}^3$; Фуријеова анализа; релативна ограниченост и Като–Релих (теорија пертурбација неограничених оператора); хесијани дисперзионе релације.
+
+---
+
+## 🌈 3. Теорија зрачења (гл. 23)
+
+### А. Основна идеја
+Из $H(\varepsilon)$ морају да проистекну две експерименталне чињенице: (а) атом у најнижем стању је **стабилан** и локализован; (б) атом у побуђеном стању, остављен сам у вакууму, пре или касније **емитује фотон** и пада у основно стање. Математички, (а) значи да $H(\varepsilon)$ има основно стање, а (б) значи да у близини побуђених енергија *нема* сопствених вредности, већ само **резонанција** (метастабилних стања).
+
+### Б. Спектар неспрегнутог система (§23.1)
+За $\varepsilon = 0$ атом и поље не комуницирају. По HVZ теореми, $\sigma(H_{part})$ се састоји од сопствених вредности $E_0 < E_1\le\dots$ испод континуума ($[0,\infty)$ у поједностављеној слици из књиге). Поље има $\sigma(H_f) = \{0\}\cup[0,\infty)$, при чему проста сопствена вредност $0$ припада вакууму. Раздвајање променљивих даје сопствене векторе $\psi_j\otimes\Omega$ (атом у стању $j$, без фотона) и уопштене сопствене векторе $\psi_j\otimes a^*(k_1)\cdots a^*(k_s)\Omega$ са енергијама $E_j + \sum_i\omega(k_i)$. Стога је
+
+$$H(0) = H_{part}\otimes\mathbf 1 + \mathbf 1\otimes H_f, \qquad \sigma\big(H(0)\big) = \{E_j\}_{j\ge0}\;\cup\;\bigcup_{j\ge0}[E_j,\infty)\;\cup\;[0,\infty).$$
+
+```
+  ПРЕ спрезања: спектар од H(0)      (енергија расте надесно)
+
+  E0 ●════════════════════════════════════════════════════  [E0, ∞)
+          E1 ●════════════════════════════════════════════  [E1, ∞)
+                 E2 ●═════════════════════════════════════  [E2, ∞)
+                                   0 ═════════════════════  [0, ∞)
+
+  ●  сопствена вредност: атом у стању j, без фотона
+  ═  грана:              атом у стању j + фотони произвољне енергије
+
+  ПОСЛЕ спрезања: комплексно деформисан H(ε,θ), други лист
+
+  E0(ε) ●            основно стање: и даље реална сопствена вредност
+          E1(ε) − iΓ1/2 ×    побуђено стање → резонанција, време живота ~ 1/Γ1
+                 E2(ε) − iΓ2/2 ×
+```
+
+Свака сопствена вредност налази се на **прагу** (левом крају) своје гране, а побуђене $E_1, E_2,\dots$ су **уроњене** у континуум $[E_0,\infty)$. Без спреге је свако стање заувек стационарно. Чим се спрега укључи, стање „побуђени атом, без фотона“ има исту енергију као стања „нижи атом + један фотон“ и може да се распадне у њих. Стандардна теорија пертурбација захтева *изоловане* сопствене вредности, па се не може применити ни на једну од њих, чак ни на основно стање.
+
+### В. Комплексна деформација и резонанције (§23.2)
+Резонанције се дефинишу **комплексном деформацијом** (§17.1 књиге; видети [страну о семикласици и резонанцијама](27_qm_paths_semiclassics.html)). Дилатирамо честице и фотоне:
+
+$$U_\theta = U_{p\theta}\otimes U_{f\theta}, \qquad (U_{p\theta}\psi)(x) = e^{3n\theta/2}\psi(e^\theta x), \qquad U_{f\theta}\,a^\#(f)\,U_{f\theta}^{-1} = a^\#(u_\theta f), \quad (u_\theta f)(k) = e^{-3\theta/2}f(e^{-\theta}k) .$$
+
+Овде $a^\#$ означава $a$ или $a^*$, а $U_{f\theta}$ је „друга квантизација“ једнофотонске дилатације $u_\theta$; као последица, $U_{f\theta}H_fU_{f\theta}^{-1} = e^{-\theta}H_f$. Претпоставимо **(A)**: $V(e^\theta x)$ се аналитички продужава по $\theta$ као ограничен оператор из $D(\Delta)$ (тачно за Кулонов потенцијал, где је $V(e^\theta x) = e^{-\theta}V(x)$), и изаберимо аналитичко одсецање, нпр. $\chi(k) = e^{-\lvert k\rvert^2}$. Тада се $H(\varepsilon,\theta) := U_\theta H(\varepsilon)U_\theta^{-1}$ продужава до аналитичке фамилије типа A за $\lvert\operatorname{Im}\theta\rvert < \theta_0$ (фиксиран домен, $\theta\mapsto H(\varepsilon,\theta)\psi$ аналитично). Конкретно, у $I(\varepsilon)$ се замењује $a^\#(k)\to e^{-3\theta/2}a^\#(k)$ и, само у функцијама спреге, $k\to e^{-\theta}k$, $x\to e^\theta x$; ови изрази имају смисла за комплексно $\theta$. За $\operatorname{Im}\theta > 0$:
+* непрекидни спектар се ротира у доњу полураван, нпр. $\sigma(e^{-\theta}H_f) = \{0\}\cup e^{-i\operatorname{Im}\theta}[0,\infty)$;
+* реалне сопствене вредности оператора $H(\varepsilon,\theta)$ су тачно сопствене вредности оператора $H(\varepsilon)$;
+* комплексне сопствене вредности леже у доњој полуравни и локално не зависе од $\theta$.
+
+Везу са физиком даје **Комбов (Combes) аргумент**. За реално $\theta$ унитарност даје
+
+$$\big\langle\Psi,(H(\varepsilon) - z)^{-1}\Phi\big\rangle = \big\langle\Psi_{\bar\theta},(H(\varepsilon,\theta) - z)^{-1}\Phi_\theta\big\rangle, \qquad \Psi_\theta = U_\theta\Psi .$$
+
+За густ скуп „аналитичких“ вектора, десна страна се аналитички продужава прво по $\theta$ (у $\operatorname{Im}\theta > 0$), а затим по $z$ преко реалне осе. Комплексне сопствене вредности оператора $H(\varepsilon,\theta)$ су тада **полови матричних елемената резолвенте на другом Римановом листу**. Ти полови су **резонанције**; физички се виде као грбе у ефикасним пресецима расејања. Приметите шта деформација чини са сликом: свака грана $[E_j,\infty)$ постаје зрак $E_j + e^{-i\operatorname{Im}\theta}[0,\infty)$ усмерен наниже, па $E_1, E_2,\dots$ више нису уроњене. Ипак, свака од њих је и даље врх свог зрака, и зато је потребна нова метода.
+
+### Г. Главни резултат (теор. 23.1)
+**Теорема 23.1.** Нека је $\varepsilon\ne0$ мало, нека важи (V), а за (ii)–(iii) и (A). Тада:
+* (i) $H(\varepsilon)$ има **јединствено основно стање** $\psi_\varepsilon$; оно тежи ка $\psi_0\otimes\Omega$ када $\varepsilon\to0$ и експоненцијално је локализовано по координатама честица.
+* (ii) $H(\varepsilon)$ **нема других везаних стања**: побуђена стања $\psi_j\otimes\Omega$, $j\ge1$, нестабилна су. Ово користи технички услов **Фермијевог златног правила**, који важи осим у дегенерисаним случајевима.
+* (iii) Побуђене сопствене вредности $E_j$, $j\ge1$, прелазе у **резонанције** оператора $H(\varepsilon)$.
+
+У формулама, где је $\psi_0$ основно стање оператора $H_{part}$, а $\delta > 0$ нека константа:
+
+$$H(\varepsilon)\psi_\varepsilon = E_0(\varepsilon)\psi_\varepsilon, \qquad \psi_\varepsilon\xrightarrow{\ \varepsilon\to0\ }\psi_0\otimes\Omega, \qquad \lVert e^{\delta\lvert x\rvert}\psi_\varepsilon\rVert < \infty, \qquad E_j\ \leadsto\ \lambda_j(\varepsilon) = E_j(\varepsilon) - \tfrac{i}{2}\Gamma_j .$$
+
+Резонанција $\lambda = E - i\Gamma/2$ описује стање које опстаје време реда $1/\Gamma$, а затим се распада (у временској еволуцији $e^{-i\lambda t}$ има модуо $e^{-\Gamma t/2}$). Помак реалног дела је **Лембов помак**, који су Лемб и Ретерфорд (Lamb, Retherford) измерили 1947. године (Лемб је 1955. добио Нобелову награду за физику). У водећем реду $\Gamma_j$ је реда $\varepsilon^2$ и дат је **Фермијевим златним правилом**: $2\pi$ пута квадрати матричних елемената интеракције између стања „атом у стању $j$, без фотона“ и „атом у нижем стању + један фотон“ исте укупне енергије. Услов (ii) је да је тај број позитиван.
+
+### Д. Стратегија доказа (§23.4)
+Књига доказује (i); (ii)–(iii) следе применом исте машинерије на $H(\varepsilon,\theta)$. Енергија основног стања налази се на дну континуума, па су заиста битни само основно стање атома $\psi_0$ и **нискоенергетски фотони**. Прва идеја је да се $H$ компресује на тај потпростор,
+
+$$H\mapsto QHQ, \qquad Q = P_0\otimes E_{[0,\rho]}(H_f),$$
+
+где $P_0$ пројектује на $\psi_0$, а $E_{[0,\rho]}(H_f)$ задржава само фотонска стања укупне енергије $\le\rho$. Ово пресликавање је линеарно, али уништава спектар. **Фешбах–Шурово пресликавање** ([страна о атомима и пертурбацијама](23_qm_atoms_perturbation.html), §11.1 књиге) пројектује *без* губитка спектралне информације, по цену нелинеарности по $H$. План има три корака:
+
+1. **Паули–Фирцова (Pauli–Fierz) трансформација**: унитарна смена променљивих која поправља спрегу при малим импулсима фотона („инфрацрвена“ област).
+2. **Елиминација** побуђених атомских стања и фотона енергије $\ge\rho_0$ глатким Фешбах–Шуровим пресликавањем. Резултат $H_0(\varepsilon,z)$ делује само на простору нискоенергетских фотона.
+3. **Ренормализациона група** (поглавље 24): понављање елиминације и скалирања, љуску по љуску, све до енергије $0$.
+
+### Ђ. Уопштена Паули–Фирцова трансформација (§23.5)
+Узмимо $n = m = 1$ и конјугујмо унитарним оператором изграђеним од поља:
+
+$$H_\varepsilon := e^{-i\varepsilon F(x)}H(\varepsilon)\,e^{i\varepsilon F(x)}, \qquad F(x) = \sum_\lambda\int\Big(\overline{f_{x,\lambda}(k)}\,a_\lambda(k) + f_{x,\lambda}(k)\,a^*_\lambda(k)\Big)\frac{d^3k}{\sqrt{\lvert k\rvert}} ,$$
+
+где је $f_{x,\lambda}(k) = e^{-ik\cdot x}\frac{\chi(k)}{\sqrt{\lvert k\rvert}}\,\varphi\big(\lvert k\rvert^{1/2}e_\lambda(k)\cdot x\big)$, а $\varphi$ ограничена и глатка функција са $\varphi'(0) = 1$. Унитарна конјугација не мења спектар. Рачун обављају две алгебарске чињенице. Конјуговање импулса га помера, $e^{-i\varepsilon F}p\,e^{i\varepsilon F} = p + \varepsilon\nabla_xF$, чиме се $A_\chi$ замењује са $A_1 = A_\chi - \nabla F$. За енергију поља, **развој по комутаторима** се зауставља после два члана, јер је $[F,[F,H_f]]$ обична функција од $x$ (не садржи ни $a$ ни $a^*$):
+
+$$e^{-i\varepsilon F}H_f\,e^{i\varepsilon F} = H_f - i\varepsilon\,[F,H_f] - \frac{\varepsilon^2}{2}\,\big[F,[F,H_f]\big] .$$
+
+Први комутатор даје нову интеракцију $\varepsilon G(x)$, а други додатни потенцијал. Резултат је $H_\varepsilon = \tfrac12(p - \varepsilon A_1(x))^2 + V_\varepsilon(x) + H_f + \varepsilon G(x)$, а суштина је у томе што нове функције спреге **ишчезавају при малим импулсима фотона**:
+
+$$\lvert\chi_{\lambda,x}(k)\rvert\le\text{const}\cdot\min\big(1,\sqrt{\lvert k\rvert}\,\langle x\rangle\big), \qquad \langle x\rangle = (1 + \lvert x\rvert^2)^{1/2} .$$
+
+Овде је $\chi_{\lambda,x}(k)$ функција спреге новог векторског потенцијала $A_1$; првобитна функција, $e_\lambda(k)e^{-ik\cdot x}\chi(k)$, не ишчезава у $k = 0$. Класични Паули–Фирцов избор $f = \chi(k)\,e_\lambda(k)\cdot x$ је калибрациона трансформација која спрегу $p\cdot A$ замењује (диполном) спрегом $x\cdot E$. Електрично поље се спреже са меким фотонима слабије него $A$, за фактор $\lvert k\rvert$, али $x\cdot E$ расте са $\lvert x\rvert$. Ограничена функција $\varphi$ задржава добитак при малом $k$ без раста при великом $x$. Одељак 4.В показује зашто је додатни фактор $\sqrt{\lvert k\rvert}$ одлучујући.
+
+### Е. Елиминација степени слободе: глатко Фешбах–Шурово пресликавање (§23.6–23.8)
+**Глатко Фешбах–Шурово пресликавање** замењује пројекторе $P$, $\bar P = 1 - P$ глатким **разлагањем јединице** $P^2 + \bar P^2 = 1$. За $H = H_0 + I$ ставимо $H_{\bar P} := H_0 + \bar PI\bar P$ и
+
+$$F_P(H - z) := H_0 - z + PIP - PI\bar P\,(H_{\bar P} - z)^{-1}\,\bar PIP, \qquad Q := P - \bar P(H_{\bar P} - z)^{-1}\bar PIP .$$
+
+Оно је дефинисано када су $IP$ и $PI$ ограничени и када је $H_{\bar P} - z$ инвертибилан на $\operatorname{Ran}\bar P$. **Теор. 23.4**: $H$ и $F_P(H - z) + z$ су **изоспектрални у $z$** (деф. 23.3), што значи
+
+$$z\in\sigma(H)\iff z\in\sigma\big(F_P(H - z) + z\big), \qquad H\psi = z\psi\iff F_P(H - z)\varphi = 0, \quad \varphi = P\psi, \ \psi = Q\varphi .$$
+
+Изаберимо $P_\rho = P_0\otimes\chi_\rho(H_f)$, где је $\chi_\rho$ глатко одсецање једнако $1$ за $H_f\le\tfrac34\rho$ и $0$ за $H_f > \rho$. **Теор. 23.5**: ако је $\lvert\varepsilon\rvert\ll\rho\le E_1 - E_0$, пресликавање је дефинисано и изоспектрално за свако $z$ са $\operatorname{Re}z\le E_0 + \rho/4$. Инвертибилност потиче из **аргумента процепа**. На $\operatorname{Ran}\bar P_\rho$ или је атом побуђен (енергија $\ge E_1$) или фотони носе енергију $\ge\tfrac34\rho$, па је
+
+$$\bar P\,(H_{0\varepsilon} - z)\,\bar P\ \ge\ \tfrac13(\delta + H_f)\,\bar P^2, \qquad \delta\ge\rho ,$$
+
+где је $H_{0\varepsilon}$ непертурбовани део од $H_\varepsilon$. Интеракција $I$ се затим обрађује **симетричним сендвичом резолвенти** (тврђење 23.10): са $R := \bar P(H_{0\varepsilon} - z)^{-1}$, који комутира са $\bar P$,
+
+$$\bar P\big(H_{\bar P} - z\big)\bar P = R^{-1/2}\,\big(1 + K\big)\,R^{-1/2}, \qquad K = R^{1/2}\,I\,R^{1/2}, \qquad \lVert K\rVert\le\tfrac12 \ \Rightarrow\ \big\lVert\bar P(H_{\bar P} - z)^{-1}\bar P\big\rVert\le2\lVert R\rVert\le\frac{6}{\rho} .$$
+
+Симетрично цепање оператора $R$ ставља по половину „великог“ оператора са сваке стране од $I$. Релативне оцене из одељка 2.Ђ тада дају $\lVert K\rVert\le C\varepsilon/\rho$, што је $\le\tfrac12$ када је $\lvert\varepsilon\rvert\ll\rho$, па се $1 + K$ инвертује Нојмановим редом; $\lVert R\rVert\le3/\delta\le3/\rho$ следи из оцене процепа.
+
+Пошто је $P_0$ ранга један, резултат делује само на **фотонском простору**:
+
+$$H_0(\varepsilon,z) = \big\langle\psi_0,\,F_{P_{\rho_0}}(H_\varepsilon - z)\,\psi_0\big\rangle_{part}\Big|_{\operatorname{Ran}E_{[0,\rho_0]}(H_f)} .$$
+
+**Теор. 23.6** доводи га на *уопштени нормални (Виков) облик*:
+
+$$H_0(\varepsilon,z) = h_{0,00}(H_f) + \sum_{r+s\ge1}\chi_{\rho_0}H_{0,rs}\chi_{\rho_0}, \qquad H_{0,rs} = \int\prod_{j=1}^{r}a^*(k_j)\;h_{0,rs}(H_f,k)\prod_{i=r+1}^{r+s}a(k_i)\,d^{r+s}k .$$
+
+$H_{0,rs}$ ствара $r$ фотона и анихилира $s$; његова функција спреге $h_{0,rs}$ зависи аналитички од $z$, мала је (степени од $\varepsilon$ у односу на $\rho_0$) и носи кључни фактор $\sum_i\omega(k_i)^{1/2}$ наслеђен од Паули–Фирцове трансформације. Доказ развија резолвенту у Нојманов ред и пребацује сваки $a$ надесно, а сваки $a^*$ налево, користећи комутационе релације и формулу провлачења; пажљиво делимично пресумирање спречава комбинаторну експлозију. Норме таквих чланова контролише **кључна оцена** (тврђење 23.11):
+
+$$\big\lVert E_{[0,\rho]}(H_f)\,H_{rs}\,E_{[0,\rho]}(H_f)\big\rVert^2\le\rho^{\,r+s}\int_{\Omega_{rs}(\rho)}\frac{\sup_\mu\lvert h_{rs}(\mu,k)\rvert^2}{\prod_{j=1}^{r+s}\omega(k_j)}\,d^{r+s}k ,$$
+
+где је $\Omega_{rs}(\rho)$ скуп на коме створени фотони, и засебно анихилирани, имају укупну енергију $\le\rho$. То је вишефотонска верзија Коши–Шварцове оцене из одељка 2.Ђ. Њена прва последица је већ оштра (**теор. 23.7**): ако је основно стање оператора $H_{part}$ недегенерисано, онда је
+
+$$E_0(\varepsilon) := \inf\sigma\big(H(\varepsilon)\big) = E_0 + \Delta_0E + O\big(\varepsilon^{9/5}\big), \qquad \Delta_0E = O(\varepsilon^2),$$
+
+где се енергијски помак $\Delta_0E$ може експлицитно израчунати.
+
+Итерирање (поглавље 24) показује да је за свако $n$ оператор $H_\varepsilon$, на диску полупречника $\rho^n$, изоспектралан са $E^{(n)} + w^{(n)}H_f + O(\varepsilon^2\rho^n)$. Интеракција слаби како се зумира ка енергији основног стања; то својство се зове **инфрацрвена асимптотска слобода** (напомена 23.8).
+
+### Ж. Постојање основног стања (§23.9)
+Скалирајмо енергије фотона тако да прозор $[0,\rho_0]$ постане $[0,1]$:
+
+$$S_\rho\big(a^\#(k)\big) = \rho^{-3/2}a^\#(\rho^{-1}k), \qquad S_\rho(H_f) = \rho H_f, \qquad H^{(0)}(\varepsilon,z) := \rho_0^{-1}S_{\rho_0}\big(H_0(\varepsilon,z)\big).$$
+
+$H^{(0)}$ задовољава претпоставке главне РГ теореме (теор. 24.1). Зато има просту сопствену вредност $\lambda^{(0)}(\varepsilon,z)$ близу $0$, а остатак њеног спектра лежи у конусу надесно. Решавање једначине $\lambda^{(0)}(\varepsilon,z) = 0$ по $z$ (јединствено, захваљујући аналитичности по $z$) даје $z = E_0(\varepsilon)$, просту сопствену вредност на дну спектра $\sigma(H_\varepsilon)$. Сопствени вектор се реконструише пресликавањем $Q$ и враћа назад помоћу $e^{i\varepsilon F(x)}$.
+
+> 🔗 **Додирне тачке са математиком**: спектри тензорских производа, $\sigma(A\otimes1 + 1\otimes B) = \overline{\sigma(A) + \sigma(B)}$; аналитичке фамилије оператора и комплексна деформација; мероморфно продужење и Риманови листови; унитарне (канонске) трансформације; Шурови комплементи; Нојманови редови; Коши–Шварцове оцене на Фоковом простору.
+
+---
+
+## 🔍 4. Ренормализациона група (гл. 24)
+
+### А. Основна идеја
+У физици се ренормализациона група (РГ) везује за Кенета Вилсона (Kenneth Wilson, Нобелова награда 1982). Овде је она **метода спектралне анализе**, коју су крајем 1990-их развили Бах, Фрелих и Сигал. Уместо да се проучава један тежак оператор, проучава се **пресликавање на простору оператора**:
+
+1. сви хамилтонијани одређеног облика окупе се у **Банахов простор** $\mathcal B$;
+2. конструише се пресликавање $R_\rho$ на $\mathcal B$ које је **изоспектрално**, **уклања фотоне са енергијама у $[\rho,1]$** и скалира тако да преостали прозор $[0,\rho]$ поново изгледа као $[0,1]$;
+3. спектралне информације се очитавају из **динамике** итерација $R_\rho^n$: орбите теку ка врло једноставним операторима $wH_f$, чији је спектар очигледан.
+
+### Б. Банахов простор оператора (§24.1–24.2)
+Оператори делују на $\mathcal H_{red} = \operatorname{Ran}E_{[0,1]}(H_f)$ и имају уопштени нормални облик
+
+$$H = h_{00}(H_f) + \sum_{r+s\ge1}\chi_1H_{rs}\chi_1, \qquad H_{rs} = \int\prod_{j=1}^{r}a^*(k_j)\;h_{rs}(H_f,k_1,\dots,k_{r+s})\prod_{i=r+1}^{r+s}a(k_i)\,d^{r+s}k .$$
+
+Оператор се поистовећује са својим низом **функција спреге** $(h_{rs})$; то поистовећивање је обострано једнозначно. Тако оператори постају тачке Банаховог простора $\mathcal B_{\xi\nu}$:
+
+$$\lVert H\rVert_{\xi\nu} = \sum_{r+s\ge0}\xi^{-(r+s)}\lVert h_{rs}\rVert_\nu, \qquad H = E\cdot\mathbf 1 + T(H_f) + W, \qquad E = \langle\Omega,H\Omega\rangle = h_{00}(0) .$$
+
+> 📌 **Индекс параметара**:
+> * $h_{rs}(\mu,k)$: функција спреге члана са $r$ оператора креације и $s$ оператора анихилације; $\mu\in[0,1]$ је вредност оператора $H_f$
+> * $\lVert h_{rs}\rVert_\nu$: супремум-норма функција $h_{rs}$ и $\partial_\mu h_{rs}$, са тежином $\omega(k_j)^{-\nu}$ (коначна само ако $h_{rs}$ ишчезава као $\omega^\nu$ за меке фотоне)
+> * $\xi < 1$: кажњава чланове са много фотона
+> * $E\cdot\mathbf 1$: константни (вакуумски) део; $T(H_f) = h_{00}(H_f) - h_{00}(0)$ са $T(0) = 0$; $W = \sum_{r+s\ge1}\chi_1H_{rs}\chi_1$: интеракција
+> * $\chi_\rho = \chi_\rho(H_f)$: глатко одсецање на енергије фотона $\lesssim\rho$
+
+Дозвољени су и несамоадјунговани оператори, што је потребно за резонанције. Околине слободног оператора $H_f$ описују се **полидисковима**
+
+$$\mathcal D(\alpha,\beta,\gamma) = \Big\{H\in\mathcal B_{\xi\nu}:\ \lvert E\rvert\le\alpha,\ \ \sup_{r\ge0}\lvert T'(r) - 1\rvert\le\beta,\ \ \lVert W\rVert_{\xi\nu}\le\gamma\Big\}.$$
+
+### В. Скалирање: релевантно, маргинално, ирелевантно
+При скалирању $\rho^{-1}S_\rho$ из одељка 3.Ж функције спреге се трансформишу као
+
+$$\rho^{-1}S_\rho\big(H_{rs}\big) = \int(a^*)^r\,h^{(\rho)}_{rs}\,a^s, \qquad h^{(\rho)}_{rs}(H_f,k) = \rho^{\frac32(r+s) - 1}\,h_{rs}(\rho H_f,\rho k) .$$
+
+Сваки $a^\#$ доприноси $\rho^{-3/2}$, сваки $dk$ доприноси $\rho^3$, а префактор $\rho^{-1}$ поништава сужавање енергијског прозора. Последично:
+* $E\cdot\mathbf 1\mapsto\rho^{-1}E\cdot\mathbf 1$: **шири се**, *релевантан* правац;
+* $wH_f\mapsto wH_f$: **инваријантан**, *маргиналан* правац;
+* $W\mapsto$ оператор норме $\le\rho^\nu\lVert W\rVert$: **скупља се**, *ирелевантан* правац.
+
+Сходно томе, $\mathcal B_{\xi\nu} = \mathbb{C}\cdot\mathbf 1\oplus\mathcal T\oplus\mathcal W$ се распада на део који се шири, суштински инваријантан део и део који се скупља; $\mathcal T$ се даље распада на $\mathbb{C}\cdot H_f$ и остатак који се скупља.
+
+**Решен пример: зашто је Паули–Фирцова трансформација била неопходна.** Узмимо једнофотонски члан $\int a^*(k)\,h(k)\,dk$ са $h(k)\sim\lvert k\rvert^\beta$ близу $k = 0$. Сменом $k = \rho q$:
+
+$$\rho^{-1}S_\rho\Big(\int a^*(k)\,h(k)\,dk\Big) = \rho^{-1}\rho^{-3/2}\rho^{3}\int a^*(q)\,h(\rho q)\,dq = \rho^{\frac12 + \beta}\int a^*(q)\,h(q)\,dq .$$
+
+За сирову QED спрегу $h\sim\lvert k\rvert^{-1/2}$ (која потиче од $A$) изложилац је $0$. Интеракција је тада **маргинална** и под РГ никад не утрне: то је инфрацрвени проблем у малом. После Паули–Фирцове трансформације је $h\sim\lvert k\rvert^0$, изложилац је $\tfrac12$, а сваки РГ корак множи интеракцију са $\sqrt\rho$. Тај један једини полустепен чини да цела конструкција конвергира.
+
+### Г. Пресликавање децимације је (глатко) Фешбах–Шурово пресликавање (§24.3)
+Нека је $\chi^2 + \bar\chi^2 = 1$ разлагање јединице, $\tau$ линеарна пројекција на простору оператора чија слика комутира са $\chi$ и $\bar\chi$, при чему је $\tau(\mathbf 1) = \mathbf 1$ и $\bar\tau = 1 - \tau$. Ставимо $H_0 = \tau(H)$, $W = \bar\tau(H)$ и $H_{\tau,\bar\chi} = H_0 + \bar\chi W\bar\chi$. **Глатко Фешбах–Шурово пресликавање** и његов пратилац су
+
+$$F_{\tau,\chi}(H) = H_0 + \chi W\chi - \chi W\bar\chi\,H_{\tau,\bar\chi}^{-1}\,\bar\chi W\chi, \qquad Q_{\tau,\chi}(H) = \chi - \bar\chi\,H_{\tau,\bar\chi}^{-1}\,\bar\chi W\chi .$$
+
+Претпоставке су да је $H_{\tau,\bar\chi}$ ограничено инвертибилан на $\operatorname{Ran}\bar\chi$ и да се $W\chi$, $\chi W$ продужавају до ограничених оператора. **Теор. 24.4 (изоспектралност)**:
+
+$$\text{(i) } H\psi = 0\Rightarrow F_{\tau,\chi}(H)\,\chi\psi = 0; \quad \text{(ii) } F_{\tau,\chi}(H)\varphi = 0\Rightarrow H\,Q_{\tau,\chi}(H)\varphi = 0; \quad \text{(iii) } \dim\operatorname{Null}H = \dim\operatorname{Null}F_{\tau,\chi}(H).$$
+
+Штавише, (iv) $H$ је ограничено инвертибилан ако и само ако је то $F_{\tau,\chi}(H)$ (на $\operatorname{Ran}\chi$), а самоадјунгованост се чува. Покретач је идентитет $H\,Q_{\tau,\chi}(H) = \chi\,F_{\tau,\chi}(H)$, из ког (ii) непосредно следи. Ако је $\chi = P$ пројектор и $\tau = 0$, све се своди на обично Фешбах–Шурово пресликавање са [стране о атомима и пертурбацијама](23_qm_atoms_perturbation.html):
+
+$$F_P(H) = P\big(H - H\bar P\,(\bar PH\bar P)^{-1}\,\bar PH\big)P .$$
+
+**Решен пример (2×2).** За $H = \begin{pmatrix} a & b\\ b & d\end{pmatrix}$ и $P$ пројектор на прву координату, $F_P(H - \lambda) = (a - \lambda) - \frac{b^2}{d - \lambda}$ је **Шуров комплемент**. Пошто је $\det(H - \lambda) = (d - \lambda)\,F_P(H - \lambda)$, $\lambda$ је сопствена вредност тачно када овај $1\times1$ „ефективни хамилтонијан“ ишчезава, а $Q$ враћа сопствени вектор $(1, -b/(d - \lambda))$. За $a = 0$, $d = 2$, $b = 0.1$ решавање једначине $-\lambda - \frac{0.01}{2 - \lambda} = 0$ даје $\lambda = 1 - \sqrt{1.01}\approx-0.00499$, док теорија пертурбација другог реда даје $-b^2/d = -0.005$. Пресликавање је *тачно*, али нелинеарно по $\lambda$.
+
+За РГ се узима $\tau(H) = h_{00}(H_f)$ и $\chi = \chi_\rho(H_f)$. Резултат је **пресликавање децимације** $F_\rho$, које елиминише енергије фотона између $\rho$ и $1$. **Лема 24.5** (за $0 < \rho < 1$, $\nu\le\tfrac12$, $\xi\le(4\pi)^{-1/2}$): полидиск $\mathcal D(\rho/8, 1/8, \rho/8)$ лежи у његовом домену. Доказ стаје у један ред и вреди га запамтити. Тамо где је $\bar\chi_\rho\ne0$ имамо $H_f\ge\tfrac34\rho$, па је
+
+$$\operatorname{Re}h_{00}(r)\ \ge\ r(1 - \beta) - \alpha\ \ge\ \tfrac34\rho\cdot\tfrac78 - \tfrac18\rho\ \ge\ \tfrac12\rho \qquad (r\ge\tfrac34\rho),$$
+
+а интеракција норме $\le\rho/8$ не може да затвори овај процеп.
+
+### Д. Ренормализационо пресликавање (§24.4)
+**Ренормализационо пресликавање** је децимација праћена скалирањем:
+
+$$R_\rho := \rho^{-1}S_\rho\circ F_\rho\big|_{\operatorname{Ran}E_{[0,1]}(H_f)}, \qquad R_\rho\big(wH_f + z\mathbf 1\big) = wH_f + \rho^{-1}z\,\mathbf 1 .$$
+
+$\rho R_\rho(H)$ и $H$ су изоспектрални у $0$ (до на скалирање). Друга формула каже да је $\mathbb{C}H_f$ **права фиксних тачака**, а $\mathbb{C}\cdot\mathbf 1$ **нестабилан правац**. Оштра Фешбах–Шурова пресликавања се добро компонују, $F_{P_1}\circ F_{P_2} = F_{P_1P_2}$ за пројекторе који комутирају (тврђење 24.9), па је $R_{\rho_2}\circ R_{\rho_1} = R_{\rho_1\rho_2}$: полугрупа, отуда назив „група“. Глатка се на овај начин компонују само под додатним условима. Као и у свакој нелинеарној динамици, прво се **линеаризује** у фиксној тачки: $\partial R_\rho(wH_f)\,\xi = \rho^{-1}S_\rho(\xi)$, па линеарни ток само примењује скалирање из одељка 4.В. **Теор. 24.7** (за $0 < \rho < 1/2$, $\alpha,\beta\le\rho/8$, $\gamma\ll1$) каже да је пуно нелинеарно пресликавање мала пертурбација овога:
+
+$$R_\rho - \rho^{-1}\epsilon_0:\ \mathcal D(\alpha,\beta,\gamma)\longrightarrow\mathcal D\big(c\gamma^2/\rho,\ \beta + c\gamma^2/\rho,\ c\rho^\nu\gamma\big), \qquad \epsilon_0(H) = \langle\Omega,H\Omega\rangle .$$
+
+Одузимање члана $\rho^{-1}\epsilon_0$ укроћује правац ширења. Линеаризација би дала $(0,\beta,\rho^\nu\gamma)$: интеракција $\gamma$ се смањује геометријски, а нелинеарне поправке су тек квадратне по $\gamma$.
+
+### Ђ. РГ динамика и спектри (§24.5)
+**Теорема 24.1.** Нека је $\mathcal D_s = \mathcal D(0,\beta_0,\gamma_0)$, тј. оператори горњег облика са $h_{00}(0) = 0$, где су $\beta_0$, $\gamma_0$ довољно мали. Тада постоји аналитичко пресликавање $e:\mathcal D_s\to D(0,c\gamma_0^2)$ такво да је $e(H)$ проста сопствена вредност оператора $H$ и
+
+$$\sigma(H)\subset e(H) + S, \qquad S = \big\{w\in\mathbb{C}:\ \operatorname{Re}w\ge0,\ \lvert\operatorname{Im}w\rvert\le\tfrac13\operatorname{Re}w\big\},$$
+
+и $e(H)\in\mathbb{R}$ ако је $H = H^*$. Речима: постоји тачно једна сопствена вредност на врху уског конуса који садржи остатак спектра. Доказ је **аргумент стабилне многострукости (метода гађања)**:
+
+```
+  енергија вакуума <Ω, H Ω>   (релевантно: множи се са 1/ρ у сваком кораку)
+       ▲
+       │      λ < e: орбита бежи навише
+       │    ↗
+       │  ●───►───●───►───●───►───●───►  τ·H_f    λ = e: орбита стиже до фиксне праве
+       │ H−λ
+       │    ↘
+       │      λ > e: орбита бежи наниже
+       └──────────────────────────────────────────►  w·H_f : права фиксних тачака (маргинално)
+
+  интеракција W (ирелевантно): множи се највише са ρ^ν у сваком кораку
+```
+
+**Подешавање релевантног правца.** Померимо спектрални параметар и посматрајмо $H - \lambda$. Вакуумски део од $R^n_\rho(H - \lambda)$ у сваком кораку се увећава за фактор $\rho^{-1}$, па за генеричко $\lambda$ орбита бежи. Нека је $e_n$ јединствена нула функције $\lambda\mapsto\langle\Omega,R^n_\rho(H - \lambda)\Omega\rangle$ у малом диску. Тада је
+
+$$\lvert e_n - e_{n-1}\rvert\le2\alpha_n\rho^n, \qquad e(H) := \lim_{n\to\infty}e_n ,$$
+
+где су $(\alpha_n,\beta_n,\gamma_n)$ итерације полупречника полидиска по теор. 24.7. Дакле, $e(H)$ је једино $\lambda$ чија орбита заувек остаје ограничена. Оператори подешени на овај начин чине **локалну стабилну многострукост** кодимензије један праве фиксних тачака $\mathbb{C}H_f$; њихове орбите конвергирају ка фиксној тачки $\tau H_f$. Правци $\mathbb{C}\cdot\mathbf 1$, $\mathbb{C}H_f$ и $\mathcal T + \mathcal W$ тангентни су редом на нестабилну многострукост, многострукост фиксних тачака и стабилну многострукост.
+
+**Сопствени вектор је бесконачан производ.** Нека је $H^{(n)} = R^n_\rho(H - e)$, $Q^{(n)} = Q_{\tau,\chi}(H^{(n)})$, и нека је $\Gamma_\rho$ унитарно скалирање које стоји иза $S_\rho$. Идентитет $HQ = \chi F(H)$ постаје релација преплитања $H^{(n-1)}Q^{(n-1)}\Gamma_\rho^* = \rho\,\Gamma_\rho^*\chi_1H^{(n)}$, па је
+
+$$\Psi_k := Q^{(0)}\Gamma_\rho^*Q^{(1)}\Gamma_\rho^*\cdots Q^{(k-1)}\Omega, \qquad \lVert(H - e)\Psi_k\rVert\le2\gamma_k\to0, \qquad \lVert\Psi_\infty - \Omega\rVert\le\frac{32\gamma_0}{\rho}\,e^{32\gamma_0/\rho} .$$
+
+Конвергенција $\Psi_k\to\Psi_\infty$ је **телескопска оцена**: пошто је $\Omega = \Gamma_\rho^*\chi_\rho\Omega$, вектори $\Psi_{k+1}$ и $\Psi_k$ разликују се само у последњем чиниоцу ($Q^{(k)}$ уместо $\chi_\rho$), а $\lVert Q^{(j)} - \chi_\rho\rVert\le16\gamma_j/\rho$ даје $\lVert\Psi_{k+1} - \Psi_k\rVert\le\frac{16\gamma_k}{\rho}\prod_{j<k}\big(1 + \frac{16\gamma_j}{\rho}\big)\le\frac{16\gamma_k}{\rho}e^{32\gamma_0/\rho}$, уз $\prod(1 + \lambda_j)\le e^{\sum\lambda_j}$ и $\sum_j\gamma_j\le2\gamma_0$. Оцена за $\lVert\Psi_\infty - \Omega\rVert$ је $< 1$, па је $\Psi_\infty\ne0$, а непрекидност даје $H\Psi_\infty = e\,\Psi_\infty$. Сваки чинилац $Q^{(j)}$ „облачи“ вакуум фотонима из једне енергијске љуске.
+
+**Нема спектра испод $e$** (самоадјунгован случај). Функција $\lambda\mapsto\langle\Omega,R^n_\rho(H - \lambda)\Omega\rangle$ опада са нагибом највише $-\tfrac45\rho^{-n}$. Зато је за $\lambda$ мало испод $e$ $n$-ти ренормализовани оператор позитиван и инвертибилан, а изоспектралност то преноси назад на $H - \lambda$, што даје $\sigma(H)\subset[e,\infty)$.
+
+> 🎯 **Зашто је ово занимљиво математичару**: РГ претвара **спектрални проблем** (сопствену вредност на ивици непрекидног спектра, где теорија пертурбација не успева) у **динамички проблем** (хиперболички скуп фиксних тачака, стабилна многострукост, оцене контракције). Сопствена вредност је координата која оператор поставља на стабилну многострукост, а сопствени вектор је производ пресликавања „облачења“ дуж орбите. Примењено на поглавље 23, ово даје основно стање атома спрегнутог са светлошћу; примењено на комплексно деформисани $H(\varepsilon,\theta)$ (оператори у $\mathcal B$ не морају бити самоадјунговани), даје резонанције.
+
+> 🔗 **Додирне тачке са математиком**: Банахови простори оператора и аналитичка пресликавања међу њима; Шурови комплементи; динамички системи (фиксне тачке, линеаризација, стабилне и нестабилне многострукости); димензије скалирања и бројање степена; бесконачни производи и телескопске оцене.
+
+---
+
+## 📊 5. Збирна табела
+
+| Појам | Математички објекат | Метода / теорема | Књига |
+| :--- | :--- | :--- | :--- |
+| Класично поље као хамилтоновски систем | $(Z,\{\cdot,\cdot\},H)$, $Z = H^1\times H^1$ | Лежандрова трансформација, теор. 21.1 | §21.1 |
+| Слободно квантно поље | $H_f = \int\omega(k)\,a^*(k)a(k)\,dk$ | континуум осцилатора, канонске комутационе релације (CCR) | §21.2 |
+| Гаусов простор | $L^2(Q_s,d\mu_C)$, $\mathbb{E}\,\varphi(f)\varphi(g) = \langle f,Cg\rangle$ | цилиндрични скупови, парцијална интеграција | §21.3 |
+| Виково уређење | $:\!B(a^*,a)\!:$ | уклања енергију нулте тачке; Ермитови полиноми | §21.4 |
+| Фоков простор | $\mathcal F = \bigoplus_nS^nL^2(\mathbb{R}^d)$ | теор. 21.15 | §21.5 |
+| Фотони | $a_\lambda(k)$, $\omega(k) = \lvert k\rvert$, $\sigma(H_f) = [0,\infty)$ | Кулонова калибрација, трансверзални пројектор $T$ | §21.6 |
+| Нерелативистичка QED | $\sum_j\frac{1}{2m}(p_j - eA_\chi(x_j))^2 + V + H_f$ | минимална спрега, УВ одсецање | §22.2 |
+| Разлагање на влакна | $\int^\oplus H(P)\,dP$ | Фуријеова трансформација по центру масе | §22.2.2 |
+| Самоадјунгованост | $H(0) + I(\varepsilon)$ | релативне оцене, провлачење, Като–Релих | §22.3, §22.5 |
+| Формула провлачења | $a(k)f(H_f) = f(H_f + \omega(k))a(k)$ | провера на $n$-фотонским стањима | §22.5 |
+| Ренормализована маса | $m_{ren} = (\partial^2_{\lvert P\rvert}E(0))^{-1}$ | хесијан дисперзионе релације | §22.4 |
+| Резонанције | комплексне сопствене вредности оператора $H(\varepsilon,\theta)$ | комплексна деформација, Комбов аргумент | §23.2 |
+| Инфрацрвено побољшање | $e^{-i\varepsilon F}H(\varepsilon)e^{i\varepsilon F}$ | Паули–Фирцова трансформација, развој по комутаторима | §23.5 |
+| Елиминација степени слободе | $H_0(\varepsilon,z)$ на $\operatorname{Ran}E_{[0,\rho_0]}(H_f)$ | глатко Фешбах–Шурово пресликавање, сендвич резолвенти, кључна оцена | §23.6–23.11 |
+| Основно стање стабилно, побуђена стања се распадају | теор. 23.1 | Паули–Фирц + Фешбах–Шур + РГ | §23.3–23.9 |
+| Децимација | $F_{\tau,\chi}(H)$, $HQ = \chi F(H)$ | глатко Фешбах–Шурово пресликавање, теор. 24.4 | §24.3 |
+| Ренормализационо пресликавање | $R_\rho = \rho^{-1}S_\rho\circ F_\rho$ | фиксне тачке, линеаризација, теор. 24.7 | §24.4 |
+| Спектар из РГ | $e(H)$, $\sigma(H)\subset e(H) + S$ | стабилна многострукост, теор. 24.1 | §24.5 |
+
+---
+
+## 🧪 6. Проверите разумевање
+
+* Зашто квантно поље не може да живи на „$L^2(\mathbb{R}^\infty,dx)$“ и шта га замењује? — *У бесконачној димензији нема Лебегове мере; користи се Гаусова мера (мера основног стања) $\mu_C$, у којој је вакуум константна функција $1$.*
+* Шта тачно Виково уређење уклања из слободног хамилтонијана? — *Енергије нулте тачке $\tfrac12\omega(k)$ бесконачно много осцилатора, чији је збир бесконачан; после тога је $H_f\Omega = 0$.*
+* Зашто чак ни основно стање неспрегнутог система атом + поље није изолована сопствена вредност? — *Фотони су безмасени, $\sigma(H_f) = [0,\infty)$, па је $E_0$ праг континуума $[E_0,\infty)$.*
+* Како се резонанција математички открива? — *Као комплексна сопствена вредност комплексно деформисаног оператора $H(\varepsilon,\theta)$, $\operatorname{Im}\theta > 0$, тј. као пол продужених матричних елемената резолвенте на другом листу.*
+* Који су чланови релевантни, маргинални и ирелевантни под РГ пресликавањем? — *Константа $E\cdot\mathbf 1$ (множи се са $\rho^{-1}$), $wH_f$ (фиксиран) и чланови $W$ који мењају број фотона (смањују се за фактор $\rho^\nu$).*
+* Зашто је Паули–Фирцова трансформација потребна пре РГ? — *Једнофотонска спрега $h\sim\lvert k\rvert^\beta$ скалира као $\rho^{1/2 + \beta}$; за сирову QED је $\beta = -\tfrac12$ (маргинално), а после Паули–Фирцове трансформације $\beta = 0$ (ирелевантно).*
+* Како се у теор. 24.1 налази сопствена вредност $e(H)$? — *Подешавањем параметра $\lambda$ тако да орбита од $H - \lambda$ остане на стабилној многострукости: $e = \lim e_n$, где је $e_n$ нула вакуумске координате после $n$ корака.*
+
+---
+
+## 📚 7. Додатна литература
+
+* S. J. Gustafson, I. M. Sigal, *Mathematical Concepts of Quantum Mechanics*, 3rd ed., Universitext, Springer (2020), Chapters 21–24.
+* E. Fermi, "Quantum theory of radiation", *Rev. Mod. Phys.* 4 (1932) 87–132.
+* J. Glimm, A. Jaffe, *Quantum Physics: A Functional Integral Point of View*, Springer (1981).
+* V. Bach, J. Fröhlich, I. M. Sigal, "Quantum electrodynamics of confined nonrelativistic particles", *Adv. Math.* 137 (1998) 205–298 and 299–395.
+* V. Bach, Th. Chen, J. Fröhlich, I. M. Sigal, "Smooth Feshbach map and operator-theoretic renormalization group methods", *J. Funct. Anal.* 203 (2003) 44–92.
+* V. Bach, Th. Chen, J. Fröhlich, I. M. Sigal, "The renormalized electron mass in non-relativistic quantum electrodynamics", *J. Funct. Anal.* 243 (2007) 426–535.
+* J. Fröhlich, M. Griesemer, I. M. Sigal, "Spectral renormalization group analysis", *Rev. Math. Phys.* 21 (2009) 511–548.
+* I. M. Sigal, "Ground state and resonances in the standard model of the non-relativistic quantum electrodynamics", *J. Stat. Phys.* 134 (2009) 899–939.
+</script>
+
+</body>
+</html>

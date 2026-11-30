@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Quantum Statistics & Open Systems</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="28_qm_statistics_open_systems.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🌡️ Quantum Statistics & Open Systems
+
+> 🧭 **Part III · A Guided Reading of Gustafson & Sigal** — book chapters 18–19. Start at the [map of the book](20_qm_map.html).
+
+Up to now a quantum state was a unit vector $\psi$ — the state of a system about which we know *everything* that quantum mechanics allows us to know. Chapters 18–19 drop that idealization. Chapter 18 (**Quantum Statistics**) replaces the vector by a **density matrix**: a positive operator of trace one that also encodes ordinary, classical ignorance. It derives the Gibbs (thermal) state from a variational principle, shows how quantum statistics turns into classical statistical mechanics as $\hbar \to 0$, and extends the Hartree–Fock and Kohn–Sham equations to density matrices. Chapter 19 (**Open Quantum Systems**) looks at a system that is only *part* of a larger world: its state is obtained by a **partial trace**, its dynamics is a **completely positive map** (a *quantum channel*), and in the Markov approximation it obeys the **Lindblad equation** — the setting where irreversibility, decoherence and thermalization become theorems about linear maps on matrices.
+
+## 🧰 0. Math You Will Meet Here
+* **Trace-class operators** $\mathcal{L}^1(\mathcal{H})$: operators whose singular values are summable, so that $\operatorname{Tr} A = \sum_j \langle e_j, A e_j \rangle$ converges and is independent of the orthonormal basis $\{e_j\}$ (G&S §25.11). They play the role of the sequence space $\ell^1$.
+* **Hilbert–Schmidt operators**: operators with $\operatorname{Tr}(K^*K) < \infty$ (square-summable "matrix entries", the analogue of $\ell^2$); they form a Hilbert space with inner product $\langle F, K \rangle = \operatorname{Tr}(F^*K)$.
+* **Positive operators and convex sets**: $A \ge 0$ means $\langle \psi, A\psi \rangle \ge 0$ for every $\psi$. Density matrices form a convex set; its extreme points are the pure states.
+* **Functional calculus**: for self-adjoint $H = \sum_n E_n P_n$ (eigenvalues $E_n$, eigenprojections $P_n$) one defines $f(H) = \sum_n f(E_n) P_n$; this gives $e^{-H/T}$, $\ln \rho$, $\sqrt{\rho}$.
+* **Lagrange multipliers on operator spaces** (calculus of variations, G&S ch. 26): maximize entropy under constraints and obtain the Gibbs state.
+* **Tensor products and partial traces**: $\mathcal{H}_S \otimes \mathcal{H}_E$ (for matrices, $\mathbb{C}^n \otimes \mathbb{C}^m = \mathbb{C}^{nm}$) and the operation that "integrates out" the second factor.
+* **Completely positive maps**: linear maps between matrix spaces that stay positive after tensoring with any $\mathbb{C}^k$; Kraus, Stinespring and Choi describe all of them.
+* **Semigroups and their generators**: $\beta_t = e^{t\mathcal{L}}$ with $\beta_t \beta_s = \beta_{t+s}$ — the Banach-space version of the linear ODE $\dot x = Ax$.
+* **Phase-space Fourier analysis**: the Wigner transform and Poisson brackets (see the [Hamiltonian mechanics page](18_hamiltonian_quantum_transition.html)).
+* **Entropy inequalities**: von Neumann and relative entropy, convexity, monotonicity — the quantum side of information theory.
+
+---
+
+## 🎲 1. Density Matrices: States with Partial Information (Ch. 18, §18.1–18.2)
+
+### A. The Big Idea
+Expand a pure state $\psi = \sum_n a_n \psi_n$ in an orthonormal system $\{\psi_n\}$. Now suppose we know less: only that the system is in $\psi_n$ with probability $p_n$. The two situations give different averages of an observable $A$ (a self-adjoint operator — the infinite-dimensional analogue of a Hermitian matrix — representing a measurable quantity):
+
+$$\langle A \rangle_\psi = \langle \psi, A\psi \rangle = \sum_{m,n} \bar a_m a_n \langle \psi_m, A\psi_n \rangle, \qquad \langle A \rangle = \sum_n p_n \langle \psi_n, A\psi_n \rangle = \operatorname{Tr}(A\rho), \quad \rho = \sum_n p_n P_{\psi_n}$$
+
+The first sum contains interference terms $m \neq n$; the second does not. The second is exactly the average of the first if the coefficients $a_n$ are independent random variables with mean zero and $\mathbb{E}\lvert a_n\rvert^2 = p_n$: random phases kill the cross terms. Everything the experimenter can measure is then stored in the single operator $\rho$.
+
+> 📌 **Parameter Index**:
+> * $P_\psi f = \langle \psi, f \rangle \psi$: the rank-one orthogonal projection onto a unit vector $\psi$; in Dirac notation $P_\psi = \lvert\psi\rangle\langle\psi\rvert$
+> * $p_n \ge 0$, $\sum_n p_n = 1$: classical probabilities of the states $\psi_n$
+> * $\operatorname{Tr}(A P_\psi) = \langle \psi, A\psi \rangle$ (G&S (18.4)): compute the trace in an orthonormal basis whose first vector is $\psi$
+> * Inner products are linear in the second argument (the book's convention)
+
+### B. Key Objects: Density Matrices, Pure and Mixed States
+Taking the properties of $\sum_n p_n P_{\psi_n}$ as axioms gives the general definition (G&S §18.1), shown here together with its equivalent spectral form:
+
+$$\rho \in \mathcal{L}^1(\mathcal{H}), \quad \rho \ge 0, \quad \operatorname{Tr}\rho = 1 \qquad \Longleftrightarrow \qquad \rho = \sum_j \lambda_j P_{\varphi_j}, \quad \lambda_j \ge 0, \quad \sum_j \lambda_j = 1$$
+
+The right-hand form is the spectral theorem for compact self-adjoint operators (compact = norm limit of finite-rank operators; trace-class operators are compact): the eigenvalues $\lambda_j$ of a density matrix are themselves a probability distribution, carried by orthonormal eigenvectors $\varphi_j$. A **pure state** is a rank-one projection $\rho = P_\psi$; it determines $\psi$ up to a phase $e^{i\alpha}$, so pure states correspond exactly to wave functions. All other density matrices are **mixed states**. A quick test: $\operatorname{Tr}\rho^2 = \sum_j \lambda_j^2 \le 1$, with equality iff $\rho$ is pure.
+
+On $L^2(\mathbb{R}^3)$ a density matrix is an integral operator with kernel $\rho(x; x')$. Its diagonal $\rho(x;x)$ is the probability density of the position, and the diagonal $\hat\rho(k;k)$ of the momentum kernel
+
+$$\hat\rho(k;k') = (2\pi\hbar)^{-3}\iint e^{-ik\cdot x/\hbar}\, e^{ik'\cdot x'/\hbar}\,\rho(x;x')\,dx\,dx'$$
+
+is the probability density of the momentum. Here $\hat\rho = \mathcal{F}\rho\mathcal{F}^{-1}$ is $\rho$ in the momentum representation ($\mathcal{F}$ the Fourier transform). For $\rho = P_\psi$ these densities reduce to $\lvert\psi(x)\rvert^2$ and $\lvert\hat\psi(k)\rvert^2$, as they must.
+
+Density matrices and bounded observables are **dual** to each other through the trace pairing $\langle \rho, A \rangle = \operatorname{Tr}(A\rho)$ for $\rho \in \mathcal{L}^1(\mathcal{H})$, $A \in \mathcal{L}^\infty(\mathcal{H})$ (bounded operators) — exactly as $\ell^1$ sequences pair with bounded sequences.
+
+### C. Worked Example: the Qubit and the Bloch Ball
+For $\mathcal{H} = \mathbb{C}^2$, every density matrix can be written with the Pauli matrices $\sigma_x = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, $\sigma_y = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}$, $\sigma_z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$:
+
+$$\rho = \frac{1}{2}\bigl(\mathbf{1} + \vec r \cdot \vec\sigma\bigr) = \frac{1}{2}\begin{pmatrix} 1 + r_z & r_x - i r_y \\ r_x + i r_y & 1 - r_z \end{pmatrix}, \qquad \lvert \vec r \rvert \le 1, \qquad \langle \sigma_j \rangle_\rho = r_j$$
+
+The eigenvalues are $\frac{1}{2}(1 \pm \lvert\vec r\rvert)$, so positivity is exactly the condition $\lvert\vec r\rvert \le 1$: density matrices fill the **Bloch ball**, and pure states are its boundary sphere ($\operatorname{Tr}\rho^2 = \frac{1}{2}(1 + \lvert\vec r\rvert^2) = 1$). The book notes that normalized vectors of $\mathbb{C}^2$ form the 3-sphere $S^3 \subset \mathbb{C}^2 \cong \mathbb{R}^4$; dividing out the irrelevant phase leaves the 2-sphere $S^2$ (the Hopf map).
+
+> 💡 **Sanity check**: $\rho_1 = \frac{1}{2}\mathbf{1}$ (centre of the ball) and $\rho_2 = \lvert + \rangle\langle + \rvert = \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$ (with $\lvert + \rangle = (\lvert 0\rangle + \lvert 1\rangle)/\sqrt{2}$, a point of the sphere) have the same diagonal: both give outcome $0$ or $1$ with probability $\frac{1}{2}$ each. They differ in the off-diagonal entries ("coherences"): $\langle\sigma_x\rangle = 0$ for $\rho_1$ but $1$ for $\rho_2$. Also, $\frac{1}{2}\mathbf{1} = \frac{1}{2}(P_0 + P_1) = \frac{1}{2}(P_+ + P_-)$: two different ensembles give the *same* density matrix and therefore cannot be distinguished by any measurement.
+
+### D. Dynamics: the von Neumann–Landau Equation
+If each $\psi_n$ solves the Schrödinger equation $i\hbar\,\partial_t\psi = H\psi$, differentiating $\rho = \sum_n p_n \lvert\psi_n\rangle\langle\psi_n\rvert$ gives (G&S (18.6) and Problem 18.3)
+
+$$i\hbar\,\frac{\partial \rho}{\partial t} = [H, \rho], \qquad \rho_t = \alpha_t(\rho_0) := e^{-iHt/\hbar}\,\rho_0\,e^{iHt/\hbar}$$
+
+This is the **von Neumann–Landau equation** or **quantum Liouville equation**, taken as the basic dynamical law of quantum statistics. Since $\rho_t$ is a unitary conjugate of $\rho_0$, positivity, trace and even all eigenvalues are preserved: a closed system never turns a pure state into a mixed one. If $H\psi_i = \lambda_i\psi_i$, then $\rho = \sum_i p_i P_{\psi_i}$ is a stationary solution (Problem 18.5).
+
+> 📌 **Parameter Index**:
+> * $H$: the Hamiltonian (energy operator), e.g. $H = -\frac{\hbar^2}{2m}\Delta + V(x)$ on $L^2(\mathbb{R}^3)$
+> * $[H,\rho] = H\rho - \rho H$: the commutator
+> * $\alpha_t$: the flow on density matrices (Schrödinger picture); its dual on observables is the Heisenberg flow $\alpha_t^*(A) = e^{iHt/\hbar} A e^{-iHt/\hbar}$, with $\operatorname{Tr}(\alpha_t^*(A)\,\rho) = \operatorname{Tr}(A\,\alpha_t(\rho))$
+
+Quantum mechanics is the special case $\rho = P_\psi$ (G&S §18.2): $\rho_t = P_{\psi_t}$ solves the von Neumann equation iff $\psi_t$ solves the Schrödinger equation up to a phase $e^{i\mu t/\hbar}$. *Proof idea*: inserting $\rho = \lvert\psi\rangle\langle\psi\rvert$ gives $\lvert\chi\rangle\langle\psi\rvert = \lvert\psi\rangle\langle\chi\rvert$ with $\chi = i\hbar\dot\psi - H\psi$; applying both sides to $\psi$ forces $\chi = \mu\psi$ with $\mu$ real, which the phase removes.
+
+> 💡 **Qubit example**: for $H = \frac{\hbar}{2}\,\vec\omega \cdot \vec\sigma$ the von Neumann equation becomes $\dot{\vec r} = \vec\omega \times \vec r$: the Bloch vector precesses rigidly about the axis $\vec\omega$ (Larmor precession). Its length — the purity — never changes.
+
+### E. The General Framework and Non-commutative Probability
+The book collects four postulates: **states** are positive trace-class operators (normalized), **evolution** is $i\hbar\,\partial_t\rho = [H,\rho]$, **observables** are self-adjoint operators, **averages** are $\langle A\rangle_\rho = \operatorname{Tr}(A\rho)$. The state space is not a linear space but a convex cone; it can be identified with the positive normalized linear functionals $\omega(A) = \operatorname{Tr}(A\rho)$ on bounded observables.
+
+This framework contains classical probability as its *commutative* part. Call an orthogonal projection $P$ an **event** and set $\operatorname{Prob}_\rho(P) = \operatorname{Tr}(P\rho)$. If we only use multiplication operators — functions $\xi(x)$ as random variables, indicator functions $\chi_Q$ of sets $Q \subseteq \mathbb{R}^3$ as events — then (G&S (18.9))
+
+$$\langle \xi \rangle_\rho = \int_{\mathbb{R}^3} \xi(x)\,\rho(x,x)\,dx, \qquad \operatorname{Prob}_\rho(\chi_Q) = \operatorname{Tr}(\chi_Q\,\rho) = \int_Q \rho(x,x)\,dx$$
+
+which is ordinary probability on the space $(\mathbb{R}^3, d\mathbb{P})$ with $d\mathbb{P}(x) = \rho(x,x)\,dx$. Quantum statistics is thus a **non-commutative probability theory**; classical probability is recovered on any commutative family of observables.
+
+> 🔗 **Math touch-points**: operator theory (trace class, duality $\mathcal{L}^1$–$\mathcal{L}^\infty$), convex geometry (Bloch ball, extreme points), linear ODEs on matrix spaces, measure-theoretic probability.
+
+---
+
+## 🔥 2. Stationary States, Gibbs States and the Liouville Space (Ch. 18, §18.3–18.4)
+
+### A. Stationary States
+Every function $f(H)$ commutes with $H$, hence is a time-independent solution of the von Neumann equation. It is a density matrix (after normalization) only if it is positive and trace class. If $H$ has purely discrete spectrum $E_0 \le E_1 \le \dots \to \infty$ (e.g. the potential $\lvert x\rvert^4$; see the [spectrum page](22_qm_spectrum_scattering.html)), this holds for every positive $f$ that decays fast enough (eigenvalues are counted with multiplicity):
+
+$$\rho = \frac{f(H)}{\operatorname{Tr} f(H)}, \qquad \operatorname{Tr} f(H) = \sum_n f(E_n) < \infty$$
+
+So there is an infinite-dimensional family of stationary states. Large systems in nature do not realize all of them: they settle into **thermal equilibrium**, which needs an extra principle to single it out.
+
+### B. Maximum Entropy and the Gibbs State
+Assume energy is the only conserved quantity. Following the second law of thermodynamics, an equilibrium state in finite volume **maximizes the von Neumann entropy at fixed internal energy** (G&S (18.10)):
+
+$$S(\rho) = -\operatorname{Tr}(\rho\ln\rho) = -\sum_j \lambda_j \ln\lambda_j, \qquad E(\rho) = \operatorname{Tr}(H\rho), \qquad \max\{\,S(\rho) : \rho \ge 0,\ \operatorname{Tr}\rho = 1,\ E(\rho) = E\,\}$$
+
+The entropy depends only on the eigenvalues $\lambda_j$; it is $0$ for pure states and largest for "maximally spread" ones. With Lagrange multipliers $T$ (for the energy) and $\mu$ (for the trace), and using $\frac{d}{d\varepsilon}\operatorname{Tr} F(\rho + \varepsilon\delta)\big\rvert_{\varepsilon=0} = \operatorname{Tr}(F'(\rho)\,\delta)$, the Euler–Lagrange equation reads (G&S (18.11)–(18.12))
+
+$$H + T(\ln\rho + 1) - \mu = 0 \quad \Longrightarrow \quad \rho_T = \frac{e^{-H/T}}{Z(T)}, \qquad Z(T) = \operatorname{Tr}e^{-H/T}$$
+
+This is the **Gibbs state**. Since it is a function of $H$, it is automatically stationary.
+
+> 📌 **Parameter Index**:
+> * $T$: the **temperature**, in energy units (Boltzmann's constant set to $1$); $\beta = 1/T$ is the inverse temperature
+> * $\mu$: the **chemical potential**, here just fixing $\operatorname{Tr}\rho = 1$
+> * $Z(T)$: the **partition function**; $Z(\beta) = \operatorname{Tr}e^{-\beta H}$
+> * $e^{-H/T} = \sum_n e^{-E_n/T}P_n$: each energy level gets the Boltzmann weight $e^{-E_n/T}$
+
+The book also records the conjecture that, when energy is the only conserved quantity, all equilibrium states of infinite systems are weak limits of Gibbs states.
+
+### C. Free Energy and the Zero-Temperature Limit
+Equivalently (the dual form of the same Lagrange problem), equilibrium states **minimize the Helmholtz free energy** (G&S (18.13)):
+
+$$F_T(\rho) = E(\rho) - T\,S(\rho), \qquad F(T) := F_T(\rho_T) = -T\ln Z(T)$$
+
+*Computation*: $\ln\rho_T = -H/T - \ln Z$, so $S(\rho_T) = E(\rho_T)/T + \ln Z$ and $F_T(\rho_T) = -T\ln Z$. A clean way to see the minimum (made precise in §6 below) is the identity $F_T(\rho) = F(T) + T\,S(\rho,\rho_T)$, where the relative entropy $S(\rho,\rho_T) \ge 0$ vanishes only at $\rho = \rho_T$. Energy wins at low $T$, entropy at high $T$.
+
+**Theorem 18.10** (named in the book after Feynman and Kac). *Assume $H$ has purely discrete spectrum and a non-degenerate ground state $\psi_0$ with energy $E_0 < E_1$. Then, as $T \to 0$, in operator norm,*
+
+$$\rho_T \to P_{\psi_0}, \qquad F(T) \to E_0$$
+
+*Proof idea*: in the eigenbasis, $\rho_T = \sum_n p_n P_{\psi_n}$ with $p_n = e^{-(E_n - E_0)/T} \big/ \sum_{n'} e^{-(E_{n'} - E_0)/T}$, and every $p_n$ with $n \ge 1$ tends to $0$. For the free energy, factor out the ground state: $F(T) = E_0 - T\ln\bigl(1 + \sum_{n \ge 1} e^{-(E_n - E_0)/T}\bigr) \to E_0$.
+
+### D. Worked Example: a Thermal Qubit
+Take $H = \begin{pmatrix} 0 & 0 \\ 0 & \varepsilon \end{pmatrix}$ with gap $\varepsilon > 0$ (ground state $\lvert 0\rangle$, excited state $\lvert 1\rangle$). Then
+
+$$Z = 1 + e^{-\varepsilon/T}, \qquad \rho_T = \frac{1}{1 + e^{-\varepsilon/T}}\begin{pmatrix} 1 & 0 \\ 0 & e^{-\varepsilon/T} \end{pmatrix}, \qquad F(T) = -T\ln\bigl(1 + e^{-\varepsilon/T}\bigr), \qquad E(\rho_T) = \frac{\varepsilon}{e^{\varepsilon/T} + 1}$$
+
+As $T \to 0$: $\rho_T \to \lvert 0\rangle\langle 0\rvert$ and $F \to 0 = E_0$ (Theorem 18.10). As $T \to \infty$: $\rho_T \to \frac{1}{2}\mathbf{1}$ and $S \to \ln 2$, the maximum for a qubit. In the Bloch picture, $\vec r = (0, 0, \tanh(\varepsilon/2T))$: the Gibbs states form the segment from the north pole ($T = 0$) to the centre ($T = \infty$). The energy formula already has the Fermi–Dirac shape that will reappear in §3D.
+
+### E. The Hilbert-Space (Liouville) Approach
+Density matrices form a cone, not a Hilbert space. §18.4 restores a Schrödinger-like structure by working with **Hilbert–Schmidt operators** $k$ and setting $\rho = k^*k$:
+
+$$\mathcal{H}_{HS} = \{K : \operatorname{Tr}(K^*K) < \infty\}, \qquad \langle F, K \rangle = \operatorname{Tr}(F^*K), \qquad \mathcal{L}K = \frac{1}{\hbar}[H, K], \qquad i\,\frac{\partial k}{\partial t} = \mathcal{L}k$$
+
+The **Liouville operator** $\mathcal{L}$ is symmetric: by cyclicity of the trace, $\hbar\langle F, \mathcal{L}K\rangle = \operatorname{Tr}(F^*[H,K]) = \operatorname{Tr}([H,F]^*K) = \hbar\langle\mathcal{L}F, K\rangle$, and it is self-adjoint for the Schrödinger operators of interest. If $k(t)$ solves the equation, then $\rho(t) = k^*(t)k(t)$ solves the von Neumann equation; stationary states are the kernel of $\mathcal{L}$. Note also that $\lVert k\rVert^2 = \operatorname{Tr}(k^*k) = \operatorname{Tr}\rho$, so a normalized "amplitude" such as $k = \sqrt{\rho}$ is again a unit vector, just like a wave function.
+
+> 💡 **Matrix example**: in finite dimensions $\mathcal{H}_{HS}$ is the space of all $n \times n$ matrices with the Frobenius inner product. If $H\psi_m = E_m\psi_m$, then $\mathcal{L}\,\lvert\psi_m\rangle\langle\psi_n\rvert = \frac{E_m - E_n}{\hbar}\,\lvert\psi_m\rangle\langle\psi_n\rvert$: the spectrum of $\mathcal{L}$ consists of the **Bohr frequencies** $(E_m - E_n)/\hbar$, and $\ker\mathcal{L}$ contains all operators diagonal in the energy basis — the stationary states of §2A. For the thermal qubit above, $\mathcal{L}$ has eigenvalues $0, 0, \pm\varepsilon/\hbar$.
+
+> 🔗 **Math touch-points**: calculus of variations with constraints (Lagrange multipliers), convex analysis (concavity of entropy, free-energy minimization), spectral theory (discrete spectrum, functional calculus), Hilbert spaces of operators.
+
+---
+
+## 🌊 3. Semiclassical Limit and Self-Consistent Fields (Ch. 18, §18.5–18.6)
+
+### A. The Wigner Transform
+The wave function has no good limit as $\hbar \to 0$, but the density matrix does. The bridge is the **Wigner transform**, which turns a density matrix into a function on classical phase space $\mathbb{R}^d_y \times \mathbb{R}^d_k$ (G&S (18.18), (18.24)). In the standard normalization,
+
+$$W_\rho(y,k) = (2\pi\hbar)^{-d}\int_{\mathbb{R}^d} e^{-ik\cdot x/\hbar}\,\rho\bigl(y + \tfrac{x}{2},\, y - \tfrac{x}{2}\bigr)\,dx$$
+
+In words: look at the kernel $\rho$ around the diagonal point $y$, and Fourier-transform in the off-diagonal direction $x$ to read off momenta $k$.
+
+> 📌 **Parameter Index**:
+> * $y \in \mathbb{R}^d$: position variable; $k \in \mathbb{R}^d$: momentum variable of phase space
+> * $\rho(x; x')$: the integral kernel of the density matrix
+> * $\hbar$: Planck's constant, measured in units of a typical classical action, so the semiclassical limit is $\hbar \to 0$ (cf. Ch. 16, [semiclassics page](27_qm_paths_semiclassics.html))
+
+> ⚠️ **Common confusion**: the book defines $W_\rho$ through the operators $T_{y,k} = e^{-i(k\cdot x + y\cdot p)/\hbar}$ and the parity $I\psi(x) = \psi(-x)$ as $W_\rho(y,k) \propto \operatorname{Tr}(T_{2y,k}I\rho)$, and its kernel formula uses $\rho(y - x, y + x)$ with a different prefactor. Normalizations of the Wigner function differ between texts; the one above makes the marginal formulas below hold exactly. The book evaluates the trace with the **Baker–Campbell–Hausdorff formula** $e^{-ik\cdot x/\hbar}e^{-iy\cdot p/\hbar} = e^{-i(k\cdot x + y\cdot p)/\hbar}\,e^{-iy\cdot k/(2\hbar)}$, valid because $[x_j, p_l] = i\hbar\delta_{jl}$ is a number.
+
+**Theorem 18.12** (properties of the Wigner transform):
+
+$$\rho = \rho^* \Rightarrow W_\rho \in \mathbb{R}, \qquad \int W_\rho\,dk = \rho(y,y), \qquad \int W_\rho\,dy = \hat\rho(k,k), \qquad \operatorname{Tr}(A\rho) = \iint a(y,k)\,W_\rho(y,k)\,dy\,dk$$
+
+The two marginals are the position and momentum densities; the last formula says quantum averages are phase-space averages, provided $A$ is the **Weyl quantization** of the classical symbol $a(y,k)$, i.e. $A = (2\pi\hbar)^{-d}\iint \hat a(\xi,\eta)\,e^{i(\xi\cdot x + \eta\cdot p)/\hbar}\,d\xi\,d\eta$ (G&S §4.1; see the [foundations page](21_qm_foundations.html)). For a composite system, $W$ of the partial trace $\operatorname{Tr}_2\rho$ is obtained by integrating out $(y_2, k_2)$. *Proof idea* for the first marginal: $\int e^{-ik\cdot x/\hbar}\,dk = (2\pi\hbar)^d\,\delta(x)$ (Fourier inversion) sets $x = 0$.
+
+> ⚠️ **Common confusion**: $W_\rho$ can be negative, so it is only a *quasi*-probability density. Example: for the first excited state of the harmonic oscillator, $W(0,0) = -1/(\pi\hbar) < 0$. Negativity lives on scales of size $\hbar$ and disappears in the semiclassical limit.
+
+### B. The Semiclassical Limit: Quantum to Classical Liouville
+**Theorem 18.14.** *Let $H = -\frac{\hbar^2}{2m}\Delta + V(x)$ with classical Hamiltonian $h(y,k) = \frac{\lvert k\rvert^2}{2m} + V(y)$. If $\rho$ solves the von Neumann equation, then*
+
+$$\partial_t W_\rho + \frac{k}{m}\cdot\nabla_y W_\rho - \nabla V(y)\cdot\nabla_k W_\rho = \mathcal{O}(\hbar) \qquad \Longleftrightarrow \qquad \partial_t W_\rho = \{h, W_\rho\} + \mathcal{O}(\hbar)$$
+
+with the Poisson bracket $\{a,b\} = \sum_j(\partial_{y_j}a\,\partial_{k_j}b - \partial_{y_j}b\,\partial_{k_j}a)$ (G&S (18.25)). In the limit we get the **classical Liouville equation** for a phase-space density $w$: $w$ is transported unchanged along the Hamilton flow $\dot y = k/m$, $\dot k = -\nabla V(y)$. *In the limit $\hbar \to 0$, quantum statistics becomes classical statistical mechanics*; starting from a pure state $P_\psi$, this links Schrödinger's equation to Newton's (see the [Hamiltonian page](18_hamiltonian_quantum_transition.html) for Liouville's theorem).
+
+*Proof idea*: the kinetic term is handled exactly by integration by parts — since $\Delta_{y + x/2} - \Delta_{y - x/2} = 2\nabla_y\cdot\nabla_x$, it produces $-\frac{k}{m}\cdot\nabla_y W_\rho$. For the potential, Taylor-expand $V(y + \frac{x}{2}) - V(y - \frac{x}{2}) = \nabla V(y)\cdot x + \mathcal{O}(\lvert x\rvert^3)$; a factor $x$ under the Fourier integral becomes $i\hbar\nabla_k$, which yields $\nabla V\cdot\nabla_k W_\rho$. The error involves higher derivatives of $V$, so for **quadratic potentials** (free particle, harmonic oscillator) the Wigner function evolves *exactly* classically.
+
+> ⚠️ **Sign conventions**: the book writes the limit equation as $\partial_t w = -\{h, w\}$; with the bracket (18.25) the transport equation for a density reads $\partial_t w = \{h, w\}$. The explicit form $\partial_t w + \frac{k}{m}\cdot\nabla_y w - \nabla V\cdot\nabla_k w = 0$ is unambiguous.
+
+### C. Generalized Hartree–Fock Equations
+The Hartree–Fock equation of Ch. 14 (see the [mean-field page](26_qm_mean_field_fock.html)) evolves a one-particle density operator $\gamma$ that is a finite-rank projection. §18.6 allows any density operator. In units $\hbar = 1$, $2m = 1$ (G&S (18.28)):
+
+$$i\,\frac{\partial\gamma}{\partial t} = [h(\gamma), \gamma], \qquad h(\gamma) = -\Delta + V + v * n_\gamma - \operatorname{ex}(\gamma), \qquad n_\gamma(x) = \gamma(x,x)$$
+
+The single particle feels the external potential $V$, the averaged repulsion $v * n_\gamma$ of all particles (the **Hartree** or direct term), and a correction $\operatorname{ex}(\gamma)$. The choice of $\operatorname{ex}$ selects the theory: $\operatorname{ex} = 0$ gives the Hartree (reduced Hartree–Fock) equation; the exchange operator with kernel $v(x-y)\,\gamma(x,y)$ gives Hartree–Fock; a function of the density $n_\gamma(x)$ gives density functional theory.
+
+> 📌 **Parameter Index**:
+> * $\gamma$: the **one-particle density operator** (the book's notation in this section); its eigenvalues are occupation numbers of one-particle states
+> * $n_\gamma(x) = \gamma(x,x)$: particle density; $\operatorname{Tr}\gamma = \int n_\gamma\,dx = N$, the number of particles
+> * $v$: pair interaction potential; $(v * n)(x) = \int v(x - y)\,n(y)\,dy$
+> * Constraints: fermions satisfy $0 \le \gamma \le 1$ (Pauli principle: at most one fermion per state); bosons only $\gamma \ge 0$
+
+The equation **preserves positivity and trace**, and conserves the particle number $N(\gamma) = \operatorname{Tr}\gamma$ and the energy
+
+$$E(\gamma) = \operatorname{Tr}\bigl((-\Delta + V)\gamma\bigr) + \frac{1}{2}\iint n_\gamma(x)\,v(x-y)\,n_\gamma(y)\,dx\,dy - \frac{1}{2}\iint v(x-y)\,\lvert\gamma(x,y)\rvert^2\,dx\,dy$$
+
+(the last term is the Hartree–Fock exchange energy). *Proof idea* for the first two properties: let $U_\gamma(t)$ be the unitary propagator generated by the time-dependent self-adjoint operator $h(\gamma_t)$; then $\gamma_t = U_\gamma(t)\,\gamma_0\,U_\gamma(t)^{-1}$, and the argument of §1D applies verbatim. The book also explains the two letters: $\gamma$ arises by integrating out the *other particles* of a many-body state, $\rho$ by integrating out an *environment*.
+
+### D. Stationary Equations: Fermi–Dirac and Bose–Einstein
+$\gamma$ is static iff $[h(\gamma), \gamma] = 0$. Functions of $h(\gamma)$ solve this, which leads to the self-consistent equation (G&S (18.34)–(18.36))
+
+$$\gamma = f\Bigl(\frac{h(\gamma) - \mu}{T}\Bigr), \qquad f_{FD}(\lambda) = \frac{1}{1 + e^{\lambda}}, \qquad f_{BE}(\lambda) = \frac{1}{e^{\lambda} - 1}$$
+
+The **Fermi–Dirac** function (fermions) takes values in $(0,1)$ and thus enforces $0 \le \gamma \le 1$ automatically; the **Bose–Einstein** function is used for bosons. The temperature $T$ and chemical potential $\mu$ appear as in §2; $\mu$ is fixed by $\operatorname{Tr}\gamma = N$. Writing $g' = f^{-1}$, the fermionic equation becomes (G&S (18.37)–(18.39))
+
+$$h(\gamma) - \mu - T\,g'(\gamma) = 0, \qquad g(\lambda) = -\bigl(\lambda\ln\lambda + (1 - \lambda)\ln(1 - \lambda)\bigr), \qquad g'(\lambda) = -\ln\frac{\lambda}{1 - \lambda}$$
+
+Here $g(\lambda)$ is the entropy of a single state occupied with probability $\lambda$. Since the derivative of $E(\gamma)$ with respect to $\gamma$ is $h(\gamma)$, this is exactly the Euler–Lagrange equation of the free energy $E(\gamma) - T\operatorname{Tr}g(\gamma) - \mu\operatorname{Tr}\gamma$ — the same mechanism that produced the Gibbs state in §2B. *Sanity check*: as $T \to 0$, $f_{FD}((\lambda - \mu)/T)$ tends to $1$ for $\lambda < \mu$ and $0$ for $\lambda > \mu$, so $\gamma$ becomes the projection onto all one-particle states below $\mu$ (the "Fermi sea") — the usual zero-temperature Hartree–Fock state.
+
+### E. Kohn–Sham Equations and Density Functional Theory
+By results of Hohenberg–Kohn, Levy and Lieb, the ground-state energy of a many-fermion system can be written as a functional of the one-particle density $n(x)$ alone — but the theorem does not say which functional. **Kohn–Sham** replaces the non-local exchange operator by a local multiplication operator $\operatorname{xc}(n(x))$, the *exchange-correlation* term (G&S (18.40)–(18.43)):
+
+$$h_n = -\Delta + V + v * n - \operatorname{xc}(n), \qquad \gamma = f\Bigl(\frac{h_{n_\gamma} - \mu}{T}\Bigr), \qquad n = \operatorname{den} f\Bigl(\frac{h_n - \mu}{T}\Bigr)$$
+
+where $\operatorname{den}A(x) := A(x,x)$ extracts the diagonal of a kernel. The last form is a **fixed-point equation for a single function** $n$ on $\mathbb{R}^3$ (with $\int n = N$ fixing $\mu$), instead of an equation for an operator or for a wave function of $3N$ variables — the reason density functional theory is the workhorse of computational chemistry and materials science (Walter Kohn shared the 1998 Nobel Prize in Chemistry for it). The function $\operatorname{xc}$ is chosen empirically; the classic choice goes back to Dirac, an exchange energy proportional to $-\int n^{4/3}\,dx$, the leading semiclassical term of the Hartree–Fock exchange. The book adds that there is no pure density functional theory in a magnetic field, because the vector potential couples to the current, not to the density.
+
+> 🔗 **Math touch-points**: Fourier analysis on phase space, Weyl quantization and symbol calculus, Hamiltonian dynamics and Liouville's theorem, nonlinear evolution equations, fixed-point problems, convex variational principles.
+
+---
+
+## 🔭 4. Open Systems: Information Reduction (Ch. 19, §19.1)
+
+### A. The Big Idea
+Split a total system into the system of interest and its environment: $T = S + E$, with state spaces $\mathcal{H}_S = L^2(dx)$, $\mathcal{H}_E = L^2(dy)$, $\mathcal{H}_T = L^2(dx\,dy) = \mathcal{H}_S \otimes \mathcal{H}_E$. A **system observable** $A$ acts on $x$ only (formally $A \otimes \mathbf{1}_E$). Can a total wave function $\psi(x,y)$ be replaced by a wave function $\varphi(x)$ of $S$ alone, giving the same averages of all system observables? **Only if $\psi(x,y) = \varphi(x)\eta(y)$** — no correlations. For $\psi = \alpha_1\varphi_1\eta_1 + \alpha_2\varphi_2\eta_2$ (orthonormal $\eta$'s) no such $\varphi$ exists. A density matrix, however, always works (G&S (19.1)–(19.2)):
+
+$$\rho_\psi(x,x') = \int \psi(x,y)\,\overline{\psi(x',y)}\,dy, \qquad \langle\psi, (A \otimes \mathbf{1})\psi\rangle_T = \operatorname{Tr}_S(A\,\rho_\psi)$$
+
+*Proof*: both sides equal $\iiint \overline{\psi(x',y)}\,A(x',x)\,\psi(x,y)\,dx\,dx'\,dy$ when $A$ has kernel $A(x',x)$. A system whose interaction with its environment cannot be neglected, but which is described by its own degrees of freedom, is an **open system**. Every system except the whole universe is open.
+
+### B. The Partial Trace
+For a trace-class operator $R$ on $\mathcal{H}_T$, the **partial trace** $\operatorname{Tr}_E R$ is the operator on $\mathcal{H}_S$ defined by (G&S (19.3), (19.7))
+
+$$\langle\varphi, (\operatorname{Tr}_E R)\,\psi\rangle = \sum_i \langle\varphi\otimes\chi_i,\ R\,(\psi\otimes\chi_i)\rangle, \qquad (\operatorname{Tr}_E R)(x,x') = \int R(x,y;\,x',y)\,dy$$
+
+for any orthonormal basis $\{\chi_i\}$ of $\mathcal{H}_E$ (the result does not depend on the basis). In matrix language, for $\mathbb{C}^n \otimes \mathbb{C}^m$ write $R$ as an $n \times n$ array of $m \times m$ blocks; $\operatorname{Tr}_E R$ is the $n \times n$ matrix of the **block traces**.
+
+> 📌 **Parameter Index**:
+> * $\operatorname{Tr}_E$: partial trace over the environment; $\operatorname{Tr}_S$, $\operatorname{Tr} = \operatorname{Tr}_T$: traces on $\mathcal{H}_S$ and $\mathcal{H}_T$
+> * $\psi\otimes\chi$: the product function $\psi(x)\chi(y)$
+> * Properties: $\operatorname{Tr}_E$ is linear, positivity preserving, $\operatorname{Tr}_S \circ \operatorname{Tr}_E = \operatorname{Tr}$, and $\operatorname{Tr}_E\bigl((A\otimes\mathbf{1})R\bigr) = A\operatorname{Tr}_E R$ for system observables $A$
+
+**Theorem 19.5.** *For every system observable $A$ and trace-class $R$,*
+
+$$\operatorname{Tr}\bigl((A\otimes\mathbf{1})\,R\bigr) = \operatorname{Tr}_S(A\,\rho), \qquad \rho = \operatorname{Tr}_E R$$
+
+*Proof*: $\operatorname{Tr} = \operatorname{Tr}_S\operatorname{Tr}_E$ and $A$ can be pulled out of $\operatorname{Tr}_E$. So if $R$ is the density matrix of the whole, the **reduced density matrix** $\rho = \operatorname{Tr}_E R$ predicts all measurements on $S$, with no further reference to $R$.
+
+### C. Worked Example: Entanglement of Two Qubits
+Take $\mathcal{H}_S = \mathcal{H}_E = \mathbb{C}^2$ and the **Bell state** $\Omega = \frac{1}{\sqrt{2}}(\lvert 00\rangle + \lvert 11\rangle)$. In the basis $\lvert 00\rangle, \lvert 01\rangle, \lvert 10\rangle, \lvert 11\rangle$:
+
+$$P_\Omega = \frac{1}{2}\begin{pmatrix} 1 & 0 & 0 & 1 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \\ 1 & 0 & 0 & 1 \end{pmatrix}, \qquad \operatorname{Tr}_E P_\Omega = \begin{pmatrix} \tfrac{1}{2} & 0 \\ 0 & \tfrac{1}{2} \end{pmatrix} = \frac{1}{2}\mathbf{1}$$
+
+(the block traces of the four $2 \times 2$ blocks are $\frac{1}{2}, 0, 0, \frac{1}{2}$). The total state is pure ($S = 0$), yet the part is **maximally mixed** ($S = \ln 2$): all the information sits in the correlations. For a product state $(a\lvert 0\rangle + b\lvert 1\rangle)\otimes\lvert 0\rangle$ the reduced state is the pure $P_{a\lvert 0\rangle + b\lvert 1\rangle}$. Classically, a part can never have more entropy than the whole; quantum mechanically it can.
+
+### D. Quantum Conditional Expectation
+To push the analogy with probability further, the book defines, for a state $R$ of $T$, a map from total observables to system observables, $\operatorname{Ex}^S_R(A) := \operatorname{Tr}_E(AR)/\operatorname{Tr}_E(R)$ (read: $\operatorname{Tr}_E(AR)$ multiplied by the inverse of $\operatorname{Tr}_E R$), with the properties of a **conditional expectation**: linear, $\operatorname{Ex}(\mathbf{1}) = \mathbf{1}$, $\operatorname{Ex}(BAB') = B\operatorname{Ex}(A)B'$ for system observables $B, B'$, $\operatorname{Ex}(A^*) = \operatorname{Ex}(A)^*$, and $\operatorname{Ex}(A) \ge 0$ if $A \ge 0$. Consequences: $\operatorname{Ex}\circ\operatorname{Ex} = \operatorname{Ex}$ and $\operatorname{Tr}(\operatorname{Ex}(A)R) = \operatorname{Tr}(AR)$. The transparent case is a product state $R = \rho\otimes\rho_e$; for instance, on product observables $B\otimes C$:
+
+$$\operatorname{Ex}(A) = \operatorname{Tr}_E\bigl(A\,(\mathbf{1}\otimes\rho_e)\bigr), \qquad \operatorname{Ex}(B\otimes C) = \operatorname{Tr}(C\rho_e)\,B$$
+
+In words: average out the environment, keep the system, just as $\mathbb{E}[f(X,Y) \mid X] = \int f(X,y)\,p(y)\,dy$ for an independent $Y$. *Method* (Lemmas 19.11–19.12): to show an operator $E$ vanishes or is positive, test it against rank-one operators $B = \lvert\psi\rangle\langle\chi\rvert$, $C = \lvert\varphi\rangle\langle\psi\rvert$, for which $\operatorname{Tr}_S(BEC\rho) = \langle\chi, E\varphi\rangle\langle\psi, \rho\psi\rangle$.
+
+> 🔗 **Math touch-points**: tensor products of Hilbert spaces, integral kernels, block matrices, non-commutative conditional expectations (operator algebras).
+
+---
+
+## 📡 5. Reduced Dynamics and Quantum Channels (Ch. 19, §19.2–19.4)
+
+### A. The Reduced Evolution
+Let the total Hamiltonian be (G&S (19.11))
+
+$$H_T = H_S\otimes\mathbf{1}_E + \mathbf{1}_S\otimes H_E + \lambda v, \qquad \alpha_t(R) = U_t R U_t^*, \quad U_t = e^{-iH_T t/\hbar}, \qquad \beta_t(\rho) := \operatorname{Tr}_E\,\alpha_t(\rho\otimes\rho_e)$$
+
+where $\lambda$ is the coupling constant and $v$ the system–environment interaction. The total flow $\alpha_t$ is linear, positive, trace preserving, $*$-preserving and invertible (Theorem 19.13). The **reduced evolution** $\beta_t$ starts from an uncorrelated state $\rho\otimes\rho_e$, lets the whole evolve unitarily and discards the environment:
+
+```
+   ρ  ───── attach the environment ─────▶  ρ ⊗ ρe
+                                             │
+                                             │  unitary U on HS ⊗ HE
+                                             ▼
+  β(ρ)  ◀──── partial trace over E ───  U (ρ ⊗ ρe) U*
+```
+
+Observations from the book: $\beta_t$ depends on $\rho_e$; it turns pure states into mixed ones unless $\lambda = 0$; for $\lambda = 0$ it is just the system's own unitary flow; and for correlated initial states (any $R_0$ with $\operatorname{Tr}_E R_0 = \rho_0$) the rule $\rho_0 \mapsto \operatorname{Tr}_E\alpha_t(R_0)$ is not even a linear map. For a single time, $\beta(\rho) = \operatorname{Tr}_E\bigl(U(\rho\otimes\rho_e)U^*\bigr)$ is linear, positive, trace preserving and $*$-preserving (Theorem 19.15).
+
+### B. The Kraus Representation
+**Theorem 19.17.** *The reduced map has the form*
+
+$$\beta(\rho) = \sum_n V_n\,\rho\,V_n^*, \qquad \sum_n V_n^*V_n = \mathbf{1}$$
+
+*with bounded operators $V_n$ on $\mathcal{H}_S$* (G&S (19.16)–(19.17)). The proof is constructive. Diagonalize $\rho_e = \sum_j \lambda_j\lvert\chi_j\rangle\langle\chi_j\rvert$ and take the "partial matrix elements" of $U$ between environment states (the second formula spells out the bra-ket notation of the first):
+
+$$V_{ij} = \sqrt{\lambda_j}\,\langle\chi_i\rvert\,U\,\lvert\chi_j\rangle_E, \qquad V_{ij}\varphi = \sqrt{\lambda_j}\,\langle\chi_i, U(\varphi\otimes\chi_j)\rangle_E$$
+
+Then $\sum_{i,j} V_{ij}^*V_{ij} = \sum_j \lambda_j\langle\chi_j\rvert U^*U\lvert\chi_j\rangle = \sum_j\lambda_j\,\mathbf{1} = \mathbf{1}$, using the completeness of $\{\chi_i\}$ and $\operatorname{Tr}\rho_e = 1$.
+
+> 📌 **Parameter Index**:
+> * $V_n$: **Kraus operators** — operators on the system space, one per "branch" of what the environment may have done
+> * $\sum_n V_n^*V_n = \mathbf{1}$: equivalent to trace preservation, since $\operatorname{Tr}\beta(\rho) = \operatorname{Tr}\bigl(\sum_n V_n^*V_n\,\rho\bigr)$
+> * $\lambda_j, \chi_j$: eigenvalues and eigenvectors of the environment state $\rho_e$
+
+### C. Complete Positivity and Kraus's Theorem
+Linearity, positivity and trace preservation do **not** characterize maps of the form above. The missing property (Definition 19.19): $\beta$ is **completely positive** if $\beta\otimes\mathbf{1}$ is positive on $\mathcal{B}\otimes M_k$ for every $k \ge 1$, where $M_k$ denotes the $k \times k$ matrices. Physically: $S$ may be entangled with some distant bystander that the operation does not touch, and the joint state must stay positive.
+
+> 💡 **The standard counterexample — the transpose**: $\mathrm{T}(\rho) = \rho^{\mathsf{T}}$ is linear, positive and trace preserving on $2 \times 2$ matrices. But for the Bell state, $(\mathrm{T}\otimes\mathbf{1})(\lvert\Omega\rangle\langle\Omega\rvert) = \frac{1}{2}\,\mathrm{SWAP}$, where $\mathrm{SWAP}(\varphi\otimes\psi) = \psi\otimes\varphi$; since $\mathrm{SWAP}(\lvert 01\rangle - \lvert 10\rangle) = -(\lvert 01\rangle - \lvert 10\rangle)$, the result has eigenvalue $-\frac{1}{2}$. The transpose is positive but **not completely positive**, so no physical process implements it.
+
+**Theorem 19.21 (Kraus).** *(i) A linear map $\beta$ is completely positive iff $\beta(\rho) = \sum_n V_n\rho V_n^*$ for some bounded $V_n$; it is moreover trace preserving iff $\sum_n V_n^*V_n = \mathbf{1}$. (ii) The representation is unique up to a unitary mixing of the Kraus operators: for all $\rho$,*
+
+$$\sum_n V_n\rho V_n^* = \sum_n W_n\rho W_n^* \quad \Longleftrightarrow \quad W_n = \sum_m u_{nm}V_m, \quad u^*u = \mathbf{1}$$
+
+*where $u = (u_{nm})$ is a unitary matrix of numbers (pad the shorter family with zeros).*
+
+Linear, completely positive, trace-preserving (**TPCP**) maps are called **quantum (dynamical) maps** or **quantum channels** (Definition 19.22). Compositions of channels are channels, with Kraus operators $\{V_mW_n\}$ (Problem 19.23).
+
+*Proof idea* (finite dimension, "first proof"): let $\Psi = \sum_i\theta_i\otimes\chi_i$ be the (unnormalized) maximally entangled vector built from orthonormal bases. By complete positivity, $C = (\beta\otimes\mathbf{1})(\lvert\Psi\rangle\langle\Psi\rvert) \ge 0$; diagonalize it as $C = \sum_k\lvert\Phi_k\rangle\langle\Phi_k\rvert$. Each vector $\Phi_k \in \mathcal{H}\otimes\mathcal{K}$, read as an $n \times n$ array of coefficients, *is* a matrix $V_k$, and $\beta(\rho) = \sum_k V_k\rho V_k^*$. The positive matrix $C$, whose blocks are $\beta(\lvert\theta_i\rangle\langle\theta_j\rvert)$, is usually called the **Choi matrix**. Remark 19.27 adds: positive maps into or out of a commutative algebra are automatically completely positive — complete positivity is a genuinely quantum notion.
+
+**Duality.** The dual map on observables, defined by $\operatorname{Tr}(\beta'(A)\rho) = \operatorname{Tr}(A\,\beta(\rho))$, is $\beta'(A) = \sum_n V_n^*AV_n$. Trace preservation of $\beta$ is equivalent to $\beta'$ being **unital**, $\beta'(\mathbf{1}) = \mathbf{1}$, because $\operatorname{Tr}\beta(\rho) = \operatorname{Tr}(\beta'(\mathbf{1})\rho)$. So $\beta'$ always has eigenvalue $1$ — a hint that $\beta$ has a fixed point, an equilibrium state.
+
+### D. Stinespring Dilation
+**Theorem 19.24 (Stinespring).** *$\beta'$ is the dual of a quantum channel iff there are a Hilbert space $\mathcal{K}$ and a bounded operator $W : \mathcal{H}\to\mathcal{H}\otimes\mathcal{K}$ such that*
+
+$$\beta'(A) = W^*(A\otimes\mathbf{1}_{\mathcal{K}})W$$
+
+From Kraus to Stinespring: set $\mathcal{K} = \mathbb{C}^d$ ($d$ = number of Kraus operators) and $Wf = \sum_i V_if\otimes e_i$; then $W^*(A\otimes\mathbf{1})W = \sum_i V_i^*AV_i$ and $W^*W = \sum_i V_i^*V_i = \mathbf{1}$, so $W$ is an isometry. The auxiliary space $\mathcal{K}$ is the **ancilla**. This is the converse of §5A: *every* quantum channel is "couple to an ancilla, evolve, discard the ancilla". The book's second proof of Kraus's theorem runs the other way, extracting $V_i\varphi = \langle\chi_i, W\varphi\rangle_{\mathcal{K}}$ from $W$.
+
+### E. Communication Channels
+**Classical information** is a probability distribution $p(x)$ on an alphabet $X$ (bits: $X = \{0,1\}$). A **classical channel** is a stochastic map: linear, positivity preserving, and preserving total probability (e.g. the binary symmetric channel, which flips a bit with probability $q$). **Quantum information** is a density matrix; the simplest system, $\mathbb{C}^2$ with basis $\lvert 0\rangle, \lvert 1\rangle$, is the **qubit**, realizable as the two lowest states of an atom or a Josephson junction. A quantum channel is, by definition, a quantum map. Conversion between the two worlds (§19.4) uses a **preparation** map $\Phi$ (classical → quantum) and a **reception** map $R$ (quantum → classical):
+
+$$\Phi(p) = \sum_x p(x)\,\rho_x, \qquad R(\rho)(x) = \operatorname{Tr}(M_x\,\rho), \qquad M_x \ge 0, \quad \sum_x M_x = \mathbf{1}$$
+
+> 📌 **Parameter Index**:
+> * $\{\rho_x\}$: density matrices that encode the letters $x$
+> * $\{M_x\}$: a **POVM** (positive operator-valued measure) — a family of positive operators summing to $\mathbf{1}$; $R(\rho)$ is a probability vector because $M_x \ge 0$ and $\sum_x\operatorname{Tr}(M_x\rho) = \operatorname{Tr}\rho = 1$
+> * Example: $M_0 = \lvert 0\rangle\langle 0\rvert$, $M_1 = \lvert 1\rangle\langle 1\rvert$ gives $R(\rho) = (\rho_{00}, \rho_{11})$, the usual measurement of a qubit
+
+This yields four types of transmission: quantum→quantum, classical→quantum, quantum→classical and classical→classical; a classical channel embeds as $\Phi\circ\beta_{cl}\circ R$. A typical quantum computation is classical→classical: prepare, process quantum mechanically, read out. Information content is measured by **Shannon's entropy** $H(p) = -\sum_x p(x)\log p(x)$ (G&S (19.30)), whose quantum analogue is the von Neumann entropy.
+
+### F. Worked Example: Three Qubit Channels
+Write $\rho = \frac{1}{2}(\mathbf{1} + \vec r\cdot\vec\sigma)$ with $\lvert 0\rangle$ the ground state (north pole). Each channel below is given by Kraus operators; check $\sum_n V_n^*V_n = \mathbf{1}$ in each case.
+
+**Dephasing** (phase flip $\sigma_z$ with probability $p$):
+
+$$V_0 = \sqrt{1-p}\,\mathbf{1},\ V_1 = \sqrt{p}\,\sigma_z: \quad \rho \mapsto \begin{pmatrix} \rho_{00} & (1-2p)\rho_{01} \\ (1-2p)\rho_{10} & \rho_{11} \end{pmatrix}, \qquad (r_x, r_y, r_z) \mapsto \bigl((1-2p)r_x,\ (1-2p)r_y,\ r_z\bigr)$$
+
+**Amplitude damping** (decay $\lvert 1\rangle\to\lvert 0\rangle$ with probability $\gamma$):
+
+$$V_0 = \begin{pmatrix} 1 & 0 \\ 0 & \sqrt{1-\gamma} \end{pmatrix},\ V_1 = \begin{pmatrix} 0 & \sqrt{\gamma} \\ 0 & 0 \end{pmatrix}: \quad \rho \mapsto \begin{pmatrix} \rho_{00} + \gamma\rho_{11} & \sqrt{1-\gamma}\,\rho_{01} \\ \sqrt{1-\gamma}\,\rho_{10} & (1-\gamma)\rho_{11} \end{pmatrix}$$
+
+**Depolarizing** (replace the state by $\frac{1}{2}\mathbf{1}$ with probability $p$):
+
+$$\rho \mapsto (1-p)\,\rho + p\,\tfrac{1}{2}\mathbf{1}, \qquad \vec r \mapsto (1-p)\,\vec r, \qquad V_0 = \sqrt{1 - \tfrac{3p}{4}}\,\mathbf{1},\ V_j = \tfrac{\sqrt{p}}{2}\,\sigma_j, \quad j \in \{x,y,z\}$$
+
+Dephasing destroys coherences but keeps populations; amplitude damping pushes everything towards its fixed point, the ground state; depolarizing shrinks the whole Bloch ball towards its centre. Geometrically, a qubit channel maps the Bloch ball into an ellipsoid inside itself; unitary channels merely rotate it.
+
+> 🔗 **Math touch-points**: completely positive maps on operator algebras, block matrices and reshaping (Choi), isometric dilations, convex geometry of the Bloch ball, stochastic matrices and information theory.
+
+---
+
+## ⏳ 6. Dynamical Semigroups, Lindblad Equation and Irreversibility (Ch. 19, §19.5–19.6)
+
+### A. Markov Evolutions and their Generators
+A family $\beta_t$, $t \ge 0$, of quantum maps is an **open quantum evolution** (Definition 19.29). It is a **quantum dynamical semigroup** if it has the Markov (no-memory) property (Definition 19.30):
+
+$$\beta_t\circ\beta_s = \beta_{t+s} \quad (t, s \ge 0), \qquad \mathcal{L}(\rho) := \partial_t\beta_t(\rho)\big\rvert_{t=0}, \qquad \partial_t\rho_t = \mathcal{L}(\rho_t), \ \ \rho_t = \beta_t(\rho)$$
+
+Formally $\beta_t = e^{t\mathcal{L}}$, just as a continuous-time Markov chain has transition matrices $e^{tQ}$. The unitary flow $\alpha_t$ is such a semigroup, with generator $-\frac{i}{\hbar}[H,\cdot\,]$ (Problem 19.32). The exact reduced dynamics $\beta_t$ of §5A is *not* a semigroup in general (the environment remembers); semigroups appear after a weak-coupling (second-order) and Markov approximation.
+
+### B. The Lindblad Form
+**Theorem 19.33.** *Under suitable continuity conditions, the generator of a quantum dynamical semigroup has the form*
+
+$$\mathcal{L}(\rho) = -\frac{i}{\hbar}[H,\rho] + \sum_j\Bigl(W_j\rho W_j^* - \frac{1}{2}\{W_j^*W_j,\ \rho\}\Bigr)$$
+
+*with $H$ self-adjoint and bounded operators $W_j$ such that $\sum_j W_j^*W_j$ converges strongly (i.e. when applied to each vector).* Equation $\partial_t\rho = \mathcal{L}\rho$ with this generator is the **Lindblad equation** (found in 1976 by Lindblad and, independently, by Gorini, Kossakowski and Sudarshan).
+
+> 📌 **Parameter Index**:
+> * $H$: the system Hamiltonian (possibly shifted by the environment)
+> * $W_j$: **jump operators** (Lindblad operators), one per dissipative channel
+> * $\{A,B\} = AB + BA$: the anticommutator
+> * $W_j\rho W_j^*$: "a jump happened"; $-\frac{1}{2}\{W_j^*W_j,\rho\}$: the matching loss of weight in the no-jump branch, which makes $\operatorname{Tr}\mathcal{L}(\rho) = 0$ by cyclicity of the trace
+
+*Where the form comes from* (heuristic): over a short time $dt$ the map $\beta_{dt}$ is a channel with Kraus operators $V_0 = \mathbf{1} - dt\bigl(\frac{i}{\hbar}H + \frac{1}{2}\sum_j W_j^*W_j\bigr)$ and $V_j = \sqrt{dt}\,W_j$. Expanding $\sum_n V_n\rho V_n^*$ to first order in $dt$ gives $\rho + dt\,\mathcal{L}(\rho)$, and $\sum_n V_n^*V_n = \mathbf{1} + \mathcal{O}(dt^2)$.
+
+The dual generator on observables is
+
+$$\mathcal{L}'(A) = \frac{i}{\hbar}[H,A] + \sum_j\Bigl(W_j^*AW_j - \frac{1}{2}\{W_j^*W_j,\ A\}\Bigr), \qquad \mathcal{L}'(\mathbf{1}) = 0$$
+
+so $\mathcal{L}'$ has eigenvalue $0$ with eigenvector $\mathbf{1}$, and one expects $\mathcal{L}$ to have a zero eigenvector too: a stationary state.
+
+### C. Dissipation, Detailed Balance and Return to Equilibrium
+Split $\mathcal{L} = \mathcal{L}_0 + G$ with $\mathcal{L}_0\rho = -\frac{i}{\hbar}[H,\rho]$. With respect to the pairing $\operatorname{Tr}(A\rho)$, $\mathcal{L}_0$ is anti-symmetric and, for self-adjoint $W_j$, $G$ is symmetric and **dissipative** (Problem 19.34):
+
+$$\operatorname{Tr}(\rho^*G\rho) = -\frac{1}{2}\sum_j\operatorname{Tr}\bigl([W_j,\rho]^*[W_j,\rho]\bigr) \le 0$$
+
+In words: the Hamiltonian part rotates, the dissipator contracts. For self-adjoint $W_j$ and self-adjoint $\rho$ this gives $\frac{d}{dt}\operatorname{Tr}\rho_t^2 = 2\operatorname{Tr}(\rho_t G\rho_t) \le 0$ — the purity can only decrease. (With non-self-adjoint jump operators the purity can grow: spontaneous decay drives every state to the pure ground state.)
+
+**Detailed balance.** If the Lindblad equation is derived from the reduced dynamics with the environment initially in its Gibbs state $\rho_{Te} = e^{-H_E/T}/Z_{Te}$, then $\mathcal{L}(A\rho_T) = (\mathcal{L}'A)\rho_T$, where $\rho_T$ is the system's Gibbs state. Putting $A = \mathbf{1}$ gives $\mathcal{L}(\rho_T) = 0$: **the Gibbs state is stationary**. The reason: $\rho_{Ts}\otimes\rho_{Te}$ is stationary for the total dynamics to leading order in the coupling. In the inner product $\langle A, B\rangle_T = \operatorname{Tr}(A^*B\rho_T)$, $\mathcal{L}_0$ is anti-self-adjoint and $G$ self-adjoint. If $G = 0$, energy and entropy are conserved; with dissipation they are not, but the free energy decreases (§6F).
+
+**Complete dissipativity.** The property of $\mathcal{L}$ that corresponds to complete positivity of $\beta_t$ is complete dissipativity, built from the **dissipation function** (G&S (19.40)–(19.41)):
+
+$$D_{\mathcal{L}}(A,B) := \mathcal{L}'(A^*B) - \mathcal{L}'(A^*)B - A^*\mathcal{L}'(B), \qquad D_{\mathcal{L}}(A,A) \ge 0$$
+
+required also for the extensions $\mathcal{L}'\otimes\mathbf{1}$ to $\mathcal{A}\otimes M_k$. For the Lindblad form a short computation gives $D_{\mathcal{L}}(A,B) = \sum_j[A,W_j]^*[B,W_j]$, which makes positivity evident. The book lists three facts: $D_{\mathcal{L}} \equiv 0$ iff $\mathcal{L}'A = \frac{i}{\hbar}[H,A]$ (a purely Hamiltonian, reversible generator); $D_{\mathcal{L}}(c\mathbf{1}, c\mathbf{1}) = 0$; and if $D_{\mathcal{L}}(A,A) = 0$ only for $A = c\mathbf{1}$, then there is a unique stationary state $\rho_*$ and $\beta_t(\rho) \to \rho_*$ for every $\rho$ — **return to equilibrium** when $\rho_*$ is an equilibrium state. With the formula above, the condition says: only multiples of $\mathbf{1}$ commute with all jump operators.
+
+### D. Worked Example: a Qubit that Dephases and Thermalizes
+Use $\hbar = 1$ and $H = \omega\lvert 1\rangle\langle 1\rvert$ (ground state $\lvert 0\rangle$, excitation energy $\omega$).
+
+*Pure dephasing*, $W = \sqrt{\gamma/2}\,\sigma_z$: the populations $\rho_{00}, \rho_{11}$ are constant and $\rho_{01}(t) = e^{(i\omega - \gamma)t}\rho_{01}(0)$. The Bloch vector spirals onto the $z$-axis: decoherence without any energy exchange.
+
+*Thermal relaxation*, $W_\downarrow = \sqrt{\Gamma_\downarrow}\,\lvert 0\rangle\langle 1\rvert$ (emission) and $W_\uparrow = \sqrt{\Gamma_\uparrow}\,\lvert 1\rangle\langle 0\rvert$ (absorption):
+
+$$\dot\rho_{11} = -\Gamma_\downarrow\rho_{11} + \Gamma_\uparrow\rho_{00}, \qquad \dot\rho_{01} = \Bigl(i\omega - \frac{\Gamma_\downarrow + \Gamma_\uparrow}{2}\Bigr)\rho_{01}, \qquad \frac{\Gamma_\uparrow}{\Gamma_\downarrow} = e^{-\omega/T} \ \Longrightarrow \ \rho_t \to \rho_T$$
+
+The populations obey a two-state Markov chain whose equilibrium is $\rho_{11}/\rho_{00} = \Gamma_\uparrow/\Gamma_\downarrow$; when the rates satisfy the detailed-balance ratio, this is the Boltzmann factor and the stationary state is exactly the Gibbs state of §2D. Coherences decay at half the population rate. Only multiples of $\mathbf{1}$ commute with both $\lvert 0\rangle\langle 1\rvert$ and $\lvert 1\rangle\langle 0\rvert$, so the criterion of §6C guarantees a unique stationary state and convergence: every Bloch vector spirals into the point $(0, 0, \tanh(\omega/2T))$.
+
+### E. Reversible and Irreversible Maps
+A quantum map is **reversible** if it has an inverse among quantum maps, and **irreversible** otherwise. Maps $\beta(\rho) = V\rho V^*$ with invertible $V$ are reversible (trace preservation then forces $V$ to be unitary).
+
+**Proposition 19.37.** *Every invertible quantum map has the form*
+
+$$\beta(\rho) = V\rho V^*$$
+
+*Proof idea*: write $\beta$ and $\beta^{-1}$ in Kraus form, $\{V_n\}$ and $\{W_m\}$. Applying $\beta^{-1}\circ\beta = \mathrm{id}$ to a pure state gives $\sum_{m,n}P_{W_mV_n\psi} = P_\psi$ (unnormalized projections). A pure state is an extreme point of the convex set of states, so each $W_mV_n\psi$ must be a multiple of $\psi$, for every $\psi$; hence $W_mV_n = a_{mn}\mathbf{1}$. Then $V_n^*V_k = \bigl(\sum_m\bar a_{mn}a_{mk}\bigr)\mathbf{1}$, and the polar decomposition shows that all $V_n$ are multiples of a single unitary. *Moral*: noise can destroy quantum information, and only unitary channels can be undone. Example: the depolarizing channel would need the inverse $\vec r \mapsto \vec r/(1-p)$, which pushes the Bloch ball outside itself — not a quantum map.
+
+### F. Entropy, Relative Entropy and the Generalized H-Theorem
+In classical kinetic theory, Newton's equations are time-reversible, but the Boltzmann equation is not: the entropy $-\int f\log f$ increases (Boltzmann's H-theorem). The quantum candidate is the von Neumann entropy $S(\rho) = -\operatorname{Tr}(\rho\log\rho) = -\sum_j\lambda_j\log\lambda_j$, the Shannon entropy of the eigenvalues. Its properties: $S(\rho) = 0$ iff $\rho$ is pure; $S(U\rho U^*) = S(\rho)$ for unitary $U$; concavity $S(\sum_j\lambda_j\rho_j) \ge \sum_j\lambda_jS(\rho_j)$; and **subadditivity** $S(\rho_{AB}) \le S(\rho_A) + S(\rho_B)$ for the marginals $\rho_A = \operatorname{Tr}_B\rho_{AB}$, $\rho_B = \operatorname{Tr}_A\rho_{AB}$ (G&S (19.46)).
+
+But $S$ itself is **not monotone** under channels: amplitude damping with $\gamma = 1$ maps $\frac{1}{2}\mathbf{1}$ (entropy $\ln 2$) to the pure ground state (entropy $0$). The right object is the **relative entropy** (G&S (19.48))
+
+$$S(\rho_1, \rho_2) = \operatorname{Tr}\bigl(\rho_1(\log\rho_1 - \log\rho_2)\bigr) \ \ge\ 0$$
+
+(set to $+\infty$ when $\rho_1$ has weight where $\rho_2$ vanishes). It is the quantum version of the Kullback–Leibler divergence, a "distance" between states (not symmetric), and it vanishes iff $\rho_1 = \rho_2$.
+
+**Theorem 19.38 (generalized H-theorem, Lindblad).** *For every quantum map $\beta$ and all density matrices $\rho_1, \rho_2$:*
+
+$$S\bigl(\beta(\rho_1), \beta(\rho_2)\bigr) \le S(\rho_1, \rho_2)$$
+
+Channels can only make states harder to distinguish. Equality holds for reversible $\beta$, and in finite dimensions a map that preserves the relative entropy for all pairs is reversible (G&S (19.50)) — so a strict decrease certifies irreversibility.
+
+**Theorem 19.39.** *Let $\beta_t$ be a quantum dynamical semigroup on a finite-dimensional space with a stationary state $\rho_*$. Then $t \mapsto S(\beta_t(\rho), \rho_*)$ is differentiable, and the entropy production*
+
+$$\sigma(\rho) := -\partial_t S(\beta_t(\rho), \rho_*)\big\rvert_{t=0} \ \ge\ 0$$
+
+*is convex, and it vanishes iff $\beta_t$ is unitary (then $\mathcal{L}\rho = i[H',\rho]$ for some $H'$).*
+
+**Proposition 19.40.** *If the Gibbs state $\rho_T$ is stationary for a quantum dynamical semigroup on a finite-dimensional space, the free energy is non-increasing, and constant iff $\beta_t$ is unitary:*
+
+$$F_T(\rho) = T\,S(\rho, \rho_T) - T\ln Z_T, \qquad \partial_t F_T(\rho_t) = -T\,\sigma(\rho_t) \le 0$$
+
+*Proof idea*: insert $\log\rho_T = -H/T - \ln Z_T$ into the definition of $S(\rho,\rho_T)$ to obtain the identity, then differentiate along the flow. *Sanity check*: at $\rho = \rho_T$ the relative entropy vanishes and $F_T = -T\ln Z_T = F(T)$, as in §2C. (The book prints the identity with $+T\ln Z_T$; the sign does not affect the derivative.)
+
+> 🔗 **Math touch-points**: one-parameter semigroups and generators (functional analysis), Markov chains, operator inequalities, convexity and monotonicity of entropy functionals, information theory.
+
+---
+
+## 🌫️ 7. Decoherence and Thermalization (Ch. 19, §19.7)
+
+### A. Decoherence
+Fix a preferred orthonormal basis $\{\varphi_j\}$ of $\mathcal{H}_S$. An open system exhibits (full) **decoherence** if the off-diagonal matrix elements of every evolved state die out (G&S (19.55)–(19.57)):
+
+$$\lim_{t\to\infty}\langle\varphi_m, \beta_t(\rho_0)\varphi_n\rangle = 0 \ \ (m \neq n) \quad \Longrightarrow \quad \operatorname{Tr}(A\rho_t) = \sum_{m,n}[\rho_t]_{m,n}\langle\varphi_n, A\varphi_m\rangle \approx \sum_m p_m\langle\varphi_m, A\varphi_m\rangle$$
+
+with $p_m = [\rho_t]_{m,m}$ (the identity in the middle comes from inserting $\sum_m\lvert\varphi_m\rangle\langle\varphi_m\rvert = \mathbf{1}$ on both sides of $A$). After decoherence, averages are **classical statistical sums** over the preferred basis: interference terms are gone. For a reduced evolution the preferred basis is the energy eigenbasis of $H_S$. Without interaction there is no decoherence — the environment is essential.
+
+### B. The Mechanism: the Environment Records the State
+Expand the total state as $\Psi_t = \sum_m\varphi_m\otimes\alpha_m(t)$ with $\alpha_m(t) \in \mathcal{H}_E$. Then
+
+$$\rho_t = \operatorname{Tr}_E\lvert\Psi_t\rangle\langle\Psi_t\rvert = \sum_{m,n}[\rho_t]_{m,n}\,\lvert\varphi_m\rangle\langle\varphi_n\rvert, \qquad [\rho_t]_{m,n} = \langle\alpha_n(t), \alpha_m(t)\rangle_E$$
+
+Decoherence means the environment states attached to different system states become **orthogonal**: the environment has kept a record of which state the system is in.
+
+> 💡 **Qubit example**: an interaction maps $(a\lvert 0\rangle + b\lvert 1\rangle)\otimes\lvert e\rangle \mapsto a\lvert 0\rangle\otimes\lvert e_0\rangle + b\lvert 1\rangle\otimes\lvert e_1\rangle$. The reduced state is $\rho = \begin{pmatrix} \lvert a\rvert^2 & a\bar b\,\langle e_1, e_0\rangle \\ \bar a b\,\langle e_0, e_1\rangle & \lvert b\rvert^2 \end{pmatrix}$: populations untouched, coherences multiplied by the overlap of the two records. If $N$ environment particles each record the state with overlap $c$, $\lvert c\rvert < 1$, the total overlap is $c^N$ — exponentially small in $N$. This is why superpositions of macroscopically different states are never observed.
+
+### C. Return to Equilibrium and Thermalization
+Let $R_\beta = e^{-\beta H_T}/Z(\beta)$ be the Gibbs state of the total system and $\rho_{E,\beta} = e^{-\beta H_E}/Z_E(\beta)$ that of the environment, at inverse temperature $\beta = 1/T$. The total system has the property of **return to equilibrium** if, for all observables $A$ and all initial system states $\rho_0$,
+
+$$\lim_{t\to\infty}\operatorname{Tr}_{S+E}\bigl(\alpha_t^*(A)\,(\rho_0\otimes\rho_{E,\beta})\bigr) = \operatorname{Tr}(A\,R_\beta) \quad \Longrightarrow \quad \rho_\infty := \lim_{t\to\infty}\rho_t = \operatorname{Tr}_E R_\beta = \rho_{S,\beta} + \mathcal{O}(\lambda)$$
+
+where $\alpha_t^*$ is the Heisenberg evolution of the total system and $\lambda$ the coupling constant. The last step uses perturbation theory of equilibrium states, $R_\beta = \rho_{S,\beta}\otimes\rho_{E,\beta} + \mathcal{O}(\lambda)$. So, up to $\mathcal{O}(\lambda)$, the system ends in its own Gibbs state no matter where it started: **thermalization**. Such results require an infinitely extended environment; a finite total system evolves quasi-periodically and keeps returning close to its initial state. The thermal qubit of §6D shows both phenomena in one formula: the coherences vanish (decoherence) and the populations approach Boltzmann weights (thermalization).
+
+> 🔗 **Math touch-points**: asymptotic analysis of evolution semigroups, perturbation theory of Gibbs states, tensor-product geometry of entanglement, probability (exponential suppression $c^N$ by many independent records).
+
+---
+
+## 🛠️ 8. Methods Toolbox (Ch. 18–19)
+
+The techniques used in the two chapters, collected in one place. Each entry names the tool, says what it does and why it works, and gives its key formula; the type and the book section are in parentheses.
+
+### A. Techniques of Chapter 18
+* **Random-phase averaging** (probabilistic approximation, §18.1): treat the amplitudes $a_n$ as independent random variables with $\mathbb{E}(\bar a_m a_n) = p_n\delta_{mn}$. Averaging $\langle\psi, A\psi\rangle$ kills the interference terms and leaves $\operatorname{Tr}(A\rho)$ — this is how mixed states arise from pure ones.
+* **Trace calculus** (algebraic, throughout): the trace does not depend on the basis, $\operatorname{Tr}(AP_\psi) = \langle\psi, A\psi\rangle$, and $\operatorname{Tr}(AB) = \operatorname{Tr}(BA)$ when one factor is trace class and the other bounded. Cyclicity alone proves trace preservation, the symmetry of the Liouvillian and the duality of the two pictures.
+* **Unitary-conjugation (propagator) argument** (dynamical, §18.1, §18.6): write the solution as $\rho_t = U\rho_0U^{-1}$ with $U$ unitary. Then $\langle\psi, \rho_t\psi\rangle = \langle U^*\psi, \rho_0U^*\psi\rangle \ge 0$ and $\operatorname{Tr}\rho_t = \operatorname{Tr}\rho_0$. It also works for the *nonlinear* Hartree–Fock equation, with $U$ the propagator of the time-dependent operator $h(\gamma_t)$.
+* **Schrödinger–Heisenberg duality** (algebraic, §18.1): $\operatorname{Tr}(\alpha_t^*(A)\rho) = \operatorname{Tr}(A\,\alpha_t(\rho))$. One may evolve either the states or the observables, because the trace pairing makes the two flows adjoint to each other.
+* **Commutative reduction** (algebraic/probabilistic, §18.2): restrict to multiplication operators. Then $\operatorname{Tr}(\chi_Q\rho) = \int_Q\rho(x,x)\,dx$, and quantum statistics becomes Kolmogorov probability.
+* **Functional calculus and spectral mapping** (spectral, §18.3): $f(H) = \sum_n f(E_n)P_n$ commutes with $H$, so it is stationary. The number $\operatorname{Tr}f(H) = \sum_n f(E_n)$ decides whether it can be normalized to a state.
+* **Lagrange multipliers for trace functionals** (variational, §18.3, §18.6): the rule $\frac{d}{d\varepsilon}\operatorname{Tr}F(\rho + \varepsilon\delta)\big\rvert_{\varepsilon=0} = \operatorname{Tr}(F'(\rho)\,\delta)$ turns constrained extremization into an operator equation such as $H + T(\ln\rho + 1) - \mu = 0$. The multipliers turn out to be the temperature and the chemical potential.
+* **Entropy–free-energy duality** (variational, §18.3): maximizing $S$ at fixed $E$ and minimizing $F_T = E - TS$ are two readings of the same Lagrangian; the optimal value is $F(T) = -T\ln Z(T)$.
+* **Low-temperature (Laplace-type) asymptotics** (asymptotic, Thm 18.10): factor out the dominant Boltzmann weight $e^{-E_0/T}$. Every other term carries $e^{-(E_n - E_0)/T} \to 0$, so $F(T) = E_0 - T\ln\bigl(1 + \sum_{n\ge1}e^{-(E_n - E_0)/T}\bigr) \to E_0$.
+* **Liouville-space lifting** (spectral, §18.4): treat operators as vectors of the Hilbert–Schmidt space. The dynamics becomes $i\,\partial_tk = \mathcal{L}k$ with a self-adjoint $\mathcal{L}$ whose spectrum is the set of Bohr frequencies $(E_m - E_n)/\hbar$.
+* **Wigner transform with Fourier inversion** (transform, §18.5): change variables to the centre $y$ and the relative coordinate $x$ of the kernel, then Fourier-transform in $x$. Because $(2\pi\hbar)^{-d}\int e^{-ik\cdot x/\hbar}\,dk = \delta(x)$, the marginals of $W_\rho$ are the position and momentum densities.
+* **Baker–Campbell–Hausdorff formula** (algebraic, §18.5): $e^Ae^B = e^{A+B}e^{[A,B]/2}$ whenever $[A,B]$ commutes with $A$ and $B$. The book uses it to compute the kernel of $T_{2y,k}I\rho$.
+* **Weyl quantization (symbol calculus)** (transform, §18.5): $\operatorname{Tr}(A\rho) = \iint a\,W_\rho\,dy\,dk$ turns quantum averages into phase-space integrals of the symbol $a$.
+* **Semiclassical expansion** (asymptotic, Thm 18.14): integrate the kinetic term by parts, Taylor-expand $V(y + \frac{x}{2}) - V(y - \frac{x}{2})$, and use the rule "multiplication by $x$ ↔ $i\hbar\nabla_k$". The leading terms form the Poisson bracket; the remainder is $\mathcal{O}(\hbar)$.
+* **Method of characteristics** (dynamical, §18.5): the classical Liouville equation says $\frac{d}{dt}\,w\bigl(t, y(t), k(t)\bigr) = 0$ along the Hamilton flow, so a phase-space density is simply transported by the flow.
+* **Self-consistent-field (fixed-point) formulation** (existence, §18.6): stationary Hartree–Fock and Kohn–Sham states solve $\gamma = f\bigl((h(\gamma) - \mu)/T\bigr)$ or $n = \operatorname{den}f\bigl((h_n - \mu)/T\bigr)$. These are nonlinear fixed-point problems, solved in practice by iteration.
+* **Inverting the occupation function** (variational, §18.6): setting $g' = f^{-1}$ rewrites the fixed-point equation as $h(\gamma) - \mu - T\,g'(\gamma) = 0$, the Euler–Lagrange equation of a free energy with fermionic entropy $g(\lambda) = -\lambda\ln\lambda - (1 - \lambda)\ln(1 - \lambda)$.
+* **Local-density (semiclassical) approximation** (approximation, §18.6): replace the non-local exchange operator by a function of $n(x)$; its leading semiclassical term is an exchange energy $\propto -\int n^{4/3}\,dx$.
+
+### B. Techniques of Chapter 19
+* **Partial trace and its bimodule property** (algebraic, §19.1): $\operatorname{Tr} = \operatorname{Tr}_S\circ\operatorname{Tr}_E$ and $\operatorname{Tr}_E\bigl((A\otimes\mathbf{1})R\bigr) = A\operatorname{Tr}_ER$ prove Theorem 19.5 in one line. The kernel formula $\int R(x,y;\,x',y)\,dy$ shows that it literally integrates out $y$.
+* **Testing with rank-one operators** (algebraic, Lemmas 19.11–19.12): to prove $E = 0$ or $E \ge 0$, insert $B = \lvert\psi\rangle\langle\chi\rvert$ and $C = \lvert\varphi\rangle\langle\psi\rvert$. This reduces the claim to the scalar identity $\operatorname{Tr}_S(BEC\rho) = \langle\chi, E\varphi\rangle\langle\psi, \rho\psi\rangle$.
+* **Dilation: attach, evolve, discard** (dynamical, §19.2): $\beta = \operatorname{Tr}_E\circ\alpha\circ(\,\cdot\otimes\rho_e)$ is a composition of positive, trace-preserving maps and therefore inherits both properties.
+* **Inserting a resolution of the identity** (algebraic, §19.3, §19.7): the identity $\sum_i\lvert\chi_i\rangle\langle\chi_i\rvert = \mathbf{1}$ produces the Kraus operators $V_{ij}$ and their completeness relation, the step $V_i\varphi = \langle\chi_i, W\varphi\rangle$ from Stinespring to Kraus, and the decoherence formula for $\operatorname{Tr}(A\rho_t)$.
+* **Tensoring with $M_k$** (algebraic, Def 19.19): complete positivity is tested on entangled inputs $\beta\otimes\mathbf{1}_k$. The transpose map fails this test on the Bell state.
+* **Choi's maximally-entangled-vector trick** (spectral, first proof of Thm 19.21): apply $\beta\otimes\mathbf{1}$ to $\lvert\Psi\rangle\langle\Psi\rvert$, diagonalize the positive result as $\sum_k\lvert\Phi_k\rangle\langle\Phi_k\rvert$, and reshape each eigenvector $\Phi_k \in \mathcal{H}\otimes\mathcal{K}$ into a Kraus operator $V_k$.
+* **Stinespring isometry** (algebraic, Thm 19.24): $Wf = \sum_iV_if\otimes e_i$ packages all Kraus operators into one isometry, so that $\beta'(A) = W^*(A\otimes\mathbf{1})W$.
+* **Duality of maps** (algebraic, §19.2): define $\beta'$ by $\operatorname{Tr}(\beta'(A)\rho) = \operatorname{Tr}(A\,\beta(\rho))$. Then $\beta$ is trace preserving iff $\beta'$ is unital, $\beta'(\mathbf{1}) = \mathbf{1}$, and the Kraus form transfers as $\beta'(A) = \sum_nV_n^*AV_n$.
+* **Semigroup generator** (dynamical, §19.5): differentiate $\beta_t$ at $t = 0$; the semigroup law $\beta_{t+s} = \beta_t\circ\beta_s$ turns this into the linear ODE $\partial_t\rho_t = \mathcal{L}\rho_t$.
+* **Short-time Kraus expansion** (approximation, heuristic for Thm 19.33): take $V_0 = \mathbf{1} - dt\bigl(\frac{i}{\hbar}H + \frac{1}{2}\sum_jW_j^*W_j\bigr)$ and $V_j = \sqrt{dt}\,W_j$; expanding $\sum_nV_n\rho V_n^*$ to first order in $dt$ gives the Lindblad generator.
+* **Weak-coupling (second-order) and Markov approximation** (approximation, §19.5): expand the reduced dynamics to second order in $\lambda$ and neglect memory effects. With a thermal environment this yields a Lindblad generator that satisfies detailed balance.
+* **Symmetric/antisymmetric splitting and dissipativity estimate** (estimate, §19.5): $\mathcal{L} = \mathcal{L}_0 + G$ with $\operatorname{Tr}(\rho^*G\rho) = -\frac{1}{2}\sum_j\operatorname{Tr}\bigl([W_j,\rho]^*[W_j,\rho]\bigr) \le 0$. This is an energy-method estimate: the Hamiltonian part conserves the norm and the dissipator can only shrink it.
+* **Detailed balance and a weighted inner product** (spectral, §19.5): the relation $\mathcal{L}(A\rho_T) = (\mathcal{L}'A)\rho_T$ gives $\mathcal{L}\rho_T = 0$ and makes $G$ self-adjoint in $\langle A, B\rangle_T = \operatorname{Tr}(A^*B\rho_T)$.
+* **Dissipation function** (estimate, §19.5): $D_{\mathcal{L}}(A,A) = \sum_j[A,W_j]^*[A,W_j] \ge 0$ measures how far $\mathcal{L}'$ is from a derivation; when its zero set contains only multiples of $\mathbf{1}$, the stationary state is unique.
+* **Extreme points and polar decomposition** (algebraic, Prop 19.37): a pure state is not a nontrivial mixture, so $W_mV_n = a_{mn}\mathbf{1}$. The polar decomposition $V_n = U_n\lvert V_n\rvert$ then forces all $V_n$ to be multiples of one unitary.
+* **Spectral reduction of entropy** (spectral/estimate, §19.6): $S(\rho) = -\sum_j\lambda_j\log\lambda_j$. The concavity of $-x\log x$ gives the concavity of $S$, and $S \ge 0$ with equality only for pure states.
+* **Monotonicity of relative entropy** (estimate, Thm 19.38): $S(\beta(\rho_1), \beta(\rho_2)) \le S(\rho_1, \rho_2)$, the quantum data-processing inequality.
+* **Lyapunov functionals** (dynamical/estimate, Thm 19.39, Prop 19.40): $t\mapsto S(\beta_t(\rho), \rho_*)$ is non-increasing. Through the identity $F_T(\rho) = T\,S(\rho,\rho_T) - T\ln Z_T$ the free energy becomes a Lyapunov function with $\partial_tF_T = -T\sigma \le 0$.
+* **Environment-overlap formula** (algebraic, §19.7): expanding $\Psi = \sum_m\varphi_m\otimes\alpha_m$ gives $[\rho]_{m,n} = \langle\alpha_n, \alpha_m\rangle_E$. Decoherence thus becomes the orthogonality of the environment states.
+* **Perturbation theory of equilibrium states** (asymptotic, §19.7): $R_\beta = \rho_{S,\beta}\otimes\rho_{E,\beta} + \mathcal{O}(\lambda)$ turns return to equilibrium of the whole into thermalization of the part.
+
+---
+
+## 📊 9. Summary Table
+
+| Concept | Mathematical object | Method / theorem | Book |
+| :--- | :--- | :--- | :--- |
+| Mixed state | $\rho \ge 0$, $\operatorname{Tr}\rho = 1$, trace class | spectral theorem, $\operatorname{Tr}(A\rho)$ duality | §18.1 |
+| Quantum Liouville equation | $i\hbar\,\partial_t\rho = [H,\rho]$ | unitary conjugation $e^{-iHt/\hbar}\rho\,e^{iHt/\hbar}$ | (18.6) |
+| Non-commutative probability | events = projections, $\operatorname{Prob}_\rho(P) = \operatorname{Tr}(P\rho)$ | commutative subalgebras give classical probability | §18.2 |
+| Gibbs state | $\rho_T = e^{-H/T}/Z(T)$ | max entropy / min free energy, Lagrange multipliers | §18.3 |
+| Zero-temperature limit | $\rho_T \to P_{\psi_0}$, $F(T) \to E_0$ | spectral expansion, Boltzmann weights | Thm 18.10 |
+| Liouville space | Hilbert–Schmidt operators, $\mathcal{L} = \frac{1}{\hbar}[H,\cdot\,]$ | self-adjointness via cyclicity of trace | §18.4 |
+| Semiclassical limit | Wigner function $W_\rho(y,k)$ | Fourier analysis, BCH formula, Taylor expansion | Thm 18.12, 18.14 |
+| Generalized HF / Kohn–Sham | $i\partial_t\gamma = [h(\gamma),\gamma]$, $n = \operatorname{den}f((h_n - \mu)/T)$ | self-consistent fixed point, Fermi–Dirac statistics | §18.6 |
+| Reduced state | $\rho = \operatorname{Tr}_E R$ | partial trace, $\operatorname{Tr}((A\otimes\mathbf{1})R) = \operatorname{Tr}_S(A\rho)$ | Thm 19.5 |
+| Quantum channel | TPCP map $\rho \mapsto \sum_n V_n\rho V_n^*$ | Kraus, Choi matrix, complete positivity | Thm 19.17, 19.21 |
+| Dilation | $\beta'(A) = W^*(A\otimes\mathbf{1})W$ | Stinespring, ancilla | Thm 19.24 |
+| Markov dynamics | $\partial_t\rho = \mathcal{L}\rho$, Lindblad form | semigroup generators, detailed balance | Thm 19.33 |
+| Irreversibility | relative entropy $S(\rho_1,\rho_2)$ | monotonicity, entropy production $\sigma \ge 0$ | Thm 19.38, 19.39 |
+| Free-energy decay | $F_T(\rho) = T\,S(\rho,\rho_T) - T\ln Z_T$ | $\partial_tF_T = -T\sigma \le 0$ | Prop 19.40 |
+| Decoherence / thermalization | $[\rho_t]_{m,n} \to 0$, $\rho_t \to \rho_{S,\beta} + \mathcal{O}(\lambda)$ | orthogonal environment records, return to equilibrium | §19.7 |
+
+## 🧪 10. Check Your Understanding
+
+* Why is $\rho = \frac{1}{2}\mathbf{1}$ on $\mathbb{C}^2$ not of the form $P_\psi$, and what is its Bloch vector? — *Its eigenvalues are $\frac{1}{2}, \frac{1}{2}$, so it has rank two ($\operatorname{Tr}\rho^2 = \frac{1}{2} < 1$); its Bloch vector is $\vec r = 0$, the centre of the ball.*
+* Why can the unitary evolution $e^{-iHt/\hbar}\rho\,e^{iHt/\hbar}$ never turn a pure state into a mixed one? — *Unitary conjugation preserves all eigenvalues, so $\operatorname{Tr}\rho^2$ and $S(\rho)$ are constant.*
+* Which variational principles characterize the Gibbs state, and what happens as $T \to 0$? — *It maximizes $S$ at fixed energy and minimizes $F_T = E - TS$; as $T \to 0$ it tends to the ground-state projection and $F(T) \to E_0$ (Thm 18.10).*
+* What is the reduced state of one half of the Bell state $\frac{1}{\sqrt{2}}(\lvert 00\rangle + \lvert 11\rangle)$? — *$\frac{1}{2}\mathbf{1}$ — maximally mixed, although the total state is pure.*
+* The transpose map is linear, positive and trace preserving. Why is it not a quantum channel? — *It is not completely positive: $(\mathrm{T}\otimes\mathbf{1})$ maps the Bell projector to $\frac{1}{2}\mathrm{SWAP}$, which has eigenvalue $-\frac{1}{2}$.*
+* Which quantity is monotone under every quantum channel, and why does this imply that the free energy decreases? — *The relative entropy $S(\rho_1,\rho_2)$ (Thm 19.38); since $F_T(\rho) = T\,S(\rho,\rho_T) - T\ln Z_T$ and $\rho_T$ is stationary, $F_T(\rho_t)$ cannot increase.*
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🌡️ Квантна статистика и отворени системи
+
+> 🧭 **Део III · Вођено читање Густафсона и Сигала (Gustafson & Sigal)** — поглавља 18–19 књиге. Почните од [мапе књиге](20_qm_map.html).
+
+До сада је квантно стање било јединични вектор $\psi$ — стање система о коме знамо *све* што нам квантна механика дозвољава да знамо. Поглавља 18–19 напуштају ту идеализацију. Поглавље 18 (**Квантна статистика**) замењује вектор **матрицом густине**: позитивним оператором трага један који кодира и обично, класично незнање. Оно изводи Гибсово (Gibbs), тј. термално, стање из варијационог принципа, показује како квантна статистика прелази у класичну статистичку механику када $\hbar \to 0$ и проширује Хартри–Фокове (Hartree–Fock) и Кон–Шамове (Kohn–Sham) једначине на матрице густине. Поглавље 19 (**Отворени квантни системи**) посматра систем који је само *део* већег света: његово стање добија се **парцијалним трагом**, његова динамика је **потпуно позитивно пресликавање** (*квантни канал*), а у Марковљевој (Markov) апроксимацији он задовољава **Линдбладову (Lindblad) једначину** — оквир у коме иреверзибилност, декохеренција и термализација постају теореме о линеарним пресликавањима на матрицама.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Оператори класе трага** $\mathcal{L}^1(\mathcal{H})$: оператори чије су сингуларне вредности сабирљиве, тако да $\operatorname{Tr} A = \sum_j \langle e_j, A e_j \rangle$ конвергира и не зависи од ортонормиране базе $\{e_j\}$ (G&S §25.11). Они играју улогу простора низова $\ell^1$.
+* **Хилберт–Шмитови (Hilbert–Schmidt) оператори**: оператори са $\operatorname{Tr}(K^*K) < \infty$ („матрични елементи“ сабирљиви са квадратом, аналогон простора $\ell^2$); они чине Хилбертов простор са скаларним производом $\langle F, K \rangle = \operatorname{Tr}(F^*K)$.
+* **Позитивни оператори и конвексни скупови**: $A \ge 0$ значи $\langle \psi, A\psi \rangle \ge 0$ за свако $\psi$. Матрице густине чине конвексан скуп; његове екстремне тачке су чиста стања.
+* **Функционални рачун**: за самоадјунговани $H = \sum_n E_n P_n$ (сопствене вредности $E_n$, сопствени пројектори $P_n$) дефинише се $f(H) = \sum_n f(E_n) P_n$; тако се добијају $e^{-H/T}$, $\ln \rho$, $\sqrt{\rho}$.
+* **Лагранжови (Lagrange) множиоци на просторима оператора** (варијациони рачун, G&S гл. 26): максимизујемо ентропију под ограничењима и добијамо Гибсово стање.
+* **Тензорски производи и парцијални трагови**: $\mathcal{H}_S \otimes \mathcal{H}_E$ (за матрице, $\mathbb{C}^n \otimes \mathbb{C}^m = \mathbb{C}^{nm}$) и операција која „изинтеграли“ други фактор.
+* **Потпуно позитивна пресликавања**: линеарна пресликавања између простора матрица која остају позитивна после тензорисања са било којим $\mathbb{C}^k$; Краус (Kraus), Стајнспринг (Stinespring) и Чои (Choi) описују сва таква пресликавања.
+* **Полугрупе и њихови генератори**: $\beta_t = e^{t\mathcal{L}}$ са $\beta_t \beta_s = \beta_{t+s}$ — верзија линеарне обичне диференцијалне једначине $\dot x = Ax$ у Банаховом (Banach) простору.
+* **Фуријеова (Fourier) анализа на фазном простору**: Вигнерова (Wigner) трансформација и Пуасонове (Poisson) заграде (видети [страницу о хамилтоновској механици](18_hamiltonian_quantum_transition.html)).
+* **Неједнакости за ентропију**: фон Нојманова (von Neumann) и релативна ентропија, конвексност, монотоност — квантна страна теорије информација.
+
+---
+
+## 🎲 1. Матрице густине: стања са делимичном информацијом (гл. 18, §18.1–18.2)
+
+### А. Основна идеја
+Развијмо чисто стање $\psi = \sum_n a_n \psi_n$ по ортонормираном систему $\{\psi_n\}$. Претпоставимо сада да знамо мање: само то да је систем у стању $\psi_n$ са вероватноћом $p_n$. Те две ситуације дају различите средње вредности опсервабле $A$ (самоадјунгованог оператора — бесконачнодимензионог аналогона ермитске матрице — који представља мерљиву величину):
+
+$$\langle A \rangle_\psi = \langle \psi, A\psi \rangle = \sum_{m,n} \bar a_m a_n \langle \psi_m, A\psi_n \rangle, \qquad \langle A \rangle = \sum_n p_n \langle \psi_n, A\psi_n \rangle = \operatorname{Tr}(A\rho), \quad \rho = \sum_n p_n P_{\psi_n}$$
+
+Прва сума садржи интерференционе чланове $m \neq n$; друга их не садржи. Друга је тачно средња вредност прве ако су коефицијенти $a_n$ независне случајне променљиве са очекивањем нула и $\mathbb{E}\lvert a_n\rvert^2 = p_n$: случајне фазе поништавају мешовите чланове. Све што експериментатор може да измери тада је смештено у један једини оператор $\rho$.
+
+> 📌 **Индекс параметара**:
+> * $P_\psi f = \langle \psi, f \rangle \psi$: ортогонални пројектор ранга један на јединични вектор $\psi$; у Дираковој (Dirac) нотацији $P_\psi = \lvert\psi\rangle\langle\psi\rvert$
+> * $p_n \ge 0$, $\sum_n p_n = 1$: класичне вероватноће стања $\psi_n$
+> * $\operatorname{Tr}(A P_\psi) = \langle \psi, A\psi \rangle$ (G&S (18.4)): траг рачунамо у ортонормираној бази чији је први вектор $\psi$
+> * Скаларни производи су линеарни по другом аргументу (конвенција књиге)
+
+### Б. Кључни објекти: матрице густине, чиста и мешана стања
+Ако својства суме $\sum_n p_n P_{\psi_n}$ узмемо за аксиоме, добијамо општу дефиницију (G&S §18.1), приказану овде заједно са њеним еквивалентним спектралним обликом:
+
+$$\rho \in \mathcal{L}^1(\mathcal{H}), \quad \rho \ge 0, \quad \operatorname{Tr}\rho = 1 \qquad \Longleftrightarrow \qquad \rho = \sum_j \lambda_j P_{\varphi_j}, \quad \lambda_j \ge 0, \quad \sum_j \lambda_j = 1$$
+
+Облик са десне стране је спектрална теорема за компактне самоадјунговане операторе (компактан = граница по норми оператора коначног ранга; оператори класе трага су компактни): сопствене вредности $\lambda_j$ матрице густине и саме чине расподелу вероватноћа, коју носе ортонормирани сопствени вектори $\varphi_j$. **Чисто стање** је пројектор ранга један $\rho = P_\psi$; он одређује $\psi$ до на фазу $e^{i\alpha}$, па чиста стања тачно одговарају таласним функцијама. Све остале матрице густине су **мешана стања**. Брз тест: $\operatorname{Tr}\rho^2 = \sum_j \lambda_j^2 \le 1$, при чему једнакост важи ако и само ако је $\rho$ чисто.
+
+На $L^2(\mathbb{R}^3)$ матрица густине је интегрални оператор са језгром $\rho(x; x')$. Њена дијагонала $\rho(x;x)$ је густина вероватноће положаја, а дијагонала $\hat\rho(k;k)$ импулсног језгра
+
+$$\hat\rho(k;k') = (2\pi\hbar)^{-3}\iint e^{-ik\cdot x/\hbar}\, e^{ik'\cdot x'/\hbar}\,\rho(x;x')\,dx\,dx'$$
+
+је густина вероватноће импулса. Овде је $\hat\rho = \mathcal{F}\rho\mathcal{F}^{-1}$ оператор $\rho$ у импулсној репрезентацији ($\mathcal{F}$ је Фуријеова трансформација). За $\rho = P_\psi$ ове густине се своде на $\lvert\psi(x)\rvert^2$ и $\lvert\hat\psi(k)\rvert^2$, као што и треба.
+
+Матрице густине и ограничене опсервабле су међусобно **дуалне** преко упаривања трагом $\langle \rho, A \rangle = \operatorname{Tr}(A\rho)$ за $\rho \in \mathcal{L}^1(\mathcal{H})$, $A \in \mathcal{L}^\infty(\mathcal{H})$ (ограничени оператори) — тачно као што се низови из $\ell^1$ упарују са ограниченим низовима.
+
+### В. Решен пример: кубит и Блохова лопта
+За $\mathcal{H} = \mathbb{C}^2$ свака матрица густине може да се запише помоћу Паулијевих (Pauli) матрица $\sigma_x = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, $\sigma_y = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}$, $\sigma_z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$:
+
+$$\rho = \frac{1}{2}\bigl(\mathbf{1} + \vec r \cdot \vec\sigma\bigr) = \frac{1}{2}\begin{pmatrix} 1 + r_z & r_x - i r_y \\ r_x + i r_y & 1 - r_z \end{pmatrix}, \qquad \lvert \vec r \rvert \le 1, \qquad \langle \sigma_j \rangle_\rho = r_j$$
+
+Сопствене вредности су $\frac{1}{2}(1 \pm \lvert\vec r\rvert)$, па је позитивност тачно услов $\lvert\vec r\rvert \le 1$: матрице густине испуњавају **Блохову (Bloch) лопту**, а чиста стања су њена гранична сфера ($\operatorname{Tr}\rho^2 = \frac{1}{2}(1 + \lvert\vec r\rvert^2) = 1$). Књига примећује да нормирани вектори из $\mathbb{C}^2$ чине 3-сферу $S^3 \subset \mathbb{C}^2 \cong \mathbb{R}^4$; када се издвоји небитна фаза, остаје 2-сфера $S^2$ (Хопфово пресликавање, Hopf).
+
+> 💡 **Провера смислености**: $\rho_1 = \frac{1}{2}\mathbf{1}$ (центар лопте) и $\rho_2 = \lvert + \rangle\langle + \rvert = \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$ (са $\lvert + \rangle = (\lvert 0\rangle + \lvert 1\rangle)/\sqrt{2}$, тачка сфере) имају исту дијагоналу: обе дају исход $0$ или $1$, сваки са вероватноћом $\frac{1}{2}$. Разликују се у вандијагоналним елементима („кохеренцијама“): $\langle\sigma_x\rangle = 0$ за $\rho_1$, али $1$ за $\rho_2$. Такође, $\frac{1}{2}\mathbf{1} = \frac{1}{2}(P_0 + P_1) = \frac{1}{2}(P_+ + P_-)$: два различита ансамбла дају *исту* матрицу густине и зато се не могу разликовати никаквим мерењем.
+
+### Г. Динамика: фон Нојман–Ландауова једначина
+Ако свако $\psi_n$ решава Шредингерову (Schrödinger) једначину $i\hbar\,\partial_t\psi = H\psi$, диференцирањем $\rho = \sum_n p_n \lvert\psi_n\rangle\langle\psi_n\rvert$ добијамо (G&S (18.6) и задатак 18.3)
+
+$$i\hbar\,\frac{\partial \rho}{\partial t} = [H, \rho], \qquad \rho_t = \alpha_t(\rho_0) := e^{-iHt/\hbar}\,\rho_0\,e^{iHt/\hbar}$$
+
+Ово је **фон Нојман–Ландауова (von Neumann–Landau) једначина** или **квантна Лиувилова (Liouville) једначина**, узета као основни динамички закон квантне статистике. Пошто је $\rho_t$ унитарно конјугован са $\rho_0$, очувани су позитивност, траг, па чак и све сопствене вредности: затворени систем никада не претвара чисто стање у мешано. Ако је $H\psi_i = \lambda_i\psi_i$, онда је $\rho = \sum_i p_i P_{\psi_i}$ стационарно решење (задатак 18.5).
+
+> 📌 **Индекс параметара**:
+> * $H$: хамилтонијан (оператор енергије), нпр. $H = -\frac{\hbar^2}{2m}\Delta + V(x)$ на $L^2(\mathbb{R}^3)$
+> * $[H,\rho] = H\rho - \rho H$: комутатор
+> * $\alpha_t$: ток на матрицама густине (Шредингерова слика); његов дуал на опсерваблама је Хајзенбергов (Heisenberg) ток $\alpha_t^*(A) = e^{iHt/\hbar} A e^{-iHt/\hbar}$, са $\operatorname{Tr}(\alpha_t^*(A)\,\rho) = \operatorname{Tr}(A\,\alpha_t(\rho))$
+
+Квантна механика је специјалан случај $\rho = P_\psi$ (G&S §18.2): $\rho_t = P_{\psi_t}$ решава фон Нојманову једначину ако и само ако $\psi_t$ решава Шредингерову једначину до на фазу $e^{i\mu t/\hbar}$. *Идеја доказа*: замена $\rho = \lvert\psi\rangle\langle\psi\rvert$ даје $\lvert\chi\rangle\langle\psi\rvert = \lvert\psi\rangle\langle\chi\rvert$ са $\chi = i\hbar\dot\psi - H\psi$; применом обе стране на $\psi$ добијамо $\chi = \mu\psi$ са реалним $\mu$, што фаза уклања.
+
+> 💡 **Пример кубита**: за $H = \frac{\hbar}{2}\,\vec\omega \cdot \vec\sigma$ фон Нојманова једначина постаје $\dot{\vec r} = \vec\omega \times \vec r$: Блохов вектор круто прецесира око осе $\vec\omega$ (Ларморова (Larmor) прецесија). Његова дужина — чистоћа — никада се не мења.
+
+### Д. Општи оквир и некомутативна вероватноћа
+Књига сакупља четири постулата: **стања** су позитивни оператори класе трага (нормирани), **еволуција** је $i\hbar\,\partial_t\rho = [H,\rho]$, **опсервабле** су самоадјунговани оператори, **средње вредности** су $\langle A\rangle_\rho = \operatorname{Tr}(A\rho)$. Простор стања није линеаран простор, већ конвексан конус; може се поистоветити са позитивним нормираним линеарним функционалима $\omega(A) = \operatorname{Tr}(A\rho)$ на ограниченим опсерваблама.
+
+Овај оквир садржи класичну вероватноћу као свој *комутативни* део. Назовимо ортогонални пројектор $P$ **догађајем** и ставимо $\operatorname{Prob}_\rho(P) = \operatorname{Tr}(P\rho)$. Ако користимо само операторе множења — функције $\xi(x)$ као случајне променљиве, индикаторске функције $\chi_Q$ скупова $Q \subseteq \mathbb{R}^3$ као догађаје — онда (G&S (18.9))
+
+$$\langle \xi \rangle_\rho = \int_{\mathbb{R}^3} \xi(x)\,\rho(x,x)\,dx, \qquad \operatorname{Prob}_\rho(\chi_Q) = \operatorname{Tr}(\chi_Q\,\rho) = \int_Q \rho(x,x)\,dx$$
+
+што је обична вероватноћа на простору $(\mathbb{R}^3, d\mathbb{P})$ са $d\mathbb{P}(x) = \rho(x,x)\,dx$. Квантна статистика је дакле **некомутативна теорија вероватноће**; класична вероватноћа се добија на свакој комутативној фамилији опсервабли.
+
+> 🔗 **Додирне тачке са математиком**: теорија оператора (класа трага, дуалност $\mathcal{L}^1$–$\mathcal{L}^\infty$), конвексна геометрија (Блохова лопта, екстремне тачке), линеарне обичне диференцијалне једначине на просторима матрица, теорија вероватноће заснована на мери.
+
+---
+
+## 🔥 2. Стационарна стања, Гибсова стања и Лиувилов простор (гл. 18, §18.3–18.4)
+
+### А. Стационарна стања
+Свака функција $f(H)$ комутира са $H$, па је временски независно решење фон Нојманове једначине. Она је матрица густине (после нормирања) само ако је позитивна и класе трага. Ако $H$ има чисто дискретан спектар $E_0 \le E_1 \le \dots \to \infty$ (нпр. потенцијал $\lvert x\rvert^4$; видети [страницу о спектру](22_qm_spectrum_scattering.html)), ово важи за сваку позитивну $f$ која опада довољно брзо (сопствене вредности се броје са вишеструкошћу):
+
+$$\rho = \frac{f(H)}{\operatorname{Tr} f(H)}, \qquad \operatorname{Tr} f(H) = \sum_n f(E_n) < \infty$$
+
+Дакле, постоји бесконачнодимензиона фамилија стационарних стања. Велики системи у природи не остварују сва та стања: они се смирују у **термалној равнотежи**, за чије је издвајање потребан додатни принцип.
+
+### Б. Максимум ентропије и Гибсово стање
+Претпоставимо да је енергија једина одржана величина. У складу са другим законом термодинамике, равнотежно стање у коначној запремини **максимизује фон Нојманову ентропију при фиксираној унутрашњој енергији** (G&S (18.10)):
+
+$$S(\rho) = -\operatorname{Tr}(\rho\ln\rho) = -\sum_j \lambda_j \ln\lambda_j, \qquad E(\rho) = \operatorname{Tr}(H\rho), \qquad \max\{\,S(\rho) : \rho \ge 0,\ \operatorname{Tr}\rho = 1,\ E(\rho) = E\,\}$$
+
+Ентропија зависи само од сопствених вредности $\lambda_j$; она је $0$ за чиста стања, а највећа за „максимално размазана“. Са Лагранжовим множиоцима $T$ (за енергију) и $\mu$ (за траг), и користећи $\frac{d}{d\varepsilon}\operatorname{Tr} F(\rho + \varepsilon\delta)\big\rvert_{\varepsilon=0} = \operatorname{Tr}(F'(\rho)\,\delta)$, Ојлер–Лагранжова (Euler–Lagrange) једначина гласи (G&S (18.11)–(18.12))
+
+$$H + T(\ln\rho + 1) - \mu = 0 \quad \Longrightarrow \quad \rho_T = \frac{e^{-H/T}}{Z(T)}, \qquad Z(T) = \operatorname{Tr}e^{-H/T}$$
+
+Ово је **Гибсово стање**. Пошто је функција од $H$, оно је аутоматски стационарно.
+
+> 📌 **Индекс параметара**:
+> * $T$: **температура**, у јединицама енергије (Болцманова (Boltzmann) константа постављена на $1$); $\beta = 1/T$ је инверзна температура
+> * $\mu$: **хемијски потенцијал**, који овде само фиксира $\operatorname{Tr}\rho = 1$
+> * $Z(T)$: **партициона функција**; $Z(\beta) = \operatorname{Tr}e^{-\beta H}$
+> * $e^{-H/T} = \sum_n e^{-E_n/T}P_n$: сваки енергетски ниво добија Болцманову тежину $e^{-E_n/T}$
+
+Књига наводи и хипотезу да су, када је енергија једина одржана величина, сва равнотежна стања бесконачних система слаби лимеси Гибсових стања.
+
+### В. Слободна енергија и граница нулте температуре
+Еквивалентно (дуални облик истог Лагранжовог проблема), равнотежна стања **минимизују Хелмхолцову (Helmholtz) слободну енергију** (G&S (18.13)):
+
+$$F_T(\rho) = E(\rho) - T\,S(\rho), \qquad F(T) := F_T(\rho_T) = -T\ln Z(T)$$
+
+*Рачун*: $\ln\rho_T = -H/T - \ln Z$, па је $S(\rho_T) = E(\rho_T)/T + \ln Z$ и $F_T(\rho_T) = -T\ln Z$. Чист начин да се види минимум (прецизиран у §6 ниже) је идентитет $F_T(\rho) = F(T) + T\,S(\rho,\rho_T)$, где релативна ентропија $S(\rho,\rho_T) \ge 0$ ишчезава само за $\rho = \rho_T$. При ниским $T$ побеђује енергија, а при високим $T$ ентропија.
+
+**Теорема 18.10** (у књизи названа по Фајнману (Feynman) и Кацу (Kac)). *Претпоставимо да $H$ има чисто дискретан спектар и недегенерисано основно стање $\psi_0$ са енергијом $E_0 < E_1$. Тада, када $T \to 0$, по операторској норми важи*
+
+$$\rho_T \to P_{\psi_0}, \qquad F(T) \to E_0$$
+
+*Идеја доказа*: у сопственој бази је $\rho_T = \sum_n p_n P_{\psi_n}$ са $p_n = e^{-(E_n - E_0)/T} \big/ \sum_{n'} e^{-(E_{n'} - E_0)/T}$, и свако $p_n$ са $n \ge 1$ тежи ка $0$. За слободну енергију издвојимо основно стање: $F(T) = E_0 - T\ln\bigl(1 + \sum_{n \ge 1} e^{-(E_n - E_0)/T}\bigr) \to E_0$.
+
+### Г. Решен пример: термални кубит
+Узмимо $H = \begin{pmatrix} 0 & 0 \\ 0 & \varepsilon \end{pmatrix}$ са процепом $\varepsilon > 0$ (основно стање $\lvert 0\rangle$, побуђено стање $\lvert 1\rangle$). Тада
+
+$$Z = 1 + e^{-\varepsilon/T}, \qquad \rho_T = \frac{1}{1 + e^{-\varepsilon/T}}\begin{pmatrix} 1 & 0 \\ 0 & e^{-\varepsilon/T} \end{pmatrix}, \qquad F(T) = -T\ln\bigl(1 + e^{-\varepsilon/T}\bigr), \qquad E(\rho_T) = \frac{\varepsilon}{e^{\varepsilon/T} + 1}$$
+
+Када $T \to 0$: $\rho_T \to \lvert 0\rangle\langle 0\rvert$ и $F \to 0 = E_0$ (теорема 18.10). Када $T \to \infty$: $\rho_T \to \frac{1}{2}\mathbf{1}$ и $S \to \ln 2$, што је максимум за кубит. У Блоховој слици, $\vec r = (0, 0, \tanh(\varepsilon/2T))$: Гибсова стања чине дуж од северног пола ($T = 0$) до центра ($T = \infty$). Формула за енергију већ има Ферми–Дираков (Fermi–Dirac) облик, који ће се поново појавити у §3Г.
+
+### Д. Приступ преко Хилбертовог простора (Лиувилов приступ)
+Матрице густине чине конус, а не Хилбертов простор. §18.4 враћа структуру налик Шредингеровој тако што ради са **Хилберт–Шмитовим операторима** $k$ и ставља $\rho = k^*k$:
+
+$$\mathcal{H}_{HS} = \{K : \operatorname{Tr}(K^*K) < \infty\}, \qquad \langle F, K \rangle = \operatorname{Tr}(F^*K), \qquad \mathcal{L}K = \frac{1}{\hbar}[H, K], \qquad i\,\frac{\partial k}{\partial t} = \mathcal{L}k$$
+
+**Лиувилов оператор** $\mathcal{L}$ је симетричан: због цикличности трага, $\hbar\langle F, \mathcal{L}K\rangle = \operatorname{Tr}(F^*[H,K]) = \operatorname{Tr}([H,F]^*K) = \hbar\langle\mathcal{L}F, K\rangle$, а за Шредингерове операторе од интереса он је и самоадјунгован. Ако $k(t)$ решава ову једначину, онда $\rho(t) = k^*(t)k(t)$ решава фон Нојманову једначину; стационарна стања су језгро оператора $\mathcal{L}$. Приметимо и да је $\lVert k\rVert^2 = \operatorname{Tr}(k^*k) = \operatorname{Tr}\rho$, па је нормирана „амплитуда“ као што је $k = \sqrt{\rho}$ опет јединични вектор, баш као таласна функција.
+
+> 💡 **Пример са матрицама**: у коначној димензији $\mathcal{H}_{HS}$ је простор свих матрица $n \times n$ са Фробенијусовим (Frobenius) скаларним производом. Ако је $H\psi_m = E_m\psi_m$, онда је $\mathcal{L}\,\lvert\psi_m\rangle\langle\psi_n\rvert = \frac{E_m - E_n}{\hbar}\,\lvert\psi_m\rangle\langle\psi_n\rvert$: спектар оператора $\mathcal{L}$ чине **Борове (Bohr) фреквенције** $(E_m - E_n)/\hbar$, а $\ker\mathcal{L}$ садржи све операторе дијагоналне у енергетској бази — стационарна стања из §2А. За термални кубит изнад, $\mathcal{L}$ има сопствене вредности $0, 0, \pm\varepsilon/\hbar$.
+
+> 🔗 **Додирне тачке са математиком**: варијациони рачун са ограничењима (Лагранжови множиоци), конвексна анализа (конкавност ентропије, минимизација слободне енергије), спектрална теорија (дискретни спектар, функционални рачун), Хилбертови простори оператора.
+
+---
+
+## 🌊 3. Семикласична граница и самоусаглашена поља (гл. 18, §18.5–18.6)
+
+### А. Вигнерова трансформација
+Таласна функција нема добру границу када $\hbar \to 0$, али матрица густине има. Мост је **Вигнерова трансформација**, која матрицу густине претвара у функцију на класичном фазном простору $\mathbb{R}^d_y \times \mathbb{R}^d_k$ (G&S (18.18), (18.24)). У стандардној нормализацији,
+
+$$W_\rho(y,k) = (2\pi\hbar)^{-d}\int_{\mathbb{R}^d} e^{-ik\cdot x/\hbar}\,\rho\bigl(y + \tfrac{x}{2},\, y - \tfrac{x}{2}\bigr)\,dx$$
+
+Речима: посматрамо језгро $\rho$ око дијагоналне тачке $y$ и примењујемо Фуријеову трансформацију у вандијагоналном правцу $x$ да бисмо очитали импулсе $k$.
+
+> 📌 **Индекс параметара**:
+> * $y \in \mathbb{R}^d$: променљива положаја; $k \in \mathbb{R}^d$: променљива импулса фазног простора
+> * $\rho(x; x')$: интегрално језгро матрице густине
+> * $\hbar$: Планкова (Planck) константа, мерена у јединицама типичног класичног дејства, па је семикласична граница $\hbar \to 0$ (уп. гл. 16, [страница о семикласици](27_qm_paths_semiclassics.html))
+
+> ⚠️ **Честа забуна**: књига дефинише $W_\rho$ преко оператора $T_{y,k} = e^{-i(k\cdot x + y\cdot p)/\hbar}$ и парности $I\psi(x) = \psi(-x)$ као $W_\rho(y,k) \propto \operatorname{Tr}(T_{2y,k}I\rho)$, а њена формула преко језгра користи $\rho(y - x, y + x)$ са другачијим предфактором. Нормализације Вигнерове функције разликују се од текста до текста; горња нормализација чини да формуле за маргиналне расподеле испод важе тачно. Књига израчунава траг помоћу **Бејкер–Кембел–Хаусдорфове (Baker–Campbell–Hausdorff) формуле** $e^{-ik\cdot x/\hbar}e^{-iy\cdot p/\hbar} = e^{-i(k\cdot x + y\cdot p)/\hbar}\,e^{-iy\cdot k/(2\hbar)}$, која важи зато што је $[x_j, p_l] = i\hbar\delta_{jl}$ број.
+
+**Теорема 18.12** (својства Вигнерове трансформације):
+
+$$\rho = \rho^* \Rightarrow W_\rho \in \mathbb{R}, \qquad \int W_\rho\,dk = \rho(y,y), \qquad \int W_\rho\,dy = \hat\rho(k,k), \qquad \operatorname{Tr}(A\rho) = \iint a(y,k)\,W_\rho(y,k)\,dy\,dk$$
+
+Две маргиналне расподеле су густине положаја и импулса; последња формула каже да су квантне средње вредности заправо средње вредности на фазном простору, под условом да је $A$ **Вејлова (Weyl) квантизација** класичног симбола $a(y,k)$, тј. $A = (2\pi\hbar)^{-d}\iint \hat a(\xi,\eta)\,e^{i(\xi\cdot x + \eta\cdot p)/\hbar}\,d\xi\,d\eta$ (G&S §4.1; видети [страницу о основама](21_qm_foundations.html)). За сложени систем, $W$ парцијалног трага $\operatorname{Tr}_2\rho$ добија се интеграцијом по $(y_2, k_2)$. *Идеја доказа* за прву маргиналну расподелу: $\int e^{-ik\cdot x/\hbar}\,dk = (2\pi\hbar)^d\,\delta(x)$ (Фуријеова инверзија) поставља $x = 0$.
+
+> ⚠️ **Честа забуна**: $W_\rho$ може бити негативна, па је она само *квази*густина вероватноће. Пример: за прво побуђено стање хармонијског осцилатора, $W(0,0) = -1/(\pi\hbar) < 0$. Негативност живи на скалама величине $\hbar$ и нестаје у семикласичној граници.
+
+### Б. Семикласична граница: од квантне до класичне Лиувилове једначине
+**Теорема 18.14.** *Нека је $H = -\frac{\hbar^2}{2m}\Delta + V(x)$ са класичним хамилтонијаном $h(y,k) = \frac{\lvert k\rvert^2}{2m} + V(y)$. Ако $\rho$ решава фон Нојманову једначину, онда*
+
+$$\partial_t W_\rho + \frac{k}{m}\cdot\nabla_y W_\rho - \nabla V(y)\cdot\nabla_k W_\rho = \mathcal{O}(\hbar) \qquad \Longleftrightarrow \qquad \partial_t W_\rho = \{h, W_\rho\} + \mathcal{O}(\hbar)$$
+
+са Пуасоновом заградом $\{a,b\} = \sum_j(\partial_{y_j}a\,\partial_{k_j}b - \partial_{y_j}b\,\partial_{k_j}a)$ (G&S (18.25)). У граници добијамо **класичну Лиувилову једначину** за густину $w$ на фазном простору: $w$ се преноси непромењена дуж Хамилтоновог (Hamilton) тока $\dot y = k/m$, $\dot k = -\nabla V(y)$. *У граници $\hbar \to 0$ квантна статистика постаје класична статистичка механика*; полазећи од чистог стања $P_\psi$, ово повезује Шредингерову једначину са Њутновом (Newton) (видети [страницу о хамилтоновској механици](18_hamiltonian_quantum_transition.html) за Лиувилову теорему).
+
+*Идеја доказа*: кинетички члан се обрађује тачно, парцијалном интеграцијом — пошто је $\Delta_{y + x/2} - \Delta_{y - x/2} = 2\nabla_y\cdot\nabla_x$, он даје $-\frac{k}{m}\cdot\nabla_y W_\rho$. За потенцијал применимо Тејлоров (Taylor) развој $V(y + \frac{x}{2}) - V(y - \frac{x}{2}) = \nabla V(y)\cdot x + \mathcal{O}(\lvert x\rvert^3)$; чинилац $x$ под Фуријеовим интегралом постаје $i\hbar\nabla_k$, што даје $\nabla V\cdot\nabla_k W_\rho$. Грешка садржи више изводе од $V$, па за **квадратне потенцијале** (слободна честица, хармонијски осцилатор) Вигнерова функција еволуира *тачно* класично.
+
+> ⚠️ **Конвенције о знаку**: књига пише граничну једначину као $\partial_t w = -\{h, w\}$; са заградом (18.25) једначина преноса за густину гласи $\partial_t w = \{h, w\}$. Експлицитни облик $\partial_t w + \frac{k}{m}\cdot\nabla_y w - \nabla V\cdot\nabla_k w = 0$ је недвосмислен.
+
+### В. Уопштене Хартри–Фокове једначине
+Хартри–Фокова једначина из гл. 14 (видети [страницу о средњем пољу](26_qm_mean_field_fock.html)) описује еволуцију једночестичног оператора густине $\gamma$ који је пројектор коначног ранга. §18.6 дозвољава било који оператор густине. У јединицама $\hbar = 1$, $2m = 1$ (G&S (18.28)):
+
+$$i\,\frac{\partial\gamma}{\partial t} = [h(\gamma), \gamma], \qquad h(\gamma) = -\Delta + V + v * n_\gamma - \operatorname{ex}(\gamma), \qquad n_\gamma(x) = \gamma(x,x)$$
+
+Појединачна честица осећа спољашњи потенцијал $V$, усредњено одбијање $v * n_\gamma$ свих честица (**Хартријев** или директни члан) и поправку $\operatorname{ex}(\gamma)$. Избор $\operatorname{ex}$ одређује теорију: $\operatorname{ex} = 0$ даје Хартријеву (редуковану Хартри–Фокову) једначину; оператор измене са језгром $v(x-y)\,\gamma(x,y)$ даје Хартри–Фок; функција густине $n_\gamma(x)$ даје теорију функционала густине.
+
+> 📌 **Индекс параметара**:
+> * $\gamma$: **једночестични оператор густине** (ознака књиге у овом одељку); његове сопствене вредности су бројеви попуњености једночестичних стања
+> * $n_\gamma(x) = \gamma(x,x)$: густина честица; $\operatorname{Tr}\gamma = \int n_\gamma\,dx = N$, број честица
+> * $v$: потенцијал интеракције парова; $(v * n)(x) = \int v(x - y)\,n(y)\,dy$
+> * Ограничења: фермиони задовољавају $0 \le \gamma \le 1$ (Паулијев принцип: највише један фермион по стању); бозони само $\gamma \ge 0$
+
+Једначина **чува позитивност и траг** и одржава број честица $N(\gamma) = \operatorname{Tr}\gamma$ и енергију
+
+$$E(\gamma) = \operatorname{Tr}\bigl((-\Delta + V)\gamma\bigr) + \frac{1}{2}\iint n_\gamma(x)\,v(x-y)\,n_\gamma(y)\,dx\,dy - \frac{1}{2}\iint v(x-y)\,\lvert\gamma(x,y)\rvert^2\,dx\,dy$$
+
+(последњи члан је Хартри–Фокова енергија измене). *Идеја доказа* за прва два својства: нека је $U_\gamma(t)$ унитарни пропагатор генерисан временски зависним самоадјунгованим оператором $h(\gamma_t)$; тада је $\gamma_t = U_\gamma(t)\,\gamma_0\,U_\gamma(t)^{-1}$, и аргумент из §1Г примењује се дословно. Књига објашњава и два слова: $\gamma$ настаје интеграцијом по *осталим честицама* вишечестичног стања, а $\rho$ интеграцијом по *окружењу*.
+
+### Г. Стационарне једначине: Ферми–Дирак и Бозе–Ајнштајн
+$\gamma$ је статично ако и само ако $[h(\gamma), \gamma] = 0$. Функције од $h(\gamma)$ решавају ову једначину, што води до самоусаглашене једначине (G&S (18.34)–(18.36))
+
+$$\gamma = f\Bigl(\frac{h(\gamma) - \mu}{T}\Bigr), \qquad f_{FD}(\lambda) = \frac{1}{1 + e^{\lambda}}, \qquad f_{BE}(\lambda) = \frac{1}{e^{\lambda} - 1}$$
+
+**Ферми–Диракова** функција (фермиони) узима вредности у $(0,1)$ и тако аутоматски намеће $0 \le \gamma \le 1$; **Бозе–Ајнштајнова (Bose–Einstein)** функција користи се за бозоне. Температура $T$ и хемијски потенцијал $\mu$ јављају се као у §2; $\mu$ је фиксирано условом $\operatorname{Tr}\gamma = N$. Ако запишемо $g' = f^{-1}$, фермионска једначина постаје (G&S (18.37)–(18.39))
+
+$$h(\gamma) - \mu - T\,g'(\gamma) = 0, \qquad g(\lambda) = -\bigl(\lambda\ln\lambda + (1 - \lambda)\ln(1 - \lambda)\bigr), \qquad g'(\lambda) = -\ln\frac{\lambda}{1 - \lambda}$$
+
+Овде је $g(\lambda)$ ентропија једног стања попуњеног са вероватноћом $\lambda$. Пошто је извод од $E(\gamma)$ по $\gamma$ једнак $h(\gamma)$, ово је тачно Ојлер–Лагранжова једначина слободне енергије $E(\gamma) - T\operatorname{Tr}g(\gamma) - \mu\operatorname{Tr}\gamma$ — исти механизам који је дао Гибсово стање у §2Б. *Провера смислености*: када $T \to 0$, $f_{FD}((\lambda - \mu)/T)$ тежи ка $1$ за $\lambda < \mu$ и ка $0$ за $\lambda > \mu$, па $\gamma$ постаје пројектор на сва једночестична стања испод $\mu$ („Фермијево море“) — уобичајено Хартри–Фоково стање на нултој температури.
+
+### Д. Кон–Шамове једначине и теорија функционала густине
+Према резултатима Хоенберга–Кона (Hohenberg–Kohn), Левија (Levy) и Либа (Lieb), енергија основног стања вишефермионског система може се записати као функционал само једночестичне густине $n(x)$ — али теорема не каже који је то функционал. **Кон–Шамов** приступ замењује нелокални оператор измене локалним оператором множења $\operatorname{xc}(n(x))$, *изменско-корелационим* чланом (G&S (18.40)–(18.43)):
+
+$$h_n = -\Delta + V + v * n - \operatorname{xc}(n), \qquad \gamma = f\Bigl(\frac{h_{n_\gamma} - \mu}{T}\Bigr), \qquad n = \operatorname{den} f\Bigl(\frac{h_n - \mu}{T}\Bigr)$$
+
+где $\operatorname{den}A(x) := A(x,x)$ издваја дијагоналу језгра. Последњи облик је **једначина непокретне тачке за једну једину функцију** $n$ на $\mathbb{R}^3$ (при чему $\int n = N$ фиксира $\mu$), уместо једначине за оператор или за таласну функцију од $3N$ променљивих — то је разлог зашто је теорија функционала густине радни коњ рачунске хемије и науке о материјалима (Валтер Кон (Walter Kohn) је за њу поделио Нобелову награду за хемију 1998). Функција $\operatorname{xc}$ бира се емпиријски; класичан избор потиче од Дирака: енергија измене пропорционална са $-\int n^{4/3}\,dx$, водећи семикласични члан Хартри–Фокове измене. Књига додаје да у магнетном пољу не постоји чиста теорија функционала густине, јер се векторски потенцијал спреже са струјом, а не са густином.
+
+> 🔗 **Додирне тачке са математиком**: Фуријеова анализа на фазном простору, Вејлова квантизација и рачун симбола, хамилтоновска динамика и Лиувилова теорема, нелинеарне еволуционе једначине, проблеми непокретне тачке, конвексни варијациони принципи.
+
+---
+
+## 🔭 4. Отворени системи: редукција информације (гл. 19, §19.1)
+
+### А. Основна идеја
+Поделимо укупни систем на систем од интереса и његово окружење: $T = S + E$, са просторима стања $\mathcal{H}_S = L^2(dx)$, $\mathcal{H}_E = L^2(dy)$, $\mathcal{H}_T = L^2(dx\,dy) = \mathcal{H}_S \otimes \mathcal{H}_E$. **Опсервабла система** $A$ делује само на $x$ (формално $A \otimes \mathbf{1}_E$). Може ли се укупна таласна функција $\psi(x,y)$ заменити таласном функцијом $\varphi(x)$ самог система $S$ тако да даје исте средње вредности свих опсервабли система? **Само ако је $\psi(x,y) = \varphi(x)\eta(y)$** — без корелација. За $\psi = \alpha_1\varphi_1\eta_1 + \alpha_2\varphi_2\eta_2$ (ортонормирани $\eta$-ови) такво $\varphi$ не постоји. Матрица густине, међутим, увек ради посао (G&S (19.1)–(19.2)):
+
+$$\rho_\psi(x,x') = \int \psi(x,y)\,\overline{\psi(x',y)}\,dy, \qquad \langle\psi, (A \otimes \mathbf{1})\psi\rangle_T = \operatorname{Tr}_S(A\,\rho_\psi)$$
+
+*Доказ*: обе стране су једнаке $\iiint \overline{\psi(x',y)}\,A(x',x)\,\psi(x,y)\,dx\,dx'\,dy$ када $A$ има језгро $A(x',x)$. Систем чија се интеракција са окружењем не може занемарити, али који се описује сопственим степенима слободе, јесте **отворени систем**. Сваки систем осим целог универзума је отворен.
+
+### Б. Парцијални траг
+За оператор класе трага $R$ на $\mathcal{H}_T$, **парцијални траг** $\operatorname{Tr}_E R$ је оператор на $\mathcal{H}_S$ дефинисан са (G&S (19.3), (19.7))
+
+$$\langle\varphi, (\operatorname{Tr}_E R)\,\psi\rangle = \sum_i \langle\varphi\otimes\chi_i,\ R\,(\psi\otimes\chi_i)\rangle, \qquad (\operatorname{Tr}_E R)(x,x') = \int R(x,y;\,x',y)\,dy$$
+
+за било коју ортонормирану базу $\{\chi_i\}$ простора $\mathcal{H}_E$ (резултат не зависи од базе). На језику матрица, за $\mathbb{C}^n \otimes \mathbb{C}^m$ запишимо $R$ као шему $n \times n$ блокова димензије $m \times m$; $\operatorname{Tr}_E R$ је матрица $n \times n$ **трагова блокова**.
+
+> 📌 **Индекс параметара**:
+> * $\operatorname{Tr}_E$: парцијални траг по окружењу; $\operatorname{Tr}_S$, $\operatorname{Tr} = \operatorname{Tr}_T$: трагови на $\mathcal{H}_S$ и $\mathcal{H}_T$
+> * $\psi\otimes\chi$: функција-производ $\psi(x)\chi(y)$
+> * Својства: $\operatorname{Tr}_E$ је линеаран, чува позитивност, $\operatorname{Tr}_S \circ \operatorname{Tr}_E = \operatorname{Tr}$, и $\operatorname{Tr}_E\bigl((A\otimes\mathbf{1})R\bigr) = A\operatorname{Tr}_E R$ за опсервабле система $A$
+
+**Теорема 19.5.** *За сваку опсерваблу система $A$ и свако $R$ класе трага важи*
+
+$$\operatorname{Tr}\bigl((A\otimes\mathbf{1})\,R\bigr) = \operatorname{Tr}_S(A\,\rho), \qquad \rho = \operatorname{Tr}_E R$$
+
+*Доказ*: $\operatorname{Tr} = \operatorname{Tr}_S\operatorname{Tr}_E$, а $A$ се може извући из $\operatorname{Tr}_E$. Дакле, ако је $R$ матрица густине целине, **редукована матрица густине** $\rho = \operatorname{Tr}_E R$ предвиђа сва мерења на $S$, без даљег позивања на $R$.
+
+### В. Решен пример: преплетеност два кубита
+Узмимо $\mathcal{H}_S = \mathcal{H}_E = \mathbb{C}^2$ и **Белово (Bell) стање** $\Omega = \frac{1}{\sqrt{2}}(\lvert 00\rangle + \lvert 11\rangle)$. У бази $\lvert 00\rangle, \lvert 01\rangle, \lvert 10\rangle, \lvert 11\rangle$:
+
+$$P_\Omega = \frac{1}{2}\begin{pmatrix} 1 & 0 & 0 & 1 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \\ 1 & 0 & 0 & 1 \end{pmatrix}, \qquad \operatorname{Tr}_E P_\Omega = \begin{pmatrix} \tfrac{1}{2} & 0 \\ 0 & \tfrac{1}{2} \end{pmatrix} = \frac{1}{2}\mathbf{1}$$
+
+(трагови четири блока $2 \times 2$ су $\frac{1}{2}, 0, 0, \frac{1}{2}$). Укупно стање је чисто ($S = 0$), а ипак је део **максимално мешан** ($S = \ln 2$): сва информација налази се у корелацијама. За производ-стање $(a\lvert 0\rangle + b\lvert 1\rangle)\otimes\lvert 0\rangle$ редуковано стање је чисто стање $P_{a\lvert 0\rangle + b\lvert 1\rangle}$. Класично, део никада не може имати већу ентропију од целине; квантномеханички може.
+
+### Г. Квантно условно очекивање
+Да би још даље развила аналогију са вероватноћом, књига за стање $R$ система $T$ дефинише пресликавање из укупних опсервабли у опсервабле система, $\operatorname{Ex}^S_R(A) := \operatorname{Tr}_E(AR)/\operatorname{Tr}_E(R)$ (чита се: $\operatorname{Tr}_E(AR)$ помножено инверзом од $\operatorname{Tr}_E R$), са својствима **условног очекивања**: линеарно је, $\operatorname{Ex}(\mathbf{1}) = \mathbf{1}$, $\operatorname{Ex}(BAB') = B\operatorname{Ex}(A)B'$ за опсервабле система $B, B'$, $\operatorname{Ex}(A^*) = \operatorname{Ex}(A)^*$ и $\operatorname{Ex}(A) \ge 0$ ако је $A \ge 0$. Последице: $\operatorname{Ex}\circ\operatorname{Ex} = \operatorname{Ex}$ и $\operatorname{Tr}(\operatorname{Ex}(A)R) = \operatorname{Tr}(AR)$. Провидан случај је производ-стање $R = \rho\otimes\rho_e$; на пример, на производ-опсерваблама $B\otimes C$:
+
+$$\operatorname{Ex}(A) = \operatorname{Tr}_E\bigl(A\,(\mathbf{1}\otimes\rho_e)\bigr), \qquad \operatorname{Ex}(B\otimes C) = \operatorname{Tr}(C\rho_e)\,B$$
+
+Речима: усредњи окружење, задржи систем, баш као $\mathbb{E}[f(X,Y) \mid X] = \int f(X,y)\,p(y)\,dy$ за независно $Y$. *Метод* (леме 19.11–19.12): да бисмо показали да оператор $E$ ишчезава или да је позитиван, тестирамо га на операторима ранга један $B = \lvert\psi\rangle\langle\chi\rvert$, $C = \lvert\varphi\rangle\langle\psi\rvert$, за које је $\operatorname{Tr}_S(BEC\rho) = \langle\chi, E\varphi\rangle\langle\psi, \rho\psi\rangle$.
+
+> 🔗 **Додирне тачке са математиком**: тензорски производи Хилбертових простора, интегрална језгра, блок-матрице, некомутативна условна очекивања (операторске алгебре).
+
+---
+
+## 📡 5. Редукована динамика и квантни канали (гл. 19, §19.2–19.4)
+
+### А. Редукована еволуција
+Нека је укупни хамилтонијан (G&S (19.11))
+
+$$H_T = H_S\otimes\mathbf{1}_E + \mathbf{1}_S\otimes H_E + \lambda v, \qquad \alpha_t(R) = U_t R U_t^*, \quad U_t = e^{-iH_T t/\hbar}, \qquad \beta_t(\rho) := \operatorname{Tr}_E\,\alpha_t(\rho\otimes\rho_e)$$
+
+где је $\lambda$ константа спреге, а $v$ интеракција систем–окружење. Укупни ток $\alpha_t$ је линеаран, позитиван, чува траг, чува $*$ и инвертибилан је (теорема 19.13). **Редукована еволуција** $\beta_t$ полази од некорелисаног стања $\rho\otimes\rho_e$, пушта целину да еволуира унитарно и одбацује окружење:
+
+```
+   ρ  ─────── прикључи окружење ────────▶  ρ ⊗ ρe
+                                             │
+                                             │  унитарно U на HS ⊗ HE
+                                             ▼
+  β(ρ)  ◀──── парцијални траг по E ───  U (ρ ⊗ ρe) U*
+```
+
+Запажања из књиге: $\beta_t$ зависи од $\rho_e$; оно претвара чиста стања у мешана осим ако је $\lambda = 0$; за $\lambda = 0$ то је просто сопствени унитарни ток система; а за корелисана почетна стања (било које $R_0$ са $\operatorname{Tr}_E R_0 = \rho_0$) правило $\rho_0 \mapsto \operatorname{Tr}_E\alpha_t(R_0)$ није чак ни линеарно пресликавање. За један тренутак, $\beta(\rho) = \operatorname{Tr}_E\bigl(U(\rho\otimes\rho_e)U^*\bigr)$ је линеарно, позитивно, чува траг и чува $*$ (теорема 19.15).
+
+### Б. Краусова репрезентација
+**Теорема 19.17.** *Редуковано пресликавање има облик*
+
+$$\beta(\rho) = \sum_n V_n\,\rho\,V_n^*, \qquad \sum_n V_n^*V_n = \mathbf{1}$$
+
+*са ограниченим операторима $V_n$ на $\mathcal{H}_S$* (G&S (19.16)–(19.17)). Доказ је конструктиван. Дијагонализујмо $\rho_e = \sum_j \lambda_j\lvert\chi_j\rangle\langle\chi_j\rvert$ и узмимо „парцијалне матричне елементе“ оператора $U$ између стања окружења (друга формула расписује бра-кет нотацију прве):
+
+$$V_{ij} = \sqrt{\lambda_j}\,\langle\chi_i\rvert\,U\,\lvert\chi_j\rangle_E, \qquad V_{ij}\varphi = \sqrt{\lambda_j}\,\langle\chi_i, U(\varphi\otimes\chi_j)\rangle_E$$
+
+Тада је $\sum_{i,j} V_{ij}^*V_{ij} = \sum_j \lambda_j\langle\chi_j\rvert U^*U\lvert\chi_j\rangle = \sum_j\lambda_j\,\mathbf{1} = \mathbf{1}$, захваљујући потпуности система $\{\chi_i\}$ и услову $\operatorname{Tr}\rho_e = 1$.
+
+> 📌 **Индекс параметара**:
+> * $V_n$: **Краусови оператори** — оператори на простору система, по један за сваку „грану“ онога што је окружење могло да уради
+> * $\sum_n V_n^*V_n = \mathbf{1}$: еквивалентно очувању трага, пошто је $\operatorname{Tr}\beta(\rho) = \operatorname{Tr}\bigl(\sum_n V_n^*V_n\,\rho\bigr)$
+> * $\lambda_j, \chi_j$: сопствене вредности и сопствени вектори стања окружења $\rho_e$
+
+### В. Потпуна позитивност и Краусова теорема
+Линеарност, позитивност и очување трага **не** карактеришу пресликавања горњег облика. Својство које недостаје (дефиниција 19.19): $\beta$ је **потпуно позитивно** ако је $\beta\otimes\mathbf{1}$ позитивно на $\mathcal{B}\otimes M_k$ за свако $k \ge 1$, где $M_k$ означава матрице $k \times k$. Физички: $S$ може бити преплетен са неким удаљеним „пролазником“ кога операција не дотиче, а заједничко стање мора остати позитивно.
+
+> 💡 **Стандардни контрапример — транспоновање**: $\mathrm{T}(\rho) = \rho^{\mathsf{T}}$ је линеарно, позитивно и чува траг на матрицама $2 \times 2$. Али за Белово стање је $(\mathrm{T}\otimes\mathbf{1})(\lvert\Omega\rangle\langle\Omega\rvert) = \frac{1}{2}\,\mathrm{SWAP}$, где је $\mathrm{SWAP}(\varphi\otimes\psi) = \psi\otimes\varphi$; пошто је $\mathrm{SWAP}(\lvert 01\rangle - \lvert 10\rangle) = -(\lvert 01\rangle - \lvert 10\rangle)$, резултат има сопствену вредност $-\frac{1}{2}$. Транспоновање је позитивно, али **није потпуно позитивно**, па га ниједан физички процес не остварује.
+
+**Теорема 19.21 (Краус).** *(i) Линеарно пресликавање $\beta$ је потпуно позитивно ако и само ако је $\beta(\rho) = \sum_n V_n\rho V_n^*$ за неке ограничене $V_n$; оно уз то чува траг ако и само ако је $\sum_n V_n^*V_n = \mathbf{1}$. (ii) Репрезентација је јединствена до на унитарно мешање Краусових оператора: за свако $\rho$,*
+
+$$\sum_n V_n\rho V_n^* = \sum_n W_n\rho W_n^* \quad \Longleftrightarrow \quad W_n = \sum_m u_{nm}V_m, \quad u^*u = \mathbf{1}$$
+
+*где је $u = (u_{nm})$ унитарна матрица бројева (краћу фамилију треба допунити нулама).*
+
+Линеарна, потпуно позитивна пресликавања која чувају траг (**TPCP**) зову се **квантна (динамичка) пресликавања** или **квантни канали** (дефиниција 19.22). Композиције канала су канали, са Краусовим операторима $\{V_mW_n\}$ (задатак 19.23).
+
+*Идеја доказа* (коначна димензија, „први доказ“): нека је $\Psi = \sum_i\theta_i\otimes\chi_i$ (ненормирани) максимално преплетени вектор изграђен од ортонормираних база. Због потпуне позитивности је $C = (\beta\otimes\mathbf{1})(\lvert\Psi\rangle\langle\Psi\rvert) \ge 0$; дијагонализујмо га као $C = \sum_k\lvert\Phi_k\rangle\langle\Phi_k\rvert$. Сваки вектор $\Phi_k \in \mathcal{H}\otimes\mathcal{K}$, прочитан као $n \times n$ шема коефицијената, *јесте* матрица $V_k$, и $\beta(\rho) = \sum_k V_k\rho V_k^*$. Позитивна матрица $C$, чији су блокови $\beta(\lvert\theta_i\rangle\langle\theta_j\rvert)$, обично се зове **Чоијева матрица**. Напомена 19.27 додаје: позитивна пресликавања у комутативну алгебру или из ње аутоматски су потпуно позитивна — потпуна позитивност је суштински квантни појам.
+
+**Дуалност.** Дуално пресликавање на опсерваблама, дефинисано са $\operatorname{Tr}(\beta'(A)\rho) = \operatorname{Tr}(A\,\beta(\rho))$, јесте $\beta'(A) = \sum_n V_n^*AV_n$. Очување трага за $\beta$ еквивалентно је томе да је $\beta'$ **унитално**, $\beta'(\mathbf{1}) = \mathbf{1}$, јер је $\operatorname{Tr}\beta(\rho) = \operatorname{Tr}(\beta'(\mathbf{1})\rho)$. Дакле, $\beta'$ увек има сопствену вредност $1$ — наговештај да $\beta$ има непокретну тачку, равнотежно стање.
+
+### Г. Стајнспрингова дилатација
+**Теорема 19.24 (Стајнспринг).** *$\beta'$ је дуал квантног канала ако и само ако постоје Хилбертов простор $\mathcal{K}$ и ограничени оператор $W : \mathcal{H}\to\mathcal{H}\otimes\mathcal{K}$ такви да је*
+
+$$\beta'(A) = W^*(A\otimes\mathbf{1}_{\mathcal{K}})W$$
+
+Од Крауса до Стајнспринга: ставимо $\mathcal{K} = \mathbb{C}^d$ ($d$ = број Краусових оператора) и $Wf = \sum_i V_if\otimes e_i$; тада је $W^*(A\otimes\mathbf{1})W = \sum_i V_i^*AV_i$ и $W^*W = \sum_i V_i^*V_i = \mathbf{1}$, па је $W$ изометрија. Помоћни простор $\mathcal{K}$ је **анцила** (ancilla). Ово је обрат §5А: *сваки* квантни канал је „спрегни са анцилом, пусти да еволуира, одбаци анцилу“. Други доказ Краусове теореме у књизи иде у супротном смеру, издвајајући $V_i\varphi = \langle\chi_i, W\varphi\rangle_{\mathcal{K}}$ из $W$.
+
+### Д. Комуникациони канали
+**Класична информација** је расподела вероватноћа $p(x)$ на азбуци $X$ (битови: $X = \{0,1\}$). **Класични канал** је стохастичко пресликавање: линеарно, чува позитивност и чува укупну вероватноћу (нпр. бинарни симетрични канал, који обрће бит са вероватноћом $q$). **Квантна информација** је матрица густине; најједноставнији систем, $\mathbb{C}^2$ са базом $\lvert 0\rangle, \lvert 1\rangle$, јесте **кубит**, остварљив као два најнижа стања атома или Џозефсоновог (Josephson) споја. Квантни канал је, по дефиницији, квантно пресликавање. Превођење између два света (§19.4) користи пресликавање **припреме** $\Phi$ (класично → квантно) и пресликавање **пријема** $R$ (квантно → класично):
+
+$$\Phi(p) = \sum_x p(x)\,\rho_x, \qquad R(\rho)(x) = \operatorname{Tr}(M_x\,\rho), \qquad M_x \ge 0, \quad \sum_x M_x = \mathbf{1}$$
+
+> 📌 **Индекс параметара**:
+> * $\{\rho_x\}$: матрице густине које кодирају слова $x$
+> * $\{M_x\}$: **POVM** (позитивна операторски вредносна мера) — фамилија позитивних оператора чији је збир $\mathbf{1}$; $R(\rho)$ је вектор вероватноћа јер је $M_x \ge 0$ и $\sum_x\operatorname{Tr}(M_x\rho) = \operatorname{Tr}\rho = 1$
+> * Пример: $M_0 = \lvert 0\rangle\langle 0\rvert$, $M_1 = \lvert 1\rangle\langle 1\rvert$ даје $R(\rho) = (\rho_{00}, \rho_{11})$, уобичајено мерење кубита
+
+Тако добијамо четири врсте преноса: квантно→квантно, класично→квантно, квантно→класично и класично→класично; класични канал се утапа као $\Phi\circ\beta_{cl}\circ R$. Типично квантно израчунавање је класично→класично: припреми, обради квантномеханички, очитај. Садржај информације мери се **Шеноновом (Shannon) ентропијом** $H(p) = -\sum_x p(x)\log p(x)$ (G&S (19.30)), чији је квантни аналогон фон Нојманова ентропија.
+
+### Ђ. Решен пример: три канала за кубит
+Запишимо $\rho = \frac{1}{2}(\mathbf{1} + \vec r\cdot\vec\sigma)$, где је $\lvert 0\rangle$ основно стање (северни пол). Сваки канал испод задат је Краусовим операторима; проверите $\sum_n V_n^*V_n = \mathbf{1}$ у сваком случају.
+
+**Дефазирање** (обртање фазе $\sigma_z$ са вероватноћом $p$):
+
+$$V_0 = \sqrt{1-p}\,\mathbf{1},\ V_1 = \sqrt{p}\,\sigma_z: \quad \rho \mapsto \begin{pmatrix} \rho_{00} & (1-2p)\rho_{01} \\ (1-2p)\rho_{10} & \rho_{11} \end{pmatrix}, \qquad (r_x, r_y, r_z) \mapsto \bigl((1-2p)r_x,\ (1-2p)r_y,\ r_z\bigr)$$
+
+**Пригушење амплитуде** (распад $\lvert 1\rangle\to\lvert 0\rangle$ са вероватноћом $\gamma$):
+
+$$V_0 = \begin{pmatrix} 1 & 0 \\ 0 & \sqrt{1-\gamma} \end{pmatrix},\ V_1 = \begin{pmatrix} 0 & \sqrt{\gamma} \\ 0 & 0 \end{pmatrix}: \quad \rho \mapsto \begin{pmatrix} \rho_{00} + \gamma\rho_{11} & \sqrt{1-\gamma}\,\rho_{01} \\ \sqrt{1-\gamma}\,\rho_{10} & (1-\gamma)\rho_{11} \end{pmatrix}$$
+
+**Деполаризација** (стање се са вероватноћом $p$ замењује са $\frac{1}{2}\mathbf{1}$):
+
+$$\rho \mapsto (1-p)\,\rho + p\,\tfrac{1}{2}\mathbf{1}, \qquad \vec r \mapsto (1-p)\,\vec r, \qquad V_0 = \sqrt{1 - \tfrac{3p}{4}}\,\mathbf{1},\ V_j = \tfrac{\sqrt{p}}{2}\,\sigma_j, \quad j \in \{x,y,z\}$$
+
+Дефазирање уништава кохеренције, али чува насељености; пригушење амплитуде гура све ка својој непокретној тачки, основном стању; деполаризација скупља целу Блохову лопту ка њеном центру. Геометријски, канал за кубит слика Блохову лопту у елипсоид унутар ње саме; унитарни канали је само ротирају.
+
+> 🔗 **Додирне тачке са математиком**: потпуно позитивна пресликавања на операторским алгебрама, блок-матрице и преобликовање (Чои), изометријске дилатације, конвексна геометрија Блохове лопте, стохастичке матрице и теорија информација.
+
+---
+
+## ⏳ 6. Динамичке полугрупе, Линдбладова једначина и иреверзибилност (гл. 19, §19.5–19.6)
+
+### А. Марковљеве еволуције и њихови генератори
+Фамилија $\beta_t$, $t \ge 0$, квантних пресликавања је **отворена квантна еволуција** (дефиниција 19.29). Она је **квантна динамичка полугрупа** ако има Марковљево својство (одсуство памћења) (дефиниција 19.30):
+
+$$\beta_t\circ\beta_s = \beta_{t+s} \quad (t, s \ge 0), \qquad \mathcal{L}(\rho) := \partial_t\beta_t(\rho)\big\rvert_{t=0}, \qquad \partial_t\rho_t = \mathcal{L}(\rho_t), \ \ \rho_t = \beta_t(\rho)$$
+
+Формално је $\beta_t = e^{t\mathcal{L}}$, баш као што Марковљев ланац у непрекидном времену има матрице прелаза $e^{tQ}$. Унитарни ток $\alpha_t$ је таква полугрупа, са генератором $-\frac{i}{\hbar}[H,\cdot\,]$ (задатак 19.32). Тачна редукована динамика $\beta_t$ из §5А у општем случају *није* полугрупа (окружење памти); полугрупе се јављају после апроксимације слабе спреге (другог реда) и Марковљеве апроксимације.
+
+### Б. Линдбладов облик
+**Теорема 19.33.** *Под погодним условима непрекидности, генератор квантне динамичке полугрупе има облик*
+
+$$\mathcal{L}(\rho) = -\frac{i}{\hbar}[H,\rho] + \sum_j\Bigl(W_j\rho W_j^* - \frac{1}{2}\{W_j^*W_j,\ \rho\}\Bigr)$$
+
+*где је $H$ самоадјунгован, а $W_j$ ограничени оператори такви да $\sum_j W_j^*W_j$ конвергира јако (тј. када се примени на сваки вектор).* Једначина $\partial_t\rho = \mathcal{L}\rho$ са овим генератором је **Линдбладова једначина** (до које су 1976. дошли Линдблад и, независно, Горини (Gorini), Косаковски (Kossakowski) и Сударшан (Sudarshan)).
+
+> 📌 **Индекс параметара**:
+> * $H$: хамилтонијан система (евентуално померен утицајем окружења)
+> * $W_j$: **оператори скока** (Линдбладови оператори), по један за сваки дисипативни канал
+> * $\{A,B\} = AB + BA$: антикомутатор
+> * $W_j\rho W_j^*$: „догодио се скок“; $-\frac{1}{2}\{W_j^*W_j,\rho\}$: одговарајући губитак тежине у грани без скока, захваљујући коме је $\operatorname{Tr}\mathcal{L}(\rho) = 0$ због цикличности трага
+
+*Одакле потиче овај облик* (хеуристички): током кратког времена $dt$ пресликавање $\beta_{dt}$ је канал са Краусовим операторима $V_0 = \mathbf{1} - dt\bigl(\frac{i}{\hbar}H + \frac{1}{2}\sum_j W_j^*W_j\bigr)$ и $V_j = \sqrt{dt}\,W_j$. Развој $\sum_n V_n\rho V_n^*$ до првог реда по $dt$ даје $\rho + dt\,\mathcal{L}(\rho)$, а $\sum_n V_n^*V_n = \mathbf{1} + \mathcal{O}(dt^2)$.
+
+Дуални генератор на опсерваблама је
+
+$$\mathcal{L}'(A) = \frac{i}{\hbar}[H,A] + \sum_j\Bigl(W_j^*AW_j - \frac{1}{2}\{W_j^*W_j,\ A\}\Bigr), \qquad \mathcal{L}'(\mathbf{1}) = 0$$
+
+па $\mathcal{L}'$ има сопствену вредност $0$ са сопственим вектором $\mathbf{1}$, и очекујемо да и $\mathcal{L}$ има сопствени вектор за нулу: стационарно стање.
+
+### В. Дисипација, детаљна равнотежа и повратак у равнотежу
+Раставимо $\mathcal{L} = \mathcal{L}_0 + G$ са $\mathcal{L}_0\rho = -\frac{i}{\hbar}[H,\rho]$. У односу на упаривање $\operatorname{Tr}(A\rho)$, $\mathcal{L}_0$ је антисиметричан, а за самоадјунговане $W_j$ оператор $G$ је симетричан и **дисипативан** (задатак 19.34):
+
+$$\operatorname{Tr}(\rho^*G\rho) = -\frac{1}{2}\sum_j\operatorname{Tr}\bigl([W_j,\rho]^*[W_j,\rho]\bigr) \le 0$$
+
+Речима: хамилтоновски део ротира, дисипатор контрахује. За самоадјунговане $W_j$ и самоадјунговано $\rho$ ово даје $\frac{d}{dt}\operatorname{Tr}\rho_t^2 = 2\operatorname{Tr}(\rho_t G\rho_t) \le 0$ — чистоћа може само да опада. (Са несамоадјунгованим операторима скока чистоћа може да расте: спонтани распад води свако стање у чисто основно стање.)
+
+**Детаљна равнотежа.** Ако се Линдбладова једначина изведе из редуковане динамике са окружењем које је на почетку у свом Гибсовом стању $\rho_{Te} = e^{-H_E/T}/Z_{Te}$, онда је $\mathcal{L}(A\rho_T) = (\mathcal{L}'A)\rho_T$, где је $\rho_T$ Гибсово стање система. Стављањем $A = \mathbf{1}$ добијамо $\mathcal{L}(\rho_T) = 0$: **Гибсово стање је стационарно**. Разлог: $\rho_{Ts}\otimes\rho_{Te}$ је стационарно за укупну динамику у водећем реду по спрези. У скаларном производу $\langle A, B\rangle_T = \operatorname{Tr}(A^*B\rho_T)$, $\mathcal{L}_0$ је антисамоадјунгован, а $G$ самоадјунгован. Ако је $G = 0$, енергија и ентропија се одржавају; са дисипацијом се не одржавају, али слободна енергија опада (§6Ђ).
+
+**Потпуна дисипативност.** Својство генератора $\mathcal{L}$ које одговара потпуној позитивности $\beta_t$ јесте потпуна дисипативност, изграђена од **функције дисипације** (G&S (19.40)–(19.41)):
+
+$$D_{\mathcal{L}}(A,B) := \mathcal{L}'(A^*B) - \mathcal{L}'(A^*)B - A^*\mathcal{L}'(B), \qquad D_{\mathcal{L}}(A,A) \ge 0$$
+
+што се захтева и за проширења $\mathcal{L}'\otimes\mathbf{1}$ на $\mathcal{A}\otimes M_k$. За Линдбладов облик кратак рачун даје $D_{\mathcal{L}}(A,B) = \sum_j[A,W_j]^*[B,W_j]$, па је позитивност очигледна. Књига наводи три чињенице: $D_{\mathcal{L}} \equiv 0$ ако и само ако је $\mathcal{L}'A = \frac{i}{\hbar}[H,A]$ (чисто хамилтоновски, реверзибилан генератор); $D_{\mathcal{L}}(c\mathbf{1}, c\mathbf{1}) = 0$; и ако је $D_{\mathcal{L}}(A,A) = 0$ само за $A = c\mathbf{1}$, онда постоји јединствено стационарно стање $\rho_*$ и $\beta_t(\rho) \to \rho_*$ за свако $\rho$ — **повратак у равнотежу** када је $\rho_*$ равнотежно стање. Уз горњу формулу, услов гласи: само умношци од $\mathbf{1}$ комутирају са свим операторима скока.
+
+### Г. Решен пример: кубит који се дефазира и термализује
+Користимо $\hbar = 1$ и $H = \omega\lvert 1\rangle\langle 1\rvert$ (основно стање $\lvert 0\rangle$, енергија побуђења $\omega$).
+
+*Чисто дефазирање*, $W = \sqrt{\gamma/2}\,\sigma_z$: насељености $\rho_{00}, \rho_{11}$ су константне, а $\rho_{01}(t) = e^{(i\omega - \gamma)t}\rho_{01}(0)$. Блохов вектор спирално се спушта на $z$-осу: декохеренција без икакве размене енергије.
+
+*Термална релаксација*, $W_\downarrow = \sqrt{\Gamma_\downarrow}\,\lvert 0\rangle\langle 1\rvert$ (емисија) и $W_\uparrow = \sqrt{\Gamma_\uparrow}\,\lvert 1\rangle\langle 0\rvert$ (апсорпција):
+
+$$\dot\rho_{11} = -\Gamma_\downarrow\rho_{11} + \Gamma_\uparrow\rho_{00}, \qquad \dot\rho_{01} = \Bigl(i\omega - \frac{\Gamma_\downarrow + \Gamma_\uparrow}{2}\Bigr)\rho_{01}, \qquad \frac{\Gamma_\uparrow}{\Gamma_\downarrow} = e^{-\omega/T} \ \Longrightarrow \ \rho_t \to \rho_T$$
+
+Насељености се покоравају Марковљевом ланцу са два стања, чија је равнотежа $\rho_{11}/\rho_{00} = \Gamma_\uparrow/\Gamma_\downarrow$; када брзине задовољавају однос детаљне равнотеже, ово је Болцманов фактор, а стационарно стање је тачно Гибсово стање из §2Г. Кохеренције опадају упола спорије од насељености. Само умношци од $\mathbf{1}$ комутирају и са $\lvert 0\rangle\langle 1\rvert$ и са $\lvert 1\rangle\langle 0\rvert$, па критеријум из §6В гарантује јединствено стационарно стање и конвергенцију: сваки Блохов вектор спирално се увија у тачку $(0, 0, \tanh(\omega/2T))$.
+
+### Д. Реверзибилна и иреверзибилна пресликавања
+Квантно пресликавање је **реверзибилно** ако има инверз међу квантним пресликавањима, а **иреверзибилно** у супротном. Пресликавања $\beta(\rho) = V\rho V^*$ са инвертибилним $V$ су реверзибилна (очување трага тада намеће да $V$ буде унитаран).
+
+**Тврђење 19.37.** *Свако инвертибилно квантно пресликавање има облик*
+
+$$\beta(\rho) = V\rho V^*$$
+
+*Идеја доказа*: запишимо $\beta$ и $\beta^{-1}$ у Краусовом облику, $\{V_n\}$ и $\{W_m\}$. Применом $\beta^{-1}\circ\beta = \mathrm{id}$ на чисто стање добијамо $\sum_{m,n}P_{W_mV_n\psi} = P_\psi$ (ненормирани пројектори). Чисто стање је екстремна тачка конвексног скупа стања, па сваки $W_mV_n\psi$ мора бити умножак од $\psi$, за свако $\psi$; дакле, $W_mV_n = a_{mn}\mathbf{1}$. Тада је $V_n^*V_k = \bigl(\sum_m\bar a_{mn}a_{mk}\bigr)\mathbf{1}$, а поларна декомпозиција показује да су сви $V_n$ умношци једног истог унитарног оператора. *Поука*: шум може да уништи квантну информацију, а поништити се могу само унитарни канали. Пример: деполаризационом каналу био би потребан инверз $\vec r \mapsto \vec r/(1-p)$, који гура Блохову лопту изван ње саме — то није квантно пресликавање.
+
+### Ђ. Ентропија, релативна ентропија и уопштена H-теорема
+У класичној кинетичкој теорији Њутнове једначине су временски реверзибилне, али Болцманова једначина није: ентропија $-\int f\log f$ расте (Болцманова H-теорема). Квантни кандидат је фон Нојманова ентропија $S(\rho) = -\operatorname{Tr}(\rho\log\rho) = -\sum_j\lambda_j\log\lambda_j$, Шенонова ентропија сопствених вредности. Њена својства: $S(\rho) = 0$ ако и само ако је $\rho$ чисто; $S(U\rho U^*) = S(\rho)$ за унитарно $U$; конкавност $S(\sum_j\lambda_j\rho_j) \ge \sum_j\lambda_jS(\rho_j)$; и **субадитивност** $S(\rho_{AB}) \le S(\rho_A) + S(\rho_B)$ за маргинална стања $\rho_A = \operatorname{Tr}_B\rho_{AB}$, $\rho_B = \operatorname{Tr}_A\rho_{AB}$ (G&S (19.46)).
+
+Али сама $S$ **није монотона** при каналима: пригушење амплитуде са $\gamma = 1$ слика $\frac{1}{2}\mathbf{1}$ (ентропија $\ln 2$) у чисто основно стање (ентропија $0$). Прави објекат је **релативна ентропија** (G&S (19.48))
+
+$$S(\rho_1, \rho_2) = \operatorname{Tr}\bigl(\rho_1(\log\rho_1 - \log\rho_2)\bigr) \ \ge\ 0$$
+
+(поставља се на $+\infty$ када $\rho_1$ има тежину тамо где $\rho_2$ ишчезава). Она је квантна верзија Кулбак–Лајблерове (Kullback–Leibler) дивергенције, „растојање“ између стања (није симетрично), и ишчезава ако и само ако је $\rho_1 = \rho_2$.
+
+**Теорема 19.38 (уопштена H-теорема, Линдблад).** *За свако квантно пресликавање $\beta$ и све матрице густине $\rho_1, \rho_2$ важи:*
+
+$$S\bigl(\beta(\rho_1), \beta(\rho_2)\bigr) \le S(\rho_1, \rho_2)$$
+
+Канали могу само да отежају разликовање стања. Једнакост важи за реверзибилно $\beta$, а у коначној димензији пресликавање које чува релативну ентропију за све парове јесте реверзибилно (G&S (19.50)) — па строго опадање потврђује иреверзибилност.
+
+**Теорема 19.39.** *Нека је $\beta_t$ квантна динамичка полугрупа на коначнодимензионом простору са стационарним стањем $\rho_*$. Тада је $t \mapsto S(\beta_t(\rho), \rho_*)$ диференцијабилно, а продукција ентропије*
+
+$$\sigma(\rho) := -\partial_t S(\beta_t(\rho), \rho_*)\big\rvert_{t=0} \ \ge\ 0$$
+
+*је конвексна и ишчезава ако и само ако је $\beta_t$ унитарно (тада је $\mathcal{L}\rho = i[H',\rho]$ за неко $H'$).*
+
+**Тврђење 19.40.** *Ако је Гибсово стање $\rho_T$ стационарно за квантну динамичку полугрупу на коначнодимензионом простору, слободна енергија не расте, а константна је ако и само ако је $\beta_t$ унитарно:*
+
+$$F_T(\rho) = T\,S(\rho, \rho_T) - T\ln Z_T, \qquad \partial_t F_T(\rho_t) = -T\,\sigma(\rho_t) \le 0$$
+
+*Идеја доказа*: заменимо $\log\rho_T = -H/T - \ln Z_T$ у дефиницију $S(\rho,\rho_T)$ да бисмо добили идентитет, а затим диференцирамо дуж тока. *Провера смислености*: за $\rho = \rho_T$ релативна ентропија ишчезава и $F_T = -T\ln Z_T = F(T)$, као у §2В. (Књига штампа идентитет са $+T\ln Z_T$; знак не утиче на извод.)
+
+> 🔗 **Додирне тачке са математиком**: једнопараметарске полугрупе и генератори (функционална анализа), Марковљеви ланци, операторске неједнакости, конвексност и монотоност функционала ентропије, теорија информација.
+
+---
+
+## 🌫️ 7. Декохеренција и термализација (гл. 19, §19.7)
+
+### А. Декохеренција
+Фиксирајмо повлашћену ортонормирану базу $\{\varphi_j\}$ простора $\mathcal{H}_S$. Отворени систем показује (потпуну) **декохеренцију** ако вандијагонални матрични елементи сваког еволуираног стања изумиру (G&S (19.55)–(19.57)):
+
+$$\lim_{t\to\infty}\langle\varphi_m, \beta_t(\rho_0)\varphi_n\rangle = 0 \ \ (m \neq n) \quad \Longrightarrow \quad \operatorname{Tr}(A\rho_t) = \sum_{m,n}[\rho_t]_{m,n}\langle\varphi_n, A\varphi_m\rangle \approx \sum_m p_m\langle\varphi_m, A\varphi_m\rangle$$
+
+са $p_m = [\rho_t]_{m,m}$ (идентитет у средини добија се уметањем $\sum_m\lvert\varphi_m\rangle\langle\varphi_m\rvert = \mathbf{1}$ са обе стране оператора $A$). После декохеренције, средње вредности су **класичне статистичке суме** по повлашћеној бази: интерференциони чланови су нестали. За редуковану еволуцију повлашћена база је сопствена база енергије, тј. оператора $H_S$. Без интеракције нема декохеренције — окружење је суштински важно.
+
+### Б. Механизам: окружење бележи стање
+Развијмо укупно стање као $\Psi_t = \sum_m\varphi_m\otimes\alpha_m(t)$ са $\alpha_m(t) \in \mathcal{H}_E$. Тада
+
+$$\rho_t = \operatorname{Tr}_E\lvert\Psi_t\rangle\langle\Psi_t\rvert = \sum_{m,n}[\rho_t]_{m,n}\,\lvert\varphi_m\rangle\langle\varphi_n\rvert, \qquad [\rho_t]_{m,n} = \langle\alpha_n(t), \alpha_m(t)\rangle_E$$
+
+Декохеренција значи да стања окружења придружена различитим стањима система постају **ортогонална**: окружење је сачувало запис о томе у ком се стању систем налази.
+
+> 💡 **Пример кубита**: интеракција слика $(a\lvert 0\rangle + b\lvert 1\rangle)\otimes\lvert e\rangle \mapsto a\lvert 0\rangle\otimes\lvert e_0\rangle + b\lvert 1\rangle\otimes\lvert e_1\rangle$. Редуковано стање је $\rho = \begin{pmatrix} \lvert a\rvert^2 & a\bar b\,\langle e_1, e_0\rangle \\ \bar a b\,\langle e_0, e_1\rangle & \lvert b\rvert^2 \end{pmatrix}$: насељености су нетакнуте, а кохеренције су помножене преклапањем два записа. Ако свака од $N$ честица окружења забележи стање са преклапањем $c$, $\lvert c\rvert < 1$, укупно преклапање је $c^N$ — експоненцијално мало по $N$. Зато се суперпозиције макроскопски различитих стања никада не опажају.
+
+### В. Повратак у равнотежу и термализација
+Нека је $R_\beta = e^{-\beta H_T}/Z(\beta)$ Гибсово стање укупног система, а $\rho_{E,\beta} = e^{-\beta H_E}/Z_E(\beta)$ Гибсово стање окружења, на инверзној температури $\beta = 1/T$. Укупни систем има својство **повратка у равнотежу** ако за све опсервабле $A$ и сва почетна стања система $\rho_0$ важи
+
+$$\lim_{t\to\infty}\operatorname{Tr}_{S+E}\bigl(\alpha_t^*(A)\,(\rho_0\otimes\rho_{E,\beta})\bigr) = \operatorname{Tr}(A\,R_\beta) \quad \Longrightarrow \quad \rho_\infty := \lim_{t\to\infty}\rho_t = \operatorname{Tr}_E R_\beta = \rho_{S,\beta} + \mathcal{O}(\lambda)$$
+
+где је $\alpha_t^*$ Хајзенбергова еволуција укупног система, а $\lambda$ константа спреге. Последњи корак користи теорију пертурбација равнотежних стања, $R_\beta = \rho_{S,\beta}\otimes\rho_{E,\beta} + \mathcal{O}(\lambda)$. Дакле, до на $\mathcal{O}(\lambda)$, систем завршава у сопственом Гибсовом стању без обзира на то одакле је кренуо: **термализација**. Такви резултати захтевају бесконачно протегнуто окружење; коначан укупни систем еволуира квазипериодично и стално се враћа близу свог почетног стања. Термални кубит из §6Г показује обе појаве у једној формули: кохеренције ишчезавају (декохеренција), а насељености се приближавају Болцмановим тежинама (термализација).
+
+> 🔗 **Додирне тачке са математиком**: асимптотска анализа еволуционих полугрупа, теорија пертурбација Гибсових стања, геометрија преплетености у тензорском производу, вероватноћа (експоненцијално потискивање $c^N$ услед многих независних записа).
+
+---
+
+## 🛠️ 8. Кутија с алатима: методе (гл. 18–19)
+
+Технике коришћене у ова два поглавља, сакупљене на једном месту. Свака ставка именује алат, каже шта он ради и зашто функционише, и даје његову кључну формулу; врста алата и одељак књиге наведени су у заградама.
+
+### А. Технике поглавља 18
+* **Усредњавање по случајним фазама** (вероватносна апроксимација, §18.1): амплитуде $a_n$ третирамо као независне случајне променљиве са $\mathbb{E}(\bar a_m a_n) = p_n\delta_{mn}$. Усредњавање $\langle\psi, A\psi\rangle$ поништава интерференционе чланове и оставља $\operatorname{Tr}(A\rho)$ — тако мешана стања настају из чистих.
+* **Рачун са трагом** (алгебарска, свуда): траг не зависи од базе, $\operatorname{Tr}(AP_\psi) = \langle\psi, A\psi\rangle$, и $\operatorname{Tr}(AB) = \operatorname{Tr}(BA)$ када је један чинилац класе трага, а други ограничен. Сама цикличност доказује очување трага, симетричност лиувилијана и дуалност двеју слика.
+* **Аргумент унитарне конјугације (пропагатора)** (динамичка, §18.1, §18.6): решење запишемо као $\rho_t = U\rho_0U^{-1}$ са унитарним $U$. Тада је $\langle\psi, \rho_t\psi\rangle = \langle U^*\psi, \rho_0U^*\psi\rangle \ge 0$ и $\operatorname{Tr}\rho_t = \operatorname{Tr}\rho_0$. Аргумент ради и за *нелинеарну* Хартри–Фокову једначину, где је $U$ пропагатор временски зависног оператора $h(\gamma_t)$.
+* **Шредингер–Хајзенбергова дуалност** (алгебарска, §18.1): $\operatorname{Tr}(\alpha_t^*(A)\rho) = \operatorname{Tr}(A\,\alpha_t(\rho))$. У времену можемо развијати било стања било опсервабле, јер упаривање трагом чини два тока међусобно адјунгованим.
+* **Комутативна редукција** (алгебарска/вероватносна, §18.2): ограничимо се на операторе множења. Тада је $\operatorname{Tr}(\chi_Q\rho) = \int_Q\rho(x,x)\,dx$, и квантна статистика постаје Колмогоровљева (Kolmogorov) вероватноћа.
+* **Функционални рачун и спектрално пресликавање** (спектрална, §18.3): $f(H) = \sum_n f(E_n)P_n$ комутира са $H$, па је стационарно. Број $\operatorname{Tr}f(H) = \sum_n f(E_n)$ одлучује да ли се може нормирати до стања.
+* **Лагранжови множиоци за функционале трага** (варијациона, §18.3, §18.6): правило $\frac{d}{d\varepsilon}\operatorname{Tr}F(\rho + \varepsilon\delta)\big\rvert_{\varepsilon=0} = \operatorname{Tr}(F'(\rho)\,\delta)$ претвара условну екстремизацију у операторску једначину као што је $H + T(\ln\rho + 1) - \mu = 0$. Испоставља се да су множиоци температура и хемијски потенцијал.
+* **Дуалност ентропија–слободна енергија** (варијациона, §18.3): максимизација $S$ при фиксираном $E$ и минимизација $F_T = E - TS$ два су читања истог лагранжијана; оптимална вредност је $F(T) = -T\ln Z(T)$.
+* **Нискотемпературна асимптотика (Лапласовог (Laplace) типа)** (асимптотска, теор. 18.10): издвојимо доминантну Болцманову тежину $e^{-E_0/T}$. Сваки други члан носи $e^{-(E_n - E_0)/T} \to 0$, па је $F(T) = E_0 - T\ln\bigl(1 + \sum_{n\ge1}e^{-(E_n - E_0)/T}\bigr) \to E_0$.
+* **Подизање у Лиувилов простор** (спектрална, §18.4): операторе третирамо као векторе Хилберт–Шмитовог простора. Динамика постаје $i\,\partial_tk = \mathcal{L}k$ са самоадјунгованим $\mathcal{L}$ чији је спектар скуп Борових фреквенција $(E_m - E_n)/\hbar$.
+* **Вигнерова трансформација са Фуријеовом инверзијом** (трансформација, §18.5): пређемо на променљиве центра $y$ и релативне координате $x$ језгра, па применимо Фуријеову трансформацију по $x$. Пошто је $(2\pi\hbar)^{-d}\int e^{-ik\cdot x/\hbar}\,dk = \delta(x)$, маргиналне расподеле од $W_\rho$ су густине положаја и импулса.
+* **Бејкер–Кембел–Хаусдорфова формула** (алгебарска, §18.5): $e^Ae^B = e^{A+B}e^{[A,B]/2}$ кад год $[A,B]$ комутира са $A$ и $B$. Књига је користи за израчунавање језгра оператора $T_{2y,k}I\rho$.
+* **Вејлова квантизација (рачун симбола)** (трансформација, §18.5): $\operatorname{Tr}(A\rho) = \iint a\,W_\rho\,dy\,dk$ претвара квантне средње вредности у интеграле симбола $a$ по фазном простору.
+* **Семикласични развој** (асимптотска, теор. 18.14): кинетички члан интегралимо парцијално, $V(y + \frac{x}{2}) - V(y - \frac{x}{2})$ развијемо по Тејлору и користимо правило „множење са $x$ ↔ $i\hbar\nabla_k$“. Водећи чланови образују Пуасонову заграду; остатак је $\mathcal{O}(\hbar)$.
+* **Метода карактеристика** (динамичка, §18.5): класична Лиувилова једначина каже да је $\frac{d}{dt}\,w\bigl(t, y(t), k(t)\bigr) = 0$ дуж Хамилтоновог тока, па ток просто преноси густину на фазном простору.
+* **Формулација самоусаглашеног поља (непокретне тачке)** (егзистенција, §18.6): стационарна Хартри–Фокова и Кон–Шамова стања решавају $\gamma = f\bigl((h(\gamma) - \mu)/T\bigr)$ или $n = \operatorname{den}f\bigl((h_n - \mu)/T\bigr)$. То су нелинеарни проблеми непокретне тачке, који се у пракси решавају итерацијом.
+* **Инвертовање функције попуњености** (варијациона, §18.6): смена $g' = f^{-1}$ преписује једначину непокретне тачке као $h(\gamma) - \mu - T\,g'(\gamma) = 0$, Ојлер–Лагранжову једначину слободне енергије са фермионском ентропијом $g(\lambda) = -\lambda\ln\lambda - (1 - \lambda)\ln(1 - \lambda)$.
+* **Апроксимација локалне густине (семикласична)** (апроксимација, §18.6): нелокални оператор измене замењујемо функцијом од $n(x)$; његов водећи семикласични члан је енергија измене $\propto -\int n^{4/3}\,dx$.
+
+### Б. Технике поглавља 19
+* **Парцијални траг и његово бимодулско својство** (алгебарска, §19.1): $\operatorname{Tr} = \operatorname{Tr}_S\circ\operatorname{Tr}_E$ и $\operatorname{Tr}_E\bigl((A\otimes\mathbf{1})R\bigr) = A\operatorname{Tr}_ER$ доказују теорему 19.5 у једном реду. Формула са језгром $\int R(x,y;\,x',y)\,dy$ показује да парцијални траг буквално „изинтеграли“ $y$.
+* **Тестирање операторима ранга један** (алгебарска, леме 19.11–19.12): да бисмо доказали $E = 0$ или $E \ge 0$, уметнемо $B = \lvert\psi\rangle\langle\chi\rvert$ и $C = \lvert\varphi\rangle\langle\psi\rvert$. Тиме се тврђење своди на скаларни идентитет $\operatorname{Tr}_S(BEC\rho) = \langle\chi, E\varphi\rangle\langle\psi, \rho\psi\rangle$.
+* **Дилатација: прикључи, пусти да еволуира, одбаци** (динамичка, §19.2): $\beta = \operatorname{Tr}_E\circ\alpha\circ(\,\cdot\otimes\rho_e)$ је композиција позитивних пресликавања која чувају траг, и стога наслеђује оба својства.
+* **Уметање разлагања јединице** (алгебарска, §19.3, §19.7): идентитет $\sum_i\lvert\chi_i\rangle\langle\chi_i\rvert = \mathbf{1}$ даје Краусове операторе $V_{ij}$ и њихову релацију потпуности, корак $V_i\varphi = \langle\chi_i, W\varphi\rangle$ од Стајнспринга до Крауса и формулу декохеренције за $\operatorname{Tr}(A\rho_t)$.
+* **Тензорисање са $M_k$** (алгебарска, деф. 19.19): потпуна позитивност се тестира на преплетеним улазима $\beta\otimes\mathbf{1}_k$. Пресликавање транспоновања пада на овом тесту на Беловом стању.
+* **Чоијев трик са максимално преплетеним вектором** (спектрална, први доказ теор. 19.21): применимо $\beta\otimes\mathbf{1}$ на $\lvert\Psi\rangle\langle\Psi\rvert$, дијагонализујемо позитивни резултат као $\sum_k\lvert\Phi_k\rangle\langle\Phi_k\rvert$ и сваки сопствени вектор $\Phi_k \in \mathcal{H}\otimes\mathcal{K}$ преобликујемо у Краусов оператор $V_k$.
+* **Стајнспрингова изометрија** (алгебарска, теор. 19.24): $Wf = \sum_iV_if\otimes e_i$ пакује све Краусове операторе у једну изометрију, тако да је $\beta'(A) = W^*(A\otimes\mathbf{1})W$.
+* **Дуалност пресликавања** (алгебарска, §19.2): дефинишемо $\beta'$ са $\operatorname{Tr}(\beta'(A)\rho) = \operatorname{Tr}(A\,\beta(\rho))$. Тада $\beta$ чува траг ако и само ако је $\beta'$ унитално, $\beta'(\mathbf{1}) = \mathbf{1}$, а Краусов облик се преноси као $\beta'(A) = \sum_nV_n^*AV_n$.
+* **Генератор полугрупе** (динамичка, §19.5): диференцирамо $\beta_t$ у $t = 0$; закон полугрупе $\beta_{t+s} = \beta_t\circ\beta_s$ претвара ово у линеарну обичну диференцијалну једначину $\partial_t\rho_t = \mathcal{L}\rho_t$.
+* **Краусов развој за кратко време** (апроксимација, хеуристика за теор. 19.33): узмемо $V_0 = \mathbf{1} - dt\bigl(\frac{i}{\hbar}H + \frac{1}{2}\sum_jW_j^*W_j\bigr)$ и $V_j = \sqrt{dt}\,W_j$; развој $\sum_nV_n\rho V_n^*$ до првог реда по $dt$ даје Линдбладов генератор.
+* **Апроксимација слабе спреге (другог реда) и Марковљева апроксимација** (апроксимација, §19.5): редуковану динамику развијемо до другог реда по $\lambda$ и занемаримо ефекте памћења. Са термалним окружењем ово даје Линдбладов генератор који задовољава детаљну равнотежу.
+* **Растављање на симетрични и антисиметрични део и оцена дисипативности** (оцена, §19.5): $\mathcal{L} = \mathcal{L}_0 + G$ са $\operatorname{Tr}(\rho^*G\rho) = -\frac{1}{2}\sum_j\operatorname{Tr}\bigl([W_j,\rho]^*[W_j,\rho]\bigr) \le 0$. Ово је оцена у духу енергетског метода: хамилтоновски део чува норму, а дисипатор може само да је смањи.
+* **Детаљна равнотежа и тежински скаларни производ** (спектрална, §19.5): релација $\mathcal{L}(A\rho_T) = (\mathcal{L}'A)\rho_T$ даје $\mathcal{L}\rho_T = 0$ и чини $G$ самоадјунгованим у $\langle A, B\rangle_T = \operatorname{Tr}(A^*B\rho_T)$.
+* **Функција дисипације** (оцена, §19.5): $D_{\mathcal{L}}(A,A) = \sum_j[A,W_j]^*[A,W_j] \ge 0$ мери колико је $\mathcal{L}'$ далеко од деривације; када њен скуп нула садржи само умношке од $\mathbf{1}$, стационарно стање је јединствено.
+* **Екстремне тачке и поларна декомпозиција** (алгебарска, тврђ. 19.37): чисто стање није нетривијална мешавина, па је $W_mV_n = a_{mn}\mathbf{1}$. Поларна декомпозиција $V_n = U_n\lvert V_n\rvert$ тада намеће да су сви $V_n$ умношци једног унитарног оператора.
+* **Спектрална редукција ентропије** (спектрална/оцена, §19.6): $S(\rho) = -\sum_j\lambda_j\log\lambda_j$. Конкавност функције $-x\log x$ даје конкавност $S$, а $S \ge 0$, са једнакошћу само за чиста стања.
+* **Монотоност релативне ентропије** (оцена, теор. 19.38): $S(\beta(\rho_1), \beta(\rho_2)) \le S(\rho_1, \rho_2)$, квантна неједнакост обраде података.
+* **Љапуновљеви (Lyapunov) функционали** (динамичка/оцена, теор. 19.39, тврђ. 19.40): $t\mapsto S(\beta_t(\rho), \rho_*)$ не расте. Преко идентитета $F_T(\rho) = T\,S(\rho,\rho_T) - T\ln Z_T$ слободна енергија постаје Љапуновљева функција са $\partial_tF_T = -T\sigma \le 0$.
+* **Формула преклапања окружења** (алгебарска, §19.7): развој $\Psi = \sum_m\varphi_m\otimes\alpha_m$ даје $[\rho]_{m,n} = \langle\alpha_n, \alpha_m\rangle_E$. Декохеренција тако постаје ортогоналност стања окружења.
+* **Теорија пертурбација равнотежних стања** (асимптотска, §19.7): $R_\beta = \rho_{S,\beta}\otimes\rho_{E,\beta} + \mathcal{O}(\lambda)$ претвара повратак у равнотежу целине у термализацију дела.
+
+---
+
+## 📊 9. Збирна табела
+
+| Појам | Математички објекат | Метод / теорема | Књига |
+| :--- | :--- | :--- | :--- |
+| Мешано стање | $\rho \ge 0$, $\operatorname{Tr}\rho = 1$, класа трага | спектрална теорема, дуалност $\operatorname{Tr}(A\rho)$ | §18.1 |
+| Квантна Лиувилова једначина | $i\hbar\,\partial_t\rho = [H,\rho]$ | унитарна конјугација $e^{-iHt/\hbar}\rho\,e^{iHt/\hbar}$ | (18.6) |
+| Некомутативна вероватноћа | догађаји = пројектори, $\operatorname{Prob}_\rho(P) = \operatorname{Tr}(P\rho)$ | комутативне подалгебре дају класичну вероватноћу | §18.2 |
+| Гибсово стање | $\rho_T = e^{-H/T}/Z(T)$ | максимум ентропије / минимум слободне енергије, Лагранжови множиоци | §18.3 |
+| Граница нулте температуре | $\rho_T \to P_{\psi_0}$, $F(T) \to E_0$ | спектрални развој, Болцманове тежине | теор. 18.10 |
+| Лиувилов простор | Хилберт–Шмитови оператори, $\mathcal{L} = \frac{1}{\hbar}[H,\cdot\,]$ | самоадјунгованост преко цикличности трага | §18.4 |
+| Семикласична граница | Вигнерова функција $W_\rho(y,k)$ | Фуријеова анализа, BCH формула, Тејлоров развој | теор. 18.12, 18.14 |
+| Уопштени ХФ / Кон–Шам | $i\partial_t\gamma = [h(\gamma),\gamma]$, $n = \operatorname{den}f((h_n - \mu)/T)$ | самоусаглашена непокретна тачка, Ферми–Диракова статистика | §18.6 |
+| Редуковано стање | $\rho = \operatorname{Tr}_E R$ | парцијални траг, $\operatorname{Tr}((A\otimes\mathbf{1})R) = \operatorname{Tr}_S(A\rho)$ | теор. 19.5 |
+| Квантни канал | TPCP пресликавање $\rho \mapsto \sum_n V_n\rho V_n^*$ | Краус, Чоијева матрица, потпуна позитивност | теор. 19.17, 19.21 |
+| Дилатација | $\beta'(A) = W^*(A\otimes\mathbf{1})W$ | Стајнспринг, анцила | теор. 19.24 |
+| Марковљева динамика | $\partial_t\rho = \mathcal{L}\rho$, Линдбладов облик | генератори полугрупа, детаљна равнотежа | теор. 19.33 |
+| Иреверзибилност | релативна ентропија $S(\rho_1,\rho_2)$ | монотоност, продукција ентропије $\sigma \ge 0$ | теор. 19.38, 19.39 |
+| Опадање слободне енергије | $F_T(\rho) = T\,S(\rho,\rho_T) - T\ln Z_T$ | $\partial_tF_T = -T\sigma \le 0$ | тврђ. 19.40 |
+| Декохеренција / термализација | $[\rho_t]_{m,n} \to 0$, $\rho_t \to \rho_{S,\beta} + \mathcal{O}(\lambda)$ | ортогонални записи окружења, повратак у равнотежу | §19.7 |
+
+## 🧪 10. Проверите разумевање
+
+* Зашто $\rho = \frac{1}{2}\mathbf{1}$ на $\mathbb{C}^2$ није облика $P_\psi$ и који је њен Блохов вектор? — *Њене сопствене вредности су $\frac{1}{2}, \frac{1}{2}$, па има ранг два ($\operatorname{Tr}\rho^2 = \frac{1}{2} < 1$); њен Блохов вектор је $\vec r = 0$, центар лопте.*
+* Зашто унитарна еволуција $e^{-iHt/\hbar}\rho\,e^{iHt/\hbar}$ никада не може да претвори чисто стање у мешано? — *Унитарна конјугација чува све сопствене вредности, па су $\operatorname{Tr}\rho^2$ и $S(\rho)$ константни.*
+* Који варијациони принципи карактеришу Гибсово стање и шта се дешава када $T \to 0$? — *Оно максимизује $S$ при фиксираној енергији и минимизује $F_T = E - TS$; када $T \to 0$, тежи пројектору на основно стање, а $F(T) \to E_0$ (теор. 18.10).*
+* Које је редуковано стање једне половине Беловог стања $\frac{1}{\sqrt{2}}(\lvert 00\rangle + \lvert 11\rangle)$? — *$\frac{1}{2}\mathbf{1}$ — максимално мешано, иако је укупно стање чисто.*
+* Пресликавање транспоновања је линеарно, позитивно и чува траг. Зашто није квантни канал? — *Није потпуно позитивно: $(\mathrm{T}\otimes\mathbf{1})$ слика Белов пројектор у $\frac{1}{2}\mathrm{SWAP}$, који има сопствену вредност $-\frac{1}{2}$.*
+* Која величина је монотона при сваком квантном каналу и зашто то повлачи да слободна енергија опада? — *Релативна ентропија $S(\rho_1,\rho_2)$ (теор. 19.38); пошто је $F_T(\rho) = T\,S(\rho,\rho_T) - T\ln Z_T$ и $\rho_T$ је стационарно, $F_T(\rho_t)$ не може да расте.*
+</script>
+
+</body>
+</html>
