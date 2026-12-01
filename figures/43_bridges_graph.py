@@ -9,7 +9,8 @@ BRIDGES = [('38_dg_covariant_riemann', 'Riemann tensor', 'Риманов тен�
            ('40_riemann_zeta', 'Zeta function', 'Зета функција'), ('41_projective_geometry', 'Projective geometry', 'Пројективна геометрија'),
            ('42_quaternions_octonions', 'Quaternions & octonions', 'Кватерниони и октониони'), ('44_mapping_sphere_s2', 'Mapping the sphere', 'Мапирање сфере'),
            ('45_energy_landscapes_morse', 'Energy landscapes', 'Енергетски пејзажи'), ('46_discrete_geometry', 'Discrete geometry', 'Дискретна геометрија'),
-           ('47_information_geometry', 'Information geometry', 'Информациона геометрија'), ('48_dna_ribbons_linking', 'DNA & linking', 'ДНК и уланчавање')]
+           ('47_information_geometry', 'Information geometry', 'Информациона геометрија'), ('48_dna_ribbons_linking', 'DNA & linking', 'ДНК и уланчавање'),
+           ('49_lean_concept_map', 'Lean: map of concepts', 'Lean: мапа појмова')]
 PARTS = [('I', 'I · Geometry & physics', 'I · Геометрија и физика', '#38bdf8'), ('II', 'II · AI', 'II · Вештачка интелигенција', '#f472b6'),
          ('III', 'III · Quantum mechanics', 'III · Квантна механика', '#a855f7'), ('IV', 'IV · Curves & surfaces', 'IV · Криве и површи', '#fbbf24')]
 counts = {}
@@ -23,7 +24,7 @@ for stem, *_ in BRIDGES:
 F = "font-family=\"'Inter', sans-serif\""
 PX, BX = 196, 334
 part_y = {p[0]: y for p, y in zip(PARTS, (82, 142, 202, 262))}
-bridge_y = {b[0]: 54 + i * 25 for i, b in enumerate(BRIDGES)}
+bridge_y = {b[0]: 52 + i * 23 for i, b in enumerate(BRIDGES)}
 TITLE = {'en': 'HOW THE BRIDGES CONNECT THE PARTS', 'sr': 'КАКО МОСТОВИ ПОВЕЗУЈУ ДЕЛОВЕ'}
 NOTE = {'en': 'line width = number of links', 'sr': 'дебљина линије = број линкова'}
 for k, lang in enumerate(('en', 'sr')):

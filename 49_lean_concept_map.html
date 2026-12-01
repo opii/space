@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Lean: Connecting Concepts with a Computer-Checked Map</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="49_lean_concept_map.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🔷 Lean: Connecting Concepts with a Computer-Checked Map
+
+> 🧭 **Part V · Bridges** — how the proof assistant Lean and its library Mathlib turn the connections between this site's concepts into checked definitions and theorems, and where the map is still blank. Start at the [map of the bridges](43_bridges_map.html).
+
+This site keeps saying "this is the same idea as that": the winding number counts the residues, the missing wedge is the curvature, the Levi-Civita connection decides what "straight" means. **Lean** is a programming language and a proof assistant in which such a sentence stops being a figure of speech: one concept is either defined from the other, or a theorem states the link, and a small program checks every step. This page shows how a statement reads in Lean, three ways in which its library **Mathlib** connects concepts (with two concept maps computed from Mathlib itself), the small theorems proved for this site, and the frontier: what this site uses that is not formalized yet.
+
+## 🧰 0. Math You Will Meet Here
+* **Proof assistant**: a program in which definitions, statements and proofs are written in a formal language, and the computer checks every step of every proof.
+* **Type and term**: every object has a type, written after a colon: `12 : ℕ` is a natural number, `Real.pi : ℝ` a real number. The object is a *term* of its type.
+* **Proposition as a type**: a statement is itself a type, and a proof of it is a term of that type; proving $P$ means constructing a term `h : P`.
+* **Definition vs theorem**: `def` names a new object, possibly a statement that nobody has proved; `theorem` records a statement together with its proof.
+* **Tactic**: a command such as `omega`, `ring`, `norm_num` or `simp` that builds part of a proof for you.
+* **Kernel**: the small type checker at the heart of Lean that re-checks every finished proof; tactics are only helpers, and the kernel does not trust them.
+* **Mathlib**: Lean's community library of mathematics; the version installed for this page has 8,728 source files, from the real numbers to the Levi-Civita connection.
+
+---
+
+## 🔷 1. What Lean Is
+
+### A. A Proof Assistant with a Small Trusted Core
+The Lean project was launched by Leonardo de Moura at Microsoft Research in 2013. Lean 4, a reimplementation written largely in Lean itself, was presented by de Moura and Sebastian Ullrich in 2021, and since July 2023 the non-profit Lean FRO (Focused Research Organization), with de Moura as its chief architect, leads its development. Mathlib grew out of a community library started in 2017 and is written by mathematicians all over the world.
+
+Lean's logic is a dependent type theory, a version of the calculus of constructions with inductive types: numbers, functions, manifolds, statements and proofs are all terms with types, and checking a proof means checking that a term has the claimed type. This check is done by the **kernel**, a small program; tactics and automation only produce terms for it. A bug in a tactic can make a proof fail, but it cannot make the kernel accept a wrong term; this separation is called the de Bruijn criterion.
+
+> 💡 **Intuition**: a proof assistant does not ask you to trust its cleverness, only its kernel, just as a referee does not need to know how you found a proof in order to check it line by line.
+
+### B. How a Statement Reads: Exactly Twelve Pentagons
+[Page 44](44_mapping_sphere_s2.html) explains why every tiling of the sphere by pentagons and hexagons, with three tiles at every corner, has exactly twelve pentagons: the H3 grid, a soccer ball and the $\mathrm{C}_{60}$ molecule all do. Count the vertices $V$, the edges $E$ and the faces $F$, of which $p$ are pentagons and $h$ hexagons:
+
+$$V - E + F = 2, \qquad F = p + h, \qquad 2E = 5p + 6h, \qquad 3V = 2E \quad\Longrightarrow\quad p = 12$$
+
+The first equation is Euler's formula for the sphere, the third says that every edge borders two faces, the fourth that three edges meet at every corner. In Lean ([`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean)):
+
+```lean
+theorem twelve_pentagons (V E F p h : ℕ)
+    (euler : V + F = E + 2)
+    (faces : F = p + h)
+    (edges : 2 * E = 5 * p + 6 * h)
+    (corners : 3 * V = 2 * E) :
+    p = 12 := by
+  omega
+```
+
+Read it from left to right:
+
+* `theorem twelve_pentagons` gives the result a name;
+* `(V E F p h : ℕ)` are five natural numbers, the first arguments of the theorem;
+* `(euler : V + F = E + 2)` is a hypothesis, and a hypothesis is an argument too: a proof of the equation, named `euler`. Euler's formula is written without subtraction because subtraction on ℕ stops at zero, `(3 - 5 : ℕ) = 0`;
+* after the last colon comes the claim, `p = 12`;
+* `:= by omega` is the proof, built by the tactic `omega`.
+
+The command `#check` prints its type: `∀ (V E F p h : ℕ), V + F = E + 2 → F = p + h → 2 * E = 5 * p + 6 * h → 3 * V = 2 * E → p = 12`.
+
+> 💡 **Intuition**: a theorem is a function. Give it five numbers and four proofs of the hypotheses, and it returns a proof of `p = 12`. An implication $A \to B$ is the type of functions that turn proofs of $A$ into proofs of $B$.
+
+### C. Why `omega` Can Settle It
+The hexagons cancel by pure linear algebra. Take six times Euler's formula minus twice the corner equation, then use the face and edge counts:
+
+$$6(V + F) - 2\cdot 3V = 6(E + 2) - 2\cdot 2E \;\Longrightarrow\; 6F = 2E + 12 \;\Longrightarrow\; 6p + 6h = 5p + 6h + 12 \;\Longrightarrow\; p = 12$$
+
+`omega` is Lean's procedure for **linear arithmetic over the integers and the natural numbers**: statements built from $+$, numerals and multiplication by numerals. It argues by contradiction: it adds $p \ne 12$ to the hypotheses and eliminates the unknowns one at a time until no integer solution is left, following William Pugh's Omega test (1991). Its documentation says frankly that it is "not yet a full decision procedure", but linear equations like these are exactly what it is built for.
+
+> 💡 **Intuition**: `omega` never learns what a pentagon is. The geometry lives in the statement; the proof is bookkeeping with five unknowns and four equations.
+
+> 💡 **Worked example (the soccer ball)**: $p = 12$ and $h = 20$ give $F = 32$, $E = \frac{5\cdot 12 + 6\cdot 20}{2} = 90$ and $V = \frac{2\cdot 90}{3} = 60$, and indeed $60 - 90 + 32 = 2$. The same file checks these equations with the tactic `decide`, which simply computes (§3.A).
+
+---
+
+## 🧩 2. How Lean Connects Concepts: Three Ways
+
+In Mathlib, "concept A is connected to concept B" has a mechanical meaning: either the definition of A **uses** B, or a proved theorem **mentions** both. The two figures below were computed, not drawn. A short Lean program, [`ConceptGraph.lean`](https://github.com/opii/space/blob/main/lean/scripts/ConceptGraph.lean), walks through the definitions of 30 chosen concepts constant by constant (of a theorem met on the way it reads only the statement, never the proof) and stops at the first other concept on every path; the script [`49_concept_graph.py`](https://github.com/opii/space/blob/main/figures/49_concept_graph.py) then removes every line implied by a longer path. From the Levi-Civita connection alone the walk took 64,763 steps through Mathlib.
+
+> 💡 **Intuition**: here "connected" means "cannot even be stated without". The Levi-Civita connection cannot be written down without the Lie bracket, so the bracket sits below it on the map.
+
+### A. Towers of Definitions: the Levi-Civita Connection
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="28" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">WHAT THE LEVI-CIVITA CONNECTION IS BUILT ON, READ FROM MATHLIB</text>
+  <line x1="324.8" y1="175.8" x2="443.8" y2="156.2" stroke="#f472b6" stroke-width="1.6" opacity="0.6"/>
+  <line x1="180.6" y1="134.2" x2="321.6" y2="114.6" stroke="#f472b6" stroke-width="1.6" opacity="0.6"/>
+  <line x1="443.8" y1="134.2" x2="270.0" y2="73.0" stroke="#fbbf24" stroke-width="1.6" opacity="0.6"/>
+  <line x1="321.6" y1="92.6" x2="270.0" y2="73.0" stroke="#fbbf24" stroke-width="1.6" opacity="0.6"/>
+  <line x1="305.9" y1="134.2" x2="270.0" y2="73.0" stroke="#fbbf24" stroke-width="1.6" opacity="0.6"/>
+  <line x1="77.2" y1="134.2" x2="270.0" y2="73.0" stroke="#fbbf24" stroke-width="1.6" opacity="0.6"/>
+  <line x1="193.2" y1="92.6" x2="270.0" y2="73.0" stroke="#fbbf24" stroke-width="1.6" opacity="0.6"/>
+  <line x1="324.8" y1="175.8" x2="305.9" y2="156.2" stroke="#38bdf8" stroke-width="1.6" opacity="0.6"/>
+  <line x1="196.3" y1="175.8" x2="77.2" y2="156.2" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <line x1="324.8" y1="175.8" x2="77.2" y2="156.2" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <line x1="270.0" y1="259.0" x2="270.0" y2="239.4" stroke="#38bdf8" stroke-width="1.6" opacity="0.6"/>
+  <line x1="270.0" y1="217.4" x2="324.8" y2="197.8" stroke="#38bdf8" stroke-width="1.6" opacity="0.6"/>
+  <line x1="196.3" y1="175.8" x2="180.6" y2="156.2" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <line x1="324.8" y1="175.8" x2="180.6" y2="156.2" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <line x1="180.6" y1="134.2" x2="193.2" y2="114.6" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <rect x="249.4" y="259.0" width="41.2" height="22" rx="7" fill="#0b1222" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="270.0" y="273.8" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Real</text>
+  <rect x="227.3" y="217.4" width="85.3" height="22" rx="7" fill="#0b1222" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="270.0" y="232.2" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">MetricSpace</text>
+  <rect x="260.1" y="175.8" width="129.4" height="22" rx="7" fill="#0b1222" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="324.8" y="190.6" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">NormedAddCommGroup</text>
+  <rect x="244.3" y="134.2" width="123.1" height="22" rx="7" fill="#0b1222" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="305.9" y="149.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">InnerProductSpace</text>
+  <rect x="150.5" y="175.8" width="91.6" height="22" rx="7" fill="#0b1222" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="196.3" y="190.6" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">ChartedSpace</text>
+  <rect x="37.8" y="134.2" width="79.0" height="22" rx="7" fill="#0b1222" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="77.2" y="149.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">IsManifold</text>
+  <rect x="134.8" y="134.2" width="91.6" height="22" rx="7" fill="#0b1222" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="180.6" y="149.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">TangentSpace</text>
+  <rect x="150.5" y="92.6" width="85.3" height="22" rx="7" fill="#0b1222" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="193.2" y="107.4" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">mlieBracket</text>
+  <rect x="385.4" y="134.2" width="116.8" height="22" rx="7" fill="#0b1222" stroke="#f472b6" stroke-width="1.4"/>
+  <text x="443.8" y="149.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">RiemannianMetric</text>
+  <rect x="253.8" y="92.6" width="135.7" height="22" rx="7" fill="#0b1222" stroke="#f472b6" stroke-width="1.4"/>
+  <text x="321.6" y="107.4" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">CovariantDerivative</text>
+  <rect x="192.7" y="51.0" width="154.6" height="22" rx="7" fill="#0b1222" stroke="#fbbf24" stroke-width="1.4"/>
+  <text x="270.0" y="65.8" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">IsLeviCivitaConnection</text>
+  <text x="24" y="304" fill="#64748b" font-family="'Inter', sans-serif" font-size="10">a line: the upper concept is defined using the lower one</text>
+</svg>
+</div>
+
+[Page 38](38_dg_covariant_riemann.html) built the Levi-Civita connection from Christoffel symbols in coordinates. Mathlib builds it without coordinates, from three ingredients:
+
+* a **covariant derivative** on the tangent bundle, [`CovariantDerivative`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Basic.html#CovariantDerivative): a rule $\nabla_X Y$ that is additive and obeys the Leibniz rule $\nabla_X(fY) = X(f)\,Y + f\,\nabla_X Y$;
+* the **Lie bracket** of vector fields, [`VectorField.mlieBracket`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorField/LieBracket.html#VectorField.mlieBracket), computed in charts; in coordinates $[X, Y]^k = X^i\partial_i Y^k - Y^i\partial_i X^k$;
+* a **Riemannian metric**, [`Bundle.RiemannianMetric`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/VectorBundle/Riemannian.html#Bundle.RiemannianMetric): an inner product $\langle\cdot, \cdot\rangle$ on every tangent space, symmetric and positive.
+
+A covariant derivative is a Levi-Civita connection, [`CovariantDerivative.IsLeviCivitaConnection`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection), if it is torsion-free and compatible with the metric:
+
+$$\nabla_X Y - \nabla_Y X = [X, Y], \qquad X\langle Y, Z\rangle = \langle\nabla_X Y, Z\rangle + \langle Y, \nabla_X Z\rangle$$
+
+In Mathlib this definition is literally a structure with two fields, `isMetricCompatible` and `torsion : cov.torsion = 0`. The figure shows the tower beneath it, from tangent spaces and charts down to normed groups, metric spaces and `Real`.
+
+Mathlib then proves the **Koszul formula**, [`CovariantDerivative.IsLeviCivitaConnection.apply_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection.apply_eq), for differentiable vector fields:
+
+$$2\,\langle\nabla_X Y, Z\rangle = X\langle Y, Z\rangle + Y\langle Z, X\rangle - Z\langle X, Y\rangle + \langle[X, Y], Z\rangle - \langle[X, Z], Y\rangle - \langle[Y, Z], X\rangle$$
+
+The right side does not contain $\nabla$: the metric alone determines the connection. Mathlib uses this to prove uniqueness ([`CovariantDerivative.IsLeviCivitaConnection.uniqueness`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection.uniqueness)), turns the same formula into a construction ([`CovariantDerivative.leviCivitaConnection`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.leviCivitaConnection)) and proves that the result is torsion-free and metric ([`CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection)). This is the fundamental theorem of Riemannian geometry, checked by the kernel.
+
+> 📌 **Parameter Index**:
+> * $X, Y, Z$: differentiable vector fields; $\nabla_X Y$: the covariant derivative of $Y$ in the direction $X$
+> * $X\langle Y, Z\rangle$: the derivative of the function $\langle Y, Z\rangle$ in the direction $X$
+> * $[X, Y]$: the Lie bracket, which measures how far the flows of $X$ and $Y$ fail to commute
+
+> 💡 **Worked example (back to page 38)**: for coordinate fields $\partial_i$ all brackets vanish and $\langle\partial_i, \partial_j\rangle = g_{ij}$, so the Koszul formula becomes $2\,\langle\nabla_{\partial_i}\partial_j, \partial_l\rangle = \partial_i g_{jl} + \partial_j g_{il} - \partial_l g_{ij}$, the Christoffel formula of page 38. In polar coordinates, $g = dr^2 + r^2\,d\theta^2$, it gives $2\,\langle\nabla_{\partial_\theta}\partial_\theta, \partial_r\rangle = -\partial_r(r^2) = -2r$, so $\Gamma^r_{\theta\theta} = -r$. Sanity check: on the circle $r = 2$ walked with $\dot\theta = 1$ the speed is $v = 2$, and the acceleration $\nabla_{\partial_\theta}\partial_\theta = -2\,\partial_r$ points inward with size $2 = v^2/r$.
+
+> 💡 **Intuition**: two conditions, one answer. Torsion-freeness lets $\nabla$ treat $X$ and $Y$ symmetrically up to the bracket, metric compatibility makes it respect lengths and angles, and the Koszul formula shows that nothing is left to choose.
+
+### B. One Definition, Many Faces: the Exponential
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="28" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">ONE EXPONENTIAL, MANY FACES, READ FROM MATHLIB</text>
+  <line x1="156.0" y1="259.0" x2="205.8" y2="231.0" stroke="#38bdf8" stroke-width="1.6" opacity="0.6"/>
+  <line x1="205.8" y1="209.0" x2="270.0" y2="181.0" stroke="#fbbf24" stroke-width="1.6" opacity="0.6"/>
+  <line x1="215.2" y1="259.0" x2="309.0" y2="231.0" stroke="#fbbf24" stroke-width="1.6" opacity="0.6"/>
+  <line x1="270.0" y1="159.0" x2="312.2" y2="131.0" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <line x1="270.0" y1="159.0" x2="227.8" y2="131.0" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <line x1="312.2" y1="109.0" x2="270.0" y2="81.0" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <line x1="270.0" y1="170.0" x2="309.0" y2="220.0" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.85"/>
+  <line x1="365.1" y1="270.0" x2="309.0" y2="220.0" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.85"/>
+  <line x1="280.7" y1="270.0" x2="309.0" y2="220.0" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.85"/>
+  <rect x="135.4" y="259.0" width="41.2" height="22" rx="7" fill="#0b1222" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="156.0" y="273.8" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Real</text>
+  <rect x="194.6" y="259.0" width="41.2" height="22" rx="7" fill="#0b1222" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="215.2" y="273.8" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">tsum</text>
+  <rect x="253.8" y="259.0" width="53.8" height="22" rx="7" fill="#0b1222" stroke="#f472b6" stroke-width="1.4"/>
+  <text x="280.7" y="273.8" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Matrix</text>
+  <rect x="325.6" y="259.0" width="79.0" height="22" rx="7" fill="#0b1222" stroke="#f472b6" stroke-width="1.4"/>
+  <text x="365.1" y="273.8" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Quaternion</text>
+  <rect x="175.7" y="209.0" width="60.1" height="22" rx="7" fill="#0b1222" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="205.8" y="223.8" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Complex</text>
+  <rect x="253.8" y="209.0" width="110.5" height="22" rx="7" fill="#0b1222" stroke="#fbbf24" stroke-width="1.4"/>
+  <text x="309.0" y="223.8" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">NormedSpace.exp</text>
+  <rect x="227.3" y="159.0" width="85.3" height="22" rx="7" fill="#0b1222" stroke="#fbbf24" stroke-width="1.4"/>
+  <text x="270.0" y="173.8" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Complex.exp</text>
+  <rect x="194.6" y="109.0" width="66.4" height="22" rx="7" fill="#0b1222" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="227.8" y="123.8" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Real.exp</text>
+  <rect x="279.0" y="109.0" width="66.4" height="22" rx="7" fill="#0b1222" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="312.2" y="123.8" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Real.cos</text>
+  <rect x="239.9" y="59.0" width="60.1" height="22" rx="7" fill="#0b1222" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="270.0" y="73.8" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Real.pi</text>
+  <text x="24" y="304" fill="#64748b" font-family="'Inter', sans-serif" font-size="10">solid: defined using the lower concept · dashed: a theorem connects them</text>
+</svg>
+</div>
+
+Mathlib defines the exponential once, for every algebra in which the series makes sense, as [`NormedSpace.exp`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Normed/Algebra/Exponential.html#NormedSpace.exp):
+
+$$\exp x = \sum_{n = 0}^{\infty}\frac{x^n}{n!}$$
+
+Complex numbers, square matrices and quaternions are such algebras, so they share this one definition and every theorem proved about it. The dashed lines of the figure are theorems that tie each face back to it:
+
+* [`Complex.exp_eq_exp_ℂ`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Exponential.html#Complex.exp_eq_exp_ℂ): the complex exponential [`Complex.exp`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Exponential.html#Complex.exp) is `NormedSpace.exp` on $\mathbb{C}$;
+* [`Matrix.exp_diagonal`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Normed/Algebra/MatrixExponential.html#Matrix.exp_diagonal): $\exp\operatorname{diag}(a_1, \dots, a_n) = \operatorname{diag}(e^{a_1}, \dots, e^{a_n})$, for example $\exp\operatorname{diag}(0, \ln 2) = \operatorname{diag}(1, 2)$;
+* [`Quaternion.exp_of_re_eq_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Normed/Algebra/QuaternionExponential.html#Quaternion.exp_of_re_eq_zero): for a pure quaternion $q$, $\exp q = \cos\lVert q\rVert + \frac{\sin\lVert q\rVert}{\lVert q\rVert}\,q$, the unit quaternion that rotates space by the angle $2\lVert q\rVert$ ([page 42](42_quaternions_octonions.html)).
+
+Why does the complex case need a theorem at all? Because `Complex.exp` is a separate, older definition: the limit of the Cauchy sequence of partial sums ([`CauSeq.lim`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Order/CauSeq/Completion.html#CauSeq.lim)), not the sum [`tsum`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/Algebra/InfiniteSum/Defs.html#tsum) of a power series. Two definitions agree only after a proof that both limits are the same number; the map shows their different foundations.
+
+**The surprise: π comes from the complex exponential.** The map puts [`Real.pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.html#Real.pi) on top of [`Real.cos`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Trigonometric.html#Real.cos), and `Real.cos` and [`Real.exp`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Exponential.html#Real.exp) on top of `Complex.exp`. The Mathlib source confirms it, and Lean checks the first three lines below by `rfl`, that is, by unfolding the definitions:
+
+```lean
+example : Real.pi = 2 * Classical.choose Real.exists_cos_eq_zero := rfl
+
+example (x : ℝ) : Real.cos x = (Complex.cos x).re := rfl
+
+example (x : ℝ) : Real.exp x = (Complex.exp x).re := rfl
+
+example : Complex.exp = NormedSpace.exp := Complex.exp_eq_exp_ℂ
+```
+
+In words: the real exponential and cosine are the real parts of their complex versions, with $\cos z = \frac{e^{iz} + e^{-iz}}{2}$ ([`Complex.cos`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Trigonometric.html#Complex.cos)), and π is **twice a zero of the cosine between 1 and 2**, picked by the axiom of choice ([`Classical.choose`](https://leanprover-community.github.io/mathlib4_docs/Init/Classical.html#Classical.choose)) from the theorem [`Real.exists_cos_eq_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.html#Real.exists_cos_eq_zero). The last line needs the theorem: no unfolding turns one definition into the other. This is the same exponential that gives $e^{i\pi} = -1$ and drives the contour integrals of [page 39](39_residues_contours.html).
+
+> 💡 **Worked example**: why is there a zero of the cosine in $[1, 2]$? Because $\cos 1 \approx 0.540 > 0$ and $\cos 2 \approx -0.416 < 0$, and the intermediate value theorem does the rest; this is exactly how Mathlib proves `Real.exists_cos_eq_zero`. The cosine decreases on $[0, \pi]$, so the zero is unique, $x_0 \approx 1.5708$, and $\pi = 2x_0 \approx 3.1416$.
+
+> 💡 **Intuition**: in Mathlib, π is not "circumference over diameter"; circles come later, as theorems. A definition only has to pin down the right number, and all familiar properties are proved afterwards.
+
+### C. Theorems as Bridges
+Some connections are not definitions but theorems whose statements mention two concepts at once; the computed map lists them as `T :: A, B, …`.
+
+**The circle integral.** For the circle $C(c, R)$ with centre $c$ and radius $R$, and a point $w$ inside it,
+
+$$\oint_{C(c, R)}\frac{dz}{z - w} = 2\pi i, \qquad \oint_{C(c, R)}\frac{f(z)}{z - w}\,dz = 2\pi i\,f(w)$$
+
+The first identity is [`circleIntegral.integral_sub_inv_of_mem_ball`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/CircleIntegral.html#circleIntegral.integral_sub_inv_of_mem_ball), the seed of winding numbers ([page 33](33_dg_plane_curves.html)) and of residues ([page 39](39_residues_contours.html)). The second, Cauchy's integral formula [`DiffContOnCl.circleIntegral_sub_inv_smul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/CauchyIntegral.html#DiffContOnCl.circleIntegral_sub_inv_smul), holds when $f$ is complex-differentiable inside the disc and continuous up to its boundary ([`DiffContOnCl`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/DiffContOnCl.html#DiffContOnCl)). From [`Cauchy.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Cauchy.lean):
+
+```lean
+open Complex Metric
+
+example (c w : ℂ) (R : ℝ) (hw : w ∈ ball c R) :
+    (∮ z in C(c, R), (z - w)⁻¹) = 2 * Real.pi * I :=
+  circleIntegral.integral_sub_inv_of_mem_ball hw
+
+example (f : ℂ → ℂ) (c w : ℂ) (R : ℝ) (hf : DiffContOnCl ℂ f (ball c R)) (hw : w ∈ ball c R) :
+    (∮ z in C(c, R), (z - w)⁻¹ • f z) = (2 * Real.pi * I) • f w :=
+  hf.circleIntegral_sub_inv_smul hw
+```
+
+Here `∮ z in C(c, R), …` is Mathlib's notation for the circle integral, `ball c R` the open disc and `•` multiplication by a scalar.
+
+> 💡 **Worked example**: take $f(z) = z^2$, the circle $\lvert z\rvert = 2$ and $w = 1$. Cauchy's formula gives $\oint\frac{z^2}{z - 1}\,dz = 2\pi i\cdot 1^2 = 2\pi i$. Sanity check with [page 39](39_residues_contours.html): $\frac{z^2}{z - 1}$ has a simple pole at $1$ with residue $1$.
+
+**The Basel problem.** [`riemannZeta_two`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/HurwitzZetaValues.html#riemannZeta_two) says $\zeta(2) = \frac{\pi^2}{6}$ for Mathlib's [`riemannZeta`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/RiemannZeta.html#riemannZeta): the sum $\sum 1/n^2$ of number theory meets the π defined by the cosine. A quick check: $1 + \frac14 + \frac19 + \frac{1}{16} \approx 1.424$, while $\frac{\pi^2}{6} \approx 1.645$; the gap after $n$ terms is about $\frac{1}{n}$.
+
+**A definition nobody has proved.** The Riemann hypothesis of [page 40](40_riemann_zeta.html) is in Mathlib as the definition [`RiemannHypothesis`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/RiemannZeta.html#RiemannHypothesis), a term of type `Prop`; its docstring adds that "constructing a term of this type is worth a million dollars". From [`Zeta.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Zeta.lean):
+
+```lean
+example : riemannZeta 2 = (Real.pi : ℂ) ^ 2 / 6 := riemannZeta_two
+
+example : RiemannHypothesis ↔
+    ∀ s : ℂ, riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 → s.re = 1 / 2 :=
+  Iff.rfl
+```
+
+In words: every zero of ζ other than the trivial zeros $-2, -4, -6, \dots$ has real part $\frac12$. The proof `Iff.rfl` only says that the right side *is* the definition; a proof of `RiemannHypothesis` itself exists nowhere.
+
+> 💡 **Intuition**: a `def` of a statement is a precise question, not an answer: Lean lets you state what nobody can prove yet, and its kernel would reject any fake proof.
+
+---
+
+## 🛠️ 3. Small Theorems Proved for This Site
+
+The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds six short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.37.0-rc1 on 2026-12-01. In the other direction, every chapter page of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
+
+### A. Twelve Pentagons and the Soccer Ball (pages 44 and 46)
+Besides the theorem of §1, used on [page 44](44_mapping_sphere_s2.html) and [page 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) checks the soccer ball:
+
+```lean
+example : 60 + (12 + 20) = 90 + 2 ∧ 2 * 90 = 5 * 12 + 6 * 20 ∧ 3 * 60 = 2 * 90 := by
+  decide
+```
+
+These are Euler's formula, the edge count and the corner count for $V = 60$, $E = 90$, $p = 12$ and $h = 20$.
+
+> 💡 **Hint**: `decide` proves a claim about specific numbers by evaluating it, and the kernel repeats the evaluation, so nothing is taken on trust.
+
+### B. Soap Films: Steiner's Network and Plateau's Angle (page 37)
+A soap film between two glass plates that joins the four corners of a unit square forms a Steiner network of length $1 + \sqrt3 \approx 2.732$, shorter than the two diagonals, $2\sqrt2 \approx 2.828$ ([page 37](37_dg_variations_willmore.html)). From [`SoapFilms.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/SoapFilms.lean):
+
+```lean
+theorem steiner_shorter : 1 + Real.sqrt 3 < 2 * Real.sqrt 2 := by
+  have h8 : 2 * Real.sqrt 2 = Real.sqrt 8 := by
+    rw [show (8 : ℝ) = 2 ^ 2 * 2 by norm_num, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
+  rw [h8, Real.lt_sqrt (by positivity)]
+  have h3 : Real.sqrt 3 < 2 := by
+    rw [Real.sqrt_lt' (by norm_num)]
+    norm_num
+  nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)]
+```
+
+> 💡 **Hint**: the proof squares both sides: $(1 + \sqrt3)^2 = 4 + 2\sqrt3$ is less than $8$ exactly when $\sqrt3 < 2$, that is, when $3 < 4$. Each `rw` rewrites with a named lemma about square roots, and `nlinarith` finishes with the help of $(\sqrt3)^2 = 3$.
+
+Plateau's second law says that where four junction curves of a foam meet, they meet at the tetrahedral angle $\theta = \arccos(-\frac13) \approx 109.47^\circ$. Two of these directions, seen from the centre of a regular tetrahedron, are $u = (1, 1, 1)$ and $v = (1, -1, -1)$:
+
+```lean
+example : (![1, 1, 1] : Fin 3 → ℝ) ⬝ᵥ ![1, -1, -1] / ((![1, 1, 1] : Fin 3 → ℝ) ⬝ᵥ ![1, 1, 1])
+    = -1 / 3 := by
+  simp [dotProduct, Fin.sum_univ_three]
+  norm_num
+```
+
+Here `![1, 1, 1]` is a vector with three entries and `⬝ᵥ` the dot product [`dotProduct`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Data/Matrix/Mul.html#dotProduct). Since $u$ and $v$ have the same length, $\cos\theta = \frac{u\cdot v}{u\cdot u} = \frac{1 - 1 - 1}{1 + 1 + 1} = -\frac13$.
+
+### C. The Fisher Information of a Coin (page 47)
+[Page 47](47_information_geometry.html) computes the Fisher information of one coin flip from its score: $I(p) = p\cdot\frac{1}{p^2} + (1 - p)\cdot\frac{1}{(1 - p)^2} = \frac{1}{p(1 - p)}$. From [`Information.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Information.lean):
+
+```lean
+noncomputable def coinFisher (p : ℝ) : ℝ := p * (1 / p) ^ 2 + (1 - p) * (-1 / (1 - p)) ^ 2
+
+theorem coinFisher_eq (p : ℝ) (h0 : 0 < p) (h1 : p < 1) : coinFisher p = 1 / (p * (1 - p)) := by
+  have hp : p ≠ 0 := h0.ne'
+  have hq : 1 - p ≠ 0 := by linarith
+  unfold coinFisher
+  field_simp
+  ring
+
+example : coinFisher (1 / 2) = 4 := by
+  rw [coinFisher_eq _ (by norm_num) (by norm_num)]
+  norm_num
+```
+
+`noncomputable` marks a definition that Lean cannot run as a program, since a real number is an infinite object; `field_simp` clears the denominators, allowed only because `hp` and `hq` say they are not zero, and `ring` finishes the algebra.
+
+> 💡 **Hint**: in Lean every function is defined everywhere, so `1 / 0 = 0` by convention. That is why the hypotheses $0 < p < 1$ are not decoration: at $p = 0$ the definition gives `coinFisher 0 = 1`, while `1 / (p * (1 - p))` becomes `1 / 0 = 0`.
+
+### D. Euler's Identity and Quaternion Rotations (pages 39 and 42)
+From [`Exp.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Exp.lean):
+
+```lean
+example : Complex.exp (Real.pi * Complex.I) = -1 := Complex.exp_pi_mul_I
+
+example (q : Quaternion ℝ) (hq : q.re = 0) :
+    NormedSpace.exp q = ↑(Real.cos ‖q‖) + (Real.sin ‖q‖ / ‖q‖) • q :=
+  Quaternion.exp_of_re_eq_zero q hq
+```
+
+The first line is Euler's identity $e^{i\pi} = -1$ ([`Complex.exp_pi_mul_I`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.html#Complex.exp_pi_mul_I)); since `Real.pi` was defined through the cosine, it closes the loop from the zero of the cosine back to the exponential. The second is the quaternion formula of §2.B, where `↑` turns the real number $\cos\lVert q\rVert$ into a quaternion.
+
+> 💡 **Worked example**: $q = \frac{\pi}{4}\,i$ has $\lVert q\rVert = \frac{\pi}{4}$, so $\exp q = \cos\frac{\pi}{4} + \sin\frac{\pi}{4}\,i \approx 0.707 + 0.707\,i$, the unit quaternion that rotates space by $2\cdot\frac{\pi}{4} = \frac{\pi}{2}$, a quarter turn about the $x$-axis ([page 42](42_quaternions_octonions.html)).
+
+---
+
+## 🚧 4. The Frontier: What Is Not Formalized Yet
+
+### A. Concepts of This Site That Mathlib Does Not Have Yet
+A search of the installed Mathlib for the central concepts of this site, under several spellings, finds none of the following; each would be built on pieces that already exist:
+
+* **The Frenet–Serret frame** ([page 34](34_dg_space_curves.html)), $T' = \kappa N$, $N' = -\kappa T + \tau B$, $B' = -\tau N$: on derivatives of curves in $\mathbb{R}^3$ and the cross product [`crossProduct`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/CrossProduct.html#crossProduct).
+* **The Riemann curvature tensor and sectional curvature** ([page 38](38_dg_covariant_riemann.html)): on `CovariantDerivative` and `VectorField.mlieBracket`, as shown in §4.B.
+* **Geodesics and the Riemannian exponential map** ([page 03](03_pursuit_geometry.html)), $\nabla_{\dot\gamma}\dot\gamma = 0$ and $\exp_p(v) = \gamma_v(1)$, where $\gamma_v$ is the geodesic that leaves $p$ with velocity $v$: on `CovariantDerivative.leviCivitaConnection` and integral curves of vector fields, [`IsMIntegralCurve`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/IntegralCurve/Basic.html#IsMIntegralCurve). The map has its limits: on the unit sphere it is one-to-one on the disc $\lvert v\rvert < \pi$ and sends the whole circle $\lvert v\rvert = \pi$ to the antipode $-p$.
+* **Mean curvature and minimal surfaces** ([page 37](37_dg_variations_willmore.html)), the soap films with $H = \frac{\kappa_1 + \kappa_2}{2} = 0$: on derivatives of maps into $\mathbb{R}^3$ and the inner product.
+* **The Gauss–Bonnet theorem** ([page 36](36_dg_gauss_bonnet_closed.html)), $\iint_M K\,dA = 2\pi\chi(M)$ for a closed surface: on the curvature tensor and an area measure on surfaces, both still missing; its discrete version with angle defects could start from the angle sum of a triangle, [`EuclideanGeometry.angle_add_angle_add_angle_eq_pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Euclidean/Triangle.html#EuclideanGeometry.angle_add_angle_add_angle_eq_pi).
+* **The residue theorem** ([page 39](39_residues_contours.html)), $\oint_\gamma f\,dz = 2\pi i\sum_k n(\gamma, z_k)\operatorname{Res}(f, z_k)$: on poles, [`MeromorphicAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Basic.html#MeromorphicAt) and their order [`meromorphicOrderAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Order.html#meromorphicOrderAt), and on `circleIntegral`. Laurent series exist only as formal series, [`LaurentSeries`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/LaurentSeries.html#LaurentSeries), and single residues are stated as limits, such as [`riemannZeta_residue_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/RiemannZeta.html#riemannZeta_residue_one): $(s - 1)\,\zeta(s) \to 1$ as $s \to 1$.
+* **Morse theory** ([page 45](45_energy_landscapes_morse.html)), with the Morse lemma $f = f(p) - \sum_{i \le k}x_i^2 + \sum_{i > k}x_i^2$: on Fréchet derivatives and the fact that the derivative vanishes at a minimum, [`IsLocalMin.hasFDerivAt_eq_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/LocalExtr/Basic.html#IsLocalMin.hasFDerivAt_eq_zero).
+* **The linking number** ([page 48](48_dna_ribbons_linking.html)), $Lk(\gamma_1, \gamma_2) = \frac{1}{4\pi}\oint\oint\frac{(\gamma_1 - \gamma_2)\cdot(d\gamma_1\times d\gamma_2)}{\lvert\gamma_1 - \gamma_2\rvert^3}$: on the cross product and integrals along curves.
+
+Mathlib keeps its own record. In the status list of the "1000+ theorems" project that ships with the installed version, the Gauss–Bonnet theorem, the residue theorem, Gauss's Theorema Egregium and Euler's polyhedron formula still have no Mathlib declaration, which is why `twelve_pentagons` takes Euler's formula as a hypothesis. The Mathlib repository also keeps wanted results that are stated but not proved (`proof_wanted`), among them the three-dimensional Poincaré conjecture, proved by Perelman ([page 08](08_perelman_poincare.html)).
+
+### B. The Next Step: the Curvature Tensor
+The first missing step is short to write down. The curvature tensor and the sectional curvature are combinations of objects that Mathlib already has:
+
+$$R(X, Y)Z = \nabla_X\nabla_Y Z - \nabla_Y\nabla_X Z - \nabla_{[X, Y]}Z, \qquad K(X, Y) = \frac{\langle R(X, Y)Y, X\rangle}{\lVert X\rVert^2\lVert Y\rVert^2 - \langle X, Y\rangle^2}$$
+
+The definition would copy page 38 line by line. The work lies around it: showing that $R(X, Y)Z$ at a point depends only on $X$, $Y$ and $Z$ at that point, its symmetries and the Bianchi identity, and the link with parallel transport, which Mathlib lacks too; a comment in its source already lists what to prove "when Mathlib has a notion of parallel transport".
+
+> 💡 **Worked example**: on the unit sphere page 38 gives $R(X, Y)Z = \langle Y, Z\rangle X - \langle X, Z\rangle Y$. For orthonormal $X, Y$ this yields $R(X, Y)Y = X$, so $K(X, Y) = \frac{\langle X, X\rangle}{1\cdot 1 - 0} = 1$: the first test that a future formalization would have to pass.
+
+### C. Blueprints: Planning with a Dependency Graph
+Large Lean projects plan such work with a **blueprint**: a LaTeX document in which every definition and lemma carries the name of its Lean counterpart (`\lean{…}`), the results it uses (`\uses{…}`) and a mark once it is formalized (`\leanok`). Patrick Massot's tool leanblueprint turns it into a website with a dependency graph, the same kind of map as the figures on this page but for a whole proof. It was created in 2020 for the Sphere Eversion Project and has since served, among others, the Liquid Tensor Experiment, the formalization of the polynomial Freiman–Ruzsa conjecture led by Terence Tao in 2023, and the ongoing project to formalize Fermat's Last Theorem.
+
+Not every gap is only a matter of time. Abstraction sometimes runs ahead of the tool: an idea is usually drawn, computed with and used long before anyone can state it formally, and some links on this site are analogies rather than theorems. But wherever two concepts are genuinely related, Lean is excellent at making the connection precise: it says what is built on what, names the theorem that joins them, and checks every step.
+
+---
+
+## 🚀 5. Try It Yourself
+
+* **In the browser**: the web editor [live.lean-lang.org](https://live.lean-lang.org) runs Lean on a server, and its default project, "Latest Mathlib", includes the current Mathlib. Open [the twelve pentagons](https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20twelve_pentagons%20%28V%20E%20F%20p%20h%20%3A%20%E2%84%95%29%0A%20%20%20%20%28euler%20%3A%20V%20%2B%20F%20%3D%20E%20%2B%202%29%0A%20%20%20%20%28faces%20%3A%20F%20%3D%20p%20%2B%20h%29%0A%20%20%20%20%28edges%20%3A%202%20%2A%20E%20%3D%205%20%2A%20p%20%2B%206%20%2A%20h%29%0A%20%20%20%20%28corners%20%3A%203%20%2A%20V%20%3D%202%20%2A%20E%29%20%3A%0A%20%20%20%20p%20%3D%2012%20%3A%3D%20by%0A%20%20omega%0A) or [the Steiner inequality](https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20steiner_shorter%20%3A%201%20%2B%20Real.sqrt%203%20%3C%202%20%2A%20Real.sqrt%202%20%3A%3D%20by%0A%20%20have%20h8%20%3A%202%20%2A%20Real.sqrt%202%20%3D%20Real.sqrt%208%20%3A%3D%20by%0A%20%20%20%20rw%20%5Bshow%20%288%20%3A%20%E2%84%9D%29%20%3D%202%20%5E%202%20%2A%202%20by%20norm_num%2C%20Real.sqrt_mul%20%28by%20norm_num%29%2C%20Real.sqrt_sq%20%28by%20norm_num%29%5D%0A%20%20rw%20%5Bh8%2C%20Real.lt_sqrt%20%28by%20positivity%29%5D%0A%20%20have%20h3%20%3A%20Real.sqrt%203%20%3C%202%20%3A%3D%20by%0A%20%20%20%20rw%20%5BReal.sqrt_lt%27%20%28by%20norm_num%29%5D%0A%20%20%20%20norm_num%0A%20%20nlinarith%20%5BReal.sq_sqrt%20%28show%20%280%20%3A%20%E2%84%9D%29%20%E2%89%A4%203%20by%20norm_num%29%5D%0A), wait until Mathlib has loaded, and put the cursor after `by`: the panel on the right shows what is still to be proved. Change `p = 12` to `p = 13` and watch `omega` fail. The editor uses the newest Mathlib, so a lemma name may one day change.
+* **Documentation**: every Mathlib name on this page links to [Mathlib's documentation](https://leanprover-community.github.io/mathlib4_docs/), with the statement, docstring and source of each declaration.
+* **Search**: [Loogle](https://loogle.lean-lang.org/) finds Mathlib results by the constants they mention (`Real.cos, Real.pi`), by a piece of their name (`"exp_eq_exp"`) or by the shape of their conclusion (`|- tsum _ = _ * tsum _`).
+* **On your own computer**: install the Lean version manager elan, then create a project that depends on Mathlib and download its compiled files:
+
+```sh
+curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
+source ~/.elan/env
+lake +leanprover-community/mathlib4:lean-toolchain new my_project math
+cd my_project
+lake exe cache get
+lake build
+```
+
+---
+
+## 📊 6. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Proposition as a type | `h : P` | a proof of $P$ is a term of type $P$ |
+| Theorem as a function | $A \to B$ | turns proofs of $A$ into proofs of $B$ |
+| `omega` | $6F = 2E + 12 \Rightarrow p = 12$ | linear arithmetic over $\mathbb{N}$ and $\mathbb{Z}$ |
+| Kernel | `rfl`, `decide`, every proof term | a small checker that trusts no tactic |
+| Levi-Civita connection | $\nabla_X Y - \nabla_Y X = [X, Y]$, $X\langle Y, Z\rangle = \langle\nabla_X Y, Z\rangle + \langle Y, \nabla_X Z\rangle$ | torsion-free and metric |
+| Koszul formula | $2\langle\nabla_X Y, Z\rangle = X\langle Y, Z\rangle + Y\langle Z, X\rangle - Z\langle X, Y\rangle + \dots$ | the metric determines $\nabla$ |
+| One exponential | $\exp x = \sum_n\frac{x^n}{n!}$ | $\mathbb{C}$, matrices and quaternions share it |
+| π in Mathlib | $\pi = 2x_0$, $\cos x_0 = 0$, $1 \le x_0 \le 2$ | π comes from cos, cos from exp |
+| Circle integral | $\oint\frac{dz}{z - w} = 2\pi i$ | the seed of winding numbers and residues |
+| Basel problem | $\zeta(2) = \frac{\pi^2}{6}$ | number theory meets π |
+| `RiemannHypothesis` | $\zeta(s) = 0 \Rightarrow \operatorname{Re}s = \frac12$ for non-trivial zeros | a definition nobody has proved |
+| Frontier | $R(X, Y)Z = \nabla_X\nabla_Y Z - \nabla_Y\nabla_X Z - \nabla_{[X, Y]}Z$ | built on existing pieces, not yet written |
+
+---
+
+## 🧪 7. Check Your Understanding
+
+* A closed polyhedron has only squares and hexagons, three at every corner, and $V - E + F = 2$. How many squares does it have? — *Now $2E = 4s + 6h$. Six times Euler's formula minus twice $3V = 2E$ gives $6F = 2E + 12$, so $6s + 6h = 4s + 6h + 12$ and $s = 6$, whatever $h$ is: the cube has $h = 0$, the truncated octahedron $h = 8$. The same `omega` proof works.*
+* Why does `Complex.exp = NormedSpace.exp` need a theorem, while `Real.exp x = (Complex.exp x).re` holds by `rfl`? — *`Real.exp` is defined as that real part, so unfolding the definition is enough; `Complex.exp` and `NormedSpace.exp` are two different definitions (the limit of a Cauchy sequence and the sum of a series), and that they agree has to be proved.*
+* What does it mean that `RiemannHypothesis` is a `def`? — *It gives a name to a statement, a type in `Prop`, without proving it: no term of that type exists in Mathlib. Stating it is safe, because the kernel would reject any fake proof.*
+* Lean's functions are defined everywhere, so Mathlib gives ζ a value at its pole: $\zeta(1) = \frac{\gamma - \ln(4\pi)}{2}$ with $\gamma \approx 0.5772$ ([`riemannZeta_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/Harmonic/ZetaAsymp.html#riemannZeta_one)). Compute it. Can $s = 1$ be a zero? — *$\ln(4\pi) \approx 2.5310$, so $\zeta(1) \approx \frac{0.5772 - 2.5310}{2} \approx -0.977 \ne 0$ ([`riemannZeta_one_ne_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/Harmonic/ZetaAsymp.html#riemannZeta_one_ne_zero)); the clause `s ≠ 1` keeps the hypothesis independent of this convention.*
+* Which three ingredients define the Levi-Civita connection in Mathlib, and which condition uses which? — *A covariant derivative on the tangent bundle; the Lie bracket, used by torsion-freeness $\nabla_X Y - \nabla_Y X = [X, Y]$; and the Riemannian metric, used by compatibility $X\langle Y, Z\rangle = \langle\nabla_X Y, Z\rangle + \langle Y, \nabla_X Z\rangle$.*
+* Read aloud `theorem coinFisher_eq (p : ℝ) (h0 : 0 < p) (h1 : p < 1) : coinFisher p = 1 / (p * (1 - p))`, then evaluate it at $p = 0.9$. — *"For every real $p$ with $0 < p$ and $p < 1$, the Fisher information of a coin that shows heads with probability $p$ equals $\frac{1}{p(1 - p)}$." At $p = 0.9$ it is $\frac{1}{0.9\cdot 0.1} \approx 11.1$.*
+
+> 🔗 **Connections on this site**: [Plane curves & winding numbers](33_dg_plane_curves.html) · [Soap films & Willmore surfaces](37_dg_variations_willmore.html) · [Covariant derivative & Riemann tensor](38_dg_covariant_riemann.html) · [Residues & contour integrals](39_residues_contours.html) · [The Riemann zeta function](40_riemann_zeta.html) · [Quaternions & octonions](42_quaternions_octonions.html) · [Mapping the sphere](44_mapping_sphere_s2.html) · [Discrete differential geometry](46_discrete_geometry.html) · [Information geometry](47_information_geometry.html) · [Map of the bridges](43_bridges_map.html).
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🔷 Lean: повезивање појмова мапом коју проверава рачунар
+
+> 🧭 **Део V · Мостови** — како асистент за доказивање Lean и његова библиотека Mathlib претварају везе између појмова овог сајта у проверене дефиниције и теореме, и где је мапа још празна. Почните од [мапе мостова](43_bridges_map.html).
+
+Овај сајт стално понавља „ово је иста идеја као оно“: број намотаја броји резидууме, исечак који недостаје јесте кривина, Леви-Чивитина (Levi-Civita) конексија одлучује шта значи „право“. **Lean** је програмски језик и асистент за доказивање у коме таква реченица престаје да буде стилска фигура: један појам је или дефинисан помоћу другог, или везу исказује теорема, а мали програм проверава сваки корак. Ова страница показује како се тврђење чита у Lean-у, три начина на која његова библиотека **Mathlib** повезује појмове (уз две мапе појмова израчунате из самог Mathlib-а), мале теореме доказане за овај сајт и границу: шта од онога што сајт користи још није формализовано.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Асистент за доказивање**: програм у коме се дефиниције, тврђења и докази записују на формалном језику, а рачунар проверава сваки корак сваког доказа.
+* **Тип и терм**: сваки објекат има тип, који се пише после двотачке: `12 : ℕ` је природан број, `Real.pi : ℝ` реалан број. Објекат је *терм* свог типа.
+* **Исказ као тип**: тврђење је и само тип, а његов доказ је терм тог типа; доказати $P$ значи конструисати терм `h : P`.
+* **Дефиниција и теорема**: `def` даје име новом објекту, можда и тврђењу које нико није доказао; `theorem` бележи тврђење заједно са његовим доказом.
+* **Тактика**: команда као што су `omega`, `ring`, `norm_num` или `simp`, која уместо вас гради део доказа.
+* **Језгро**: мали програм за проверу типова у срцу Lean-а, који поново проверава сваки завршени доказ; тактике су само помоћници и језгро им не верује.
+* **Mathlib**: заједничка библиотека математике за Lean; верзија инсталирана за ову страницу има 8.728 изворних датотека, од реалних бројева до Леви-Чивитине конексије.
+
+---
+
+## 🔷 1. Шта је Lean
+
+### А. Асистент за доказивање са малим поузданим језгром
+Пројекат Lean покренуо је Леонардо де Моура (Leonardo de Moura) у Microsoft Research-у 2013. године. Lean 4, нову имплементацију написану већим делом у самом Lean-у, представили су де Моура и Себастијан Улрих (Sebastian Ullrich) 2021, а од јула 2023. његов развој води непрофитна организација Lean FRO (Focused Research Organization), чији је главни архитекта де Моура. Mathlib је израстао из заједничке библиотеке започете 2017. и пишу га математичари из целог света.
+
+Логика Lean-а је теорија зависних типова, верзија рачуна конструкција са индуктивним типовима: бројеви, функције, многострукости, тврђења и докази, све су то термови са типовима, а провера доказа значи проверу да терм има тврђени тип. Ту проверу обавља **језгро**, мали програм; тактике и аутоматизација само производе термове за њега. Грешка у тактици може да обори доказ, али не може да натера језгро да прихвати погрешан терм; ово раздвајање зове се де Брајнов (de Bruijn) критеријум.
+
+> 💡 **Интуиција**: асистент за доказивање не тражи да верујете његовој домишљатости, већ само његовом језгру, као што ни рецензент не мора да зна како сте дошли до доказа да би га проверио ред по ред.
+
+### Б. Како се чита тврђење: тачно дванаест петоуглова
+[Страница 44](44_mapping_sphere_s2.html) објашњава зашто свако поплочавање сфере петоугловима и шестоугловима, са по три плочице у сваком темену, има тачно дванаест петоуглова: тако је са мрежом H3, са фудбалском лоптом и са молекулом $\mathrm{C}_{60}$. Пребројмо темена $V$, ивице $E$ и стране $F$, од којих су $p$ петоуглови, а $h$ шестоуглови:
+
+$$V - E + F = 2, \qquad F = p + h, \qquad 2E = 5p + 6h, \qquad 3V = 2E \quad\Longrightarrow\quad p = 12$$
+
+Прва једначина је Ојлерова (Euler) формула за сферу, трећа каже да свака ивица граничи две стране, а четврта да се у сваком темену сустичу три ивице. У Lean-у ([`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean)):
+
+```lean
+theorem twelve_pentagons (V E F p h : ℕ)
+    (euler : V + F = E + 2)
+    (faces : F = p + h)
+    (edges : 2 * E = 5 * p + 6 * h)
+    (corners : 3 * V = 2 * E) :
+    p = 12 := by
+  omega
+```
+
+Читајте га слева надесно:
+
+* `theorem twelve_pentagons` даје резултату име;
+* `(V E F p h : ℕ)` је пет природних бројева, први аргументи теореме;
+* `(euler : V + F = E + 2)` је хипотеза, а и хипотеза је аргумент: доказ једначине, назван `euler`. Ојлерова формула је записана без одузимања јер се одузимање на ℕ зауставља на нули, `(3 - 5 : ℕ) = 0`;
+* после последње двотачке долази тврђење, `p = 12`;
+* `:= by omega` је доказ, који гради тактика `omega`.
+
+Команда `#check` исписује њен тип: `∀ (V E F p h : ℕ), V + F = E + 2 → F = p + h → 2 * E = 5 * p + 6 * h → 3 * V = 2 * E → p = 12`.
+
+> 💡 **Интуиција**: теорема је функција. Дајте јој пет бројева и четири доказа хипотеза и она ће вратити доказ за `p = 12`. Импликација $A \to B$ је тип функција које доказе за $A$ претварају у доказе за $B$.
+
+### В. Зашто `omega` може да то реши
+Шестоуглови се поништавају чистом линеарном алгебром. Узмимо шест пута Ојлерову формулу минус два пута једначину темена, па искористимо бројање страна и ивица:
+
+$$6(V + F) - 2\cdot 3V = 6(E + 2) - 2\cdot 2E \;\Longrightarrow\; 6F = 2E + 12 \;\Longrightarrow\; 6p + 6h = 5p + 6h + 12 \;\Longrightarrow\; p = 12$$
+
+`omega` је Lean-ова процедура за **линеарну аритметику над целим и природним бројевима**: тврђења састављена од $+$, бројевних константи и множења константама. Ради свођењем на контрадикцију: хипотезама додаје $p \ne 12$ и елиминише непознате једну по једну, док не остане ниједно целобројно решење, по узору на тест Омега Вилијама Пјуа (William Pugh) из 1991. Њена документација отворено каже да она „још није потпуна процедура одлучивања“, али линеарне једначине попут ових су управо оно за шта је направљена.
+
+> 💡 **Интуиција**: `omega` никад не сазна шта је петоугао. Геометрија живи у тврђењу; доказ је књиговодство са пет непознатих и четири једначине.
+
+> 💡 **Решен пример (фудбалска лопта)**: $p = 12$ и $h = 20$ дају $F = 32$, $E = \frac{5\cdot 12 + 6\cdot 20}{2} = 90$ и $V = \frac{2\cdot 90}{3} = 60$, и заиста $60 - 90 + 32 = 2$. Иста датотека проверава ове једначине тактиком `decide`, која просто рачуна (§3.А).
+
+---
+
+## 🧩 2. Како Lean повезује појмове: три начина
+
+У Mathlib-у „појам A је повезан са појмом B“ има механичко значење: или дефиниција појма A **користи** B, или доказана теорема **помиње** оба. Две слике испод су израчунате, а не нацртане. Кратак Lean програм, [`ConceptGraph.lean`](https://github.com/opii/space/blob/main/lean/scripts/ConceptGraph.lean), пролази кроз дефиниције 30 одабраних појмова константу по константу (од теореме на коју наиђе чита само исказ, никад доказ) и на свакој путањи се зауставља код првог другог појма; скрипта [`49_concept_graph.py`](https://github.com/opii/space/blob/main/figures/49_concept_graph.py) затим уклања сваку линију коју имплицира нека дужа путања. Само од Леви-Чивитине конексије обилазак је прешао 64.763 корака кроз Mathlib.
+
+> 💡 **Интуиција**: овде „повезан“ значи „не може ни да се искаже без“. Леви-Чивитина конексија не може да се запише без Лијеве заграде, па заграда стоји испод ње на мапи.
+
+### А. Куле дефиниција: Леви-Чивитина конексија
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="28" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">НА ЧЕМУ ПОЧИВА ЛЕВИ-ЧИВИТИНА КОНЕКСИЈА, ПРОЧИТАНО ИЗ MATHLIB-А</text>
+  <line x1="324.8" y1="175.8" x2="443.8" y2="156.2" stroke="#f472b6" stroke-width="1.6" opacity="0.6"/>
+  <line x1="180.6" y1="134.2" x2="321.6" y2="114.6" stroke="#f472b6" stroke-width="1.6" opacity="0.6"/>
+  <line x1="443.8" y1="134.2" x2="270.0" y2="73.0" stroke="#fbbf24" stroke-width="1.6" opacity="0.6"/>
+  <line x1="321.6" y1="92.6" x2="270.0" y2="73.0" stroke="#fbbf24" stroke-width="1.6" opacity="0.6"/>
+  <line x1="305.9" y1="134.2" x2="270.0" y2="73.0" stroke="#fbbf24" stroke-width="1.6" opacity="0.6"/>
+  <line x1="77.2" y1="134.2" x2="270.0" y2="73.0" stroke="#fbbf24" stroke-width="1.6" opacity="0.6"/>
+  <line x1="193.2" y1="92.6" x2="270.0" y2="73.0" stroke="#fbbf24" stroke-width="1.6" opacity="0.6"/>
+  <line x1="324.8" y1="175.8" x2="305.9" y2="156.2" stroke="#38bdf8" stroke-width="1.6" opacity="0.6"/>
+  <line x1="196.3" y1="175.8" x2="77.2" y2="156.2" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <line x1="324.8" y1="175.8" x2="77.2" y2="156.2" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <line x1="270.0" y1="259.0" x2="270.0" y2="239.4" stroke="#38bdf8" stroke-width="1.6" opacity="0.6"/>
+  <line x1="270.0" y1="217.4" x2="324.8" y2="197.8" stroke="#38bdf8" stroke-width="1.6" opacity="0.6"/>
+  <line x1="196.3" y1="175.8" x2="180.6" y2="156.2" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <line x1="324.8" y1="175.8" x2="180.6" y2="156.2" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <line x1="180.6" y1="134.2" x2="193.2" y2="114.6" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <rect x="249.4" y="259.0" width="41.2" height="22" rx="7" fill="#0b1222" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="270.0" y="273.8" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Real</text>
+  <rect x="227.3" y="217.4" width="85.3" height="22" rx="7" fill="#0b1222" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="270.0" y="232.2" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">MetricSpace</text>
+  <rect x="260.1" y="175.8" width="129.4" height="22" rx="7" fill="#0b1222" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="324.8" y="190.6" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">NormedAddCommGroup</text>
+  <rect x="244.3" y="134.2" width="123.1" height="22" rx="7" fill="#0b1222" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="305.9" y="149.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">InnerProductSpace</text>
+  <rect x="150.5" y="175.8" width="91.6" height="22" rx="7" fill="#0b1222" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="196.3" y="190.6" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">ChartedSpace</text>
+  <rect x="37.8" y="134.2" width="79.0" height="22" rx="7" fill="#0b1222" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="77.2" y="149.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">IsManifold</text>
+  <rect x="134.8" y="134.2" width="91.6" height="22" rx="7" fill="#0b1222" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="180.6" y="149.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">TangentSpace</text>
+  <rect x="150.5" y="92.6" width="85.3" height="22" rx="7" fill="#0b1222" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="193.2" y="107.4" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">mlieBracket</text>
+  <rect x="385.4" y="134.2" width="116.8" height="22" rx="7" fill="#0b1222" stroke="#f472b6" stroke-width="1.4"/>
+  <text x="443.8" y="149.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">RiemannianMetric</text>
+  <rect x="253.8" y="92.6" width="135.7" height="22" rx="7" fill="#0b1222" stroke="#f472b6" stroke-width="1.4"/>
+  <text x="321.6" y="107.4" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">CovariantDerivative</text>
+  <rect x="192.7" y="51.0" width="154.6" height="22" rx="7" fill="#0b1222" stroke="#fbbf24" stroke-width="1.4"/>
+  <text x="270.0" y="65.8" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">IsLeviCivitaConnection</text>
+  <text x="24" y="304" fill="#64748b" font-family="'Inter', sans-serif" font-size="10">линија: горњи појам је дефинисан помоћу доњег</text>
+</svg>
+</div>
+
+[Страница 38](38_dg_covariant_riemann.html) градила је Леви-Чивитину конексију од Кристофелових (Christoffel) симбола у координатама. Mathlib је гради без координата, од три састојка:
+
+* **коваријантни извод** на тангентном раслојењу, [`CovariantDerivative`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Basic.html#CovariantDerivative): правило $\nabla_X Y$ које је адитивно и поштује Лајбницово (Leibniz) правило $\nabla_X(fY) = X(f)\,Y + f\,\nabla_X Y$;
+* **Лијева (Lie) заграда** векторских поља, [`VectorField.mlieBracket`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorField/LieBracket.html#VectorField.mlieBracket), израчуната у картама; у координатама $[X, Y]^k = X^i\partial_i Y^k - Y^i\partial_i X^k$;
+* **Риманова (Riemann) метрика**, [`Bundle.RiemannianMetric`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/VectorBundle/Riemannian.html#Bundle.RiemannianMetric): скаларни производ $\langle\cdot, \cdot\rangle$ на сваком тангентном простору, симетричан и позитиван.
+
+Коваријантни извод је Леви-Чивитина конексија, [`CovariantDerivative.IsLeviCivitaConnection`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection), ако је без торзије и сагласан са метриком:
+
+$$\nabla_X Y - \nabla_Y X = [X, Y], \qquad X\langle Y, Z\rangle = \langle\nabla_X Y, Z\rangle + \langle Y, \nabla_X Z\rangle$$
+
+У Mathlib-у је ова дефиниција буквално структура са два поља, `isMetricCompatible` и `torsion : cov.torsion = 0`. Слика показује кулу испод ње, од тангентних простора и карата до нормираних група, метричких простора и `Real`.
+
+Mathlib затим доказује **Кошулову (Koszul) формулу**, [`CovariantDerivative.IsLeviCivitaConnection.apply_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection.apply_eq), за диференцијабилна векторска поља:
+
+$$2\,\langle\nabla_X Y, Z\rangle = X\langle Y, Z\rangle + Y\langle Z, X\rangle - Z\langle X, Y\rangle + \langle[X, Y], Z\rangle - \langle[X, Z], Y\rangle - \langle[Y, Z], X\rangle$$
+
+Десна страна не садржи $\nabla$: сама метрика одређује конексију. Mathlib то користи да докаже јединственост ([`CovariantDerivative.IsLeviCivitaConnection.uniqueness`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection.uniqueness)), исту формулу претвара у конструкцију ([`CovariantDerivative.leviCivitaConnection`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.leviCivitaConnection)) и доказује да је резултат без торзије и сагласан са метриком ([`CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection)). То је основна теорема Риманове геометрије, проверена језгром.
+
+> 📌 **Индекс параметара**:
+> * $X, Y, Z$: диференцијабилна векторска поља; $\nabla_X Y$: коваријантни извод поља $Y$ у правцу $X$
+> * $X\langle Y, Z\rangle$: извод функције $\langle Y, Z\rangle$ у правцу $X$
+> * $[X, Y]$: Лијева заграда, која мери колико токови поља $X$ и $Y$ не комутирају
+
+> 💡 **Решен пример (назад на страницу 38)**: за координатна поља $\partial_i$ све заграде су нула и $\langle\partial_i, \partial_j\rangle = g_{ij}$, па Кошулова формула постаје $2\,\langle\nabla_{\partial_i}\partial_j, \partial_l\rangle = \partial_i g_{jl} + \partial_j g_{il} - \partial_l g_{ij}$, Кристофелова формула са странице 38. У поларним координатама, $g = dr^2 + r^2\,d\theta^2$, она даје $2\,\langle\nabla_{\partial_\theta}\partial_\theta, \partial_r\rangle = -\partial_r(r^2) = -2r$, па је $\Gamma^r_{\theta\theta} = -r$. Провера: на кружници $r = 2$ коју обилазимо са $\dot\theta = 1$ брзина је $v = 2$, а убрзање $\nabla_{\partial_\theta}\partial_\theta = -2\,\partial_r$ усмерено је ка центру и има величину $2 = v^2/r$.
+
+> 💡 **Интуиција**: два услова, један одговор. Одсуство торзије тера $\nabla$ да третира $X$ и $Y$ симетрично до на заграду, сагласност са метриком тера га да поштује дужине и углове, а Кошулова формула показује да више ништа не остаје да се бира.
+
+### Б. Једна дефиниција, много лица: експоненцијална функција
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="28" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">ЈЕДНА ЕКСПОНЕНЦИЈАЛНА ФУНКЦИЈА, МНОГО ЛИЦА, ИЗ MATHLIB-А</text>
+  <line x1="156.0" y1="259.0" x2="205.8" y2="231.0" stroke="#38bdf8" stroke-width="1.6" opacity="0.6"/>
+  <line x1="205.8" y1="209.0" x2="270.0" y2="181.0" stroke="#fbbf24" stroke-width="1.6" opacity="0.6"/>
+  <line x1="215.2" y1="259.0" x2="309.0" y2="231.0" stroke="#fbbf24" stroke-width="1.6" opacity="0.6"/>
+  <line x1="270.0" y1="159.0" x2="312.2" y2="131.0" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <line x1="270.0" y1="159.0" x2="227.8" y2="131.0" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <line x1="312.2" y1="109.0" x2="270.0" y2="81.0" stroke="#a855f7" stroke-width="1.6" opacity="0.6"/>
+  <line x1="270.0" y1="170.0" x2="309.0" y2="220.0" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.85"/>
+  <line x1="365.1" y1="270.0" x2="309.0" y2="220.0" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.85"/>
+  <line x1="280.7" y1="270.0" x2="309.0" y2="220.0" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.85"/>
+  <rect x="135.4" y="259.0" width="41.2" height="22" rx="7" fill="#0b1222" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="156.0" y="273.8" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Real</text>
+  <rect x="194.6" y="259.0" width="41.2" height="22" rx="7" fill="#0b1222" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="215.2" y="273.8" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">tsum</text>
+  <rect x="253.8" y="259.0" width="53.8" height="22" rx="7" fill="#0b1222" stroke="#f472b6" stroke-width="1.4"/>
+  <text x="280.7" y="273.8" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Matrix</text>
+  <rect x="325.6" y="259.0" width="79.0" height="22" rx="7" fill="#0b1222" stroke="#f472b6" stroke-width="1.4"/>
+  <text x="365.1" y="273.8" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Quaternion</text>
+  <rect x="175.7" y="209.0" width="60.1" height="22" rx="7" fill="#0b1222" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="205.8" y="223.8" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Complex</text>
+  <rect x="253.8" y="209.0" width="110.5" height="22" rx="7" fill="#0b1222" stroke="#fbbf24" stroke-width="1.4"/>
+  <text x="309.0" y="223.8" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">NormedSpace.exp</text>
+  <rect x="227.3" y="159.0" width="85.3" height="22" rx="7" fill="#0b1222" stroke="#fbbf24" stroke-width="1.4"/>
+  <text x="270.0" y="173.8" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Complex.exp</text>
+  <rect x="194.6" y="109.0" width="66.4" height="22" rx="7" fill="#0b1222" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="227.8" y="123.8" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Real.exp</text>
+  <rect x="279.0" y="109.0" width="66.4" height="22" rx="7" fill="#0b1222" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="312.2" y="123.8" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Real.cos</text>
+  <rect x="239.9" y="59.0" width="60.1" height="22" rx="7" fill="#0b1222" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="270.0" y="73.8" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Real.pi</text>
+  <text x="24" y="304" fill="#64748b" font-family="'Inter', sans-serif" font-size="10">пуна линија: дефинисано помоћу доњег појма · испрекидана: повезује их теорема</text>
+</svg>
+</div>
+
+Mathlib дефинише експоненцијалну функцију само једном, за сваку алгебру у којој ред има смисла, као [`NormedSpace.exp`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Normed/Algebra/Exponential.html#NormedSpace.exp):
+
+$$\exp x = \sum_{n = 0}^{\infty}\frac{x^n}{n!}$$
+
+Комплексни бројеви, квадратне матрице и кватерниони су такве алгебре, па деле ову једну дефиницију и сваку теорему доказану о њој. Испрекидане линије на слици су теореме које свако лице везују назад за њу:
+
+* [`Complex.exp_eq_exp_ℂ`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Exponential.html#Complex.exp_eq_exp_ℂ): комплексна експоненцијална функција [`Complex.exp`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Exponential.html#Complex.exp) јесте `NormedSpace.exp` на $\mathbb{C}$;
+* [`Matrix.exp_diagonal`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Normed/Algebra/MatrixExponential.html#Matrix.exp_diagonal): $\exp\operatorname{diag}(a_1, \dots, a_n) = \operatorname{diag}(e^{a_1}, \dots, e^{a_n})$, на пример $\exp\operatorname{diag}(0, \ln 2) = \operatorname{diag}(1, 2)$;
+* [`Quaternion.exp_of_re_eq_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Normed/Algebra/QuaternionExponential.html#Quaternion.exp_of_re_eq_zero): за чисти кватернион $q$ важи $\exp q = \cos\lVert q\rVert + \frac{\sin\lVert q\rVert}{\lVert q\rVert}\,q$, јединични кватернион који ротира простор за угао $2\lVert q\rVert$ ([страница 42](42_quaternions_octonions.html)).
+
+Зашто је комплексном случају уопште потребна теорема? Зато што је `Complex.exp` засебна, старија дефиниција: граница Кошијевог (Cauchy) низа парцијалних сума ([`CauSeq.lim`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Order/CauSeq/Completion.html#CauSeq.lim)), а не сума [`tsum`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/Algebra/InfiniteSum/Defs.html#tsum) степеног реда. Две дефиниције се слажу тек после доказа да су обе границе исти број; мапа показује њихове различите темеље.
+
+**Изненађење: π потиче од комплексне експоненцијалне функције.** Мапа ставља [`Real.pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.html#Real.pi) изнад [`Real.cos`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Trigonometric.html#Real.cos), а `Real.cos` и [`Real.exp`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Exponential.html#Real.exp) изнад `Complex.exp`. Изворни код Mathlib-а то потврђује, а прва три реда испод Lean проверава помоћу `rfl`, тј. развијањем дефиниција:
+
+```lean
+example : Real.pi = 2 * Classical.choose Real.exists_cos_eq_zero := rfl
+
+example (x : ℝ) : Real.cos x = (Complex.cos x).re := rfl
+
+example (x : ℝ) : Real.exp x = (Complex.exp x).re := rfl
+
+example : Complex.exp = NormedSpace.exp := Complex.exp_eq_exp_ℂ
+```
+
+Речима: реална експоненцијална функција и косинус су реални делови својих комплексних верзија, при чему је $\cos z = \frac{e^{iz} + e^{-iz}}{2}$ ([`Complex.cos`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Trigonometric.html#Complex.cos)), а π је **двострука вредност нуле косинуса која лежи између 1 и 2**, коју аксиома избора ([`Classical.choose`](https://leanprover-community.github.io/mathlib4_docs/Init/Classical.html#Classical.choose)) бира из теореме [`Real.exists_cos_eq_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.html#Real.exists_cos_eq_zero). Последњем реду је потребна теорема: никакво развијање не претвара једну дефиницију у другу. То је иста експоненцијална функција која даје $e^{i\pi} = -1$ и покреће контурне интеграле са [странице 39](39_residues_contours.html).
+
+> 💡 **Решен пример**: зашто косинус има нулу у $[1, 2]$? Зато што је $\cos 1 \approx 0.540 > 0$ и $\cos 2 \approx -0.416 < 0$, а остало обавља теорема о међувредности; управо тако Mathlib доказује `Real.exists_cos_eq_zero`. Косинус опада на $[0, \pi]$, па је нула јединствена, $x_0 \approx 1.5708$, и $\pi = 2x_0 \approx 3.1416$.
+
+> 💡 **Интуиција**: у Mathlib-у π није „обим кроз пречник“; кругови долазе касније, као теореме. Дефиниција само треба да прикује прави број, а сва позната својства доказују се после.
+
+### В. Теореме као мостови
+Неке везе нису дефиниције, већ теореме чија тврђења истовремено помињу два појма; израчуната мапа их наводи као `T :: A, B, …`.
+
+**Интеграл по кружници.** За кружницу $C(c, R)$ са центром $c$ и полупречником $R$ и тачку $w$ унутар ње,
+
+$$\oint_{C(c, R)}\frac{dz}{z - w} = 2\pi i, \qquad \oint_{C(c, R)}\frac{f(z)}{z - w}\,dz = 2\pi i\,f(w)$$
+
+Први идентитет је [`circleIntegral.integral_sub_inv_of_mem_ball`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/CircleIntegral.html#circleIntegral.integral_sub_inv_of_mem_ball), клица бројева намотаја ([страница 33](33_dg_plane_curves.html)) и резидуума ([страница 39](39_residues_contours.html)). Други, Кошијева интегрална формула [`DiffContOnCl.circleIntegral_sub_inv_smul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/CauchyIntegral.html#DiffContOnCl.circleIntegral_sub_inv_smul), важи када је $f$ комплексно диференцијабилна унутар диска и непрекидна до његове границе ([`DiffContOnCl`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/DiffContOnCl.html#DiffContOnCl)). Из [`Cauchy.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Cauchy.lean):
+
+```lean
+open Complex Metric
+
+example (c w : ℂ) (R : ℝ) (hw : w ∈ ball c R) :
+    (∮ z in C(c, R), (z - w)⁻¹) = 2 * Real.pi * I :=
+  circleIntegral.integral_sub_inv_of_mem_ball hw
+
+example (f : ℂ → ℂ) (c w : ℂ) (R : ℝ) (hf : DiffContOnCl ℂ f (ball c R)) (hw : w ∈ ball c R) :
+    (∮ z in C(c, R), (z - w)⁻¹ • f z) = (2 * Real.pi * I) • f w :=
+  hf.circleIntegral_sub_inv_smul hw
+```
+
+Овде је `∮ z in C(c, R), …` ознака Mathlib-а за интеграл по кружници, `ball c R` отворени диск, а `•` множење скаларом.
+
+> 💡 **Решен пример**: узмимо $f(z) = z^2$, кружницу $\lvert z\rvert = 2$ и $w = 1$. Кошијева формула даје $\oint\frac{z^2}{z - 1}\,dz = 2\pi i\cdot 1^2 = 2\pi i$. Провера са [странице 39](39_residues_contours.html): $\frac{z^2}{z - 1}$ има прост пол у $1$ са резидуумом $1$.
+
+**Базелски проблем.** [`riemannZeta_two`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/HurwitzZetaValues.html#riemannZeta_two) каже да је $\zeta(2) = \frac{\pi^2}{6}$ за функцију [`riemannZeta`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/RiemannZeta.html#riemannZeta) из Mathlib-а: збир $\sum 1/n^2$ из теорије бројева среће број π дефинисан преко косинуса. Брза провера: $1 + \frac14 + \frac19 + \frac{1}{16} \approx 1.424$, док је $\frac{\pi^2}{6} \approx 1.645$; после $n$ чланова разлика је око $\frac{1}{n}$.
+
+**Дефиниција коју нико није доказао.** Риманова хипотеза са [странице 40](40_riemann_zeta.html) налази се у Mathlib-у као дефиниција [`RiemannHypothesis`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/RiemannZeta.html#RiemannHypothesis), терм типа `Prop`; њен опис додаје да „конструисање терма овог типа вреди милион долара“. Из [`Zeta.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Zeta.lean):
+
+```lean
+example : riemannZeta 2 = (Real.pi : ℂ) ^ 2 / 6 := riemannZeta_two
+
+example : RiemannHypothesis ↔
+    ∀ s : ℂ, riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 → s.re = 1 / 2 :=
+  Iff.rfl
+```
+
+Речима: свака нула функције ζ осим тривијалних нула $-2, -4, -6, \dots$ има реални део $\frac12$. Доказ `Iff.rfl` каже само да десна страна *јесте* дефиниција; доказ саме `RiemannHypothesis` не постоји нигде.
+
+> 💡 **Интуиција**: `def` неког тврђења је прецизно питање, а не одговор: Lean вам допушта да искажете оно што још нико не уме да докаже, а његово језгро одбило би сваки лажни доказ.
+
+---
+
+## 🛠️ 3. Мале теореме доказане за овај сајт
+
+Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи шест кратких Lean датотека које исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.37.0-rc1 1. децембра 2026. У супротном смеру, свако поглавље овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
+
+### А. Дванаест петоуглова и фудбалска лопта (странице 44 и 46)
+Поред теореме из §1, коришћене на [страници 44](44_mapping_sphere_s2.html) и [страници 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) проверава фудбалску лопту:
+
+```lean
+example : 60 + (12 + 20) = 90 + 2 ∧ 2 * 90 = 5 * 12 + 6 * 20 ∧ 3 * 60 = 2 * 90 := by
+  decide
+```
+
+То су Ојлерова формула, бројање ивица и бројање темена за $V = 60$, $E = 90$, $p = 12$ и $h = 20$.
+
+> 💡 **Савет**: `decide` доказује тврђење о конкретним бројевима тако што га израчуна, а језгро понавља рачун, па се ништа не прихвата на поверење.
+
+### Б. Сапунске опне: Штајнерова мрежа и Платоов угао (страница 37)
+Сапунска опна између две стаклене плоче која спаја четири темена јединичног квадрата образује Штајнерову (Steiner) мрежу дужине $1 + \sqrt3 \approx 2.732$, краћу од две дијагонале, $2\sqrt2 \approx 2.828$ ([страница 37](37_dg_variations_willmore.html)). Из [`SoapFilms.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/SoapFilms.lean):
+
+```lean
+theorem steiner_shorter : 1 + Real.sqrt 3 < 2 * Real.sqrt 2 := by
+  have h8 : 2 * Real.sqrt 2 = Real.sqrt 8 := by
+    rw [show (8 : ℝ) = 2 ^ 2 * 2 by norm_num, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
+  rw [h8, Real.lt_sqrt (by positivity)]
+  have h3 : Real.sqrt 3 < 2 := by
+    rw [Real.sqrt_lt' (by norm_num)]
+    norm_num
+  nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)]
+```
+
+> 💡 **Савет**: доказ квадрира обе стране: $(1 + \sqrt3)^2 = 4 + 2\sqrt3$ мање је од $8$ тачно када је $\sqrt3 < 2$, тј. када је $3 < 4$. Сваки `rw` преписује помоћу именоване леме о квадратним коренима, а `nlinarith` завршава уз помоћ $(\sqrt3)^2 = 3$.
+
+Други Платоов (Plateau) закон каже да се тамо где се у пени сусрећу четири криве спајања оне сусрећу под тетраедарским углом $\theta = \arccos(-\frac13) \approx 109.47^\circ$. Два од тих праваца, гледано из центра правилног тетраедра, јесу $u = (1, 1, 1)$ и $v = (1, -1, -1)$:
+
+```lean
+example : (![1, 1, 1] : Fin 3 → ℝ) ⬝ᵥ ![1, -1, -1] / ((![1, 1, 1] : Fin 3 → ℝ) ⬝ᵥ ![1, 1, 1])
+    = -1 / 3 := by
+  simp [dotProduct, Fin.sum_univ_three]
+  norm_num
+```
+
+Овде је `![1, 1, 1]` вектор са три координате, а `⬝ᵥ` скаларни производ [`dotProduct`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Data/Matrix/Mul.html#dotProduct). Пошто $u$ и $v$ имају исту дужину, $\cos\theta = \frac{u\cdot v}{u\cdot u} = \frac{1 - 1 - 1}{1 + 1 + 1} = -\frac13$.
+
+### В. Фишерова информација новчића (страница 47)
+[Страница 47](47_information_geometry.html) рачуна Фишерову (Fisher) информацију једног бацања новчића из његовог скора: $I(p) = p\cdot\frac{1}{p^2} + (1 - p)\cdot\frac{1}{(1 - p)^2} = \frac{1}{p(1 - p)}$. Из [`Information.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Information.lean):
+
+```lean
+noncomputable def coinFisher (p : ℝ) : ℝ := p * (1 / p) ^ 2 + (1 - p) * (-1 / (1 - p)) ^ 2
+
+theorem coinFisher_eq (p : ℝ) (h0 : 0 < p) (h1 : p < 1) : coinFisher p = 1 / (p * (1 - p)) := by
+  have hp : p ≠ 0 := h0.ne'
+  have hq : 1 - p ≠ 0 := by linarith
+  unfold coinFisher
+  field_simp
+  ring
+
+example : coinFisher (1 / 2) = 4 := by
+  rw [coinFisher_eq _ (by norm_num) (by norm_num)]
+  norm_num
+```
+
+`noncomputable` означава дефиницију коју Lean не може да изврши као програм, јер је реалан број бесконачан објекат; `field_simp` уклања имениоце, што сме само зато што `hp` и `hq` кажу да они нису нула, а `ring` довршава алгебру.
+
+> 💡 **Савет**: у Lean-у је свака функција дефинисана свуда, па је по договору `1 / 0 = 0`. Зато хипотезе $0 < p < 1$ нису украс: за $p = 0$ дефиниција даје `coinFisher 0 = 1`, док `1 / (p * (1 - p))` постаје `1 / 0 = 0`.
+
+### Г. Ојлеров идентитет и ротације кватернионима (странице 39 и 42)
+Из [`Exp.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Exp.lean):
+
+```lean
+example : Complex.exp (Real.pi * Complex.I) = -1 := Complex.exp_pi_mul_I
+
+example (q : Quaternion ℝ) (hq : q.re = 0) :
+    NormedSpace.exp q = ↑(Real.cos ‖q‖) + (Real.sin ‖q‖ / ‖q‖) • q :=
+  Quaternion.exp_of_re_eq_zero q hq
+```
+
+Први ред је Ојлеров идентитет $e^{i\pi} = -1$ ([`Complex.exp_pi_mul_I`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.html#Complex.exp_pi_mul_I)); пошто је `Real.pi` дефинисан преко косинуса, овај идентитет затвара круг од нуле косинуса назад до експоненцијалне функције. Други ред је формула за кватернионе из §2.Б, где `↑` претвара реалан број $\cos\lVert q\rVert$ у кватернион.
+
+> 💡 **Решен пример**: $q = \frac{\pi}{4}\,i$ има $\lVert q\rVert = \frac{\pi}{4}$, па је $\exp q = \cos\frac{\pi}{4} + \sin\frac{\pi}{4}\,i \approx 0.707 + 0.707\,i$, јединични кватернион који ротира простор за $2\cdot\frac{\pi}{4} = \frac{\pi}{2}$, четвртину обрта око $x$-осе ([страница 42](42_quaternions_octonions.html)).
+
+---
+
+## 🚧 4. Граница: шта још није формализовано
+
+### А. Појмови овог сајта које Mathlib још нема
+Претрага инсталираног Mathlib-а за средишњим појмовима овог сајта, под више назива, не налази ниједан од следећих; сваки би се градио на деловима који већ постоје:
+
+* **Френе–Сереов (Frenet–Serret) репер** ([страница 34](34_dg_space_curves.html)), $T' = \kappa N$, $N' = -\kappa T + \tau B$, $B' = -\tau N$: на изводима кривих у $\mathbb{R}^3$ и векторском производу [`crossProduct`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/CrossProduct.html#crossProduct).
+* **Риманов тензор кривине и секциона кривина** ([страница 38](38_dg_covariant_riemann.html)): на `CovariantDerivative` и `VectorField.mlieBracket`, као што показује §4.Б.
+* **Геодезијске линије и Риманово експоненцијално пресликавање** ([страница 03](03_pursuit_geometry.html)), $\nabla_{\dot\gamma}\dot\gamma = 0$ и $\exp_p(v) = \gamma_v(1)$, где је $\gamma_v$ геодезијска линија која полази из $p$ брзином $v$: на `CovariantDerivative.leviCivitaConnection` и интегралним кривама векторских поља, [`IsMIntegralCurve`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/IntegralCurve/Basic.html#IsMIntegralCurve). Пресликавање има своје границе: на јединичној сфери оно је инјективно на диску $\lvert v\rvert < \pi$, а целу кружницу $\lvert v\rvert = \pi$ слика у антиподну тачку $-p$.
+* **Средња кривина и минималне површи** ([страница 37](37_dg_variations_willmore.html)), сапунске опне са $H = \frac{\kappa_1 + \kappa_2}{2} = 0$: на изводима пресликавања у $\mathbb{R}^3$ и скаларном производу.
+* **Гаус–Бонеова (Gauss–Bonnet) теорема** ([страница 36](36_dg_gauss_bonnet_closed.html)), $\iint_M K\,dA = 2\pi\chi(M)$ за затворену површ: на тензору кривине и мери површине на површима, а ни једно ни друго још не постоји; њена дискретна верзија са угаоним дефектима могла би да почне од збира углова троугла, [`EuclideanGeometry.angle_add_angle_add_angle_eq_pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Euclidean/Triangle.html#EuclideanGeometry.angle_add_angle_add_angle_eq_pi).
+* **Теорема о резидуумима** ([страница 39](39_residues_contours.html)), $\oint_\gamma f\,dz = 2\pi i\sum_k n(\gamma, z_k)\operatorname{Res}(f, z_k)$: на половима, [`MeromorphicAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Basic.html#MeromorphicAt), и њиховом реду [`meromorphicOrderAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Order.html#meromorphicOrderAt), као и на `circleIntegral`. Лоранови (Laurent) редови постоје само као формални редови, [`LaurentSeries`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/LaurentSeries.html#LaurentSeries), а појединачни резидууми исказују се као граничне вредности, као у [`riemannZeta_residue_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/RiemannZeta.html#riemannZeta_residue_one): $(s - 1)\,\zeta(s) \to 1$ када $s \to 1$.
+* **Морсова (Morse) теорија** ([страница 45](45_energy_landscapes_morse.html)), са Морсовом лемом $f = f(p) - \sum_{i \le k}x_i^2 + \sum_{i > k}x_i^2$: на Фрешеовим (Fréchet) изводима и чињеници да се извод анулира у минимуму, [`IsLocalMin.hasFDerivAt_eq_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/LocalExtr/Basic.html#IsLocalMin.hasFDerivAt_eq_zero).
+* **Број уланчавања** ([страница 48](48_dna_ribbons_linking.html)), $Lk(\gamma_1, \gamma_2) = \frac{1}{4\pi}\oint\oint\frac{(\gamma_1 - \gamma_2)\cdot(d\gamma_1\times d\gamma_2)}{\lvert\gamma_1 - \gamma_2\rvert^3}$: на векторском производу и интегралима дуж кривих.
+
+Mathlib води и сопствену евиденцију. На списку стања пројекта „1000+ теорема“ који долази уз инсталирану верзију, Гаус–Бонеова теорема, теорема о резидуумима, Гаусова Theorema Egregium и Ојлерова формула за полиедре још немају декларацију у Mathlib-у, па зато `twelve_pentagons` узима Ојлерову формулу као хипотезу. Репозиторијум Mathlib-а чува и тражене резултате који су исказани, али нису доказани (`proof_wanted`), међу њима тродимензионалну Поенкареову (Poincaré) хипотезу, коју је доказао Перелман (Perelman) ([страница 08](08_perelman_poincare.html)).
+
+### Б. Следећи корак: тензор кривине
+Први корак који недостаје кратко се записује. Тензор кривине и секциона кривина су комбинације објеката које Mathlib већ има:
+
+$$R(X, Y)Z = \nabla_X\nabla_Y Z - \nabla_Y\nabla_X Z - \nabla_{[X, Y]}Z, \qquad K(X, Y) = \frac{\langle R(X, Y)Y, X\rangle}{\lVert X\rVert^2\lVert Y\rVert^2 - \langle X, Y\rangle^2}$$
+
+Дефиниција би ред по ред преписала страницу 38. Посао је око ње: показати да $R(X, Y)Z$ у тачки зависи само од $X$, $Y$ и $Z$ у тој тачки, доказати симетрије тензора и Бјанкијев (Bianchi) идентитет и повезати тензор са паралелним преносом, који Mathlib такође нема; један коментар у његовом изворном коду већ набраја шта треба доказати „када Mathlib буде имао појам паралелног преноса“.
+
+> 💡 **Решен пример**: на јединичној сфери страница 38 даје $R(X, Y)Z = \langle Y, Z\rangle X - \langle X, Z\rangle Y$. За ортонормиране $X, Y$ одатле следи $R(X, Y)Y = X$, па је $K(X, Y) = \frac{\langle X, X\rangle}{1\cdot 1 - 0} = 1$: први тест који би будућа формализација морала да прође.
+
+### В. Нацрти: планирање помоћу графа зависности
+Велики Lean пројекти планирају такав посао помоћу **нацрта** (blueprint): LaTeX документа у коме свака дефиниција и лема носи име свог Lean пандана (`\lean{…}`), резултате које користи (`\uses{…}`) и ознаку када је формализована (`\leanok`). Алат leanblueprint Патрика Масоа (Patrick Massot) претвара га у веб-сајт са графом зависности, истом врстом мапе као слике на овој страници, али за цео доказ. Направљен је 2020. за пројекат извртања сфере (Sphere Eversion Project) и од тада је, између осталих, служио пројекту Liquid Tensor Experiment, формализацији полиномијалне Фрејман–Ружине (Freiman–Ruzsa) хипотезе коју је 2023. водио Теренс Тао (Terence Tao) и пројекту формализације Велике Фермаове (Fermat) теореме, који је још у току.
+
+Није свака празнина само питање времена. Апстракција понекад претекне алат: идеја се обично црта, њоме се рачуна и она се користи дуго пре него што је ико уме формално да искаже, а неке везе на овом сајту су аналогије, а не теореме. Али где год су два појма заиста повезана, Lean је одличан у томе да везу учини прецизном: каже шта је на чему изграђено, именује теорему која их спаја и проверава сваки корак.
+
+---
+
+## 🚀 5. Пробајте сами
+
+* **У прегледачу**: веб-уређивач [live.lean-lang.org](https://live.lean-lang.org) покреће Lean на серверу, а његов подразумевани пројекат, „Latest Mathlib“, садржи актуелни Mathlib. Отворите [дванаест петоуглова](https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20twelve_pentagons%20%28V%20E%20F%20p%20h%20%3A%20%E2%84%95%29%0A%20%20%20%20%28euler%20%3A%20V%20%2B%20F%20%3D%20E%20%2B%202%29%0A%20%20%20%20%28faces%20%3A%20F%20%3D%20p%20%2B%20h%29%0A%20%20%20%20%28edges%20%3A%202%20%2A%20E%20%3D%205%20%2A%20p%20%2B%206%20%2A%20h%29%0A%20%20%20%20%28corners%20%3A%203%20%2A%20V%20%3D%202%20%2A%20E%29%20%3A%0A%20%20%20%20p%20%3D%2012%20%3A%3D%20by%0A%20%20omega%0A) или [Штајнерову неједнакост](https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20steiner_shorter%20%3A%201%20%2B%20Real.sqrt%203%20%3C%202%20%2A%20Real.sqrt%202%20%3A%3D%20by%0A%20%20have%20h8%20%3A%202%20%2A%20Real.sqrt%202%20%3D%20Real.sqrt%208%20%3A%3D%20by%0A%20%20%20%20rw%20%5Bshow%20%288%20%3A%20%E2%84%9D%29%20%3D%202%20%5E%202%20%2A%202%20by%20norm_num%2C%20Real.sqrt_mul%20%28by%20norm_num%29%2C%20Real.sqrt_sq%20%28by%20norm_num%29%5D%0A%20%20rw%20%5Bh8%2C%20Real.lt_sqrt%20%28by%20positivity%29%5D%0A%20%20have%20h3%20%3A%20Real.sqrt%203%20%3C%202%20%3A%3D%20by%0A%20%20%20%20rw%20%5BReal.sqrt_lt%27%20%28by%20norm_num%29%5D%0A%20%20%20%20norm_num%0A%20%20nlinarith%20%5BReal.sq_sqrt%20%28show%20%280%20%3A%20%E2%84%9D%29%20%E2%89%A4%203%20by%20norm_num%29%5D%0A), сачекајте да се Mathlib учита и поставите курсор иза `by`: панел десно показује шта још треба доказати. Промените `p = 12` у `p = 13` и гледајте како `omega` не успева. Уређивач користи најновији Mathlib, па се име неке леме једног дана може променити.
+* **Документација**: свако име из Mathlib-а на овој страници води до [документације Mathlib-а](https://leanprover-community.github.io/mathlib4_docs/), са тврђењем, описом и изворним кодом сваке декларације.
+* **Претрага**: [Loogle](https://loogle.lean-lang.org/) налази резултате у Mathlib-у по константама које помињу (`Real.cos, Real.pi`), по делу имена (`"exp_eq_exp"`) или по облику закључка (`|- tsum _ = _ * tsum _`).
+* **На сопственом рачунару**: инсталирајте elan, менаџер верзија Lean-а, затим направите пројекат који зависи од Mathlib-а и преузмите његове преведене датотеке:
+
+```sh
+curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
+source ~/.elan/env
+lake +leanprover-community/mathlib4:lean-toolchain new my_project math
+cd my_project
+lake exe cache get
+lake build
+```
+
+---
+
+## 📊 6. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Исказ као тип | `h : P` | доказ за $P$ је терм типа $P$ |
+| Теорема као функција | $A \to B$ | претвара доказе за $A$ у доказе за $B$ |
+| `omega` | $6F = 2E + 12 \Rightarrow p = 12$ | линеарна аритметика над $\mathbb{N}$ и $\mathbb{Z}$ |
+| Језгро | `rfl`, `decide`, сваки терм доказа | мали проверивач који не верује ниједној тактици |
+| Леви-Чивитина конексија | $\nabla_X Y - \nabla_Y X = [X, Y]$, $X\langle Y, Z\rangle = \langle\nabla_X Y, Z\rangle + \langle Y, \nabla_X Z\rangle$ | без торзије и сагласна са метриком |
+| Кошулова формула | $2\langle\nabla_X Y, Z\rangle = X\langle Y, Z\rangle + Y\langle Z, X\rangle - Z\langle X, Y\rangle + \dots$ | метрика одређује $\nabla$ |
+| Једна експоненцијална функција | $\exp x = \sum_n\frac{x^n}{n!}$ | деле је $\mathbb{C}$, матрице и кватерниони |
+| π у Mathlib-у | $\pi = 2x_0$, $\cos x_0 = 0$, $1 \le x_0 \le 2$ | π потиче од cos, а cos од exp |
+| Интеграл по кружници | $\oint\frac{dz}{z - w} = 2\pi i$ | клица бројева намотаја и резидуума |
+| Базелски проблем | $\zeta(2) = \frac{\pi^2}{6}$ | теорија бројева среће π |
+| `RiemannHypothesis` | $\zeta(s) = 0 \Rightarrow \operatorname{Re}s = \frac12$ за нетривијалне нуле | дефиниција коју нико није доказао |
+| Граница | $R(X, Y)Z = \nabla_X\nabla_Y Z - \nabla_Y\nabla_X Z - \nabla_{[X, Y]}Z$ | изграђено на постојећим деловима, још незаписано |
+
+---
+
+## 🧪 7. Проверите разумевање
+
+* Затворени полиедар има само квадрате и шестоуглове, по три у сваком темену, и $V - E + F = 2$. Колико има квадрата? — *Сада је $2E = 4s + 6h$. Шест пута Ојлерова формула минус два пута $3V = 2E$ даје $6F = 2E + 12$, па је $6s + 6h = 4s + 6h + 12$ и $s = 6$, ма колико било $h$: коцка има $h = 0$, зарубљени октаедар $h = 8$. Ради исти доказ са `omega`.*
+* Зашто је за `Complex.exp = NormedSpace.exp` потребна теорема, док `Real.exp x = (Complex.exp x).re` важи по `rfl`? — *`Real.exp` је дефинисан управо као тај реални део, па је довољно развити дефиницију; `Complex.exp` и `NormedSpace.exp` су две различите дефиниције (граница Кошијевог низа и сума реда), и да се поклапају мора да се докаже.*
+* Шта значи то што је `RiemannHypothesis` `def`? — *Даје име тврђењу, типу у `Prop`, а да га не доказује: у Mathlib-у не постоји терм тог типа. Исказивање таквог тврђења је безбедно, јер би језгро одбило сваки лажни доказ.*
+* Функције у Lean-у дефинисане су свуда, па Mathlib даје ζ вредност и у полу: $\zeta(1) = \frac{\gamma - \ln(4\pi)}{2}$, са $\gamma \approx 0.5772$ ([`riemannZeta_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/Harmonic/ZetaAsymp.html#riemannZeta_one)). Израчунајте је. Може ли $s = 1$ да буде нула? — *$\ln(4\pi) \approx 2.5310$, па је $\zeta(1) \approx \frac{0.5772 - 2.5310}{2} \approx -0.977 \ne 0$ ([`riemannZeta_one_ne_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/Harmonic/ZetaAsymp.html#riemannZeta_one_ne_zero)); услов `s ≠ 1` чини хипотезу независном од овог договора.*
+* Која три састојка дефинишу Леви-Чивитину конексију у Mathlib-у и који услов користи који састојак? — *Коваријантни извод на тангентном раслојењу; Лијеву заграду, коју користи одсуство торзије $\nabla_X Y - \nabla_Y X = [X, Y]$; и Риманову метрику, коју користи сагласност $X\langle Y, Z\rangle = \langle\nabla_X Y, Z\rangle + \langle Y, \nabla_X Z\rangle$.*
+* Прочитајте наглас `theorem coinFisher_eq (p : ℝ) (h0 : 0 < p) (h1 : p < 1) : coinFisher p = 1 / (p * (1 - p))`, а затим је примените на $p = 0.9$. — *„За сваки реалан број $p$ такав да је $0 < p$ и $p < 1$, Фишерова информација новчића који пада на главу са вероватноћом $p$ једнака је $\frac{1}{p(1 - p)}$.“ За $p = 0.9$ она износи $\frac{1}{0.9\cdot 0.1} \approx 11.1$.*
+
+> 🔗 **Везе на овом сајту**: [Равне криве и бројеви намотаја](33_dg_plane_curves.html) · [Сапунске опне и Вилморове површи](37_dg_variations_willmore.html) · [Коваријантни извод и Риманов тензор](38_dg_covariant_riemann.html) · [Резидууми и контурни интеграли](39_residues_contours.html) · [Риманова зета функција](40_riemann_zeta.html) · [Кватерниони и октониони](42_quaternions_octonions.html) · [Мапирање сфере](44_mapping_sphere_s2.html) · [Дискретна диференцијална геометрија](46_discrete_geometry.html) · [Информациона геометрија](47_information_geometry.html) · [Мапа мостова](43_bridges_map.html).
+</script>
+
+</body>
+</html>

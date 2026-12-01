@@ -185,7 +185,10 @@
           keys: { en: 'Fisher metric · natural gradient · hyperbolic Gaussians', sr: 'Фишерова метрика · природни градијент · хиперболичке Гаусове расподеле' } },
         { file: '48_dna_ribbons_linking.html', part: 'V', emoji: '🎀', hue: 95,
           en: 'DNA, Ribbons & Linking', sr: 'ДНК, траке и уланчавање',
-          keys: { en: 'Linking number · twist · writhe · supercoiling', sr: 'Број уланчавања · увијање · увртање · суперувијање' } }
+          keys: { en: 'Linking number · twist · writhe · supercoiling', sr: 'Број уланчавања · увијање · завојитост · суперувијање' } },
+        { file: '49_lean_concept_map.html', part: 'V', emoji: '🔷', hue: 250,
+          en: 'Lean: A Map of Concepts', sr: 'Lean: мапа појмова',
+          keys: { en: 'Proof assistant · Mathlib · concept graph', sr: 'Доказивач теорема · Mathlib · граф појмова' } }
     ];
 
     /* ------------------------------------------------------------------ UI strings */

@@ -96,7 +96,8 @@ existing line.
    table on `43_bridges_map.html` and an entry to `BRIDGES` in `figures/43_bridges_graph.py`; that script counts the
    bridge's links to Parts I–IV, so re-run it and replace the hub's figure (its "Connects" column should match).
 5. Add back-links from related pages (EN and SR).
-6. Validate (below) and look at every new figure.
+6. Add the page's 🔷 In-Lean box (section "Lean and Mathlib" below) and run `python3 tools/lean_links.py`.
+7. Validate (below) and look at every new figure.
 
 ## Tools (`tools/`)
 One-time setup: `cd tools && npm install` (katex, playwright-core; Chrome expected at `/usr/bin/google-chrome`).
@@ -108,6 +109,26 @@ One-time setup: `cd tools && npm install` (katex, playwright-core; Chrome expect
 - `python3 -m http.server 47321 --bind 127.0.0.1` (repo root) and `node tools/render_check.mjs` — headless Chrome over
   all pages × both languages: console and KaTeX errors, raw `$`, SVG labels inside the viewBox, mobile overflow at 390 px.
 `work/` and `tools/node_modules/` are git-ignored.
+
+## Lean and Mathlib (`lean/`)
+The owner wants Lean to **connect related concepts**: each concept is a precise definition, and each connection is a
+theorem that a computer checks. Where Mathlib stops, say so plainly; abstraction sometimes runs ahead of the tool.
+- **Setup**, one time, about 8 GB: install elan (`curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh
+  -sSf | sh -s -- -y --default-toolchain none`), then `cd lean && lake exe cache get && lake build`.
+  `lean/.lake/` is git-ignored. `lake` lives in `~/.elan/bin`.
+- **`lean/SpaceLean/*.lean`**: small verified statements used on the pages (`twelve_pentagons`, `steiner_shorter`,
+  `coinFisher_eq`, …). `lake build` must pass. Link them as
+  `https://github.com/opii/space/blob/main/lean/SpaceLean/<File>.lean`.
+- **`lean/scripts/ConceptGraph.lean`**: walks Mathlib's definitions and prints which concept is built on which (stored in
+  `figures/data/49_concept_edges.txt`; `python3 figures/49_concept_graph.py <out> --refresh` reruns it).
+- **`python3 tools/lean_links.py --url Name …`**: prints the Mathlib documentation link of each name. Never type such a
+  link by hand. `python3 tools/lean_links.py` without arguments checks every Mathlib link in `work/` against the
+  installed Mathlib (the name exists, the module is right).
+- **🔷 box**: every chapter page (not the hubs) ends, just above its `> 🔗`/`> ➕` lines, with one line per language:
+  `> 🔷 **In Lean**: <1–3 Mathlib links with plain glosses>. Not yet in Mathlib: <…>. See the [Lean map](49_lean_concept_map.html).`
+  The Serbian version is `> 🔷 **У Lean-у**: … Још није у Mathlib-у: … Погледајте [мапу Lean-а](49_lean_concept_map.html).`
+  Write "not yet in Mathlib" only after grepping `lean/.lake/packages/mathlib/Mathlib`. Mathlib grows fast, so recheck
+  the boxes when you update Mathlib (`lake update`, then `lake exe cache get`).
 
 ## Git
 Commit and push **only when the owner asks**. Branch `main` → `origin` (`github.com:opii/space`). End commit messages
