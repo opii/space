@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Information Geometry: Probability Distributions as a Curved Space</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="47_information_geometry.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🧠 Information Geometry: Probability Distributions as a Curved Space — and How Machines Learn
+
+> 🧭 **Part V · Bridges** — how families of probability distributions form curved spaces, and how their geometry limits every measurement and steers machine learning and quantum sensors. Start at the [map of the bridges](43_bridges_map.html).
+
+A weather forecast says "70% rain", a language model gives a probability to every possible next word, and every measurement comes with a bell curve of errors. Each of these is a point in a space of probability distributions, and that space has a natural geometry: the distance between two distributions measures how hard they are to tell apart from data. Ronald Fisher found the key quantity in the 1920s, C. R. Rao read it as a Riemannian metric in 1945, and Shun-ichi Amari turned the idea into the field of **information geometry**. This page shows that the bell curves form a hyperbolic plane and the distributions on finitely many outcomes a sphere, and that the same geometry limits the precision of every measurement, tells a neural network which way is really downhill, and returns in quantum mechanics as the Fubini–Study metric.
+
+## 🧰 0. Math You Will Meet Here
+* **Probability distribution** $p(x)$: non-negative, with total probability $1$; the **expectation** $\mathbb{E}[f] = \int f(x)\,p(x)\,dx$ is the average of $f$ (a sum when there are finitely many outcomes).
+* **Log-likelihood and score**: $\log p(x\mid\theta)$ read as a function of the parameters $\theta$; its partial derivatives $\partial_i\log p$ form the **score**.
+* **Riemannian metric** $ds^2 = g_{ij}\,d\theta^i d\theta^j$ (repeated indices are summed): a rule for the length of small steps, from which come distances, geodesics and curvature ([covariant derivative & Riemann tensor](38_dg_covariant_riemann.html)).
+* **Hyperbolic plane and sphere**: the surfaces of constant negative and constant positive curvature ([Poincaré models](02_poincare_curves.html)).
+* **Kullback–Leibler divergence** $D(p\,\Vert\,q)$: the average of $\log(p/q)$, a non-symmetric measure of how different two distributions are.
+* **Preconditioned gradient descent**: $\theta \leftarrow \theta - \eta\,P\,\nabla L$, where a matrix $P$ reshapes the step ([Adam](04_ai_calculus_adam.html)).
+* **Pure quantum states**: unit vectors up to a phase factor, i.e. points of a projective space ([projective geometry](41_projective_geometry.html)).
+
+---
+
+## 🗺️ 1. A Family of Distributions Is a Manifold
+
+### A. Parameters Are Coordinates
+A **statistical model** is a family of distributions $p(x\mid\theta)$ labelled by parameters $\theta = (\theta^1, \dots, \theta^n)$. Each value of $\theta$ is one distribution, so the family is an $n$-dimensional manifold $\mathcal{S}$, the **statistical manifold**, and $\theta$ are coordinates on it:
+
+* a coin that shows heads with probability $p$: a segment, $0 < p < 1$;
+* the normal distributions $N(\mu, \sigma^2)$: the half-plane of points $(\mu, \sigma)$ with $\sigma > 0$ (§2);
+* all distributions on $k$ outcomes: a simplex of dimension $k - 1$ (§3);
+* a neural network that outputs probabilities $p(y\mid x, w)$: one point for every weight vector $w$, a manifold with millions of dimensions (§5).
+
+The same family can be labelled in many ways: a coin by $p$ or by its log-odds $\log\frac{p}{1 - p}$, a bell curve by $(\mu, \sigma)$ or by $(\mu, \sigma^2)$. A geometry worth having must not depend on the labels.
+
+### B. The Fisher Information Metric
+The **score** $\partial_i\log p(x\mid\theta)$, with $\partial_i = \partial/\partial\theta^i$, says how strongly the log-probability of an observed outcome $x$ reacts to the parameter $\theta^i$. On average it vanishes:
+
+$$\mathbb{E}_\theta\big[\partial_i\log p\big] = \int\frac{\partial_i p}{p}\,p\,dx = \partial_i\int p\,dx = \partial_i 1 = 0$$
+
+The **Fisher information metric** is the covariance matrix of the score:
+
+$$g_{ij}(\theta) = \mathbb{E}_\theta\big[\partial_i\log p\;\partial_j\log p\big] = -\,\mathbb{E}_\theta\big[\partial_i\partial_j\log p\big]$$
+
+In words: $g_{ij}$ measures how much information one observation carries about the parameters. If a small change of $\theta$ changes the probabilities of typical outcomes a lot, the data reveal $\theta$ quickly and $g$ is large. The second form, minus the average Hessian of the log-likelihood, follows by differentiating the zero-mean identity once more. As a covariance matrix, $g$ is symmetric and positive semi-definite; it is positive definite as long as no direction of change of $\theta$ leaves the distribution unchanged.
+
+> 📌 **Parameter Index**:
+> * $p(x\mid\theta)$: the probability (or probability density) of the outcome $x$ under the parameters $\theta$
+> * $\mathbb{E}_\theta$: the average over outcomes $x$ drawn from $p(x\mid\theta)$
+> * $\partial_i\log p$: the score in the direction of $\theta^i$
+> * $g_{ij}(\theta)$: the Fisher information matrix, used as a metric tensor: $ds^2 = g_{ij}\,d\theta^i d\theta^j$
+
+> 💡 **Worked example (the coin)**: one flip gives $x = 1$ (heads) with probability $p$ and $x = 0$ with probability $1 - p$. The score is $\frac{1}{p}$ for heads and $-\frac{1}{1 - p}$ for tails, so the Fisher information is $I(p) = p\cdot\frac{1}{p^2} + (1 - p)\cdot\frac{1}{(1 - p)^2} = \frac{1}{p(1 - p)}$. A fair coin has $I = 4$, a coin with $p = 0.99$ has $I \approx 101$: for a nearly sure coin a single tail is big news.
+
+### C. Distance = Distinguishability: the Kullback–Leibler Divergence
+How different are two distributions $p$ and $q$? Solomon Kullback and Richard Leibler (1951) measured it by the average log-likelihood ratio:
+
+$$D(p\,\Vert\,q) = \mathbb{E}_p\Big[\log\frac{p(x)}{q(x)}\Big] = \int p(x)\,\log\frac{p(x)}{q(x)}\,dx \ \ge\ 0$$
+
+It is the average evidence per observation that data drawn from $p$ provide against $q$, and it vanishes only for $q = p$. It is not a distance (it is not symmetric and has no triangle inequality), but for neighbouring distributions it becomes one. Expand $\log p_{\theta + d\theta}$ to second order: the first-order term averages to zero, because the score has mean zero, and what is left is the Fisher metric:
+
+$$D\big(p_\theta\,\Vert\,p_{\theta + d\theta}\big) = \tfrac12\,g_{ij}(\theta)\,d\theta^i d\theta^j + O\big(\lvert d\theta\rvert^3\big)$$
+
+Swapping the two arguments gives the same leading term. So the Fisher metric is the **infinitesimal KL divergence**: half the squared Fisher length of a small step is the information lost when $p_{\theta + d\theta}$ is used in place of $p_\theta$.
+
+**Why "distinguishability"?** With $n$ independent observations the evidence adds up to $n\,D \approx \frac{n}{2}\,ds^2$, and two distributions can be told apart reliably once this is of order $1$:
+
+$$n\,ds^2 \gtrsim 1 \quad\Longleftrightarrow\quad ds \gtrsim \frac{1}{\sqrt n}$$
+
+The Fisher metric measures distances in units of statistical resolution: $n$ samples resolve Fisher distances of about $1/\sqrt n$.
+
+> 💡 **Worked example**: a fair coin against a coin with $p = 0.51$. Here $D = 0.00020004$, while $\frac12 I\,dp^2 = \frac12\cdot 4\cdot 0.01^2 = 0.0002$. The Fisher distance is $ds = \sqrt{4}\cdot 0.01 = 0.02$, so about $1/ds^2 = 2500$ flips are needed to tell the coins apart, and indeed after $2500$ flips the frequency of heads still fluctuates by about $\pm 0.01$.
+
+### D. Why This Metric? Invariance and Chentsov's Theorem
+**Reparametrization.** If the same family is described by new parameters $\xi$, with $\theta = \theta(\xi)$, the chain rule turns the score into $\frac{\partial\theta^i}{\partial\xi^a}\,\partial_i\log p$, and therefore
+
+$$\tilde g_{ab}(\xi) = \frac{\partial\theta^i}{\partial\xi^a}\,\frac{\partial\theta^j}{\partial\xi^b}\;g_{ij}(\theta)$$
+
+— exactly how a metric tensor must transform. The length $ds$ of a step is the same in every coordinate system, so lengths, geodesics and curvature belong to the family of distributions, not to its labels.
+
+> 💡 **Example**: for the coin in log-odds $\lambda = \log\frac{p}{1 - p}$ we have $dp = p(1 - p)\,d\lambda$, so $ds^2 = \frac{dp^2}{p(1 - p)} = p(1 - p)\,d\lambda^2$. The formula looks different, the lengths are the same.
+
+**Recoding the data.** The metric also stays the same when the data are recoded without loss of information: when $x$ is replaced by an invertible function of $x$, or by a **sufficient statistic**, such as the number of heads instead of the whole sequence of flips. Throwing information away, on the other hand, can only shrink the metric.
+
+> 🎯 **Chentsov's theorem** (Nikolai Chentsov, 1972), informally: give every simplex of distributions on $k$ outcomes ($k = 2, 3, \dots$) a Riemannian metric, and require that the metrics agree under every recoding that splits outcomes into sub-outcomes in fixed proportions, a recoding that neither adds nor removes information. Then all these metrics are the Fisher metric, up to one common constant factor.
+
+So the Fisher metric is not one choice among many: it is the geometry that statistics itself selects. Later work extended the theorem beyond finitely many outcomes.
+
+---
+
+## 🔔 2. Gaussians Form a Hyperbolic Plane
+
+### A. The Fisher Metric of $N(\mu, \sigma^2)$
+The normal distribution with mean $\mu$ and standard deviation $\sigma$ has
+
+$$\log p(x\mid\mu, \sigma) = -\log\sqrt{2\pi} - \log\sigma - \frac{(x - \mu)^2}{2\sigma^2}$$
+
+In terms of the standardized variable $z = (x - \mu)/\sigma$, which has mean $0$ and variance $1$, the two scores are
+
+$$\partial_\mu\log p = \frac{z}{\sigma}, \qquad \partial_\sigma\log p = \frac{z^2 - 1}{\sigma}$$
+
+The moments $\mathbb{E}[z^2] = 1$, $\mathbb{E}[z^3] = 0$ and $\mathbb{E}[z^4] = 3$ give $g_{\mu\mu} = \frac{1}{\sigma^2}$, $g_{\mu\sigma} = \frac{\mathbb{E}[z^3 - z]}{\sigma^2} = 0$ and $g_{\sigma\sigma} = \frac{\mathbb{E}[(z^2 - 1)^2]}{\sigma^2} = \frac{3 - 2 + 1}{\sigma^2}$. Hence
+
+$$g = \begin{pmatrix} 1/\sigma^2 & 0 \\ 0 & 2/\sigma^2 \end{pmatrix}, \qquad ds^2 = \frac{d\mu^2 + 2\,d\sigma^2}{\sigma^2}$$
+
+Shifting the mean by $d\mu$ costs $d\mu/\sigma$: shifts are measured in units of the bell's own width, so moving a narrow bell by $1$ is a big change, while moving a wide bell by $1$ barely matters. Changing the width costs $\sqrt2\,d\sigma/\sigma$: only relative changes of the width count.
+
+> 💡 **Intuition**: the ruler shrinks as $\sigma \to 0$, by the same rule as in Poincaré's half-plane, where $ds = \frac{\lvert dz\rvert}{y}$. The line $\sigma = 0$ of perfectly sharp distributions is infinitely far away.
+
+### B. Curvature $K = -\frac12$
+Substitute $\mu = \sqrt2\,u$:
+
+$$ds^2 = \frac{2\,du^2 + 2\,d\sigma^2}{\sigma^2} = 2\cdot\frac{du^2 + d\sigma^2}{\sigma^2}$$
+
+The fraction is exactly the metric of the Poincaré upper half-plane, of curvature $-1$ ([Poincaré models](02_poincare_curves.html)). Multiplying a metric by a constant $c$ stretches all lengths by $\sqrt c$ and divides the curvature by $c$, so the Gaussian family has constant curvature $K = -\frac12$.
+
+The recipe of [page 38](38_dg_covariant_riemann.html) confirms it. The non-zero Christoffel symbols are
+
+$$\Gamma^\mu_{\mu\sigma} = \Gamma^\mu_{\sigma\mu} = -\frac{1}{\sigma}, \qquad \Gamma^\sigma_{\mu\mu} = \frac{1}{2\sigma}, \qquad \Gamma^\sigma_{\sigma\sigma} = -\frac{1}{\sigma}$$
+
+and they give $R^\mu{}_{\sigma\mu\sigma} = -\partial_\sigma\Gamma^\mu_{\mu\sigma} + \Gamma^\mu_{\mu\sigma}\Gamma^\sigma_{\sigma\sigma} - \Gamma^\mu_{\sigma\mu}\Gamma^\mu_{\mu\sigma} = -\frac{1}{\sigma^2} + \frac{1}{\sigma^2} - \frac{1}{\sigma^2} = -\frac{1}{\sigma^2}$, hence
+
+$$K = \frac{g_{\mu\mu}\,R^\mu{}_{\sigma\mu\sigma}}{g_{\mu\mu}\,g_{\sigma\sigma}} = \frac{-1/\sigma^2}{2/\sigma^2} = -\frac12$$
+
+The Riemann component is the same as for Poincaré's half-plane on page 38, $-1/y^2$, but $g_{\sigma\sigma}$ is twice as large, so the curvature is halved.
+
+> 🎯 **The bell curves, measured by how well data can tell them apart, form a hyperbolic plane of curvature $-\frac12$.** Poincaré's geometry enters statistics without being invited.
+
+### C. Distances
+The distance formula of the half-plane carries over, with $u = \mu/\sqrt2$ and all lengths multiplied by $\sqrt2$:
+
+$$d\big(N(\mu_1, \sigma_1^2),\,N(\mu_2, \sigma_2^2)\big) = \sqrt2\,\operatorname{arccosh}\Big(1 + \frac{(\mu_1 - \mu_2)^2 + 2(\sigma_1 - \sigma_2)^2}{4\,\sigma_1\sigma_2}\Big)$$
+
+This is the **Fisher–Rao distance**: the length of the shortest path through the family, counted in units of distinguishability.
+
+> 💡 **Worked example (same mean)**: $N(0, 1)$ and $N(0, 4)$, i.e. $\sigma$ grows from $1$ to $2$. The vertical line $\mu = 0$ is a geodesic, so the distance is $\int_1^2\frac{\sqrt2\,d\sigma}{\sigma} = \sqrt2\ln 2 \approx 0.98$. The formula agrees: $\operatorname{arccosh}\big(1 + \frac{2}{8}\big) = \operatorname{arccosh}\frac54 = \ln 2$. Doubling the width always costs $0.98$, from $\sigma = 1$ to $2$ just as from $1000$ to $2000$.
+
+### D. Geodesics Are Half-Ellipses
+In the $(u, \sigma)$ half-plane the geodesics are the vertical lines and the half-circles centred on the boundary. Going back to $\mu = \sqrt2\,u$, a half-circle $(u - c)^2 + \sigma^2 = R^2$ becomes
+
+$$\frac{(\mu - m)^2}{2R^2} + \frac{\sigma^2}{R^2} = 1, \qquad \sigma > 0, \quad m = \sqrt2\,c$$
+
+— a half-ellipse centred on the $\mu$-axis, $\sqrt2$ times wider than tall. The Fisher geodesics are these half-ellipses and the vertical lines of constant mean.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24.0" y="32.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">GAUSSIANS N(μ, σ²) AS POINTS (μ, σ)</text>
+  <text x="24.0" y="51.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">Fisher metric: ds² = (dμ² + 2 dσ²) / σ²</text>
+  <text x="516.0" y="32.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="end">hyperbolic plane, K = −1/2</text>
+  <line x1="28.0" y1="288" x2="522.7" y2="288" stroke="#64748b" stroke-width="1.2"/>
+  <line x1="34.0" y1="292" x2="34.0" y2="84.5" stroke="#64748b" stroke-width="1.2"/>
+  <text x="526.7" y="292.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">μ</text>
+  <text x="30.0" y="78.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">σ</text>
+  <line x1="108.0" y1="288" x2="108.0" y2="292" stroke="#64748b" stroke-width="1"/>
+  <text x="108.0" y="303.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">−3</text>
+  <line x1="182.0" y1="288" x2="182.0" y2="292" stroke="#64748b" stroke-width="1"/>
+  <text x="182.0" y="303.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">−2</text>
+  <line x1="256.0" y1="288" x2="256.0" y2="292" stroke="#64748b" stroke-width="1"/>
+  <text x="256.0" y="303.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">−1</text>
+  <line x1="330.0" y1="288" x2="330.0" y2="292" stroke="#64748b" stroke-width="1"/>
+  <text x="330.0" y="303.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0</text>
+  <line x1="404.0" y1="288" x2="404.0" y2="292" stroke="#64748b" stroke-width="1"/>
+  <text x="404.0" y="303.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">1</text>
+  <line x1="478.0" y1="288" x2="478.0" y2="292" stroke="#64748b" stroke-width="1"/>
+  <text x="478.0" y="303.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">2</text>
+  <line x1="30.0" y1="214.0" x2="34.0" y2="214.0" stroke="#64748b" stroke-width="1"/>
+  <text x="26.0" y="218.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1</text>
+  <line x1="30.0" y1="140.0" x2="34.0" y2="140.0" stroke="#64748b" stroke-width="1"/>
+  <text x="26.0" y="144.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">2</text>
+  <path d="M 155.1 288.0 L 155.1 287.3 L 155.1 286.7 L 155.0 286.0 L 154.9 285.4 L 154.9 284.7 L 154.8 284.1 L 154.6 283.4 L 154.5 282.8 L 154.4 282.1 L 154.2 281.5 L 154.0 280.9 L 153.8 280.2 L 153.6 279.6 L 153.3 279.0 L 153.1 278.3 L 152.8 277.7 L 152.5 277.1 L 152.2 276.5 L 151.9 275.9 L 151.5 275.3 L 151.1 274.7 L 150.8 274.1 L 150.4 273.5 L 150.0 272.9 L 149.5 272.3 L 149.1 271.7 L 148.6 271.2 L 148.2 270.6 L 147.7 270.0 L 147.2 269.5 L 146.6 269.0 L 146.1 268.4 L 145.5 267.9 L 145.0 267.4 L 144.4 266.9 L 143.8 266.4 L 143.2 265.9 L 142.6 265.4 L 141.9 264.9 L 141.3 264.5 L 140.6 264.0 L 140.0 263.5 L 139.3 263.1 L 138.6 262.7 L 137.9 262.3 L 137.2 261.8 L 136.4 261.4 L 135.7 261.1 L 134.9 260.7 L 134.2 260.3 L 133.4 260.0 L 132.6 259.6 L 131.8 259.3 L 131.0 258.9 L 130.2 258.6 L 129.4 258.3 L 128.6 258.0 L 127.7 257.8 L 126.9 257.5 L 126.0 257.2 L 125.2 257.0 L 124.3 256.8 L 123.4 256.5 L 122.6 256.3 L 121.7 256.1 L 120.8 256.0 L 119.9 255.8 L 119.0 255.6 L 118.1 255.5 L 117.2 255.3 L 116.3 255.2 L 115.4 255.1 L 114.5 255.0 L 113.5 254.9 L 112.6 254.9 L 111.7 254.8 L 110.8 254.8 L 109.8 254.7 L 108.9 254.7 L 108.0 254.7 L 107.1 254.7 L 106.2 254.7 L 105.2 254.8 L 104.3 254.8 L 103.4 254.9 L 102.5 254.9 L 101.5 255.0 L 100.6 255.1 L 99.7 255.2 L 98.8 255.3 L 97.9 255.5 L 97.0 255.6 L 96.1 255.8 L 95.2 256.0 L 94.3 256.1 L 93.4 256.3 L 92.6 256.5 L 91.7 256.8 L 90.8 257.0 L 90.0 257.2 L 89.1 257.5 L 88.3 257.8 L 87.4 258.0 L 86.6 258.3 L 85.8 258.6 L 85.0 258.9 L 84.2 259.3 L 83.4 259.6 L 82.6 260.0 L 81.8 260.3 L 81.1 260.7 L 80.3 261.1 L 79.6 261.4 L 78.8 261.8 L 78.1 262.3 L 77.4 262.7 L 76.7 263.1 L 76.0 263.5 L 75.4 264.0 L 74.7 264.5 L 74.1 264.9 L 73.4 265.4 L 72.8 265.9 L 72.2 266.4 L 71.6 266.9 L 71.0 267.4 L 70.5 267.9 L 69.9 268.4 L 69.4 269.0 L 68.8 269.5 L 68.3 270.0 L 67.8 270.6 L 67.4 271.2 L 66.9 271.7 L 66.5 272.3 L 66.0 272.9 L 65.6 273.5 L 65.2 274.1 L 64.9 274.7 L 64.5 275.3 L 64.1 275.9 L 63.8 276.5 L 63.5 277.1 L 63.2 277.7 L 62.9 278.3 L 62.7 279.0 L 62.4 279.6 L 62.2 280.2 L 62.0 280.9 L 61.8 281.5 L 61.6 282.1 L 61.5 282.8 L 61.4 283.4 L 61.2 284.1 L 61.1 284.7 L 61.1 285.4 L 61.0 286.0 L 60.9 286.7 L 60.9 287.3 L 60.9 288.0" fill="none" stroke="#a855f7" stroke-opacity="0.45" stroke-width="1.3"/>
+  <path d="M 313.6 288.0 L 313.5 287.2 L 313.5 286.4 L 313.5 285.6 L 313.4 284.8 L 313.3 284.0 L 313.2 283.2 L 313.0 282.4 L 312.8 281.6 L 312.7 280.8 L 312.5 280.1 L 312.2 279.3 L 312.0 278.5 L 311.7 277.7 L 311.4 277.0 L 311.1 276.2 L 310.7 275.4 L 310.4 274.7 L 310.0 273.9 L 309.6 273.2 L 309.2 272.4 L 308.7 271.7 L 308.3 271.0 L 307.8 270.2 L 307.3 269.5 L 306.8 268.8 L 306.2 268.1 L 305.7 267.4 L 305.1 266.7 L 304.5 266.1 L 303.9 265.4 L 303.2 264.7 L 302.6 264.1 L 301.9 263.4 L 301.2 262.8 L 300.5 262.2 L 299.8 261.6 L 299.0 261.0 L 298.3 260.4 L 297.5 259.8 L 296.7 259.2 L 295.9 258.7 L 295.1 258.1 L 294.2 257.6 L 293.4 257.1 L 292.5 256.5 L 291.6 256.0 L 290.7 255.5 L 289.8 255.1 L 288.9 254.6 L 288.0 254.2 L 287.0 253.7 L 286.1 253.3 L 285.1 252.9 L 284.1 252.5 L 283.1 252.1 L 282.1 251.7 L 281.1 251.4 L 280.1 251.0 L 279.1 250.7 L 278.0 250.4 L 277.0 250.1 L 275.9 249.8 L 274.9 249.5 L 273.8 249.3 L 272.7 249.1 L 271.6 248.8 L 270.5 248.6 L 269.4 248.4 L 268.3 248.2 L 267.2 248.1 L 266.1 247.9 L 265.0 247.8 L 263.9 247.7 L 262.8 247.6 L 261.6 247.5 L 260.5 247.4 L 259.4 247.4 L 258.3 247.3 L 257.1 247.3 L 256.0 247.3 L 254.9 247.3 L 253.7 247.3 L 252.6 247.4 L 251.5 247.4 L 250.4 247.5 L 249.2 247.6 L 248.1 247.7 L 247.0 247.8 L 245.9 247.9 L 244.8 248.1 L 243.7 248.2 L 242.6 248.4 L 241.5 248.6 L 240.4 248.8 L 239.3 249.1 L 238.2 249.3 L 237.1 249.5 L 236.1 249.8 L 235.0 250.1 L 234.0 250.4 L 232.9 250.7 L 231.9 251.0 L 230.9 251.4 L 229.9 251.7 L 228.9 252.1 L 227.9 252.5 L 226.9 252.9 L 225.9 253.3 L 225.0 253.7 L 224.0 254.2 L 223.1 254.6 L 222.2 255.1 L 221.3 255.5 L 220.4 256.0 L 219.5 256.5 L 218.6 257.1 L 217.8 257.6 L 216.9 258.1 L 216.1 258.7 L 215.3 259.2 L 214.5 259.8 L 213.7 260.4 L 213.0 261.0 L 212.2 261.6 L 211.5 262.2 L 210.8 262.8 L 210.1 263.4 L 209.4 264.1 L 208.8 264.7 L 208.1 265.4 L 207.5 266.1 L 206.9 266.7 L 206.3 267.4 L 205.8 268.1 L 205.2 268.8 L 204.7 269.5 L 204.2 270.2 L 203.7 271.0 L 203.3 271.7 L 202.8 272.4 L 202.4 273.2 L 202.0 273.9 L 201.6 274.7 L 201.3 275.4 L 200.9 276.2 L 200.6 277.0 L 200.3 277.7 L 200.0 278.5 L 199.8 279.3 L 199.5 280.1 L 199.3 280.8 L 199.2 281.6 L 199.0 282.4 L 198.8 283.2 L 198.7 284.0 L 198.6 284.8 L 198.5 285.6 L 198.5 286.4 L 198.5 287.2 L 198.4 288.0" fill="none" stroke="#a855f7" stroke-opacity="0.45" stroke-width="1.3"/>
+  <path d="M 489.6 288.0 L 489.6 287.3 L 489.6 286.5 L 489.5 285.8 L 489.5 285.1 L 489.4 284.4 L 489.3 283.7 L 489.1 282.9 L 489.0 282.2 L 488.8 281.5 L 488.6 280.8 L 488.4 280.1 L 488.2 279.4 L 487.9 278.7 L 487.7 278.0 L 487.4 277.3 L 487.1 276.6 L 486.7 275.9 L 486.4 275.2 L 486.0 274.5 L 485.6 273.8 L 485.2 273.2 L 484.8 272.5 L 484.4 271.9 L 483.9 271.2 L 483.4 270.6 L 483.0 269.9 L 482.4 269.3 L 481.9 268.7 L 481.4 268.1 L 480.8 267.4 L 480.2 266.8 L 479.6 266.3 L 479.0 265.7 L 478.4 265.1 L 477.7 264.5 L 477.1 264.0 L 476.4 263.4 L 475.7 262.9 L 475.0 262.4 L 474.3 261.8 L 473.6 261.3 L 472.8 260.8 L 472.1 260.3 L 471.3 259.9 L 470.5 259.4 L 469.7 258.9 L 468.9 258.5 L 468.1 258.1 L 467.2 257.6 L 466.4 257.2 L 465.5 256.8 L 464.6 256.5 L 463.8 256.1 L 462.9 255.7 L 462.0 255.4 L 461.1 255.0 L 460.1 254.7 L 459.2 254.4 L 458.3 254.1 L 457.3 253.8 L 456.4 253.5 L 455.4 253.3 L 454.4 253.0 L 453.5 252.8 L 452.5 252.6 L 451.5 252.4 L 450.5 252.2 L 449.5 252.0 L 448.5 251.9 L 447.5 251.7 L 446.5 251.6 L 445.5 251.5 L 444.5 251.3 L 443.5 251.3 L 442.4 251.2 L 441.4 251.1 L 440.4 251.1 L 439.4 251.0 L 438.3 251.0 L 437.3 251.0 L 436.3 251.0 L 435.2 251.0 L 434.2 251.1 L 433.2 251.1 L 432.2 251.2 L 431.1 251.3 L 430.1 251.3 L 429.1 251.5 L 428.1 251.6 L 427.1 251.7 L 426.1 251.9 L 425.1 252.0 L 424.1 252.2 L 423.1 252.4 L 422.1 252.6 L 421.1 252.8 L 420.2 253.0 L 419.2 253.3 L 418.2 253.5 L 417.3 253.8 L 416.3 254.1 L 415.4 254.4 L 414.5 254.7 L 413.5 255.0 L 412.6 255.4 L 411.7 255.7 L 410.8 256.1 L 410.0 256.5 L 409.1 256.8 L 408.2 257.2 L 407.4 257.6 L 406.5 258.1 L 405.7 258.5 L 404.9 258.9 L 404.1 259.4 L 403.3 259.9 L 402.5 260.3 L 401.8 260.8 L 401.0 261.3 L 400.3 261.8 L 399.6 262.4 L 398.9 262.9 L 398.2 263.4 L 397.5 264.0 L 396.9 264.5 L 396.2 265.1 L 395.6 265.7 L 395.0 266.3 L 394.4 266.8 L 393.8 267.4 L 393.2 268.1 L 392.7 268.7 L 392.2 269.3 L 391.6 269.9 L 391.2 270.6 L 390.7 271.2 L 390.2 271.9 L 389.8 272.5 L 389.4 273.2 L 389.0 273.8 L 388.6 274.5 L 388.2 275.2 L 387.9 275.9 L 387.5 276.6 L 387.2 277.3 L 386.9 278.0 L 386.7 278.7 L 386.4 279.4 L 386.2 280.1 L 386.0 280.8 L 385.8 281.5 L 385.6 282.2 L 385.5 282.9 L 385.3 283.7 L 385.2 284.4 L 385.1 285.1 L 385.1 285.8 L 385.0 286.5 L 385.0 287.3 L 385.0 288.0" fill="none" stroke="#a855f7" stroke-opacity="0.45" stroke-width="1.3"/>
+  <path d="M 384.2 288.0 L 384.1 286.2 L 384.1 284.4 L 383.9 282.7 L 383.8 280.9 L 383.6 279.1 L 383.3 277.3 L 383.0 275.6 L 382.6 273.8 L 382.2 272.1 L 381.7 270.3 L 381.2 268.6 L 380.6 266.8 L 380.0 265.1 L 379.4 263.4 L 378.7 261.7 L 377.9 260.0 L 377.1 258.3 L 376.2 256.6 L 375.4 255.0 L 374.4 253.3 L 373.4 251.7 L 372.4 250.1 L 371.3 248.4 L 370.2 246.9 L 369.0 245.3 L 367.8 243.7 L 366.6 242.2 L 365.3 240.6 L 363.9 239.1 L 362.6 237.6 L 361.2 236.2 L 359.7 234.7 L 358.2 233.3 L 356.7 231.9 L 355.1 230.5 L 353.5 229.1 L 351.8 227.8 L 350.1 226.5 L 348.4 225.2 L 346.6 223.9 L 344.8 222.7 L 343.0 221.4 L 341.1 220.3 L 339.2 219.1 L 337.3 217.9 L 335.4 216.8 L 333.4 215.7 L 331.3 214.7 L 329.3 213.6 L 327.2 212.6 L 325.1 211.7 L 323.0 210.7 L 320.8 209.8 L 318.6 208.9 L 316.4 208.1 L 314.2 207.2 L 311.9 206.5 L 309.7 205.7 L 307.4 205.0 L 305.0 204.3 L 302.7 203.6 L 300.4 203.0 L 298.0 202.4 L 295.6 201.8 L 293.2 201.3 L 290.8 200.8 L 288.4 200.3 L 285.9 199.9 L 283.5 199.5 L 281.0 199.1 L 278.5 198.8 L 276.1 198.5 L 273.6 198.2 L 271.1 198.0 L 268.6 197.8 L 266.1 197.6 L 263.5 197.5 L 261.0 197.4 L 258.5 197.4 L 256.0 197.4 L 253.5 197.4 L 251.0 197.4 L 248.5 197.5 L 245.9 197.6 L 243.4 197.8 L 240.9 198.0 L 238.4 198.2 L 235.9 198.5 L 233.5 198.8 L 231.0 199.1 L 228.5 199.5 L 226.1 199.9 L 223.6 200.3 L 221.2 200.8 L 218.8 201.3 L 216.4 201.8 L 214.0 202.4 L 211.6 203.0 L 209.3 203.6 L 207.0 204.3 L 204.6 205.0 L 202.3 205.7 L 200.1 206.5 L 197.8 207.2 L 195.6 208.1 L 193.4 208.9 L 191.2 209.8 L 189.0 210.7 L 186.9 211.7 L 184.8 212.6 L 182.7 213.6 L 180.7 214.7 L 178.6 215.7 L 176.6 216.8 L 174.7 217.9 L 172.8 219.1 L 170.9 220.3 L 169.0 221.4 L 167.2 222.7 L 165.4 223.9 L 163.6 225.2 L 161.9 226.5 L 160.2 227.8 L 158.5 229.1 L 156.9 230.5 L 155.3 231.9 L 153.8 233.3 L 152.3 234.7 L 150.8 236.2 L 149.4 237.6 L 148.1 239.1 L 146.7 240.6 L 145.4 242.2 L 144.2 243.7 L 143.0 245.3 L 141.8 246.9 L 140.7 248.4 L 139.6 250.1 L 138.6 251.7 L 137.6 253.3 L 136.6 255.0 L 135.8 256.6 L 134.9 258.3 L 134.1 260.0 L 133.3 261.7 L 132.6 263.4 L 132.0 265.1 L 131.4 266.8 L 130.8 268.6 L 130.3 270.3 L 129.8 272.1 L 129.4 273.8 L 129.0 275.6 L 128.7 277.3 L 128.4 279.1 L 128.2 280.9 L 128.1 282.7 L 127.9 284.4 L 127.9 286.2 L 127.8 288.0" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.3"/>
+  <path d="M 330.0 214.0 L 328.9 213.5 L 327.8 212.9 L 326.7 212.4 L 325.6 211.9 L 324.5 211.4 L 323.4 210.9 L 322.3 210.4 L 321.2 210.0 L 320.0 209.5 L 318.9 209.0 L 317.7 208.6 L 316.6 208.1 L 315.4 207.7 L 314.3 207.3 L 313.1 206.9 L 311.9 206.4 L 310.7 206.0 L 309.5 205.7 L 308.3 205.3 L 307.1 204.9 L 305.9 204.5 L 304.7 204.2 L 303.5 203.8 L 302.3 203.5 L 301.0 203.1 L 299.8 202.8 L 298.6 202.5 L 297.3 202.2 L 296.1 201.9 L 294.8 201.6 L 293.6 201.3 L 292.3 201.1 L 291.0 200.8 L 289.8 200.6 L 288.5 200.3 L 287.2 200.1 L 286.0 199.9 L 284.7 199.7 L 283.4 199.5 L 282.1 199.3 L 280.8 199.1 L 279.5 198.9 L 278.2 198.7 L 276.9 198.6 L 275.6 198.4 L 274.3 198.3 L 273.0 198.2 L 271.7 198.1 L 270.4 197.9 L 269.1 197.8 L 267.8 197.8 L 266.5 197.7 L 265.2 197.6 L 263.9 197.5 L 262.6 197.5 L 261.3 197.4 L 259.9 197.4 L 258.6 197.4 L 257.3 197.4 L 256.0 197.4 L 254.7 197.4 L 253.4 197.4 L 252.1 197.4 L 250.7 197.4 L 249.4 197.5 L 248.1 197.5 L 246.8 197.6 L 245.5 197.7 L 244.2 197.8 L 242.9 197.8 L 241.6 197.9 L 240.3 198.1 L 239.0 198.2 L 237.7 198.3 L 236.4 198.4 L 235.1 198.6 L 233.8 198.7 L 232.5 198.9 L 231.2 199.1 L 229.9 199.3 L 228.6 199.5 L 227.3 199.7 L 226.0 199.9 L 224.8 200.1 L 223.5 200.3 L 222.2 200.6 L 221.0 200.8 L 219.7 201.1 L 218.4 201.3 L 217.2 201.6 L 215.9 201.9 L 214.7 202.2 L 213.4 202.5 L 212.2 202.8 L 211.0 203.1 L 209.7 203.5 L 208.5 203.8 L 207.3 204.2 L 206.1 204.5 L 204.9 204.9 L 203.7 205.3 L 202.5 205.7 L 201.3 206.0 L 200.1 206.4 L 198.9 206.9 L 197.7 207.3 L 196.6 207.7 L 195.4 208.1 L 194.3 208.6 L 193.1 209.0 L 192.0 209.5 L 190.8 210.0 L 189.7 210.4 L 188.6 210.9 L 187.5 211.4 L 186.4 211.9 L 185.3 212.4 L 184.2 212.9 L 183.1 213.5 L 182.0 214.0" fill="none" stroke="#38bdf8" stroke-width="2.6"/>
+  <line x1="182.0" y1="214.0" x2="330.0" y2="214.0" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <line x1="330.0" y1="288" x2="330.0" y2="84.5" stroke="#fbbf24" stroke-opacity="0.35" stroke-width="1.3"/>
+  <line x1="330.0" y1="214.0" x2="330.0" y2="140.0" stroke="#fbbf24" stroke-width="2.6"/>
+  <text x="256.0" y="188.4" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">geodesic: 1.86</text>
+  <text x="256.0" y="231.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">path at σ = 1: 2.00</text>
+  <text x="338.0" y="181.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">√2 ln 2 ≈ 0.98</text>
+  <path d="M 88.0 216.0 L 89.0 216.0 L 90.0 216.0 L 91.0 216.0 L 92.0 216.0 L 93.0 216.0 L 94.0 216.0 L 95.0 216.0 L 96.0 216.0 L 97.0 216.0 L 98.0 216.0 L 99.0 216.0 L 100.0 215.9 L 101.0 215.9 L 102.0 215.8 L 103.0 215.7 L 104.0 215.6 L 105.0 215.4 L 106.0 215.1 L 107.0 214.7 L 108.0 214.2 L 109.0 213.6 L 110.0 212.8 L 111.0 211.7 L 112.0 210.5 L 113.0 209.0 L 114.0 207.3 L 115.0 205.5 L 116.0 203.5 L 117.0 201.4 L 118.0 199.4 L 119.0 197.4 L 120.0 195.6 L 121.0 194.1 L 122.0 193.0 L 123.0 192.2 L 124.0 192.0 L 125.0 192.2 L 126.0 193.0 L 127.0 194.1 L 128.0 195.6 L 129.0 197.4 L 130.0 199.4 L 131.0 201.4 L 132.0 203.5 L 133.0 205.5 L 134.0 207.3 L 135.0 209.0 L 136.0 210.5 L 137.0 211.7 L 138.0 212.8 L 139.0 213.6 L 140.0 214.2 L 141.0 214.7 L 142.0 215.1 L 143.0 215.4 L 144.0 215.6 L 145.0 215.7 L 146.0 215.8 L 147.0 215.9 L 148.0 215.9 L 149.0 216.0 L 150.0 216.0 L 151.0 216.0 L 152.0 216.0 L 153.0 216.0 L 154.0 216.0 L 155.0 216.0 L 156.0 216.0 L 157.0 216.0 L 158.0 216.0 L 159.0 216.0 L 160.0 216.0 L 160.0 216.0 L 88.0 216.0 Z" fill="rgba(244,114,182,0.16)"/>
+  <path d="M 88.0 216.0 L 89.0 216.0 L 90.0 216.0 L 91.0 216.0 L 92.0 216.0 L 93.0 216.0 L 94.0 216.0 L 95.0 216.0 L 96.0 216.0 L 97.0 216.0 L 98.0 216.0 L 99.0 216.0 L 100.0 215.9 L 101.0 215.9 L 102.0 215.8 L 103.0 215.7 L 104.0 215.6 L 105.0 215.4 L 106.0 215.1 L 107.0 214.7 L 108.0 214.2 L 109.0 213.6 L 110.0 212.8 L 111.0 211.7 L 112.0 210.5 L 113.0 209.0 L 114.0 207.3 L 115.0 205.5 L 116.0 203.5 L 117.0 201.4 L 118.0 199.4 L 119.0 197.4 L 120.0 195.6 L 121.0 194.1 L 122.0 193.0 L 123.0 192.2 L 124.0 192.0 L 125.0 192.2 L 126.0 193.0 L 127.0 194.1 L 128.0 195.6 L 129.0 197.4 L 130.0 199.4 L 131.0 201.4 L 132.0 203.5 L 133.0 205.5 L 134.0 207.3 L 135.0 209.0 L 136.0 210.5 L 137.0 211.7 L 138.0 212.8 L 139.0 213.6 L 140.0 214.2 L 141.0 214.7 L 142.0 215.1 L 143.0 215.4 L 144.0 215.6 L 145.0 215.7 L 146.0 215.8 L 147.0 215.9 L 148.0 215.9 L 149.0 216.0 L 150.0 216.0 L 151.0 216.0 L 152.0 216.0 L 153.0 216.0 L 154.0 216.0 L 155.0 216.0 L 156.0 216.0 L 157.0 216.0 L 158.0 216.0 L 159.0 216.0 L 160.0 216.0" fill="none" stroke="#f472b6" stroke-width="1.8"/>
+  <line x1="88" y1="216" x2="160" y2="216" stroke="#94a3b8" stroke-width="1"/>
+  <text x="124.0" y="230.0" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">N(−2, 1)</text>
+  <path d="M 370.0 216.0 L 371.0 216.0 L 372.0 216.0 L 373.0 216.0 L 374.0 216.0 L 375.0 216.0 L 376.0 216.0 L 377.0 216.0 L 378.0 216.0 L 379.0 216.0 L 380.0 216.0 L 381.0 216.0 L 382.0 215.9 L 383.0 215.9 L 384.0 215.8 L 385.0 215.7 L 386.0 215.6 L 387.0 215.4 L 388.0 215.1 L 389.0 214.7 L 390.0 214.2 L 391.0 213.6 L 392.0 212.8 L 393.0 211.7 L 394.0 210.5 L 395.0 209.0 L 396.0 207.3 L 397.0 205.5 L 398.0 203.5 L 399.0 201.4 L 400.0 199.4 L 401.0 197.4 L 402.0 195.6 L 403.0 194.1 L 404.0 193.0 L 405.0 192.2 L 406.0 192.0 L 407.0 192.2 L 408.0 193.0 L 409.0 194.1 L 410.0 195.6 L 411.0 197.4 L 412.0 199.4 L 413.0 201.4 L 414.0 203.5 L 415.0 205.5 L 416.0 207.3 L 417.0 209.0 L 418.0 210.5 L 419.0 211.7 L 420.0 212.8 L 421.0 213.6 L 422.0 214.2 L 423.0 214.7 L 424.0 215.1 L 425.0 215.4 L 426.0 215.6 L 427.0 215.7 L 428.0 215.8 L 429.0 215.9 L 430.0 215.9 L 431.0 216.0 L 432.0 216.0 L 433.0 216.0 L 434.0 216.0 L 435.0 216.0 L 436.0 216.0 L 437.0 216.0 L 438.0 216.0 L 439.0 216.0 L 440.0 216.0 L 441.0 216.0 L 442.0 216.0 L 442.0 216.0 L 370.0 216.0 Z" fill="rgba(244,114,182,0.16)"/>
+  <path d="M 370.0 216.0 L 371.0 216.0 L 372.0 216.0 L 373.0 216.0 L 374.0 216.0 L 375.0 216.0 L 376.0 216.0 L 377.0 216.0 L 378.0 216.0 L 379.0 216.0 L 380.0 216.0 L 381.0 216.0 L 382.0 215.9 L 383.0 215.9 L 384.0 215.8 L 385.0 215.7 L 386.0 215.6 L 387.0 215.4 L 388.0 215.1 L 389.0 214.7 L 390.0 214.2 L 391.0 213.6 L 392.0 212.8 L 393.0 211.7 L 394.0 210.5 L 395.0 209.0 L 396.0 207.3 L 397.0 205.5 L 398.0 203.5 L 399.0 201.4 L 400.0 199.4 L 401.0 197.4 L 402.0 195.6 L 403.0 194.1 L 404.0 193.0 L 405.0 192.2 L 406.0 192.0 L 407.0 192.2 L 408.0 193.0 L 409.0 194.1 L 410.0 195.6 L 411.0 197.4 L 412.0 199.4 L 413.0 201.4 L 414.0 203.5 L 415.0 205.5 L 416.0 207.3 L 417.0 209.0 L 418.0 210.5 L 419.0 211.7 L 420.0 212.8 L 421.0 213.6 L 422.0 214.2 L 423.0 214.7 L 424.0 215.1 L 425.0 215.4 L 426.0 215.6 L 427.0 215.7 L 428.0 215.8 L 429.0 215.9 L 430.0 215.9 L 431.0 216.0 L 432.0 216.0 L 433.0 216.0 L 434.0 216.0 L 435.0 216.0 L 436.0 216.0 L 437.0 216.0 L 438.0 216.0 L 439.0 216.0 L 440.0 216.0 L 441.0 216.0 L 442.0 216.0" fill="none" stroke="#f472b6" stroke-width="1.8"/>
+  <line x1="370" y1="216" x2="442" y2="216" stroke="#94a3b8" stroke-width="1"/>
+  <text x="406.0" y="230.0" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">N(0, 1)</text>
+  <path d="M 370.0 141.6 L 371.0 141.5 L 372.0 141.4 L 373.0 141.3 L 374.0 141.1 L 375.0 141.0 L 376.0 140.8 L 377.0 140.6 L 378.0 140.4 L 379.0 140.1 L 380.0 139.9 L 381.0 139.6 L 382.0 139.2 L 383.0 138.9 L 384.0 138.5 L 385.0 138.1 L 386.0 137.7 L 387.0 137.2 L 388.0 136.7 L 389.0 136.3 L 390.0 135.8 L 391.0 135.2 L 392.0 134.7 L 393.0 134.2 L 394.0 133.7 L 395.0 133.2 L 396.0 132.7 L 397.0 132.2 L 398.0 131.8 L 399.0 131.4 L 400.0 131.1 L 401.0 130.7 L 402.0 130.5 L 403.0 130.3 L 404.0 130.1 L 405.0 130.0 L 406.0 130.0 L 407.0 130.0 L 408.0 130.1 L 409.0 130.3 L 410.0 130.5 L 411.0 130.7 L 412.0 131.1 L 413.0 131.4 L 414.0 131.8 L 415.0 132.2 L 416.0 132.7 L 417.0 133.2 L 418.0 133.7 L 419.0 134.2 L 420.0 134.7 L 421.0 135.2 L 422.0 135.8 L 423.0 136.3 L 424.0 136.7 L 425.0 137.2 L 426.0 137.7 L 427.0 138.1 L 428.0 138.5 L 429.0 138.9 L 430.0 139.2 L 431.0 139.6 L 432.0 139.9 L 433.0 140.1 L 434.0 140.4 L 435.0 140.6 L 436.0 140.8 L 437.0 141.0 L 438.0 141.1 L 439.0 141.3 L 440.0 141.4 L 441.0 141.5 L 442.0 141.6 L 442.0 142.0 L 370.0 142.0 Z" fill="rgba(244,114,182,0.16)"/>
+  <path d="M 370.0 141.6 L 371.0 141.5 L 372.0 141.4 L 373.0 141.3 L 374.0 141.1 L 375.0 141.0 L 376.0 140.8 L 377.0 140.6 L 378.0 140.4 L 379.0 140.1 L 380.0 139.9 L 381.0 139.6 L 382.0 139.2 L 383.0 138.9 L 384.0 138.5 L 385.0 138.1 L 386.0 137.7 L 387.0 137.2 L 388.0 136.7 L 389.0 136.3 L 390.0 135.8 L 391.0 135.2 L 392.0 134.7 L 393.0 134.2 L 394.0 133.7 L 395.0 133.2 L 396.0 132.7 L 397.0 132.2 L 398.0 131.8 L 399.0 131.4 L 400.0 131.1 L 401.0 130.7 L 402.0 130.5 L 403.0 130.3 L 404.0 130.1 L 405.0 130.0 L 406.0 130.0 L 407.0 130.0 L 408.0 130.1 L 409.0 130.3 L 410.0 130.5 L 411.0 130.7 L 412.0 131.1 L 413.0 131.4 L 414.0 131.8 L 415.0 132.2 L 416.0 132.7 L 417.0 133.2 L 418.0 133.7 L 419.0 134.2 L 420.0 134.7 L 421.0 135.2 L 422.0 135.8 L 423.0 136.3 L 424.0 136.7 L 425.0 137.2 L 426.0 137.7 L 427.0 138.1 L 428.0 138.5 L 429.0 138.9 L 430.0 139.2 L 431.0 139.6 L 432.0 139.9 L 433.0 140.1 L 434.0 140.4 L 435.0 140.6 L 436.0 140.8 L 437.0 141.0 L 438.0 141.1 L 439.0 141.3 L 440.0 141.4 L 441.0 141.5 L 442.0 141.6" fill="none" stroke="#f472b6" stroke-width="1.8"/>
+  <line x1="370" y1="142" x2="442" y2="142" stroke="#94a3b8" stroke-width="1"/>
+  <text x="406.0" y="156.0" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">N(0, 4)</text>
+  <path d="M 220.0 163.4 L 221.0 163.4 L 222.0 163.4 L 223.0 163.4 L 224.0 163.4 L 225.0 163.3 L 226.0 163.3 L 227.0 163.3 L 228.0 163.3 L 229.0 163.2 L 230.0 163.2 L 231.0 163.1 L 232.0 163.0 L 233.0 162.8 L 234.0 162.6 L 235.0 162.4 L 236.0 162.1 L 237.0 161.7 L 238.0 161.2 L 239.0 160.6 L 240.0 159.9 L 241.0 159.1 L 242.0 158.2 L 243.0 157.2 L 244.0 156.0 L 245.0 154.8 L 246.0 153.4 L 247.0 152.1 L 248.0 150.7 L 249.0 149.3 L 250.0 148.0 L 251.0 146.8 L 252.0 145.8 L 253.0 144.9 L 254.0 144.3 L 255.0 143.9 L 256.0 143.8 L 257.0 143.9 L 258.0 144.3 L 259.0 144.9 L 260.0 145.8 L 261.0 146.8 L 262.0 148.0 L 263.0 149.3 L 264.0 150.7 L 265.0 152.1 L 266.0 153.4 L 267.0 154.8 L 268.0 156.0 L 269.0 157.2 L 270.0 158.2 L 271.0 159.1 L 272.0 159.9 L 273.0 160.6 L 274.0 161.2 L 275.0 161.7 L 276.0 162.1 L 277.0 162.4 L 278.0 162.6 L 279.0 162.8 L 280.0 163.0 L 281.0 163.1 L 282.0 163.2 L 283.0 163.2 L 284.0 163.3 L 285.0 163.3 L 286.0 163.3 L 287.0 163.3 L 288.0 163.4 L 289.0 163.4 L 290.0 163.4 L 291.0 163.4 L 292.0 163.4 L 292.0 163.4 L 220.0 163.4 Z" fill="rgba(244,114,182,0.16)"/>
+  <path d="M 220.0 163.4 L 221.0 163.4 L 222.0 163.4 L 223.0 163.4 L 224.0 163.4 L 225.0 163.3 L 226.0 163.3 L 227.0 163.3 L 228.0 163.3 L 229.0 163.2 L 230.0 163.2 L 231.0 163.1 L 232.0 163.0 L 233.0 162.8 L 234.0 162.6 L 235.0 162.4 L 236.0 162.1 L 237.0 161.7 L 238.0 161.2 L 239.0 160.6 L 240.0 159.9 L 241.0 159.1 L 242.0 158.2 L 243.0 157.2 L 244.0 156.0 L 245.0 154.8 L 246.0 153.4 L 247.0 152.1 L 248.0 150.7 L 249.0 149.3 L 250.0 148.0 L 251.0 146.8 L 252.0 145.8 L 253.0 144.9 L 254.0 144.3 L 255.0 143.9 L 256.0 143.8 L 257.0 143.9 L 258.0 144.3 L 259.0 144.9 L 260.0 145.8 L 261.0 146.8 L 262.0 148.0 L 263.0 149.3 L 264.0 150.7 L 265.0 152.1 L 266.0 153.4 L 267.0 154.8 L 268.0 156.0 L 269.0 157.2 L 270.0 158.2 L 271.0 159.1 L 272.0 159.9 L 273.0 160.6 L 274.0 161.2 L 275.0 161.7 L 276.0 162.1 L 277.0 162.4 L 278.0 162.6 L 279.0 162.8 L 280.0 163.0 L 281.0 163.1 L 282.0 163.2 L 283.0 163.2 L 284.0 163.3 L 285.0 163.3 L 286.0 163.3 L 287.0 163.3 L 288.0 163.4 L 289.0 163.4 L 290.0 163.4 L 291.0 163.4 L 292.0 163.4" fill="none" stroke="#f472b6" stroke-width="1.8"/>
+  <line x1="220" y1="163.36887951702244" x2="292" y2="163.36887951702244" stroke="#94a3b8" stroke-width="1"/>
+  <text x="256.0" y="137.8" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">N(−1, 3/2)</text>
+  <circle cx="182.0" cy="214.0" r="4.5" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <circle cx="330.0" cy="214.0" r="4.5" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <circle cx="330.0" cy="140.0" r="4.5" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <circle cx="256.0" cy="197.4" r="4.5" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+</svg>
+</div>
+
+> 💡 **Worked example (shifting the mean)**: from $N(-2, 1)$ to $N(0, 1)$. The half-ellipse through both points has centre $m = -1$ and $\frac{1}{2R^2} + \frac{1}{R^2} = 1$, so $R^2 = \frac32$, and its top is $N(-1, \frac32)$. Its length is $\sqrt2\operatorname{arccosh}2 \approx 1.86$, while the path at constant width $\sigma = 1$ has length $\int_{-2}^{0}d\mu = 2$. The shortest way to move a bell curve is to **widen it, slide it and narrow it again**: wide bells overlap more, so sliding them is cheaper.
+
+> 💡 **In higher dimensions**: the $d$-dimensional normal distributions $N(\mu, \Sigma)$ carry the Fisher metric $ds^2 = d\mu^{\mathsf T}\Sigma^{-1}d\mu + \frac12\operatorname{tr}\big(\Sigma^{-1}d\Sigma\,\Sigma^{-1}d\Sigma\big)$, which reduces to the formula of §2.A for $d = 1$. Its covariance part is, up to a constant factor, the standard Riemannian geometry of positive-definite matrices, used to average covariance matrices in diffusion MRI and in brain–computer interfaces.
+
+---
+
+## 🌐 3. Categorical Distributions Form a Sphere
+
+### A. The Square-Root Map
+A distribution on $k$ outcomes is a vector $p = (p_1, \dots, p_k)$ with $p_i \ge 0$ and $\sum_i p_i = 1$, a point of the simplex. Along a small step $dp$ (with $\sum_i dp_i = 0$) the score of outcome $i$ is $dp_i/p_i$, so
+
+$$ds^2 = \sum_{i=1}^{k} p_i\Big(\frac{dp_i}{p_i}\Big)^2 = \sum_{i=1}^{k}\frac{dp_i^2}{p_i}$$
+
+Now put $p_i = y_i^2$. The constraint $\sum_i p_i = 1$ becomes $\sum_i y_i^2 = 1$, the unit sphere, and $dp_i = 2y_i\,dy_i$ gives
+
+$$ds^2 = \sum_{i=1}^{k}\frac{4y_i^2\,dy_i^2}{y_i^2} = 4\sum_{i=1}^{k}dy_i^2$$
+
+Check the factor: this is four times the metric of the unit sphere, i.e. the metric of a sphere of **radius 2**. With $z_i = 2\sqrt{p_i}$ the simplex becomes, isometrically, the part $z_i \ge 0$ of the sphere $\sum_i z_i^2 = 4$, which has curvature $K = \frac14$.
+
+> 💡 **Intuition**: probabilities are the wrong coordinates for measuring change; their square roots are the right ones. In the square roots, the geometry of statistics is a perfectly round sphere.
+
+### B. The Fisher Distance Is an Angle
+On the unit sphere, the great-circle distance between $y = \sqrt p$ and $y' = \sqrt q$ is the angle $\arccos(y\cdot y')$; on the sphere of radius 2 it is twice that:
+
+$$d(p, q) = 2\arccos\Big(\sum_{i=1}^{k}\sqrt{p_i\,q_i}\Big)$$
+
+The arc between two points with non-negative coordinates stays in the region $z_i \ge 0$, so it is a path of distributions. The sum $\sum_i\sqrt{p_iq_i}$ is the **Bhattacharyya coefficient** ($1$ for equal distributions, $0$ for distributions that never share an outcome), and $\arccos\sum_i\sqrt{p_iq_i}$ is the **Bhattacharyya angle**. The largest possible distance is $2\cdot\frac{\pi}{2} = \pi$, between distributions with no common outcome. The straight chord between the same two points, $2\lVert\sqrt p - \sqrt q\rVert$, is up to a constant factor the **Hellinger distance**: Hellinger is the chord, Fisher–Rao the arc.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24.0" y="32.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">THREE OUTCOMES: TRIANGLE → SPHERE</text>
+  <path d="M 33.0 232.0 L 223.0 232.0 L 128.0 67.5 Z" fill="rgba(56,189,248,0.07)" stroke="#e2e8f0" stroke-width="1.5"/>
+  <path d="M 175.5 232.0 L 104.2 108.6" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 128.0 232.0 L 80.5 149.7" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 80.5 232.0 L 56.8 190.9" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 151.8 108.6 L 80.5 232.0" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 175.5 149.7 L 128.0 232.0" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 199.2 190.9 L 175.5 232.0" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 56.8 190.9 L 199.2 190.9" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 80.5 149.7 L 175.5 149.7" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 104.2 108.6 L 151.8 108.6" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 75.8 223.8 L 142.2 108.6" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <path d="M 75.8 223.8 L 76.7 223.0 L 77.6 222.1 L 78.5 221.3 L 79.5 220.3 L 80.5 219.4 L 81.4 218.4 L 82.4 217.4 L 83.4 216.4 L 84.4 215.3 L 85.4 214.2 L 86.4 213.1 L 87.4 211.9 L 88.5 210.7 L 89.5 209.5 L 90.5 208.3 L 91.6 207.0 L 92.6 205.7 L 93.7 204.4 L 94.7 203.0 L 95.8 201.7 L 96.8 200.3 L 97.9 198.8 L 99.0 197.4 L 100.0 195.9 L 101.1 194.5 L 102.1 193.0 L 103.2 191.4 L 104.2 189.9 L 105.3 188.4 L 106.3 186.8 L 107.4 185.2 L 108.4 183.6 L 109.4 182.0 L 110.4 180.4 L 111.5 178.8 L 112.5 177.1 L 113.5 175.5 L 114.5 173.8 L 115.4 172.1 L 116.4 170.5 L 117.4 168.8 L 118.3 167.1 L 119.3 165.4 L 120.2 163.7 L 121.1 162.0 L 122.0 160.3 L 122.9 158.6 L 123.8 156.9 L 124.7 155.2 L 125.5 153.6 L 126.3 151.9 L 127.2 150.2 L 128.0 148.5 L 128.8 146.8 L 129.5 145.2 L 130.3 143.5 L 131.0 141.9 L 131.7 140.2 L 132.4 138.6 L 133.1 137.0 L 133.8 135.4 L 134.4 133.8 L 135.0 132.3 L 135.6 130.7 L 136.2 129.2 L 136.8 127.6 L 137.3 126.1 L 137.8 124.6 L 138.3 123.2 L 138.8 121.7 L 139.2 120.3 L 139.7 118.9 L 140.1 117.5 L 140.5 116.2 L 140.8 114.9 L 141.2 113.5 L 141.5 112.3 L 141.7 111.0 L 142.0 109.8 L 142.2 108.6" fill="none" stroke="#fbbf24" stroke-width="2.4"/>
+  <circle cx="400" cy="184" r="92" fill="none" stroke="#64748b" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 4"/>
+  <path d="M 334.9 221.6 L 337.6 223.0 L 340.3 224.4 L 343.0 225.7 L 345.9 227.0 L 348.9 228.2 L 351.9 229.3 L 355.0 230.3 L 358.2 231.3 L 361.5 232.2 L 364.8 233.1 L 368.2 233.8 L 371.6 234.5 L 375.0 235.1 L 378.5 235.6 L 382.1 236.1 L 385.6 236.5 L 389.2 236.7 L 392.8 237.0 L 396.4 237.1 L 400.0 237.1 L 403.6 237.1 L 407.2 237.0 L 410.8 236.7 L 414.4 236.5 L 417.9 236.1 L 421.5 235.6 L 425.0 235.1 L 428.4 234.5 L 431.8 233.8 L 435.2 233.1 L 438.5 232.2 L 441.8 231.3 L 445.0 230.3 L 448.1 229.3 L 451.1 228.2 L 454.1 227.0 L 457.0 225.7 L 459.7 224.4 L 462.4 223.0 L 465.1 221.6 L 465.1 221.6 L 465.0 218.6 L 464.9 215.5 L 464.6 212.5 L 464.3 209.3 L 463.8 206.2 L 463.3 203.0 L 462.6 199.8 L 461.9 196.5 L 461.0 193.2 L 460.1 190.0 L 459.1 186.7 L 458.0 183.4 L 456.8 180.1 L 455.5 176.8 L 454.1 173.5 L 452.6 170.2 L 451.1 167.0 L 449.5 163.8 L 447.8 160.6 L 446.0 157.4 L 444.2 154.3 L 442.2 151.3 L 440.3 148.3 L 438.2 145.3 L 436.1 142.4 L 434.0 139.6 L 431.8 136.8 L 429.5 134.1 L 427.2 131.5 L 424.9 129.0 L 422.5 126.5 L 420.1 124.2 L 417.7 121.9 L 415.2 119.7 L 412.7 117.7 L 410.2 115.7 L 407.6 113.8 L 405.1 112.1 L 402.6 110.4 L 400.0 108.9 L 400.0 108.9 L 397.4 110.4 L 394.9 112.1 L 392.4 113.8 L 389.8 115.7 L 387.3 117.7 L 384.8 119.7 L 382.3 121.9 L 379.9 124.2 L 377.5 126.5 L 375.1 129.0 L 372.8 131.5 L 370.5 134.1 L 368.2 136.8 L 366.0 139.6 L 363.9 142.4 L 361.8 145.3 L 359.7 148.3 L 357.8 151.3 L 355.8 154.3 L 354.0 157.4 L 352.2 160.6 L 350.5 163.8 L 348.9 167.0 L 347.4 170.2 L 345.9 173.5 L 344.5 176.8 L 343.2 180.1 L 342.0 183.4 L 340.9 186.7 L 339.9 190.0 L 339.0 193.2 L 338.1 196.5 L 337.4 199.8 L 336.7 203.0 L 336.2 206.2 L 335.7 209.3 L 335.4 212.5 L 335.1 215.5 L 335.0 218.6 L 334.9 221.6 Z" fill="rgba(56,189,248,0.10)" stroke="#e2e8f0" stroke-width="1.5"/>
+  <path d="M 423.8 235.3 L 423.8 232.7 L 423.6 230.1 L 423.4 227.4 L 423.1 224.7 L 422.7 222.0 L 422.3 219.2 L 421.7 216.4 L 421.1 213.6 L 420.3 210.8 L 419.5 207.9 L 418.6 205.1 L 417.7 202.2 L 416.6 199.4 L 415.5 196.5 L 414.3 193.7 L 413.1 190.9 L 411.7 188.0 L 410.3 185.3 L 408.8 182.5 L 407.3 179.8 L 405.7 177.1 L 404.1 174.4 L 402.4 171.8 L 400.6 169.3 L 398.8 166.8 L 396.9 164.3 L 395.0 161.9 L 393.1 159.6 L 391.1 157.3 L 389.0 155.1 L 387.0 153.0 L 384.9 151.0 L 382.8 149.0 L 380.6 147.1 L 378.5 145.3 L 376.3 143.6 L 374.1 142.0 L 371.9 140.5 L 369.7 139.1 L 367.5 137.7" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 400.0 237.1 L 400.0 235.0 L 399.9 232.9 L 399.7 230.7 L 399.4 228.5 L 399.1 226.2 L 398.7 224.0 L 398.3 221.7 L 397.7 219.4 L 397.2 217.1 L 396.5 214.8 L 395.8 212.4 L 395.0 210.1 L 394.1 207.8 L 393.2 205.4 L 392.2 203.1 L 391.2 200.8 L 390.1 198.5 L 389.0 196.3 L 387.8 194.0 L 386.5 191.8 L 385.2 189.6 L 383.9 187.4 L 382.5 185.3 L 381.0 183.2 L 379.6 181.1 L 378.0 179.1 L 376.5 177.2 L 374.9 175.3 L 373.3 173.4 L 371.6 171.6 L 369.9 169.9 L 368.2 168.2 L 366.5 166.6 L 364.7 165.1 L 363.0 163.6 L 361.2 162.3 L 359.4 160.9 L 357.6 159.7 L 355.8 158.5 L 354.0 157.4" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 376.2 235.3 L 376.2 233.8 L 376.1 232.3 L 376.0 230.8 L 375.8 229.2 L 375.6 227.6 L 375.3 226.0 L 375.0 224.4 L 374.6 222.8 L 374.2 221.1 L 373.7 219.5 L 373.2 217.9 L 372.6 216.2 L 372.0 214.6 L 371.4 212.9 L 370.7 211.3 L 370.0 209.6 L 369.2 208.0 L 368.4 206.4 L 367.5 204.8 L 366.7 203.2 L 365.7 201.7 L 364.8 200.2 L 363.8 198.7 L 362.8 197.2 L 361.7 195.7 L 360.7 194.3 L 359.6 192.9 L 358.4 191.6 L 357.3 190.3 L 356.1 189.0 L 354.9 187.8 L 353.7 186.6 L 352.5 185.5 L 351.3 184.4 L 350.0 183.4 L 348.8 182.4 L 347.5 181.4 L 346.2 180.6 L 344.9 179.7 L 343.7 179.0" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 432.5 137.7 L 430.3 139.1 L 428.1 140.5 L 425.9 142.0 L 423.7 143.6 L 421.5 145.3 L 419.4 147.1 L 417.2 149.0 L 415.1 151.0 L 413.0 153.0 L 411.0 155.1 L 408.9 157.3 L 406.9 159.6 L 405.0 161.9 L 403.1 164.3 L 401.2 166.8 L 399.4 169.3 L 397.6 171.8 L 395.9 174.4 L 394.3 177.1 L 392.7 179.8 L 391.2 182.5 L 389.7 185.3 L 388.3 188.0 L 386.9 190.9 L 385.7 193.7 L 384.5 196.5 L 383.4 199.4 L 382.3 202.2 L 381.4 205.1 L 380.5 207.9 L 379.7 210.8 L 378.9 213.6 L 378.3 216.4 L 377.7 219.2 L 377.3 222.0 L 376.9 224.7 L 376.6 227.4 L 376.4 230.1 L 376.2 232.7 L 376.2 235.3" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 446.0 157.4 L 444.2 158.5 L 442.4 159.7 L 440.6 160.9 L 438.8 162.3 L 437.0 163.6 L 435.3 165.1 L 433.5 166.6 L 431.8 168.2 L 430.1 169.9 L 428.4 171.6 L 426.7 173.4 L 425.1 175.3 L 423.5 177.2 L 422.0 179.1 L 420.4 181.1 L 419.0 183.2 L 417.5 185.3 L 416.1 187.4 L 414.8 189.6 L 413.5 191.8 L 412.2 194.0 L 411.0 196.3 L 409.9 198.5 L 408.8 200.8 L 407.8 203.1 L 406.8 205.4 L 405.9 207.8 L 405.0 210.1 L 404.2 212.4 L 403.5 214.8 L 402.8 217.1 L 402.3 219.4 L 401.7 221.7 L 401.3 224.0 L 400.9 226.2 L 400.6 228.5 L 400.3 230.7 L 400.1 232.9 L 400.0 235.0 L 400.0 237.1" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 456.3 179.0 L 455.1 179.7 L 453.8 180.6 L 452.5 181.4 L 451.2 182.4 L 450.0 183.4 L 448.7 184.4 L 447.5 185.5 L 446.3 186.6 L 445.1 187.8 L 443.9 189.0 L 442.7 190.3 L 441.6 191.6 L 440.4 192.9 L 439.3 194.3 L 438.3 195.7 L 437.2 197.2 L 436.2 198.7 L 435.2 200.2 L 434.3 201.7 L 433.3 203.2 L 432.5 204.8 L 431.6 206.4 L 430.8 208.0 L 430.0 209.6 L 429.3 211.3 L 428.6 212.9 L 428.0 214.6 L 427.4 216.2 L 426.8 217.9 L 426.3 219.5 L 425.8 221.1 L 425.4 222.8 L 425.0 224.4 L 424.7 226.0 L 424.4 227.6 L 424.2 229.2 L 424.0 230.8 L 423.9 232.3 L 423.8 233.8 L 423.8 235.3" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 343.7 179.0 L 345.9 180.2 L 348.3 181.4 L 350.7 182.6 L 353.2 183.7 L 355.7 184.7 L 358.4 185.7 L 361.1 186.6 L 363.8 187.4 L 366.6 188.2 L 369.5 188.9 L 372.4 189.6 L 375.4 190.2 L 378.4 190.7 L 381.4 191.2 L 384.5 191.6 L 387.5 191.9 L 390.6 192.1 L 393.7 192.3 L 396.9 192.4 L 400.0 192.4 L 403.1 192.4 L 406.3 192.3 L 409.4 192.1 L 412.5 191.9 L 415.5 191.6 L 418.6 191.2 L 421.6 190.7 L 424.6 190.2 L 427.6 189.6 L 430.5 188.9 L 433.4 188.2 L 436.2 187.4 L 438.9 186.6 L 441.6 185.7 L 444.3 184.7 L 446.8 183.7 L 449.3 182.6 L 451.7 181.4 L 454.1 180.2 L 456.3 179.0" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 354.0 157.4 L 355.8 158.5 L 357.8 159.4 L 359.7 160.4 L 361.8 161.3 L 363.9 162.1 L 366.0 162.9 L 368.2 163.7 L 370.5 164.3 L 372.8 165.0 L 375.1 165.6 L 377.5 166.1 L 379.9 166.6 L 382.3 167.0 L 384.8 167.4 L 387.3 167.7 L 389.8 168.0 L 392.4 168.2 L 394.9 168.3 L 397.4 168.4 L 400.0 168.4 L 402.6 168.4 L 405.1 168.3 L 407.6 168.2 L 410.2 168.0 L 412.7 167.7 L 415.2 167.4 L 417.7 167.0 L 420.1 166.6 L 422.5 166.1 L 424.9 165.6 L 427.2 165.0 L 429.5 164.3 L 431.8 163.7 L 434.0 162.9 L 436.1 162.1 L 438.2 161.3 L 440.3 160.4 L 442.2 159.4 L 444.2 158.5 L 446.0 157.4" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 367.5 137.7 L 368.8 138.4 L 370.1 139.1 L 371.5 139.8 L 373.0 140.4 L 374.4 141.0 L 376.0 141.6 L 377.5 142.1 L 379.1 142.6 L 380.7 143.1 L 382.4 143.5 L 384.1 143.9 L 385.8 144.2 L 387.5 144.5 L 389.3 144.8 L 391.0 145.0 L 392.8 145.2 L 394.6 145.3 L 396.4 145.4 L 398.2 145.5 L 400.0 145.5 L 401.8 145.5 L 403.6 145.4 L 405.4 145.3 L 407.2 145.2 L 409.0 145.0 L 410.7 144.8 L 412.5 144.5 L 414.2 144.2 L 415.9 143.9 L 417.6 143.5 L 419.3 143.1 L 420.9 142.6 L 422.5 142.1 L 424.0 141.6 L 425.6 141.0 L 427.0 140.4 L 428.5 139.8 L 429.9 139.1 L 431.2 138.4 L 432.5 137.7" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 372.8 216.5 L 373.2 215.7 L 373.7 214.8 L 374.1 213.9 L 374.6 213.1 L 375.0 212.2 L 375.5 211.3 L 376.0 210.4 L 376.4 209.5 L 376.9 208.6 L 377.4 207.7 L 377.9 206.8 L 378.3 205.9 L 378.8 205.0 L 379.3 204.1 L 379.8 203.2 L 380.3 202.3 L 380.8 201.4 L 381.3 200.5 L 381.8 199.5 L 382.3 198.6 L 382.8 197.7 L 383.3 196.8 L 383.9 195.8 L 384.4 194.9 L 384.9 194.0 L 385.4 193.0 L 385.9 192.1 L 386.5 191.2 L 387.0 190.2 L 387.5 189.3 L 388.0 188.3 L 388.6 187.4 L 389.1 186.5 L 389.6 185.5 L 390.2 184.6 L 390.7 183.6 L 391.3 182.7 L 391.8 181.8 L 392.3 180.8 L 392.9 179.9 L 393.4 178.9 L 394.0 178.0 L 394.5 177.1 L 395.0 176.1 L 395.6 175.2 L 396.1 174.3 L 396.7 173.3 L 397.2 172.4 L 397.8 171.5 L 398.3 170.5 L 398.9 169.6 L 399.4 168.7 L 400.0 167.8 L 400.5 166.9 L 401.1 165.9 L 401.6 165.0 L 402.2 164.1 L 402.7 163.2 L 403.3 162.3 L 403.8 161.4 L 404.4 160.5 L 404.9 159.6 L 405.5 158.7 L 406.0 157.8 L 406.5 156.9 L 407.1 156.0 L 407.6 155.2 L 408.2 154.3 L 408.7 153.4 L 409.2 152.5 L 409.8 151.7 L 410.3 150.8 L 410.9 150.0 L 411.4 149.1 L 411.9 148.3 L 412.4 147.4 L 413.0 146.6 L 413.5 145.8 L 414.0 145.0 L 414.5 144.1" fill="none" stroke="#fbbf24" stroke-width="2.4"/>
+  <circle cx="75.8" cy="223.8" r="4" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <text x="67.8" y="227.8" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">P</text>
+  <circle cx="372.8" cy="216.5" r="4" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <text x="364.8" y="220.5" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">P</text>
+  <circle cx="128.0" cy="177.2" r="4" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <text x="136.0" y="181.2" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="10">uniform</text>
+  <circle cx="400.0" cy="184.0" r="4" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <text x="408.0" y="188.0" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="10">uniform</text>
+  <circle cx="142.2" cy="108.6" r="4" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <text x="151.2" y="112.6" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">Q</text>
+  <circle cx="414.5" cy="144.1" r="4" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <text x="423.5" y="148.1" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">Q</text>
+  <text x="29.0" y="248.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">(1, 0, 0)</text>
+  <text x="227.0" y="248.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">(0, 1, 0)</text>
+  <text x="128.0" y="59.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">(0, 0, 1)</text>
+  <text x="328.9" y="237.6" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">(2, 0, 0)</text>
+  <text x="471.1" y="237.6" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">(0, 2, 0)</text>
+  <text x="400.0" y="100.9" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">(0, 0, 2)</text>
+  <line x1="236" y1="150" x2="292" y2="150" stroke="#e2e8f0" stroke-width="1.6"/>
+  <polygon points="300,150 290,145 290,155" fill="#e2e8f0"/>
+  <text x="266.0" y="141.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">zᵢ = 2√pᵢ</text>
+  <text x="128.0" y="268.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">simplex p₁ + p₂ + p₃ = 1</text>
+  <text x="400.0" y="296.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">sphere of radius 2, K = 1/4</text>
+  <line x1="26" y1="292" x2="44" y2="292" stroke="#fbbf24" stroke-width="2.4"/>
+  <text x="50.0" y="296.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold">Fisher geodesic</text>
+  <line x1="186" y1="292" x2="204" y2="292" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <text x="210.0" y="296.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5">straight segment</text>
+  <text x="516.0" y="32.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">d(P, Q) = 2 arccos Σ√(pᵢqᵢ) ≈ 1.89</text>
+</svg>
+</div>
+
+> 💡 **Worked example (three outcomes)**: in the figure, $P = (0.75, 0.2, 0.05)$ and $Q = (0.05, 0.2, 0.75)$ have $\sum_i\sqrt{p_iq_i} = 2\sqrt{0.0375} + 0.2 \approx 0.587$, so $d(P, Q) \approx 2\cdot 0.943 \approx 1.89$. The Fisher geodesic bends away from the edge $p_2 = 0$: near an edge some probability is tiny, $\frac{dp_i^2}{p_i}$ is large and distances are stretched, so the shortest path keeps clear of it.
+
+> 💡 **Gauss–Bonnet check**: for three outcomes the simplex is one eighth of a sphere of radius 2, with area $\frac18\cdot 4\pi\cdot 2^2 = 2\pi$ and three right angles. The total curvature $\frac14\cdot 2\pi = \frac{\pi}{2}$ equals the angle excess $3\cdot\frac{\pi}{2} - \pi$, as [Gauss–Bonnet](06_gauss_bonnet.html) demands.
+
+### C. The Coin on a Quarter Circle
+For $k = 2$ (a coin, with $p_1 = p$ and $p_2 = 1 - p$) the sphere is a circle of radius 2 and the simplex is a quarter of it. With $\sqrt p = \sin\alpha$,
+
+$$ds^2 = \frac{dp^2}{p(1 - p)} = 4\,d\alpha^2, \qquad d(p, q) = 2\,\big\lvert\arcsin\sqrt p - \arcsin\sqrt q\big\rvert$$
+
+The whole family, from the coin that always shows tails to the coin that always shows heads, has length $2\cdot\frac{\pi}{2} = \pi$.
+
+> 💡 **Worked example**: from $p = 0.5$ to $p = 0.9$ the Fisher distance is $2\big(\arcsin\sqrt{0.9} - \frac{\pi}{4}\big) \approx 0.93$; from $0.9$ to $0.99$ it is $\approx 0.44$, almost half as much, for a step in $p$ more than four times shorter. Near the edges every bit of probability counts.
+
+---
+
+## 🎯 4. The Cramér–Rao Bound: Geometry Limits Every Measurement
+
+### A. The Bound
+Let $\hat\theta$ be an **unbiased estimator** of a parameter $\theta$, computed from $n$ independent observations: on average it hits the true value, $\mathbb{E}_\theta[\hat\theta] = \theta$. Then its variance obeys the **Cramér–Rao bound**, found by C. R. Rao (1945) and Harald Cramér (1946):
+
+$$\operatorname{Var}_\theta(\hat\theta) \ \ge\ \frac{1}{n\,I(\theta)}$$
+
+For several parameters, $\operatorname{Cov}_\theta(\hat\theta) \succeq \frac{1}{n}\,G(\theta)^{-1}$ in the sense of matrices, where $G = (g_{ij})$ is the Fisher matrix.
+
+> 📌 **Parameter Index**:
+> * $\hat\theta$: an estimator, any rule that turns the data into a guess of $\theta$
+> * $I(\theta)$: the Fisher information of one observation (the $1 \times 1$ case of $g_{ij}$)
+> * $n$: the number of independent observations; together they carry the information $n\,I(\theta)$
+> * $A \succeq B$: the matrix $A - B$ is positive semi-definite
+
+**Why it holds: Cauchy–Schwarz.** Let $S = \sum_{k=1}^{n}\partial_\theta\log p(x_k\mid\theta)$ be the total score of the sample. It has mean $0$ and variance $n\,I(\theta)$, and since $\hat\theta$ is unbiased,
+
+$$\operatorname{Cov}(\hat\theta, S) = \int\hat\theta\;\partial_\theta p_n\,dx = \partial_\theta\,\mathbb{E}_\theta[\hat\theta] = \partial_\theta\theta = 1$$
+
+where $p_n$ is the joint density of the $n$ observations. The Cauchy–Schwarz inequality $\operatorname{Cov}(\hat\theta, S)^2 \le \operatorname{Var}(\hat\theta)\operatorname{Var}(S)$ then gives $1 \le \operatorname{Var}(\hat\theta)\cdot n\,I(\theta)$.
+
+**Geometric reading.** In Fisher units the bound says that no unbiased estimator can locate the true distribution more precisely than to about $1/\sqrt n$ in any direction: the resolution of §1.C. The **maximum-likelihood estimator** reaches the bound as $n \to \infty$ (under the usual regularity conditions), so the bound cannot be improved.
+
+> 💡 **Intuition**: the Fisher information is the curvature of the average log-likelihood at its peak. A sharply peaked likelihood pins the parameter down; a flat one leaves it vague. Cramér–Rao turns "sharp peak" into a number.
+
+### B. Worked Example: How Biased Is a Coin?
+Flip a coin $n$ times and estimate $p$ by the fraction of heads, $\hat p = h/n$, where $h$ is the number of heads. Its variance is
+
+$$\operatorname{Var}(\hat p) = \frac{p(1 - p)}{n} = \frac{1}{n\,I(p)}$$
+
+exactly the bound: the frequency of heads is an **efficient** estimator, and no cleverer unbiased rule can do better.
+
+* $n = 100$, $p = 0.5$: the standard deviation is $\sqrt{0.25/100} = 0.05$, so $\hat p$ typically lies within $0.5 \pm 0.05$.
+* $n = 100$, $p = 0.99$: the standard deviation is $\sqrt{0.0099/100} \approx 0.01$, five times smaller, because $I(0.99) \approx 101$ is about $25$ times larger than $I(0.5) = 4$.
+* For the mean of $N(\mu, \sigma^2)$ with known $\sigma$, $I = 1/\sigma^2$, and the sample mean reaches the bound $\sigma^2/n$.
+
+> 💡 **The arcsine trick**: in the Fisher coordinate $\alpha = \arcsin\sqrt p$ of §3.C the noise is the same everywhere: $\operatorname{Var}\big(\arcsin\sqrt{\hat p}\big) \approx \frac{1}{4n}$ for every $p$. Statisticians use this as a variance-stabilizing transformation; geometrically it simply measures $\hat p$ with the Fisher ruler.
+
+---
+
+## 🧭 5. The Natural Gradient: Which Way Is Really Downhill?
+
+### A. A Gradient Needs a Metric
+Training a model means minimizing a loss $L(\theta)$, typically the average negative log-likelihood of the training data. Plain gradient descent steps along $-\nabla L$. But "steepest" depends on how the length of a step is measured: $\nabla L$ only lists the rates of change $\partial_i L$, and turning them into a direction requires a metric. Plain gradient descent silently uses the Euclidean metric of whatever coordinates the model happens to have.
+
+Measure steps with the Fisher metric instead: among all small steps $d\theta$ of a fixed Fisher length, $\frac12\,d\theta^{\mathsf T}G(\theta)\,d\theta = \varepsilon$, find the one along which the linearized loss $\nabla L\cdot d\theta$ decreases most. A Lagrange multiplier gives $\nabla L + \lambda\,G\,d\theta = 0$, so the step points along $-G^{-1}\nabla L$. This is Amari's **natural gradient** (1998):
+
+$$\tilde\nabla L = G(\theta)^{-1}\,\nabla L, \qquad \theta \ \leftarrow\ \theta - \eta\,G(\theta)^{-1}\,\nabla L(\theta)$$
+
+Equivalently, each step minimizes the linearized loss plus a penalty for moving the *distribution*, $\nabla L\cdot d\theta + \frac{1}{\eta}D\big(p_\theta\,\Vert\,p_{\theta + d\theta}\big)$: the natural gradient is gradient descent on a KL leash.
+
+> 📌 **Parameter Index**:
+> * $L(\theta)$: the loss; $\nabla L$: the column of partial derivatives $\partial_i L$
+> * $G(\theta) = (g_{ij})$: the Fisher matrix of the model's distribution $p_\theta$
+> * $\eta$: the learning rate; $\tilde\nabla L$: the natural gradient
+
+Amari also proved that online learning with the natural gradient is **Fisher-efficient**: asymptotically it estimates the parameters as well as the Cramér–Rao bound of §4 allows. [Page 16](16_ai_deep_learning_geometry.html) introduced the update in two lines; this section is the geometry behind them.
+
+### B. Invariance Under Reparametrization
+Change coordinates, $\theta = \theta(\xi)$, with Jacobian matrix $J = \partial\theta/\partial\xi$. Then $\nabla_\xi L = J^{\mathsf T}\nabla_\theta L$ and $G_\xi = J^{\mathsf T}G_\theta J$, so the natural-gradient step in $\xi$ is
+
+$$d\xi = -\eta\,G_\xi^{-1}\nabla_\xi L = -\eta\,J^{-1}G_\theta^{-1}\nabla_\theta L, \qquad J\,d\xi = -\eta\,G_\theta^{-1}\nabla_\theta L$$
+
+— the same step $d\theta = J\,d\xi$ as in the old coordinates. A plain gradient step gives $J\,d\xi = -\eta\,JJ^{\mathsf T}\nabla_\theta L$ instead, which changes with the coordinates. To first order in $\eta$, the natural gradient moves the *distribution* in the same way however it is parametrized.
+
+> 💡 **Intuition**: the plain gradient asks "how fast does the loss change per unit of parameter?", the natural gradient asks "how fast does it change per unit of *distinguishable* change of the model?" Only the second question has an answer that does not depend on the units.
+
+### C. Worked Example: Fitting the Mean of a Gaussian
+Fit $\mu$ in $N(\mu, \sigma^2)$, with $\sigma$ known, to data $x_1, \dots, x_n$ with average $\bar x$. Up to a constant, the average negative log-likelihood and its derivative are
+
+$$L(\mu) = \frac{1}{2\sigma^2}\cdot\frac{1}{n}\sum_{k=1}^{n}(x_k - \mu)^2, \qquad \partial_\mu L = -\frac{\bar x - \mu}{\sigma^2}$$
+
+The Fisher information for $\mu$ is $1/\sigma^2$, so the natural gradient is $\sigma^2$ times the ordinary one:
+
+$$\tilde\nabla L = \sigma^2\,\partial_\mu L = -(\bar x - \mu)$$
+
+Start at $\mu_0 = 0$ with $\bar x = 3$ and $\eta = 0.05$:
+
+* **plain gradient, $\sigma = 0.1$**: $\mu_1 = 0.05\cdot 3/0.01 = 15$, a wild overshoot; the error $\mu - \bar x$ is multiplied by $1 - \eta/\sigma^2 = -4$ in every step, and the iteration explodes;
+* **plain gradient, $\sigma = 10$**: $\mu_1 = 0.0015$; the error shrinks by the factor $0.9995$ per step, a crawl;
+* **natural gradient, any $\sigma$**: $\mu_1 = 0.15$, and the error shrinks by the factor $0.95$ per step.
+
+The effective step of the plain gradient depends on the units of the data, that of the natural gradient does not. With $\eta = 1$ the natural gradient reaches $\bar x$ in one step: here it coincides with Newton's method, because for a log-likelihood loss the Fisher matrix is the expected Hessian.
+
+### D. Adam: a Cheap Diagonal Cousin, Not the Real Thing
+[Adam](04_ai_calculus_adam.html) (Diederik Kingma and Jimmy Ba, 2014) also rescales the gradient. It keeps running averages $\hat m_t$ of the gradients and $\hat v_t$ of their squares, coordinate by coordinate, and steps
+
+$$\theta_{t+1} = \theta_t - \frac{\eta}{\sqrt{\hat v_t} + \epsilon}\,\hat m_t$$
+
+For a log-likelihood loss the gradient of the loss of one example is minus its score, so the average of the squared per-example gradients is the diagonal of the **empirical Fisher matrix**. Adam is therefore a cheap **diagonal, square-rooted cousin** of the Fisher preconditioner, not the natural gradient itself:
+
+* it keeps only the diagonal, so it ignores the correlations between parameters;
+* it divides by $\sqrt{\hat v_t}$, the power $-\frac12$ instead of the inverse $G^{-1}$; rescale one coordinate by a factor $c$, and, measured in the original units, the plain gradient step changes by $c^2$, Adam's by $c$ and the natural gradient's not at all;
+* it squares the gradients of mini-batches of observed data, averaged over past steps, while the true Fisher matrix averages the score over the model's own predictions.
+
+Its per-coordinate scaling still repairs badly scaled coordinates at almost no cost.
+
+### E. K-FAC: a Practical Natural Gradient
+For a network with millions of parameters, $G$ has trillions of entries and cannot even be stored. **K-FAC** (Kronecker-factored approximate curvature; James Martens and Roger Grosse, 2015) keeps one block of $G$ per layer and approximates each block by a Kronecker product. For a layer $s = Wa$ with input $a$ and back-propagated gradient $g = \partial L/\partial s$, the weight gradient is $g\,a^{\mathsf T}$, and
+
+$$G_W \approx A \otimes S, \qquad A = \mathbb{E}\big[a\,a^{\mathsf T}\big], \quad S = \mathbb{E}\big[g\,g^{\mathsf T}\big], \qquad \tilde\nabla_W L \approx S^{-1}\,(\nabla_W L)\,A^{-1}$$
+
+For a layer with $d_1$ inputs and $d_2$ outputs the block $G_W$ has $(d_1d_2)^2$ entries, while $A$ and $S$ are only $d_1 \times d_1$ and $d_2 \times d_2$ and cheap to invert. K-FAC computes $g$ for labels sampled from the model itself, as the true Fisher matrix requires.
+
+> 💡 **The KL leash elsewhere**: in reinforcement learning, the natural policy gradient (Sham Kakade, 2001) and TRPO (John Schulman and co-authors, 2015) limit every update of a policy by the KL divergence between the old and the new policy, the same leash as in §5.A.
+
+---
+
+## ⚛️ 6. The Quantum Version: Fubini–Study and the Limits of Measurement
+
+### A. Quantum Fisher Information Is Four Times Fubini–Study
+A pure state $\psi_\theta$ that depends on a parameter $\theta$ (a phase, a magnetic field, a time) moves through the projective space of states, and its speed is measured by the **Fubini–Study metric** of the [quantum geometric tensor](24_qm_born_oppenheimer_berry.html) and of [projective geometry](41_projective_geometry.html). For normalized states,
+
+$$g^{FS}_{ij} = \operatorname{Re}\big\langle\partial_i\psi,\,(1 - P)\,\partial_j\psi\big\rangle, \qquad P = \lvert\psi\rangle\langle\psi\rvert$$
+
+The **quantum Fisher information**, the largest Fisher information that any measurement of the state can extract, is four times this metric; for one parameter it reads
+
+$$F^Q_{ij} = 4\,g^{FS}_{ij}, \qquad F^Q = 4\Big(\langle\partial_\theta\psi, \partial_\theta\psi\rangle - \big\lvert\langle\psi, \partial_\theta\psi\rangle\big\rvert^2\Big)$$
+
+The $4$ is the same $4$ as in §3.A. Write $\psi = \sum_k\sqrt{p_k}\,e^{i\varphi_k}\lvert k\rangle$: for real non-negative amplitudes ($\varphi_k = 0$) the state *is* the point $y = \sqrt p$ of the sphere of §3.A, and since then $\langle\psi, \partial\psi\rangle = \frac12\partial\sum_k p_k = 0$, the metric $4\,g^{FS}$ reduces exactly to the Fisher metric $\sum_k dp_k^2/p_k$. The quantum state space contains the classical simplex, and the phases add the extra directions. William Wootters (1981) found the global version: the statistical distance between two pure states is their angle in Hilbert space, $\arccos\lvert\langle\varphi, \psi\rangle\rvert$, the quantum twin of the Bhattacharyya angle and the Fubini–Study distance of page 41.
+
+### B. The Quantum Cramér–Rao Bound
+For $\nu$ repetitions of an experiment and any unbiased estimate (Carl Helstrom, 1967; Samuel Braunstein and Carlton Caves, 1994),
+
+$$\operatorname{Var}(\hat\theta) \ \ge\ \frac{1}{\nu\,F^Q(\theta)}$$
+
+Braunstein and Caves showed that $F^Q$ is the largest classical Fisher information over all measurements, so for one parameter the bound can be reached as $\nu \to \infty$. If the parameter is imprinted by a unitary, $\psi_\theta = e^{-i\theta H}\psi$, then $\partial_\theta\psi_\theta = -iH\psi_\theta$ and
+
+$$F^Q = 4\big(\langle H^2\rangle - \langle H\rangle^2\big) = 4\,(\Delta H)^2, \qquad \Delta\theta \ \ge\ \frac{1}{2\sqrt\nu\,\Delta H}$$
+
+With $\theta = t$ and $H$ the Hamiltonian ($\hbar = 1$) this is a sharp form of the time–energy uncertainty relation: a quantum clock can be read only as precisely as its spread in energy allows.
+
+### C. Standard Quantum Limit and Heisenberg Limit
+Take $N$ qubits (two-level systems such as atoms, or photons in two paths), each picking up the phase $\theta$ through $H = \frac12\sigma_z$, so that the total generator is $\sum_k\frac12\sigma_z^{(k)}$:
+
+* **independent probes**, every qubit in $(\lvert 0\rangle + \lvert 1\rangle)/\sqrt2$: the variances add up, $F^Q = N\cdot 4\cdot\frac14 = N$, and $\Delta\theta \ge 1/\sqrt N$. This is the **standard quantum limit**, or shot-noise limit.
+* **entangled probes** in the GHZ state $(\lvert 0\cdots 0\rangle + \lvert 1\cdots 1\rangle)/\sqrt2$: the two branches have generator values $\pm\frac{N}{2}$, so $\Delta H = \frac{N}{2}$, $F^Q = N^2$ and $\Delta\theta \ge 1/N$. This is the **Heisenberg limit**.
+
+For $N = 10^6$ photons that is $10^{-3}$ rad against $10^{-6}$ rad. But large entangled states are extremely fragile, and with realistic losses the gain over the standard quantum limit shrinks to a constant factor.
+
+### D. Squeezed Light in Gravitational-Wave Detectors
+LIGO, Virgo and GEO 600 read a passing gravitational wave as a tiny phase difference between the laser beams in their two arms. At high frequencies their sensitivity is limited by **shot noise**, the standard quantum limit for the photons in the beams. Carlton Caves (1981) traced this noise to the vacuum fluctuations that enter through the unused port of the interferometer, and proposed to replace that vacuum by **squeezed vacuum**: a state whose fluctuations are reduced in one quadrature (the phase) at the expense of the other (the amplitude).
+
+Squeezing the phase noise by a factor $e^{-2r}$ in variance improves the sensitivity as much as raising the laser power by the factor $e^{2r}$, without the side effects of more power. Squeezing is quoted in decibels: $3$ dB halves the noise variance, $6$ dB divides it by four.
+
+* GEO 600 was the first gravitational-wave observatory to run with squeezed light (results published in 2011).
+* Advanced LIGO and Advanced Virgo used it during their third observing run (2019–2020).
+* Since 2023 LIGO uses **frequency-dependent squeezing**: a 300-metre filter cavity rotates the squeezed quadrature with frequency, so that shot noise drops at high frequencies without raising the radiation-pressure noise at low frequencies.
+
+> 💡 **Intuition**: squeezing does not break the uncertainty principle; it moves the quantum noise out of the quadrature that is measured into the one that is not. In the language of this page, it raises the quantum Fisher information per photon.
+
+---
+
+## 🌳 7. Hyperbolic Embeddings: Trees Live in Negative Curvature
+
+### A. Exponential Room
+In a hyperbolic plane of curvature $-1$ a circle of radius $r$ has circumference and area
+
+$$C(r) = 2\pi\sinh r, \qquad A(r) = 2\pi(\cosh r - 1)$$
+
+both growing like $\pi e^r$. A tree in which every node has $b$ children has $b^r$ nodes at depth $r$, which also grows exponentially. In the Euclidean plane the circumference $2\pi r$ grows only linearly, so the leaves of a deep tree get crowded together; in the hyperbolic plane there is room for all of them at roughly equal spacing.
+
+> 💡 **Worked example**: a binary tree of depth $10$ has $2^{10} = 1024$ leaves. A Euclidean circle of radius $10$ has circumference $20\pi \approx 63$, a hyperbolic one $2\pi\sinh 10 \approx 6.9\cdot 10^4$: room for every leaf, with a gap of about $68$ between neighbours.
+
+Rik Sarkar (2011) made this precise: every tree can be drawn in the hyperbolic plane so that, up to a common scale factor, all distances between its nodes are preserved within a factor $1 + \varepsilon$, for any $\varepsilon > 0$. No Euclidean space can do this for all trees: for large complete binary trees the distortion must grow without bound.
+
+### B. Poincaré Embeddings
+Maximilian Nickel and Douwe Kiela (2017) turned this into a machine-learning method: every word of a hierarchy, such as the nouns of WordNet (mammal → carnivore → dog → …), becomes a point of the Poincaré ball, with the distance
+
+$$d(x, y) = \operatorname{arccosh}\Big(1 + \frac{2\,\lVert x - y\rVert^2}{\big(1 - \lVert x\rVert^2\big)\big(1 - \lVert y\rVert^2\big)}\Big)$$
+
+General concepts settle near the centre and specific ones near the boundary, where there is exponentially much room. In their experiments a 5-dimensional Poincaré embedding of the WordNet noun hierarchy reconstructed it better than Euclidean embeddings with up to 200 dimensions; a careful reproduction by Bansal and Benton (2021) found that well-tuned Euclidean embeddings catch up once they have about 50 dimensions, so hyperbolic space wins mainly when only a few dimensions are available.
+
+Training uses the idea of §5: the metric of the ball is $\big(\frac{2}{1 - \lVert x\rVert^2}\big)^2$ times the Euclidean one, so the Euclidean gradient is multiplied by the inverse factor $\frac{(1 - \lVert x\rVert^2)^2}{4}$, a natural gradient in the Poincaré ball.
+
+> 💡 **Back to the bell curves**: the Gaussian half-plane of §2 has the same exponential room near its boundary: the distance between $N(0, \sigma^2)$ and $N(1, \sigma^2)$ grows like $2\sqrt2\ln\frac{1}{\sigma}$ as $\sigma \to 0$. Escher's fish on the [Poincaré disk](02_poincare_curves.html), shrinking toward the rim, show the same room.
+
+---
+
+## 📊 8. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Fisher metric | $g_{ij} = \mathbb{E}_\theta[\partial_i\log p\,\partial_j\log p]$ | information carried by one observation |
+| KL divergence | $D(p_\theta\Vert p_{\theta + d\theta}) \approx \frac12 g_{ij}\,d\theta^id\theta^j$ | distance = distinguishability |
+| Invariance | $\tilde g_{ab} = \frac{\partial\theta^i}{\partial\xi^a}\frac{\partial\theta^j}{\partial\xi^b}g_{ij}$ | independent of the labels (Chentsov) |
+| Gaussians | $ds^2 = \frac{d\mu^2 + 2\,d\sigma^2}{\sigma^2}$, $K = -\frac12$ | hyperbolic plane; geodesics are half-ellipses |
+| Equal means | $d = \sqrt2\ln\frac{\sigma_2}{\sigma_1}$ | doubling the width costs $0.98$ |
+| Categorical | $d(p, q) = 2\arccos\sum_i\sqrt{p_iq_i}$ | sphere of radius $2$, $K = \frac14$ |
+| Coin | $I(p) = \frac{1}{p(1 - p)}$ | quarter circle of length $\pi$ |
+| Cramér–Rao | $\operatorname{Var}(\hat\theta) \ge \frac{1}{n\,I(\theta)}$ | resolution $1/\sqrt n$ in Fisher units |
+| Natural gradient | $\theta \leftarrow \theta - \eta\,G^{-1}\nabla L$ | steepest descent, independent of coordinates |
+| Adam | $\theta \leftarrow \theta - \frac{\eta}{\sqrt{\hat v} + \epsilon}\,\hat m$ | diagonal, square-rooted cousin |
+| K-FAC | $G_W \approx A \otimes S$ | practical natural gradient for networks |
+| Quantum Fisher | $F^Q = 4\,g^{FS}$, $\Delta\theta \ge \frac{1}{\sqrt{\nu F^Q}}$ | $1/\sqrt N$ versus $1/N$ |
+| Hyperbolic circle | $C(r) = 2\pi\sinh r$ | room for trees |
+
+---
+
+## 🧪 9. Check Your Understanding
+
+* What is the Fisher information of a fair coin, and of a coin with $p = 0.9$? — *$I(\frac12) = \frac{1}{\frac12\cdot\frac12} = 4$ and $I(0.9) = \frac{1}{0.9\cdot 0.1} \approx 11.1$.*
+* What is the Fisher distance between $N(5, 1)$ and $N(5, 9)$? — *The means are equal and $\sigma$ grows from $1$ to $3$ (the $9$ is the variance), so $d = \sqrt2\ln 3 \approx 1.55$.*
+* For $N(\mu, \sigma^2)$ with $\sigma = 3$, the loss has $\partial_\mu L = 0.2$. What are the ordinary and the natural gradient? — *$0.2$ and $\sigma^2\cdot 0.2 = 1.8$: a wide bell must move further in $\mu$ to change noticeably.*
+* A coin with $p$ close to $\frac12$ is flipped $400$ times. What is the smallest possible standard deviation of an unbiased estimate of $p$? — *$\sqrt{1/(n\,I)} = \sqrt{1/1600} = 0.025$, reached by the frequency of heads.*
+* What is the Fisher distance between the uniform distribution on three outcomes and the sure outcome $(1, 0, 0)$? — *$\sum_i\sqrt{p_iq_i} = \frac{1}{\sqrt3}$, so $d = 2\arccos\frac{1}{\sqrt3} \approx 1.91$.*
+* With $N = 10^4$ qubits, what phase precision do the standard quantum limit and the Heisenberg limit allow in one run? — *$1/\sqrt N = 10^{-2}$ rad and $1/N = 10^{-4}$ rad.*
+
+> 🔗 **Connections on this site**: [Poincaré disk & Escher](02_poincare_curves.html) · [Calculus & Adam](04_ai_calculus_adam.html) · [Deep learning geometry](16_ai_deep_learning_geometry.html) · [Berry phase & quantum geometric tensor](24_qm_born_oppenheimer_berry.html) · [Covariant derivative & Riemann tensor](38_dg_covariant_riemann.html) · [Projective geometry](41_projective_geometry.html).
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🧠 Информациона геометрија: расподеле вероватноће као закривљен простор — и како машине уче
+
+> 🧭 **Део V · Мостови** — како фамилије расподела вероватноће чине закривљене просторе и како њихова геометрија ограничава свако мерење и усмерава машинско учење и квантне сензоре. Почните од [мапе мостова](43_bridges_map.html).
+
+Временска прогноза каже „70% кише“, језички модел даје вероватноћу свакој могућој следећој речи, а свако мерење долази са звонастом кривом грешака. Свака од ових ствари је тачка у простору расподела вероватноће, а тај простор има природну геометрију: растојање између две расподеле мери колико их је тешко разликовати на основу података. Роналд Фишер (Ronald Fisher) пронашао је кључну величину двадесетих година XX века, Рао (C. R. Rao) ју је 1945. протумачио као Риманову (Riemann) метрику, а Шуничи Амари (Shun-ichi Amari) претворио је ту идеју у област **информационе геометрије**. Ова страница показује да звонасте криве чине хиперболичку раван, а расподеле на коначно много исхода сферу, и да иста геометрија ограничава прецизност сваког мерења, говори неуронској мрежи који је смер заиста низбрдо и враћа се у квантној механици као Фубини–Студијева (Fubini–Study) метрика.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Расподела вероватноће** $p(x)$: ненегативна, са укупном вероватноћом $1$; **очекивање** $\mathbb{E}[f] = \int f(x)\,p(x)\,dx$ је просечна вредност од $f$ (збир када исхода има коначно много).
+* **Логаритам веродостојности и скор**: $\log p(x\mid\theta)$ посматран као функција параметара $\theta$; његови парцијални изводи $\partial_i\log p$ чине **скор** (score).
+* **Риманова метрика** $ds^2 = g_{ij}\,d\theta^i d\theta^j$ (по поновљеним индексима се сабира): правило за дужину малих корака, из кога произлазе растојања, геодезијске линије и кривина ([коваријантни извод и Риманов тензор](38_dg_covariant_riemann.html)).
+* **Хиперболичка раван и сфера**: површи константне негативне и константне позитивне кривине ([Поенкареови (Poincaré) модели](02_poincare_curves.html)).
+* **Кулбак–Лајблерова (Kullback–Leibler) дивергенција** $D(p\,\Vert\,q)$: просечна вредност од $\log(p/q)$, несиметрична мера тога колико су две расподеле различите.
+* **Прекондиционирани градијентни спуст**: $\theta \leftarrow \theta - \eta\,P\,\nabla L$, где матрица $P$ преобликује корак ([Adam](04_ai_calculus_adam.html)).
+* **Чиста квантна стања**: јединични вектори до на фазни фактор, тј. тачке пројективног простора ([пројективна геометрија](41_projective_geometry.html)).
+
+---
+
+## 🗺️ 1. Фамилија расподела је многострукост
+
+### А. Параметри су координате
+**Статистички модел** је фамилија расподела $p(x\mid\theta)$ означених параметрима $\theta = (\theta^1, \dots, \theta^n)$. Свака вредност $\theta$ је једна расподела, па је фамилија $n$-димензионална многострукост $\mathcal{S}$, **статистичка многострукост**, а $\theta$ су координате на њој:
+
+* новчић који пада на главу са вероватноћом $p$: дуж, $0 < p < 1$;
+* нормалне расподеле $N(\mu, \sigma^2)$: полураван тачака $(\mu, \sigma)$ са $\sigma > 0$ (§2);
+* све расподеле на $k$ исхода: симплекс димензије $k - 1$ (§3);
+* неуронска мрежа која даје вероватноће $p(y\mid x, w)$: по једна тачка за сваки вектор тежина $w$, многострукост са милионима димензија (§5).
+
+Иста фамилија може се означити на много начина: новчић са $p$ или својим логаритмом шансе $\log\frac{p}{1 - p}$, звонаста крива са $(\mu, \sigma)$ или са $(\mu, \sigma^2)$. Геометрија која нешто вреди не сме да зависи од ознака.
+
+### Б. Фишерова информациона метрика
+**Скор** $\partial_i\log p(x\mid\theta)$, где је $\partial_i = \partial/\partial\theta^i$, говори колико снажно логаритам вероватноће посматраног исхода $x$ реагује на параметар $\theta^i$. У просеку он је нула:
+
+$$\mathbb{E}_\theta\big[\partial_i\log p\big] = \int\frac{\partial_i p}{p}\,p\,dx = \partial_i\int p\,dx = \partial_i 1 = 0$$
+
+**Фишерова информациона метрика** је матрица коваријансе скора:
+
+$$g_{ij}(\theta) = \mathbb{E}_\theta\big[\partial_i\log p\;\partial_j\log p\big] = -\,\mathbb{E}_\theta\big[\partial_i\partial_j\log p\big]$$
+
+Речима: $g_{ij}$ мери колико информације о параметрима носи једно опажање. Ако мала промена $\theta$ много мења вероватноће типичних исхода, подаци брзо откривају $\theta$ и $g$ је велико. Други облик, минус просечни хесијан логаритма веродостојности, добија се још једним диференцирањем идентитета о нултој средњој вредности. Као матрица коваријансе, $g$ је симетрична и позитивно семидефинитна; позитивно је дефинитна све док ниједан правац промене $\theta$ не оставља расподелу непромењеном.
+
+> 📌 **Индекс параметара**:
+> * $p(x\mid\theta)$: вероватноћа (или густина вероватноће) исхода $x$ при параметрима $\theta$
+> * $\mathbb{E}_\theta$: просек по исходима $x$ извученим из $p(x\mid\theta)$
+> * $\partial_i\log p$: скор у правцу $\theta^i$
+> * $g_{ij}(\theta)$: Фишерова информациона матрица, употребљена као метрички тензор: $ds^2 = g_{ij}\,d\theta^i d\theta^j$
+
+> 💡 **Решен пример (новчић)**: једно бацање даје $x = 1$ (глава) са вероватноћом $p$ и $x = 0$ са вероватноћом $1 - p$. Скор је $\frac{1}{p}$ за главу и $-\frac{1}{1 - p}$ за писмо, па је Фишерова информација $I(p) = p\cdot\frac{1}{p^2} + (1 - p)\cdot\frac{1}{(1 - p)^2} = \frac{1}{p(1 - p)}$. Правилан новчић има $I = 4$, новчић са $p = 0.99$ има $I \approx 101$: код готово сигурног новчића једно писмо је велика вест.
+
+### В. Растојање = разлучивост: Кулбак–Лајблерова дивергенција
+Колико се разликују две расподеле $p$ и $q$? Соломон Кулбак и Ричард Лајблер (1951) мерили су то просечним логаритмом количника веродостојности:
+
+$$D(p\,\Vert\,q) = \mathbb{E}_p\Big[\log\frac{p(x)}{q(x)}\Big] = \int p(x)\,\log\frac{p(x)}{q(x)}\,dx \ \ge\ 0$$
+
+То је просечан доказ по опажању који подаци извучени из $p$ пружају против $q$, и он је нула само за $q = p$. То није растојање (није симетрично и за њега не важи неједнакост троугла), али за суседне расподеле постаје растојање. Развијмо $\log p_{\theta + d\theta}$ до другог реда: члан првог реда у просеку је нула, јер скор има средњу вредност нула, а оно што остаје је Фишерова метрика:
+
+$$D\big(p_\theta\,\Vert\,p_{\theta + d\theta}\big) = \tfrac12\,g_{ij}(\theta)\,d\theta^i d\theta^j + O\big(\lvert d\theta\rvert^3\big)$$
+
+Замена два аргумента даје исти водећи члан. Дакле, Фишерова метрика је **инфинитезимална KL дивергенција**: половина квадрата Фишерове дужине малог корака је информација која се губи када се $p_{\theta + d\theta}$ употреби уместо $p_\theta$.
+
+**Зашто „разлучивост“?** Са $n$ независних опажања докази се сабирају у $n\,D \approx \frac{n}{2}\,ds^2$, а две расподеле могу се поуздано разликовати чим је то реда величине $1$:
+
+$$n\,ds^2 \gtrsim 1 \quad\Longleftrightarrow\quad ds \gtrsim \frac{1}{\sqrt n}$$
+
+Фишерова метрика мери растојања у јединицама статистичке резолуције: $n$ узорака разлучује Фишерова растојања од око $1/\sqrt n$.
+
+> 💡 **Решен пример**: правилан новчић према новчићу са $p = 0.51$. Овде је $D = 0.00020004$, а $\frac12 I\,dp^2 = \frac12\cdot 4\cdot 0.01^2 = 0.0002$. Фишерово растојање је $ds = \sqrt{4}\cdot 0.01 = 0.02$, па је потребно око $1/ds^2 = 2500$ бацања да би се новчићи разликовали, и заиста, после $2500$ бацања учесталост глава и даље варира за око $\pm 0.01$.
+
+### Г. Зашто баш ова метрика? Инваријантност и Ченцовљева теорема
+**Репараметризација.** Ако се иста фамилија опише новим параметрима $\xi$, са $\theta = \theta(\xi)$, правило ланца претвара скор у $\frac{\partial\theta^i}{\partial\xi^a}\,\partial_i\log p$, па је
+
+$$\tilde g_{ab}(\xi) = \frac{\partial\theta^i}{\partial\xi^a}\,\frac{\partial\theta^j}{\partial\xi^b}\;g_{ij}(\theta)$$
+
+— тачно онако како метрички тензор мора да се трансформише. Дужина $ds$ корака иста је у сваком координатном систему, па дужине, геодезијске линије и кривина припадају фамилији расподела, а не њеним ознакама.
+
+> 💡 **Пример**: за новчић у логаритму шансе $\lambda = \log\frac{p}{1 - p}$ имамо $dp = p(1 - p)\,d\lambda$, па је $ds^2 = \frac{dp^2}{p(1 - p)} = p(1 - p)\,d\lambda^2$. Формула изгледа другачије, дужине су исте.
+
+**Прекодирање података.** Метрика остаје иста и када се подаци прекодирају без губитка информације: када се $x$ замени инвертибилном функцијом од $x$ или **довољном статистиком**, као што је број глава уместо целог низа бацања. Одбацивање информације, с друге стране, може метрику само да смањи.
+
+> 🎯 **Ченцовљева теорема** (Николај Ченцов (Nikolai Chentsov), 1972), неформално: доделимо сваком симплексу расподела на $k$ исхода ($k = 2, 3, \dots$) Риманову метрику и захтевајмо да се метрике слажу при сваком прекодирању које дели исходе на подисходе у сталним размерама, прекодирању које нити додаје нити одузима информацију. Тада су све те метрике Фишерова метрика, до на један заједнички константни фактор.
+
+Дакле, Фишерова метрика није један избор међу многима: то је геометрија коју бира сама статистика. Каснији радови проширили су теорему и изван случаја коначно много исхода.
+
+---
+
+## 🔔 2. Гаусове расподеле чине хиперболичку раван
+
+### А. Фишерова метрика за $N(\mu, \sigma^2)$
+Нормална расподела са средњом вредношћу $\mu$ и стандардном девијацијом $\sigma$ има
+
+$$\log p(x\mid\mu, \sigma) = -\log\sqrt{2\pi} - \log\sigma - \frac{(x - \mu)^2}{2\sigma^2}$$
+
+Изражена преко стандардизоване променљиве $z = (x - \mu)/\sigma$, која има средњу вредност $0$ и варијансу $1$, два скора су
+
+$$\partial_\mu\log p = \frac{z}{\sigma}, \qquad \partial_\sigma\log p = \frac{z^2 - 1}{\sigma}$$
+
+Моменти $\mathbb{E}[z^2] = 1$, $\mathbb{E}[z^3] = 0$ и $\mathbb{E}[z^4] = 3$ дају $g_{\mu\mu} = \frac{1}{\sigma^2}$, $g_{\mu\sigma} = \frac{\mathbb{E}[z^3 - z]}{\sigma^2} = 0$ и $g_{\sigma\sigma} = \frac{\mathbb{E}[(z^2 - 1)^2]}{\sigma^2} = \frac{3 - 2 + 1}{\sigma^2}$. Отуда
+
+$$g = \begin{pmatrix} 1/\sigma^2 & 0 \\ 0 & 2/\sigma^2 \end{pmatrix}, \qquad ds^2 = \frac{d\mu^2 + 2\,d\sigma^2}{\sigma^2}$$
+
+Померање средње вредности за $d\mu$ кошта $d\mu/\sigma$: померања се мере у јединицама сопствене ширине звона, па је померање уског звона за $1$ велика промена, док померање широког звона за $1$ једва да има значаја. Промена ширине кошта $\sqrt2\,d\sigma/\sigma$: рачунају се само релативне промене ширине.
+
+> 💡 **Интуиција**: лењир се скраћује када $\sigma \to 0$, по истом правилу као у Поенкареовој полуравни, где је $ds = \frac{\lvert dz\rvert}{y}$. Права $\sigma = 0$ савршено оштрих расподела бесконачно је далеко.
+
+### Б. Кривина $K = -\frac12$
+Сменимо $\mu = \sqrt2\,u$:
+
+$$ds^2 = \frac{2\,du^2 + 2\,d\sigma^2}{\sigma^2} = 2\cdot\frac{du^2 + d\sigma^2}{\sigma^2}$$
+
+Разломак је тачно метрика Поенкареове горње полуравни, кривине $-1$ ([Поенкареови модели](02_poincare_curves.html)). Множење метрике константом $c$ издужује све дужине $\sqrt c$ пута и дели кривину са $c$, па Гаусова (Gauss) фамилија има константну кривину $K = -\frac12$.
+
+Рецепт са [странице 38](38_dg_covariant_riemann.html) то потврђује. Ненулти Кристофелови (Christoffel) симболи су
+
+$$\Gamma^\mu_{\mu\sigma} = \Gamma^\mu_{\sigma\mu} = -\frac{1}{\sigma}, \qquad \Gamma^\sigma_{\mu\mu} = \frac{1}{2\sigma}, \qquad \Gamma^\sigma_{\sigma\sigma} = -\frac{1}{\sigma}$$
+
+и они дају $R^\mu{}_{\sigma\mu\sigma} = -\partial_\sigma\Gamma^\mu_{\mu\sigma} + \Gamma^\mu_{\mu\sigma}\Gamma^\sigma_{\sigma\sigma} - \Gamma^\mu_{\sigma\mu}\Gamma^\mu_{\mu\sigma} = -\frac{1}{\sigma^2} + \frac{1}{\sigma^2} - \frac{1}{\sigma^2} = -\frac{1}{\sigma^2}$, па је
+
+$$K = \frac{g_{\mu\mu}\,R^\mu{}_{\sigma\mu\sigma}}{g_{\mu\mu}\,g_{\sigma\sigma}} = \frac{-1/\sigma^2}{2/\sigma^2} = -\frac12$$
+
+Компонента Римановог тензора иста је као за Поенкареову полураван на страници 38, $-1/y^2$, али је $g_{\sigma\sigma}$ двоструко веће, па се кривина преполовљава.
+
+> 🎯 **Звонасте криве, мерене тиме колико добро их подаци разликују, чине хиперболичку раван кривине $-\frac12$.** Поенкареова геометрија улази у статистику непозвана.
+
+### В. Растојања
+Формула за растојање у полуравни преноси се, уз $u = \mu/\sqrt2$ и све дужине помножене са $\sqrt2$:
+
+$$d\big(N(\mu_1, \sigma_1^2),\,N(\mu_2, \sigma_2^2)\big) = \sqrt2\,\operatorname{arccosh}\Big(1 + \frac{(\mu_1 - \mu_2)^2 + 2(\sigma_1 - \sigma_2)^2}{4\,\sigma_1\sigma_2}\Big)$$
+
+Ово је **Фишер–Раово растојање**: дужина најкраћег пута кроз фамилију, мерена у јединицама разлучивости.
+
+> 💡 **Решен пример (иста средња вредност)**: $N(0, 1)$ и $N(0, 4)$, тј. $\sigma$ расте од $1$ до $2$. Вертикална права $\mu = 0$ је геодезијска линија, па је растојање $\int_1^2\frac{\sqrt2\,d\sigma}{\sigma} = \sqrt2\ln 2 \approx 0.98$. Формула се слаже: $\operatorname{arccosh}\big(1 + \frac{2}{8}\big) = \operatorname{arccosh}\frac54 = \ln 2$. Удвостручавање ширине увек кошта $0.98$, од $\sigma = 1$ до $2$ исто као од $1000$ до $2000$.
+
+### Г. Геодезијске линије су полуелипсе
+У полуравни $(u, \sigma)$ геодезијске линије су вертикалне праве и полукружнице са центром на граници. Враћањем на $\mu = \sqrt2\,u$ полукружница $(u - c)^2 + \sigma^2 = R^2$ постаје
+
+$$\frac{(\mu - m)^2}{2R^2} + \frac{\sigma^2}{R^2} = 1, \qquad \sigma > 0, \quad m = \sqrt2\,c$$
+
+— полуелипса са центром на $\mu$-оси, $\sqrt2$ пута шира него што је висока. Фишерове геодезијске линије су ове полуелипсе и вертикалне праве константне средње вредности.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24.0" y="32.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">ГАУСОВЕ РАСПОДЕЛЕ N(μ, σ²) КАО ТАЧКЕ (μ, σ)</text>
+  <text x="24.0" y="51.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">Фишерова метрика: ds² = (dμ² + 2 dσ²) / σ²</text>
+  <text x="516.0" y="32.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="end">хиперболичка раван, K = −1/2</text>
+  <line x1="28.0" y1="288" x2="522.7" y2="288" stroke="#64748b" stroke-width="1.2"/>
+  <line x1="34.0" y1="292" x2="34.0" y2="84.5" stroke="#64748b" stroke-width="1.2"/>
+  <text x="526.7" y="292.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">μ</text>
+  <text x="30.0" y="78.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">σ</text>
+  <line x1="108.0" y1="288" x2="108.0" y2="292" stroke="#64748b" stroke-width="1"/>
+  <text x="108.0" y="303.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">−3</text>
+  <line x1="182.0" y1="288" x2="182.0" y2="292" stroke="#64748b" stroke-width="1"/>
+  <text x="182.0" y="303.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">−2</text>
+  <line x1="256.0" y1="288" x2="256.0" y2="292" stroke="#64748b" stroke-width="1"/>
+  <text x="256.0" y="303.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">−1</text>
+  <line x1="330.0" y1="288" x2="330.0" y2="292" stroke="#64748b" stroke-width="1"/>
+  <text x="330.0" y="303.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0</text>
+  <line x1="404.0" y1="288" x2="404.0" y2="292" stroke="#64748b" stroke-width="1"/>
+  <text x="404.0" y="303.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">1</text>
+  <line x1="478.0" y1="288" x2="478.0" y2="292" stroke="#64748b" stroke-width="1"/>
+  <text x="478.0" y="303.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">2</text>
+  <line x1="30.0" y1="214.0" x2="34.0" y2="214.0" stroke="#64748b" stroke-width="1"/>
+  <text x="26.0" y="218.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1</text>
+  <line x1="30.0" y1="140.0" x2="34.0" y2="140.0" stroke="#64748b" stroke-width="1"/>
+  <text x="26.0" y="144.0" fill="#64748b" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">2</text>
+  <path d="M 155.1 288.0 L 155.1 287.3 L 155.1 286.7 L 155.0 286.0 L 154.9 285.4 L 154.9 284.7 L 154.8 284.1 L 154.6 283.4 L 154.5 282.8 L 154.4 282.1 L 154.2 281.5 L 154.0 280.9 L 153.8 280.2 L 153.6 279.6 L 153.3 279.0 L 153.1 278.3 L 152.8 277.7 L 152.5 277.1 L 152.2 276.5 L 151.9 275.9 L 151.5 275.3 L 151.1 274.7 L 150.8 274.1 L 150.4 273.5 L 150.0 272.9 L 149.5 272.3 L 149.1 271.7 L 148.6 271.2 L 148.2 270.6 L 147.7 270.0 L 147.2 269.5 L 146.6 269.0 L 146.1 268.4 L 145.5 267.9 L 145.0 267.4 L 144.4 266.9 L 143.8 266.4 L 143.2 265.9 L 142.6 265.4 L 141.9 264.9 L 141.3 264.5 L 140.6 264.0 L 140.0 263.5 L 139.3 263.1 L 138.6 262.7 L 137.9 262.3 L 137.2 261.8 L 136.4 261.4 L 135.7 261.1 L 134.9 260.7 L 134.2 260.3 L 133.4 260.0 L 132.6 259.6 L 131.8 259.3 L 131.0 258.9 L 130.2 258.6 L 129.4 258.3 L 128.6 258.0 L 127.7 257.8 L 126.9 257.5 L 126.0 257.2 L 125.2 257.0 L 124.3 256.8 L 123.4 256.5 L 122.6 256.3 L 121.7 256.1 L 120.8 256.0 L 119.9 255.8 L 119.0 255.6 L 118.1 255.5 L 117.2 255.3 L 116.3 255.2 L 115.4 255.1 L 114.5 255.0 L 113.5 254.9 L 112.6 254.9 L 111.7 254.8 L 110.8 254.8 L 109.8 254.7 L 108.9 254.7 L 108.0 254.7 L 107.1 254.7 L 106.2 254.7 L 105.2 254.8 L 104.3 254.8 L 103.4 254.9 L 102.5 254.9 L 101.5 255.0 L 100.6 255.1 L 99.7 255.2 L 98.8 255.3 L 97.9 255.5 L 97.0 255.6 L 96.1 255.8 L 95.2 256.0 L 94.3 256.1 L 93.4 256.3 L 92.6 256.5 L 91.7 256.8 L 90.8 257.0 L 90.0 257.2 L 89.1 257.5 L 88.3 257.8 L 87.4 258.0 L 86.6 258.3 L 85.8 258.6 L 85.0 258.9 L 84.2 259.3 L 83.4 259.6 L 82.6 260.0 L 81.8 260.3 L 81.1 260.7 L 80.3 261.1 L 79.6 261.4 L 78.8 261.8 L 78.1 262.3 L 77.4 262.7 L 76.7 263.1 L 76.0 263.5 L 75.4 264.0 L 74.7 264.5 L 74.1 264.9 L 73.4 265.4 L 72.8 265.9 L 72.2 266.4 L 71.6 266.9 L 71.0 267.4 L 70.5 267.9 L 69.9 268.4 L 69.4 269.0 L 68.8 269.5 L 68.3 270.0 L 67.8 270.6 L 67.4 271.2 L 66.9 271.7 L 66.5 272.3 L 66.0 272.9 L 65.6 273.5 L 65.2 274.1 L 64.9 274.7 L 64.5 275.3 L 64.1 275.9 L 63.8 276.5 L 63.5 277.1 L 63.2 277.7 L 62.9 278.3 L 62.7 279.0 L 62.4 279.6 L 62.2 280.2 L 62.0 280.9 L 61.8 281.5 L 61.6 282.1 L 61.5 282.8 L 61.4 283.4 L 61.2 284.1 L 61.1 284.7 L 61.1 285.4 L 61.0 286.0 L 60.9 286.7 L 60.9 287.3 L 60.9 288.0" fill="none" stroke="#a855f7" stroke-opacity="0.45" stroke-width="1.3"/>
+  <path d="M 313.6 288.0 L 313.5 287.2 L 313.5 286.4 L 313.5 285.6 L 313.4 284.8 L 313.3 284.0 L 313.2 283.2 L 313.0 282.4 L 312.8 281.6 L 312.7 280.8 L 312.5 280.1 L 312.2 279.3 L 312.0 278.5 L 311.7 277.7 L 311.4 277.0 L 311.1 276.2 L 310.7 275.4 L 310.4 274.7 L 310.0 273.9 L 309.6 273.2 L 309.2 272.4 L 308.7 271.7 L 308.3 271.0 L 307.8 270.2 L 307.3 269.5 L 306.8 268.8 L 306.2 268.1 L 305.7 267.4 L 305.1 266.7 L 304.5 266.1 L 303.9 265.4 L 303.2 264.7 L 302.6 264.1 L 301.9 263.4 L 301.2 262.8 L 300.5 262.2 L 299.8 261.6 L 299.0 261.0 L 298.3 260.4 L 297.5 259.8 L 296.7 259.2 L 295.9 258.7 L 295.1 258.1 L 294.2 257.6 L 293.4 257.1 L 292.5 256.5 L 291.6 256.0 L 290.7 255.5 L 289.8 255.1 L 288.9 254.6 L 288.0 254.2 L 287.0 253.7 L 286.1 253.3 L 285.1 252.9 L 284.1 252.5 L 283.1 252.1 L 282.1 251.7 L 281.1 251.4 L 280.1 251.0 L 279.1 250.7 L 278.0 250.4 L 277.0 250.1 L 275.9 249.8 L 274.9 249.5 L 273.8 249.3 L 272.7 249.1 L 271.6 248.8 L 270.5 248.6 L 269.4 248.4 L 268.3 248.2 L 267.2 248.1 L 266.1 247.9 L 265.0 247.8 L 263.9 247.7 L 262.8 247.6 L 261.6 247.5 L 260.5 247.4 L 259.4 247.4 L 258.3 247.3 L 257.1 247.3 L 256.0 247.3 L 254.9 247.3 L 253.7 247.3 L 252.6 247.4 L 251.5 247.4 L 250.4 247.5 L 249.2 247.6 L 248.1 247.7 L 247.0 247.8 L 245.9 247.9 L 244.8 248.1 L 243.7 248.2 L 242.6 248.4 L 241.5 248.6 L 240.4 248.8 L 239.3 249.1 L 238.2 249.3 L 237.1 249.5 L 236.1 249.8 L 235.0 250.1 L 234.0 250.4 L 232.9 250.7 L 231.9 251.0 L 230.9 251.4 L 229.9 251.7 L 228.9 252.1 L 227.9 252.5 L 226.9 252.9 L 225.9 253.3 L 225.0 253.7 L 224.0 254.2 L 223.1 254.6 L 222.2 255.1 L 221.3 255.5 L 220.4 256.0 L 219.5 256.5 L 218.6 257.1 L 217.8 257.6 L 216.9 258.1 L 216.1 258.7 L 215.3 259.2 L 214.5 259.8 L 213.7 260.4 L 213.0 261.0 L 212.2 261.6 L 211.5 262.2 L 210.8 262.8 L 210.1 263.4 L 209.4 264.1 L 208.8 264.7 L 208.1 265.4 L 207.5 266.1 L 206.9 266.7 L 206.3 267.4 L 205.8 268.1 L 205.2 268.8 L 204.7 269.5 L 204.2 270.2 L 203.7 271.0 L 203.3 271.7 L 202.8 272.4 L 202.4 273.2 L 202.0 273.9 L 201.6 274.7 L 201.3 275.4 L 200.9 276.2 L 200.6 277.0 L 200.3 277.7 L 200.0 278.5 L 199.8 279.3 L 199.5 280.1 L 199.3 280.8 L 199.2 281.6 L 199.0 282.4 L 198.8 283.2 L 198.7 284.0 L 198.6 284.8 L 198.5 285.6 L 198.5 286.4 L 198.5 287.2 L 198.4 288.0" fill="none" stroke="#a855f7" stroke-opacity="0.45" stroke-width="1.3"/>
+  <path d="M 489.6 288.0 L 489.6 287.3 L 489.6 286.5 L 489.5 285.8 L 489.5 285.1 L 489.4 284.4 L 489.3 283.7 L 489.1 282.9 L 489.0 282.2 L 488.8 281.5 L 488.6 280.8 L 488.4 280.1 L 488.2 279.4 L 487.9 278.7 L 487.7 278.0 L 487.4 277.3 L 487.1 276.6 L 486.7 275.9 L 486.4 275.2 L 486.0 274.5 L 485.6 273.8 L 485.2 273.2 L 484.8 272.5 L 484.4 271.9 L 483.9 271.2 L 483.4 270.6 L 483.0 269.9 L 482.4 269.3 L 481.9 268.7 L 481.4 268.1 L 480.8 267.4 L 480.2 266.8 L 479.6 266.3 L 479.0 265.7 L 478.4 265.1 L 477.7 264.5 L 477.1 264.0 L 476.4 263.4 L 475.7 262.9 L 475.0 262.4 L 474.3 261.8 L 473.6 261.3 L 472.8 260.8 L 472.1 260.3 L 471.3 259.9 L 470.5 259.4 L 469.7 258.9 L 468.9 258.5 L 468.1 258.1 L 467.2 257.6 L 466.4 257.2 L 465.5 256.8 L 464.6 256.5 L 463.8 256.1 L 462.9 255.7 L 462.0 255.4 L 461.1 255.0 L 460.1 254.7 L 459.2 254.4 L 458.3 254.1 L 457.3 253.8 L 456.4 253.5 L 455.4 253.3 L 454.4 253.0 L 453.5 252.8 L 452.5 252.6 L 451.5 252.4 L 450.5 252.2 L 449.5 252.0 L 448.5 251.9 L 447.5 251.7 L 446.5 251.6 L 445.5 251.5 L 444.5 251.3 L 443.5 251.3 L 442.4 251.2 L 441.4 251.1 L 440.4 251.1 L 439.4 251.0 L 438.3 251.0 L 437.3 251.0 L 436.3 251.0 L 435.2 251.0 L 434.2 251.1 L 433.2 251.1 L 432.2 251.2 L 431.1 251.3 L 430.1 251.3 L 429.1 251.5 L 428.1 251.6 L 427.1 251.7 L 426.1 251.9 L 425.1 252.0 L 424.1 252.2 L 423.1 252.4 L 422.1 252.6 L 421.1 252.8 L 420.2 253.0 L 419.2 253.3 L 418.2 253.5 L 417.3 253.8 L 416.3 254.1 L 415.4 254.4 L 414.5 254.7 L 413.5 255.0 L 412.6 255.4 L 411.7 255.7 L 410.8 256.1 L 410.0 256.5 L 409.1 256.8 L 408.2 257.2 L 407.4 257.6 L 406.5 258.1 L 405.7 258.5 L 404.9 258.9 L 404.1 259.4 L 403.3 259.9 L 402.5 260.3 L 401.8 260.8 L 401.0 261.3 L 400.3 261.8 L 399.6 262.4 L 398.9 262.9 L 398.2 263.4 L 397.5 264.0 L 396.9 264.5 L 396.2 265.1 L 395.6 265.7 L 395.0 266.3 L 394.4 266.8 L 393.8 267.4 L 393.2 268.1 L 392.7 268.7 L 392.2 269.3 L 391.6 269.9 L 391.2 270.6 L 390.7 271.2 L 390.2 271.9 L 389.8 272.5 L 389.4 273.2 L 389.0 273.8 L 388.6 274.5 L 388.2 275.2 L 387.9 275.9 L 387.5 276.6 L 387.2 277.3 L 386.9 278.0 L 386.7 278.7 L 386.4 279.4 L 386.2 280.1 L 386.0 280.8 L 385.8 281.5 L 385.6 282.2 L 385.5 282.9 L 385.3 283.7 L 385.2 284.4 L 385.1 285.1 L 385.1 285.8 L 385.0 286.5 L 385.0 287.3 L 385.0 288.0" fill="none" stroke="#a855f7" stroke-opacity="0.45" stroke-width="1.3"/>
+  <path d="M 384.2 288.0 L 384.1 286.2 L 384.1 284.4 L 383.9 282.7 L 383.8 280.9 L 383.6 279.1 L 383.3 277.3 L 383.0 275.6 L 382.6 273.8 L 382.2 272.1 L 381.7 270.3 L 381.2 268.6 L 380.6 266.8 L 380.0 265.1 L 379.4 263.4 L 378.7 261.7 L 377.9 260.0 L 377.1 258.3 L 376.2 256.6 L 375.4 255.0 L 374.4 253.3 L 373.4 251.7 L 372.4 250.1 L 371.3 248.4 L 370.2 246.9 L 369.0 245.3 L 367.8 243.7 L 366.6 242.2 L 365.3 240.6 L 363.9 239.1 L 362.6 237.6 L 361.2 236.2 L 359.7 234.7 L 358.2 233.3 L 356.7 231.9 L 355.1 230.5 L 353.5 229.1 L 351.8 227.8 L 350.1 226.5 L 348.4 225.2 L 346.6 223.9 L 344.8 222.7 L 343.0 221.4 L 341.1 220.3 L 339.2 219.1 L 337.3 217.9 L 335.4 216.8 L 333.4 215.7 L 331.3 214.7 L 329.3 213.6 L 327.2 212.6 L 325.1 211.7 L 323.0 210.7 L 320.8 209.8 L 318.6 208.9 L 316.4 208.1 L 314.2 207.2 L 311.9 206.5 L 309.7 205.7 L 307.4 205.0 L 305.0 204.3 L 302.7 203.6 L 300.4 203.0 L 298.0 202.4 L 295.6 201.8 L 293.2 201.3 L 290.8 200.8 L 288.4 200.3 L 285.9 199.9 L 283.5 199.5 L 281.0 199.1 L 278.5 198.8 L 276.1 198.5 L 273.6 198.2 L 271.1 198.0 L 268.6 197.8 L 266.1 197.6 L 263.5 197.5 L 261.0 197.4 L 258.5 197.4 L 256.0 197.4 L 253.5 197.4 L 251.0 197.4 L 248.5 197.5 L 245.9 197.6 L 243.4 197.8 L 240.9 198.0 L 238.4 198.2 L 235.9 198.5 L 233.5 198.8 L 231.0 199.1 L 228.5 199.5 L 226.1 199.9 L 223.6 200.3 L 221.2 200.8 L 218.8 201.3 L 216.4 201.8 L 214.0 202.4 L 211.6 203.0 L 209.3 203.6 L 207.0 204.3 L 204.6 205.0 L 202.3 205.7 L 200.1 206.5 L 197.8 207.2 L 195.6 208.1 L 193.4 208.9 L 191.2 209.8 L 189.0 210.7 L 186.9 211.7 L 184.8 212.6 L 182.7 213.6 L 180.7 214.7 L 178.6 215.7 L 176.6 216.8 L 174.7 217.9 L 172.8 219.1 L 170.9 220.3 L 169.0 221.4 L 167.2 222.7 L 165.4 223.9 L 163.6 225.2 L 161.9 226.5 L 160.2 227.8 L 158.5 229.1 L 156.9 230.5 L 155.3 231.9 L 153.8 233.3 L 152.3 234.7 L 150.8 236.2 L 149.4 237.6 L 148.1 239.1 L 146.7 240.6 L 145.4 242.2 L 144.2 243.7 L 143.0 245.3 L 141.8 246.9 L 140.7 248.4 L 139.6 250.1 L 138.6 251.7 L 137.6 253.3 L 136.6 255.0 L 135.8 256.6 L 134.9 258.3 L 134.1 260.0 L 133.3 261.7 L 132.6 263.4 L 132.0 265.1 L 131.4 266.8 L 130.8 268.6 L 130.3 270.3 L 129.8 272.1 L 129.4 273.8 L 129.0 275.6 L 128.7 277.3 L 128.4 279.1 L 128.2 280.9 L 128.1 282.7 L 127.9 284.4 L 127.9 286.2 L 127.8 288.0" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.3"/>
+  <path d="M 330.0 214.0 L 328.9 213.5 L 327.8 212.9 L 326.7 212.4 L 325.6 211.9 L 324.5 211.4 L 323.4 210.9 L 322.3 210.4 L 321.2 210.0 L 320.0 209.5 L 318.9 209.0 L 317.7 208.6 L 316.6 208.1 L 315.4 207.7 L 314.3 207.3 L 313.1 206.9 L 311.9 206.4 L 310.7 206.0 L 309.5 205.7 L 308.3 205.3 L 307.1 204.9 L 305.9 204.5 L 304.7 204.2 L 303.5 203.8 L 302.3 203.5 L 301.0 203.1 L 299.8 202.8 L 298.6 202.5 L 297.3 202.2 L 296.1 201.9 L 294.8 201.6 L 293.6 201.3 L 292.3 201.1 L 291.0 200.8 L 289.8 200.6 L 288.5 200.3 L 287.2 200.1 L 286.0 199.9 L 284.7 199.7 L 283.4 199.5 L 282.1 199.3 L 280.8 199.1 L 279.5 198.9 L 278.2 198.7 L 276.9 198.6 L 275.6 198.4 L 274.3 198.3 L 273.0 198.2 L 271.7 198.1 L 270.4 197.9 L 269.1 197.8 L 267.8 197.8 L 266.5 197.7 L 265.2 197.6 L 263.9 197.5 L 262.6 197.5 L 261.3 197.4 L 259.9 197.4 L 258.6 197.4 L 257.3 197.4 L 256.0 197.4 L 254.7 197.4 L 253.4 197.4 L 252.1 197.4 L 250.7 197.4 L 249.4 197.5 L 248.1 197.5 L 246.8 197.6 L 245.5 197.7 L 244.2 197.8 L 242.9 197.8 L 241.6 197.9 L 240.3 198.1 L 239.0 198.2 L 237.7 198.3 L 236.4 198.4 L 235.1 198.6 L 233.8 198.7 L 232.5 198.9 L 231.2 199.1 L 229.9 199.3 L 228.6 199.5 L 227.3 199.7 L 226.0 199.9 L 224.8 200.1 L 223.5 200.3 L 222.2 200.6 L 221.0 200.8 L 219.7 201.1 L 218.4 201.3 L 217.2 201.6 L 215.9 201.9 L 214.7 202.2 L 213.4 202.5 L 212.2 202.8 L 211.0 203.1 L 209.7 203.5 L 208.5 203.8 L 207.3 204.2 L 206.1 204.5 L 204.9 204.9 L 203.7 205.3 L 202.5 205.7 L 201.3 206.0 L 200.1 206.4 L 198.9 206.9 L 197.7 207.3 L 196.6 207.7 L 195.4 208.1 L 194.3 208.6 L 193.1 209.0 L 192.0 209.5 L 190.8 210.0 L 189.7 210.4 L 188.6 210.9 L 187.5 211.4 L 186.4 211.9 L 185.3 212.4 L 184.2 212.9 L 183.1 213.5 L 182.0 214.0" fill="none" stroke="#38bdf8" stroke-width="2.6"/>
+  <line x1="182.0" y1="214.0" x2="330.0" y2="214.0" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <line x1="330.0" y1="288" x2="330.0" y2="84.5" stroke="#fbbf24" stroke-opacity="0.35" stroke-width="1.3"/>
+  <line x1="330.0" y1="214.0" x2="330.0" y2="140.0" stroke="#fbbf24" stroke-width="2.6"/>
+  <text x="256.0" y="188.4" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">геодезијска: 1,86</text>
+  <text x="256.0" y="231.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">пут на σ = 1: 2,00</text>
+  <text x="338.0" y="181.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">√2 ln 2 ≈ 0,98</text>
+  <path d="M 88.0 216.0 L 89.0 216.0 L 90.0 216.0 L 91.0 216.0 L 92.0 216.0 L 93.0 216.0 L 94.0 216.0 L 95.0 216.0 L 96.0 216.0 L 97.0 216.0 L 98.0 216.0 L 99.0 216.0 L 100.0 215.9 L 101.0 215.9 L 102.0 215.8 L 103.0 215.7 L 104.0 215.6 L 105.0 215.4 L 106.0 215.1 L 107.0 214.7 L 108.0 214.2 L 109.0 213.6 L 110.0 212.8 L 111.0 211.7 L 112.0 210.5 L 113.0 209.0 L 114.0 207.3 L 115.0 205.5 L 116.0 203.5 L 117.0 201.4 L 118.0 199.4 L 119.0 197.4 L 120.0 195.6 L 121.0 194.1 L 122.0 193.0 L 123.0 192.2 L 124.0 192.0 L 125.0 192.2 L 126.0 193.0 L 127.0 194.1 L 128.0 195.6 L 129.0 197.4 L 130.0 199.4 L 131.0 201.4 L 132.0 203.5 L 133.0 205.5 L 134.0 207.3 L 135.0 209.0 L 136.0 210.5 L 137.0 211.7 L 138.0 212.8 L 139.0 213.6 L 140.0 214.2 L 141.0 214.7 L 142.0 215.1 L 143.0 215.4 L 144.0 215.6 L 145.0 215.7 L 146.0 215.8 L 147.0 215.9 L 148.0 215.9 L 149.0 216.0 L 150.0 216.0 L 151.0 216.0 L 152.0 216.0 L 153.0 216.0 L 154.0 216.0 L 155.0 216.0 L 156.0 216.0 L 157.0 216.0 L 158.0 216.0 L 159.0 216.0 L 160.0 216.0 L 160.0 216.0 L 88.0 216.0 Z" fill="rgba(244,114,182,0.16)"/>
+  <path d="M 88.0 216.0 L 89.0 216.0 L 90.0 216.0 L 91.0 216.0 L 92.0 216.0 L 93.0 216.0 L 94.0 216.0 L 95.0 216.0 L 96.0 216.0 L 97.0 216.0 L 98.0 216.0 L 99.0 216.0 L 100.0 215.9 L 101.0 215.9 L 102.0 215.8 L 103.0 215.7 L 104.0 215.6 L 105.0 215.4 L 106.0 215.1 L 107.0 214.7 L 108.0 214.2 L 109.0 213.6 L 110.0 212.8 L 111.0 211.7 L 112.0 210.5 L 113.0 209.0 L 114.0 207.3 L 115.0 205.5 L 116.0 203.5 L 117.0 201.4 L 118.0 199.4 L 119.0 197.4 L 120.0 195.6 L 121.0 194.1 L 122.0 193.0 L 123.0 192.2 L 124.0 192.0 L 125.0 192.2 L 126.0 193.0 L 127.0 194.1 L 128.0 195.6 L 129.0 197.4 L 130.0 199.4 L 131.0 201.4 L 132.0 203.5 L 133.0 205.5 L 134.0 207.3 L 135.0 209.0 L 136.0 210.5 L 137.0 211.7 L 138.0 212.8 L 139.0 213.6 L 140.0 214.2 L 141.0 214.7 L 142.0 215.1 L 143.0 215.4 L 144.0 215.6 L 145.0 215.7 L 146.0 215.8 L 147.0 215.9 L 148.0 215.9 L 149.0 216.0 L 150.0 216.0 L 151.0 216.0 L 152.0 216.0 L 153.0 216.0 L 154.0 216.0 L 155.0 216.0 L 156.0 216.0 L 157.0 216.0 L 158.0 216.0 L 159.0 216.0 L 160.0 216.0" fill="none" stroke="#f472b6" stroke-width="1.8"/>
+  <line x1="88" y1="216" x2="160" y2="216" stroke="#94a3b8" stroke-width="1"/>
+  <text x="124.0" y="230.0" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">N(−2, 1)</text>
+  <path d="M 370.0 216.0 L 371.0 216.0 L 372.0 216.0 L 373.0 216.0 L 374.0 216.0 L 375.0 216.0 L 376.0 216.0 L 377.0 216.0 L 378.0 216.0 L 379.0 216.0 L 380.0 216.0 L 381.0 216.0 L 382.0 215.9 L 383.0 215.9 L 384.0 215.8 L 385.0 215.7 L 386.0 215.6 L 387.0 215.4 L 388.0 215.1 L 389.0 214.7 L 390.0 214.2 L 391.0 213.6 L 392.0 212.8 L 393.0 211.7 L 394.0 210.5 L 395.0 209.0 L 396.0 207.3 L 397.0 205.5 L 398.0 203.5 L 399.0 201.4 L 400.0 199.4 L 401.0 197.4 L 402.0 195.6 L 403.0 194.1 L 404.0 193.0 L 405.0 192.2 L 406.0 192.0 L 407.0 192.2 L 408.0 193.0 L 409.0 194.1 L 410.0 195.6 L 411.0 197.4 L 412.0 199.4 L 413.0 201.4 L 414.0 203.5 L 415.0 205.5 L 416.0 207.3 L 417.0 209.0 L 418.0 210.5 L 419.0 211.7 L 420.0 212.8 L 421.0 213.6 L 422.0 214.2 L 423.0 214.7 L 424.0 215.1 L 425.0 215.4 L 426.0 215.6 L 427.0 215.7 L 428.0 215.8 L 429.0 215.9 L 430.0 215.9 L 431.0 216.0 L 432.0 216.0 L 433.0 216.0 L 434.0 216.0 L 435.0 216.0 L 436.0 216.0 L 437.0 216.0 L 438.0 216.0 L 439.0 216.0 L 440.0 216.0 L 441.0 216.0 L 442.0 216.0 L 442.0 216.0 L 370.0 216.0 Z" fill="rgba(244,114,182,0.16)"/>
+  <path d="M 370.0 216.0 L 371.0 216.0 L 372.0 216.0 L 373.0 216.0 L 374.0 216.0 L 375.0 216.0 L 376.0 216.0 L 377.0 216.0 L 378.0 216.0 L 379.0 216.0 L 380.0 216.0 L 381.0 216.0 L 382.0 215.9 L 383.0 215.9 L 384.0 215.8 L 385.0 215.7 L 386.0 215.6 L 387.0 215.4 L 388.0 215.1 L 389.0 214.7 L 390.0 214.2 L 391.0 213.6 L 392.0 212.8 L 393.0 211.7 L 394.0 210.5 L 395.0 209.0 L 396.0 207.3 L 397.0 205.5 L 398.0 203.5 L 399.0 201.4 L 400.0 199.4 L 401.0 197.4 L 402.0 195.6 L 403.0 194.1 L 404.0 193.0 L 405.0 192.2 L 406.0 192.0 L 407.0 192.2 L 408.0 193.0 L 409.0 194.1 L 410.0 195.6 L 411.0 197.4 L 412.0 199.4 L 413.0 201.4 L 414.0 203.5 L 415.0 205.5 L 416.0 207.3 L 417.0 209.0 L 418.0 210.5 L 419.0 211.7 L 420.0 212.8 L 421.0 213.6 L 422.0 214.2 L 423.0 214.7 L 424.0 215.1 L 425.0 215.4 L 426.0 215.6 L 427.0 215.7 L 428.0 215.8 L 429.0 215.9 L 430.0 215.9 L 431.0 216.0 L 432.0 216.0 L 433.0 216.0 L 434.0 216.0 L 435.0 216.0 L 436.0 216.0 L 437.0 216.0 L 438.0 216.0 L 439.0 216.0 L 440.0 216.0 L 441.0 216.0 L 442.0 216.0" fill="none" stroke="#f472b6" stroke-width="1.8"/>
+  <line x1="370" y1="216" x2="442" y2="216" stroke="#94a3b8" stroke-width="1"/>
+  <text x="406.0" y="230.0" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">N(0, 1)</text>
+  <path d="M 370.0 141.6 L 371.0 141.5 L 372.0 141.4 L 373.0 141.3 L 374.0 141.1 L 375.0 141.0 L 376.0 140.8 L 377.0 140.6 L 378.0 140.4 L 379.0 140.1 L 380.0 139.9 L 381.0 139.6 L 382.0 139.2 L 383.0 138.9 L 384.0 138.5 L 385.0 138.1 L 386.0 137.7 L 387.0 137.2 L 388.0 136.7 L 389.0 136.3 L 390.0 135.8 L 391.0 135.2 L 392.0 134.7 L 393.0 134.2 L 394.0 133.7 L 395.0 133.2 L 396.0 132.7 L 397.0 132.2 L 398.0 131.8 L 399.0 131.4 L 400.0 131.1 L 401.0 130.7 L 402.0 130.5 L 403.0 130.3 L 404.0 130.1 L 405.0 130.0 L 406.0 130.0 L 407.0 130.0 L 408.0 130.1 L 409.0 130.3 L 410.0 130.5 L 411.0 130.7 L 412.0 131.1 L 413.0 131.4 L 414.0 131.8 L 415.0 132.2 L 416.0 132.7 L 417.0 133.2 L 418.0 133.7 L 419.0 134.2 L 420.0 134.7 L 421.0 135.2 L 422.0 135.8 L 423.0 136.3 L 424.0 136.7 L 425.0 137.2 L 426.0 137.7 L 427.0 138.1 L 428.0 138.5 L 429.0 138.9 L 430.0 139.2 L 431.0 139.6 L 432.0 139.9 L 433.0 140.1 L 434.0 140.4 L 435.0 140.6 L 436.0 140.8 L 437.0 141.0 L 438.0 141.1 L 439.0 141.3 L 440.0 141.4 L 441.0 141.5 L 442.0 141.6 L 442.0 142.0 L 370.0 142.0 Z" fill="rgba(244,114,182,0.16)"/>
+  <path d="M 370.0 141.6 L 371.0 141.5 L 372.0 141.4 L 373.0 141.3 L 374.0 141.1 L 375.0 141.0 L 376.0 140.8 L 377.0 140.6 L 378.0 140.4 L 379.0 140.1 L 380.0 139.9 L 381.0 139.6 L 382.0 139.2 L 383.0 138.9 L 384.0 138.5 L 385.0 138.1 L 386.0 137.7 L 387.0 137.2 L 388.0 136.7 L 389.0 136.3 L 390.0 135.8 L 391.0 135.2 L 392.0 134.7 L 393.0 134.2 L 394.0 133.7 L 395.0 133.2 L 396.0 132.7 L 397.0 132.2 L 398.0 131.8 L 399.0 131.4 L 400.0 131.1 L 401.0 130.7 L 402.0 130.5 L 403.0 130.3 L 404.0 130.1 L 405.0 130.0 L 406.0 130.0 L 407.0 130.0 L 408.0 130.1 L 409.0 130.3 L 410.0 130.5 L 411.0 130.7 L 412.0 131.1 L 413.0 131.4 L 414.0 131.8 L 415.0 132.2 L 416.0 132.7 L 417.0 133.2 L 418.0 133.7 L 419.0 134.2 L 420.0 134.7 L 421.0 135.2 L 422.0 135.8 L 423.0 136.3 L 424.0 136.7 L 425.0 137.2 L 426.0 137.7 L 427.0 138.1 L 428.0 138.5 L 429.0 138.9 L 430.0 139.2 L 431.0 139.6 L 432.0 139.9 L 433.0 140.1 L 434.0 140.4 L 435.0 140.6 L 436.0 140.8 L 437.0 141.0 L 438.0 141.1 L 439.0 141.3 L 440.0 141.4 L 441.0 141.5 L 442.0 141.6" fill="none" stroke="#f472b6" stroke-width="1.8"/>
+  <line x1="370" y1="142" x2="442" y2="142" stroke="#94a3b8" stroke-width="1"/>
+  <text x="406.0" y="156.0" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">N(0, 4)</text>
+  <path d="M 220.0 163.4 L 221.0 163.4 L 222.0 163.4 L 223.0 163.4 L 224.0 163.4 L 225.0 163.3 L 226.0 163.3 L 227.0 163.3 L 228.0 163.3 L 229.0 163.2 L 230.0 163.2 L 231.0 163.1 L 232.0 163.0 L 233.0 162.8 L 234.0 162.6 L 235.0 162.4 L 236.0 162.1 L 237.0 161.7 L 238.0 161.2 L 239.0 160.6 L 240.0 159.9 L 241.0 159.1 L 242.0 158.2 L 243.0 157.2 L 244.0 156.0 L 245.0 154.8 L 246.0 153.4 L 247.0 152.1 L 248.0 150.7 L 249.0 149.3 L 250.0 148.0 L 251.0 146.8 L 252.0 145.8 L 253.0 144.9 L 254.0 144.3 L 255.0 143.9 L 256.0 143.8 L 257.0 143.9 L 258.0 144.3 L 259.0 144.9 L 260.0 145.8 L 261.0 146.8 L 262.0 148.0 L 263.0 149.3 L 264.0 150.7 L 265.0 152.1 L 266.0 153.4 L 267.0 154.8 L 268.0 156.0 L 269.0 157.2 L 270.0 158.2 L 271.0 159.1 L 272.0 159.9 L 273.0 160.6 L 274.0 161.2 L 275.0 161.7 L 276.0 162.1 L 277.0 162.4 L 278.0 162.6 L 279.0 162.8 L 280.0 163.0 L 281.0 163.1 L 282.0 163.2 L 283.0 163.2 L 284.0 163.3 L 285.0 163.3 L 286.0 163.3 L 287.0 163.3 L 288.0 163.4 L 289.0 163.4 L 290.0 163.4 L 291.0 163.4 L 292.0 163.4 L 292.0 163.4 L 220.0 163.4 Z" fill="rgba(244,114,182,0.16)"/>
+  <path d="M 220.0 163.4 L 221.0 163.4 L 222.0 163.4 L 223.0 163.4 L 224.0 163.4 L 225.0 163.3 L 226.0 163.3 L 227.0 163.3 L 228.0 163.3 L 229.0 163.2 L 230.0 163.2 L 231.0 163.1 L 232.0 163.0 L 233.0 162.8 L 234.0 162.6 L 235.0 162.4 L 236.0 162.1 L 237.0 161.7 L 238.0 161.2 L 239.0 160.6 L 240.0 159.9 L 241.0 159.1 L 242.0 158.2 L 243.0 157.2 L 244.0 156.0 L 245.0 154.8 L 246.0 153.4 L 247.0 152.1 L 248.0 150.7 L 249.0 149.3 L 250.0 148.0 L 251.0 146.8 L 252.0 145.8 L 253.0 144.9 L 254.0 144.3 L 255.0 143.9 L 256.0 143.8 L 257.0 143.9 L 258.0 144.3 L 259.0 144.9 L 260.0 145.8 L 261.0 146.8 L 262.0 148.0 L 263.0 149.3 L 264.0 150.7 L 265.0 152.1 L 266.0 153.4 L 267.0 154.8 L 268.0 156.0 L 269.0 157.2 L 270.0 158.2 L 271.0 159.1 L 272.0 159.9 L 273.0 160.6 L 274.0 161.2 L 275.0 161.7 L 276.0 162.1 L 277.0 162.4 L 278.0 162.6 L 279.0 162.8 L 280.0 163.0 L 281.0 163.1 L 282.0 163.2 L 283.0 163.2 L 284.0 163.3 L 285.0 163.3 L 286.0 163.3 L 287.0 163.3 L 288.0 163.4 L 289.0 163.4 L 290.0 163.4 L 291.0 163.4 L 292.0 163.4" fill="none" stroke="#f472b6" stroke-width="1.8"/>
+  <line x1="220" y1="163.36887951702244" x2="292" y2="163.36887951702244" stroke="#94a3b8" stroke-width="1"/>
+  <text x="256.0" y="137.8" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">N(−1, 3/2)</text>
+  <circle cx="182.0" cy="214.0" r="4.5" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <circle cx="330.0" cy="214.0" r="4.5" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <circle cx="330.0" cy="140.0" r="4.5" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <circle cx="256.0" cy="197.4" r="4.5" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+</svg>
+</div>
+
+> 💡 **Решен пример (померање средње вредности)**: од $N(-2, 1)$ до $N(0, 1)$. Полуелипса кроз обе тачке има центар $m = -1$ и $\frac{1}{2R^2} + \frac{1}{R^2} = 1$, па је $R^2 = \frac32$, а њен врх је $N(-1, \frac32)$. Њена дужина је $\sqrt2\operatorname{arccosh}2 \approx 1.86$, док пут при сталној ширини $\sigma = 1$ има дужину $\int_{-2}^{0}d\mu = 2$. Најкраћи начин да се звонаста крива помери јесте да се **рашири, помери и поново сузи**: широка звона се више преклапају, па је њихово померање јефтиније.
+
+> 💡 **У више димензија**: $d$-димензионалне нормалне расподеле $N(\mu, \Sigma)$ носе Фишерову метрику $ds^2 = d\mu^{\mathsf T}\Sigma^{-1}d\mu + \frac12\operatorname{tr}\big(\Sigma^{-1}d\Sigma\,\Sigma^{-1}d\Sigma\big)$, која се за $d = 1$ своди на формулу из §2.А. Њен коваријансни део је, до на константни фактор, стандардна Риманова геометрија позитивно дефинитних матрица, која се користи за усредњавање матрица коваријансе у дифузионом MRI снимању и у интерфејсима мозак–рачунар.
+
+---
+
+## 🌐 3. Категоријалне расподеле чине сферу
+
+### А. Пресликавање квадратним кореном
+Расподела на $k$ исхода је вектор $p = (p_1, \dots, p_k)$ са $p_i \ge 0$ и $\sum_i p_i = 1$, тачка симплекса. Дуж малог корака $dp$ (са $\sum_i dp_i = 0$) скор исхода $i$ је $dp_i/p_i$, па је
+
+$$ds^2 = \sum_{i=1}^{k} p_i\Big(\frac{dp_i}{p_i}\Big)^2 = \sum_{i=1}^{k}\frac{dp_i^2}{p_i}$$
+
+Ставимо сада $p_i = y_i^2$. Услов $\sum_i p_i = 1$ постаје $\sum_i y_i^2 = 1$, јединична сфера, а $dp_i = 2y_i\,dy_i$ даје
+
+$$ds^2 = \sum_{i=1}^{k}\frac{4y_i^2\,dy_i^2}{y_i^2} = 4\sum_{i=1}^{k}dy_i^2$$
+
+Проверимо фактор: ово је четири пута метрика јединичне сфере, тј. метрика сфере **полупречника 2**. Са $z_i = 2\sqrt{p_i}$ симплекс постаје, изометрично, део $z_i \ge 0$ сфере $\sum_i z_i^2 = 4$, чија је кривина $K = \frac14$.
+
+> 💡 **Интуиција**: вероватноће су погрешне координате за мерење промене; њихови квадратни корени су праве. У квадратним коренима геометрија статистике је савршено округла сфера.
+
+### Б. Фишерово растојање је угао
+На јединичној сфери растојање по великом кругу између $y = \sqrt p$ и $y' = \sqrt q$ је угао $\arccos(y\cdot y')$; на сфери полупречника 2 оно је двоструко веће:
+
+$$d(p, q) = 2\arccos\Big(\sum_{i=1}^{k}\sqrt{p_i\,q_i}\Big)$$
+
+Лук између две тачке са ненегативним координатама остаје у области $z_i \ge 0$, па је то пут кроз расподеле. Збир $\sum_i\sqrt{p_iq_i}$ је **Бхатачарјин (Bhattacharyya) коефицијент** ($1$ за једнаке расподеле, $0$ за расподеле које никада немају заједнички исход), а $\arccos\sum_i\sqrt{p_iq_i}$ је **Бхатачарјин угао**. Највеће могуће растојање је $2\cdot\frac{\pi}{2} = \pi$, између расподела без заједничког исхода. Права тетива између истих двеју тачака, $2\lVert\sqrt p - \sqrt q\rVert$, до на константни фактор је **Хелингерово (Hellinger) растојање**: Хелингер је тетива, Фишер–Рао лук.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24.0" y="32.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">ТРИ ИСХОДА: ТРОУГАО → СФЕРА</text>
+  <path d="M 33.0 232.0 L 223.0 232.0 L 128.0 67.5 Z" fill="rgba(56,189,248,0.07)" stroke="#e2e8f0" stroke-width="1.5"/>
+  <path d="M 175.5 232.0 L 104.2 108.6" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 128.0 232.0 L 80.5 149.7" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 80.5 232.0 L 56.8 190.9" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 151.8 108.6 L 80.5 232.0" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 175.5 149.7 L 128.0 232.0" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 199.2 190.9 L 175.5 232.0" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 56.8 190.9 L 199.2 190.9" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 80.5 149.7 L 175.5 149.7" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 104.2 108.6 L 151.8 108.6" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 75.8 223.8 L 142.2 108.6" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <path d="M 75.8 223.8 L 76.7 223.0 L 77.6 222.1 L 78.5 221.3 L 79.5 220.3 L 80.5 219.4 L 81.4 218.4 L 82.4 217.4 L 83.4 216.4 L 84.4 215.3 L 85.4 214.2 L 86.4 213.1 L 87.4 211.9 L 88.5 210.7 L 89.5 209.5 L 90.5 208.3 L 91.6 207.0 L 92.6 205.7 L 93.7 204.4 L 94.7 203.0 L 95.8 201.7 L 96.8 200.3 L 97.9 198.8 L 99.0 197.4 L 100.0 195.9 L 101.1 194.5 L 102.1 193.0 L 103.2 191.4 L 104.2 189.9 L 105.3 188.4 L 106.3 186.8 L 107.4 185.2 L 108.4 183.6 L 109.4 182.0 L 110.4 180.4 L 111.5 178.8 L 112.5 177.1 L 113.5 175.5 L 114.5 173.8 L 115.4 172.1 L 116.4 170.5 L 117.4 168.8 L 118.3 167.1 L 119.3 165.4 L 120.2 163.7 L 121.1 162.0 L 122.0 160.3 L 122.9 158.6 L 123.8 156.9 L 124.7 155.2 L 125.5 153.6 L 126.3 151.9 L 127.2 150.2 L 128.0 148.5 L 128.8 146.8 L 129.5 145.2 L 130.3 143.5 L 131.0 141.9 L 131.7 140.2 L 132.4 138.6 L 133.1 137.0 L 133.8 135.4 L 134.4 133.8 L 135.0 132.3 L 135.6 130.7 L 136.2 129.2 L 136.8 127.6 L 137.3 126.1 L 137.8 124.6 L 138.3 123.2 L 138.8 121.7 L 139.2 120.3 L 139.7 118.9 L 140.1 117.5 L 140.5 116.2 L 140.8 114.9 L 141.2 113.5 L 141.5 112.3 L 141.7 111.0 L 142.0 109.8 L 142.2 108.6" fill="none" stroke="#fbbf24" stroke-width="2.4"/>
+  <circle cx="400" cy="184" r="92" fill="none" stroke="#64748b" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 4"/>
+  <path d="M 334.9 221.6 L 337.6 223.0 L 340.3 224.4 L 343.0 225.7 L 345.9 227.0 L 348.9 228.2 L 351.9 229.3 L 355.0 230.3 L 358.2 231.3 L 361.5 232.2 L 364.8 233.1 L 368.2 233.8 L 371.6 234.5 L 375.0 235.1 L 378.5 235.6 L 382.1 236.1 L 385.6 236.5 L 389.2 236.7 L 392.8 237.0 L 396.4 237.1 L 400.0 237.1 L 403.6 237.1 L 407.2 237.0 L 410.8 236.7 L 414.4 236.5 L 417.9 236.1 L 421.5 235.6 L 425.0 235.1 L 428.4 234.5 L 431.8 233.8 L 435.2 233.1 L 438.5 232.2 L 441.8 231.3 L 445.0 230.3 L 448.1 229.3 L 451.1 228.2 L 454.1 227.0 L 457.0 225.7 L 459.7 224.4 L 462.4 223.0 L 465.1 221.6 L 465.1 221.6 L 465.0 218.6 L 464.9 215.5 L 464.6 212.5 L 464.3 209.3 L 463.8 206.2 L 463.3 203.0 L 462.6 199.8 L 461.9 196.5 L 461.0 193.2 L 460.1 190.0 L 459.1 186.7 L 458.0 183.4 L 456.8 180.1 L 455.5 176.8 L 454.1 173.5 L 452.6 170.2 L 451.1 167.0 L 449.5 163.8 L 447.8 160.6 L 446.0 157.4 L 444.2 154.3 L 442.2 151.3 L 440.3 148.3 L 438.2 145.3 L 436.1 142.4 L 434.0 139.6 L 431.8 136.8 L 429.5 134.1 L 427.2 131.5 L 424.9 129.0 L 422.5 126.5 L 420.1 124.2 L 417.7 121.9 L 415.2 119.7 L 412.7 117.7 L 410.2 115.7 L 407.6 113.8 L 405.1 112.1 L 402.6 110.4 L 400.0 108.9 L 400.0 108.9 L 397.4 110.4 L 394.9 112.1 L 392.4 113.8 L 389.8 115.7 L 387.3 117.7 L 384.8 119.7 L 382.3 121.9 L 379.9 124.2 L 377.5 126.5 L 375.1 129.0 L 372.8 131.5 L 370.5 134.1 L 368.2 136.8 L 366.0 139.6 L 363.9 142.4 L 361.8 145.3 L 359.7 148.3 L 357.8 151.3 L 355.8 154.3 L 354.0 157.4 L 352.2 160.6 L 350.5 163.8 L 348.9 167.0 L 347.4 170.2 L 345.9 173.5 L 344.5 176.8 L 343.2 180.1 L 342.0 183.4 L 340.9 186.7 L 339.9 190.0 L 339.0 193.2 L 338.1 196.5 L 337.4 199.8 L 336.7 203.0 L 336.2 206.2 L 335.7 209.3 L 335.4 212.5 L 335.1 215.5 L 335.0 218.6 L 334.9 221.6 Z" fill="rgba(56,189,248,0.10)" stroke="#e2e8f0" stroke-width="1.5"/>
+  <path d="M 423.8 235.3 L 423.8 232.7 L 423.6 230.1 L 423.4 227.4 L 423.1 224.7 L 422.7 222.0 L 422.3 219.2 L 421.7 216.4 L 421.1 213.6 L 420.3 210.8 L 419.5 207.9 L 418.6 205.1 L 417.7 202.2 L 416.6 199.4 L 415.5 196.5 L 414.3 193.7 L 413.1 190.9 L 411.7 188.0 L 410.3 185.3 L 408.8 182.5 L 407.3 179.8 L 405.7 177.1 L 404.1 174.4 L 402.4 171.8 L 400.6 169.3 L 398.8 166.8 L 396.9 164.3 L 395.0 161.9 L 393.1 159.6 L 391.1 157.3 L 389.0 155.1 L 387.0 153.0 L 384.9 151.0 L 382.8 149.0 L 380.6 147.1 L 378.5 145.3 L 376.3 143.6 L 374.1 142.0 L 371.9 140.5 L 369.7 139.1 L 367.5 137.7" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 400.0 237.1 L 400.0 235.0 L 399.9 232.9 L 399.7 230.7 L 399.4 228.5 L 399.1 226.2 L 398.7 224.0 L 398.3 221.7 L 397.7 219.4 L 397.2 217.1 L 396.5 214.8 L 395.8 212.4 L 395.0 210.1 L 394.1 207.8 L 393.2 205.4 L 392.2 203.1 L 391.2 200.8 L 390.1 198.5 L 389.0 196.3 L 387.8 194.0 L 386.5 191.8 L 385.2 189.6 L 383.9 187.4 L 382.5 185.3 L 381.0 183.2 L 379.6 181.1 L 378.0 179.1 L 376.5 177.2 L 374.9 175.3 L 373.3 173.4 L 371.6 171.6 L 369.9 169.9 L 368.2 168.2 L 366.5 166.6 L 364.7 165.1 L 363.0 163.6 L 361.2 162.3 L 359.4 160.9 L 357.6 159.7 L 355.8 158.5 L 354.0 157.4" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 376.2 235.3 L 376.2 233.8 L 376.1 232.3 L 376.0 230.8 L 375.8 229.2 L 375.6 227.6 L 375.3 226.0 L 375.0 224.4 L 374.6 222.8 L 374.2 221.1 L 373.7 219.5 L 373.2 217.9 L 372.6 216.2 L 372.0 214.6 L 371.4 212.9 L 370.7 211.3 L 370.0 209.6 L 369.2 208.0 L 368.4 206.4 L 367.5 204.8 L 366.7 203.2 L 365.7 201.7 L 364.8 200.2 L 363.8 198.7 L 362.8 197.2 L 361.7 195.7 L 360.7 194.3 L 359.6 192.9 L 358.4 191.6 L 357.3 190.3 L 356.1 189.0 L 354.9 187.8 L 353.7 186.6 L 352.5 185.5 L 351.3 184.4 L 350.0 183.4 L 348.8 182.4 L 347.5 181.4 L 346.2 180.6 L 344.9 179.7 L 343.7 179.0" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 432.5 137.7 L 430.3 139.1 L 428.1 140.5 L 425.9 142.0 L 423.7 143.6 L 421.5 145.3 L 419.4 147.1 L 417.2 149.0 L 415.1 151.0 L 413.0 153.0 L 411.0 155.1 L 408.9 157.3 L 406.9 159.6 L 405.0 161.9 L 403.1 164.3 L 401.2 166.8 L 399.4 169.3 L 397.6 171.8 L 395.9 174.4 L 394.3 177.1 L 392.7 179.8 L 391.2 182.5 L 389.7 185.3 L 388.3 188.0 L 386.9 190.9 L 385.7 193.7 L 384.5 196.5 L 383.4 199.4 L 382.3 202.2 L 381.4 205.1 L 380.5 207.9 L 379.7 210.8 L 378.9 213.6 L 378.3 216.4 L 377.7 219.2 L 377.3 222.0 L 376.9 224.7 L 376.6 227.4 L 376.4 230.1 L 376.2 232.7 L 376.2 235.3" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 446.0 157.4 L 444.2 158.5 L 442.4 159.7 L 440.6 160.9 L 438.8 162.3 L 437.0 163.6 L 435.3 165.1 L 433.5 166.6 L 431.8 168.2 L 430.1 169.9 L 428.4 171.6 L 426.7 173.4 L 425.1 175.3 L 423.5 177.2 L 422.0 179.1 L 420.4 181.1 L 419.0 183.2 L 417.5 185.3 L 416.1 187.4 L 414.8 189.6 L 413.5 191.8 L 412.2 194.0 L 411.0 196.3 L 409.9 198.5 L 408.8 200.8 L 407.8 203.1 L 406.8 205.4 L 405.9 207.8 L 405.0 210.1 L 404.2 212.4 L 403.5 214.8 L 402.8 217.1 L 402.3 219.4 L 401.7 221.7 L 401.3 224.0 L 400.9 226.2 L 400.6 228.5 L 400.3 230.7 L 400.1 232.9 L 400.0 235.0 L 400.0 237.1" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 456.3 179.0 L 455.1 179.7 L 453.8 180.6 L 452.5 181.4 L 451.2 182.4 L 450.0 183.4 L 448.7 184.4 L 447.5 185.5 L 446.3 186.6 L 445.1 187.8 L 443.9 189.0 L 442.7 190.3 L 441.6 191.6 L 440.4 192.9 L 439.3 194.3 L 438.3 195.7 L 437.2 197.2 L 436.2 198.7 L 435.2 200.2 L 434.3 201.7 L 433.3 203.2 L 432.5 204.8 L 431.6 206.4 L 430.8 208.0 L 430.0 209.6 L 429.3 211.3 L 428.6 212.9 L 428.0 214.6 L 427.4 216.2 L 426.8 217.9 L 426.3 219.5 L 425.8 221.1 L 425.4 222.8 L 425.0 224.4 L 424.7 226.0 L 424.4 227.6 L 424.2 229.2 L 424.0 230.8 L 423.9 232.3 L 423.8 233.8 L 423.8 235.3" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 343.7 179.0 L 345.9 180.2 L 348.3 181.4 L 350.7 182.6 L 353.2 183.7 L 355.7 184.7 L 358.4 185.7 L 361.1 186.6 L 363.8 187.4 L 366.6 188.2 L 369.5 188.9 L 372.4 189.6 L 375.4 190.2 L 378.4 190.7 L 381.4 191.2 L 384.5 191.6 L 387.5 191.9 L 390.6 192.1 L 393.7 192.3 L 396.9 192.4 L 400.0 192.4 L 403.1 192.4 L 406.3 192.3 L 409.4 192.1 L 412.5 191.9 L 415.5 191.6 L 418.6 191.2 L 421.6 190.7 L 424.6 190.2 L 427.6 189.6 L 430.5 188.9 L 433.4 188.2 L 436.2 187.4 L 438.9 186.6 L 441.6 185.7 L 444.3 184.7 L 446.8 183.7 L 449.3 182.6 L 451.7 181.4 L 454.1 180.2 L 456.3 179.0" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 354.0 157.4 L 355.8 158.5 L 357.8 159.4 L 359.7 160.4 L 361.8 161.3 L 363.9 162.1 L 366.0 162.9 L 368.2 163.7 L 370.5 164.3 L 372.8 165.0 L 375.1 165.6 L 377.5 166.1 L 379.9 166.6 L 382.3 167.0 L 384.8 167.4 L 387.3 167.7 L 389.8 168.0 L 392.4 168.2 L 394.9 168.3 L 397.4 168.4 L 400.0 168.4 L 402.6 168.4 L 405.1 168.3 L 407.6 168.2 L 410.2 168.0 L 412.7 167.7 L 415.2 167.4 L 417.7 167.0 L 420.1 166.6 L 422.5 166.1 L 424.9 165.6 L 427.2 165.0 L 429.5 164.3 L 431.8 163.7 L 434.0 162.9 L 436.1 162.1 L 438.2 161.3 L 440.3 160.4 L 442.2 159.4 L 444.2 158.5 L 446.0 157.4" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 367.5 137.7 L 368.8 138.4 L 370.1 139.1 L 371.5 139.8 L 373.0 140.4 L 374.4 141.0 L 376.0 141.6 L 377.5 142.1 L 379.1 142.6 L 380.7 143.1 L 382.4 143.5 L 384.1 143.9 L 385.8 144.2 L 387.5 144.5 L 389.3 144.8 L 391.0 145.0 L 392.8 145.2 L 394.6 145.3 L 396.4 145.4 L 398.2 145.5 L 400.0 145.5 L 401.8 145.5 L 403.6 145.4 L 405.4 145.3 L 407.2 145.2 L 409.0 145.0 L 410.7 144.8 L 412.5 144.5 L 414.2 144.2 L 415.9 143.9 L 417.6 143.5 L 419.3 143.1 L 420.9 142.6 L 422.5 142.1 L 424.0 141.6 L 425.6 141.0 L 427.0 140.4 L 428.5 139.8 L 429.9 139.1 L 431.2 138.4 L 432.5 137.7" fill="none" stroke="#64748b" stroke-opacity="0.6" stroke-width="0.9"/>
+  <path d="M 372.8 216.5 L 373.2 215.7 L 373.7 214.8 L 374.1 213.9 L 374.6 213.1 L 375.0 212.2 L 375.5 211.3 L 376.0 210.4 L 376.4 209.5 L 376.9 208.6 L 377.4 207.7 L 377.9 206.8 L 378.3 205.9 L 378.8 205.0 L 379.3 204.1 L 379.8 203.2 L 380.3 202.3 L 380.8 201.4 L 381.3 200.5 L 381.8 199.5 L 382.3 198.6 L 382.8 197.7 L 383.3 196.8 L 383.9 195.8 L 384.4 194.9 L 384.9 194.0 L 385.4 193.0 L 385.9 192.1 L 386.5 191.2 L 387.0 190.2 L 387.5 189.3 L 388.0 188.3 L 388.6 187.4 L 389.1 186.5 L 389.6 185.5 L 390.2 184.6 L 390.7 183.6 L 391.3 182.7 L 391.8 181.8 L 392.3 180.8 L 392.9 179.9 L 393.4 178.9 L 394.0 178.0 L 394.5 177.1 L 395.0 176.1 L 395.6 175.2 L 396.1 174.3 L 396.7 173.3 L 397.2 172.4 L 397.8 171.5 L 398.3 170.5 L 398.9 169.6 L 399.4 168.7 L 400.0 167.8 L 400.5 166.9 L 401.1 165.9 L 401.6 165.0 L 402.2 164.1 L 402.7 163.2 L 403.3 162.3 L 403.8 161.4 L 404.4 160.5 L 404.9 159.6 L 405.5 158.7 L 406.0 157.8 L 406.5 156.9 L 407.1 156.0 L 407.6 155.2 L 408.2 154.3 L 408.7 153.4 L 409.2 152.5 L 409.8 151.7 L 410.3 150.8 L 410.9 150.0 L 411.4 149.1 L 411.9 148.3 L 412.4 147.4 L 413.0 146.6 L 413.5 145.8 L 414.0 145.0 L 414.5 144.1" fill="none" stroke="#fbbf24" stroke-width="2.4"/>
+  <circle cx="75.8" cy="223.8" r="4" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <text x="67.8" y="227.8" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">P</text>
+  <circle cx="372.8" cy="216.5" r="4" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <text x="364.8" y="220.5" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">P</text>
+  <circle cx="128.0" cy="177.2" r="4" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <text x="136.0" y="181.2" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="10">униформна</text>
+  <circle cx="400.0" cy="184.0" r="4" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <text x="408.0" y="188.0" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="10">униформна</text>
+  <circle cx="142.2" cy="108.6" r="4" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <text x="151.2" y="112.6" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">Q</text>
+  <circle cx="414.5" cy="144.1" r="4" fill="#f472b6" stroke="#050811" stroke-width="1.2"/>
+  <text x="423.5" y="148.1" fill="#f9a8d4" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">Q</text>
+  <text x="29.0" y="248.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">(1, 0, 0)</text>
+  <text x="227.0" y="248.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">(0, 1, 0)</text>
+  <text x="128.0" y="59.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">(0, 0, 1)</text>
+  <text x="328.9" y="237.6" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">(2, 0, 0)</text>
+  <text x="471.1" y="237.6" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">(0, 2, 0)</text>
+  <text x="400.0" y="100.9" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">(0, 0, 2)</text>
+  <line x1="236" y1="150" x2="292" y2="150" stroke="#e2e8f0" stroke-width="1.6"/>
+  <polygon points="300,150 290,145 290,155" fill="#e2e8f0"/>
+  <text x="266.0" y="141.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">zᵢ = 2√pᵢ</text>
+  <text x="128.0" y="268.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">симплекс p₁ + p₂ + p₃ = 1</text>
+  <text x="400.0" y="296.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">сфера полупречника 2, K = 1/4</text>
+  <line x1="26" y1="292" x2="44" y2="292" stroke="#fbbf24" stroke-width="2.4"/>
+  <text x="50.0" y="296.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold">Фишерова геодезијска</text>
+  <line x1="186" y1="292" x2="204" y2="292" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <text x="210.0" y="296.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5">права дуж</text>
+  <text x="516.0" y="32.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">d(P, Q) = 2 arccos Σ√(pᵢqᵢ) ≈ 1,89</text>
+</svg>
+</div>
+
+> 💡 **Решен пример (три исхода)**: на слици $P = (0.75, 0.2, 0.05)$ и $Q = (0.05, 0.2, 0.75)$ имају $\sum_i\sqrt{p_iq_i} = 2\sqrt{0.0375} + 0.2 \approx 0.587$, па је $d(P, Q) \approx 2\cdot 0.943 \approx 1.89$. Фишерова геодезијска линија скреће од ивице $p_2 = 0$: близу ивице нека вероватноћа је сићушна, $\frac{dp_i^2}{p_i}$ је велико и растојања су развучена, па се најкраћи пут држи даље од ње.
+
+> 💡 **Провера Гаус–Бонеовом (Gauss–Bonnet) теоремом**: за три исхода симплекс је једна осмина сфере полупречника 2, површине $\frac18\cdot 4\pi\cdot 2^2 = 2\pi$ и са три права угла. Тотална кривина $\frac14\cdot 2\pi = \frac{\pi}{2}$ једнака је угаоном вишку $3\cdot\frac{\pi}{2} - \pi$, како захтева [Гаус–Боне](06_gauss_bonnet.html).
+
+### В. Новчић на четвртини кружнице
+За $k = 2$ (новчић, са $p_1 = p$ и $p_2 = 1 - p$) сфера је кружница полупречника 2, а симплекс њена четвртина. Са $\sqrt p = \sin\alpha$,
+
+$$ds^2 = \frac{dp^2}{p(1 - p)} = 4\,d\alpha^2, \qquad d(p, q) = 2\,\big\lvert\arcsin\sqrt p - \arcsin\sqrt q\big\rvert$$
+
+Цела фамилија, од новчића који увек пада на писмо до новчића који увек пада на главу, има дужину $2\cdot\frac{\pi}{2} = \pi$.
+
+> 💡 **Решен пример**: од $p = 0.5$ до $p = 0.9$ Фишерово растојање је $2\big(\arcsin\sqrt{0.9} - \frac{\pi}{4}\big) \approx 0.93$; од $0.9$ до $0.99$ оно је $\approx 0.44$, скоро упола толико, за корак по $p$ више од четири пута краћи. Близу ивица рачуна се свака мрвица вероватноће.
+
+---
+
+## 🎯 4. Крамер–Раова граница: геометрија ограничава свако мерење
+
+### А. Граница
+Нека је $\hat\theta$ **непристрасна оцена** параметра $\theta$, израчуната из $n$ независних опажања: у просеку погађа праву вредност, $\mathbb{E}_\theta[\hat\theta] = \theta$. Тада њена варијанса задовољава **Крамер–Раову границу**, коју су нашли Рао (1945) и Харалд Крамер (Harald Cramér, 1946):
+
+$$\operatorname{Var}_\theta(\hat\theta) \ \ge\ \frac{1}{n\,I(\theta)}$$
+
+За више параметара важи $\operatorname{Cov}_\theta(\hat\theta) \succeq \frac{1}{n}\,G(\theta)^{-1}$ у смислу матрица, где је $G = (g_{ij})$ Фишерова матрица.
+
+> 📌 **Индекс параметара**:
+> * $\hat\theta$: оцена, било које правило које од података прави процену за $\theta$
+> * $I(\theta)$: Фишерова информација једног опажања (случај $1 \times 1$ од $g_{ij}$)
+> * $n$: број независних опажања; заједно она носе информацију $n\,I(\theta)$
+> * $A \succeq B$: матрица $A - B$ је позитивно семидефинитна
+
+**Зашто важи: Коши–Шварц (Cauchy–Schwarz).** Нека је $S = \sum_{k=1}^{n}\partial_\theta\log p(x_k\mid\theta)$ укупни скор узорка. Он има средњу вредност $0$ и варијансу $n\,I(\theta)$, а пошто је $\hat\theta$ непристрасна,
+
+$$\operatorname{Cov}(\hat\theta, S) = \int\hat\theta\;\partial_\theta p_n\,dx = \partial_\theta\,\mathbb{E}_\theta[\hat\theta] = \partial_\theta\theta = 1$$
+
+где је $p_n$ заједничка густина $n$ опажања. Коши–Шварцова неједнакост $\operatorname{Cov}(\hat\theta, S)^2 \le \operatorname{Var}(\hat\theta)\operatorname{Var}(S)$ тада даје $1 \le \operatorname{Var}(\hat\theta)\cdot n\,I(\theta)$.
+
+**Геометријско читање.** У Фишеровим јединицама граница каже да ниједна непристрасна оцена не може да лоцира праву расподелу прецизније него на око $1/\sqrt n$ у било ком правцу: то је резолуција из §1.В. **Оцена максималне веродостојности** достиже границу када $n \to \infty$ (под уобичајеним условима регуларности), па се граница не може побољшати.
+
+> 💡 **Интуиција**: Фишерова информација је кривина просечног логаритма веродостојности у његовом максимуму. Оштар врх веродостојности прикива параметар; заравњен врх га оставља нејасним. Крамер–Рао претвара „оштар врх“ у број.
+
+### Б. Решен пример: колико је новчић пристрасан?
+Баците новчић $n$ пута и оцените $p$ уделом глава, $\hat p = h/n$, где је $h$ број глава. Њена варијанса је
+
+$$\operatorname{Var}(\hat p) = \frac{p(1 - p)}{n} = \frac{1}{n\,I(p)}$$
+
+тачно граница: учесталост глава је **ефикасна** оцена и ниједно паметније непристрасно правило не може боље.
+
+* $n = 100$, $p = 0.5$: стандардна девијација је $\sqrt{0.25/100} = 0.05$, па $\hat p$ обично лежи у $0.5 \pm 0.05$.
+* $n = 100$, $p = 0.99$: стандардна девијација је $\sqrt{0.0099/100} \approx 0.01$, пет пута мања, јер је $I(0.99) \approx 101$ око $25$ пута веће од $I(0.5) = 4$.
+* За средњу вредност расподеле $N(\mu, \sigma^2)$ са познатим $\sigma$ је $I = 1/\sigma^2$, а аритметичка средина узорка достиже границу $\sigma^2/n$.
+
+> 💡 **Трик са арксинусом**: у Фишеровој координати $\alpha = \arcsin\sqrt p$ из §3.В шум је свуда исти: $\operatorname{Var}\big(\arcsin\sqrt{\hat p}\big) \approx \frac{1}{4n}$ за свако $p$. Статистичари ово користе као трансформацију која стабилизује варијансу; геометријски, она просто мери $\hat p$ Фишеровим лењиром.
+
+---
+
+## 🧭 5. Природни градијент: који је смер заиста низбрдо?
+
+### А. Градијенту је потребна метрика
+Тренирати модел значи минимизовати функцију губитка $L(\theta)$, обично просечни негативни логаритам веродостојности података за тренирање. Обичан градијентни спуст корача дуж $-\nabla L$. Али „најстрмији“ зависи од тога како се мери дужина корака: $\nabla L$ само набраја брзине промене $\partial_i L$, а да би се оне претвориле у правац, потребна је метрика. Обичан градијентни спуст прећутно користи еуклидску метрику оних координата које модел случајно има.
+
+Мерите уместо тога кораке Фишеровом метриком: међу свим малим корацима $d\theta$ задате Фишерове дужине, $\frac12\,d\theta^{\mathsf T}G(\theta)\,d\theta = \varepsilon$, нађите онај дуж кога линеаризовани губитак $\nabla L\cdot d\theta$ највише опада. Лагранжов множилац даје $\nabla L + \lambda\,G\,d\theta = 0$, па корак показује дуж $-G^{-1}\nabla L$. То је Амаријев **природни градијент** (1998):
+
+$$\tilde\nabla L = G(\theta)^{-1}\,\nabla L, \qquad \theta \ \leftarrow\ \theta - \eta\,G(\theta)^{-1}\,\nabla L(\theta)$$
+
+Еквивалентно, сваки корак минимизује линеаризовани губитак плус казну за померање *расподеле*, $\nabla L\cdot d\theta + \frac{1}{\eta}D\big(p_\theta\,\Vert\,p_{\theta + d\theta}\big)$: природни градијент је градијентни спуст на KL поводцу.
+
+> 📌 **Индекс параметара**:
+> * $L(\theta)$: губитак; $\nabla L$: колона парцијалних извода $\partial_i L$
+> * $G(\theta) = (g_{ij})$: Фишерова матрица расподеле модела $p_\theta$
+> * $\eta$: стопа учења; $\tilde\nabla L$: природни градијент
+
+Амари је такође доказао да је онлајн учење природним градијентом **Фишер-ефикасно**: асимптотски оцењује параметре онолико добро колико дозвољава Крамер–Раова граница из §4. [Страница 16](16_ai_deep_learning_geometry.html) увела је ово ажурирање у два реда; овај одељак је геометрија иза њих.
+
+### Б. Инваријантност при репараметризацији
+Промените координате, $\theta = \theta(\xi)$, са Јакобијевом матрицом $J = \partial\theta/\partial\xi$. Тада је $\nabla_\xi L = J^{\mathsf T}\nabla_\theta L$ и $G_\xi = J^{\mathsf T}G_\theta J$, па је корак природног градијента у $\xi$
+
+$$d\xi = -\eta\,G_\xi^{-1}\nabla_\xi L = -\eta\,J^{-1}G_\theta^{-1}\nabla_\theta L, \qquad J\,d\xi = -\eta\,G_\theta^{-1}\nabla_\theta L$$
+
+— исти корак $d\theta = J\,d\xi$ као у старим координатама. Корак обичног градијента уместо тога даје $J\,d\xi = -\eta\,JJ^{\mathsf T}\nabla_\theta L$, што се мења са координатама. До првог реда по $\eta$, природни градијент помера *расподелу* на исти начин, ма како она била параметризована.
+
+> 💡 **Интуиција**: обичан градијент пита „колико се брзо губитак мења по јединици параметра?“, природни градијент пита „колико се брзо мења по јединици *разлучиве* промене модела?“ Само друго питање има одговор који не зависи од јединица.
+
+### В. Решен пример: прилагођавање средње вредности Гаусове расподеле
+Прилагодимо $\mu$ у $N(\mu, \sigma^2)$, са познатим $\sigma$, подацима $x_1, \dots, x_n$ са средином $\bar x$. До на константу, просечни негативни логаритам веродостојности и његов извод су
+
+$$L(\mu) = \frac{1}{2\sigma^2}\cdot\frac{1}{n}\sum_{k=1}^{n}(x_k - \mu)^2, \qquad \partial_\mu L = -\frac{\bar x - \mu}{\sigma^2}$$
+
+Фишерова информација за $\mu$ је $1/\sigma^2$, па је природни градијент једнак обичном помноженом са $\sigma^2$:
+
+$$\tilde\nabla L = \sigma^2\,\partial_\mu L = -(\bar x - \mu)$$
+
+Почнимо од $\mu_0 = 0$, са $\bar x = 3$ и $\eta = 0.05$:
+
+* **обичан градијент, $\sigma = 0.1$**: $\mu_1 = 0.05\cdot 3/0.01 = 15$, дивље пребацивање; грешка $\mu - \bar x$ множи се са $1 - \eta/\sigma^2 = -4$ у сваком кораку и итерација експлодира;
+* **обичан градијент, $\sigma = 10$**: $\mu_1 = 0.0015$; грешка се смањује фактором $0.9995$ по кораку, што је пузање;
+* **природни градијент, било које $\sigma$**: $\mu_1 = 0.15$, а грешка се смањује фактором $0.95$ по кораку.
+
+Ефективни корак обичног градијента зависи од јединица у којима су подаци, а корак природног градијента не зависи. Са $\eta = 1$ природни градијент стиже до $\bar x$ у једном кораку: овде се поклапа са Њутновим методом, јер је за губитак заснован на логаритму веродостојности Фишерова матрица очекивани хесијан.
+
+### Г. Adam: јефтин дијагонални рођак, а не права ствар
+[Adam](04_ai_calculus_adam.html) (Дидерик Кингма (Diederik Kingma) и Џими Ба (Jimmy Ba), 2014) такође преобликује градијент. Он води клизне просеке $\hat m_t$ градијената и $\hat v_t$ њихових квадрата, координату по координату, и корача
+
+$$\theta_{t+1} = \theta_t - \frac{\eta}{\sqrt{\hat v_t} + \epsilon}\,\hat m_t$$
+
+За губитак заснован на логаритму веродостојности градијент губитка једног примера је минус његов скор, па је просек квадрата градијената појединачних примера дијагонала **емпиријске Фишерове матрице**. Adam је зато јефтин **дијагонални рођак под квадратним кореном** Фишеровог прекондиционера, а не сам природни градијент:
+
+* задржава само дијагоналу, па занемарује корелације између параметара;
+* дели са $\sqrt{\hat v_t}$, степеном $-\frac12$ уместо инверзом $G^{-1}$; ако се једна координата промени фактором $c$, мерено у првобитним јединицама корак обичног градијента мења се фактором $c^2$, корак Adam-а фактором $c$, а корак природног градијента нимало;
+* квадрира градијенте мини-серија посматраних података, усредњене по претходним корацима, док права Фишерова матрица усредњава скор по сопственим предвиђањима модела.
+
+Његово скалирање по координатама ипак поправља лоше скалиране координате готово без трошка.
+
+### Д. K-FAC: практични природни градијент
+За мрежу са милионима параметара $G$ има билионе елемената и не може се чак ни сачувати. **K-FAC** (апроксимација кривине Кронекеровим факторима; Џејмс Мартенс (James Martens) и Роџер Грос (Roger Grosse), 2015) задржава по један блок матрице $G$ за сваки слој и сваки блок апроксимира Кронекеровим (Kronecker) производом. За слој $s = Wa$ са улазом $a$ и градијентом пропагираним уназад $g = \partial L/\partial s$, градијент тежина је $g\,a^{\mathsf T}$, и
+
+$$G_W \approx A \otimes S, \qquad A = \mathbb{E}\big[a\,a^{\mathsf T}\big], \quad S = \mathbb{E}\big[g\,g^{\mathsf T}\big], \qquad \tilde\nabla_W L \approx S^{-1}\,(\nabla_W L)\,A^{-1}$$
+
+За слој са $d_1$ улаза и $d_2$ излаза блок $G_W$ има $(d_1d_2)^2$ елемената, док су $A$ и $S$ само $d_1 \times d_1$ и $d_2 \times d_2$ и јефтино се инвертују. K-FAC рачуна $g$ за ознаке узорковане из самог модела, како права Фишерова матрица захтева.
+
+> 💡 **KL поводац на другим местима**: у учењу поткрепљивањем природни градијент политике (Шам Какаде (Sham Kakade), 2001) и TRPO (Џон Шулман (John Schulman) и сарадници, 2015) ограничавају свако ажурирање политике KL дивергенцијом између старе и нове политике, истим поводцем као у §5.А.
+
+---
+
+## ⚛️ 6. Квантна верзија: Фубини–Студи и границе мерења
+
+### А. Квантна Фишерова информација је четири пута Фубини–Студијева метрика
+Чисто стање $\psi_\theta$ које зависи од параметра $\theta$ (фазе, магнетног поља, времена) креће се кроз пројективни простор стања, а његову брзину мери **Фубини–Студијева метрика** из [квантног геометријског тензора](24_qm_born_oppenheimer_berry.html) и [пројективне геометрије](41_projective_geometry.html). За нормирана стања,
+
+$$g^{FS}_{ij} = \operatorname{Re}\big\langle\partial_i\psi,\,(1 - P)\,\partial_j\psi\big\rangle, \qquad P = \lvert\psi\rangle\langle\psi\rvert$$
+
+**Квантна Фишерова информација**, највећа Фишерова информација коју било које мерење може да извуче из стања, четири пута је већа од ове метрике; за један параметар она гласи
+
+$$F^Q_{ij} = 4\,g^{FS}_{ij}, \qquad F^Q = 4\Big(\langle\partial_\theta\psi, \partial_\theta\psi\rangle - \big\lvert\langle\psi, \partial_\theta\psi\rangle\big\rvert^2\Big)$$
+
+Фактор $4$ је исти фактор $4$ као у §3.А. Напишимо $\psi = \sum_k\sqrt{p_k}\,e^{i\varphi_k}\lvert k\rangle$: за реалне ненегативне амплитуде ($\varphi_k = 0$) стање *јесте* тачка $y = \sqrt p$ сфере из §3.А, а пошто је тада $\langle\psi, \partial\psi\rangle = \frac12\partial\sum_k p_k = 0$, метрика $4\,g^{FS}$ своди се тачно на Фишерову метрику $\sum_k dp_k^2/p_k$. Простор квантних стања садржи класични симплекс, а фазе додају остале правце. Вилијам Вутерс (William Wootters, 1981) нашао је глобалну верзију: статистичко растојање између два чиста стања је њихов угао у Хилбертовом простору, $\arccos\lvert\langle\varphi, \psi\rangle\rvert$, квантни близанац Бхатачарјиног угла и Фубини–Студијево растојање са странице 41.
+
+### Б. Квантна Крамер–Раова граница
+За $\nu$ понављања експеримента и сваку непристрасну оцену (Карл Хелстром (Carl Helstrom), 1967; Семјуел Браунстајн (Samuel Braunstein) и Карлтон Кејвс (Carlton Caves), 1994),
+
+$$\operatorname{Var}(\hat\theta) \ \ge\ \frac{1}{\nu\,F^Q(\theta)}$$
+
+Браунстајн и Кејвс показали су да је $F^Q$ највећа класична Фишерова информација по свим мерењима, па се за један параметар граница може достићи када $\nu \to \infty$. Ако је параметар утиснут унитарним оператором, $\psi_\theta = e^{-i\theta H}\psi$, онда је $\partial_\theta\psi_\theta = -iH\psi_\theta$ и
+
+$$F^Q = 4\big(\langle H^2\rangle - \langle H\rangle^2\big) = 4\,(\Delta H)^2, \qquad \Delta\theta \ \ge\ \frac{1}{2\sqrt\nu\,\Delta H}$$
+
+Са $\theta = t$ и $H$ хамилтонијаном ($\hbar = 1$) ово је оштар облик релације неодређености време–енергија: квантни сат може се очитати само онолико прецизно колико дозвољава његова расејаност по енергији.
+
+### В. Стандардна квантна граница и Хајзенбергова граница
+Узмимо $N$ кјубита (система са два нивоа, као што су атоми или фотони на две путање), од којих сваки прикупља фазу $\theta$ кроз $H = \frac12\sigma_z$, тако да је укупни генератор $\sum_k\frac12\sigma_z^{(k)}$:
+
+* **независне сонде**, сваки кјубит у $(\lvert 0\rangle + \lvert 1\rangle)/\sqrt2$: варијансе се сабирају, $F^Q = N\cdot 4\cdot\frac14 = N$, и $\Delta\theta \ge 1/\sqrt N$. То је **стандардна квантна граница**, или граница шума сачме (shot noise).
+* **уплетене сонде** у GHZ стању $(\lvert 0\cdots 0\rangle + \lvert 1\cdots 1\rangle)/\sqrt2$: две гране имају вредности генератора $\pm\frac{N}{2}$, па је $\Delta H = \frac{N}{2}$, $F^Q = N^2$ и $\Delta\theta \ge 1/N$. То је **Хајзенбергова (Heisenberg) граница**.
+
+За $N = 10^6$ фотона то је $10^{-3}$ rad према $10^{-6}$ rad. Али велика уплетена стања изузетно су крхка, и при реалним губицима добитак у односу на стандардну квантну границу своди се на константни фактор.
+
+### Г. Стиснута светлост у детекторима гравитационих таласа
+LIGO, Virgo и GEO 600 очитавају гравитациони талас у пролазу као сићушну фазну разлику између ласерских снопова у својим двама крацима. На високим фреквенцијама њихову осетљивост ограничава **шум сачме**, стандардна квантна граница за фотоне у сноповима. Карлтон Кејвс (1981) повезао је овај шум са флуктуацијама вакуума које улазе кроз неискоришћени улаз интерферометра и предложио да се тај вакуум замени **стиснутим вакуумом** (squeezed vacuum): стањем чије су флуктуације смањене у једној квадратури (фази) на рачун друге (амплитуде).
+
+Стискање фазног шума фактором $e^{-2r}$ у варијанси побољшава осетљивост колико и повећање снаге ласера фактором $e^{2r}$, без споредних ефеката веће снаге. Стискање се изражава у децибелима: $3$ dB преполовљава варијансу шума, а $6$ dB је дели са четири.
+
+* GEO 600 је прва опсерваторија гравитационих таласа која је радила са стиснутом светлошћу (резултати објављени 2011).
+* Advanced LIGO и Advanced Virgo користили су је током своје треће посматрачке кампање (2019–2020).
+* Од 2023. LIGO користи **стискање зависно од фреквенције**: филтерска шупљина дуга 300 метара заокреће стиснуту квадратуру у зависности од фреквенције, тако да шум сачме опада на високим фреквенцијама, а да се шум притиска зрачења на ниским фреквенцијама не повећа.
+
+> 💡 **Интуиција**: стискање не крши принцип неодређености; оно премешта квантни шум из квадратуре која се мери у ону која се не мери. Језиком ове странице, оно повећава квантну Фишерову информацију по фотону.
+
+---
+
+## 🌳 7. Хиперболичка утапања: стабла живе у негативној кривини
+
+### А. Експоненцијално много места
+У хиперболичкој равни кривине $-1$ кружница полупречника $r$ има обим, а круг површину
+
+$$C(r) = 2\pi\sinh r, \qquad A(r) = 2\pi(\cosh r - 1)$$
+
+Обе величине расту као $\pi e^r$. Стабло у коме сваки чвор има $b$ деце има $b^r$ чворова на дубини $r$, што такође расте експоненцијално. У еуклидској равни обим $2\pi r$ расте само линеарно, па се листови дубоког стабла збијају; у хиперболичкој равни има места за све њих на приближно једнаким размацима.
+
+> 💡 **Решен пример**: бинарно стабло дубине $10$ има $2^{10} = 1024$ листа. Еуклидска кружница полупречника $10$ има обим $20\pi \approx 63$, а хиперболичка $2\pi\sinh 10 \approx 6.9\cdot 10^4$: места има за сваки лист, са размаком од око $68$ између суседа.
+
+Рик Саркар (Rik Sarkar, 2011) учинио је ово прецизним: свако стабло може се нацртати у хиперболичкој равни тако да су, до на заједнички фактор размере, сва растојања између његових чворова очувана унутар фактора $1 + \varepsilon$, за свако $\varepsilon > 0$. Ниједан еуклидски простор то не може за сва стабла: за велика потпуна бинарна стабла изобличење мора неограничено да расте.
+
+### Б. Поенкареова утапања
+Максимилијан Никел (Maximilian Nickel) и Дауве Кила (Douwe Kiela) (2017) претворили су ово у метод машинског учења: свака реч неке хијерархије, као што су именице WordNet-а (сисар → месождер → пас → …), постаје тачка Поенкареове лопте, са растојањем
+
+$$d(x, y) = \operatorname{arccosh}\Big(1 + \frac{2\,\lVert x - y\rVert^2}{\big(1 - \lVert x\rVert^2\big)\big(1 - \lVert y\rVert^2\big)}\Big)$$
+
+Општи појмови смештају се близу центра, а посебни близу границе, где има експоненцијално много места. У њиховим експериментима петодимензионално Поенкареово утапање хијерархије именица WordNet-а реконструисало ју је боље од еуклидских утапања са до 200 димензија; пажљива репродукција коју су објавили Бансал и Бентон (Bansal, Benton, 2021) показала је да добро подешена еуклидска утапања сустижу хиперболичка чим имају око 50 димензија, па хиперболички простор побеђује углавном када је на располагању само неколико димензија.
+
+Тренирање користи идеју из §5: метрика лопте једнака је еуклидској помноженој са $\big(\frac{2}{1 - \lVert x\rVert^2}\big)^2$, па се еуклидски градијент множи инверзним фактором $\frac{(1 - \lVert x\rVert^2)^2}{4}$, што је природни градијент у Поенкареовој лопти.
+
+> 💡 **Назад звонастим кривама**: Гаусова полураван из §2 има исто експоненцијално много места близу своје границе: растојање између $N(0, \sigma^2)$ и $N(1, \sigma^2)$ расте као $2\sqrt2\ln\frac{1}{\sigma}$ када $\sigma \to 0$. Ешерове (Escher) рибе на [Поенкареовом диску](02_poincare_curves.html), које се смањују ка ободу, показују исто то обиље места.
+
+---
+
+## 📊 8. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Фишерова метрика | $g_{ij} = \mathbb{E}_\theta[\partial_i\log p\,\partial_j\log p]$ | информација коју носи једно опажање |
+| KL дивергенција | $D(p_\theta\Vert p_{\theta + d\theta}) \approx \frac12 g_{ij}\,d\theta^id\theta^j$ | растојање = разлучивост |
+| Инваријантност | $\tilde g_{ab} = \frac{\partial\theta^i}{\partial\xi^a}\frac{\partial\theta^j}{\partial\xi^b}g_{ij}$ | не зависи од ознака (Ченцов) |
+| Гаусове расподеле | $ds^2 = \frac{d\mu^2 + 2\,d\sigma^2}{\sigma^2}$, $K = -\frac12$ | хиперболичка раван; геодезијске линије су полуелипсе |
+| Једнаке средње вредности | $d = \sqrt2\ln\frac{\sigma_2}{\sigma_1}$ | удвостручавање ширине кошта $0.98$ |
+| Категоријалне расподеле | $d(p, q) = 2\arccos\sum_i\sqrt{p_iq_i}$ | сфера полупречника $2$, $K = \frac14$ |
+| Новчић | $I(p) = \frac{1}{p(1 - p)}$ | четвртина кружнице дужине $\pi$ |
+| Крамер–Рао | $\operatorname{Var}(\hat\theta) \ge \frac{1}{n\,I(\theta)}$ | резолуција $1/\sqrt n$ у Фишеровим јединицама |
+| Природни градијент | $\theta \leftarrow \theta - \eta\,G^{-1}\nabla L$ | најстрмији спуст, независан од координата |
+| Adam | $\theta \leftarrow \theta - \frac{\eta}{\sqrt{\hat v} + \epsilon}\,\hat m$ | дијагонални рођак под квадратним кореном |
+| K-FAC | $G_W \approx A \otimes S$ | практични природни градијент за мреже |
+| Квантна Фишерова информација | $F^Q = 4\,g^{FS}$, $\Delta\theta \ge \frac{1}{\sqrt{\nu F^Q}}$ | $1/\sqrt N$ према $1/N$ |
+| Хиперболичка кружница | $C(r) = 2\pi\sinh r$ | места за стабла |
+
+---
+
+## 🧪 9. Проверите разумевање
+
+* Колика је Фишерова информација правилног новчића, а колика новчића са $p = 0.9$? — *$I(\frac12) = \frac{1}{\frac12\cdot\frac12} = 4$ и $I(0.9) = \frac{1}{0.9\cdot 0.1} \approx 11.1$.*
+* Колико је Фишерово растојање између $N(5, 1)$ и $N(5, 9)$? — *Средње вредности су једнаке, а $\sigma$ расте од $1$ до $3$ ($9$ је варијанса), па је $d = \sqrt2\ln 3 \approx 1.55$.*
+* За $N(\mu, \sigma^2)$ са $\sigma = 3$ губитак има $\partial_\mu L = 0.2$. Колики су обични и природни градијент? — *$0.2$ и $\sigma^2\cdot 0.2 = 1.8$: широко звоно мора да се помери даље по $\mu$ да би се приметно променило.*
+* Новчић са $p$ блиским $\frac12$ баци се $400$ пута. Колика је најмања могућа стандардна девијација непристрасне оцене за $p$? — *$\sqrt{1/(n\,I)} = \sqrt{1/1600} = 0.025$, а достиже је учесталост глава.*
+* Колико је Фишерово растојање између униформне расподеле на три исхода и сигурног исхода $(1, 0, 0)$? — *$\sum_i\sqrt{p_iq_i} = \frac{1}{\sqrt3}$, па је $d = 2\arccos\frac{1}{\sqrt3} \approx 1.91$.*
+* Коју прецизност фазе у једном извођењу дозвољавају стандардна квантна граница и Хајзенбергова граница са $N = 10^4$ кјубита? — *$1/\sqrt N = 10^{-2}$ rad и $1/N = 10^{-4}$ rad.*
+
+> 🔗 **Везе на овом сајту**: [Поенкареов диск и Ешер](02_poincare_curves.html) · [Диференцијални рачун и Adam](04_ai_calculus_adam.html) · [Геометрија дубоког учења](16_ai_deep_learning_geometry.html) · [Беријева фаза и квантни геометријски тензор](24_qm_born_oppenheimer_berry.html) · [Коваријантни извод и Риманов тензор](38_dg_covariant_riemann.html) · [Пројективна геометрија](41_projective_geometry.html).
+</script>
+
+</body>
+</html>

@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Energy Landscapes: Morse Theory, Saddles and Jumps Between Soap Films</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="45_energy_landscapes_morse.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# ⛰️ Energy Landscapes: Morse Theory, Saddles and Jumps Between Soap Films
+
+> 🧭 **Part V · Bridges** — how the flat points of an energy landscape decide topology, chemical reactions, the fate of a soap film and quantum jumps between energy sheets. Start at the [map of the bridges](43_bridges_map.html).
+
+Think of an energy as a landscape: valleys are stable states, passes are the gates between them, and peaks are places where nothing stays. **Morse theory** shows that the few points where the landscape is flat already know the shape of the space it lives on. The same points decide how fast molecules react, why a soap film between two rings suddenly snaps into two flat discs, and how a quantum system jumps from one energy sheet to another where two sheets almost touch. The thread of this page: *transitions from one film (or sheet) of energy to another, and the places where the sheets meet.*
+
+## 🧰 0. Math You Will Meet Here
+* **Gradient and Hessian**: the vector of first derivatives $\nabla f$ and the symmetric matrix of second derivatives $\nabla^2 f$; the Hessian's eigenvalues are the curvatures of the landscape in its principal directions.
+* **Critical point and index**: a point with $\nabla f = 0$; its index is the number of independent directions in which the landscape goes down.
+* **Euler characteristic and Betti numbers**: $\chi = V - E + F$; $b_k$ counts the independent $k$-dimensional holes (pieces, loops, cavities).
+* **Sublevel set** $M^a = \{f \le a\}$: everything under water when the water stands at height $a$.
+* **Minimax**: the lowest possible value of the highest point along a path — the height of the lowest pass.
+* **Second variation**: the Hessian of an energy on an infinite-dimensional space of shapes; it decides stability.
+* **Two-level Hamiltonian**: a symmetric $2\times2$ matrix whose two eigenvalues, as functions of parameters, form two energy sheets.
+* **Differential forms and the Hodge Laplacian**: the tools that turn topology into a spectral problem (§6).
+
+---
+
+## 📍 1. Critical Points: Where the Landscape Is Flat
+
+### A. Gradient, Hessian and Index
+Let $f$ be a smooth function on $\mathbb{R}^n$ or on a manifold $M$ (a curve, a surface, …). A point $p$ is **critical** if the gradient vanishes there, and the **Hessian** then tells what kind of flat point it is:
+
+$$\nabla f(p) = 0, \qquad \nabla^2 f(p) = \Big(\frac{\partial^2 f}{\partial x_i\,\partial x_j}(p)\Big)_{i,j=1}^{n}$$
+
+The critical point is **non-degenerate** if $\det\nabla^2 f(p) \neq 0$. Its **index** counts the negative eigenvalues among the eigenvalues $\lambda_1(p), \dots, \lambda_n(p)$ of the Hessian:
+
+$$\mathrm{ind}(p) = \#\{\,i : \lambda_i(p) < 0\,\}$$
+
+Index $0$ is a valley floor (minimum), index $n$ a peak (maximum), and anything in between a saddle — a **pass**. A function whose critical points are all non-degenerate is a **Morse function**, after Marston Morse (1892–1977), who built the theory in the 1920s and 1930s. At a critical point the signs of the Hessian's eigenvalues do not depend on the coordinates (Sylvester's law of inertia), so the index is well defined on any manifold.
+
+> 💡 **Intuition**: on a surface there are only three kinds of flat points — a bowl (index 0), a pass (index 1) and a dome (index 2). The index is the number of ways down.
+
+> 💡 **Why saddles rule in high dimensions**: a minimum needs all $n$ Hessian eigenvalues positive. For a "random" symmetric matrix this becomes extremely unlikely as $n$ grows, so in the million-dimensional loss landscape of a neural network most critical points are saddles — the [saddle-point plateaus](04_ai_calculus_adam.html) that momentum methods are built to cross.
+
+### B. The Morse Lemma
+> 🎯 **Morse lemma**: near a non-degenerate critical point $p$ of index $k$ there are local coordinates $x_1, \dots, x_n$, centred at $p$, in which
+> $$f = f(p) - x_1^2 - \dots - x_k^2 + x_{k+1}^2 + \dots + x_n^2$$
+
+The cubic and higher Taylor terms can be absorbed into a change of coordinates: a non-degenerate critical point *is* its quadratic part. Consequences: non-degenerate critical points are isolated, and a Morse function on a compact manifold has only finitely many of them. Morse functions are also typical: for almost every direction $v$, the height $x \mapsto \langle x, v\rangle$ on a surface in $\mathbb{R}^3$ is a Morse function (a consequence of Sard's theorem).
+
+### C. Worked Example: a Valley and a Pass
+Take $f(x, y) = x^3 - 3x + y^2$:
+
+$$\nabla f = (3x^2 - 3,\ 2y) = 0 \iff (x, y) = (\pm 1, 0), \qquad \nabla^2 f = \begin{pmatrix} 6x & 0 \\ 0 & 2 \end{pmatrix}$$
+
+* At $(1, 0)$ the Hessian is $\operatorname{diag}(6, 2)$: a **minimum** (index 0) with $f = -2$.
+* At $(-1, 0)$ it is $\operatorname{diag}(-6, 2)$: a **saddle** (index 1) with $f = 2$.
+
+Here the Morse coordinates can be written down. Near the saddle put $x = -1 + u$; then $f = 2 - u^2(3 - u) + y^2$, and the coordinates $X = u\sqrt{3 - u}$, $Y = y$ turn it into exactly $f = 2 - X^2 + Y^2$.
+
+> 💡 **Reading the landscape**: the valley at $(1, 0)$ is only a *local* minimum. Beyond the pass the ground falls without end ($x^3 \to -\infty$), so a ball in the valley is held only by a barrier of height $f(-1, 0) - f(1, 0) = 4$. This little landscape returns in §4, where it explains why a soap film snaps.
+
+> ⚠️ **Degenerate points**: the "monkey saddle" $x^3 - 3xy^2$ (three valleys around one point) has a zero Hessian at the origin, so the Morse lemma fails there. Adding $-\varepsilon x$ with $\varepsilon > 0$ splits it into two ordinary saddles at $(\pm\sqrt{\varepsilon/3}, 0)$.
+
+---
+
+## 🍩 2. Topology from Critical Points
+
+### A. A Torus Standing on Its Edge
+Stand a doughnut on its edge: a torus whose tube has radius $1$ and whose centre circle has radius $2$. With $\theta$ the angle around the centre circle and $\varphi$ the angle around the tube, its height is
+
+$$f(\theta, \varphi) = (2 + \cos\varphi)\cos\theta$$
+
+The derivatives $\partial_\theta f = -(2 + \cos\varphi)\sin\theta$ and $\partial_\varphi f = -\sin\varphi\cos\theta$ both vanish only when $\sin\theta = \sin\varphi = 0$, which gives four critical points. The mixed derivative $f_{\theta\varphi} = \sin\theta\sin\varphi$ vanishes at all four, so the Hessian is diagonal there. Now let water rise slowly from below:
+
+| Critical point | Height $f$ | Hessian $(f_{\theta\theta}, f_{\varphi\varphi})$ | Index | As the water passes it … |
+| :--- | :--- | :--- | :--- | :--- |
+| bottom of the torus | $-3$ | $(3,\ 1)$ | 0 | a small cup of the surface gets wet (a disc) |
+| bottom of the hole | $-1$ | $(1,\ -1)$ | 1 | the cup becomes a U-shaped tube (a cylinder) |
+| top of the hole | $1$ | $(-1,\ 1)$ | 1 | the two ends of the tube join: a torus with a hole |
+| top of the torus | $3$ | $(-3,\ -1)$ | 2 | the last hole is capped: the whole torus |
+
+### B. Counting with Signs: the Euler Characteristic
+Add up $\pm1$ for the four points: $(+1) + (-1) + (-1) + (+1) = 0$, the Euler characteristic of the torus. This is no accident:
+
+> 🎯 **Morse's formula**: for a Morse function $f$ on a closed manifold $M$,
+> $$\sum_{p\,:\,\nabla f(p) = 0}(-1)^{\mathrm{ind}(p)} = \chi(M)$$
+
+There are two classical reasons:
+* **Poincaré–Hopf.** The gradient field $\nabla f$ vanishes exactly at the critical points. In Morse coordinates it reads $(-2x_1, \dots, -2x_k, 2x_{k+1}, \dots, 2x_n)$, whose index — how many times its direction wraps around a small sphere, as with the [winding numbers of residue calculus](39_residues_contours.html) — is $(-1)^k$, the sign of $\det\nabla^2 f(p)$. The Poincaré–Hopf theorem says that these indices add up to $\chi(M)$.
+* **Gauss–Bonnet.** For the height function of a surface in $\mathbb{R}^3$, the critical points are where the unit normal $N$ points straight up or down, and there the Hessian is the second fundamental form. So extrema sit where $K > 0$, saddles where $K < 0$, and $(-1)^{\mathrm{ind}(p)} = \operatorname{sign}K(p)$. Counting the points where the Gauss map $N$ hits the two poles, with these signs, gives twice its degree:
+
+$$\sum_p(-1)^{\mathrm{ind}(p)} = 2\deg N = \frac{1}{2\pi}\iint_M K\,dA = \chi(M)$$
+
+where the last step is [Gauss–Bonnet for closed surfaces](36_dg_gauss_bonnet_closed.html).
+
+> 💡 **Intuition**: a sphere has one bottom and one top, $1 + 1 = 2$. Every handle of a surface of genus $g$ adds two saddles, so $\chi = 2 - 2g$ — the same number that [Gauss–Bonnet](06_gauss_bonnet.html) extracts from curvature. Heights see topology through their flat points; curvature sees it through its total.
+
+### C. Morse Inequalities and Reeb's Theorem
+Let $c_k$ be the number of critical points of index $k$, and $b_k$ the $k$-th Betti number ($b_0$ counts pieces, $b_1$ independent loops, $b_2$ enclosed cavities; for the torus they are $1, 2, 1$).
+
+> 🎯 **Morse inequalities**: $c_k \ge b_k$ for every $k$ (the weak form). The strong form says that
+> $$\sum_k c_k\,s^k - \sum_k b_k\,s^k = (1 + s)\,Q(s)$$
+> for a polynomial $Q$ with non-negative integer coefficients.
+
+Putting $s = -1$ gives back $\sum_k(-1)^kc_k = \sum_k(-1)^kb_k = \chi$. Every hole needs its own critical point: a Morse function on the torus has at least $1 + 2 + 1 = 4$ of them, so the doughnut on its edge is optimal.
+
+> 🎯 **Reeb's theorem** (1946): if a closed manifold carries a Morse function with only two critical points, it is homeomorphic to a sphere.
+
+John Milnor used exactly this in 1956: he wrote down a function with two critical points on each of his exotic 7-spheres, which proved that they are topological spheres although they are not smoothly the standard sphere ([Fields Medal 1962](15_fields_medal_laureates.html)).
+
+> ⚠️ **Non-degeneracy matters**: without it the count can drop. On the torus $\mathbb{R}^2/2\pi\mathbb{Z}^2$ the function $\sin x + \sin y + \sin(x + y)$ has only three critical points: a maximum at $(\frac{\pi}{3}, \frac{\pi}{3})$, a minimum at $(-\frac{\pi}{3}, -\frac{\pi}{3})$ and a monkey saddle at $(\pi, \pi)$, where the whole Hessian vanishes. Its Poincaré–Hopf index is $-2$, so the sum is still $1 + 1 - 2 = 0$.
+
+### D. Rising Water: Topology Changes Only at Critical Values
+Flood the landscape up to height $a$ and look at the wet part, the **sublevel set** $M^a = \{p \in M : f(p) \le a\}$.
+
+> 🎯 **The two basic theorems of Morse theory**:
+> * If $[a, b]$ contains no critical value and $f^{-1}[a, b]$ is compact, then $M^a$ and $M^b$ are diffeomorphic.
+> * Passing one non-degenerate critical point of index $k$ attaches a **$k$-handle** $D^k \times D^{n-k}$ to the sublevel set, glued along $\partial D^k \times D^{n-k}$.
+
+The first theorem is proved by flowing along $-\nabla f/\lvert\nabla f\rvert^2$, which lowers $f$ at exactly unit speed: in time $b - a$ it presses $M^b$ down onto $M^a$, and with no critical point in the way nothing can stop it. On a surface a 0-handle is a new disc (a cup), a 1-handle a strip (a bridge) and a 2-handle a disc that caps a hole; each $k$-handle changes $\chi$ by $(-1)^k$. For the torus $\chi$ goes $1 \to 0 \to -1 \to 0$ — a second proof of §2.B. Stephen Smale built whole manifolds out of such handles to prove the Poincaré conjecture in dimensions $n \ge 5$ (Fields Medal 1966).
+
+> 💡 **Intuition**: between critical values the water just rises; only at a critical value does the wet region change its topology — a new pond appears, a bridge forms, or a hole closes.
+
+---
+
+## 🏔️ 3. Mountain Passes and Chemistry
+
+### A. Two Valleys Force a Pass
+The double well $f(x, y) = (x^2 - 1)^2 + y^2$ has minima at $(\pm1, 0)$ with $f = 0$ and a third critical point at the origin, where $\nabla^2 f = \operatorname{diag}(-4, 2)$: a saddle of index 1 at height 1. The saddle is not a coincidence:
+
+> 🎯 **Mountain pass theorem** (Ambrosetti–Rabinowitz, 1973): let $f$ be a $C^1$ function on a Banach space $X$ that satisfies the Palais–Smale condition. Let $u_0, u_1 \in X$ and $r > 0$ satisfy $\lVert u_1 - u_0\rVert > r$ and $\inf_{\lVert u - u_0\rVert = r} f > \max\{f(u_0), f(u_1)\}$. Then
+> $$c = \inf_{\gamma \in \Gamma}\ \max_{s \in [0, 1]} f\big(\gamma(s)\big), \qquad \Gamma = \big\{\gamma \in C([0, 1], X) : \gamma(0) = u_0,\ \gamma(1) = u_1\big\}$$
+> is a critical value of $f$, and $c > \max\{f(u_0), f(u_1)\}$.
+
+In words: $u_0$ lies in a valley ringed by mountains (the sphere of radius $r$) and $u_1$ beyond the ring. Every path between them must climb; $c$ is the height of the highest point of the best path, and at exactly that height there is a flat point — the pass. *Proof idea*: if the level $c$ had no critical point, the gradient flow would push every path slightly below $c$ (the **deformation lemma**), a contradiction. The **Palais–Smale condition** (every sequence with $f(u_n)$ bounded and $\nabla f(u_n) \to 0$ has a convergent subsequence) keeps the flat point from escaping to infinity. If the critical points at level $c$ are non-degenerate, one of them has index exactly 1.
+
+> ⚠️ **Without compactness the pass can escape**: $f(x, y) = x^2 + (1 - x)^3y^2$ has only one critical point, a strict minimum at the origin, and yet $f(2, 3) = -5 < 0$. The ring of mountains is there, but the pass has run off to infinity: the Palais–Smale condition fails.
+
+The theorem was made for infinite dimensions: for $-\Delta u = u^3$ in a bounded domain of $\mathbb{R}^3$ with $u = 0$ on the boundary, $u = 0$ is a strict local minimum of the energy $E(u) = \int\big(\frac12\lvert\nabla u\rvert^2 - \frac14u^4\big)\,dx$, while $E(su) \to -\infty$ as $s \to \infty$, and the pass is a non-zero solution.
+
+### B. The Minimum-Energy Path and the Transition State
+In chemistry $f$ is the potential energy $V$ of the atoms (§5.A). Reactants and products are valleys; the pass between them is the **transition state**, the "activated complex". The **minimum-energy path** starts at the saddle $x_S$, leaves it along the eigenvector of the single negative Hessian eigenvalue and follows steepest descent $\dot x = -\nabla V(x)$ down into both valleys. Along it the gradient is tangent to the path and the highest point is the saddle, so this path realizes the minimax $c$ of the theorem. Its arclength is the **reaction coordinate**, and the **activation energy** is the height of the pass above the reactant minimum $x_A$:
+
+$$\Delta E^\ddagger = V(x_S) - V(x_A)$$
+
+Chemists compute the path with chains of geometries relaxed onto it (the *nudged elastic band* and *string* methods).
+
+> 💡 **Hiker's rule**: to reach the next valley you cross the lowest pass, and at the pass the ground is flat — uphill along the ridge, downhill towards both valleys. That is index 1.
+
+### C. How Fast Is the Pass Crossed? Arrhenius, Eyring, Kramers
+Svante Arrhenius proposed in 1889 that reaction rates grow with temperature as $k = A\,e^{-E_a/RT}$. Henry Eyring's **transition-state theory** (1935) derives this form from the landscape:
+
+$$k = \frac{k_BT}{h}\,e^{-\Delta G^\ddagger/RT}$$
+
+> 📌 **Parameter Index**:
+> * $k$: the rate constant, the probability per unit time of crossing the pass
+> * $k_B$, $h$, $R = N_Ak_B$: the Boltzmann, Planck and gas constants; $T$: the temperature
+> * $\Delta G^\ddagger$: the Gibbs energy of activation per mole — the height of the pass, corrected for how wide the pass is compared with the valley (entropy)
+> * $k_BT/h \approx 6.21\times10^{12}\,\mathrm{s}^{-1}$ at $T = 298.15\,\mathrm{K}$: a universal "attempt frequency"; a transmission coefficient $\kappa \le 1$ in front is often added for recrossings
+
+The exponential is the Boltzmann probability of being on top of the pass; the prefactor says how fast systems at the top move across.
+
+> 💡 **Worked example**: take $\Delta G^\ddagger = 80\,\mathrm{kJ/mol}$ at $T = 298.15\,\mathrm{K}$, where $RT = 2.479\,\mathrm{kJ/mol}$. Then $\Delta G^\ddagger/RT = 32.27$ and $k = 6.21\times10^{12}\cdot e^{-32.27} \approx 0.060\,\mathrm{s}^{-1}$, a half-life $\ln 2/k \approx 12\,\mathrm{s}$. Warming by $10\,\mathrm{K}$ makes the reaction $2.9$ times faster, and a catalyst that lowers the pass by $RT\ln 10 \approx 5.7\,\mathrm{kJ/mol}$ makes it ten times faster.
+
+The mathematician's version replaces the molecule by a noisy gradient flow $dX_t = -\nabla f(X_t)\,dt + \sqrt{2\varepsilon}\,dW_t$, where the noise strength $\varepsilon$ plays the role of $k_BT$. The mean time to leave a minimum $m$ over a saddle $s$ is given by the **Eyring–Kramers law** (Kramers, 1940; proved rigorously by Bovier, Eckhoff, Gayrard and Klein in 2004):
+
+$$\mathbb{E}\,\tau \approx \frac{2\pi}{\lvert\lambda_1(s)\rvert}\sqrt{\frac{\lvert\det\nabla^2 f(s)\rvert}{\det\nabla^2 f(m)}}\;e^{[f(s) - f(m)]/\varepsilon}$$
+
+Here $\lambda_1(s) < 0$ is the one negative eigenvalue of the Hessian at the saddle. Everything in the formula is Morse data: two critical values and two Hessians. For the double well of §3.A, $\nabla^2 f(m) = \operatorname{diag}(8, 2)$ and $\nabla^2 f(s) = \operatorname{diag}(-4, 2)$, so $\mathbb{E}\,\tau \approx \frac{\pi}{2\sqrt2}\,e^{1/\varepsilon} \approx 1.11\,e^{1/\varepsilon}$: halving the noise from $\varepsilon = 0.1$ to $\varepsilon = 0.05$ lengthens the wait by a factor $e^{10} \approx 2.2\times10^4$.
+
+### D. Under the Pass: Tunnelling and Instantons
+A quantum particle need not climb at all: it can tunnel through the barrier. Semiclassically,
+
+$$\Gamma \propto e^{-S/\hbar}, \qquad S = 2\int_{x_1}^{x_2}\sqrt{2m\big(V(x) - E\big)}\,dx$$
+
+where $x_1$ and $x_2$ are the turning points ($V = E$) on the two sides of the barrier. $S$ is the action of an **instanton** (or bounce): a classical motion in imaginary time, that is, Newton's law in the upside-down potential $-V$, where the barrier has become a valley ([path integrals & instantons](27_qm_paths_semiclassics.html)). The bounce is itself a saddle of index 1 of the imaginary-time action — "one way down" once more, one level higher.
+
+> 💡 **Worked example — the isotope effect**: for a rectangular barrier $0.5\,\mathrm{eV}$ above the energy and $0.5$ ångström wide, the exponent $S/\hbar = 2d\sqrt{2m(V - E)}/\hbar$ is $15.5$ for a proton and $21.9$ for a deuteron. Because $S \propto \sqrt m$, the proton tunnels about $e^{6.4} \approx 600$ times faster. Large kinetic isotope effects are a classic signature of tunnelling.
+
+Thermal hopping (§3.C) and tunnelling compete: above the **crossover temperature** $T_c \approx \frac{\hbar\Omega}{2\pi k_B}$, with $\Omega = \sqrt{\lvert V''(x_S)\rvert/m}$ the frequency of the inverted barrier top, hopping wins, and below it tunnelling wins ($T_c \approx 229\,\mathrm{K}$ for $\Omega/2\pi c = 1000\,\mathrm{cm}^{-1}$).
+
+---
+
+## 🫧 4. The Jump from One Soap Film to Another
+
+### A. Two Catenoids, or None
+Dip two coaxial rings of radius $R$, a distance $h$ apart, into soapy water: a film spans them. Surface tension minimizes area, so the film is a minimal surface of revolution, a **catenoid** ([Euler, 1744](37_dg_variations_willmore.html)):
+
+$$r(z) = a\cosh\frac{z}{a}, \quad -\frac{h}{2} \le z \le \frac{h}{2}, \qquad R = a\cosh\frac{h}{2a}$$
+
+The neck radius $a$ must satisfy the boundary condition on the right. With $t = \frac{h}{2a}$ it becomes
+
+$$\frac{h}{R} = \frac{2t}{\cosh t}$$
+
+The right side rises from $0$, reaches its maximum where $\frac{d}{dt}\frac{t}{\cosh t} = 0$, that is at $t^*\tanh t^* = 1$, and falls back to $0$. Bisection gives $t^* \approx 1.1997$, and since $\cosh t^* = t^*/\sqrt{t^{*2} - 1}$, the maximum equals $2\sqrt{t^{*2} - 1} \approx 1.3255$. Hence:
+
+* for $h/R < 1.3255$ there are **two** catenoids, a **fat** one ($t < t^*$, wide neck) and a **thin** one ($t > t^*$, narrow neck) — for $h = R$ their necks are $0.848\,R$ and $0.235\,R$;
+* at $h/R \approx 1.3255$ the two coincide, with neck $a \approx 0.552\,R$;
+* for larger distances there is **no** catenoid.
+
+### B. Catenoid or Two Discs?
+The film has a third option: two flat discs, one in each ring, of total area $2\pi R^2$ — the **Goldschmidt solution** (Benjamin Goldschmidt, 1831). The area of a catenoid is
+
+$$A = 2\pi\int_{-h/2}^{h/2} r\sqrt{1 + r'^2}\,dz = \pi a\Big(h + a\sinh\frac{h}{a}\Big), \qquad \frac{A}{2\pi R^2} = \tanh t + \frac{t}{\cosh^2 t}$$
+
+because the integrand is simply $a\cosh^2(z/a)$. Plotted against $h/R$, point by point in $t$:
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="30" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">SOAP FILM BETWEEN TWO RINGS</text>
+  <text x="24" y="48" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">area / 2πR²</text>
+  <rect x="388.1" y="58" width="83.4" height="210" fill="rgba(168,85,247,0.10)"/>
+  <text x="429.8" y="258" fill="#c4b5fd" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">metastable</text>
+  <line x1="62" y1="268" x2="510" y2="268" stroke="#64748b" stroke-width="1.2"/>
+  <line x1="62" y1="268" x2="62" y2="58" stroke="#64748b" stroke-width="1.2"/>
+  <line x1="62.0" y1="268" x2="62.0" y2="273" stroke="#64748b" stroke-width="1.2"/>
+  <text x="62.0" y="286" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0</text>
+  <line x1="216.5" y1="268" x2="216.5" y2="273" stroke="#64748b" stroke-width="1.2"/>
+  <text x="216.5" y="286" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0.5</text>
+  <line x1="371.0" y1="268" x2="371.0" y2="273" stroke="#64748b" stroke-width="1.2"/>
+  <text x="371.0" y="286" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <line x1="57" y1="187.2" x2="62" y2="187.2" stroke="#64748b" stroke-width="1.2"/>
+  <text x="53" y="191.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0.5</text>
+  <line x1="57" y1="106.5" x2="62" y2="106.5" stroke="#64748b" stroke-width="1.2"/>
+  <text x="53" y="110.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1</text>
+  <text x="286" y="306" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">distance of the rings  h / R</text>
+  <line x1="62" y1="106.5" x2="510" y2="106.5" stroke="#fbbf24" stroke-width="2.5"/>
+  <path d="M 471.5 74.2 L 471.4 74.2 L 471.2 74.3 L 470.8 74.4 L 470.3 74.6 L 469.6 74.7 L 468.8 74.9 L 467.8 75.2 L 466.7 75.5 L 465.5 75.8 L 464.2 76.1 L 462.8 76.4 L 461.3 76.8 L 459.6 77.2 L 457.9 77.6 L 456.1 78.0 L 454.1 78.4 L 452.1 78.8 L 450.0 79.3 L 447.9 79.7 L 445.6 80.2 L 443.3 80.7 L 440.9 81.1 L 438.5 81.6 L 436.0 82.1 L 433.5 82.6 L 430.9 83.0 L 428.2 83.5 L 425.5 84.0 L 422.8 84.5 L 420.0 84.9 L 417.2 85.4 L 414.3 85.9 L 411.4 86.3 L 408.5 86.8 L 405.6 87.2 L 402.6 87.7 L 399.6 88.1 L 396.6 88.6 L 393.6 89.0 L 390.5 89.4 L 387.5 89.9 L 384.4 90.3 L 381.3 90.7 L 378.3 91.1 L 375.2 91.5 L 372.1 91.9 L 369.0 92.2 L 365.9 92.6 L 362.8 93.0 L 359.7 93.3 L 356.6 93.7 L 353.5 94.0 L 350.4 94.4 L 347.3 94.7 L 344.2 95.0 L 341.1 95.3 L 338.1 95.7 L 335.0 96.0 L 332.0 96.3 L 328.9 96.5 L 325.9 96.8 L 322.9 97.1 L 319.9 97.4 L 316.9 97.6 L 314.0 97.9 L 311.0 98.1 L 308.1 98.4 L 305.2 98.6 L 302.3 98.8 L 299.4 99.1 L 296.5 99.3 L 293.7 99.5 L 290.9 99.7 L 288.1 99.9 L 285.3 100.1 L 282.5 100.3 L 279.8 100.5 L 277.1 100.7 L 274.4 100.8 L 271.7 101.0 L 269.0 101.2 L 266.4 101.3 L 263.8 101.5 L 261.2 101.6 L 258.6 101.8 L 256.1 101.9 L 253.6 102.1 L 251.1 102.2 L 248.6 102.3 L 246.2 102.5 L 243.7 102.6 L 237.8 102.9 L 232.0 103.2 L 226.3 103.4 L 220.8 103.7 L 215.4 103.9 L 210.2 104.1 L 205.1 104.3 L 200.1 104.4 L 195.3 104.6 L 190.7 104.8 L 186.2 104.9 L 181.8 105.0 L 177.5 105.1 L 173.4 105.2 L 169.4 105.3 L 165.5 105.4 L 161.7 105.5 L 158.1 105.6 L 154.6 105.7 L 151.2 105.7 L 147.9 105.8 L 144.7 105.8 L 141.6 105.9 L 138.7 105.9 L 135.8 106.0 L 133.0 106.0 L 130.3 106.1 L 127.7 106.1 L 125.2 106.1 L 122.8 106.2 L 120.5 106.2 L 118.3 106.2 L 116.1 106.2 L 114.0 106.2 L 112.0 106.3 L 110.1 106.3 L 108.2 106.3 L 106.4 106.3 L 104.7 106.3 L 103.0 106.3 L 101.4 106.3 L 99.8 106.4 L 98.3 106.4 L 96.9 106.4 L 95.5 106.4 L 94.2 106.4 L 92.9 106.4 L 91.7 106.4 L 90.5 106.4 L 89.3 106.4 L 88.2 106.4 L 87.2 106.4 L 86.2 106.4 L 85.2 106.4 L 84.3 106.4 L 83.4 106.4 L 82.5 106.4 L 81.7 106.4 L 80.9 106.4 L 80.1 106.4 L 79.3 106.4 L 78.6 106.4 L 78.0 106.4 L 77.3 106.4 L 76.7 106.4 L 76.1 106.4 L 75.5 106.5 L 74.9 106.5 L 74.4 106.5 L 73.9 106.5 L 73.4 106.5 L 72.9 106.5 L 72.5 106.5 L 72.0 106.5 L 71.6 106.5 L 71.2 106.5 L 70.8 106.5 L 70.5 106.5 L 70.1 106.5 L 69.8 106.5 L 69.4 106.5 L 69.1 106.5 L 68.8 106.5 L 68.5 106.5 L 68.3 106.5 L 68.0 106.5 L 67.7 106.5 L 67.5 106.5 L 67.3 106.5 L 67.0 106.5 L 66.8 106.5 L 66.6 106.5 L 66.4 106.5 L 66.2 106.5 L 66.1 106.5 L 65.9 106.5 L 65.7 106.5 L 65.6 106.5 L 65.4 106.5 L 65.3 106.5 L 65.1 106.5 L 65.0 106.5 L 64.9 106.5 L 64.7 106.5 L 64.6 106.5 L 64.5 106.5 L 64.4 106.5 L 64.3 106.5 L 64.2 106.5 L 64.1 106.5 L 64.0 106.5 L 63.9 106.5 L 63.8 106.5 L 63.8 106.5 L 63.7 106.5 L 63.6 106.5 L 63.5 106.5 L 63.5 106.5 L 63.4 106.5 L 63.3 106.5 L 63.3 106.5" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <path d="M 62.0 268.0 L 68.2 264.8 L 74.4 261.5 L 80.5 258.3 L 86.7 255.1 L 92.8 251.9 L 99.0 248.7 L 105.1 245.5 L 111.3 242.3 L 117.4 239.1 L 123.5 235.9 L 129.5 232.8 L 135.6 229.6 L 141.6 226.5 L 147.6 223.4 L 153.6 220.3 L 159.6 217.2 L 165.5 214.1 L 171.4 211.1 L 177.3 208.1 L 183.1 205.1 L 188.9 202.1 L 194.7 199.2 L 200.4 196.2 L 206.1 193.4 L 211.7 190.5 L 217.3 187.7 L 222.9 184.9 L 228.4 182.1 L 233.9 179.3 L 239.3 176.6 L 244.7 173.9 L 250.0 171.3 L 255.3 168.7 L 260.5 166.1 L 265.6 163.5 L 270.7 161.0 L 275.8 158.6 L 280.8 156.1 L 285.7 153.7 L 290.6 151.4 L 295.4 149.0 L 300.2 146.7 L 304.9 144.5 L 309.5 142.3 L 314.1 140.1 L 318.6 138.0 L 323.0 135.9 L 327.4 133.8 L 331.7 131.8 L 335.9 129.9 L 340.1 127.9 L 344.2 126.0 L 348.3 124.2 L 352.3 122.4 L 356.2 120.6 L 360.0 118.8 L 363.8 117.2 L 367.5 115.5 L 371.1 113.9 L 374.7 112.3 L 378.2 110.8 L 381.6 109.3 L 385.0 107.8 L 388.3 106.4 L 391.5 105.0 L 394.6 103.6 L 397.7 102.3 L 400.7 101.1 L 403.7 99.8 L 406.6 98.6 L 409.4 97.5 L 412.1 96.3 L 414.8 95.2 L 417.4 94.2 L 419.9 93.1 L 422.4 92.1 L 424.8 91.2 L 427.1 90.3 L 429.4 89.4 L 431.6 88.5 L 433.7 87.7 L 435.8 86.9 L 437.8 86.1 L 439.7 85.4 L 441.6 84.6 L 443.4 84.0 L 445.2 83.3 L 446.8 82.7 L 448.5 82.1 L 450.0 81.5 L 451.5 81.0 L 453.0 80.4 L 454.4 80.0 L 455.7 79.5 L 457.0 79.0 L 458.2 78.6 L 459.3 78.2 L 460.4 77.8 L 461.4 77.5 L 462.4 77.1 L 463.4 76.8 L 464.2 76.5 L 465.1 76.3 L 465.8 76.0 L 466.5 75.8 L 467.2 75.6 L 467.8 75.4 L 468.4 75.2 L 468.9 75.0 L 469.4 74.9 L 469.8 74.7 L 470.2 74.6 L 470.5 74.5 L 470.8 74.4 L 471.0 74.4 L 471.2 74.3 L 471.3 74.3 L 471.4 74.2 L 471.5 74.2 L 471.5 74.2" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <text x="76" y="124.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11.5">two flat discs (Goldschmidt)</text>
+  <text x="76" y="84.5" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11.5">thin catenoid: unstable (saddle)</text>
+  <text x="253.6" y="161.4" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="end">fat catenoid: stable</text>
+  <circle cx="388.1" cy="106.5" r="4.5" fill="#050811" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="396.1" y="124.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">1.0554:</text>
+  <text x="396.1" y="138.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">equal areas</text>
+  <circle cx="471.5" cy="74.2" r="4.5" fill="#e2e8f0"/>
+  <text x="497.5" y="64.2" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">fold  h/R = 1.3255</text>
+  <line x1="471.5" y1="81.2" x2="471.5" y2="96.5" stroke="#a855f7" stroke-width="2.5"/>
+  <polygon points="471.5,103.5 466.5,94.5 476.5,94.5" fill="#a855f7"/>
+  <text x="479.5" y="96.3" fill="#c4b5fd" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">jump</text>
+  <path d="M 273.0 186.0 L 273.9 187.0 L 274.6 188.0 L 275.4 189.0 L 276.0 190.0 L 276.6 191.0 L 277.2 192.0 L 277.6 193.0 L 278.0 194.0 L 278.4 195.0 L 278.7 196.0 L 278.9 197.0 L 279.1 198.0 L 279.3 199.0 L 279.3 200.0 L 279.4 201.0 L 279.3 202.0 L 279.3 203.0 L 279.1 204.0 L 278.9 205.0 L 278.7 206.0 L 278.4 207.0 L 278.0 208.0 L 277.6 209.0 L 277.2 210.0 L 276.6 211.0 L 276.0 212.0 L 275.4 213.0 L 274.6 214.0 L 273.9 215.0 L 273.0 216.0 L 323.0 216.0 L 322.1 215.0 L 321.4 214.0 L 320.6 213.0 L 320.0 212.0 L 319.4 211.0 L 318.8 210.0 L 318.4 209.0 L 318.0 208.0 L 317.6 207.0 L 317.3 206.0 L 317.1 205.0 L 316.9 204.0 L 316.7 203.0 L 316.7 202.0 L 316.6 201.0 L 316.7 200.0 L 316.7 199.0 L 316.9 198.0 L 317.1 197.0 L 317.3 196.0 L 317.6 195.0 L 318.0 194.0 L 318.4 193.0 L 318.8 192.0 L 319.4 191.0 L 320.0 190.0 L 320.6 189.0 L 321.4 188.0 L 322.1 187.0 L 323.0 186.0 Z" fill="rgba(56,189,248,0.16)"/>
+  <path d="M 273.0 186.0 L 273.9 187.0 L 274.6 188.0 L 275.4 189.0 L 276.0 190.0 L 276.6 191.0 L 277.2 192.0 L 277.6 193.0 L 278.0 194.0 L 278.4 195.0 L 278.7 196.0 L 278.9 197.0 L 279.1 198.0 L 279.3 199.0 L 279.3 200.0 L 279.4 201.0 L 279.3 202.0 L 279.3 203.0 L 279.1 204.0 L 278.9 205.0 L 278.7 206.0 L 278.4 207.0 L 278.0 208.0 L 277.6 209.0 L 277.2 210.0 L 276.6 211.0 L 276.0 212.0 L 275.4 213.0 L 274.6 214.0 L 273.9 215.0 L 273.0 216.0" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <path d="M 323.0 186.0 L 322.1 187.0 L 321.4 188.0 L 320.6 189.0 L 320.0 190.0 L 319.4 191.0 L 318.8 192.0 L 318.4 193.0 L 318.0 194.0 L 317.6 195.0 L 317.3 196.0 L 317.1 197.0 L 316.9 198.0 L 316.7 199.0 L 316.7 200.0 L 316.6 201.0 L 316.7 202.0 L 316.7 203.0 L 316.9 204.0 L 317.1 205.0 L 317.3 206.0 L 317.6 207.0 L 318.0 208.0 L 318.4 209.0 L 318.8 210.0 L 319.4 211.0 L 320.0 212.0 L 320.6 213.0 L 321.4 214.0 L 322.1 215.0 L 323.0 216.0" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <ellipse cx="298" cy="186" rx="25" ry="5" fill="none" stroke="#e2e8f0" stroke-width="1.6"/>
+  <ellipse cx="298" cy="216.0" rx="25" ry="5" fill="none" stroke="#e2e8f0" stroke-width="1.6"/>
+  <line x1="366" y1="186" x2="366" y2="216.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 3"/>
+  <ellipse cx="366" cy="186" rx="25" ry="5" fill="rgba(251,191,36,0.35)" stroke="#e2e8f0" stroke-width="1.6"/>
+  <ellipse cx="366" cy="216.0" rx="25" ry="5" fill="rgba(251,191,36,0.35)" stroke="#e2e8f0" stroke-width="1.6"/>
+  <text x="298" y="238" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">catenoid</text>
+  <text x="366" y="238" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">two discs</text>
+</svg>
+</div>
+
+* **Equal areas.** Setting $A = 2\pi R^2$ and writing $u = h/a = 2t$, the condition simplifies to $u = 1 + e^{-u}$, so $u \approx 1.2785$ and $h/R \approx 1.0554$.
+* **The fold.** At $t^*$ we have $\tanh t^* = 1/t^*$ and $1/\cosh^2 t^* = 1 - 1/t^{*2}$, so $A/(2\pi R^2) = t^* \approx 1.1997$: when the catenoid dies, it still has $20\%$ more area than the discs.
+* **The thin catenoid** always has more area than both the fat one and the discs. As $h \to 0$ it degenerates into two discs joined by a vanishing thread.
+
+### C. Metastability and the Snap
+Now pull the rings apart slowly:
+
+1. For $h/R < 1.0554$ the fat catenoid is the global minimum of area.
+2. For $1.0554 < h/R < 1.3255$ the discs have less area, but the fat catenoid is still a *local* minimum, so the film stays. It is **metastable**, like supercooled water.
+3. At $h/R \approx 1.3255$ the stable and the unstable catenoid merge and vanish — a **fold** (saddle-node) bifurcation. The film has nowhere to stay: its neck collapses and it snaps into two discs.
+
+This is the landscape of §1.C, unfolded by a parameter $\mu$:
+
+$$f_\mu(x, y) = x^3 - 3\mu x + y^2$$
+
+For $\mu > 0$ it has a minimum at $(\sqrt\mu, 0)$ and a saddle at $(-\sqrt\mu, 0)$, separated by the barrier $4\mu^{3/2}$; $\mu = 1$ is §1.C. At $\mu = 0$ the two merge into one degenerate point, and for $\mu < 0$ there are no critical points at all: the ball rolls away. Near a generic fold the barrier vanishes like the $3/2$ power of the distance to it. For the film, with $\Delta A$ the area of the thin catenoid minus that of the fat one, the computation gives, close to the fold,
+
+$$\frac{\Delta A}{2\pi R^2} \approx 0.754\,\Big(1.3255 - \frac{h}{R}\Big)^{3/2}$$
+
+> 💡 **The thin catenoid is the mountain pass**: it has exactly one unstable direction (the complete catenoid is known to have Morse index 1). Pushed one way it relaxes into the fat catenoid; pushed the other way its neck pinches and the film ends as two discs. It is the transition state between the two films, and at the fold the pass sinks into the valley.
+
+> 💡 **Why the film does not hop**: at $h/R = 1.2$ the barrier is $\Delta A \approx 0.033\cdot2\pi R^2$. For rings of radius 5 cm and a surface tension of about $0.03\,\mathrm{N/m}$ on each of the two faces of the film, this is $\approx 3\times10^{-5}\,\mathrm{J} \approx 10^{16}\,k_BT$. Molecules hop over passes a few tens of $k_BT$ high (§3.C); a soap film never does. It waits until the fold removes the pass — or until a puff of air pushes it over.
+
+The jump cannot be undone by moving the rings back: two discs are a local minimum as well, because a thin tube of radius $\varepsilon$ joining them would add the area $2\pi\varepsilon(h - \varepsilon) > 0$.
+
+### D. Stability: the Second Variation and a Jacobi Field
+Why is the fat catenoid stable and the thin one not? Move the film along its unit normal $N$ by $\varepsilon\phi N$, with $\phi = 0$ on the rings. For a minimal surface $\Sigma$ the **second variation of area** is
+
+$$\delta^2A[\phi] = \iint_\Sigma\big(\lvert\nabla\phi\rvert^2 + 2K\phi^2\big)\,dA = \iint_\Sigma\phi\,L\phi\,dA, \qquad L = -\Delta_\Sigma + 2K$$
+
+> 📌 **Parameter Index**:
+> * $K \le 0$: the Gaussian curvature of the minimal surface — the destabilizing term
+> * $\Delta_\Sigma$: the Laplace–Beltrami operator of the film; $L$ is the **Jacobi operator**
+> * stability means that all Dirichlet eigenvalues of $L$ are positive; a **Jacobi field** solves $L\phi = 0$
+
+As the rings move apart, the lowest eigenvalue of $L$ can reach zero only through a Jacobi field that vanishes on both rings — the surface analogue of a conjugate point in the [math toolbox](30_qm_math_toolbox.html) (see also [variations of surfaces](37_dg_variations_willmore.html)).
+
+On the catenoid use $s = z/a$ and the angle $\theta$. The metric is $a^2\cosh^2 s\,(ds^2 + d\theta^2)$ and $K = -1/(a^2\cosh^4 s)$; the conformal factor drops out, and the second variation becomes a Schrödinger problem on a strip:
+
+$$\delta^2A[\phi] = \int_0^{2\pi}\!\!\int_{-t}^{t}\Big(\phi_s^2 + \phi_\theta^2 - \frac{2}{\cosh^2 s}\,\phi^2\Big)\,ds\,d\theta$$
+
+The potential $-2/\cosh^2 s$ is the **Pöschl–Teller well** (1933) of quantum mechanics, which on the whole line has exactly one bound state, $1/\cosh s$ with energy $-1$. Its rotationally symmetric zero-energy solution is
+
+$$\phi(s) = 1 - s\tanh s$$
+
+the normal component of $\partial_a\big(a\cosh(z/a)\big)$: neighbouring catenoids are minimal too, so the derivative of the family is a Jacobi field. It vanishes exactly where $s\tanh s = 1$, at $s = \pm t^*$ — the very equation of the fold:
+
+* $t < t^*$ (fat): no Jacobi field fits between the rings — **stable**;
+* $t = t^*$: one fits exactly — a **zero eigenvalue**, the fold;
+* $t > t^*$ (thin): one **negative** eigenvalue — index 1, the saddle.
+
+Modes with $\cos m\theta$, $m \ge 1$, add $m^2 \ge 1$ to an operator whose spectrum lies above $-1$, so they stay positive: the film dies through its rotationally symmetric "squeeze" mode, the neck.
+
+> 💡 **Fold = zero eigenvalue**: two critical points can merge only where the Hessian has a zero eigenvalue — exactly where the Morse lemma fails. For the film, that zero eigenvalue is the Jacobi field $1 - s\tanh s$.
+
+---
+
+## ⚡ 5. Sheets of Energy That (Almost) Intersect
+
+### A. Potential Energy Surfaces
+In a molecule the electrons are fast and the nuclei slow ([Born–Oppenheimer](24_qm_born_oppenheimer_berry.html)). For each frozen nuclear configuration $y$ the electronic Hamiltonian $H(y)$ has eigenvalues
+
+$$H(y)\,\psi_n(y) = E_n(y)\,\psi_n(y), \qquad E_0(y) \le E_1(y) \le E_2(y) \le \dots$$
+
+and each $E_n(y)$ is a **sheet**: a landscape over the configurations, which for $N$ atoms not all on one line form a space of $3N - 6$ dimensions. Ordinary chemistry is Morse theory on the lowest sheet $E_0$ (§3). Photochemistry starts on an upper sheet, and its central question is the thread of this page: *when and where does the system jump from one sheet to another?*
+
+### B. Avoided Crossings
+Let two states have energies that would cross as a parameter $t$ (time, or a bond length changing in time) passes through $0$:
+
+$$H(t) = \begin{pmatrix} \alpha t/2 & H_{12} \\ H_{12} & -\alpha t/2 \end{pmatrix}, \qquad E_\pm(t) = \pm\sqrt{\Big(\frac{\alpha t}{2}\Big)^2 + H_{12}^2}$$
+
+The diagonal entries are the **diabatic** energies: they cross at $t = 0$, and their difference $\alpha t$ changes at the rate $\alpha$. The eigenvalues $E_\pm$ are the **adiabatic** sheets: two hyperbolas that never touch, with the smallest gap $2\lvert H_{12}\rvert$ at $t = 0$. During the passage the lower eigenvector turns from one diabatic state into the other.
+
+> 🎯 **Non-crossing rule** (von Neumann and Wigner, 1929): a double eigenvalue of a real symmetric matrix requires two conditions ($H_{11} = H_{22}$ and $H_{12} = 0$), and of a complex Hermitian matrix three. So along a one-parameter path, levels of the same symmetry generically do not cross: they **avoid** each other.
+
+> 💡 **Example — the salt molecule**: for a sodium and a chlorine atom, the covalent curve Na + Cl is almost flat, while the ionic curve Na⁺ + Cl⁻ starts $5.14 - 3.61 = 1.53\,\mathrm{eV}$ higher (the ionization energy of Na minus the electron affinity of Cl) and falls with the Coulomb energy, $14.40\,\mathrm{eV}$ at one ångström. The curves would cross near $r = 14.40/1.53 \approx 9.4$ ångström, where the electron must jump far: $H_{12}$ is small and the sheets barely avoid each other.
+
+### C. Landau–Zener: Jump or Follow?
+If the crossing is passed at the rate $\alpha$, the probability of ending on the **other** adiabatic sheet — that is, of staying in the same diabatic state — is
+
+$$P = \exp\Big(-\frac{2\pi H_{12}^2}{\hbar\lvert\alpha\rvert}\Big)$$
+
+found independently in 1932 by Lev Landau, Clarence Zener, Ernst Stückelberg and Ettore Majorana. Fast passage ($\hbar\lvert\alpha\rvert \gg H_{12}^2$) gives $P \to 1$: the system has no time to adjust and **jumps**. Slow passage gives $P \to 0$: the system **follows** its sheet, as the [adiabatic theorem](24_qm_born_oppenheimer_berry.html) promises. Up to a constant, the exponent is the time spent in the crossing window, $\lvert H_{12}\rvert/\lvert\alpha\rvert$, divided by the time $\hbar/\lvert H_{12}\rvert$ needed to resolve the gap.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="30" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">AVOIDED CROSSING: TWO SHEETS, ONE JUMP</text>
+  <line x1="40" y1="304" x2="346" y2="304" stroke="#64748b" stroke-width="1.2"/>
+  <polygon points="352,304 343,299 343,309" fill="#64748b"/>
+  <text x="356" y="308" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">t</text>
+  <path d="M 70.0 256.0 L 74.0 253.4 L 78.0 250.9 L 82.0 248.3 L 86.0 245.8 L 90.0 243.2 L 94.0 240.7 L 98.0 238.2 L 102.0 235.7 L 106.0 233.3 L 110.0 230.8 L 114.0 228.4 L 118.0 226.0 L 122.0 223.6 L 126.0 221.3 L 130.0 219.0 L 134.0 216.8 L 138.0 214.6 L 142.0 212.5 L 146.0 210.4 L 150.0 208.5 L 154.0 206.6 L 158.0 204.8 L 162.0 203.2 L 166.0 201.7 L 170.0 200.4 L 174.0 199.3 L 178.0 198.4 L 182.0 197.7 L 186.0 197.3 L 190.0 197.2 L 194.0 197.3 L 198.0 197.7 L 202.0 198.4 L 206.0 199.3 L 210.0 200.4 L 214.0 201.7 L 218.0 203.2 L 222.0 204.8 L 226.0 206.6 L 230.0 208.5 L 234.0 210.4 L 238.0 212.5 L 242.0 214.6 L 246.0 216.8 L 250.0 219.0 L 254.0 221.3 L 258.0 223.6 L 262.0 226.0 L 266.0 228.4 L 270.0 230.8 L 274.0 233.3 L 278.0 235.7 L 282.0 238.2 L 286.0 240.7 L 290.0 243.2 L 294.0 245.8 L 298.0 248.3 L 302.0 250.9 L 306.0 253.4 L 310.0 256.0" fill="none" stroke="rgba(168,85,247,0.38)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M 70.0 251.6 L 310.0 88.4" fill="none" stroke="rgba(251,191,36,0.35)" stroke-width="9" stroke-linecap="round"/>
+  <line x1="40" y1="272" x2="340" y2="68" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <line x1="40" y1="68" x2="340" y2="272" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <path d="M 40.0 64.4 L 42.5 66.1 L 45.0 67.7 L 47.5 69.4 L 50.0 71.0 L 52.5 72.6 L 55.0 74.3 L 57.5 75.9 L 60.0 77.5 L 62.5 79.1 L 65.0 80.8 L 67.5 82.4 L 70.0 84.0 L 72.5 85.6 L 75.0 87.2 L 77.5 88.8 L 80.0 90.4 L 82.5 92.0 L 85.0 93.6 L 87.5 95.2 L 90.0 96.8 L 92.5 98.3 L 95.0 99.9 L 97.5 101.5 L 100.0 103.0 L 102.5 104.6 L 105.0 106.1 L 107.5 107.7 L 110.0 109.2 L 112.5 110.7 L 115.0 112.2 L 117.5 113.7 L 120.0 115.2 L 122.5 116.6 L 125.0 118.1 L 127.5 119.5 L 130.0 121.0 L 132.5 122.4 L 135.0 123.8 L 137.5 125.1 L 140.0 126.5 L 142.5 127.8 L 145.0 129.1 L 147.5 130.3 L 150.0 131.5 L 152.5 132.7 L 155.0 133.9 L 157.5 135.0 L 160.0 136.0 L 162.5 137.0 L 165.0 137.9 L 167.5 138.8 L 170.0 139.6 L 172.5 140.3 L 175.0 141.0 L 177.5 141.5 L 180.0 142.0 L 182.5 142.3 L 185.0 142.6 L 187.5 142.7 L 190.0 142.8 L 192.5 142.7 L 195.0 142.6 L 197.5 142.3 L 200.0 142.0 L 202.5 141.5 L 205.0 141.0 L 207.5 140.3 L 210.0 139.6 L 212.5 138.8 L 215.0 137.9 L 217.5 137.0 L 220.0 136.0 L 222.5 135.0 L 225.0 133.9 L 227.5 132.7 L 230.0 131.5 L 232.5 130.3 L 235.0 129.1 L 237.5 127.8 L 240.0 126.5 L 242.5 125.1 L 245.0 123.8 L 247.5 122.4 L 250.0 121.0 L 252.5 119.5 L 255.0 118.1 L 257.5 116.6 L 260.0 115.2 L 262.5 113.7 L 265.0 112.2 L 267.5 110.7 L 270.0 109.2 L 272.5 107.7 L 275.0 106.1 L 277.5 104.6 L 280.0 103.0 L 282.5 101.5 L 285.0 99.9 L 287.5 98.3 L 290.0 96.8 L 292.5 95.2 L 295.0 93.6 L 297.5 92.0 L 300.0 90.4 L 302.5 88.8 L 305.0 87.2 L 307.5 85.6 L 310.0 84.0 L 312.5 82.4 L 315.0 80.8 L 317.5 79.1 L 320.0 77.5 L 322.5 75.9 L 325.0 74.3 L 327.5 72.6 L 330.0 71.0 L 332.5 69.4 L 335.0 67.7 L 337.5 66.1 L 340.0 64.4" fill="none" stroke="#f472b6" stroke-width="2.6"/>
+  <path d="M 40.0 275.6 L 42.5 273.9 L 45.0 272.3 L 47.5 270.6 L 50.0 269.0 L 52.5 267.4 L 55.0 265.7 L 57.5 264.1 L 60.0 262.5 L 62.5 260.9 L 65.0 259.2 L 67.5 257.6 L 70.0 256.0 L 72.5 254.4 L 75.0 252.8 L 77.5 251.2 L 80.0 249.6 L 82.5 248.0 L 85.0 246.4 L 87.5 244.8 L 90.0 243.2 L 92.5 241.7 L 95.0 240.1 L 97.5 238.5 L 100.0 237.0 L 102.5 235.4 L 105.0 233.9 L 107.5 232.3 L 110.0 230.8 L 112.5 229.3 L 115.0 227.8 L 117.5 226.3 L 120.0 224.8 L 122.5 223.4 L 125.0 221.9 L 127.5 220.5 L 130.0 219.0 L 132.5 217.6 L 135.0 216.2 L 137.5 214.9 L 140.0 213.5 L 142.5 212.2 L 145.0 210.9 L 147.5 209.7 L 150.0 208.5 L 152.5 207.3 L 155.0 206.1 L 157.5 205.0 L 160.0 204.0 L 162.5 203.0 L 165.0 202.1 L 167.5 201.2 L 170.0 200.4 L 172.5 199.7 L 175.0 199.0 L 177.5 198.5 L 180.0 198.0 L 182.5 197.7 L 185.0 197.4 L 187.5 197.3 L 190.0 197.2 L 192.5 197.3 L 195.0 197.4 L 197.5 197.7 L 200.0 198.0 L 202.5 198.5 L 205.0 199.0 L 207.5 199.7 L 210.0 200.4 L 212.5 201.2 L 215.0 202.1 L 217.5 203.0 L 220.0 204.0 L 222.5 205.0 L 225.0 206.1 L 227.5 207.3 L 230.0 208.5 L 232.5 209.7 L 235.0 210.9 L 237.5 212.2 L 240.0 213.5 L 242.5 214.9 L 245.0 216.2 L 247.5 217.6 L 250.0 219.0 L 252.5 220.5 L 255.0 221.9 L 257.5 223.4 L 260.0 224.8 L 262.5 226.3 L 265.0 227.8 L 267.5 229.3 L 270.0 230.8 L 272.5 232.3 L 275.0 233.9 L 277.5 235.4 L 280.0 237.0 L 282.5 238.5 L 285.0 240.1 L 287.5 241.7 L 290.0 243.2 L 292.5 244.8 L 295.0 246.4 L 297.5 248.0 L 300.0 249.6 L 302.5 251.2 L 305.0 252.8 L 307.5 254.4 L 310.0 256.0 L 312.5 257.6 L 315.0 259.2 L 317.5 260.9 L 320.0 262.5 L 322.5 264.1 L 325.0 265.7 L 327.5 267.4 L 330.0 269.0 L 332.5 270.6 L 335.0 272.3 L 337.5 273.9 L 340.0 275.6" fill="none" stroke="#38bdf8" stroke-width="2.6"/>
+  <text x="46" y="58.6" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11.5">upper sheet E₊</text>
+  <text x="46" y="291.4" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11.5">lower sheet E₋</text>
+  <line x1="190" y1="149.8" x2="190" y2="190.2" stroke="#e2e8f0" stroke-width="1.5"/>
+  <polygon points="190,143.8 186,150.8 194,150.8" fill="#e2e8f0"/>
+  <polygon points="190,196.2 186,189.2 194,189.2" fill="#e2e8f0"/>
+  <text x="198" y="227.2" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">2H₁₂</text>
+  <circle cx="70.0" cy="256.0" r="5" fill="#e2e8f0"/>
+  <polygon points="317.4,83.3 313.4,93.4 306.6,83.4" fill="#fbbf24"/>
+  <polygon points="317.6,260.9 306.8,261.1 313.2,251.0" fill="#a855f7"/>
+  <text x="326.0" y="92.4" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold">fast → upper sheet: P</text>
+  <text x="326.0" y="260.0" fill="#c4b5fd" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold">slow → lower sheet: 1 − P</text>
+  <rect x="352" y="118" width="176" height="104" rx="12" fill="rgba(251,191,36,0.08)" stroke="rgba(251,191,36,0.45)"/>
+  <text x="440" y="142" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">LANDAU–ZENER (1932)</text>
+  <text x="440" y="168" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">P = exp(−2πH₁₂² / ħ|α|)</text>
+  <text x="440" y="192" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">dashed: diabatic states</text>
+  <text x="440" y="210" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">their energy gap = αt</text>
+</svg>
+</div>
+
+> 💡 **Worked example**: $H_{12} = 0.1\,\mathrm{eV}$ and a diabatic gap closing at $\alpha = 0.1\,\mathrm{eV/fs}$, with $\hbar = 0.658\,\mathrm{eV\,fs}$. The exponent is $2\pi\cdot0.01/0.0658 \approx 0.95$, so $P \approx 0.38$. Twice as fast gives $P \approx 0.62$, twice as slow $P \approx 0.15$. Since $P$ depends only on $H_{12}^2/\lvert\alpha\rvert$, doubling the speed turns $P$ into $\sqrt P$, and halving the coupling turns it into $P^{1/4}$.
+
+### D. Conical Intersections: Where Sheets Really Touch
+With two parameters, both conditions of the non-crossing rule can be met at isolated points. In suitable coordinates $q_1, q_2$ near such a point,
+
+$$H = \begin{pmatrix} \bar E + q_1 & q_2 \\ q_2 & \bar E - q_1 \end{pmatrix}, \qquad E_\pm = \bar E \pm\sqrt{q_1^2 + q_2^2}$$
+
+— a double cone, a **conical intersection**. In a molecule with $3N - 6$ coordinates the two sheets touch along a seam of dimension $3N - 8$ (codimension 2); for a molecule of three atoms the seam is a curve.
+
+* **Funnels**: near the tip the gap closes, $P \approx 1$, and a molecule excited by light pours through the cone onto the lower sheet. The first step of vision, the isomerization of retinal in rhodopsin, passes through a conical intersection and is complete in about 200 femtoseconds.
+* **Topology**: carrying the real eigenvector once around the tip flips its sign — the Berry phase $\pi$ of [page 24](24_qm_born_oppenheimer_berry.html).
+* **Jahn–Teller (1937)**: a symmetric molecule in a degenerate electronic state sits exactly at the tip of a cone and must distort; the lower sheet becomes a "Mexican hat".
+
+### E. Three Ways Two Energies Meet
+
+| Meeting | Example on this page | What happens |
+| :--- | :--- | :--- |
+| two minima reach the same height | soap film at $h/R \approx 1.0554$ | the global minimum switches, but the system stays put: metastability |
+| a minimum merges with a saddle (fold) | film at $h/R \approx 1.3255$; $f_\mu$ at $\mu = 0$ | the state disappears: a classical jump |
+| two eigenvalue sheets (nearly) touch | avoided crossing, conical intersection | a quantum jump with probability $P$ |
+
+In René Thom's catastrophe theory the first row is the *Maxwell set* and the second the *fold*, the simplest of his seven elementary catastrophes (Thom received the Fields Medal in 1958, for earlier work in topology).
+
+---
+
+## 🌌 6. Witten's Supersymmetric Proof (1982)
+
+### A. Topology as Zero Energy
+On a closed manifold take the differential forms $\Omega^k(M)$, the exterior derivative $d$, its adjoint $d^*$ and the **Hodge Laplacian** $\Delta = dd^* + d^*d$. Hodge's theorem says that harmonic forms count holes:
+
+$$\dim\ker\Delta\big\vert_{\Omega^k} = b_k$$
+
+In the language of physics, $Q = d + d^*$ is a "supercharge", $\Delta = Q^2$ a Hamiltonian, even forms are bosons and odd forms fermions — and the zero-energy states are the topology.
+
+### B. Witten's Deformation
+In 1982 Edward Witten deformed $d$ with a Morse function $f$ and a large parameter $t$:
+
+$$d_t = e^{-tf}\,d\,e^{tf}, \qquad d_t\omega = d\omega + t\,df\wedge\omega, \qquad \Delta_t = d_td_t^* + d_t^*d_t = \Delta + t^2\lvert\nabla f\rvert^2 + t\,B_f$$
+
+where $B_f$ is a bounded operator built from the Hessian of $f$. Since $d_t$ is conjugate to $d$, still $d_t^2 = 0$, and $\Delta_t$ has exactly $b_k$ zero modes in degree $k$ for every $t$. But now $\Delta_t$ is a Schrödinger operator whose potential $t^2\lvert\nabla f\rvert^2$ is huge everywhere except at the critical points: as $t \to \infty$, its low-lying states are squeezed into tiny harmonic wells around them. The parameter $t$ plays the role of $1/\hbar$, so this is semiclassical analysis.
+
+### C. One Zero Mode per Critical Point
+Near a critical point, in coordinates where $f = f(p) + \frac12\sum_i\lambda_ix_i^2$, the operator splits into harmonic oscillators plus a "spin" term:
+
+$$\Delta_t \approx \sum_{i=1}^{n}\Big(-\partial_i^2 + t^2\lambda_i^2x_i^2 + t\lambda_i\,\big[\,dx^i\wedge,\ \iota_{\partial_i}\big]\Big)$$
+
+The oscillator has the eigenvalues $t\lvert\lambda_i\rvert(2N_i + 1)$ with $N_i = 0, 1, 2, \dots$, and the commutator is $+1$ on forms that contain $dx^i$ and $-1$ on the others. The sum vanishes only if every $N_i = 0$ and $dx^i$ is present exactly when $\lambda_i < 0$. So each critical point carries one approximate zero mode, a form of degree $\mathrm{ind}(p)$:
+
+$$\omega_p \approx e^{-\frac{t}{2}\sum_i\lvert\lambda_i\rvert x_i^2}\,dx^{i_1}\wedge\dots\wedge dx^{i_k}, \qquad \lambda_{i_1}, \dots, \lambda_{i_k} < 0$$
+
+For large $t$, therefore, $\Delta_t$ on $k$-forms has exactly $c_k$ eigenvalues near $0$, while all the others grow like $t$. The $b_k$ true zero modes are among them, so $b_k \le c_k$: the **weak Morse inequalities**. Moreover $d_t$ maps the low-lying states of degree $k$ to those of degree $k + 1$, forming a finite complex $\mathbb{R}^{c_0} \to \mathbb{R}^{c_1} \to \dots$ whose cohomology has dimensions $b_k$; linear algebra on it gives the strong inequalities.
+
+> 💡 **Worked example — the circle**: $f = \cos\theta$ has a maximum at $\theta = 0$ and a minimum at $\theta = \pi$. Here the zero modes are exact: $d_t\big(e^{-t\cos\theta}\big) = 0$ and $d_t^*\big(e^{t\cos\theta}\,d\theta\big) = 0$. The function $e^{-t\cos\theta}$ peaks at the minimum and the 1-form $e^{t\cos\theta}\,d\theta$ at the maximum: $c_0 = b_0 = 1$ and $c_1 = b_1 = 1$.
+
+### D. Instantons, the Witten Index and Floer
+The remaining small eigenvalues are not exactly zero. States at critical points $p$ and $q$ of index $k$ and $k + 1$ are coupled by **tunnelling** along the gradient lines that join them — the instantons of §3.D — with an amplitude of about $e^{-t[f(q) - f(p)]}$. Counting these lines with signs defines the **Morse–Witten complex**, which computes the homology of $M$ from the critical points alone; Andreas Floer carried it to infinite dimensions in 1988 (Floer homology). Finally, the **Witten index**
+
+$$\operatorname{Tr}\big((-1)^F e^{-\beta\Delta_t}\big) = \sum_k(-1)^kb_k = \chi(M)$$
+
+where $(-1)^F$ is $+1$ on even and $-1$ on odd forms, depends neither on $\beta$ nor on $t$. Evaluated as $t \to \infty$ it equals $\sum_p(-1)^{\mathrm{ind}(p)}$ — the formula of §2.B, now a statement about quantum ground states. Witten received the [Fields Medal](15_fields_medal_laureates.html) in 1990.
+
+> 💡 **Chemistry inside the proof**: on functions, $\Delta_t$ is, after conjugation by $e^{-tf}$ and up to the factor $2t$, the generator of the noisy gradient flow of §3.C with $\varepsilon = 1/(2t)$. Its small eigenvalues are therefore the Eyring–Kramers rates $1/\mathbb{E}\,\tau$: Witten's proof and the speed of a chemical reaction are one calculation.
+
+---
+
+## 📊 7. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Index | $\mathrm{ind}(p) = \#\{i : \lambda_i(p) < 0\}$ | the number of ways down |
+| Morse lemma | $f = f(p) - \sum_{i \le k}x_i^2 + \sum_{i > k}x_i^2$ | a non-degenerate point is its quadratic part |
+| Morse's formula | $\sum_p(-1)^{\mathrm{ind}(p)} = \chi(M)$ | Poincaré–Hopf, Gauss–Bonnet |
+| Morse inequalities | $c_k \ge b_k$ | every hole needs a critical point |
+| Mountain pass | $c = \inf_{\gamma}\max_{s}f(\gamma(s))$ | two valleys force a saddle |
+| Eyring | $k = \frac{k_BT}{h}e^{-\Delta G^\ddagger/RT}$ | how fast the pass is crossed |
+| Eyring–Kramers | $\mathbb{E}\,\tau \approx \frac{2\pi}{\lvert\lambda_1(s)\rvert}\sqrt{\frac{\lvert\det\nabla^2f(s)\rvert}{\det\nabla^2f(m)}}e^{[f(s) - f(m)]/\varepsilon}$ | the prefactor is Morse data |
+| Tunnelling | $\Gamma \propto e^{-S/\hbar}$ | an instanton under the pass |
+| Catenoid | $R = a\cosh\frac{h}{2a}$, $\frac{h}{R} < 1.3255$ | two films, then none |
+| Equal areas | $u = 1 + e^{-u}$, $\frac{h}{R} \approx 1.0554$ | catenoid versus two discs |
+| Jacobi field | $\phi = 1 - s\tanh s$ | stability is lost at the fold |
+| Avoided crossing | $E_\pm = \pm\sqrt{(\alpha t/2)^2 + H_{12}^2}$ | sheets repel |
+| Landau–Zener | $P = e^{-2\pi H_{12}^2/(\hbar\lvert\alpha\rvert)}$ | fast jumps, slow follows |
+| Witten | $d_t = e^{-tf}de^{tf}$ | zero modes sit at critical points |
+
+---
+
+## 🧪 8. Check Your Understanding
+
+* Classify the critical points of $f(x, y) = x^3 + y^3 - 3xy$. — *$\nabla f = 0$ gives $y = x^2$ and $x = y^2$, hence $(0, 0)$ and $(1, 1)$. The Hessian $\begin{pmatrix} 6x & -3 \\ -3 & 6y \end{pmatrix}$ has determinant $-9$ at the origin (a saddle, index 1) and $27$ with a positive trace at $(1, 1)$ (a minimum, index 0, with $f = -1$).*
+* An upright surface has a height function with one minimum, six saddles and one maximum. What is its genus? — *$\chi = 1 - 6 + 1 = -4 = 2 - 2g$, so $g = 3$.*
+* Can a Morse function on the torus have only two critical points? — *No. By Reeb's theorem the torus would then be a sphere; equivalently, $c_1 \ge b_1 = 2$, so there are at least four.*
+* A catalyst lowers $\Delta G^\ddagger$ by $11.4\,\mathrm{kJ/mol}$ at $T = 298.15\,\mathrm{K}$. How much faster does the reaction run? — *By the factor $e^{11.4/2.479} = e^{4.6} \approx 100$.*
+* At $H_{12} = 0.1\,\mathrm{eV}$ a crossing gives $P = 0.38$. What is $P$ if the coupling is halved and the speed kept? — *$P^{1/4} = 0.38^{1/4} \approx 0.79$: now the system usually jumps.*
+* Two rings of radius $R$ are $1.2\,R$ apart. Which film do you see, and which one would the rings "prefer"? — *Both catenoids exist, since $1.2 < 1.3255$: the fat one with $A/(2\pi R^2) \approx 1.114$ (neck $0.745\,R$) and the thin one with $1.147$ (neck $0.352\,R$). The two discs, with ratio $1$, have the least area, so the fat catenoid you see is only metastable. It survives because the pass between the two states, the thin catenoid, lies $0.033\cdot2\pi R^2$ higher — far beyond any thermal kick.*
+
+> 🔗 **Connections on this site**: [Gauss–Bonnet](06_gauss_bonnet.html) · [Fields Medal](15_fields_medal_laureates.html) · [Born–Oppenheimer & Berry phase](24_qm_born_oppenheimer_berry.html) · [Path integrals & instantons](27_qm_paths_semiclassics.html) · [Math toolbox: second variation & Jacobi fields](30_qm_math_toolbox.html) · [Gauss–Bonnet & closed surfaces](36_dg_gauss_bonnet_closed.html) · [Variations & minimal surfaces](37_dg_variations_willmore.html) · [Residues & contour integrals](39_residues_contours.html) · [Calculus for AI: saddle points](04_ai_calculus_adam.html).
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# ⛰️ Енергетски пејзажи: Морсова теорија, седла и скокови између сапунских опни
+
+> 🧭 **Део V · Мостови** — како равне тачке енергетског пејзажа одређују топологију, хемијске реакције, судбину сапунске опне и квантне скокове између енергетских листова. Почните од [мапе мостова](43_bridges_map.html).
+
+Замислите енергију као пејзаж: долине су стабилна стања, превоји су капије између њих, а врхови су места на којима се ништа не задржава. **Морсова (Morse) теорија** показује да неколико тачака у којима је пејзаж раван већ „зна“ облик простора на коме он живи. Те исте тачке одређују колико брзо молекули реагују, зашто сапунска опна између два прстена изненада пукне у два равна диска и како квантни систем скаче са једног енергетског листа на други тамо где се два листа скоро додирују. Нит ове странице: *прелази са једне опне (или листа) енергије на другу и места где се листови сусрећу.*
+
+## 🧰 0. Математика коју ћете овде срести
+* **Градијент и хесијан**: вектор првих извода $\nabla f$ и симетрична матрица других извода $\nabla^2 f$; сопствене вредности хесијана су кривине пејзажа у његовим главним правцима.
+* **Критична тачка и индекс**: тачка у којој је $\nabla f = 0$; њен индекс је број независних праваца у којима пејзаж иде наниже.
+* **Ојлерова (Euler) карактеристика и Бетијеви (Betti) бројеви**: $\chi = V - E + F$; $b_k$ броји независне $k$-димензионалне „рупе“ (делове, петље, шупљине).
+* **Скуп испод нивоа** $M^a = \{f \le a\}$: све што је под водом када вода стоји на висини $a$.
+* **Минимакс**: најмања могућа вредност највише тачке дуж путање — висина најнижег превоја.
+* **Друга варијација**: хесијан енергије на бесконачнодимензионом простору облика; она одлучује о стабилности.
+* **Двонивоски хамилтонијан**: симетрична матрица $2\times2$ чије две сопствене вредности, као функције параметара, чине два енергетска листа.
+* **Диференцијалне форме и Хоџов (Hodge) лапласијан**: алати који топологију претварају у спектрални проблем (§6).
+
+---
+
+## 📍 1. Критичне тачке: где је пејзаж раван
+
+### А. Градијент, хесијан и индекс
+Нека је $f$ глатка функција на $\mathbb{R}^n$ или на многострукости $M$ (кривој, површи, …). Тачка $p$ је **критична** ако се у њој градијент поништава, а **хесијан** тада говори каква је то равна тачка:
+
+$$\nabla f(p) = 0, \qquad \nabla^2 f(p) = \Big(\frac{\partial^2 f}{\partial x_i\,\partial x_j}(p)\Big)_{i,j=1}^{n}$$
+
+Критична тачка је **недегенерисана** ако је $\det\nabla^2 f(p) \neq 0$. Њен **индекс** броји негативне међу сопственим вредностима $\lambda_1(p), \dots, \lambda_n(p)$ хесијана:
+
+$$\mathrm{ind}(p) = \#\{\,i : \lambda_i(p) < 0\,\}$$
+
+Индекс $0$ је дно долине (минимум), индекс $n$ врх (максимум), а све између тога седло — **превој**. Функција чије су све критичне тачке недегенерисане зове се **Морсова функција**, по Марстону Морсу (Marston Morse, 1892–1977), који је теорију изградио двадесетих и тридесетих година 20. века. У критичној тачки знаци сопствених вредности хесијана не зависе од координата, по Силвестеровом (Sylvester) закону инерције, па је индекс добро дефинисан на свакој многострукости.
+
+> 💡 **Интуиција**: на површи постоје само три врсте равних тачака — чинија (индекс 0), превој (индекс 1) и купола (индекс 2). Индекс је број путева наниже.
+
+> 💡 **Зашто у високим димензијама владају седла**: минимум захтева да свих $n$ сопствених вредности хесијана буду позитивне. За „случајну“ симетричну матрицу то постаје крајње мало вероватно када $n$ расте, па је у милионодимензионом пејзажу функције губитка неуронске мреже већина критичних тачака седла — [платои седластих тачака](04_ai_calculus_adam.html) преко којих методе са моментом треба да пређу.
+
+### Б. Морсова лема
+> 🎯 **Морсова лема**: у околини недегенерисане критичне тачке $p$ индекса $k$ постоје локалне координате $x_1, \dots, x_n$, са центром у $p$, у којима је
+> $$f = f(p) - x_1^2 - \dots - x_k^2 + x_{k+1}^2 + \dots + x_n^2$$
+
+Кубни и виши Тејлорови (Taylor) чланови могу се апсорбовати у промену координата: недегенерисана критична тачка *јесте* свој квадратни део. Последице: недегенерисане критичне тачке су изоловане, а Морсова функција на компактној многострукости има их само коначно много. Морсове функције су и типичне: за скоро сваки правац $v$ висина $x \mapsto \langle x, v\rangle$ на површи у $\mathbb{R}^3$ је Морсова функција (последица Сардове (Sard) теореме).
+
+### В. Решен пример: долина и превој
+Узмимо $f(x, y) = x^3 - 3x + y^2$:
+
+$$\nabla f = (3x^2 - 3,\ 2y) = 0 \iff (x, y) = (\pm 1, 0), \qquad \nabla^2 f = \begin{pmatrix} 6x & 0 \\ 0 & 2 \end{pmatrix}$$
+
+* У $(1, 0)$ хесијан је $\operatorname{diag}(6, 2)$: **минимум** (индекс 0) са $f = -2$.
+* У $(-1, 0)$ он је $\operatorname{diag}(-6, 2)$: **седло** (индекс 1) са $f = 2$.
+
+Овде се Морсове координате могу експлицитно написати. У околини седла ставимо $x = -1 + u$; тада је $f = 2 - u^2(3 - u) + y^2$, а координате $X = u\sqrt{3 - u}$, $Y = y$ претварају је тачно у $f = 2 - X^2 + Y^2$.
+
+> 💡 **Читање пејзажа**: долина у $(1, 0)$ је само *локални* минимум. Иза превоја тло пада без краја ($x^3 \to -\infty$), па куглу у долини држи само баријера висине $f(-1, 0) - f(1, 0) = 4$. Овај мали пејзаж враћа се у §4, где објашњава зашто сапунска опна пуца.
+
+> ⚠️ **Дегенерисане тачке**: „мајмунско седло“ $x^3 - 3xy^2$ (три долине око једне тачке) има нулти хесијан у координатном почетку, па Морсова лема ту не важи. Додавање $-\varepsilon x$, где је $\varepsilon > 0$, цепа га на два обична седла у $(\pm\sqrt{\varepsilon/3}, 0)$.
+
+---
+
+## 🍩 2. Топологија из критичних тачака
+
+### А. Торус постављен на ивицу
+Поставите крофну на ивицу: торус чија цев има полупречник $1$, а централна кружница полупречник $2$. Ако је $\theta$ угао дуж централне кружнице, а $\varphi$ угао око цеви, његова висина је
+
+$$f(\theta, \varphi) = (2 + \cos\varphi)\cos\theta$$
+
+Изводи $\partial_\theta f = -(2 + \cos\varphi)\sin\theta$ и $\partial_\varphi f = -\sin\varphi\cos\theta$ истовремено се поништавају само када је $\sin\theta = \sin\varphi = 0$, што даје четири критичне тачке. Мешовити извод $f_{\theta\varphi} = \sin\theta\sin\varphi$ поништава се у све четири, па је хесијан у њима дијагоналан. Пустимо сада да вода полако расте одоздо:
+
+| Критична тачка | Висина $f$ | Хесијан $(f_{\theta\theta}, f_{\varphi\varphi})$ | Индекс | Када вода пређе преко ње … |
+| :--- | :--- | :--- | :--- | :--- |
+| дно торуса | $-3$ | $(3,\ 1)$ | 0 | мала чашица површи се покваси (диск) |
+| дно рупе | $-1$ | $(1,\ -1)$ | 1 | чашица постаје цев у облику слова U (цилиндар) |
+| врх рупе | $1$ | $(-1,\ 1)$ | 1 | два краја цеви се спајају: торус са рупом |
+| врх торуса | $3$ | $(-3,\ -1)$ | 2 | последња рупа се затвара поклопцем: цео торус |
+
+### Б. Бројање са знацима: Ојлерова карактеристика
+Саберимо $\pm1$ за четири тачке: $(+1) + (-1) + (-1) + (+1) = 0$, што је Ојлерова карактеристика торуса. То није случајно:
+
+> 🎯 **Морсова формула**: за Морсову функцију $f$ на затвореној многострукости $M$,
+> $$\sum_{p\,:\,\nabla f(p) = 0}(-1)^{\mathrm{ind}(p)} = \chi(M)$$
+
+Постоје два класична разлога:
+* **Поенкаре–Хопф (Poincaré–Hopf).** Градијентно поље $\nabla f$ поништава се тачно у критичним тачкама. У Морсовим координатама оно гласи $(-2x_1, \dots, -2x_k, 2x_{k+1}, \dots, 2x_n)$, а његов индекс — колико пута се његов правац обмота око мале сфере, као код [бројева намотаја у рачуну резидуума](39_residues_contours.html) — износи $(-1)^k$, што је знак од $\det\nabla^2 f(p)$. Поенкаре–Хопфова теорема каже да се ови индекси сабирају у $\chi(M)$.
+* **Гаус–Боне (Gauss–Bonnet).** За функцију висине површи у $\mathbb{R}^3$ критичне тачке су оне у којима јединична нормала $N$ показује право горе или право доле, а хесијан је ту друга основна форма. Зато екстремуми леже тамо где је $K > 0$, седла тамо где је $K < 0$, и $(-1)^{\mathrm{ind}(p)} = \operatorname{sign}K(p)$. Пребројавање тачака у којима Гаусово пресликавање $N$ погађа два пола, са тим знацима, даје двоструки степен тог пресликавања:
+
+$$\sum_p(-1)^{\mathrm{ind}(p)} = 2\deg N = \frac{1}{2\pi}\iint_M K\,dA = \chi(M)$$
+
+где је последњи корак [Гаус–Боне за затворене површи](36_dg_gauss_bonnet_closed.html).
+
+> 💡 **Интуиција**: сфера има једно дно и један врх, $1 + 1 = 2$. Свака ручка површи рода $g$ додаје два седла, па је $\chi = 2 - 2g$ — исти број који [Гаус–Боне](06_gauss_bonnet.html) извлачи из кривине. Висине виде топологију кроз своје равне тачке; кривина је види кроз свој укупан збир.
+
+### В. Морсове неједнакости и Ребова теорема
+Нека је $c_k$ број критичних тачака индекса $k$, а $b_k$ је $k$-ти Бетијев број ($b_0$ броји делове, $b_1$ независне петље, $b_2$ затворене шупљине; за торус то су $1, 2, 1$).
+
+> 🎯 **Морсове неједнакости**: $c_k \ge b_k$ за свако $k$ (слаби облик). Јаки облик каже да је
+> $$\sum_k c_k\,s^k - \sum_k b_k\,s^k = (1 + s)\,Q(s)$$
+> за неки полином $Q$ са ненегативним целобројним коефицијентима.
+
+Стављањем $s = -1$ поново добијамо $\sum_k(-1)^kc_k = \sum_k(-1)^kb_k = \chi$. Свакој рупи треба сопствена критична тачка: Морсова функција на торусу има бар $1 + 2 + 1 = 4$ критичне тачке, па је крофна на ивици оптимална.
+
+> 🎯 **Ребова (Reeb) теорема** (1946): ако затворена многострукост има Морсову функцију са само две критичне тачке, она је хомеоморфна сфери.
+
+Џон Милнор (John Milnor) искористио је управо ово 1956. године: на свакој од својих егзотичних 7-сфера написао је функцију са две критичне тачке, чиме је доказао да су то тополошке сфере, иако глатко нису стандардна сфера ([Филдсова медаља 1962](15_fields_medal_laureates.html)).
+
+> ⚠️ **Недегенерисаност је битна**: без ње број може да опадне. На торусу $\mathbb{R}^2/2\pi\mathbb{Z}^2$ функција $\sin x + \sin y + \sin(x + y)$ има само три критичне тачке: максимум у $(\frac{\pi}{3}, \frac{\pi}{3})$, минимум у $(-\frac{\pi}{3}, -\frac{\pi}{3})$ и мајмунско седло у $(\pi, \pi)$, где се цео хесијан поништава. Његов Поенкаре–Хопфов индекс је $-2$, па је збир и даље $1 + 1 - 2 = 0$.
+
+### Г. Вода која расте: топологија се мења само у критичним вредностима
+Поплавимо пејзаж до висине $a$ и посматрајмо мокри део, **скуп испод нивоа** $M^a = \{p \in M : f(p) \le a\}$.
+
+> 🎯 **Две основне теореме Морсове теорије**:
+> * Ако $[a, b]$ не садржи ниједну критичну вредност и $f^{-1}[a, b]$ је компактан, онда су $M^a$ и $M^b$ дифеоморфни.
+> * Пролазак кроз једну недегенерисану критичну тачку индекса $k$ лепи на скуп испод нивоа **$k$-ручку** $D^k \times D^{n-k}$, дуж $\partial D^k \times D^{n-k}$.
+
+Прва теорема доказује се током дуж поља $-\nabla f/\lvert\nabla f\rvert^2$, које спушта $f$ тачно јединичном брзином: за време $b - a$ оно притисне $M^b$ надоле на $M^a$, а без критичне тачке на путу ништа не може да га заустави. На површи је 0-ручка нови диск (чашица), 1-ручка трака (мост), а 2-ручка диск који затвара рупу; свака $k$-ручка мења $\chi$ за $(-1)^k$. За торус $\chi$ иде $1 \to 0 \to -1 \to 0$ — то је други доказ §2.Б. Стивен Смејл (Stephen Smale) градио је од таквих ручки читаве многострукости да би доказао Поенкареову хипотезу у димензијама $n \ge 5$ (Филдсова медаља 1966).
+
+> 💡 **Интуиција**: између критичних вредности вода само расте; тек у критичној вредности мокра област мења топологију — појави се ново језерце, настане мост или се затвори рупа.
+
+---
+
+## 🏔️ 3. Планински превоји и хемија
+
+### А. Две долине изнуђују превој
+Двострука јама $f(x, y) = (x^2 - 1)^2 + y^2$ има минимуме у $(\pm1, 0)$ са $f = 0$ и трећу критичну тачку у координатном почетку, где је $\nabla^2 f = \operatorname{diag}(-4, 2)$: седло индекса 1 на висини 1. То седло није случајност:
+
+> 🎯 **Теорема о планинском превоју** (Амброзети и Рабиновиц — Ambrosetti, Rabinowitz, 1973): нека је $f$ функција класе $C^1$ на Банаховом (Banach) простору $X$ која задовољава Пале–Смејлов (Palais–Smale) услов. Нека $u_0, u_1 \in X$ и $r > 0$ задовољавају $\lVert u_1 - u_0\rVert > r$ и $\inf_{\lVert u - u_0\rVert = r} f > \max\{f(u_0), f(u_1)\}$. Тада је
+> $$c = \inf_{\gamma \in \Gamma}\ \max_{s \in [0, 1]} f\big(\gamma(s)\big), \qquad \Gamma = \big\{\gamma \in C([0, 1], X) : \gamma(0) = u_0,\ \gamma(1) = u_1\big\}$$
+> критична вредност функције $f$, и $c > \max\{f(u_0), f(u_1)\}$.
+
+Речима: $u_0$ лежи у долини окруженој прстеном планина (сфером полупречника $r$), а $u_1$ иза тог прстена. Свака путања између њих мора да се пење; $c$ је висина највише тачке најбоље путање, и тачно на тој висини постоји равна тачка — превој. *Идеја доказа*: ако ниво $c$ не би садржао критичну тачку, градијентни ток би сваку путању гурнуо мало испод $c$ (**лема о деформацији**), што је контрадикција. **Пале–Смејлов услов** (сваки низ са ограниченим $f(u_n)$ и $\nabla f(u_n) \to 0$ има конвергентан подниз) спречава да равна тачка побегне у бесконачност. Ако су критичне тачке на нивоу $c$ недегенерисане, једна од њих има индекс тачно 1.
+
+> ⚠️ **Без компактности превој може да побегне**: $f(x, y) = x^2 + (1 - x)^3y^2$ има само једну критичну тачку, строги минимум у координатном почетку, а ипак је $f(2, 3) = -5 < 0$. Прстен планина постоји, али је превој отишао у бесконачност: Пале–Смејлов услов не важи.
+
+Теорема је направљена за бесконачне димензије: за $-\Delta u = u^3$ у ограниченој области у $\mathbb{R}^3$, са $u = 0$ на граници, $u = 0$ је строги локални минимум енергије $E(u) = \int\big(\frac12\lvert\nabla u\rvert^2 - \frac14u^4\big)\,dx$, док $E(su) \to -\infty$ када $s \to \infty$, а превој је ненулто решење.
+
+### Б. Путања минималне енергије и прелазно стање
+У хемији је $f$ потенцијална енергија $V$ атома (§5.А). Реактанти и производи су долине; превој између њих је **прелазно стање**, „активирани комплекс“. **Путања минималне енергије** полази из седла $x_S$, напушта га дуж сопственог вектора једине негативне сопствене вредности хесијана и прати најстрмији пад $\dot x = -\nabla V(x)$ надоле у обе долине. Дуж ње је градијент тангентан на путању, а највиша тачка је седло, па ова путања остварује минимакс $c$ из теореме. Њена дужина лука је **реакциона координата**, а **енергија активације** је висина превоја изнад минимума реактанта $x_A$:
+
+$$\Delta E^\ddagger = V(x_S) - V(x_A)$$
+
+Хемичари ову путању рачунају помоћу ланаца геометрија који се опуштају на њу (методе *nudged elastic band* и *string*).
+
+> 💡 **Планинарско правило**: да бисте стигли у суседну долину, прелазите најнижи превој, а на превоју је тло равно — узбрдо дуж гребена, низбрдо према обема долинама. То је индекс 1.
+
+### В. Колико брзо се прелази превој? Аренијус, Ајринг, Крамерс
+Сванте Аренијус (Svante Arrhenius) предложио је 1889. да брзине реакција расту са температуром као $k = A\,e^{-E_a/RT}$. **Теорија прелазног стања** Хенрија Ајринга (Henry Eyring, 1935) изводи овај облик из пејзажа:
+
+$$k = \frac{k_BT}{h}\,e^{-\Delta G^\ddagger/RT}$$
+
+> 📌 **Индекс параметара**:
+> * $k$: константа брзине, вероватноћа преласка превоја у јединици времена
+> * $k_B$, $h$, $R = N_Ak_B$: Болцманова (Boltzmann), Планкова (Planck) и гасна константа; $T$: температура
+> * $\Delta G^\ddagger$: Гибсова (Gibbs) енергија активације по молу — висина превоја, поправљена за то колико је превој широк у поређењу са долином (ентропија)
+> * $k_BT/h \approx 6.21\times10^{12}\,\mathrm{s}^{-1}$ на $T = 298.15\,\mathrm{K}$: универзална „фреквенција покушаја“; испред се често додаје коефицијент трансмисије $\kappa \le 1$ због поновних прелазака
+
+Експоненцијални фактор је Болцманова вероватноћа да се систем нађе на врху превоја; предфактор каже колико брзо системи на врху прелазе на другу страну.
+
+> 💡 **Решен пример**: узмимо $\Delta G^\ddagger = 80\,\mathrm{kJ/mol}$ на $T = 298.15\,\mathrm{K}$, где је $RT = 2.479\,\mathrm{kJ/mol}$. Тада је $\Delta G^\ddagger/RT = 32.27$ и $k = 6.21\times10^{12}\cdot e^{-32.27} \approx 0.060\,\mathrm{s}^{-1}$, што даје полувреме реакције $\ln 2/k \approx 12\,\mathrm{s}$. Загревање за $10\,\mathrm{K}$ убрзава реакцију $2.9$ пута, а катализатор који спусти превој за $RT\ln 10 \approx 5.7\,\mathrm{kJ/mol}$ убрзава је десет пута.
+
+Математичка верзија замењује молекул градијентним током са шумом $dX_t = -\nabla f(X_t)\,dt + \sqrt{2\varepsilon}\,dW_t$, где јачина шума $\varepsilon$ игра улогу $k_BT$. Средње време напуштања минимума $m$ преко седла $s$ даје **Ајринг–Крамерсов закон** (Крамерс — Kramers, 1940; строго су га доказали Бовије (Bovier), Екхоф (Eckhoff), Гејрар (Gayrard) и Клајн (Klein) 2004):
+
+$$\mathbb{E}\,\tau \approx \frac{2\pi}{\lvert\lambda_1(s)\rvert}\sqrt{\frac{\lvert\det\nabla^2 f(s)\rvert}{\det\nabla^2 f(m)}}\;e^{[f(s) - f(m)]/\varepsilon}$$
+
+Овде је $\lambda_1(s) < 0$ једина негативна сопствена вредност хесијана у седлу. Све у формули су Морсови подаци: две критичне вредности и два хесијана. За двоструку јаму из §3.А је $\nabla^2 f(m) = \operatorname{diag}(8, 2)$ и $\nabla^2 f(s) = \operatorname{diag}(-4, 2)$, па је $\mathbb{E}\,\tau \approx \frac{\pi}{2\sqrt2}\,e^{1/\varepsilon} \approx 1.11\,e^{1/\varepsilon}$: преполовљење шума са $\varepsilon = 0.1$ на $\varepsilon = 0.05$ продужава чекање $e^{10} \approx 2.2\times10^4$ пута.
+
+### Г. Испод превоја: тунеловање и инстантони
+Квантна честица уопште не мора да се пење: може да протунелује кроз баријеру. Семикласично,
+
+$$\Gamma \propto e^{-S/\hbar}, \qquad S = 2\int_{x_1}^{x_2}\sqrt{2m\big(V(x) - E\big)}\,dx$$
+
+где су $x_1$ и $x_2$ повратне тачке ($V = E$) са две стране баријере. $S$ је дејство **инстантона** (или одскока): класичног кретања у имагинарном времену, тј. Њутновог (Newton) закона у обрнутом потенцијалу $-V$, у коме је баријера постала долина ([интеграли по путањама и инстантони](27_qm_paths_semiclassics.html)). Одскок је и сам седло индекса 1 за дејство у имагинарном времену — опет „један пут наниже“, један ниво више.
+
+> 💡 **Решен пример — изотопски ефекат**: за правоугаону баријеру $0.5\,\mathrm{eV}$ изнад енергије и широку $0.5$ ангстрема, експонент $S/\hbar = 2d\sqrt{2m(V - E)}/\hbar$ износи $15.5$ за протон и $21.9$ за деутерон. Пошто је $S \propto \sqrt m$, протон тунелује око $e^{6.4} \approx 600$ пута брже. Велики кинетички изотопски ефекти класичан су знак тунеловања.
+
+Термално прескакање (§3.В) и тунеловање се надмећу: изнад **температуре прелаза** $T_c \approx \frac{\hbar\Omega}{2\pi k_B}$, где је $\Omega = \sqrt{\lvert V''(x_S)\rvert/m}$ фреквенција обрнутог врха баријере, побеђује прескакање, а испод ње тунеловање ($T_c \approx 229\,\mathrm{K}$ за $\Omega/2\pi c = 1000\,\mathrm{cm}^{-1}$).
+
+---
+
+## 🫧 4. Скок са једне сапунске опне на другу
+
+### А. Два катеноида, или ниједан
+Уроните два коаксијална прстена полупречника $R$, на растојању $h$, у сапуницу: између њих се разапне опна. Површински напон минимизује површину, па је опна минимална ротациона површ, **катеноид** ([Ојлер, 1744](37_dg_variations_willmore.html)):
+
+$$r(z) = a\cosh\frac{z}{a}, \quad -\frac{h}{2} \le z \le \frac{h}{2}, \qquad R = a\cosh\frac{h}{2a}$$
+
+Полупречник врата $a$ мора да задовољи гранични услов десно. Са $t = \frac{h}{2a}$ он постаје
+
+$$\frac{h}{R} = \frac{2t}{\cosh t}$$
+
+Десна страна расте од $0$, достиже максимум где је $\frac{d}{dt}\frac{t}{\cosh t} = 0$, тј. у $t^*\tanh t^* = 1$, и опада назад ка $0$. Бисекција даје $t^* \approx 1.1997$, а пошто је $\cosh t^* = t^*/\sqrt{t^{*2} - 1}$, максимум износи $2\sqrt{t^{*2} - 1} \approx 1.3255$. Дакле:
+
+* за $h/R < 1.3255$ постоје **два** катеноида, **дебели** ($t < t^*$, широк врат) и **танки** ($t > t^*$, узак врат) — за $h = R$ вратови су им $0.848\,R$ и $0.235\,R$;
+* за $h/R \approx 1.3255$ они се поклапају, са вратом $a \approx 0.552\,R$;
+* за већа растојања катеноида **нема**.
+
+### Б. Катеноид или два диска?
+Опна има и трећу могућност: два равна диска, по један у сваком прстену, укупне површине $2\pi R^2$ — **Голдшмитово решење**, по Бенјамину Голдшмиту (Benjamin Goldschmidt, 1831). Површина катеноида је
+
+$$A = 2\pi\int_{-h/2}^{h/2} r\sqrt{1 + r'^2}\,dz = \pi a\Big(h + a\sinh\frac{h}{a}\Big), \qquad \frac{A}{2\pi R^2} = \tanh t + \frac{t}{\cosh^2 t}$$
+
+јер је подинтегрална функција просто $a\cosh^2(z/a)$. Нацртано у зависности од $h/R$, тачку по тачку по $t$:
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="30" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">САПУНСКА ОПНА ИЗМЕЂУ ДВА ПРСТЕНА</text>
+  <text x="24" y="48" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">површина / 2πR²</text>
+  <rect x="388.1" y="58" width="83.4" height="210" fill="rgba(168,85,247,0.10)"/>
+  <text x="429.8" y="258" fill="#c4b5fd" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">метастабилно</text>
+  <line x1="62" y1="268" x2="510" y2="268" stroke="#64748b" stroke-width="1.2"/>
+  <line x1="62" y1="268" x2="62" y2="58" stroke="#64748b" stroke-width="1.2"/>
+  <line x1="62.0" y1="268" x2="62.0" y2="273" stroke="#64748b" stroke-width="1.2"/>
+  <text x="62.0" y="286" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0</text>
+  <line x1="216.5" y1="268" x2="216.5" y2="273" stroke="#64748b" stroke-width="1.2"/>
+  <text x="216.5" y="286" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0,5</text>
+  <line x1="371.0" y1="268" x2="371.0" y2="273" stroke="#64748b" stroke-width="1.2"/>
+  <text x="371.0" y="286" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <line x1="57" y1="187.2" x2="62" y2="187.2" stroke="#64748b" stroke-width="1.2"/>
+  <text x="53" y="191.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0,5</text>
+  <line x1="57" y1="106.5" x2="62" y2="106.5" stroke="#64748b" stroke-width="1.2"/>
+  <text x="53" y="110.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1</text>
+  <text x="286" y="306" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">растојање прстенова  h / R</text>
+  <line x1="62" y1="106.5" x2="510" y2="106.5" stroke="#fbbf24" stroke-width="2.5"/>
+  <path d="M 471.5 74.2 L 471.4 74.2 L 471.2 74.3 L 470.8 74.4 L 470.3 74.6 L 469.6 74.7 L 468.8 74.9 L 467.8 75.2 L 466.7 75.5 L 465.5 75.8 L 464.2 76.1 L 462.8 76.4 L 461.3 76.8 L 459.6 77.2 L 457.9 77.6 L 456.1 78.0 L 454.1 78.4 L 452.1 78.8 L 450.0 79.3 L 447.9 79.7 L 445.6 80.2 L 443.3 80.7 L 440.9 81.1 L 438.5 81.6 L 436.0 82.1 L 433.5 82.6 L 430.9 83.0 L 428.2 83.5 L 425.5 84.0 L 422.8 84.5 L 420.0 84.9 L 417.2 85.4 L 414.3 85.9 L 411.4 86.3 L 408.5 86.8 L 405.6 87.2 L 402.6 87.7 L 399.6 88.1 L 396.6 88.6 L 393.6 89.0 L 390.5 89.4 L 387.5 89.9 L 384.4 90.3 L 381.3 90.7 L 378.3 91.1 L 375.2 91.5 L 372.1 91.9 L 369.0 92.2 L 365.9 92.6 L 362.8 93.0 L 359.7 93.3 L 356.6 93.7 L 353.5 94.0 L 350.4 94.4 L 347.3 94.7 L 344.2 95.0 L 341.1 95.3 L 338.1 95.7 L 335.0 96.0 L 332.0 96.3 L 328.9 96.5 L 325.9 96.8 L 322.9 97.1 L 319.9 97.4 L 316.9 97.6 L 314.0 97.9 L 311.0 98.1 L 308.1 98.4 L 305.2 98.6 L 302.3 98.8 L 299.4 99.1 L 296.5 99.3 L 293.7 99.5 L 290.9 99.7 L 288.1 99.9 L 285.3 100.1 L 282.5 100.3 L 279.8 100.5 L 277.1 100.7 L 274.4 100.8 L 271.7 101.0 L 269.0 101.2 L 266.4 101.3 L 263.8 101.5 L 261.2 101.6 L 258.6 101.8 L 256.1 101.9 L 253.6 102.1 L 251.1 102.2 L 248.6 102.3 L 246.2 102.5 L 243.7 102.6 L 237.8 102.9 L 232.0 103.2 L 226.3 103.4 L 220.8 103.7 L 215.4 103.9 L 210.2 104.1 L 205.1 104.3 L 200.1 104.4 L 195.3 104.6 L 190.7 104.8 L 186.2 104.9 L 181.8 105.0 L 177.5 105.1 L 173.4 105.2 L 169.4 105.3 L 165.5 105.4 L 161.7 105.5 L 158.1 105.6 L 154.6 105.7 L 151.2 105.7 L 147.9 105.8 L 144.7 105.8 L 141.6 105.9 L 138.7 105.9 L 135.8 106.0 L 133.0 106.0 L 130.3 106.1 L 127.7 106.1 L 125.2 106.1 L 122.8 106.2 L 120.5 106.2 L 118.3 106.2 L 116.1 106.2 L 114.0 106.2 L 112.0 106.3 L 110.1 106.3 L 108.2 106.3 L 106.4 106.3 L 104.7 106.3 L 103.0 106.3 L 101.4 106.3 L 99.8 106.4 L 98.3 106.4 L 96.9 106.4 L 95.5 106.4 L 94.2 106.4 L 92.9 106.4 L 91.7 106.4 L 90.5 106.4 L 89.3 106.4 L 88.2 106.4 L 87.2 106.4 L 86.2 106.4 L 85.2 106.4 L 84.3 106.4 L 83.4 106.4 L 82.5 106.4 L 81.7 106.4 L 80.9 106.4 L 80.1 106.4 L 79.3 106.4 L 78.6 106.4 L 78.0 106.4 L 77.3 106.4 L 76.7 106.4 L 76.1 106.4 L 75.5 106.5 L 74.9 106.5 L 74.4 106.5 L 73.9 106.5 L 73.4 106.5 L 72.9 106.5 L 72.5 106.5 L 72.0 106.5 L 71.6 106.5 L 71.2 106.5 L 70.8 106.5 L 70.5 106.5 L 70.1 106.5 L 69.8 106.5 L 69.4 106.5 L 69.1 106.5 L 68.8 106.5 L 68.5 106.5 L 68.3 106.5 L 68.0 106.5 L 67.7 106.5 L 67.5 106.5 L 67.3 106.5 L 67.0 106.5 L 66.8 106.5 L 66.6 106.5 L 66.4 106.5 L 66.2 106.5 L 66.1 106.5 L 65.9 106.5 L 65.7 106.5 L 65.6 106.5 L 65.4 106.5 L 65.3 106.5 L 65.1 106.5 L 65.0 106.5 L 64.9 106.5 L 64.7 106.5 L 64.6 106.5 L 64.5 106.5 L 64.4 106.5 L 64.3 106.5 L 64.2 106.5 L 64.1 106.5 L 64.0 106.5 L 63.9 106.5 L 63.8 106.5 L 63.8 106.5 L 63.7 106.5 L 63.6 106.5 L 63.5 106.5 L 63.5 106.5 L 63.4 106.5 L 63.3 106.5 L 63.3 106.5" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <path d="M 62.0 268.0 L 68.2 264.8 L 74.4 261.5 L 80.5 258.3 L 86.7 255.1 L 92.8 251.9 L 99.0 248.7 L 105.1 245.5 L 111.3 242.3 L 117.4 239.1 L 123.5 235.9 L 129.5 232.8 L 135.6 229.6 L 141.6 226.5 L 147.6 223.4 L 153.6 220.3 L 159.6 217.2 L 165.5 214.1 L 171.4 211.1 L 177.3 208.1 L 183.1 205.1 L 188.9 202.1 L 194.7 199.2 L 200.4 196.2 L 206.1 193.4 L 211.7 190.5 L 217.3 187.7 L 222.9 184.9 L 228.4 182.1 L 233.9 179.3 L 239.3 176.6 L 244.7 173.9 L 250.0 171.3 L 255.3 168.7 L 260.5 166.1 L 265.6 163.5 L 270.7 161.0 L 275.8 158.6 L 280.8 156.1 L 285.7 153.7 L 290.6 151.4 L 295.4 149.0 L 300.2 146.7 L 304.9 144.5 L 309.5 142.3 L 314.1 140.1 L 318.6 138.0 L 323.0 135.9 L 327.4 133.8 L 331.7 131.8 L 335.9 129.9 L 340.1 127.9 L 344.2 126.0 L 348.3 124.2 L 352.3 122.4 L 356.2 120.6 L 360.0 118.8 L 363.8 117.2 L 367.5 115.5 L 371.1 113.9 L 374.7 112.3 L 378.2 110.8 L 381.6 109.3 L 385.0 107.8 L 388.3 106.4 L 391.5 105.0 L 394.6 103.6 L 397.7 102.3 L 400.7 101.1 L 403.7 99.8 L 406.6 98.6 L 409.4 97.5 L 412.1 96.3 L 414.8 95.2 L 417.4 94.2 L 419.9 93.1 L 422.4 92.1 L 424.8 91.2 L 427.1 90.3 L 429.4 89.4 L 431.6 88.5 L 433.7 87.7 L 435.8 86.9 L 437.8 86.1 L 439.7 85.4 L 441.6 84.6 L 443.4 84.0 L 445.2 83.3 L 446.8 82.7 L 448.5 82.1 L 450.0 81.5 L 451.5 81.0 L 453.0 80.4 L 454.4 80.0 L 455.7 79.5 L 457.0 79.0 L 458.2 78.6 L 459.3 78.2 L 460.4 77.8 L 461.4 77.5 L 462.4 77.1 L 463.4 76.8 L 464.2 76.5 L 465.1 76.3 L 465.8 76.0 L 466.5 75.8 L 467.2 75.6 L 467.8 75.4 L 468.4 75.2 L 468.9 75.0 L 469.4 74.9 L 469.8 74.7 L 470.2 74.6 L 470.5 74.5 L 470.8 74.4 L 471.0 74.4 L 471.2 74.3 L 471.3 74.3 L 471.4 74.2 L 471.5 74.2 L 471.5 74.2" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <text x="76" y="124.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11.5">два равна диска (Голдшмит)</text>
+  <text x="76" y="84.5" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11.5">танки катеноид: нестабилан (седло)</text>
+  <text x="253.6" y="161.4" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="end">дебели катеноид: стабилан</text>
+  <circle cx="388.1" cy="106.5" r="4.5" fill="#050811" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="396.1" y="124.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">1,0554:</text>
+  <text x="396.1" y="138.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">једнаке површине</text>
+  <circle cx="471.5" cy="74.2" r="4.5" fill="#e2e8f0"/>
+  <text x="497.5" y="64.2" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">набор  h/R = 1,3255</text>
+  <line x1="471.5" y1="81.2" x2="471.5" y2="96.5" stroke="#a855f7" stroke-width="2.5"/>
+  <polygon points="471.5,103.5 466.5,94.5 476.5,94.5" fill="#a855f7"/>
+  <text x="479.5" y="96.3" fill="#c4b5fd" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">скок</text>
+  <path d="M 273.0 186.0 L 273.9 187.0 L 274.6 188.0 L 275.4 189.0 L 276.0 190.0 L 276.6 191.0 L 277.2 192.0 L 277.6 193.0 L 278.0 194.0 L 278.4 195.0 L 278.7 196.0 L 278.9 197.0 L 279.1 198.0 L 279.3 199.0 L 279.3 200.0 L 279.4 201.0 L 279.3 202.0 L 279.3 203.0 L 279.1 204.0 L 278.9 205.0 L 278.7 206.0 L 278.4 207.0 L 278.0 208.0 L 277.6 209.0 L 277.2 210.0 L 276.6 211.0 L 276.0 212.0 L 275.4 213.0 L 274.6 214.0 L 273.9 215.0 L 273.0 216.0 L 323.0 216.0 L 322.1 215.0 L 321.4 214.0 L 320.6 213.0 L 320.0 212.0 L 319.4 211.0 L 318.8 210.0 L 318.4 209.0 L 318.0 208.0 L 317.6 207.0 L 317.3 206.0 L 317.1 205.0 L 316.9 204.0 L 316.7 203.0 L 316.7 202.0 L 316.6 201.0 L 316.7 200.0 L 316.7 199.0 L 316.9 198.0 L 317.1 197.0 L 317.3 196.0 L 317.6 195.0 L 318.0 194.0 L 318.4 193.0 L 318.8 192.0 L 319.4 191.0 L 320.0 190.0 L 320.6 189.0 L 321.4 188.0 L 322.1 187.0 L 323.0 186.0 Z" fill="rgba(56,189,248,0.16)"/>
+  <path d="M 273.0 186.0 L 273.9 187.0 L 274.6 188.0 L 275.4 189.0 L 276.0 190.0 L 276.6 191.0 L 277.2 192.0 L 277.6 193.0 L 278.0 194.0 L 278.4 195.0 L 278.7 196.0 L 278.9 197.0 L 279.1 198.0 L 279.3 199.0 L 279.3 200.0 L 279.4 201.0 L 279.3 202.0 L 279.3 203.0 L 279.1 204.0 L 278.9 205.0 L 278.7 206.0 L 278.4 207.0 L 278.0 208.0 L 277.6 209.0 L 277.2 210.0 L 276.6 211.0 L 276.0 212.0 L 275.4 213.0 L 274.6 214.0 L 273.9 215.0 L 273.0 216.0" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <path d="M 323.0 186.0 L 322.1 187.0 L 321.4 188.0 L 320.6 189.0 L 320.0 190.0 L 319.4 191.0 L 318.8 192.0 L 318.4 193.0 L 318.0 194.0 L 317.6 195.0 L 317.3 196.0 L 317.1 197.0 L 316.9 198.0 L 316.7 199.0 L 316.7 200.0 L 316.6 201.0 L 316.7 202.0 L 316.7 203.0 L 316.9 204.0 L 317.1 205.0 L 317.3 206.0 L 317.6 207.0 L 318.0 208.0 L 318.4 209.0 L 318.8 210.0 L 319.4 211.0 L 320.0 212.0 L 320.6 213.0 L 321.4 214.0 L 322.1 215.0 L 323.0 216.0" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <ellipse cx="298" cy="186" rx="25" ry="5" fill="none" stroke="#e2e8f0" stroke-width="1.6"/>
+  <ellipse cx="298" cy="216.0" rx="25" ry="5" fill="none" stroke="#e2e8f0" stroke-width="1.6"/>
+  <line x1="366" y1="186" x2="366" y2="216.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 3"/>
+  <ellipse cx="366" cy="186" rx="25" ry="5" fill="rgba(251,191,36,0.35)" stroke="#e2e8f0" stroke-width="1.6"/>
+  <ellipse cx="366" cy="216.0" rx="25" ry="5" fill="rgba(251,191,36,0.35)" stroke="#e2e8f0" stroke-width="1.6"/>
+  <text x="298" y="238" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">катеноид</text>
+  <text x="366" y="238" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">два диска</text>
+</svg>
+</div>
+
+* **Једнаке површине.** Ако ставимо $A = 2\pi R^2$ и $u = h/a = 2t$, услов се своди на $u = 1 + e^{-u}$, па је $u \approx 1.2785$ и $h/R \approx 1.0554$.
+* **Набор.** У $t^*$ важи $\tanh t^* = 1/t^*$ и $1/\cosh^2 t^* = 1 - 1/t^{*2}$, па је $A/(2\pi R^2) = t^* \approx 1.1997$: када катеноид нестане, он и даље има $20\%$ већу површину од дискова.
+* **Танки катеноид** увек има већу површину и од дебелог и од дискова. Када $h \to 0$, он се изрођава у два диска спојена нити која ишчезава.
+
+### В. Метастабилност и пуцање
+Размичимо сада прстенове полако:
+
+1. За $h/R < 1.0554$ дебели катеноид је глобални минимум површине.
+2. За $1.0554 < h/R < 1.3255$ дискови имају мању површину, али је дебели катеноид и даље *локални* минимум, па опна остаје. Она је **метастабилна**, као потхлађена вода.
+3. За $h/R \approx 1.3255$ стабилни и нестабилни катеноид се спајају и нестају — бифуркација **набора** (седло–чвор). Опна нема где да остане: врат јој се урушава и она пуца у два диска.
+
+Ово је пејзаж из §1.В, „развијен“ параметром $\mu$:
+
+$$f_\mu(x, y) = x^3 - 3\mu x + y^2$$
+
+За $\mu > 0$ он има минимум у $(\sqrt\mu, 0)$ и седло у $(-\sqrt\mu, 0)$, раздвојене баријером $4\mu^{3/2}$; $\mu = 1$ је §1.В. За $\mu = 0$ њих двоје се спајају у једну дегенерисану тачку, а за $\mu < 0$ критичних тачака уопште нема: кугла се откотрља. У близини генеричког набора баријера нестаје као степен $3/2$ растојања до њега. За опну, где је $\Delta A$ површина танког катеноида минус површина дебелог, рачун у близини набора даје
+
+$$\frac{\Delta A}{2\pi R^2} \approx 0.754\,\Big(1.3255 - \frac{h}{R}\Big)^{3/2}$$
+
+> 💡 **Танки катеноид је планински превој**: он има тачно један нестабилан правац (познато је да комплетан катеноид има Морсов индекс 1). Гурнут на једну страну, опушта се у дебели катеноид; гурнут на другу, врат му се стегне и опна завршава као два диска. Он је прелазно стање између две опне, а у набору превој потоне у долину.
+
+> 💡 **Зашто опна не прескаче**: за $h/R = 1.2$ баријера је $\Delta A \approx 0.033\cdot2\pi R^2$. За прстенове полупречника 5 cm и површински напон од око $0.03\,\mathrm{N/m}$ на свакој од две стране опне, то је $\approx 3\times10^{-5}\,\mathrm{J} \approx 10^{16}\,k_BT$. Молекули прескачу превоје високе неколико десетина $k_BT$ (§3.В); сапунска опна то никада не чини. Она чека да набор уклони превој — или да је дашак ваздуха гурне преко њега.
+
+Скок се не може поништити враћањем прстенова: и два диска су локални минимум, јер би танка цев полупречника $\varepsilon$ која их спаја додала површину $2\pi\varepsilon(h - \varepsilon) > 0$.
+
+### Г. Стабилност: друга варијација и Јакобијево поље
+Зашто је дебели катеноид стабилан, а танки није? Померимо опну дуж њене јединичне нормале $N$ за $\varepsilon\phi N$, са $\phi = 0$ на прстеновима. За минималну површ $\Sigma$ **друга варијација површине** је
+
+$$\delta^2A[\phi] = \iint_\Sigma\big(\lvert\nabla\phi\rvert^2 + 2K\phi^2\big)\,dA = \iint_\Sigma\phi\,L\phi\,dA, \qquad L = -\Delta_\Sigma + 2K$$
+
+> 📌 **Индекс параметара**:
+> * $K \le 0$: Гаусова кривина минималне површи — дестабилизујући члан
+> * $\Delta_\Sigma$: Лаплас–Белтрамијев (Laplace–Beltrami) оператор опне; $L$ је **Јакобијев (Jacobi) оператор**
+> * стабилност значи да су све Дирихлеове (Dirichlet) сопствене вредности оператора $L$ позитивне; **Јакобијево поље** решава $L\phi = 0$
+
+Док се прстенови размичу, најмања сопствена вредност оператора $L$ може да стигне до нуле само преко Јакобијевог поља које се поништава на оба прстена — површинског аналогона конјуговане тачке из [математичког алата](30_qm_math_toolbox.html) (погледајте и [варијације површи](37_dg_variations_willmore.html)).
+
+На катеноиду користимо $s = z/a$ и угао $\theta$. Метрика је $a^2\cosh^2 s\,(ds^2 + d\theta^2)$, а $K = -1/(a^2\cosh^4 s)$; конформни фактор се скраћује, и друга варијација постаје Шредингеров (Schrödinger) проблем на траци:
+
+$$\delta^2A[\phi] = \int_0^{2\pi}\!\!\int_{-t}^{t}\Big(\phi_s^2 + \phi_\theta^2 - \frac{2}{\cosh^2 s}\,\phi^2\Big)\,ds\,d\theta$$
+
+Потенцијал $-2/\cosh^2 s$ је **Пешл–Телерова (Pöschl–Teller) јама** (1933) из квантне механике, која на целој правој има тачно једно везано стање, $1/\cosh s$ са енергијом $-1$. Њено ротационо симетрично решење са нултом енергијом је
+
+$$\phi(s) = 1 - s\tanh s$$
+
+нормална компонента од $\partial_a\big(a\cosh(z/a)\big)$: суседни катеноиди су такође минимални, па је извод фамилије Јакобијево поље. Оно се поништава тачно тамо где је $s\tanh s = 1$, у $s = \pm t^*$ — то је управо једначина набора:
+
+* $t < t^*$ (дебели): ниједно Јакобијево поље не стаје између прстенова — **стабилан**;
+* $t = t^*$: једно стаје тачно — **нулта сопствена вредност**, набор;
+* $t > t^*$ (танки): једна **негативна** сопствена вредност — индекс 1, седло.
+
+Модови са $\cos m\theta$, $m \ge 1$, додају $m^2 \ge 1$ оператору чији спектар лежи изнад $-1$, па остају позитивни: опна умире кроз свој ротационо симетрични мод „стискања“ — кроз врат.
+
+> 💡 **Набор = нулта сопствена вредност**: две критичне тачке могу да се споје само тамо где хесијан има нулту сопствену вредност — тачно тамо где Морсова лема не важи. За опну је та нулта сопствена вредност Јакобијево поље $1 - s\tanh s$.
+
+---
+
+## ⚡ 5. Енергетски листови који се (скоро) секу
+
+### А. Површи потенцијалне енергије
+У молекулу су електрони брзи, а језгра спора ([апроксимација Борна и Опенхајмера (Born, Oppenheimer)](24_qm_born_oppenheimer_berry.html)). За сваку замрзнуту конфигурацију језгара $y$ електронски хамилтонијан $H(y)$ има сопствене вредности
+
+$$H(y)\,\psi_n(y) = E_n(y)\,\psi_n(y), \qquad E_0(y) \le E_1(y) \le E_2(y) \le \dots$$
+
+и свака $E_n(y)$ је **лист**: пејзаж над конфигурацијама, које за $N$ атома који нису сви на једној правој чине простор од $3N - 6$ димензија. Обична хемија је Морсова теорија на најнижем листу $E_0$ (§3). Фотохемија почиње на неком вишем листу, а њено централно питање је нит ове странице: *када и где систем скаче са једног листа на други?*
+
+### Б. Избегнута укрштања
+Нека два стања имају енергије које би се укрстиле док параметар $t$ (време, или дужина везе која се мења у времену) пролази кроз $0$:
+
+$$H(t) = \begin{pmatrix} \alpha t/2 & H_{12} \\ H_{12} & -\alpha t/2 \end{pmatrix}, \qquad E_\pm(t) = \pm\sqrt{\Big(\frac{\alpha t}{2}\Big)^2 + H_{12}^2}$$
+
+Дијагонални елементи су **дијабатске** енергије: оне се секу у $t = 0$, а њихова разлика $\alpha t$ мења се брзином $\alpha$. Сопствене вредности $E_\pm$ су **адијабатски** листови: две хиперболе које се никада не додирују, са најмањим процепом $2\lvert H_{12}\rvert$ у $t = 0$. Током проласка доњи сопствени вектор се из једног дијабатског стања претвара у друго.
+
+> 🎯 **Правило неукрштања** (фон Нојман и Вигнер — von Neumann, Wigner, 1929): двострука сопствена вредност реалне симетричне матрице захтева два услова ($H_{11} = H_{22}$ и $H_{12} = 0$), а комплексне ермитске матрице три. Зато се дуж једнопараметарске путање нивои исте симетрије генерички не секу: они се **избегавају**.
+
+> 💡 **Пример — молекул соли**: за атом натријума и атом хлора ковалентна крива Na + Cl је скоро равна, док јонска крива Na⁺ + Cl⁻ почиње $5.14 - 3.61 = 1.53\,\mathrm{eV}$ више (енергија јонизације Na минус афинитет Cl према електрону) и опада са Кулоновом (Coulomb) енергијом, која на једном ангстрему износи $14.40\,\mathrm{eV}$. Криве би се секле близу $r = 14.40/1.53 \approx 9.4$ ангстрема, где електрон мора далеко да скочи: $H_{12}$ је мало и листови се једва избегавају.
+
+### В. Ландау–Зенер: скок или праћење?
+Ако се укрштање прође брзином $\alpha$, вероватноћа да систем заврши на **другом** адијабатском листу — тј. да остане у истом дијабатском стању — износи
+
+$$P = \exp\Big(-\frac{2\pi H_{12}^2}{\hbar\lvert\alpha\rvert}\Big)$$
+
+што су 1932. независно нашли Лав Ландау (Lev Landau), Кларенс Зенер (Clarence Zener), Ернст Штикелберг (Ernst Stückelberg) и Еторе Мајорана (Ettore Majorana). Брз пролазак ($\hbar\lvert\alpha\rvert \gg H_{12}^2$) даје $P \to 1$: систем нема времена да се прилагоди и **скаче**. Спор пролазак даје $P \to 0$: систем **прати** свој лист, као што обећава [адијабатска теорема](24_qm_born_oppenheimer_berry.html). До на константу, експонент је време проведено у прозору укрштања, $\lvert H_{12}\rvert/\lvert\alpha\rvert$, подељено временом $\hbar/\lvert H_{12}\rvert$ потребним да се процеп „осети“.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="30" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">ИЗБЕГНУТО УКРШТАЊЕ: ДВА ЛИСТА, ЈЕДАН СКОК</text>
+  <line x1="40" y1="304" x2="346" y2="304" stroke="#64748b" stroke-width="1.2"/>
+  <polygon points="352,304 343,299 343,309" fill="#64748b"/>
+  <text x="356" y="308" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">t</text>
+  <path d="M 70.0 256.0 L 74.0 253.4 L 78.0 250.9 L 82.0 248.3 L 86.0 245.8 L 90.0 243.2 L 94.0 240.7 L 98.0 238.2 L 102.0 235.7 L 106.0 233.3 L 110.0 230.8 L 114.0 228.4 L 118.0 226.0 L 122.0 223.6 L 126.0 221.3 L 130.0 219.0 L 134.0 216.8 L 138.0 214.6 L 142.0 212.5 L 146.0 210.4 L 150.0 208.5 L 154.0 206.6 L 158.0 204.8 L 162.0 203.2 L 166.0 201.7 L 170.0 200.4 L 174.0 199.3 L 178.0 198.4 L 182.0 197.7 L 186.0 197.3 L 190.0 197.2 L 194.0 197.3 L 198.0 197.7 L 202.0 198.4 L 206.0 199.3 L 210.0 200.4 L 214.0 201.7 L 218.0 203.2 L 222.0 204.8 L 226.0 206.6 L 230.0 208.5 L 234.0 210.4 L 238.0 212.5 L 242.0 214.6 L 246.0 216.8 L 250.0 219.0 L 254.0 221.3 L 258.0 223.6 L 262.0 226.0 L 266.0 228.4 L 270.0 230.8 L 274.0 233.3 L 278.0 235.7 L 282.0 238.2 L 286.0 240.7 L 290.0 243.2 L 294.0 245.8 L 298.0 248.3 L 302.0 250.9 L 306.0 253.4 L 310.0 256.0" fill="none" stroke="rgba(168,85,247,0.38)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M 70.0 251.6 L 310.0 88.4" fill="none" stroke="rgba(251,191,36,0.35)" stroke-width="9" stroke-linecap="round"/>
+  <line x1="40" y1="272" x2="340" y2="68" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <line x1="40" y1="68" x2="340" y2="272" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <path d="M 40.0 64.4 L 42.5 66.1 L 45.0 67.7 L 47.5 69.4 L 50.0 71.0 L 52.5 72.6 L 55.0 74.3 L 57.5 75.9 L 60.0 77.5 L 62.5 79.1 L 65.0 80.8 L 67.5 82.4 L 70.0 84.0 L 72.5 85.6 L 75.0 87.2 L 77.5 88.8 L 80.0 90.4 L 82.5 92.0 L 85.0 93.6 L 87.5 95.2 L 90.0 96.8 L 92.5 98.3 L 95.0 99.9 L 97.5 101.5 L 100.0 103.0 L 102.5 104.6 L 105.0 106.1 L 107.5 107.7 L 110.0 109.2 L 112.5 110.7 L 115.0 112.2 L 117.5 113.7 L 120.0 115.2 L 122.5 116.6 L 125.0 118.1 L 127.5 119.5 L 130.0 121.0 L 132.5 122.4 L 135.0 123.8 L 137.5 125.1 L 140.0 126.5 L 142.5 127.8 L 145.0 129.1 L 147.5 130.3 L 150.0 131.5 L 152.5 132.7 L 155.0 133.9 L 157.5 135.0 L 160.0 136.0 L 162.5 137.0 L 165.0 137.9 L 167.5 138.8 L 170.0 139.6 L 172.5 140.3 L 175.0 141.0 L 177.5 141.5 L 180.0 142.0 L 182.5 142.3 L 185.0 142.6 L 187.5 142.7 L 190.0 142.8 L 192.5 142.7 L 195.0 142.6 L 197.5 142.3 L 200.0 142.0 L 202.5 141.5 L 205.0 141.0 L 207.5 140.3 L 210.0 139.6 L 212.5 138.8 L 215.0 137.9 L 217.5 137.0 L 220.0 136.0 L 222.5 135.0 L 225.0 133.9 L 227.5 132.7 L 230.0 131.5 L 232.5 130.3 L 235.0 129.1 L 237.5 127.8 L 240.0 126.5 L 242.5 125.1 L 245.0 123.8 L 247.5 122.4 L 250.0 121.0 L 252.5 119.5 L 255.0 118.1 L 257.5 116.6 L 260.0 115.2 L 262.5 113.7 L 265.0 112.2 L 267.5 110.7 L 270.0 109.2 L 272.5 107.7 L 275.0 106.1 L 277.5 104.6 L 280.0 103.0 L 282.5 101.5 L 285.0 99.9 L 287.5 98.3 L 290.0 96.8 L 292.5 95.2 L 295.0 93.6 L 297.5 92.0 L 300.0 90.4 L 302.5 88.8 L 305.0 87.2 L 307.5 85.6 L 310.0 84.0 L 312.5 82.4 L 315.0 80.8 L 317.5 79.1 L 320.0 77.5 L 322.5 75.9 L 325.0 74.3 L 327.5 72.6 L 330.0 71.0 L 332.5 69.4 L 335.0 67.7 L 337.5 66.1 L 340.0 64.4" fill="none" stroke="#f472b6" stroke-width="2.6"/>
+  <path d="M 40.0 275.6 L 42.5 273.9 L 45.0 272.3 L 47.5 270.6 L 50.0 269.0 L 52.5 267.4 L 55.0 265.7 L 57.5 264.1 L 60.0 262.5 L 62.5 260.9 L 65.0 259.2 L 67.5 257.6 L 70.0 256.0 L 72.5 254.4 L 75.0 252.8 L 77.5 251.2 L 80.0 249.6 L 82.5 248.0 L 85.0 246.4 L 87.5 244.8 L 90.0 243.2 L 92.5 241.7 L 95.0 240.1 L 97.5 238.5 L 100.0 237.0 L 102.5 235.4 L 105.0 233.9 L 107.5 232.3 L 110.0 230.8 L 112.5 229.3 L 115.0 227.8 L 117.5 226.3 L 120.0 224.8 L 122.5 223.4 L 125.0 221.9 L 127.5 220.5 L 130.0 219.0 L 132.5 217.6 L 135.0 216.2 L 137.5 214.9 L 140.0 213.5 L 142.5 212.2 L 145.0 210.9 L 147.5 209.7 L 150.0 208.5 L 152.5 207.3 L 155.0 206.1 L 157.5 205.0 L 160.0 204.0 L 162.5 203.0 L 165.0 202.1 L 167.5 201.2 L 170.0 200.4 L 172.5 199.7 L 175.0 199.0 L 177.5 198.5 L 180.0 198.0 L 182.5 197.7 L 185.0 197.4 L 187.5 197.3 L 190.0 197.2 L 192.5 197.3 L 195.0 197.4 L 197.5 197.7 L 200.0 198.0 L 202.5 198.5 L 205.0 199.0 L 207.5 199.7 L 210.0 200.4 L 212.5 201.2 L 215.0 202.1 L 217.5 203.0 L 220.0 204.0 L 222.5 205.0 L 225.0 206.1 L 227.5 207.3 L 230.0 208.5 L 232.5 209.7 L 235.0 210.9 L 237.5 212.2 L 240.0 213.5 L 242.5 214.9 L 245.0 216.2 L 247.5 217.6 L 250.0 219.0 L 252.5 220.5 L 255.0 221.9 L 257.5 223.4 L 260.0 224.8 L 262.5 226.3 L 265.0 227.8 L 267.5 229.3 L 270.0 230.8 L 272.5 232.3 L 275.0 233.9 L 277.5 235.4 L 280.0 237.0 L 282.5 238.5 L 285.0 240.1 L 287.5 241.7 L 290.0 243.2 L 292.5 244.8 L 295.0 246.4 L 297.5 248.0 L 300.0 249.6 L 302.5 251.2 L 305.0 252.8 L 307.5 254.4 L 310.0 256.0 L 312.5 257.6 L 315.0 259.2 L 317.5 260.9 L 320.0 262.5 L 322.5 264.1 L 325.0 265.7 L 327.5 267.4 L 330.0 269.0 L 332.5 270.6 L 335.0 272.3 L 337.5 273.9 L 340.0 275.6" fill="none" stroke="#38bdf8" stroke-width="2.6"/>
+  <text x="46" y="58.6" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11.5">горњи лист E₊</text>
+  <text x="46" y="291.4" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11.5">доњи лист E₋</text>
+  <line x1="190" y1="149.8" x2="190" y2="190.2" stroke="#e2e8f0" stroke-width="1.5"/>
+  <polygon points="190,143.8 186,150.8 194,150.8" fill="#e2e8f0"/>
+  <polygon points="190,196.2 186,189.2 194,189.2" fill="#e2e8f0"/>
+  <text x="198" y="227.2" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">2H₁₂</text>
+  <circle cx="70.0" cy="256.0" r="5" fill="#e2e8f0"/>
+  <polygon points="317.4,83.3 313.4,93.4 306.6,83.4" fill="#fbbf24"/>
+  <polygon points="317.6,260.9 306.8,261.1 313.2,251.0" fill="#a855f7"/>
+  <text x="326.0" y="92.4" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold">брзо → горњи лист: P</text>
+  <text x="326.0" y="260.0" fill="#c4b5fd" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold">споро → доњи лист: 1 − P</text>
+  <rect x="352" y="118" width="176" height="104" rx="12" fill="rgba(251,191,36,0.08)" stroke="rgba(251,191,36,0.45)"/>
+  <text x="440" y="142" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">ЛАНДАУ–ЗЕНЕР (1932)</text>
+  <text x="440" y="168" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">P = exp(−2πH₁₂² / ħ|α|)</text>
+  <text x="440" y="192" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">испрекидано: дијабатска стања</text>
+  <text x="440" y="210" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">њихов енергетски процеп = αt</text>
+</svg>
+</div>
+
+> 💡 **Решен пример**: $H_{12} = 0.1\,\mathrm{eV}$ и дијабатски процеп који се затвара брзином $\alpha = 0.1\,\mathrm{eV/fs}$, уз $\hbar = 0.658\,\mathrm{eV\,fs}$. Експонент је $2\pi\cdot0.01/0.0658 \approx 0.95$, па је $P \approx 0.38$. Двоструко брже даје $P \approx 0.62$, двоструко спорије $P \approx 0.15$. Пошто $P$ зависи само од $H_{12}^2/\lvert\alpha\rvert$, удвостручење брзине претвара $P$ у $\sqrt P$, а преполовљење спреге у $P^{1/4}$.
+
+### Г. Конусни пресеци: где се листови заиста додирују
+Са два параметра оба услова правила неукрштања могу се испунити у изолованим тачкама. У погодним координатама $q_1, q_2$ близу такве тачке,
+
+$$H = \begin{pmatrix} \bar E + q_1 & q_2 \\ q_2 & \bar E - q_1 \end{pmatrix}, \qquad E_\pm = \bar E \pm\sqrt{q_1^2 + q_2^2}$$
+
+— двоструки конус, **конусни пресек**. У молекулу са $3N - 6$ координата два листа се додирују дуж шава димензије $3N - 8$ (кодимензије 2); за молекул од три атома шав је крива.
+
+* **Левци**: близу врха процеп се затвара, $P \approx 1$, и молекул побуђен светлошћу „цури“ кроз конус на доњи лист. Први корак вида, изомеризација ретинала у родопсину, пролази кроз конусни пресек и завршава се за око 200 фемтосекунди.
+* **Топологија**: ношење реалног сопственог вектора једном око врха мења му знак — то је Беријева (Berry) фаза $\pi$ са [странице 24](24_qm_born_oppenheimer_berry.html).
+* **Јан–Телер (Jahn–Teller, 1937)**: симетрични молекул у дегенерисаном електронском стању налази се тачно у врху конуса и мора да се деформише; доњи лист постаје „мексички шешир“.
+
+### Д. Три начина на која се две енергије сусрећу
+
+| Сусрет | Пример на овој страници | Шта се дешава |
+| :--- | :--- | :--- |
+| два минимума достигну исту висину | сапунска опна за $h/R \approx 1.0554$ | глобални минимум се мења, али систем остаје где јесте: метастабилност |
+| минимум се спаја са седлом (набор) | опна за $h/R \approx 1.3255$; $f_\mu$ за $\mu = 0$ | стање нестаје: класичан скок |
+| два листа сопствених вредности се (скоро) додирују | избегнуто укрштање, конусни пресек | квантни скок са вероватноћом $P$ |
+
+У теорији катастрофа Ренеа Тома (René Thom) први ред је *Максвелов (Maxwell) скуп*, а други *набор*, најједноставнија од његових седам елементарних катастрофа (Том је добио Филдсову медаљу 1958, за ранији рад у топологији).
+
+---
+
+## 🌌 6. Витенов суперсиметрични доказ (1982)
+
+### А. Топологија као нулта енергија
+На затвореној многострукости узмимо диференцијалне форме $\Omega^k(M)$, спољашњи извод $d$, његов адјунговани оператор $d^*$ и **Хоџов лапласијан** $\Delta = dd^* + d^*d$. Хоџова теорема каже да хармонијске форме броје рупе:
+
+$$\dim\ker\Delta\big\vert_{\Omega^k} = b_k$$
+
+Језиком физике, $Q = d + d^*$ је „супернаелектрисање“, $\Delta = Q^2$ хамилтонијан, парне форме су бозони, а непарне фермиони — а стања нулте енергије јесу топологија.
+
+### Б. Витенова деформација
+Едвард Витен (Edward Witten) је 1982. деформисао $d$ помоћу Морсове функције $f$ и великог параметра $t$:
+
+$$d_t = e^{-tf}\,d\,e^{tf}, \qquad d_t\omega = d\omega + t\,df\wedge\omega, \qquad \Delta_t = d_td_t^* + d_t^*d_t = \Delta + t^2\lvert\nabla f\rvert^2 + t\,B_f$$
+
+где је $B_f$ ограничен оператор изграђен од хесијана функције $f$. Пошто је $d_t$ конјугован са $d$, и даље је $d_t^2 = 0$, а $\Delta_t$ има тачно $b_k$ нултих модова у степену $k$ за свако $t$. Али сада је $\Delta_t$ Шредингеров оператор чији је потенцијал $t^2\lvert\nabla f\rvert^2$ огроман свуда осим у критичним тачкама: када $t \to \infty$, његова нискоенергетска стања сабијају се у сићушне хармонијске јаме око њих. Параметар $t$ игра улогу $1/\hbar$, па је ово семикласична анализа.
+
+### В. Један нулти мод по критичној тачки
+У околини критичне тачке, у координатама у којима је $f = f(p) + \frac12\sum_i\lambda_ix_i^2$, оператор се распада на хармонијске осцилаторе плус „спински“ члан:
+
+$$\Delta_t \approx \sum_{i=1}^{n}\Big(-\partial_i^2 + t^2\lambda_i^2x_i^2 + t\lambda_i\,\big[\,dx^i\wedge,\ \iota_{\partial_i}\big]\Big)$$
+
+Осцилатор има сопствене вредности $t\lvert\lambda_i\rvert(2N_i + 1)$, где је $N_i = 0, 1, 2, \dots$, а комутатор је $+1$ на формама које садрже $dx^i$ и $-1$ на осталим. Збир се поништава само ако је свако $N_i = 0$ и ако је $dx^i$ присутно тачно када је $\lambda_i < 0$. Дакле, свака критична тачка носи један приближни нулти мод, форму степена $\mathrm{ind}(p)$:
+
+$$\omega_p \approx e^{-\frac{t}{2}\sum_i\lvert\lambda_i\rvert x_i^2}\,dx^{i_1}\wedge\dots\wedge dx^{i_k}, \qquad \lambda_{i_1}, \dots, \lambda_{i_k} < 0$$
+
+За велико $t$, дакле, $\Delta_t$ на $k$-формама има тачно $c_k$ сопствених вредности близу $0$, док све остале расту као $t$. Правих $b_k$ нултих модова налази се међу њима, па је $b_k \le c_k$: то су **слабе Морсове неједнакости**. Осим тога, $d_t$ пресликава нискоенергетска стања степена $k$ у она степена $k + 1$, градећи коначан комплекс $\mathbb{R}^{c_0} \to \mathbb{R}^{c_1} \to \dots$ чија кохомологија има димензије $b_k$; линеарна алгебра на њему даје јаке неједнакости.
+
+> 💡 **Решен пример — кружница**: $f = \cos\theta$ има максимум у $\theta = 0$ и минимум у $\theta = \pi$. Овде су нулти модови тачни: $d_t\big(e^{-t\cos\theta}\big) = 0$ и $d_t^*\big(e^{t\cos\theta}\,d\theta\big) = 0$. Функција $e^{-t\cos\theta}$ има врх у минимуму, а 1-форма $e^{t\cos\theta}\,d\theta$ у максимуму: $c_0 = b_0 = 1$ и $c_1 = b_1 = 1$.
+
+### Г. Инстантони, Витенов индекс и Флоер
+Преостале мале сопствене вредности нису тачно нула. Стања у критичним тачкама $p$ и $q$ индекса $k$ и $k + 1$ спрегнута су **тунеловањем** дуж градијентних линија које их спајају — инстантонима из §3.Г — са амплитудом реда $e^{-t[f(q) - f(p)]}$. Бројање ових линија са знацима дефинише **Морс–Витенов комплекс**, који рачуна хомологију од $M$ само из критичних тачака; Андреас Флоер (Andreas Floer) пренео га је у бесконачне димензије 1988. године (Флоерова хомологија). Најзад, **Витенов индекс**
+
+$$\operatorname{Tr}\big((-1)^F e^{-\beta\Delta_t}\big) = \sum_k(-1)^kb_k = \chi(M)$$
+
+где је $(-1)^F$ једнако $+1$ на парним и $-1$ на непарним формама, не зависи ни од $\beta$ ни од $t$. Израчунат када $t \to \infty$, он је једнак $\sum_p(-1)^{\mathrm{ind}(p)}$ — то је формула из §2.Б, сада као тврђење о квантним основним стањима. Витен је добио [Филдсову медаљу](15_fields_medal_laureates.html) 1990. године.
+
+> 💡 **Хемија унутар доказа**: на функцијама је $\Delta_t$, после конјугације са $e^{-tf}$ и до на фактор $2t$, генератор градијентног тока са шумом из §3.В, са $\varepsilon = 1/(2t)$. Његове мале сопствене вредности су зато Ајринг–Крамерсове брзине $1/\mathbb{E}\,\tau$: Витенов доказ и брзина хемијске реакције су један исти рачун.
+
+---
+
+## 📊 7. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Индекс | $\mathrm{ind}(p) = \#\{i : \lambda_i(p) < 0\}$ | број путева наниже |
+| Морсова лема | $f = f(p) - \sum_{i \le k}x_i^2 + \sum_{i > k}x_i^2$ | недегенерисана тачка је свој квадратни део |
+| Морсова формула | $\sum_p(-1)^{\mathrm{ind}(p)} = \chi(M)$ | Поенкаре–Хопф, Гаус–Боне |
+| Морсове неједнакости | $c_k \ge b_k$ | свакој рупи треба критична тачка |
+| Планински превој | $c = \inf_{\gamma}\max_{s}f(\gamma(s))$ | две долине изнуђују седло |
+| Ајринг | $k = \frac{k_BT}{h}e^{-\Delta G^\ddagger/RT}$ | колико брзо се прелази превој |
+| Ајринг–Крамерс | $\mathbb{E}\,\tau \approx \frac{2\pi}{\lvert\lambda_1(s)\rvert}\sqrt{\frac{\lvert\det\nabla^2f(s)\rvert}{\det\nabla^2f(m)}}e^{[f(s) - f(m)]/\varepsilon}$ | предфактор чине Морсови подаци |
+| Тунеловање | $\Gamma \propto e^{-S/\hbar}$ | инстантон испод превоја |
+| Катеноид | $R = a\cosh\frac{h}{2a}$, $\frac{h}{R} < 1.3255$ | две опне, па ниједна |
+| Једнаке површине | $u = 1 + e^{-u}$, $\frac{h}{R} \approx 1.0554$ | катеноид наспрам два диска |
+| Јакобијево поље | $\phi = 1 - s\tanh s$ | стабилност се губи у набору |
+| Избегнуто укрштање | $E_\pm = \pm\sqrt{(\alpha t/2)^2 + H_{12}^2}$ | листови се одбијају |
+| Ландау–Зенер | $P = e^{-2\pi H_{12}^2/(\hbar\lvert\alpha\rvert)}$ | брзо скаче, споро прати |
+| Витен | $d_t = e^{-tf}de^{tf}$ | нулти модови седе у критичним тачкама |
+
+---
+
+## 🧪 8. Проверите разумевање
+
+* Класификујте критичне тачке функције $f(x, y) = x^3 + y^3 - 3xy$. — *Из $\nabla f = 0$ следи $y = x^2$ и $x = y^2$, дакле $(0, 0)$ и $(1, 1)$. Хесијан $\begin{pmatrix} 6x & -3 \\ -3 & 6y \end{pmatrix}$ има детерминанту $-9$ у координатном почетку (седло, индекс 1) и $27$ уз позитиван траг у $(1, 1)$ (минимум, индекс 0, са $f = -1$).*
+* Усправна површ има функцију висине са једним минимумом, шест седала и једним максимумом. Који је њен род? — *$\chi = 1 - 6 + 1 = -4 = 2 - 2g$, па је $g = 3$.*
+* Може ли Морсова функција на торусу имати само две критичне тачке? — *Не. По Ребовој теореми торус би тада био сфера; еквивалентно, $c_1 \ge b_1 = 2$, па их има бар четири.*
+* Катализатор спушта $\Delta G^\ddagger$ за $11.4\,\mathrm{kJ/mol}$ на $T = 298.15\,\mathrm{K}$. Колико брже тече реакција? — *За фактор $e^{11.4/2.479} = e^{4.6} \approx 100$.*
+* За $H_{12} = 0.1\,\mathrm{eV}$ укрштање даје $P = 0.38$. Колико је $P$ ако се спрега преполови, а брзина задржи? — *$P^{1/4} = 0.38^{1/4} \approx 0.79$: сада систем обично скаче.*
+* Два прстена полупречника $R$ налазе се на растојању $1.2\,R$. Коју опну видите и коју би прстенови „више волели“? — *Постоје оба катеноида, јер је $1.2 < 1.3255$: дебели са $A/(2\pi R^2) \approx 1.114$ (врат $0.745\,R$) и танки са $1.147$ (врат $0.352\,R$). Два диска, са односом $1$, имају најмању површину, па је дебели катеноид који видите само метастабилан. Опстаје јер превој између два стања, танки катеноид, лежи $0.033\cdot2\pi R^2$ више — далеко изнад сваког топлотног подстицаја.*
+
+> 🔗 **Везе на овом сајту**: [Гаус–Боне](06_gauss_bonnet.html) · [Филдсова медаља](15_fields_medal_laureates.html) · [Борн–Опенхајмер и Беријева фаза](24_qm_born_oppenheimer_berry.html) · [Интеграли по путањама и инстантони](27_qm_paths_semiclassics.html) · [Математички алат: друга варијација и Јакобијева поља](30_qm_math_toolbox.html) · [Гаус–Боне и затворене површи](36_dg_gauss_bonnet_closed.html) · [Варијације и минималне површи](37_dg_variations_willmore.html) · [Резидууми и контурни интеграли](39_residues_contours.html) · [Анализа за вештачку интелигенцију: седласте тачке](04_ai_calculus_adam.html).
+</script>
+
+</body>
+</html>

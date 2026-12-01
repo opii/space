@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Mapping and Indexing the Sphere: From Mercator to Google's S2</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="44_mapping_sphere_s2.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🌍 Mapping and Indexing the Sphere: From Mercator to Google's S2
+
+> 🧭 **Part V · Bridges** — why every flat map of the Earth must distort, and how space-filling curves give every place on the globe a number. Start at the [map of the bridges](43_bridges_map.html).
+
+Every map app solves two problems on the sphere. It must **draw** the curved Earth on a flat screen, and it must **index** it: give every place a number, so that a computer can find the cafés near you without searching the whole planet. Gauss's Theorema Egregium says that the first problem has no perfect solution, and Hilbert's space-filling curve gives a remarkably good answer to the second. This page follows the mathematics from Mercator's chart for sailors of 1569 to Google's S2 library, Uber's hexagons and the equal-area pixels of cosmic microwave background maps.
+
+## 🧰 0. Math You Will Meet Here
+* **Latitude and longitude** $(\varphi, \lambda)$: coordinates on the globe; a map projection is a rule $(\varphi, \lambda) \mapsto (x, y)$.
+* **Gaussian curvature** $K$: the curvature a surface carries intrinsically, which no bending can change.
+* **Differential and singular values**: the best linear approximation of a map at a point, and the two stretch factors that turn a tiny circle into an ellipse.
+* **Conformal and equal-area maps**: maps that preserve angles, or areas.
+* **Space-filling curve**: a continuous map from a segment onto a whole square.
+* **Quadtree**: a square split into four quarters, each quarter split into four again, and so on.
+* **Euler's formula** $V - E + F = 2$: vertices, edges and faces of any tiling of the sphere.
+
+---
+
+## 🗺️ 1. Why No Map Is Perfect
+
+### A. Curvature Forbids a Perfect Map
+A sphere of radius $R$ has Gaussian curvature $K = 1/R^2$ at every point; a sheet of paper has $K = 0$. A map that kept every distance correct would be an **isometry**, and by Gauss's **Theorema Egregium** (1827) isometries preserve $K$:
+
+$$K_{\mathbb{S}^2_R} = \frac{1}{R^2} \neq 0 = K_{\mathbb{R}^2}$$
+
+So no map of the globe — not even of a small town — gets all distances right (see [Surfaces & Curvature](35_dg_surfaces_curvature.html)). The obstruction can be seen directly. A circle drawn on the globe at distance $r$ from its centre, measured along the surface, has circumference $C(r) = 2\pi R\sin(r/R)$, a little **shorter** than the flat $2\pi r$, and the shortfall measures the curvature (the Bertrand–Diguet–Puiseux theorem, 1848):
+
+$$K = \lim_{r \to 0}\frac{3\big(2\pi r - C(r)\big)}{\pi r^3}$$
+
+> 💡 **Worked example**: on the Earth ($R = 6371$ km) the circle of all points 1000 km from Belgrade, measured along the ground, is $2\pi R\sin(1000/6371) \approx 6257$ km long, not $2\pi\cdot 1000 \approx 6283$ km. A map that keeps all distances from Belgrade correct must stretch that circle by 0.4% — the 26 km shortfall is the curvature.
+
+> 💡 **Intuition**: press half an orange peel flat and it tears at the rim. The rim is too short for a flat disk; that missing length *is* the curvature.
+
+### B. Tissot's Indicatrix: What a Map Does to a Tiny Circle
+Zoom in on one point $p$ of the globe. Near $p$ every smooth projection $F$ looks linear: its **differential** $dF_p$ maps the tangent plane of the sphere to the plane of the map. In orthonormal frames it is a $2 \times 2$ matrix $A$, and the **singular value decomposition** writes it as a rotation, a stretch and another rotation:
+
+$$A = U\begin{pmatrix}\sigma_1 & 0 \\ 0 & \sigma_2\end{pmatrix}V^{T}, \qquad \sigma_1 \ge \sigma_2 > 0$$
+
+with $U$ and $V$ orthogonal. So a tiny circle of radius $\varepsilon$ around $p$ is drawn as an **ellipse** with semi-axes $\varepsilon\sigma_1$ and $\varepsilon\sigma_2$ — **Tissot's indicatrix**, named after the French cartographer Nicolas Auguste Tissot. Two numbers summarize the local distortion:
+
+$$\mu = \sigma_1\sigma_2 = \lvert\det A\rvert, \qquad \sin\omega = \frac{\sigma_1 - \sigma_2}{\sigma_1 + \sigma_2}$$
+
+> 📌 **Parameter Index**:
+> * $\sigma_1, \sigma_2$: the largest and the smallest stretch factor at the point (the semi-axes of the indicatrix for $\varepsilon = 1$)
+> * $\mu$: the **area factor** — how many times a tiny area is magnified
+> * $2\omega$: the largest change that an angle at the point can suffer
+> * $h, k$: the stretch factors along the meridian and along the parallel
+
+A map is **conformal** when $\sigma_1 = \sigma_2$ at every point: each indicatrix is a circle and all angles are exact. It is **equal-area** when $\mu = 1$ at every point.
+
+For a **cylindrical** projection of the unit sphere, $x = \lambda$ and $y = f(\varphi)$. A small step $d\varphi$ to the north has length $d\varphi$ on the globe and $f'(\varphi)\,d\varphi$ on the map; a small step $d\lambda$ to the east has length $\cos\varphi\,d\lambda$ on the globe, because parallels shrink towards the poles, but $d\lambda$ on the map. Hence
+
+$$h = f'(\varphi), \qquad k = \frac{1}{\cos\varphi}$$
+
+Meridians and parallels stay perpendicular on such a map, so $h$ and $k$ are exactly $\sigma_1$ and $\sigma_2$, in some order.
+
+### C. Angles or Areas — Never Both
+Suppose a map were both conformal and equal-area. Then $\sigma_1 = \sigma_2$ and $\sigma_1\sigma_2 = 1$, so $\sigma_1 = \sigma_2 = 1$ at every point: the map would be an isometry, which §1.A forbids. Every projection therefore has to choose, and its indicatrices show the choice at a glance.
+
+> 💡 **Worked example — two maps at 60° latitude**: on Mercator's map (§2.A) $h = k = 1/\cos 60^\circ = 2$: a small circle is drawn as a circle twice as large, with four times the area. On Lambert's equal-area map (§2.E) $h = \cos 60^\circ = \frac{1}{2}$ and $k = 2$: the area is exact, $\mu = 1$, but the circle becomes an ellipse with axes in the ratio $4 : 1$, and an angle can change by up to $2\omega = 2\arcsin 0.6 \approx 73.7^\circ$.
+
+---
+
+## 🧭 2. Five Ways to Flatten a Globe
+
+### A. Mercator (1569): Straight Courses for Sailors
+Gerardus Mercator's world chart of 1569 was made for navigation. A ship that keeps a fixed compass bearing sails along a **loxodrome** (rhumb line), a curve that crosses every meridian at the same angle, and Mercator wanted these courses to be straight lines on the chart. Keep the cylinder $x = \lambda$ and demand conformality, $h = k$:
+
+$$f'(\varphi) = \frac{1}{\cos\varphi} \quad\Longrightarrow\quad y = \int_0^{\varphi}\frac{dt}{\cos t} = \ln\tan\Big(\frac{\pi}{4} + \frac{\varphi}{2}\Big)$$
+
+Differentiating the logarithm indeed gives $1/\cos\varphi$, and the inverse is $\varphi = \arctan(\sinh y)$. The stretch factors and the metric of the unit sphere in map coordinates are
+
+$$\sigma_1 = \sigma_2 = \frac{1}{\cos\varphi}, \qquad \mu = \frac{1}{\cos^2\varphi}, \qquad ds^2 = \frac{dx^2 + dy^2}{\cosh^2 y}$$
+
+The last formula says that map lengths are $\cosh y = 1/\cos\varphi$ times the true lengths, by the same factor in every direction — conformality in one line. The poles lie at $y = \pm\infty$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="30" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">MERCATOR MAP WITH TISSOT INDICATRICES</text>
+  <rect x="28.0" y="48.0" width="326.7" height="253.4" fill="rgba(56,189,248,0.05)" stroke="#475569" stroke-width="1.2"/>
+  <line x1="55.2" y1="48.0" x2="55.2" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="82.5" y1="48.0" x2="82.5" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="109.7" y1="48.0" x2="109.7" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="136.9" y1="48.0" x2="136.9" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="164.1" y1="48.0" x2="164.1" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="191.4" y1="48.0" x2="191.4" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="218.6" y1="48.0" x2="218.6" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="245.8" y1="48.0" x2="245.8" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="273.0" y1="48.0" x2="273.0" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="300.3" y1="48.0" x2="300.3" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="327.5" y1="48.0" x2="327.5" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="280.1" x2="354.7" y2="280.1" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="243.2" x2="354.7" y2="243.2" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="220.5" x2="354.7" y2="220.5" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="203.2" x2="354.7" y2="203.2" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="188.5" x2="354.7" y2="188.5" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="174.7" x2="354.7" y2="174.7" stroke="#38bdf8" stroke-width="1.3"/>
+  <line x1="28.0" y1="160.9" x2="354.7" y2="160.9" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="146.1" x2="354.7" y2="146.1" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="128.9" x2="354.7" y2="128.9" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="106.2" x2="354.7" y2="106.2" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="69.3" x2="354.7" y2="69.3" stroke="#334155" stroke-width="0.9"/>
+  <ellipse cx="82.5" cy="69.3" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="136.9" cy="69.3" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="191.4" cy="69.3" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="245.8" cy="69.3" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="300.3" cy="69.3" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <text x="32.0" y="66.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9">75°</text>
+  <ellipse cx="82.5" cy="106.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="136.9" cy="106.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="191.4" cy="106.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="245.8" cy="106.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="300.3" cy="106.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <text x="32.0" y="103.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9">60°</text>
+  <ellipse cx="82.5" cy="146.1" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="136.9" cy="146.1" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="191.4" cy="146.1" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="245.8" cy="146.1" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="300.3" cy="146.1" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <text x="32.0" y="143.1" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9">30°</text>
+  <ellipse cx="82.5" cy="174.7" rx="5.00" ry="5.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="136.9" cy="174.7" rx="5.00" ry="5.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="191.4" cy="174.7" rx="5.00" ry="5.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="245.8" cy="174.7" rx="5.00" ry="5.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="300.3" cy="174.7" rx="5.00" ry="5.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <text x="32.0" y="171.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9">0°</text>
+  <ellipse cx="82.5" cy="203.2" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="136.9" cy="203.2" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="191.4" cy="203.2" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="245.8" cy="203.2" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="300.3" cy="203.2" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <text x="32.0" y="200.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9">−30°</text>
+  <ellipse cx="82.5" cy="243.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="136.9" cy="243.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="191.4" cy="243.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="245.8" cy="243.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="300.3" cy="243.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <text x="32.0" y="240.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9">−60°</text>
+  <ellipse cx="82.5" cy="280.1" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="136.9" cy="280.1" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="191.4" cy="280.1" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="245.8" cy="280.1" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="300.3" cy="280.1" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <text x="32.0" y="277.1" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9">−75°</text>
+  <text x="368.7" y="54.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold">area factor</text>
+  <text x="368.7" y="74.3" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">×14.9</text>
+  <line x1="356.7" y1="69.3" x2="364.7" y2="69.3" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2 2"/>
+  <text x="368.7" y="111.2" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">×4</text>
+  <line x1="356.7" y1="106.2" x2="364.7" y2="106.2" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2 2"/>
+  <text x="368.7" y="151.1" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">×1.33</text>
+  <line x1="356.7" y1="146.1" x2="364.7" y2="146.1" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2 2"/>
+  <text x="368.7" y="179.7" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">×1</text>
+  <line x1="356.7" y1="174.7" x2="364.7" y2="174.7" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2 2"/>
+  <text x="368.7" y="207.2" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">equal circles</text>
+  <text x="368.7" y="225.2" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">on the globe</text>
+  <text x="368.7" y="249.2" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11">radius ∝ 1/cos φ</text>
+  <text x="368.7" y="267.2" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11">area ∝ 1/cos² φ</text>
+  <text x="368.7" y="285.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5">poles: y → ∞</text>
+</svg>
+</div>
+
+> 💡 **Why loxodromes are straight**: meridians are vertical lines on the map, and a conformal map keeps the angle at which a course crosses them. A path that crosses all vertical lines at the same angle is a straight line. A navigator draws a straight line from port to port and reads off the compass bearing.
+
+> 💡 **Worked example**: for $\varphi = 60^\circ$, $y = \ln\tan 75^\circ \approx 1.317$ Earth radii above the equator, although the true distance along the meridian is only $\pi/3 \approx 1.047$. Areas there are magnified $1/\cos^2 60^\circ = 4$ times, at 75° about 15 times, at 80° about 33 times.
+
+**Greenland and Africa.** Greenland (about 2.17 million km²) lies between roughly 60° and 84° north, where the area factor is at least 4 and about 10 in the middle. Africa (about 30.37 million km², fourteen times larger) straddles the equator, where the factor is close to 1. On a Mercator map the two look about the same size.
+
+**History.** Mercator constructed his chart graphically, without a formula. Edward Wright computed the spacing of the parallels in 1599 by adding up secants — a numerical integration of $\int\sec t\,dt$ — and the closed form with the logarithm of a tangent was proved by James Gregory in 1668.
+
+### B. Web Mercator: How Online Maps Are Tiled
+Google Maps was launched in 2005 with a spherical Mercator map cut into square image tiles; the scheme, known as **Web Mercator**, is now the standard of online maps. Cutting the map at $y = \pm\pi$ makes the world exactly square, $2\pi \times 2\pi$, and fixes the latitude limit:
+
+$$\varphi_{\max} = \arctan(\sinh\pi) \approx 85.0511^\circ$$
+
+At **zoom level** $z$ the square is divided into $2^z \times 2^z$ tiles of $256 \times 256$ pixels. A point lies in the tile $(i, j) = (\lfloor X\rfloor, \lfloor Y\rfloor)$, counted from the north-west corner, where
+
+$$X = 2^{z}\,\frac{\lambda + \pi}{2\pi}, \qquad Y = 2^{z}\,\frac{\pi - y}{2\pi}$$
+
+Each tile of zoom $z$ splits into four tiles of zoom $z + 1$: the tiles form a **quadtree**, the same structure that S2 uses on the sphere (§4).
+
+> 💡 **Worked example — Belgrade at zoom 8** (44.82° N, 20.46° E): $X = 256\cdot\frac{200.46}{360} \approx 142.55$; $y = \ln\tan 67.41^\circ \approx 0.877$, so $Y = 256\cdot\frac{\pi - 0.877}{2\pi} \approx 92.27$. Belgrade lies in the tile $(142, 92)$ of the $256 \times 256$ tiles. At zoom 20 the equator (40,075 km) is $256\cdot 2^{20}$ pixels long, so a pixel is 0.149 m wide there, and $0.149\cdot\cos 44.82^\circ \approx 0.106$ m in Belgrade.
+
+> ⚠️ **Common confusion**: Web Mercator applies the formulas of the sphere to latitudes measured on the slightly flattened Earth ellipsoid (WGS 84), so it is not exactly conformal — fine for viewing, not for precise measurement.
+
+### C. Stereographic Projection: Circles Stay Circles
+Project the unit sphere from its north pole $N$ onto the equatorial plane, and read that plane as the complex numbers. A point $(X, Y, Z)$ with latitude $\varphi$ and longitude $\lambda$ goes to
+
+$$\zeta = \frac{X + iY}{1 - Z} = \tan\Big(\frac{\pi}{4} + \frac{\varphi}{2}\Big)\,e^{i\lambda}$$
+
+and the round metric becomes
+
+$$ds^2 = \frac{4\,\lvert d\zeta\rvert^2}{\big(1 + \lvert\zeta\rvert^2\big)^2}$$
+
+The metric is a multiple of $\lvert d\zeta\rvert^2$, so the map is **conformal**. Its second famous property: **circles on the sphere become circles in the plane** (or straight lines, when the circle passes through $N$). That is why astrolabes engraved the sky stereographically; the projection is described in Ptolemy's *Planisphaerium*, and Edmond Halley published the first proof of its conformality in 1695.
+
+> 💡 **Check with page 35**: a metric $\rho^2\lvert d\zeta\rvert^2$ has curvature $K = -\Delta\log\rho/\rho^2$ ([Surfaces & Curvature](35_dg_surfaces_curvature.html)). For $\rho = 2/(1 + \lvert\zeta\rvert^2)$ one finds $\Delta\log\rho = -\rho^2$, hence $K = 1$: the flat coordinate recovers the round sphere.
+
+**The Riemann sphere.** The coordinate $\zeta$ identifies the sphere with $\mathbb{C} \cup \{\infty\}$ — the Riemann sphere, which is the complex projective line $\mathbb{CP}^1$ of [Projective Geometry](41_projective_geometry.html). Rotations of the globe become **Möbius maps** ([Residues & Contour Integrals](39_residues_contours.html)):
+
+$$\zeta \mapsto \frac{a\zeta + b}{-\bar b\,\zeta + \bar a}, \qquad \lvert a\rvert^2 + \lvert b\rvert^2 = 1$$
+
+For example $a = e^{i\alpha/2}$, $b = 0$ gives $\zeta \mapsto e^{i\alpha}\zeta$, a turn of the globe about its axis by the angle $\alpha$. The same projection applied to a hyperboloid instead of a sphere produces the conformal [Poincaré disk](02_poincare_curves.html).
+
+**Mercator from stereographic.** Take the complex logarithm of $\zeta$:
+
+$$\log\zeta = \ln\tan\Big(\frac{\pi}{4} + \frac{\varphi}{2}\Big) + i\lambda = y + ix$$
+
+The real part is Mercator's $y$ and the imaginary part is the longitude $x = \lambda$: Mercator's map is the logarithm of the stereographic one, with the axes swapped. Both maps are conformal, and a loxodrome, which winds around the pole as a **logarithmic spiral** on the stereographic map, is straightened out by the logarithm.
+
+### D. Gnomonic Projection: Great Circles Become Straight Lines
+Project from the **centre** of the sphere onto a tangent plane, for instance the plane $X = 1$:
+
+$$(X, Y, Z) \mapsto (u, v) = \Big(\frac{Y}{X}, \frac{Z}{X}\Big)$$
+
+A great circle is the intersection of the sphere with a plane $aX + bY + cZ = 0$ through the centre; dividing by $X$ turns it into $a + bu + cv = 0$ — a **straight line**. This is the projective chart $[X : Y : Z] \mapsto (Y/X, Z/X)$ of [Projective Geometry](41_projective_geometry.html): every point of the sphere is replaced by the line through the centre, and those lines are exactly the points of $\mathbb{RP}^2$. Less than a hemisphere fits on one gnomonic map.
+
+The price is distortion. At angular distance $c$ from the centre of the map, lengths stretch by $1/\cos^2 c$ in the radial direction and by $1/\cos c$ sideways, so
+
+$$\mu(c) = \frac{1}{\cos^3 c}$$
+
+At a corner of a cube face, where $\cos c = 1/\sqrt3$, this is $3\sqrt3 \approx 5.2$ — the number S2 will have to fix (§4.B).
+
+> 💡 **Navigation with two charts**: on a gnomonic chart the shortest route, a great circle, is a straight line; on Mercator's chart a constant compass bearing is a straight line. Navigators drew the great circle on the first chart and copied it onto the second as a few loxodrome legs. The name comes from the **gnomon** of a sundial: the shadow of its tip falls on the flat dial exactly where the gnomonic projection centred at the tip sends the Sun.
+
+### E. Lambert's Equal-Area Cylinder and Archimedes' Hat Box
+Johann Heinrich Lambert's cylindrical equal-area projection (1772) is
+
+$$x = \lambda, \qquad y = \sin\varphi$$
+
+with $h = \cos\varphi$ and $k = 1/\cos\varphi$, so $\mu = hk = 1$: every area is exact, while shapes near the poles are squeezed flat. It is a theorem of Archimedes in disguise — the **hat-box theorem** from *On the Sphere and Cylinder*: the part of a sphere of radius $R$ between two parallel planes at distance $\Delta z$ has area
+
+$$A = 2\pi R\,\Delta z$$
+
+exactly like the band of the circumscribed cylinder between the same planes. In one line: with $z = R\sin\varphi$ the area element is $R^2\cos\varphi\,d\varphi\,d\lambda = R\,dz\,d\lambda$, uniform in $z$. Lambert's map just projects the globe horizontally onto the cylinder — the "hat box" — and unrolls it. Archimedes was so proud of the sphere and its cylinder that he asked for them on his tomb; Cicero reports finding the overgrown tomb in Syracuse by that carving.
+
+> 💡 **Worked example**: the tropics, $\lvert\varphi\rvert \le 23.44^\circ$, form a band of height $2R\sin 23.44^\circ$, so they cover the fraction $\sin 23.44^\circ \approx 0.398$, i.e. 39.8% of the Earth's surface; each polar cap beyond 66.56° covers only $(1 - \sin 66.56^\circ)/2 \approx 0.041$, i.e. 4.1%.
+
+Equal area matters whenever things are counted: population densities, or the sky maps of §5.C.
+
+---
+
+## 🌀 3. Space-Filling Curves: One Line Through Every Point
+
+### A. A Curve That Fills a Square
+In 1878 Georg Cantor showed that a segment and a square have **equally many points**; a year later Eugen Netto proved that no such one-to-one correspondence can be continuous. Then Giuseppe Peano (1890) found something almost as strange: a **continuous** curve that passes through **every point** of a square. David Hilbert (1891) gave the version that everybody draws today:
+
+* **Order 1**: cut the square into four quarters and visit them in the order bottom-left, top-left, top-right, bottom-right.
+* **Order $n + 1$**: put four half-size copies of the order-$n$ curve into the quarters. The bottom-left copy is reflected in the diagonal and the bottom-right copy in the anti-diagonal, so that each copy ends next to the cell where the next one begins.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="30" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">HILBERT CURVES OF ORDER 1, 2, 3</text>
+  <rect x="34" y="52" width="136" height="136" fill="rgba(56,189,248,0.04)" stroke="#475569" stroke-width="1.2"/>
+  <line x1="102.0" y1="52" x2="102.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="34" y1="120.0" x2="170" y2="120.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="68.0" y1="154.0" x2="68.0" y2="86.0" stroke="#94a3b8" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <line x1="68.0" y1="86.0" x2="136.0" y2="86.0" stroke="#94a3b8" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <line x1="136.0" y1="86.0" x2="136.0" y2="154.0" stroke="#94a3b8" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <circle cx="68.0" cy="154.0" r="13" fill="#0f172a" stroke="#38bdf8" stroke-width="2.2"/>
+  <circle cx="68.0" cy="86.0" r="13" fill="#0f172a" stroke="#a855f7" stroke-width="2.2"/>
+  <circle cx="136.0" cy="86.0" r="13" fill="#0f172a" stroke="#f472b6" stroke-width="2.2"/>
+  <circle cx="136.0" cy="154.0" r="13" fill="#0f172a" stroke="#fbbf24" stroke-width="2.2"/>
+  <text x="68.0" y="159.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">0</text>
+  <text x="68.0" y="91.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">1</text>
+  <text x="136.0" y="91.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">2</text>
+  <text x="136.0" y="159.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">3</text>
+  <text x="102.0" y="210" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">order 1 · 4 cells</text>
+  <rect x="202" y="52" width="136" height="136" fill="rgba(56,189,248,0.04)" stroke="#475569" stroke-width="1.2"/>
+  <line x1="236.0" y1="52" x2="236.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="202" y1="86.0" x2="338" y2="86.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="270.0" y1="52" x2="270.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="202" y1="120.0" x2="338" y2="120.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="304.0" y1="52" x2="304.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="202" y1="154.0" x2="338" y2="154.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="219.0" y1="137.0" x2="219.0" y2="103.0" stroke="#94a3b8" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <line x1="253.0" y1="103.0" x2="287.0" y2="103.0" stroke="#94a3b8" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <line x1="321.0" y1="103.0" x2="321.0" y2="137.0" stroke="#94a3b8" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <polyline points="219.0,171.0 253.0,171.0 253.0,137.0 219.0,137.0" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="219.0,103.0 219.0,69.0 253.0,69.0 253.0,103.0" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="287.0,103.0 287.0,69.0 321.0,69.0 321.0,103.0" fill="none" stroke="#f472b6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="321.0,137.0 287.0,137.0 287.0,171.0 321.0,171.0" fill="none" stroke="#fbbf24" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="219.0" cy="171.0" r="3.2" fill="#e2e8f0"/>
+  <circle cx="321.0" cy="171.0" r="3.2" fill="#e2e8f0"/>
+  <text x="205.0" y="164.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">0</text>
+  <text x="239.0" y="164.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">1</text>
+  <text x="239.0" y="130.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">2</text>
+  <text x="205.0" y="130.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">3</text>
+  <text x="205.0" y="96.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">4</text>
+  <text x="205.0" y="62.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">5</text>
+  <text x="239.0" y="62.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">6</text>
+  <text x="239.0" y="96.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">7</text>
+  <text x="273.0" y="96.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">8</text>
+  <text x="273.0" y="62.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">9</text>
+  <text x="307.0" y="62.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">10</text>
+  <text x="307.0" y="96.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">11</text>
+  <text x="307.0" y="130.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">12</text>
+  <text x="273.0" y="130.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">13</text>
+  <text x="273.0" y="164.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">14</text>
+  <text x="307.0" y="164.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">15</text>
+  <text x="270.0" y="210" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">order 2 · 16 cells</text>
+  <rect x="370" y="52" width="136" height="136" fill="rgba(56,189,248,0.04)" stroke="#475569" stroke-width="1.2"/>
+  <line x1="387.0" y1="52" x2="387.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="370" y1="69.0" x2="506" y2="69.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="404.0" y1="52" x2="404.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="370" y1="86.0" x2="506" y2="86.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="421.0" y1="52" x2="421.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="370" y1="103.0" x2="506" y2="103.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="438.0" y1="52" x2="438.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="370" y1="120.0" x2="506" y2="120.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="455.0" y1="52" x2="455.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="370" y1="137.0" x2="506" y2="137.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="472.0" y1="52" x2="472.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="370" y1="154.0" x2="506" y2="154.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="489.0" y1="52" x2="489.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="370" y1="171.0" x2="506" y2="171.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="378.5" y1="128.5" x2="378.5" y2="111.5" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <line x1="429.5" y1="111.5" x2="446.5" y2="111.5" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <line x1="497.5" y1="111.5" x2="497.5" y2="128.5" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <polyline points="378.5,179.5 378.5,162.5 395.5,162.5 395.5,179.5 412.5,179.5 429.5,179.5 429.5,162.5 412.5,162.5 412.5,145.5 429.5,145.5 429.5,128.5 412.5,128.5 395.5,128.5 395.5,145.5 378.5,145.5 378.5,128.5" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="378.5,111.5 395.5,111.5 395.5,94.5 378.5,94.5 378.5,77.5 378.5,60.5 395.5,60.5 395.5,77.5 412.5,77.5 412.5,60.5 429.5,60.5 429.5,77.5 429.5,94.5 412.5,94.5 412.5,111.5 429.5,111.5" fill="none" stroke="#a855f7" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="446.5,111.5 463.5,111.5 463.5,94.5 446.5,94.5 446.5,77.5 446.5,60.5 463.5,60.5 463.5,77.5 480.5,77.5 480.5,60.5 497.5,60.5 497.5,77.5 497.5,94.5 480.5,94.5 480.5,111.5 497.5,111.5" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="497.5,128.5 497.5,145.5 480.5,145.5 480.5,128.5 463.5,128.5 446.5,128.5 446.5,145.5 463.5,145.5 463.5,162.5 446.5,162.5 446.5,179.5 463.5,179.5 480.5,179.5 480.5,162.5 497.5,162.5 497.5,179.5" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="378.5" cy="179.5" r="3.2" fill="#e2e8f0"/>
+  <circle cx="497.5" cy="179.5" r="3.2" fill="#e2e8f0"/>
+  <text x="438.0" y="210" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">order 3 · 64 cells</text>
+  <text x="270" y="244" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">next order: 4 shrunken copies, the bottom two mirrored</text>
+  <text x="270" y="266" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">colour = quarter of the square = first base-4 digit of the index</text>
+</svg>
+</div>
+
+The polygon $H_n$ visits all $4^n$ cells of side $2^{-n}$. Read it as a motion in time $t \in [0, 1]$ that spends the time $4^{-n}$ in each cell; then the polygons converge:
+
+$$H(t) = \lim_{n \to \infty} H_n(t), \qquad H\big([0, 1]\big) = [0, 1]^2$$
+
+At every moment $H_n$ and $H_{n+1}$ are in the same cell of side $2^{-n}$, so they differ by at most its diagonal $\sqrt2\cdot 2^{-n}$: the convergence is uniform and the limit $H$ is **continuous**. Every point of the square lies in a nested sequence of visited cells, so $H$ is **onto**. Three more facts:
+
+* $H$ is **not one-to-one**, and cannot be: a continuous bijection from the segment onto the square would be a homeomorphism, but removing one point cuts the segment in two and leaves the square connected.
+* $H_n$ consists of $4^n - 1$ steps of length $2^{-n}$, so its length $(4^n - 1)/2^n$ grows without bound: the limit curve has **infinite length**.
+* **Time equals area**: each time interval of length $4^{-n}$ starting at a multiple of $4^{-n}$ is mapped onto one cell of area $4^{-n}$.
+
+> 💡 **Intuition**: the Hilbert curve is a perfectly fair visitor — it spends in every region exactly as much time as the region has area.
+
+### B. Hölder Continuity: Close in Time, Close in Space
+How far apart can $H(s)$ and $H(t)$ be when $s$ and $t$ are close?
+
+$$\lvert H(s) - H(t)\rvert \le 2\sqrt5\,\lvert s - t\rvert^{1/2}$$
+
+*Proof*: choose $n$ with $4^{-(n+1)} < \lvert s - t\rvert \le 4^{-n}$. Then $s$ and $t$ lie in the same or in two neighbouring time intervals of length $4^{-n}$, which $H$ maps onto one cell or two adjacent cells of side $2^{-n}$. These fit into a $1 \times 2$ block of cells with diagonal $\sqrt5\cdot 2^{-n}$, and $2^{-n} = 2\cdot 4^{-(n+1)/2} < 2\lvert s - t\rvert^{1/2}$. ∎ The best possible constant is $\sqrt6$.
+
+An estimate of this form is called **Hölder continuity** with exponent $\frac{1}{2}$, and the exponent cannot be improved. A map that is Hölder continuous with exponent $\alpha$ raises the dimension of a set by at most the factor $1/\alpha$, and the curve turns the segment, of dimension $1$, into the square, of dimension $2$:
+
+$$2 = \dim\,[0, 1]^2 \le \frac{1}{\alpha}\,\dim\,[0, 1] = \frac{1}{\alpha} \quad\Longrightarrow\quad \alpha \le \frac{1}{2}$$
+
+The same $2$ comes out of the self-similarity formula of the [fractals page](05_fractals.html): the curve is made of $N = 4$ copies of itself scaled down by $s = 2$, so $D = \ln 4/\ln 2 = 2$.
+
+> 💡 **Locality works one way only**: close indices give close points, but close points can have very different indices. Two points just left and right of the vertical midline, near the bottom edge, lie in the first and in the last quarter: their indices differ by at least $\frac{1}{2}$.
+
+### C. From an Index to a Cell: the Standard Algorithm
+For the order-$n$ curve on a $2^n \times 2^n$ grid of cells, the classic routine below converts an index $d \in \{0, \dots, 4^n - 1\}$ into the cell $(x, y)$:
+
+```python
+def hilbert_d2xy(n, d):
+    x = y = 0
+    s = 1
+    while s < 2**n:
+        rx = (d >> 1) & 1
+        ry = (d ^ rx) & 1
+        if ry == 0:
+            if rx == 1:
+                x, y = s - 1 - x, s - 1 - y
+            x, y = y, x
+        x, y = x + s * rx, y + s * ry
+        d >>= 2
+        s *= 2
+    return x, y
+```
+
+Step by step:
+
+1. **Read $d$ in base 4, starting from the last digit.** The two lowest bits of $d$ form a digit $q \in \{0, 1, 2, 3\}$; the line `d >>= 2` moves on to the next digit, and $s = 1, 2, 4, \dots$ is the side of the block built so far.
+2. **Digit to quarter.** The two bit tricks give $(r_x, r_y) = (0, 0), (0, 1), (1, 1), (1, 0)$ for $q = 0, 1, 2, 3$ — the order-1 pattern bottom-left, top-left, top-right, bottom-right.
+3. **Reflect.** In quarter $0$ the block is reflected in the diagonal (swap $x$ and $y$), in quarter $3$ in the anti-diagonal (flip both, then swap); quarters $1$ and $2$ are left alone. These are exactly the reflections of the construction in §3.A.
+4. **Shift** the block into its quarter, $(x, y) \mapsto (x + s\,r_x,\ y + s\,r_y)$, double $s$ and repeat — $n$ times in all.
+
+The order-2 curve numbers its $16$ cells like this (row $y = 0$ at the bottom):
+
+```
+y = 3 |   5   6   9  10
+y = 2 |   4   7   8  11
+y = 1 |   3   2  13  12
+y = 0 |   0   1  14  15
+      +----------------
+        x=0 x=1 x=2 x=3
+```
+
+> 💡 **Worked example — $d = 14$ on the order-2 curve**: $14 = 3\cdot 4 + 2$, so the base-4 digits are $(32)_4$. Last digit $2$: the top-right cell of a $2 \times 2$ block, $(x, y) = (1, 1)$. Next digit $3$: the bottom-right quarter, so reflect in the anti-diagonal, $(x, y) \mapsto (1 - y, 1 - x) = (0, 0)$, then shift by $(2, 0)$. Result: the cell $(2, 0)$ — and indeed $14$ stands at $x = 2$, $y = 0$ in the table.
+
+The inverse routine, from a cell to its index, reads the digits in the opposite order; both need one pass per level, so $30$ passes on a $2^{30} \times 2^{30}$ grid.
+
+### D. Z-Order, Morton Codes and Geohash: Simpler, but with Jumps
+The simplest way to turn $(x, y)$ into one number is to **interleave the bits** of $x$ and $y$ — the **Morton code** (G. M. Morton, IBM, 1966), also called **Z-order**:
+
+$$d = \sum_{k} 4^{k}\,\big(x_k + 2\,y_k\big), \qquad x = \sum_k 2^k x_k, \quad y = \sum_k 2^k y_k$$
+
+It is also a quadtree order — the leading digit picks the quarter, the next digit the quarter of that quarter — but **without the reflections**, and that has a price. On the $4 \times 4$ grid the index $7$ is the cell $(3, 1)$ and the index $8$ is the cell $(0, 2)$, three columns away. At every order the halfway step jumps right across the square, so the Z-order has no continuous limit, while consecutive Hilbert cells always share an edge.
+
+**Geohash** (2008) applies the same interleaving to longitude and latitude and writes the bits in base 32. A shared prefix means a shared cell, which is handy — but two points 22 m apart on either side of the Greenwich meridian, just north of the equator, get the geohashes `s00000` and `ebpbpb`: not even the first character agrees.
+
+> 💡 **Hilbert versus Z**: both orders cut the square into the same quadtree cells; the Hilbert curve only adds a reflection at each level, and that is exactly what removes the jumps. A query rectangle therefore typically breaks into fewer intervals of consecutive indices along the Hilbert curve.
+
+---
+
+## 🧊 4. Google's S2: a Hilbert Curve Wrapped Around a Cube
+
+Google's open-source **S2** library — named after $\mathbb{S}^2$, the mathematicians' symbol for the sphere; its main author is Eric Veach — indexes the whole Earth with the ideas of §2 and §3. It was developed for Google's geographic data, and outside Google it powers, for example, the `2dsphere` index of the MongoDB database.
+
+### A. From the Sphere to Six Squares
+Put the unit sphere inside the cube $[-1, 1]^3$. A point $(X, Y, Z)$ belongs to the face of its **largest coordinate in absolute value** — six faces, numbered $f = 0, \dots, 5$ — and is projected onto that face **gnomonically** (§2.D); on the face $X = 1$:
+
+$$(u, v) = \Big(\frac{Y}{X}, \frac{Z}{X}\Big) \in [-1, 1]^2$$
+
+Because the gnomonic projection sends great circles to straight lines, every S2 cell is a spherical quadrilateral bounded by four **great-circle arcs**, the geodesics of the sphere, which keeps the geometry of cells simple.
+
+### B. Evening Out the Cells: the Quadratic Correction
+Cutting each face into equal squares in $(u, v)$ would give cells whose true areas differ by the factor $3\sqrt3 \approx 5.2$ of §2.D: large cells at the centres of the faces, small ones in the corners. S2 therefore subdivides **uniformly** in a new coordinate $s \in [0, 1]$ and converts it to $u$ with a quadratic:
+
+$$u = \begin{cases}\frac{1}{3}\big(4s^2 - 1\big), & s \ge \frac{1}{2} \\ \frac{1}{3}\big(1 - 4(1 - s)^2\big), & s < \frac{1}{2}\end{cases}$$
+
+and the same rule gives $v$. The slope $du/ds$ grows from $\frac{4}{3}$ at the centre of a face to $\frac{8}{3}$ at its edges, so the cells near the edges are cut twice as wide in $u$, which compensates the gnomonic shrinking. The ratio of the largest to the smallest cell area drops from about $5.2$ to about $2.1$. The exact correction $u = \tan\big(\frac{\pi}{4}(2s - 1)\big)$ would reach $\sqrt2 \approx 1.41$, but a quadratic and its square-root inverse are much cheaper to compute than a tangent and an arctangent.
+
+> 💡 **Intuition**: the gnomonic map squeezes the corners of a face; the quadratic hands the corners wider strips of $u$ to make up for it — a cheap pre-distortion that cancels most of the distortion.
+
+### C. A Quadtree with Levels 0 to 30
+Each face is cut into $2 \times 2$ cells, each of those into $2 \times 2$ again, and so on: level $k$ has $4^k$ cells per face and $6\cdot 4^k$ in total. On the Earth (mean radius 6371 km) the average cells are:
+
+| Level | Cells $6\cdot 4^k$ | Average area | Roughly |
+| :--- | :--- | :--- | :--- |
+| $k = 0$ | $6$ | 85 million km² | a sixth of the globe |
+| $k = 10$ | $6\,291\,456$ | 81 km² | a small town |
+| $k = 20$ | $\approx 6.6\cdot 10^{12}$ | 77 m² | a flat |
+| $k = 30$ | $\approx 6.9\cdot 10^{18}$ | 0.74 cm² | a fingernail |
+
+The **leaf cells** of level 30 are therefore about a square centimetre in size (0.74 cm² on average, with sizes varying by the factor of about 2 from §4.B) — much finer than the position from a phone's GPS, which is good to a few metres.
+
+### D. The 64-bit Cell ID
+Every cell gets one 64-bit integer. For a cell of level $k$ on the face $f$, whose position along the Hilbert curve of that face is $m \in \{0, \dots, 4^k - 1\}$, the ID is
+
+$$I = 2^{61}f + 2^{61 - 2k}\,m + 2^{60 - 2k}$$
+
+Read from the left: **3 bits** for the face, then **2 bits per level** — the base-4 digits of $m$, that is, the quarter chosen at the levels $1, 2, \dots, k$ — then a single **1 bit** that marks where the code ends, and zeros after it. A leaf cell uses all $3 + 60 + 1 = 64$ bits. Two consequences make the ID ideal for databases:
+
+* **Level and parent are bit operations**: the position of the trailing 1 gives the level; erasing the last digit of $m$ and moving the trailing 1 two places to the left gives the parent.
+* **Descendants form one interval.** All leaf cells inside the cell $I$ have their IDs in
+
+$$\big[\,I - 2^{60 - 2k} + 1,\ I + 2^{60 - 2k} - 1\,\big]$$
+
+so "is this point inside that cell?" takes two integer comparisons, and the ID of a cell is the midpoint of its interval.
+
+> 💡 **Worked example — the north polar face**: the face $f = 2$ at level $0$ has $I = 2\cdot 2^{61} + 2^{60} = 5\cdot 2^{60}$, in hexadecimal `0x5000000000000000` (S2 abbreviates it to the token `5`). Its four children are `0x44…`, `0x4c…`, `0x54…` and `0x5c…`, with all remaining hexadecimal digits zero, and the interval of the face runs from `0x4000000000000001` to `0x5fffffffffffffff`. The parent's ID sits exactly between its second and its third child.
+
+### E. Regions Become Ranges
+A region — a city, a delivery zone, a circle around the user — is **covered** by a handful of cells of mixed levels: large cells inside, small cells along the boundary. Each cell is one interval of leaf IDs, so the region becomes a short list of integer ranges, and a database sorted by cell ID answers "which stored points lie in the region?" with a few range scans. The Hilbert order is what keeps the list short and the scans local: nearby places get nearby IDs, so they are also stored next to each other on disk and in memory.
+
+> 💡 **Intuition**: S2 turns two-dimensional geometry into one-dimensional sorting. "Is the point in the region?" becomes "is this 64-bit number in one of these intervals?"
+
+---
+
+## 🐝 5. Hexagons and Equal-Area Pixels: H3 and HEALPix
+
+### A. Uber's H3: Hexagons on an Icosahedron
+Squares have two kinds of neighbours — four across an edge and four across a corner, at different distances. **Hexagons** have six neighbours, all across an edge and all at the same distance, which suits anything that moves, such as ride demand flowing between neighbourhoods. Uber's **H3** library, open source since 2018, projects the globe gnomonically onto the 20 faces of an **icosahedron**, turned so that all 12 of its vertices lie in the ocean, and tiles it with hexagons at 16 resolutions $r = 0, \dots, 15$. Each cell has about seven children, and the number of cells is
+
+$$n_r = 2 + 120\cdot 7^{r}$$
+
+Resolution $0$ has $122$ cells; resolution $15$ has about $5.7\cdot 10^{14}$ cells of 0.9 m² on average. Unlike S2, the hierarchy is only approximate: the seven children of a hexagon do not exactly fill their parent. And at every resolution exactly **12 of the cells are pentagons**, centred on the vertices of the icosahedron. This is not a flaw of the design but a theorem.
+
+### B. Why Exactly Twelve Pentagons
+Tile the sphere by $p$ pentagons and $h$ hexagons, with **three tiles at every vertex**. Every edge borders two tiles and every vertex touches three, so
+
+$$F = p + h, \qquad 2E = 5p + 6h, \qquad 3V = 5p + 6h$$
+
+Multiply Euler's formula $V - E + F = 2$ by $6$ and substitute:
+
+$$12 = 6V - 6E + 6F = 2(5p + 6h) - 3(5p + 6h) + 6(p + h) = p$$
+
+The hexagons cancel: **every such tiling has exactly 12 pentagons**, however many hexagons it has. For tiles with any numbers of sides $n_f$ the same computation gives $\sum_f (6 - n_f) = 12$.
+
+The geometric reason is **curvature**. Join the centres of neighbouring tiles into a triangulation. Around the centre of a hexagon six equilateral triangles fill exactly $6\cdot\frac{\pi}{3} = 2\pi$ — flat — while around a pentagon five fill only $\frac{5\pi}{3}$, leaving an **angle defect** $\delta = \frac{\pi}{3}$. Descartes' theorem, the discrete **Gauss–Bonnet theorem** (see [Gauss–Bonnet](06_gauss_bonnet.html)), says that the defects of a closed surface add up to $2\pi\chi$, which is $4\pi$ for the sphere:
+
+$$\sum_{v}\delta_v = 2\pi\chi\big(\mathbb{S}^2\big) = 4\pi \quad\Longrightarrow\quad p\cdot\frac{\pi}{3} = 4\pi \quad\Longrightarrow\quad p = 12$$
+
+> 💡 **Intuition**: a flat sheet of hexagons has no curvature at all. To close it into a ball, the total curvature $4\pi$ must sit somewhere, and each pentagon is a cone point that carries exactly one twelfth of it.
+
+> 💡 **Twelve pentagons everywhere**: the classic football has 12 pentagons and 20 hexagons (32 panels); the carbon molecule $\mathrm{C}_{60}$, discovered in 1985 (Nobel Prize in Chemistry 1996), has the same pattern with an atom at each of the 60 vertices; its cousin $\mathrm{C}_{70}$ has 12 pentagons and 25 hexagons; and every geodesic dome built on the icosahedron has 12 points where only five triangles meet.
+
+### C. HEALPix: Equal-Area Pixels for the Cosmic Microwave Background
+The cosmic microwave background — the oldest light in the universe — is measured over the whole sky, and its statistics need pixels of **equal area**. **HEALPix** (Hierarchical Equal Area isoLatitude Pixelization; Górski and collaborators, 2005) starts from 12 curvilinear base pixels and divides each of them into $N_{\text{side}}^2$ smaller ones:
+
+$$N = 12\,N_{\text{side}}^2, \qquad \Omega = \frac{4\pi}{12\,N_{\text{side}}^2} = \frac{\pi}{3\,N_{\text{side}}^2}$$
+
+where $N$ is the number of pixels and $\Omega$ the solid angle of each. The pixel centres lie on $4N_{\text{side}} - 1$ circles of constant latitude, so spherical-harmonic transforms can use fast Fourier transforms ring by ring; in the belt $\lvert\sin\varphi\rvert \le \frac{2}{3}$ the pixel boundaries are drawn with Lambert's cylindrical equal-area projection (§2.E). The sky maps of the WMAP and Planck satellites are distributed in HEALPix; the finest Planck maps use $N_{\text{side}} = 2048$, that is $50\,331\,648$ pixels of about 1.7 arcminutes.
+
+> 💡 **Worked example — $N_{\text{side}} = 4$**: $12\cdot 4^2 = 192$ pixels, each of solid angle $\frac{4\pi}{192} = \frac{\pi}{48} \approx 0.065$ sr, or about 215 square degrees — every one exactly the same.
+
+---
+
+## 📊 6. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Theorema Egregium | $K = 1/R^2 \neq 0$ | no map keeps all distances |
+| Tissot's indicatrix | $\mu = \sigma_1\sigma_2$, $\ \sin\omega = \frac{\sigma_1 - \sigma_2}{\sigma_1 + \sigma_2}$ | local area and angle distortion |
+| Mercator | $y = \ln\tan\big(\frac{\pi}{4} + \frac{\varphi}{2}\big)$ | conformal, loxodromes straight, $\mu = 1/\cos^2\varphi$ |
+| Web Mercator | $\varphi_{\max} = \arctan(\sinh\pi)$ | a square world, $2^z \times 2^z$ tiles |
+| Stereographic | $\zeta = \frac{X + iY}{1 - Z}$ | conformal, circles to circles, $\mathbb{CP}^1$ |
+| Gnomonic | $(u, v) = \big(\frac{Y}{X}, \frac{Z}{X}\big)$ | great circles to lines, $\mu = 1/\cos^3 c$ |
+| Lambert and Archimedes | $y = \sin\varphi$, $\ A = 2\pi R\,\Delta z$ | equal area |
+| Hilbert curve | $\lvert H(s) - H(t)\rvert \le 2\sqrt5\,\lvert s - t\rvert^{1/2}$ | locality, dimension 2 |
+| Morton code | $d = \sum_k 4^k(x_k + 2y_k)$ | bit interleaving, with jumps |
+| S2 cell ID | $I = 2^{61}f + 2^{61-2k}m + 2^{60-2k}$ | a cell is an interval of leaf IDs |
+| Twelve pentagons | $\sum_f (6 - n_f) = 12$ | H3, footballs, $\mathrm{C}_{60}$ |
+| HEALPix | $N = 12\,N_{\text{side}}^2$ | equal-area pixels of the sky |
+
+---
+
+## 🧪 7. Check Your Understanding
+
+* How far from the equator is the 60° parallel on Mercator's map, in Earth radii? — *$y = \ln\tan 75^\circ \approx 1.317$, compared with the true meridian distance $\pi/3 \approx 1.047$.*
+* By what factor does Mercator's map magnify areas at 60° latitude? — *$\mu = 1/\cos^2 60^\circ = 4$.*
+* Why can no map be both conformal and equal-area? — *$\sigma_1 = \sigma_2$ and $\sigma_1\sigma_2 = 1$ force $\sigma_1 = \sigma_2 = 1$: an isometry, which the Theorema Egregium forbids.*
+* Which index does the cell $(x, y) = (1, 2)$ get on the order-2 Hilbert curve? — *$7$: the cell lies in the top-left quarter (first digit $1$, no reflection), where it is the last cell of the order-1 pattern (second digit $3$), so $d = 4\cdot 1 + 3 = 7$.*
+* How many pentagons and hexagons has the molecule $\mathrm{C}_{70}$, with three rings meeting at each of its 70 atoms? — *$V = 70$, $E = 105$, $F = 2 - V + E = 37$; Euler forces $p = 12$, so $h = 25$.*
+* How many cells has S2 at level 10, and which bit of a level-10 cell ID is the trailing 1? — *$6\cdot 4^{10} = 6\,291\,456$ cells; the trailing 1 is the bit $60 - 2\cdot 10 = 40$, counting from $0$ at the right.*
+* How many pixels has a HEALPix map with $N_{\text{side}} = 4$? — *$12\cdot 4^2 = 192$, each of solid angle $\pi/48 \approx 0.065$ sr.*
+
+> 🔗 **Connections on this site**: [Poincaré disk](02_poincare_curves.html) · [Fractal dimensions](05_fractals.html) · [Gauss–Bonnet](06_gauss_bonnet.html) · [Surfaces & curvature](35_dg_surfaces_curvature.html) · [Residues & contour integrals](39_residues_contours.html) · [Projective geometry](41_projective_geometry.html).
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🌍 Картографисање и индексирање сфере: од Меркатора до Гугловог S2
+
+> 🧭 **Део V · Мостови** — зашто свака равна карта Земље мора да изобличава и како криве које попуњавају простор дају број сваком месту на глобусу. Почните од [мапе мостова](43_bridges_map.html).
+
+Свака апликација са картама решава два проблема на сфери. Мора да **нацрта** закривљену Земљу на равном екрану и мора да је **индексира**: да сваком месту додели број, како би рачунар нашао кафиће у вашој близини без претраживања целе планете. Гаусова (Gauss) Theorema Egregium („изузетна теорема“) каже да први проблем нема савршено решење, а Хилбертова (Hilbert) крива која попуњава простор даје изненађујуће добар одговор на други. Ова страница прати математику од Меркаторове (Mercator) поморске карте из 1569. до Гуглове (Google) библиотеке S2, Уберових (Uber) шестоуглова и пиксела једнаке површине на картама космичког микроталасног позадинског зрачења.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Географска ширина и дужина** $(\varphi, \lambda)$: координате на глобусу; картографска пројекција је правило $(\varphi, \lambda) \mapsto (x, y)$.
+* **Гаусова кривина** $K$: кривина коју површ носи интринзички и коју никакво савијање не може да промени.
+* **Диференцијал и сингуларне вредности**: најбоља линеарна апроксимација пресликавања у тачки и два фактора истезања који сићушни круг претварају у елипсу.
+* **Конформна и еквивалентна пресликавања**: пресликавања која чувају углове, односно површине.
+* **Крива која попуњава простор**: непрекидно пресликавање одсечка на цео квадрат.
+* **Четворно стабло** (quadtree): квадрат подељен на четири четвртине, свака четвртина поново на четири, и тако даље.
+* **Ојлерова формула** $V - E + F = 2$: темена, ивице и стране сваког поплочавања сфере.
+
+---
+
+## 🗺️ 1. Зашто ниједна карта није савршена
+
+### А. Кривина забрањује савршену карту
+Сфера полупречника $R$ има Гаусову кривину $K = 1/R^2$ у свакој тачки; лист папира има $K = 0$. Карта која би тачно чувала свако растојање била би **изометрија**, а по Гаусовој **Theorema Egregium** (1827) изометрије чувају $K$:
+
+$$K_{\mathbb{S}^2_R} = \frac{1}{R^2} \neq 0 = K_{\mathbb{R}^2}$$
+
+Зато ниједна карта глобуса — чак ни карта малог града — не приказује сва растојања тачно (погледајте [Површи и кривина](35_dg_surfaces_curvature.html)). Препрека се може видети и непосредно. Кружница нацртана на глобусу на растојању $r$ од свог центра, мереном дуж површи, има обим $C(r) = 2\pi R\sin(r/R)$, мало **краћи** од равног $2\pi r$, а тај мањак мери кривину (теорема Бертрана, Дигеа и Пиизеа (Bertrand, Diguet, Puiseux) из 1848):
+
+$$K = \lim_{r \to 0}\frac{3\big(2\pi r - C(r)\big)}{\pi r^3}$$
+
+> 💡 **Решен пример**: на Земљи ($R = 6371$ km) кружница свих тачака удаљених 1000 km од Београда, мерено по тлу, дугачка је $2\pi R\sin(1000/6371) \approx 6257$ km, а не $2\pi\cdot 1000 \approx 6283$ km. Карта која тачно чува сва растојања од Београда мора ту кружницу да истегне за 0,4% — мањак од 26 km управо је кривина.
+
+> 💡 **Интуиција**: притисните половину коре од поморанџе да постане равна и она ће попуцати по ободу. Обод је прекратак за раван диск; та дужина која недостаје *јесте* кривина.
+
+### Б. Тисоова индикатриса: шта карта ради сићушном кругу
+Погледајте изблиза једну тачку $p$ глобуса. У близини $p$ свака глатка пројекција $F$ изгледа линеарно: њен **диференцијал** $dF_p$ слика тангентну раван сфере у раван карте. У ортонормираним реперима то је $2 \times 2$ матрица $A$, а **сингуларна декомпозиција** (SVD) записује је као ротацију, истезање и још једну ротацију:
+
+$$A = U\begin{pmatrix}\sigma_1 & 0 \\ 0 & \sigma_2\end{pmatrix}V^{T}, \qquad \sigma_1 \ge \sigma_2 > 0$$
+
+где су $U$ и $V$ ортогоналне. Зато се сићушни круг полупречника $\varepsilon$ око $p$ црта као **елипса** са полуосама $\varepsilon\sigma_1$ и $\varepsilon\sigma_2$ — **Тисоова индикатриса**, названа по француском картографу Николи Огисту Тисоу (Nicolas Auguste Tissot). Два броја сажимају локално изобличење:
+
+$$\mu = \sigma_1\sigma_2 = \lvert\det A\rvert, \qquad \sin\omega = \frac{\sigma_1 - \sigma_2}{\sigma_1 + \sigma_2}$$
+
+> 📌 **Индекс параметара**:
+> * $\sigma_1, \sigma_2$: највећи и најмањи фактор истезања у тачки (полуосе индикатрисе за $\varepsilon = 1$)
+> * $\mu$: **фактор површине** — колико пута се увећава сићушна површина
+> * $2\omega$: највећа промена коју угао у тачки може да претрпи
+> * $h, k$: фактори истезања дуж меридијана и дуж упоредника
+
+Карта је **конформна** када је $\sigma_1 = \sigma_2$ у свакој тачки: свака индикатриса је круг и сви углови су тачни. **Еквивалентна** је (чува површине) када је $\mu = 1$ у свакој тачки.
+
+За **цилиндричну** пројекцију јединичне сфере је $x = \lambda$ и $y = f(\varphi)$. Мали корак $d\varphi$ ка северу има дужину $d\varphi$ на глобусу и $f'(\varphi)\,d\varphi$ на карти; мали корак $d\lambda$ ка истоку има дужину $\cos\varphi\,d\lambda$ на глобусу, јер се упоредници скраћују ка половима, али $d\lambda$ на карти. Отуда
+
+$$h = f'(\varphi), \qquad k = \frac{1}{\cos\varphi}$$
+
+Меридијани и упоредници на таквој карти остају међусобно нормални, па су $h$ и $k$ управо $\sigma_1$ и $\sigma_2$, у неком редоследу.
+
+### В. Углови или површине — никад обоје
+Претпоставимо да је карта и конформна и еквивалентна. Тада је $\sigma_1 = \sigma_2$ и $\sigma_1\sigma_2 = 1$, па је $\sigma_1 = \sigma_2 = 1$ у свакој тачки: карта би била изометрија, што §1.А забрањује. Свака пројекција зато мора да бира, а њене индикатрисе показују тај избор на први поглед.
+
+> 💡 **Решен пример — две карте на 60° географске ширине**: на Меркаторовој карти (§2.А) је $h = k = 1/\cos 60^\circ = 2$: мали круг се црта као двоструко већи круг, са четири пута већом површином. На Ламбертовој еквивалентној карти (§2.Д) је $h = \cos 60^\circ = \frac{1}{2}$ и $k = 2$: површина је тачна, $\mu = 1$, али круг постаје елипса са осама у односу $4 : 1$, а угао се може променити чак за $2\omega = 2\arcsin 0.6 \approx 73.7^\circ$.
+
+---
+
+## 🧭 2. Пет начина да се глобус пренесе у раван
+
+### А. Меркатор (1569): прави курсеви за морепловце
+Карта света Герарда Меркатора (Gerardus Mercator) из 1569. направљена је за навигацију. Брод који држи сталан курс по компасу плови по **локсодроми**, кривој која сваки меридијан сече под истим углом, а Меркатор је желео да ти курсеви на карти буду праве линије. Задржимо цилиндар $x = \lambda$ и захтевајмо конформност, $h = k$:
+
+$$f'(\varphi) = \frac{1}{\cos\varphi} \quad\Longrightarrow\quad y = \int_0^{\varphi}\frac{dt}{\cos t} = \ln\tan\Big(\frac{\pi}{4} + \frac{\varphi}{2}\Big)$$
+
+Диференцирање логаритма заиста даје $1/\cos\varphi$, а инверзна функција је $\varphi = \arctan(\sinh y)$. Фактори истезања и метрика јединичне сфере у координатама карте су
+
+$$\sigma_1 = \sigma_2 = \frac{1}{\cos\varphi}, \qquad \mu = \frac{1}{\cos^2\varphi}, \qquad ds^2 = \frac{dx^2 + dy^2}{\cosh^2 y}$$
+
+Последња формула каже да су дужине на карти $\cosh y = 1/\cos\varphi$ пута веће од стварних, за исти фактор у сваком правцу — конформност у једном реду. Полови леже у $y = \pm\infty$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="30" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">МЕРКАТОРОВА КАРТА И ТИСООВЕ ИНДИКАТРИСЕ</text>
+  <rect x="28.0" y="48.0" width="326.7" height="253.4" fill="rgba(56,189,248,0.05)" stroke="#475569" stroke-width="1.2"/>
+  <line x1="55.2" y1="48.0" x2="55.2" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="82.5" y1="48.0" x2="82.5" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="109.7" y1="48.0" x2="109.7" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="136.9" y1="48.0" x2="136.9" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="164.1" y1="48.0" x2="164.1" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="191.4" y1="48.0" x2="191.4" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="218.6" y1="48.0" x2="218.6" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="245.8" y1="48.0" x2="245.8" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="273.0" y1="48.0" x2="273.0" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="300.3" y1="48.0" x2="300.3" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="327.5" y1="48.0" x2="327.5" y2="301.4" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="280.1" x2="354.7" y2="280.1" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="243.2" x2="354.7" y2="243.2" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="220.5" x2="354.7" y2="220.5" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="203.2" x2="354.7" y2="203.2" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="188.5" x2="354.7" y2="188.5" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="174.7" x2="354.7" y2="174.7" stroke="#38bdf8" stroke-width="1.3"/>
+  <line x1="28.0" y1="160.9" x2="354.7" y2="160.9" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="146.1" x2="354.7" y2="146.1" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="128.9" x2="354.7" y2="128.9" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="106.2" x2="354.7" y2="106.2" stroke="#334155" stroke-width="0.9"/>
+  <line x1="28.0" y1="69.3" x2="354.7" y2="69.3" stroke="#334155" stroke-width="0.9"/>
+  <ellipse cx="82.5" cy="69.3" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="136.9" cy="69.3" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="191.4" cy="69.3" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="245.8" cy="69.3" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="300.3" cy="69.3" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <text x="32.0" y="66.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9">75°</text>
+  <ellipse cx="82.5" cy="106.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="136.9" cy="106.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="191.4" cy="106.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="245.8" cy="106.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="300.3" cy="106.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <text x="32.0" y="103.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9">60°</text>
+  <ellipse cx="82.5" cy="146.1" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="136.9" cy="146.1" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="191.4" cy="146.1" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="245.8" cy="146.1" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="300.3" cy="146.1" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <text x="32.0" y="143.1" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9">30°</text>
+  <ellipse cx="82.5" cy="174.7" rx="5.00" ry="5.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="136.9" cy="174.7" rx="5.00" ry="5.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="191.4" cy="174.7" rx="5.00" ry="5.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="245.8" cy="174.7" rx="5.00" ry="5.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="300.3" cy="174.7" rx="5.00" ry="5.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <text x="32.0" y="171.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9">0°</text>
+  <ellipse cx="82.5" cy="203.2" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="136.9" cy="203.2" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="191.4" cy="203.2" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="245.8" cy="203.2" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="300.3" cy="203.2" rx="5.77" ry="5.77" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <text x="32.0" y="200.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9">−30°</text>
+  <ellipse cx="82.5" cy="243.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="136.9" cy="243.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="191.4" cy="243.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="245.8" cy="243.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="300.3" cy="243.2" rx="10.00" ry="10.00" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <text x="32.0" y="240.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9">−60°</text>
+  <ellipse cx="82.5" cy="280.1" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="136.9" cy="280.1" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="191.4" cy="280.1" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="245.8" cy="280.1" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <ellipse cx="300.3" cy="280.1" rx="19.32" ry="19.32" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.3"/>
+  <text x="32.0" y="277.1" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9">−75°</text>
+  <text x="368.7" y="54.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold">фактор површине</text>
+  <text x="368.7" y="74.3" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">×14,9</text>
+  <line x1="356.7" y1="69.3" x2="364.7" y2="69.3" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2 2"/>
+  <text x="368.7" y="111.2" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">×4</text>
+  <line x1="356.7" y1="106.2" x2="364.7" y2="106.2" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2 2"/>
+  <text x="368.7" y="151.1" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">×1,33</text>
+  <line x1="356.7" y1="146.1" x2="364.7" y2="146.1" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2 2"/>
+  <text x="368.7" y="179.7" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">×1</text>
+  <line x1="356.7" y1="174.7" x2="364.7" y2="174.7" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2 2"/>
+  <text x="368.7" y="207.2" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">једнаки кругови</text>
+  <text x="368.7" y="225.2" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">на глобусу</text>
+  <text x="368.7" y="249.2" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11">полупречник ∝ 1/cos φ</text>
+  <text x="368.7" y="267.2" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11">површина ∝ 1/cos² φ</text>
+  <text x="368.7" y="285.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5">полови: y → ∞</text>
+</svg>
+</div>
+
+> 💡 **Зашто су локсодроме праве**: меридијани су на карти вертикалне праве, а конформна карта чува угао под којим их курс сече. Путања која све вертикалне праве сече под истим углом јесте права линија. Навигатор повуче праву од луке до луке и очита курс по компасу.
+
+> 💡 **Решен пример**: за $\varphi = 60^\circ$ је $y = \ln\tan 75^\circ \approx 1.317$ Земљиних полупречника изнад екватора, иако је стварно растојање дуж меридијана само $\pi/3 \approx 1.047$. Површине су ту увећане $1/\cos^2 60^\circ = 4$ пута, на 75° око 15 пута, а на 80° око 33 пута.
+
+**Гренланд и Африка.** Гренланд (око 2,17 милиона km²) лежи отприлике између 60° и 84° северне ширине, где је фактор површине најмање 4, а у средини око 10. Африка (око 30,37 милиона km², четрнаест пута већа) пружа се преко екватора, где је фактор близу 1. На Меркаторовој карти њих двоје изгледају приближно исте величине.
+
+**Историја.** Меркатор је своју карту конструисао графички, без формуле. Едвард Рајт (Edward Wright) израчунао је 1599. размаке упоредника сабирајући секансе — нумеричком интеграцијом $\int\sec t\,dt$ — а затворени облик са логаритмом тангенса доказао је Џејмс Грегори (James Gregory) 1668.
+
+### Б. Веб Меркатор: како се интернет карте деле на плочице
+Google Maps је покренут 2005. са сферном Меркаторовом картом исеченом на квадратне плочице слика; та шема, позната као **веб Меркатор** (Web Mercator), данас је стандард интернет карата. Сечење карте на $y = \pm\pi$ чини свет тачно квадратним, $2\pi \times 2\pi$, и одређује границу географске ширине:
+
+$$\varphi_{\max} = \arctan(\sinh\pi) \approx 85.0511^\circ$$
+
+На **нивоу зумирања** $z$ квадрат је подељен на $2^z \times 2^z$ плочица од $256 \times 256$ пиксела. Тачка лежи у плочици $(i, j) = (\lfloor X\rfloor, \lfloor Y\rfloor)$, бројано од северозападног угла, где је
+
+$$X = 2^{z}\,\frac{\lambda + \pi}{2\pi}, \qquad Y = 2^{z}\,\frac{\pi - y}{2\pi}$$
+
+Свака плочица нивоа $z$ дели се на четири плочице нивоа $z + 1$: плочице чине **четворно стабло**, исту структуру коју S2 користи на сфери (§4).
+
+> 💡 **Решен пример — Београд на нивоу 8** (44,82° северно, 20,46° источно): $X = 256\cdot\frac{200.46}{360} \approx 142.55$; $y = \ln\tan 67.41^\circ \approx 0.877$, па је $Y = 256\cdot\frac{\pi - 0.877}{2\pi} \approx 92.27$. Београд лежи у плочици $(142, 92)$ од $256 \times 256$ плочица. На нивоу 20 екватор (40.075 km) дугачак је $256\cdot 2^{20}$ пиксела, па је пиксел тамо широк 0,149 m, а у Београду $0.149\cdot\cos 44.82^\circ \approx 0.106$ m.
+
+> ⚠️ **Честа забуна**: веб Меркатор примењује формуле сфере на географске ширине мерене на благо спљоштеном Земљином елипсоиду (WGS 84), па није тачно конформан — довољно добар за гледање, али не и за прецизна мерења.
+
+### В. Стереографска пројекција: кругови остају кругови
+Пројектујмо јединичну сферу из њеног северног пола $N$ на екваторијалну раван и читајмо ту раван као комплексне бројеве. Тачка $(X, Y, Z)$ са географском ширином $\varphi$ и дужином $\lambda$ слика се у
+
+$$\zeta = \frac{X + iY}{1 - Z} = \tan\Big(\frac{\pi}{4} + \frac{\varphi}{2}\Big)\,e^{i\lambda}$$
+
+а округла метрика постаје
+
+$$ds^2 = \frac{4\,\lvert d\zeta\rvert^2}{\big(1 + \lvert\zeta\rvert^2\big)^2}$$
+
+Метрика је умножак од $\lvert d\zeta\rvert^2$, па је пресликавање **конформно**. Друго чувено својство: **кругови на сфери постају кругови у равни** (или праве, када круг пролази кроз $N$). Зато су астролаби небо урезивали стереографски; пројекцију описује Птолемејев *Planisphaerium*, а Едмонд Халеј (Edmond Halley) објавио је први доказ њене конформности 1695.
+
+> 💡 **Провера са странице 35**: метрика $\rho^2\lvert d\zeta\rvert^2$ има кривину $K = -\Delta\log\rho/\rho^2$ ([Површи и кривина](35_dg_surfaces_curvature.html)). За $\rho = 2/(1 + \lvert\zeta\rvert^2)$ добија се $\Delta\log\rho = -\rho^2$, па је $K = 1$: равна координата враћа округлу сферу.
+
+**Риманова сфера.** Координата $\zeta$ поистовећује сферу са $\mathbb{C} \cup \{\infty\}$ — Римановом (Riemann) сфером, која је комплексна пројективна права $\mathbb{CP}^1$ са странице [Пројективна геометрија](41_projective_geometry.html). Ротације глобуса постају **Мебијусова пресликавања** ([Резидууми и контурни интеграли](39_residues_contours.html)):
+
+$$\zeta \mapsto \frac{a\zeta + b}{-\bar b\,\zeta + \bar a}, \qquad \lvert a\rvert^2 + \lvert b\rvert^2 = 1$$
+
+На пример, $a = e^{i\alpha/2}$, $b = 0$ даје $\zeta \mapsto e^{i\alpha}\zeta$, окрет глобуса око његове осе за угао $\alpha$. Иста пројекција примењена на хиперболоид уместо на сферу даје конформни [Поенкареов диск](02_poincare_curves.html).
+
+**Меркатор из стереографске пројекције.** Узмимо комплексни логаритам од $\zeta$:
+
+$$\log\zeta = \ln\tan\Big(\frac{\pi}{4} + \frac{\varphi}{2}\Big) + i\lambda = y + ix$$
+
+Реални део је Меркаторово $y$, а имагинарни део је географска дужина $x = \lambda$: Меркаторова карта је логаритам стереографске, са замењеним осама. Обе карте су конформне, а локсодрому, која се на стереографској карти увија око пола као **логаритамска спирала**, логаритам исправља у праву.
+
+### Г. Гномонска пројекција: велики кругови постају праве
+Пројектујмо из **центра** сфере на тангентну раван, на пример на раван $X = 1$:
+
+$$(X, Y, Z) \mapsto (u, v) = \Big(\frac{Y}{X}, \frac{Z}{X}\Big)$$
+
+Велики круг је пресек сфере са равни $aX + bY + cZ = 0$ кроз центар; дељење са $X$ претвара га у $a + bu + cv = 0$ — **праву**. То је координатна карта $[X : Y : Z] \mapsto (Y/X, Z/X)$ пројективне равни са странице [Пројективна геометрија](41_projective_geometry.html): свака тачка сфере замењује се правом кроз центар, а те праве су управо тачке простора $\mathbb{RP}^2$. На једну гномонску карту стаје мање од полусфере.
+
+Цена је изобличење. На угаоном растојању $c$ од центра карте дужине се истежу за $1/\cos^2 c$ у радијалном правцу и за $1/\cos c$ бочно, па је
+
+$$\mu(c) = \frac{1}{\cos^3 c}$$
+
+У темену стране коцке, где је $\cos c = 1/\sqrt3$, то износи $3\sqrt3 \approx 5.2$ — број који ће S2 морати да поправи (§4.Б).
+
+> 💡 **Навигација са две карте**: на гномонској карти најкраћи пут, велики круг, јесте права; на Меркаторовој карти права је сталан курс по компасу. Навигатори су велики круг цртали на првој карти и преносили га на другу као неколико деоница локсодроме. Име потиче од **гномона** сунчаног сата: сенка његовог врха пада на раван бројчаник тачно тамо где Сунце шаље гномонска пројекција са центром у том врху.
+
+### Д. Ламбертов еквивалентни цилиндар и Архимедова кутија за шешир
+Цилиндрична еквивалентна пројекција Јохана Хајнриха Ламберта (Johann Heinrich Lambert, 1772) гласи
+
+$$x = \lambda, \qquad y = \sin\varphi$$
+
+са $h = \cos\varphi$ и $k = 1/\cos\varphi$, па је $\mu = hk = 1$: свака површина је тачна, док су облици близу полова спљоштени. То је прерушена Архимедова теорема — **теорема о кутији за шешир** из дела *О сфери и цилиндру*: део сфере полупречника $R$ између две паралелне равни на растојању $\Delta z$ има површину
+
+$$A = 2\pi R\,\Delta z$$
+
+тачно као појас описаног цилиндра између истих равни. У једном реду: са $z = R\sin\varphi$ елемент површине је $R^2\cos\varphi\,d\varphi\,d\lambda = R\,dz\,d\lambda$, униформан по $z$. Ламбертова карта само пројектује глобус хоризонтално на цилиндар — „кутију за шешир“ — и развија га у раван. Архимед је био толико поносан на сферу и њен цилиндар да их је тражио на свом гробу; Цицерон наводи да је зарасли гроб у Сиракузи пронашао управо по том рељефу.
+
+> 💡 **Решен пример**: тропски појас, $\lvert\varphi\rvert \le 23.44^\circ$, има висину $2R\sin 23.44^\circ$, па заузима део $\sin 23.44^\circ \approx 0.398$, тј. 39,8% Земљине површине; свака поларна капа изнад 66,56° заузима само $(1 - \sin 66.56^\circ)/2 \approx 0.041$, тј. 4,1%.
+
+Једнака површина је важна кад год се нешто броји: густина насељености или карте неба из §5.В.
+
+---
+
+## 🌀 3. Криве које попуњавају простор: једна линија кроз сваку тачку
+
+### А. Крива која попуњава квадрат
+Георг Кантор (Georg Cantor) показао је 1878. да одсечак и квадрат имају **једнако много тачака**; годину дана касније Еуген Нето (Eugen Netto) доказао је да таква обострано једнозначна кореспонденција не може бити непрекидна. Онда је Ђузепе Пеано (Giuseppe Peano, 1890) нашао нешто готово једнако чудно: **непрекидну** криву која пролази кроз **сваку тачку** квадрата. Давид Хилберт (David Hilbert, 1891) дао је верзију коју данас сви цртају:
+
+* **Ред 1**: исеци квадрат на четири четвртине и обиђи их редом: доле лево, горе лево, горе десно, доле десно.
+* **Ред $n + 1$**: у четвртине стави четири упола мање копије криве реда $n$. Доња лева копија се осно пресликава преко дијагонале, а доња десна преко споредне дијагонале, тако да се свака копија завршава поред ћелије у којој почиње следећа.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="30" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">ХИЛБЕРТОВЕ КРИВЕ РЕДА 1, 2, 3</text>
+  <rect x="34" y="52" width="136" height="136" fill="rgba(56,189,248,0.04)" stroke="#475569" stroke-width="1.2"/>
+  <line x1="102.0" y1="52" x2="102.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="34" y1="120.0" x2="170" y2="120.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="68.0" y1="154.0" x2="68.0" y2="86.0" stroke="#94a3b8" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <line x1="68.0" y1="86.0" x2="136.0" y2="86.0" stroke="#94a3b8" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <line x1="136.0" y1="86.0" x2="136.0" y2="154.0" stroke="#94a3b8" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <circle cx="68.0" cy="154.0" r="13" fill="#0f172a" stroke="#38bdf8" stroke-width="2.2"/>
+  <circle cx="68.0" cy="86.0" r="13" fill="#0f172a" stroke="#a855f7" stroke-width="2.2"/>
+  <circle cx="136.0" cy="86.0" r="13" fill="#0f172a" stroke="#f472b6" stroke-width="2.2"/>
+  <circle cx="136.0" cy="154.0" r="13" fill="#0f172a" stroke="#fbbf24" stroke-width="2.2"/>
+  <text x="68.0" y="159.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">0</text>
+  <text x="68.0" y="91.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">1</text>
+  <text x="136.0" y="91.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">2</text>
+  <text x="136.0" y="159.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">3</text>
+  <text x="102.0" y="210" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">ред 1 · 4 ћелије</text>
+  <rect x="202" y="52" width="136" height="136" fill="rgba(56,189,248,0.04)" stroke="#475569" stroke-width="1.2"/>
+  <line x1="236.0" y1="52" x2="236.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="202" y1="86.0" x2="338" y2="86.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="270.0" y1="52" x2="270.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="202" y1="120.0" x2="338" y2="120.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="304.0" y1="52" x2="304.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="202" y1="154.0" x2="338" y2="154.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="219.0" y1="137.0" x2="219.0" y2="103.0" stroke="#94a3b8" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <line x1="253.0" y1="103.0" x2="287.0" y2="103.0" stroke="#94a3b8" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <line x1="321.0" y1="103.0" x2="321.0" y2="137.0" stroke="#94a3b8" stroke-width="2.6" stroke-dasharray="4 3"/>
+  <polyline points="219.0,171.0 253.0,171.0 253.0,137.0 219.0,137.0" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="219.0,103.0 219.0,69.0 253.0,69.0 253.0,103.0" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="287.0,103.0 287.0,69.0 321.0,69.0 321.0,103.0" fill="none" stroke="#f472b6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="321.0,137.0 287.0,137.0 287.0,171.0 321.0,171.0" fill="none" stroke="#fbbf24" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="219.0" cy="171.0" r="3.2" fill="#e2e8f0"/>
+  <circle cx="321.0" cy="171.0" r="3.2" fill="#e2e8f0"/>
+  <text x="205.0" y="164.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">0</text>
+  <text x="239.0" y="164.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">1</text>
+  <text x="239.0" y="130.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">2</text>
+  <text x="205.0" y="130.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">3</text>
+  <text x="205.0" y="96.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">4</text>
+  <text x="205.0" y="62.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">5</text>
+  <text x="239.0" y="62.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">6</text>
+  <text x="239.0" y="96.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">7</text>
+  <text x="273.0" y="96.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">8</text>
+  <text x="273.0" y="62.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">9</text>
+  <text x="307.0" y="62.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">10</text>
+  <text x="307.0" y="96.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">11</text>
+  <text x="307.0" y="130.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">12</text>
+  <text x="273.0" y="130.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">13</text>
+  <text x="273.0" y="164.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">14</text>
+  <text x="307.0" y="164.0" fill="#cbd5e1" font-family="'Inter', sans-serif" font-size="8.5">15</text>
+  <text x="270.0" y="210" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">ред 2 · 16 ћелија</text>
+  <rect x="370" y="52" width="136" height="136" fill="rgba(56,189,248,0.04)" stroke="#475569" stroke-width="1.2"/>
+  <line x1="387.0" y1="52" x2="387.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="370" y1="69.0" x2="506" y2="69.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="404.0" y1="52" x2="404.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="370" y1="86.0" x2="506" y2="86.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="421.0" y1="52" x2="421.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="370" y1="103.0" x2="506" y2="103.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="438.0" y1="52" x2="438.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="370" y1="120.0" x2="506" y2="120.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="455.0" y1="52" x2="455.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="370" y1="137.0" x2="506" y2="137.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="472.0" y1="52" x2="472.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="370" y1="154.0" x2="506" y2="154.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="489.0" y1="52" x2="489.0" y2="188" stroke="#1e293b" stroke-width="1"/>
+  <line x1="370" y1="171.0" x2="506" y2="171.0" stroke="#1e293b" stroke-width="1"/>
+  <line x1="378.5" y1="128.5" x2="378.5" y2="111.5" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <line x1="429.5" y1="111.5" x2="446.5" y2="111.5" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <line x1="497.5" y1="111.5" x2="497.5" y2="128.5" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <polyline points="378.5,179.5 378.5,162.5 395.5,162.5 395.5,179.5 412.5,179.5 429.5,179.5 429.5,162.5 412.5,162.5 412.5,145.5 429.5,145.5 429.5,128.5 412.5,128.5 395.5,128.5 395.5,145.5 378.5,145.5 378.5,128.5" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="378.5,111.5 395.5,111.5 395.5,94.5 378.5,94.5 378.5,77.5 378.5,60.5 395.5,60.5 395.5,77.5 412.5,77.5 412.5,60.5 429.5,60.5 429.5,77.5 429.5,94.5 412.5,94.5 412.5,111.5 429.5,111.5" fill="none" stroke="#a855f7" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="446.5,111.5 463.5,111.5 463.5,94.5 446.5,94.5 446.5,77.5 446.5,60.5 463.5,60.5 463.5,77.5 480.5,77.5 480.5,60.5 497.5,60.5 497.5,77.5 497.5,94.5 480.5,94.5 480.5,111.5 497.5,111.5" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="497.5,128.5 497.5,145.5 480.5,145.5 480.5,128.5 463.5,128.5 446.5,128.5 446.5,145.5 463.5,145.5 463.5,162.5 446.5,162.5 446.5,179.5 463.5,179.5 480.5,179.5 480.5,162.5 497.5,162.5 497.5,179.5" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="378.5" cy="179.5" r="3.2" fill="#e2e8f0"/>
+  <circle cx="497.5" cy="179.5" r="3.2" fill="#e2e8f0"/>
+  <text x="438.0" y="210" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">ред 3 · 64 ћелије</text>
+  <text x="270" y="244" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">следећи ред: 4 умањене копије, доње две огледално обрнуте</text>
+  <text x="270" y="266" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">боја = четвртина квадрата = прва цифра индекса у основи 4</text>
+</svg>
+</div>
+
+Полигон $H_n$ обилази свих $4^n$ ћелија странице $2^{-n}$. Читајмо га као кретање у времену $t \in [0, 1]$ које у свакој ћелији проводи време $4^{-n}$; тада полигони конвергирају:
+
+$$H(t) = \lim_{n \to \infty} H_n(t), \qquad H\big([0, 1]\big) = [0, 1]^2$$
+
+У сваком тренутку $H_n$ и $H_{n+1}$ су у истој ћелији странице $2^{-n}$, па се разликују највише за њену дијагоналу $\sqrt2\cdot 2^{-n}$: конвергенција је униформна, а гранична функција $H$ је **непрекидна**. Свака тачка квадрата лежи у низу угнежђених обиђених ћелија, па је $H$ **сурјекција** (пресликавање „на“). Још три чињенице:
+
+* $H$ **није инјекција**, нити може бити: непрекидна бијекција одсечка на квадрат била би хомеоморфизам, а уклањање једне тачке сече одсечак на два дела, док квадрат остаје повезан.
+* $H_n$ се састоји од $4^n - 1$ корака дужине $2^{-n}$, па његова дужина $(4^n - 1)/2^n$ неограничено расте: гранична крива има **бесконачну дужину**.
+* **Време је површина**: сваки временски интервал дужине $4^{-n}$ који почиње у умношку од $4^{-n}$ слика се на једну ћелију површине $4^{-n}$.
+
+> 💡 **Интуиција**: Хилбертова крива је савршено праведан посетилац — у свакој области проведе тачно онолико времена колика је површина те области.
+
+### Б. Хелдерова непрекидност: близу у времену, близу у простору
+Колико далеко могу бити $H(s)$ и $H(t)$ када су $s$ и $t$ блиски?
+
+$$\lvert H(s) - H(t)\rvert \le 2\sqrt5\,\lvert s - t\rvert^{1/2}$$
+
+*Доказ*: изаберимо $n$ тако да је $4^{-(n+1)} < \lvert s - t\rvert \le 4^{-n}$. Тада $s$ и $t$ леже у истом или у два суседна временска интервала дужине $4^{-n}$, које $H$ слика на једну ћелију или на две суседне ћелије странице $2^{-n}$. Оне стају у блок од $1 \times 2$ ћелије са дијагоналом $\sqrt5\cdot 2^{-n}$, а $2^{-n} = 2\cdot 4^{-(n+1)/2} < 2\lvert s - t\rvert^{1/2}$. ∎ Најбоља могућа константа је $\sqrt6$.
+
+Оцена овог облика назива се **Хелдерова (Hölder) непрекидност** са експонентом $\frac{1}{2}$, и тај експонент се не може побољшати. Пресликавање које задовољава Хелдеров услов са експонентом $\alpha$ повећава димензију скупа највише $1/\alpha$ пута, а крива претвара одсечак, димензије $1$, у квадрат, димензије $2$:
+
+$$2 = \dim\,[0, 1]^2 \le \frac{1}{\alpha}\,\dim\,[0, 1] = \frac{1}{\alpha} \quad\Longrightarrow\quad \alpha \le \frac{1}{2}$$
+
+Исти број $2$ добија се и из формуле самосличности са [странице о фракталима](05_fractals.html): крива се састоји од $N = 4$ својих копија умањених $s = 2$ пута, па је $D = \ln 4/\ln 2 = 2$.
+
+> 💡 **Локалност важи само у једном смеру**: блиски индекси дају блиске тачке, али блиске тачке могу имати веома различите индексе. Две тачке тик лево и тик десно од вертикалне средишње линије, близу доње ивице, леже у првој и у последњој четвртини: њихови индекси разликују се најмање за $\frac{1}{2}$.
+
+### В. Од индекса до ћелије: стандардни алгоритам
+За криву реда $n$ на мрежи од $2^n \times 2^n$ ћелија, класична рутина испод претвара индекс $d \in \{0, \dots, 4^n - 1\}$ у ћелију $(x, y)$:
+
+```python
+def hilbert_d2xy(n, d):
+    x = y = 0
+    s = 1
+    while s < 2**n:
+        rx = (d >> 1) & 1
+        ry = (d ^ rx) & 1
+        if ry == 0:
+            if rx == 1:
+                x, y = s - 1 - x, s - 1 - y
+            x, y = y, x
+        x, y = x + s * rx, y + s * ry
+        d >>= 2
+        s *= 2
+    return x, y
+```
+
+Корак по корак:
+
+1. **Читај $d$ у основи 4, почев од последње цифре.** Два најнижа бита од $d$ чине цифру $q \in \{0, 1, 2, 3\}$; ред `d >>= 2` прелази на следећу цифру, а $s = 1, 2, 4, \dots$ је страница до тада изграђеног блока.
+2. **Од цифре до четвртине.** Два трика са битовима дају $(r_x, r_y) = (0, 0), (0, 1), (1, 1), (1, 0)$ за $q = 0, 1, 2, 3$ — образац реда 1: доле лево, горе лево, горе десно, доле десно.
+3. **Пресликај осно.** У четвртини $0$ блок се осно пресликава преко дијагонале (замене се $x$ и $y$), у четвртини $3$ преко споредне дијагонале (обе координате се обрну, па замене); четвртине $1$ и $2$ остају нетакнуте. То су управо осна пресликавања из конструкције у §3.А.
+4. **Помери** блок у његову четвртину, $(x, y) \mapsto (x + s\,r_x,\ y + s\,r_y)$, удвостручи $s$ и понови — укупно $n$ пута.
+
+Крива реда 2 нумерише својих $16$ ћелија овако (ред $y = 0$ је на дну):
+
+```
+y = 3 |   5   6   9  10
+y = 2 |   4   7   8  11
+y = 1 |   3   2  13  12
+y = 0 |   0   1  14  15
+      +----------------
+        x=0 x=1 x=2 x=3
+```
+
+> 💡 **Решен пример — $d = 14$ на кривој реда 2**: $14 = 3\cdot 4 + 2$, па су цифре у основи 4 $(32)_4$. Последња цифра $2$: горња десна ћелија блока $2 \times 2$, $(x, y) = (1, 1)$. Следећа цифра $3$: доња десна четвртина, па осно пресликамо преко споредне дијагонале, $(x, y) \mapsto (1 - y, 1 - x) = (0, 0)$, а затим померимо за $(2, 0)$. Резултат: ћелија $(2, 0)$ — и заиста, у табели $14$ стоји на $x = 2$, $y = 0$.
+
+Инверзна рутина, од ћелије до индекса, чита цифре обрнутим редом; обема је потребан један пролаз по нивоу, дакле $30$ пролаза на мрежи $2^{30} \times 2^{30}$.
+
+### Г. Z-поредак, Мортонов код и геохеш: једноставније, али са скоковима
+Најједноставнији начин да се $(x, y)$ претвори у један број јесте да се **преплету битови** од $x$ и $y$ — **Мортонов код** (Мортон (G. M. Morton), IBM, 1966), познат и као **Z-поредак**:
+
+$$d = \sum_{k} 4^{k}\,\big(x_k + 2\,y_k\big), \qquad x = \sum_k 2^k x_k, \quad y = \sum_k 2^k y_k$$
+
+И то је поредак четворног стабла — водећа цифра бира четвртину, следећа четвртину те четвртине — али **без осних пресликавања**, и то има своју цену. На мрежи $4 \times 4$ индекс $7$ је ћелија $(3, 1)$, а индекс $8$ ћелија $(0, 2)$, три колоне даље. У сваком реду корак на половини пута скаче преко целог квадрата, па Z-поредак нема непрекидну граничну криву, док узастопне Хилбертове ћелије увек деле ивицу.
+
+**Геохеш** (geohash, 2008) примењује исто преплитање на географску дужину и ширину и записује битове у основи 32. Заједнички префикс значи заједничку ћелију, што је практично — али две тачке удаљене 22 m, са две стране Гриничког меридијана, тик северно од екватора, добијају геохешеве `s00000` и `ebpbpb`: не поклапа се ни први знак.
+
+> 💡 **Хилберт наспрам Z**: оба поретка секу квадрат на исте ћелије четворног стабла; Хилбертова крива само додаје осно пресликавање на сваком нивоу, а управо то уклања скокове. Правоугаоник упита се зато дуж Хилбертове криве обично распада на мање интервала узастопних индекса.
+
+---
+
+## 🧊 4. Гуглов S2: Хилбертова крива омотана око коцке
+
+Гуглова библиотека отвореног кода **S2** — названа по $\mathbb{S}^2$, математичкој ознаци за сферу; њен главни аутор је Ерик Вич (Eric Veach) — индексира целу Земљу идејама из §2 и §3. Развијена је за Гуглове географске податке, а изван Гугла покреће, на пример, индекс `2dsphere` базе података MongoDB.
+
+### А. Од сфере до шест квадрата
+Сместимо јединичну сферу у коцку $[-1, 1]^3$. Тачка $(X, Y, Z)$ припада страни своје **по апсолутној вредности највеће координате** — шест страна, нумерисаних са $f = 0, \dots, 5$ — и на ту страну се пројектује **гномонски** (§2.Г); на страни $X = 1$:
+
+$$(u, v) = \Big(\frac{Y}{X}, \frac{Z}{X}\Big) \in [-1, 1]^2$$
+
+Пошто гномонска пројекција слика велике кругове у праве, свака ћелија S2 је сферни четвороугао ограничен са четири **лука великих кругова**, геодезијским линијама сфере, што геометрију ћелија одржава једноставном.
+
+### Б. Изједначавање ћелија: квадратна корекција
+Сечење сваке стране на једнаке квадрате у $(u, v)$ дало би ћелије чије се стварне површине разликују до фактора $3\sqrt3 \approx 5.2$ из §2.Г: велике ћелије у средиштима страна, мале у угловима. Зато S2 дели **равномерно** по новој координати $s \in [0, 1]$ и претвара је у $u$ квадратном функцијом:
+
+$$u = \begin{cases}\frac{1}{3}\big(4s^2 - 1\big), & s \ge \frac{1}{2} \\ \frac{1}{3}\big(1 - 4(1 - s)^2\big), & s < \frac{1}{2}\end{cases}$$
+
+а исто правило даје $v$. Нагиб $du/ds$ расте од $\frac{4}{3}$ у средишту стране до $\frac{8}{3}$ на њеним ивицама, па су ћелије близу ивица у $u$ исечене двоструко шире, што надокнађује гномонско скупљање. Однос највеће и најмање површине ћелије пада са око $5.2$ на око $2.1$. Тачна корекција $u = \tan\big(\frac{\pi}{4}(2s - 1)\big)$ достигла би $\sqrt2 \approx 1.41$, али квадратна функција и њен инверз са квадратним кореном рачунају се много брже од тангенса и аркус тангенса.
+
+> 💡 **Интуиција**: гномонска карта сабија углове стране; квадратна функција угловима даје шире траке по $u$ да то надокнади — јефтино унапред уведено изобличење које поништава већи део изобличења.
+
+### В. Четворно стабло са нивоима од 0 до 30
+Свака страна се сече на $2 \times 2$ ћелије, свака од њих поново на $2 \times 2$, и тако даље: ниво $k$ има $4^k$ ћелија по страни и укупно $6\cdot 4^k$. На Земљи (средњи полупречник 6371 km) просечне ћелије су:
+
+| Ниво | Ћелија $6\cdot 4^k$ | Просечна површина | Отприлике |
+| :--- | :--- | :--- | :--- |
+| $k = 0$ | $6$ | 85 милиона km² | шестина глобуса |
+| $k = 10$ | $6\,291\,456$ | 81 km² | мали град |
+| $k = 20$ | $\approx 6.6\cdot 10^{12}$ | 77 m² | стан |
+| $k = 30$ | $\approx 6.9\cdot 10^{18}$ | 0,74 cm² | нокат |
+
+**Листне ћелије** нивоа 30 су, дакле, величине око једног квадратног центиметра (у просеку 0,74 cm², са величинама које се разликују до фактора од око 2 из §4.Б) — много ситније од положаја који даје GPS у телефону, тачног на неколико метара.
+
+### Г. 64-битни идентификатор ћелије
+Свака ћелија добија један 64-битни цео број. За ћелију нивоа $k$ на страни $f$, чији је положај дуж Хилбертове криве те стране $m \in \{0, \dots, 4^k - 1\}$, идентификатор (ID) је
+
+$$I = 2^{61}f + 2^{61 - 2k}\,m + 2^{60 - 2k}$$
+
+Читано слева: **3 бита** за страну, затим **2 бита по нивоу** — цифре од $m$ у основи 4, тј. четвртина изабрана на нивоима $1, 2, \dots, k$ — затим један **бит 1** који означава где се код завршава, и иза њега нуле. Листна ћелија користи свих $3 + 60 + 1 = 64$ бита. Две последице чине овај ID идеалним за базе података:
+
+* **Ниво и родитељ су операције над битовима**: положај завршне јединице даје ниво; брисање последње цифре од $m$ и померање завршне јединице за два места улево даје родитеља.
+* **Потомци чине један интервал.** Све листне ћелије унутар ћелије $I$ имају идентификаторе у
+
+$$\big[\,I - 2^{60 - 2k} + 1,\ I + 2^{60 - 2k} - 1\,\big]$$
+
+па питање „да ли је ова тачка у тој ћелији?“ захтева два поређења целих бројева, а ID ћелије је средиште њеног интервала.
+
+> 💡 **Решен пример — северна поларна страна**: страна $f = 2$ на нивоу $0$ има $I = 2\cdot 2^{61} + 2^{60} = 5\cdot 2^{60}$, хексадекадно `0x5000000000000000` (S2 то скраћује у токен `5`). Њена четири детета су `0x44…`, `0x4c…`, `0x54…` и `0x5c…`, са свим преосталим хексадекадним цифрама нула, а интервал стране иде од `0x4000000000000001` до `0x5fffffffffffffff`. ID родитеља стоји тачно између његовог другог и трећег детета.
+
+### Д. Области постају опсези
+Област — град, зона доставе, круг око корисника — **покрива** се шачицом ћелија различитих нивоа: великим ћелијама унутра, малим дуж границе. Свака ћелија је један интервал листних идентификатора, па област постаје кратак списак опсега целих бројева, а база података сортирана по ID ћелије одговара на питање „које сачуване тачке леже у области?“ са неколико претрага по опсегу. Хилбертов поредак је оно што списак чини кратким, а претраге локалним: блиска места добијају блиске идентификаторе, па се и чувају једно поред другог на диску и у меморији.
+
+> 💡 **Интуиција**: S2 претвара дводимензионалну геометрију у једнодимензионално сортирање. „Да ли је тачка у области?“ постаје „да ли је овај 64-битни број у једном од ових интервала?“
+
+---
+
+## 🐝 5. Шестоуглови и пиксели једнаке површине: H3 и HEALPix
+
+### А. Уберов H3: шестоуглови на икосаедру
+Квадрати имају две врсте суседа — четири преко ивице и четири преко темена, на различитим растојањима. **Шестоуглови** имају шест суседа, све преко ивице и све на истом растојању, што одговара свему што се креће, на пример потражњи за вожњама која тече између делова града. Уберова библиотека **H3**, отвореног кода од 2018, пројектује глобус гномонски на 20 страна **икосаедра**, окренутог тако да свих 12 његових темена лежи у океану, и поплочава га шестоугловима на 16 резолуција $r = 0, \dots, 15$. Свака ћелија има око седам деце, а број ћелија је
+
+$$n_r = 2 + 120\cdot 7^{r}$$
+
+Резолуција $0$ има $122$ ћелије; резолуција $15$ има око $5.7\cdot 10^{14}$ ћелија површине у просеку 0,9 m². За разлику од S2, хијерархија је само приближна: седморо деце шестоугла не попуњава тачно свог родитеља. И на свакој резолуцији тачно **12 ћелија су петоуглови**, са центрима у теменима икосаедра. То није мана дизајна, већ теорема.
+
+### Б. Зашто тачно дванаест петоуглова
+Поплочајмо сферу са $p$ петоуглова и $h$ шестоуглова, тако да се у **сваком темену сусрећу три плочице**. Свака ивица граничи две плочице, а свако теме додирује три, па је
+
+$$F = p + h, \qquad 2E = 5p + 6h, \qquad 3V = 5p + 6h$$
+
+Помножимо Ојлерову (Euler) формулу $V - E + F = 2$ са $6$ и заменимо:
+
+$$12 = 6V - 6E + 6F = 2(5p + 6h) - 3(5p + 6h) + 6(p + h) = p$$
+
+Шестоуглови се скраћују: **свако такво поплочавање има тачно 12 петоуглова**, ма колико шестоуглова имало. За плочице са произвољним бројем страница $n_f$ исти рачун даје $\sum_f (6 - n_f) = 12$.
+
+Геометријски разлог је **кривина**. Спојимо центре суседних плочица у триангулацију. Око центра шестоугла шест једнакостраничних троуглова попуњава тачно $6\cdot\frac{\pi}{3} = 2\pi$ — равно — док око петоугла пет троуглова попуњава само $\frac{5\pi}{3}$, па остаје **угаони дефект** $\delta = \frac{\pi}{3}$. Декартова (Descartes) теорема, дискретна **Гаус–Бонеова теорема** (погледајте [Гаус–Боне](06_gauss_bonnet.html)), каже да се дефекти затворене површи сабирају у $2\pi\chi$, што је за сферу $4\pi$:
+
+$$\sum_{v}\delta_v = 2\pi\chi\big(\mathbb{S}^2\big) = 4\pi \quad\Longrightarrow\quad p\cdot\frac{\pi}{3} = 4\pi \quad\Longrightarrow\quad p = 12$$
+
+> 💡 **Интуиција**: раван лист шестоуглова уопште нема кривину. Да би се затворио у лопту, укупна кривина $4\pi$ мора негде да се смести, а сваки петоугао је врх конуса који носи тачно једну дванаестину ње.
+
+> 💡 **Дванаест петоуглова свуда**: класична фудбалска лопта има 12 петоуглова и 20 шестоуглова (32 дела); молекул угљеника $\mathrm{C}_{60}$, откривен 1985. (Нобелова награда за хемију 1996), има исти образац, са атомом у сваком од 60 темена; његов рођак $\mathrm{C}_{70}$ има 12 петоуглова и 25 шестоуглова; а свака геодетска купола изграђена на икосаедру има 12 тачака у којима се сусреће само пет троуглова.
+
+### В. HEALPix: пиксели једнаке површине за космичко микроталасно позадинско зрачење
+Космичко микроталасно позадинско зрачење — најстарија светлост у васиони — мери се по целом небу, а његова статистика захтева пикселе **једнаке површине**. **HEALPix** (хијерархијска изолатитудна пикселизација једнаких површина; Горски (Górski) и сарадници, 2005) полази од 12 криволинијских основних пиксела и сваки дели на $N_{\text{side}}^2$ мањих:
+
+$$N = 12\,N_{\text{side}}^2, \qquad \Omega = \frac{4\pi}{12\,N_{\text{side}}^2} = \frac{\pi}{3\,N_{\text{side}}^2}$$
+
+где је $N$ број пиксела, а $\Omega$ просторни угао сваког од њих. Центри пиксела леже на $4N_{\text{side}} - 1$ кругова константне географске ширине, па трансформације по сферним хармоницима могу да користе брзу Фуријеову (Fourier) трансформацију прстен по прстен; у појасу $\lvert\sin\varphi\rvert \le \frac{2}{3}$ границе пиксела цртају се Ламбертовом цилиндричном еквивалентном пројекцијом (§2.Д). Карте неба сателита WMAP и Планк (Planck) дистрибуирају се у формату HEALPix; најфиније Планкове карте користе $N_{\text{side}} = 2048$, тј. $50\,331\,648$ пиксела величине око 1,7 лучних минута.
+
+> 💡 **Решен пример — $N_{\text{side}} = 4$**: $12\cdot 4^2 = 192$ пиксела, сваки просторног угла $\frac{4\pi}{192} = \frac{\pi}{48} \approx 0.065$ sr, односно око 215 квадратних степени — сви потпуно једнаки.
+
+---
+
+## 📊 6. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Theorema Egregium | $K = 1/R^2 \neq 0$ | ниједна карта не чува сва растојања |
+| Тисоова индикатриса | $\mu = \sigma_1\sigma_2$, $\ \sin\omega = \frac{\sigma_1 - \sigma_2}{\sigma_1 + \sigma_2}$ | локално изобличење површина и углова |
+| Меркатор | $y = \ln\tan\big(\frac{\pi}{4} + \frac{\varphi}{2}\big)$ | конформна, локсодроме праве, $\mu = 1/\cos^2\varphi$ |
+| Веб Меркатор | $\varphi_{\max} = \arctan(\sinh\pi)$ | квадратни свет, $2^z \times 2^z$ плочица |
+| Стереографска | $\zeta = \frac{X + iY}{1 - Z}$ | конформна, кругови у кругове, $\mathbb{CP}^1$ |
+| Гномонска | $(u, v) = \big(\frac{Y}{X}, \frac{Z}{X}\big)$ | велики кругови у праве, $\mu = 1/\cos^3 c$ |
+| Ламберт и Архимед | $y = \sin\varphi$, $\ A = 2\pi R\,\Delta z$ | једнаке површине |
+| Хилбертова крива | $\lvert H(s) - H(t)\rvert \le 2\sqrt5\,\lvert s - t\rvert^{1/2}$ | локалност, димензија 2 |
+| Мортонов код | $d = \sum_k 4^k(x_k + 2y_k)$ | преплитање битова, са скоковима |
+| ID ћелије у S2 | $I = 2^{61}f + 2^{61-2k}m + 2^{60-2k}$ | ћелија је интервал листних ID |
+| Дванаест петоуглова | $\sum_f (6 - n_f) = 12$ | H3, фудбалске лопте, $\mathrm{C}_{60}$ |
+| HEALPix | $N = 12\,N_{\text{side}}^2$ | пиксели неба једнаке површине |
+
+---
+
+## 🧪 7. Проверите разумевање
+
+* Колико је на Меркаторовој карти упоредник 60° удаљен од екватора, у Земљиним полупречницима? — *$y = \ln\tan 75^\circ \approx 1.317$, наспрам стварног растојања по меридијану $\pi/3 \approx 1.047$.*
+* За који фактор Меркаторова карта увећава површине на 60° географске ширине? — *$\mu = 1/\cos^2 60^\circ = 4$.*
+* Зашто ниједна карта не може бити истовремено конформна и еквивалентна? — *Из $\sigma_1 = \sigma_2$ и $\sigma_1\sigma_2 = 1$ следи $\sigma_1 = \sigma_2 = 1$: изометрија, коју Theorema Egregium забрањује.*
+* Који индекс добија ћелија $(x, y) = (1, 2)$ на Хилбертовој кривој реда 2? — *$7$: ћелија лежи у горњој левој четвртини (прва цифра $1$, без осног пресликавања), где је последња ћелија обрасца реда 1 (друга цифра $3$), па је $d = 4\cdot 1 + 3 = 7$.*
+* Колико петоуглова и шестоуглова има молекул $\mathrm{C}_{70}$, у коме се у сваком од 70 атома сусрећу три прстена? — *$V = 70$, $E = 105$, $F = 2 - V + E = 37$; Ојлер намеће $p = 12$, па је $h = 25$.*
+* Колико ћелија S2 има на нивоу 10 и који је бит завршна јединица у ID ћелије нивоа 10? — *$6\cdot 4^{10} = 6\,291\,456$ ћелија; завршна јединица је бит $60 - 2\cdot 10 = 40$, бројано од $0$ здесна.*
+* Колико пиксела има карта HEALPix са $N_{\text{side}} = 4$? — *$12\cdot 4^2 = 192$, сваки просторног угла $\pi/48 \approx 0.065$ sr.*
+
+> 🔗 **Везе на овом сајту**: [Поенкареов диск](02_poincare_curves.html) · [Фракталне димензије](05_fractals.html) · [Гаус–Боне](06_gauss_bonnet.html) · [Површи и кривина](35_dg_surfaces_curvature.html) · [Резидууми и контурни интеграли](39_residues_contours.html) · [Пројективна геометрија](41_projective_geometry.html).
+</script>
+
+</body>
+</html>

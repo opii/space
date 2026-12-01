@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry, Flow &amp; Topology Suite - Discrete Differential Geometry: How Software Computes Curvature</title>
+    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="46_discrete_geometry.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🔺 Discrete Differential Geometry: How Software Computes Curvature
+
+> 🧭 **Part V · Bridges** — how the smooth curvature of Part IV becomes formulas that a computer evaluates on meshes, polylines and circle packings. Start at the [map of the bridges](43_bridges_map.html).
+
+A computer never sees a smooth surface: it sees a list of points glued into triangles, a polyline, or a few thousand circles. **Discrete differential geometry** looks for formulas on such objects that keep the *theorems* of the smooth theory exactly, not just approximately: Gauss–Bonnet, the first variation of area, parallel transport, conformal maps. Ulrich Pinkall, co-author of the book behind [Part IV](31_dg_map.html), is one of the pioneers of the field. This page shows how the smooth ideas of Part IV turn into a handful of formulas that run inside texture painters, hair simulators and brain-mapping software.
+
+## 🧰 0. Math You Will Meet Here
+* **Triangle mesh**: vertices, edges and triangles glued edge to edge; its Euler characteristic $\chi = V - E + F$ is $2$ for a sphere and $0$ for a torus.
+* **Angle defect** $\delta(v)$: how far the angles around a vertex fall short of a full turn $2\pi$ — the discrete Gaussian curvature.
+* **Cotangent** $\cot\alpha = \cos\alpha/\sin\alpha$: $\cot 90^\circ = 0$, $\cot 60^\circ = 1/\sqrt{3}$, $\cot 45^\circ = 1$, and it is negative for obtuse angles.
+* **Laplacian and Dirichlet energy**: $\Delta f$ compares the value of $f$ at a point with its average nearby, and $E_D(f) = \frac{1}{2}\int\lvert\nabla f\rvert^2\,dA$ measures how much $f$ varies; their surface versions are on the [soap-film page](37_dg_variations_willmore.html).
+* **Polylines and frames**: curves made of straight edges, with an orthonormal frame attached to every edge (smooth frames: [space curves](34_dg_space_curves.html)).
+* **Conformal map**: a map that preserves angles; near each point it only rotates and scales, by a factor $e^u$.
+* **Circle packing**: a collection of circles with disjoint interiors in which prescribed pairs touch.
+
+---
+
+## 🔺 1. Curvature Lives at the Vertices
+
+### A. The Angle Defect
+A triangle mesh is flat inside every triangle and also across every edge: a sheet of paper folded along a crease stays intrinsically flat. All the Gaussian curvature is squeezed into the vertices. To measure it, cut out the faces that meet at a vertex $v$ and lay them flat around a point. Their angles $\theta_1, \dots, \theta_k$ at $v$ almost never fill a full turn exactly, and the shortfall is the **angle defect**
+
+$$\delta(v) = 2\pi - \sum_{j=1}^{k}\theta_j$$
+
+> 📌 **Parameter Index**:
+> * $v$: a vertex of the mesh; $k$: the number of faces that meet at $v$.
+> * $\theta_j$: the angle of the $j$-th face at its corner $v$, in radians.
+> * $\delta(v)$: the angle defect; it is an *integrated* curvature, one number per vertex, not a curvature per unit area.
+
+> 💡 **Intuition**: unfold the faces around a vertex: the missing wedge *is* the curvature. A gap ($\delta > 0$) closes up into a cone, as on a sphere; an exact fit ($\delta = 0$) is flat; an overlap ($\delta < 0$) means too much material, which has to ripple into a saddle.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="30" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">UNFOLDED VERTEX STARS</text>
+  <text x="516" y="30" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">δ(v) = 2π − Σ θ</text>
+  <text x="82" y="76" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">cube corner</text>
+  <polygon points="82,150 53.7,121.7 25.4,150 53.7,178.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="82,150 53.7,178.3 82,206.6 110.3,178.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="82,150 110.3,178.3 138.6,150 110.3,121.7" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <path d="M 96.1 135.9 A 20 20 0 0 0 67.9 135.9" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 3"/>
+  <text x="82" y="121" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">90°</text>
+  <circle cx="82" cy="150" r="3" fill="#e2e8f0"/>
+  <text x="82" y="238" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">3 × 90° = 270°</text>
+  <text x="82" y="260" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13.5" font-weight="bold" text-anchor="middle">δ = π/2</text>
+  <text x="210" y="76" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">icosahedron</text>
+  <polygon points="210,150 185,106.7 160,150" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="210,150 160,150 185,193.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="210,150 185,193.3 235,193.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="210,150 235,193.3 260,150" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="210,150 260,150 235,106.7" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <path d="M 220 132.7 A 20 20 0 0 0 200 132.7" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 3"/>
+  <text x="210" y="121" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">60°</text>
+  <circle cx="210" cy="150" r="3" fill="#e2e8f0"/>
+  <text x="210" y="238" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">5 × 60° = 300°</text>
+  <text x="210" y="260" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13.5" font-weight="bold" text-anchor="middle">δ = π/3</text>
+  <text x="335" y="76" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">flat plane</text>
+  <polygon points="335,150 385,150 360,106.7" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="335,150 360,106.7 310,106.7" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="335,150 310,106.7 285,150" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="335,150 285,150 310,193.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="335,150 310,193.3 360,193.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="335,150 360,193.3 385,150" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <circle cx="335" cy="150" r="3" fill="#e2e8f0"/>
+  <text x="335" y="238" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">6 × 60° = 360°</text>
+  <text x="335" y="260" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13.5" font-weight="bold" text-anchor="middle">δ = 0</text>
+  <text x="460" y="76" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">saddle</text>
+  <polygon points="460,150 485,106.7 435,106.7" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="460,150 435,106.7 410,150" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="460,150 410,150 435,193.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="460,150 435,193.3 485,193.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="460,150 485,193.3 510,150" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="460,150 510,150 485,106.7" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="460,150 485,106.7 435,106.7" fill="rgba(244,114,182,0.45)" stroke="#f472b6" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <path d="M 470 132.7 A 20 20 0 0 0 450 132.7" fill="none" stroke="#fdf2f8" stroke-width="2"/>
+  <text x="460" y="121" fill="#fdf2f8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">60°</text>
+  <circle cx="460" cy="150" r="3" fill="#e2e8f0"/>
+  <text x="460" y="238" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">7 × 60° = 420°</text>
+  <text x="460" y="260" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13.5" font-weight="bold" text-anchor="middle">δ = −π/3</text>
+  <text x="270" y="298" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">gap ⇒ δ &gt; 0   ·   exact fit ⇒ δ = 0   ·   overlap ⇒ δ &lt; 0</text>
+</svg>
+</div>
+
+### B. Three Vertices, Three Signs
+* **Cube corner**: three squares meet, so $\delta = 2\pi - 3\cdot\frac{\pi}{2} = \frac{\pi}{2}$, a $90^\circ$ gap.
+* **Icosahedron**: five equilateral triangles, so $\delta = 2\pi - 5\cdot\frac{\pi}{3} = \frac{\pi}{3}$.
+* **Saddle**: seven equilateral triangles, so $\delta = 2\pi - 7\cdot\frac{\pi}{3} = -\frac{\pi}{3}$. Seven such triangles cannot lie flat; in space they form a wavy collar that bends up and down like a saddle. Crocheted models of the hyperbolic plane use the same trick: every row gets more stitches than a flat disk could hold.
+
+### C. Descartes' Theorem and the Discrete Gauss–Bonnet Theorem
+Add up the defects of a whole polyhedron: the cube gives $8\cdot\frac{\pi}{2} = 4\pi$ and the icosahedron $12\cdot\frac{\pi}{3} = 4\pi$. This is no coincidence.
+
+> 🎯 **Descartes' theorem**: the angle defects of a convex polyhedron add up to $4\pi$ (that is, $720^\circ$).
+
+René Descartes recorded it around 1630 in a short manuscript that survives only through a copy made by Leibniz in 1676. The modern version holds for every closed surface built from triangles, convex or not:
+
+> 🎯 **Discrete Gauss–Bonnet theorem**: for every closed triangulated surface with $V$ vertices, $E$ edges and $F$ triangles,
+> $$\sum_{v}\delta(v) = 2\pi\chi = 2\pi(V - E + F)$$
+
+**Proof by counting.** The angles of each triangle add up to $\pi$, so all angles of the mesh add up to $\pi F$, and $\sum_v\delta(v) = 2\pi V - \pi F$. Every triangle has three edges and every edge borders two triangles, so $3F = 2E$ and therefore $\pi F = 3\pi F - 2\pi F = 2\pi E - 2\pi F$. Substituting,
+
+$$\sum_{v}\delta(v) = 2\pi V - 2\pi E + 2\pi F = 2\pi\chi \qquad \blacksquare$$
+
+Faces with $n$ sides work the same way, because their angles add up to $(n - 2)\pi$. Compare the smooth theorem $\iint_M K\,dA = 2\pi\chi(M)$ on the [Gauss–Bonnet page](06_gauss_bonnet.html) and in [closed surfaces](36_dg_gauss_bonnet_closed.html): the discrete version is not an approximation but an **exact identity** for every mesh, however coarse. Moving one vertex changes the defects at it and at its neighbours, but never their sum.
+
+> 💡 **Intuition**: topology fixes a curvature budget of $2\pi\chi$; geometry only decides at which vertices it is spent.
+
+### D. Why the Defect Is the Right Curvature
+* **It is the area of the Gauss image.** At a convex vertex the outward unit normals of the surrounding faces span a small spherical polygon. Its angles are $\pi - \theta_j$, so the spherical area formula gives the area $\sum_j(\pi - \theta_j) - (k - 2)\pi = \delta(v)$ — just as the smooth Gauss map measures $\iint K\,dA$ by area ([surfaces & curvature](35_dg_surfaces_curvature.html)).
+* **Pointwise curvature.** Dividing by an area $A_v$ assigned to the vertex, for instance one third of the areas of the surrounding triangles, gives $K(v) \approx \delta(v)/A_v$. For the octahedron inscribed in the unit sphere, $\delta = 2\pi/3$ and $A_v = 2/\sqrt{3}$, so $K \approx \pi/\sqrt{3} \approx 1.81$ instead of $1$: on a coarse mesh pointwise values are rough, but the total $6\cdot\frac{2\pi}{3} = 4\pi$ is exact.
+* **Developable meshes.** If every interior vertex has $\delta = 0$, the mesh is intrinsically flat, and a simply connected piece of it can be unfolded into the plane without stretching (possibly overlapping itself). This is how patterns for sheet metal, paper and fabric are designed.
+
+### E. Polygons: Curvature at the Corners
+A closed polygon is straight along its edges, so its curvature sits at the corners. With the signed **turning angles** $\varphi_i$ (the exterior angles, positive for left turns),
+
+$$\sum_{i}\varphi_i = 2\pi n$$
+
+where $n$ is the tangent winding number — the discrete twin of $\int\kappa\,ds = 2\pi n$ for [plane curves](33_dg_plane_curves.html). For a convex polygon with $m$ corners the interior angles add up to $(m - 2)\pi$, so $\sum_i\varphi_i = \sum_i(\pi - \theta_i) = 2\pi$. Polygons and polyhedra obey one theorem: for a triangulated surface $M$ with boundary,
+
+$$\sum_{v \notin \partial M}\delta(v) + \sum_{v \in \partial M}(\pi - \theta_v) = 2\pi\chi$$
+
+where $\theta_v$ is the total angle at a boundary vertex. The boundary turning angles $\pi - \theta_v$ play the role of the geodesic curvature $\oint k_g\,ds$, and a flat polygon (a disk with $\chi = 1$ and no interior defects) gives back $\sum_i\varphi_i = 2\pi$.
+
+---
+
+## 🫧 2. Mean Curvature and the Cotan Laplacian
+
+### A. Where Mean Curvature Lives
+Thicken a cube of side $a$ by a distance $\varepsilon$. The faces add slabs, the twelve edges add quarter-cylinders and the eight corners add eighths of a ball, so the thickened cube has volume
+
+$$\mathcal{V}(\varepsilon) = a^3 + 6a^2\varepsilon + 3\pi a\,\varepsilon^2 + \frac{4\pi}{3}\varepsilon^3$$
+
+For a smooth convex body, **Steiner's formula** reads $\mathcal{V}(\varepsilon) = \mathcal{V} + \mathcal{A}\,\varepsilon + \varepsilon^2\iint H\,dA + \frac{\varepsilon^3}{3}\iint K\,dA$, with $H = \frac{1}{2}(\kappa_1 + \kappa_2)$; a ball of radius $r$ gives the coefficients $4\pi r^2$, $4\pi r$ and $\frac{4\pi}{3}$. Matching term by term: the area $6a^2$ lives on the faces; the mean-curvature term $3\pi a = 12\cdot\frac{1}{2}\cdot\frac{\pi}{2}\cdot a$ lives on the edges, each edge carrying $\frac{1}{2}\theta_e\ell_e$, where $\theta_e$ is the angle between the normals of its two faces and $\ell_e$ its length; and the Gaussian term $\frac{4\pi}{3} = \frac{1}{3}\cdot 8\cdot\frac{\pi}{2}$ lives at the corners, each corner carrying its defect.
+
+> 💡 **Intuition**: on a polyhedron, area lives on the faces, mean curvature on the edges and Gaussian curvature at the vertices.
+
+### B. The Cotan Laplacian
+On a triangle mesh a function is a list of values $f_i$ at the vertices, extended linearly over each triangle. Its Laplacian at the vertex $i$ is
+
+$$(\Delta f)_i = \frac{1}{2}\sum_{j \sim i}\big(\cot\alpha_{ij} + \cot\beta_{ij}\big)(f_j - f_i)$$
+
+> 📌 **Parameter Index**:
+> * $j \sim i$: the neighbours of $i$, i.e. the vertices joined to $i$ by an edge.
+> * $\alpha_{ij}, \beta_{ij}$: the two angles **opposite** the edge $ij$, one in each of the two triangles that share it (see the figure).
+> * $w_{ij} = \cot\alpha_{ij} + \cot\beta_{ij}$: the **cotan weight** of the edge.
+> * $A_i$: an area assigned to the vertex $i$ (one third of the surrounding triangles, or its Voronoi cell); $(\Delta f)_i/A_i$ approximates the smooth Laplacian at a point.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="30" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">THE COTAN WEIGHT OF AN EDGE</text>
+  <circle cx="160" cy="146.2" r="87" fill="none" stroke="rgba(148,163,184,0.55)" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <polygon points="75,165 245,165 185.5,63" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.6"/>
+  <polygon points="245,165 75,165 138.8,275.5" fill="rgba(168,85,247,0.12)" stroke="#a855f7" stroke-width="1.6"/>
+  <line x1="75" y1="165" x2="245" y2="165" stroke="#fbbf24" stroke-width="3.2"/>
+  <path d="M 167.9 79.3 A 24 24 0 0 0 197.6 83.7" fill="none" stroke="#f472b6" stroke-width="2"/>
+  <text x="179.9" y="105.6" fill="#f472b6" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">α</text>
+  <path d="M 155.4 258.2 A 24 24 0 0 0 126.8 254.7" fill="none" stroke="#c084fc" stroke-width="2"/>
+  <text x="143.3" y="242.8" fill="#c084fc" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">β</text>
+  <circle cx="75" cy="165" r="3.5" fill="#e2e8f0"/>
+  <circle cx="245" cy="165" r="3.5" fill="#e2e8f0"/>
+  <circle cx="185.5" cy="63" r="3.5" fill="#e2e8f0"/>
+  <circle cx="138.8" cy="275.5" r="3.5" fill="#e2e8f0"/>
+  <text x="65" y="170" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-style="italic" text-anchor="end">i</text>
+  <text x="255" y="170" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-style="italic">j</text>
+  <text x="193.5" y="55" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-style="italic">k</text>
+  <text x="148.8" y="287.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-style="italic">l</text>
+  <text x="316" y="74" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">w = cot α + cot β</text>
+  <text x="316" y="97" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">α, β: the angles opposite the edge</text>
+  <text x="316" y="131" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">here: α ≈ 78°, β ≈ 74°</text>
+  <text x="316" y="152" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">w ≈ 0.22 + 0.29 = 0.51</text>
+  <text x="316" y="186" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">w &gt; 0 ⇔ α + β &lt; π</text>
+  <text x="316" y="207" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">⇔ l lies outside the circle</text>
+  <text x="316" y="226" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">(a Delaunay edge)</text>
+  <rect x="308" y="246" width="214" height="54" rx="10" fill="rgba(251,191,36,0.08)" stroke="rgba(251,191,36,0.45)"/>
+  <text x="415" y="268" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">(Δf)(i) = ½ Σ w · (f(j) − f(i))</text>
+  <text x="415" y="288" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">sum over the neighbours j of i</text>
+</svg>
+</div>
+
+The formula has the familiar shape "weighted sum over the neighbours minus the centre", like the five-point stencil of finite differences. The weights come from the **Dirichlet energy** of the piecewise linear function, which Pinkall and Polthier wrote as a sum over all edges $ij$:
+
+$$E_D(f) = \frac{1}{2}\int_M\lvert\nabla f\rvert^2\,dA = \frac{1}{4}\sum_{ij}\big(\cot\alpha_{ij} + \cot\beta_{ij}\big)(f_i - f_j)^2$$
+
+Differentiating gives $(\Delta f)_i = -\partial E_D/\partial f_i$: the cotan Laplacian is minus the gradient of the Dirichlet energy, exactly as in the smooth case. The same matrix is the stiffness matrix of linear finite elements, so engineers and geometers compute with the same object.
+
+> 💡 **Delaunay test**: $\cot\alpha + \cot\beta = \frac{\sin(\alpha + \beta)}{\sin\alpha\,\sin\beta}$, so a weight is positive exactly when $\alpha + \beta < \pi$, which happens exactly when the fourth vertex lies outside the circumcircle of the other triangle: the edge is **Delaunay**. On a Delaunay mesh every value of a discrete harmonic function ($\Delta f = 0$) is a weighted average of its neighbours, so the maximum principle holds.
+
+### C. The Mean Curvature Normal
+Apply the Laplacian to the three coordinate functions, that is, to the vertex positions $p_i \in \mathbb{R}^3$. For a smooth surface $f$, with the conventions of this site (outward normal, so that a sphere of radius $r$ has $H = 1/r$),
+
+$$\Delta f = -2HN$$
+
+Check on the unit sphere: the [soap-film page](37_dg_variations_willmore.html) computed $\Delta z = -2z$, and there $f = N$ and $H = 1$. Since the gradient of area is $2HN$, this says that $-\Delta f$ is the direction in which area grows fastest. On a mesh the same statement is an exact formula for the gradient of the total area $\mathcal{A}$:
+
+$$\frac{\partial\mathcal{A}}{\partial p_i} = \frac{1}{2}\sum_{j \sim i}\big(\cot\alpha_{ij} + \cot\beta_{ij}\big)(p_i - p_j) = -(\Delta p)_i \approx 2H_iN_i\,A_i$$
+
+The vector $-(\Delta p)_i/A_i$ is the **discrete mean curvature normal**: its direction approximates the normal and its length $2\lvert H\rvert$. Many graphics texts orient $N$ or $H$ the other way and write $\Delta f = 2HN$; the convention-free statement is that $\Delta f$ is twice the mean curvature vector and points to the concave side.
+
+### D. Worked Example: Two Small Meshes
+> 💡 **Worked example (flat hexagon)**: six equilateral triangles surround the vertex $0$, all angles are $60^\circ$, and every spoke has $w = 2\cot 60^\circ = 2/\sqrt{3}$. Take $f = x^2 + y^2$ with unit spokes: $f_0 = 0$ and $f_j = 1$, so $(\Delta f)_0 = \frac{1}{2}\cdot\frac{2}{\sqrt{3}}\cdot 6 = 2\sqrt{3}$. The vertex area is one third of six triangles of area $\frac{\sqrt{3}}{4}$, so $A_0 = \frac{\sqrt{3}}{2}$ and $(\Delta f)_0/A_0 = 4$ — exactly the smooth $\Delta(x^2 + y^2) = 4$. For $f = x$ the neighbours cancel and $(\Delta f)_0 = 0$, as it must be for a linear function.
+
+> 💡 **Worked example (octahedron)**: inscribe the octahedron in the unit sphere and take the vertex $p_0 = (0, 0, 1)$ with neighbours $(\pm 1, 0, 0)$ and $(0, \pm 1, 0)$. All angles are $60^\circ$, so again $w = 2/\sqrt{3}$ and $\frac{\partial\mathcal{A}}{\partial p_0} = \frac{1}{\sqrt{3}}\sum_j(p_0 - p_j) = \frac{4}{\sqrt{3}}\,p_0$. Each face has area $\frac{\sqrt{3}}{2}$, so $A_0 = \frac{1}{3}\cdot 4\cdot\frac{\sqrt{3}}{2} = \frac{2}{\sqrt{3}}$ and $2H_0 = \frac{4/\sqrt{3}}{2/\sqrt{3}} = 2$. The estimate gives $H = 1$, the exact mean curvature of the unit sphere, while the defect estimate of §1.D gave $K \approx 1.81$. This is no accident: area grows like the square of the size, so for the tetrahedron, the octahedron and the icosahedron inscribed in the unit sphere the cotan estimate of $H$ is exactly $1$, while $\delta/A_v$ equals $4\pi$ divided by the area of the polyhedron.
+
+### E. Discrete Minimal Surfaces (Pinkall–Polthier 1993)
+Pinkall and Konrad Polthier defined a **discrete minimal surface** as a triangle mesh that is a critical point of its total area when the interior vertices move. By §2.C this means that at every interior vertex $i$
+
+$$\sum_{j \sim i}\big(\cot\alpha_{ij} + \cot\beta_{ij}\big)(p_i - p_j) = 0$$
+
+Each interior vertex sits at the cotan-weighted average of its neighbours: the discrete form of $H = 0$ ([soap films](37_dg_variations_willmore.html), [surfaces & curvature](35_dg_surfaces_curvature.html)). Their algorithm borrows the idea with which Douglas and Radó solved the Plateau problem, minimizing the Dirichlet energy instead of the area. Starting from a mesh $M_0$, it computes $M_{k+1}$ as the mesh that minimizes the Dirichlet energy of the map $M_k \to M_{k+1}$, with cotan weights taken from $M_k$; each step is a single linear system. Since the Dirichlet energy of a map is at least the area of its image, with equality for conformal maps,
+
+$$\mathcal{A}(M_k) = E_D(\mathrm{id}_{M_k}) \ge E_D(M_k \to M_{k+1}) \ge \mathcal{A}(M_{k+1})$$
+
+and the area decreases at every step. The same paper constructs discrete *conjugate* minimal surfaces, the discrete analogue of the classical pairing of the catenoid with the helicoid.
+
+---
+
+## 🧵 3. Discrete Curves and Elastic Rods
+
+### A. Turning Angles and Discrete Curvature
+A polyline has vertices $\gamma_0, \gamma_1, \dots$ and edges $e_i = \gamma_{i+1} - \gamma_i$ with unit tangents $t_i = e_i/\lvert e_i\rvert$. The tangents live on the edges, so the bending happens at the vertices: at the vertex $i$ the polyline turns by the angle $\varphi_i$ between $t_{i-1}$ and $t_i$. With $\ell_i = \frac{1}{2}(\lvert e_{i-1}\rvert + \lvert e_i\rvert)$, the length that the vertex $i$ "owns", three discrete curvatures are in common use:
+
+$$\kappa_i = \frac{\varphi_i}{\ell_i}, \qquad \kappa_i = \frac{2\sin(\varphi_i/2)}{\ell_i}, \qquad \kappa_i = \frac{2\tan(\varphi_i/2)}{\ell_i}$$
+
+All three agree for small angles, and each keeps a different smooth fact exactly. The first makes the total curvature equal to the total turning $\sum_i\varphi_i$ of §1.E. The second is the curvature of the circle through three consecutive vertices when the two edges have equal length. The third grows without bound as the polyline folds back on itself ($\varphi_i \to \pi$), and it is the one used for elastic rods below.
+
+> 💡 **Worked example**: a regular hexagon inscribed in a circle of radius $r$ has $\varphi_i = \pi/3$ and edges of length $r$. The three formulas give $1.047/r$, exactly $1/r$, and $1.155/r$, while the total turning is $6\cdot\frac{\pi}{3} = 2\pi$ in every case.
+
+### B. Parallel Transport Along a Polyline
+On a polyline the frames sit on the edges. To carry a normal vector from the edge $i-1$ to the edge $i$ without twisting it, rotate it by the **smallest rotation that takes $t_{i-1}$ to $t_i$**: the rotation $P_i$ about the axis $t_{i-1}\times t_i$ by the turning angle $\varphi_i$. This is discrete parallel transport, and iterating $u_i = P_iu_{i-1}$, $v_i = t_i\times u_i$ gives the discrete **parallel (Bishop) frame** $\{t_i, u_i, v_i\}$, the twin of the parallel normal fields of [space curves](34_dg_space_curves.html). As in the smooth case, a closed polyline has **holonomy**: the frame comes back rotated by an angle equal (mod $2\pi$) to the area enclosed by the polygon of tangents $t_0, t_1, \dots$ on the unit sphere. Nothing is approximated here: $P_i$ is exactly the parallel transport of the sphere along the great-circle arc from $t_{i-1}$ to $t_i$.
+
+### C. Discrete Elastic Rods (2008)
+Bergou, Wardetzky, Robinson, Audoly and Grinspun turned these ingredients into a simulator for thin elastic rods: a centreline polyline plus one **material frame** per edge. Bending is measured at each vertex by the **curvature binormal**
+
+$$(\kappa b)_i = \frac{2\,e_{i-1}\times e_i}{\lvert e_{i-1}\rvert\,\lvert e_i\rvert + e_{i-1}\cdot e_i}$$
+
+Since $\lvert e_{i-1}\times e_i\rvert = \lvert e_{i-1}\rvert\lvert e_i\rvert\sin\varphi_i$ and $e_{i-1}\cdot e_i = \lvert e_{i-1}\rvert\lvert e_i\rvert\cos\varphi_i$, its length is $\frac{2\sin\varphi_i}{1 + \cos\varphi_i} = 2\tan\frac{\varphi_i}{2}$: the third curvature above, integrated over the vertex. It points along the binormal of the plane of the two edges and is simply zero where the polyline is straight, although the binormal itself is undefined there. For an isotropic rod that is straight when relaxed, the **bending energy** is
+
+$$E_\kappa = \sum_i\frac{\alpha\,\lvert(\kappa b)_i\rvert^2}{\bar\ell_i}, \qquad \bar\ell_i = \lvert\bar e_{i-1}\rvert + \lvert\bar e_i\rvert$$
+
+> 📌 **Parameter Index**:
+> * $\alpha$: the bending stiffness of the rod.
+> * $\bar e_i$: the edges in the rest state; the rod does not stretch, so their lengths never change, and $\bar\ell_i/2$ is the length assigned to the vertex $i$.
+> * $(\kappa b)_i/(\bar\ell_i/2)$: the pointwise curvature vector; squaring it and multiplying by $\frac{\alpha}{2}$ and by the length $\bar\ell_i/2$ gives the term of the sum.
+
+So $E_\kappa$ is the discrete form of $\frac{\alpha}{2}\int\kappa^2\,ds = \alpha B$, the bending energy of [elastic curves](32_dg_curves_elastica.html). Check on a regular $n$-gon of radius $1$: the sum equals $\alpha\,\frac{n\tan^2(\pi/n)}{\sin(\pi/n)}$, which is $4\alpha$ for the hexagon and $3.144\alpha$ for $n = 100$, and it tends to $\pi\alpha$, the bending energy of the unit circle.
+
+**Twist.** The material frame on the edge $i$ is the Bishop frame turned about the tangent by an angle $\theta_i$: $m_1 = \cos\theta_i\,u_i + \sin\theta_i\,v_i$. Because the Bishop frame does not twist at all, the twist is simply the change of this angle from edge to edge, and the **twisting energy** is
+
+$$E_\theta = \sum_i\frac{\beta\,(\theta_i - \theta_{i-1})^2}{\bar\ell_i}$$
+
+with the twisting stiffness $\beta$. It is the discrete form of $\frac{\beta}{2}\int\tau^2\,ds$, the total squared torsion of a framed curve on the [space-curves page](34_dg_space_curves.html). Twist waves travel much faster than bending waves, so the method keeps the angles $\theta_i$ at the minimum of the energy at every instant. For a rod that is isotropic and straight at rest, with clamped ends, the twist then spreads out evenly — the discrete version of the remark on that page that the cheapest way to twist is uniformly.
+
+### D. Hair, Threads and Cloth
+The preface of Pinkall & Gross names "the modeling of hair for computer-generated imagery" as an application of elastic curves and cites exactly this paper. Rod models of this kind animate hair, ropes, threads and knots in computer graphics, and the paper itself reproduces laboratory experiments with twisted rods. Cloth and other thin shells are treated the same way one dimension higher: their bending energy is a weighted sum over the edges of the squared change of the angle between neighbouring triangles.
+
+---
+
+## ⭕ 4. Discrete Conformal Geometry
+
+### A. Circle Packings and the Koebe–Andreev–Thurston Theorem
+A conformal map sends infinitesimal circles to infinitesimal circles. **Circle packings** take this literally, with finite circles. The **contact graph** of a packing has one vertex for each circle and one edge for each pair of touching circles.
+
+> 🎯 **Koebe–Andreev–Thurston theorem**: for every triangulation of the sphere there is a packing of circles on the sphere whose contact graph is the edge graph of the triangulation, and it is unique up to Möbius transformations and reflections.
+
+Paul Koebe proved it in 1936. William Thurston rediscovered it in the late 1970s as a consequence of E. M. Andreev's 1970 theorem on polyhedra in hyperbolic space ([Thurston's geometries](07_thurston_geometries.html)). The combinatorics alone fix the shape of the packing, up to the symmetries of the sphere.
+
+### B. Thurston's Conjecture and the Rodin–Sullivan Theorem
+At a 1985 conference celebrating the proof of the Bieberbach conjecture, Thurston proposed to compute the Riemann map of a simply connected domain $\Omega$ onto the unit disk with circles:
+
+1. fill $\Omega$ with the circles of radius $\varepsilon$ of the regular hexagonal packing;
+2. using the theorem above, find the packing of the unit disk with the same contact graph whose outer circles touch the unit circle;
+3. send each centre to the corresponding centre and extend linearly over the triangles; call this map $f_\varepsilon$.
+
+Burton Rodin and Dennis Sullivan proved in 1987 that $f_\varepsilon$ converges to the Riemann map, uniformly on compact subsets, as $\varepsilon \to 0$. A purely combinatorial construction thus recovers one of the central theorems of complex analysis ([residues & contour integrals](39_residues_contours.html)).
+
+> 💡 **Intuition**: small circles that stay circles are the discrete form of "angles are preserved", and the regular hexagonal packing is rigid, so the only freedom left in the limit is the conformal one.
+
+### C. Conformally Equivalent Triangle Meshes
+Circle packings carry only radii, while a triangle mesh has its own edge lengths. Feng Luo (2004), and Springborn, Schröder and Pinkall (2008) in a form built for computation, call two meshes with the same combinatorics **discretely conformally equivalent** if there are numbers $u_i$ at the vertices with
+
+$$\tilde\ell_{ij} = e^{(u_i + u_j)/2}\,\ell_{ij}$$
+
+This is the discrete version of the smooth conformal change $\tilde g = e^{2u}g$, which stretches lengths by $e^u$: on a mesh each edge is stretched by the geometric mean $e^{u_i/2}e^{u_j/2}$ of the factors at its two ends. The scale factors cancel in the **length cross-ratio** of an interior edge $ij$ with neighbouring triangles $ijk$ and $jil$,
+
+$$c_{ij} = \frac{\ell_{il}\,\ell_{jk}}{\ell_{lj}\,\ell_{ki}}$$
+
+because each vertex appears once in the numerator and once in the denominator.
+
+**Flattening.** To map a surface conformally to the plane, look for scale factors that make the angle sum $2\pi$ at every interior vertex. To first order the defects change by the cotan Laplacian of the scale factors,
+
+$$\tilde\delta_i \approx \delta_i - (\Delta u)_i \qquad \longleftrightarrow \qquad e^{2u}\tilde K = K - \Delta u$$
+
+the discrete twin of the smooth formula on the right, so linearized flattening is the Poisson equation $\Delta u = \delta$. Springborn, Schröder and Pinkall went further and found an explicit **convex** energy of the $u_i$ whose minimizer has exactly the prescribed angle sums and whose Hessian is the cotan Laplace matrix, so the nonlinear problem can be solved reliably by convex optimization. A closed surface must be cut open before it can lie flat, and Gauss–Bonnet says that its total curvature $2\pi\chi$ has to go somewhere: they collect it at a few **cone points**, placed automatically to reduce distortion, and flatten the rest.
+
+### D. Discrete Ricci Flow (Chow–Luo 2003)
+Bennett Chow and Feng Luo built a discrete version of Hamilton's Ricci flow $\partial_t g = -2Kg$ from the [Perelman page](08_perelman_poincare.html). Put a circle of radius $r_i$ at each vertex and give each edge the length $r_i + r_j$, so that every triangle joins the centres of three mutually touching circles. The **combinatorial Ricci flow** is
+
+$$\frac{dr_i}{dt} = -\delta_i\,r_i \quad\Longleftrightarrow\quad \frac{d}{dt}\log r_i = -\delta_i$$
+
+the twin of the smooth flow, which for $g = e^{2u}g_0$ reads $\partial_t u = -K$. Shrinking the circle at a vertex opens up the angles there, so vertices with too much curvature lose it and vertices with too little gain it, like heat spreading out. Chow and Luo proved that the normalized flow, with the average curvature $2\pi\chi/V$ subtracted, exists for all time and converges exponentially fast to the circle packing of constant curvature whenever such a packing exists; with hyperbolic triangles on a surface with $\chi < 0$ it converges to a hyperbolic metric with angle sum $2\pi$ at every vertex. This gave a new proof of Thurston's circle packing theorem and a new algorithm for computing packings.
+
+---
+
+## 🛠️ 5. Applications
+
+### A. Texture Mapping and Parametrization
+To paint a flat image onto a 3D model, every vertex needs coordinates in the plane. Conformal maps are the natural choice: they turn small squares into small squares, so a checkerboard texture is scaled but not sheared. **Least squares conformal maps** (Lévy, Petitjean, Ray and Maillot, 2002) solve the Cauchy–Riemann equations in the least-squares sense with one sparse linear system, whose matrix away from the boundary is the cotan Laplacian; the method of §4.C is exactly conformal in the discrete sense and handles cone points. Gauss–Bonnet explains the seams: the total defect $2\pi\chi$ must end up on the cuts or at the cones.
+
+### B. 3D Printing and Freeform Architecture
+* **3D printing and scanning**: printers read triangle meshes (the common STL format is nothing but a list of triangles). Scanned meshes are noisy, and they are smoothed by discrete mean curvature flow $\dot p = \Delta p$, which moves every vertex by $-2HN$ and flattens small bumps fastest (implicit fairing: Desbrun, Meyer, Schröder and Barr, 1999).
+* **Freeform architecture**: curved glass roofs and façades are assembled from flat panels, because flat glass is far cheaper than bent glass. Triangles are always flat, but at a typical node six beams meet and a triangle mesh has about $3V$ edges; a quad mesh needs only four beams per node and about $2V$ edges, yet a quad is flat only if its four corners are coplanar. **Planar quad meshes** are the discrete versions of conjugate curve networks on a surface, and **conical meshes** (Liu, Pottmann, Wallner, Yang and Wang, 2006) follow the curvature lines and have offset meshes at constant distance, which multi-layer constructions of glass and steel need.
+
+### C. Brain-Surface Flattening
+The cerebral cortex is a thin sheet crumpled into the skull, and most of it is hidden inside the folds. To see it and to compare brains, neuroscientists map each hemisphere conformally onto a sphere or a disk: angles, and with them the local shapes of the folds, are preserved, while areas are distorted in a controlled way. For a surface of genus $0$ such a map exists by the uniformization theorem. Angenent, Haker, Tannenbaum and Kikinis (1999) computed it from a linear system with the finite-element Laplacian, and Hurdal and Stephenson (2004) with circle packings (§4.A–B).
+
+### D. Physically Based Animation
+Physics engines for film and games store bodies as meshes and polylines and compute forces as gradients of discrete energies: stretching from edge lengths, bending of rods from the curvature binormals of §3.C, bending of cloth from the angles between neighbouring triangles, twisting from the Bishop-frame angles. Each energy depends only on the shape, so it does not change under rigid motions; by Noether's theorem the resulting forces conserve total momentum and angular momentum ([math toolbox](30_qm_math_toolbox.html)).
+
+> 💡 **One matrix everywhere**: the same cotan Laplacian smooths scanned meshes, computes minimal surfaces, flattens textures and brains, and even measures distances: the heat method (Crane, Weischedel and Wardetzky, 2013) lets heat spread for a short time and then solves a Poisson equation, both with the cotan matrix.
+
+---
+
+## 📊 6. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Angle defect | $\delta(v) = 2\pi - \sum_j\theta_j$ | Gaussian curvature concentrated at a vertex |
+| Discrete Gauss–Bonnet | $\sum_v\delta(v) = 2\pi(V - E + F)$ | exact for every closed mesh; Descartes: $4\pi$ |
+| Polygons | $\sum_i\varphi_i = 2\pi n$ | turning angles count the winding number |
+| Where curvature lives | $\frac{1}{2}\theta_e\ell_e$ on edges, $\delta(v)$ at vertices | mean and Gaussian curvature of a polyhedron |
+| Cotan Laplacian | $(\Delta f)_i = \frac{1}{2}\sum_{j \sim i}(\cot\alpha_{ij} + \cot\beta_{ij})(f_j - f_i)$ | minus the gradient of the Dirichlet energy |
+| Mean curvature normal | $\frac{\partial\mathcal{A}}{\partial p_i} = -(\Delta p)_i \approx 2H_iN_iA_i$ | zero for discrete minimal surfaces |
+| Curvature binormal | $\lvert(\kappa b)_i\rvert = 2\tan\frac{\varphi_i}{2}$ | integrated curvature of a rod |
+| Rod energies | $E_\kappa = \sum_i\frac{\alpha\lvert(\kappa b)_i\rvert^2}{\bar\ell_i}$, $E_\theta = \sum_i\frac{\beta(\theta_i - \theta_{i-1})^2}{\bar\ell_i}$ | bending and twisting |
+| Circle packings | contact graph = triangulation | Koebe–Andreev–Thurston; Rodin–Sullivan |
+| Discrete conformal maps | $\tilde\ell_{ij} = e^{(u_i + u_j)/2}\ell_{ij}$ | scale factors at the vertices |
+| Combinatorial Ricci flow | $\frac{d}{dt}\log r_i = -\delta_i$ | Chow–Luo: exponential convergence |
+
+---
+
+## 🧪 7. Check Your Understanding
+
+* What is the angle defect at a vertex of a regular tetrahedron, and what is the total? — *Three equilateral triangles meet, so $\delta = 2\pi - 3\cdot\frac{\pi}{3} = \pi$; the four vertices give $4\cdot\pi = 4\pi = 2\pi\cdot 2$.*
+* Check the discrete Gauss–Bonnet theorem for the cube. — *Each of the $8$ corners has $\delta = \frac{\pi}{2}$, which gives $4\pi$; and $V - E + F = 8 - 12 + 6 = 2$, so $2\pi\chi = 4\pi$ as well.*
+* A soccer ball (truncated icosahedron) has $60$ vertices, each shared by one regular pentagon and two regular hexagons. What is the defect at each vertex? — *$\delta = 2\pi - \big(\frac{3\pi}{5} + 2\cdot\frac{2\pi}{3}\big) = \frac{\pi}{15}$, that is $12^\circ$, and $60\cdot\frac{\pi}{15} = 4\pi$.*
+* A square picture frame (a $3 \times 3 \times 1$ block with a $1 \times 1$ square hole) is a polyhedral torus. Find its defects. — *The $8$ outer corners have $\delta = \frac{\pi}{2}$. At each of the $8$ inner corners the top or bottom face contributes $\frac{3\pi}{2}$ and two walls contribute $\frac{\pi}{2}$ each, so $\delta = 2\pi - \frac{5\pi}{2} = -\frac{\pi}{2}$. The total is $8\cdot\frac{\pi}{2} - 8\cdot\frac{\pi}{2} = 0 = 2\pi\chi$ for the torus.*
+* In a right isosceles triangle, which cotangents enter the weights of its edges, and what does the cotan Laplacian become on a grid of unit squares, each cut by a diagonal in the same direction? — *The hypotenuse faces the right angle, $\cot 90^\circ = 0$, and each leg faces a $45^\circ$ angle, $\cot 45^\circ = 1$. On the grid every diagonal gets $w = 0 + 0 = 0$ and every horizontal or vertical edge $w = 1 + 1 = 2$, so $(\Delta f)_0 = f_1 + f_2 + f_3 + f_4 - 4f_0$ over the four axis neighbours: the classical five-point stencil, with vertex area $A_0 = 1$.*
+* A polyline turns by a right angle at the vertex $i$, between two edges of length $1$. Find $\lvert(\kappa b)_i\rvert$ and the bending energy stored at $i$. — *$\lvert(\kappa b)_i\rvert = 2\tan 45^\circ = 2$ and $\bar\ell_i = 2$, so the vertex stores $\alpha\cdot\frac{4}{2} = 2\alpha$.*
+
+> 🔗 **Connections on this site**: [Gauss–Bonnet](06_gauss_bonnet.html) · [Thurston's geometries](07_thurston_geometries.html) · [Perelman & Ricci flow](08_perelman_poincare.html) · [Elastic curves](32_dg_curves_elastica.html) · [Plane curves](33_dg_plane_curves.html) · [Space curves](34_dg_space_curves.html) · [Surfaces & curvature](35_dg_surfaces_curvature.html) · [Gauss–Bonnet & closed surfaces](36_dg_gauss_bonnet_closed.html) · [Soap films & Willmore surfaces](37_dg_variations_willmore.html) · [Residues & contour integrals](39_residues_contours.html).
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🔺 Дискретна диференцијална геометрија: како софтвер рачуна кривину
+
+> 🧭 **Део V · Мостови** — како глатка кривина из дела IV постаје формуле које рачунар израчунава на мрежама, изломљеним линијама и паковањима кругова. Почните од [мапе мостова](43_bridges_map.html).
+
+Рачунар никада не види глатку површ: види списак тачака слепљених у троуглове, изломљену линију или неколико хиљада кругова. **Дискретна диференцијална геометрија** тражи формуле на таквим објектима које *теореме* глатке теорије чувају тачно, а не само приближно: Гаус–Бонеову теорему, прву варијацију површине, паралелни пренос, конформна пресликавања. Улрих Пинкал (Ulrich Pinkall), коаутор књиге на којој почива [део IV](31_dg_map.html), један је од пионира ове области. Ова страница показује како се глатке идеје из дела IV претварају у шачицу формула које раде у програмима за бојење текстура, симулаторима косе и софтверу за мапирање мозга.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Мрежа троуглова**: темена, ивице и троуглови слепљени ивицу уз ивицу; њена Ојлерова карактеристика $\chi = V - E + F$ износи $2$ за сферу и $0$ за торус.
+* **Угаони дефект** $\delta(v)$: колико углови око темена недостају до пуног обрта $2\pi$ — дискретна Гаусова кривина.
+* **Котангенс** $\cot\alpha = \cos\alpha/\sin\alpha$: $\cot 90^\circ = 0$, $\cot 60^\circ = 1/\sqrt{3}$, $\cot 45^\circ = 1$, а за тупе углове је негативан.
+* **Лапласијан и Дирихлеова (Dirichlet) енергија**: $\Delta f$ пореди вредност функције $f$ у тачки са њеним просеком у околини, а $E_D(f) = \frac{1}{2}\int\lvert\nabla f\rvert^2\,dA$ мери колико се $f$ мења; њихове верзије на површима налазе се на [страници о сапунским опнама](37_dg_variations_willmore.html).
+* **Изломљене линије и репери**: криве састављене од правих ивица, са ортонормираним репером придруженим свакој ивици (глатки репери: [просторне криве](34_dg_space_curves.html)).
+* **Конформно пресликавање**: пресликавање које чува углове; у околини сваке тачке само ротира и скалира, фактором $e^u$.
+* **Паковање кругова**: скуп кругова са дисјунктним унутрашњостима у коме се додирују унапред задати парови.
+
+---
+
+## 🔺 1. Кривина живи у теменима
+
+### А. Угаони дефект
+Мрежа троуглова је равна унутар сваког троугла, а и преко сваке ивице: лист папира пресавијен дуж прегиба остаје унутрашње раван. Сва Гаусова кривина сабијена је у темена. Да бисмо је измерили, исечемо стране које се састају у темену $v$ и положимо их у раван око једне тачке. Њихови углови $\theta_1, \dots, \theta_k$ у темену $v$ скоро никад не попуњавају тачно пун обрт, а оно што недостаје јесте **угаони дефект**
+
+$$\delta(v) = 2\pi - \sum_{j=1}^{k}\theta_j$$
+
+> 📌 **Индекс параметара**:
+> * $v$: теме мреже; $k$: број страна које се састају у $v$.
+> * $\theta_j$: угао $j$-те стране у њеном темену $v$, у радијанима.
+> * $\delta(v)$: угаони дефект; то је *интегрисана* кривина, један број по темену, а не кривина по јединици површине.
+
+> 💡 **Интуиција**: развијте стране око темена у раван: исечак који недостаје *јесте* кривина. Процеп ($\delta > 0$) се затвара у конус, као на сфери; тачно уклапање ($\delta = 0$) значи равно; преклапање ($\delta < 0$) значи превише материјала, који мора да се набора у седло.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="30" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">РАЗВИЈЕНЕ ЗВЕЗДЕ ТЕМЕНА</text>
+  <text x="516" y="30" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">δ(v) = 2π − Σ θ</text>
+  <text x="82" y="76" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">теме коцке</text>
+  <polygon points="82,150 53.7,121.7 25.4,150 53.7,178.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="82,150 53.7,178.3 82,206.6 110.3,178.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="82,150 110.3,178.3 138.6,150 110.3,121.7" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <path d="M 96.1 135.9 A 20 20 0 0 0 67.9 135.9" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 3"/>
+  <text x="82" y="121" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">90°</text>
+  <circle cx="82" cy="150" r="3" fill="#e2e8f0"/>
+  <text x="82" y="238" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">3 × 90° = 270°</text>
+  <text x="82" y="260" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13.5" font-weight="bold" text-anchor="middle">δ = π/2</text>
+  <text x="210" y="76" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">икосаедар</text>
+  <polygon points="210,150 185,106.7 160,150" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="210,150 160,150 185,193.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="210,150 185,193.3 235,193.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="210,150 235,193.3 260,150" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="210,150 260,150 235,106.7" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <path d="M 220 132.7 A 20 20 0 0 0 200 132.7" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 3"/>
+  <text x="210" y="121" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">60°</text>
+  <circle cx="210" cy="150" r="3" fill="#e2e8f0"/>
+  <text x="210" y="238" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">5 × 60° = 300°</text>
+  <text x="210" y="260" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13.5" font-weight="bold" text-anchor="middle">δ = π/3</text>
+  <text x="335" y="76" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">раван</text>
+  <polygon points="335,150 385,150 360,106.7" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="335,150 360,106.7 310,106.7" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="335,150 310,106.7 285,150" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="335,150 285,150 310,193.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="335,150 310,193.3 360,193.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="335,150 360,193.3 385,150" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <circle cx="335" cy="150" r="3" fill="#e2e8f0"/>
+  <text x="335" y="238" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">6 × 60° = 360°</text>
+  <text x="335" y="260" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13.5" font-weight="bold" text-anchor="middle">δ = 0</text>
+  <text x="460" y="76" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">седло</text>
+  <polygon points="460,150 485,106.7 435,106.7" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="460,150 435,106.7 410,150" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="460,150 410,150 435,193.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="460,150 435,193.3 485,193.3" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="460,150 485,193.3 510,150" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="460,150 510,150 485,106.7" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+  <polygon points="460,150 485,106.7 435,106.7" fill="rgba(244,114,182,0.45)" stroke="#f472b6" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <path d="M 470 132.7 A 20 20 0 0 0 450 132.7" fill="none" stroke="#fdf2f8" stroke-width="2"/>
+  <text x="460" y="121" fill="#fdf2f8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">60°</text>
+  <circle cx="460" cy="150" r="3" fill="#e2e8f0"/>
+  <text x="460" y="238" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">7 × 60° = 420°</text>
+  <text x="460" y="260" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13.5" font-weight="bold" text-anchor="middle">δ = −π/3</text>
+  <text x="270" y="298" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">процеп ⇒ δ &gt; 0   ·   тачно уклапање ⇒ δ = 0   ·   преклоп ⇒ δ &lt; 0</text>
+</svg>
+</div>
+
+### Б. Три темена, три знака
+* **Теме коцке**: састају се три квадрата, па је $\delta = 2\pi - 3\cdot\frac{\pi}{2} = \frac{\pi}{2}$, процеп од $90^\circ$.
+* **Икосаедар**: пет једнакостраничних троуглова, па је $\delta = 2\pi - 5\cdot\frac{\pi}{3} = \frac{\pi}{3}$.
+* **Седло**: седам једнакостраничних троуглова, па је $\delta = 2\pi - 7\cdot\frac{\pi}{3} = -\frac{\pi}{3}$. Седам таквих троуглова не може да легне у раван; у простору образују таласасту крагну која се савија горе-доле као седло. Хеклани модели хиперболичке равни користе исти трик: сваки ред добија више петљи него што би стало у раван диск.
+
+### В. Декартова теорема и дискретна Гаус–Бонеова теорема
+Саберите дефекте целог полиедра: коцка даје $8\cdot\frac{\pi}{2} = 4\pi$, а икосаедар $12\cdot\frac{\pi}{3} = 4\pi$. То није случајност.
+
+> 🎯 **Декартова теорема**: угаони дефекти конвексног полиедра сабирају се у $4\pi$ (тј. $720^\circ$).
+
+Рене Декарт (René Descartes) записао ју је око 1630. у кратком рукопису који је сачуван само захваљујући препису који је Лајбниц (Leibniz) начинио 1676. Савремена верзија важи за сваку затворену површ састављену од троуглова, конвексну или не:
+
+> 🎯 **Дискретна Гаус–Бонеова теорема**: за сваку затворену триангулисану површ са $V$ темена, $E$ ивица и $F$ троуглова
+> $$\sum_{v}\delta(v) = 2\pi\chi = 2\pi(V - E + F)$$
+
+**Доказ пребројавањем.** Углови сваког троугла сабирају се у $\pi$, па се сви углови мреже сабирају у $\pi F$, и $\sum_v\delta(v) = 2\pi V - \pi F$. Сваки троугао има три ивице и свака ивица припада двама троугловима, па је $3F = 2E$ и зато $\pi F = 3\pi F - 2\pi F = 2\pi E - 2\pi F$. Заменом,
+
+$$\sum_{v}\delta(v) = 2\pi V - 2\pi E + 2\pi F = 2\pi\chi \qquad \blacksquare$$
+
+Многоугаоне стране са $n$ темена понашају се исто, јер им се углови сабирају у $(n - 2)\pi$. Упоредите глатку теорему $\iint_M K\,dA = 2\pi\chi(M)$ са [странице о Гаус–Бонеовој теореми](06_gauss_bonnet.html) и из [затворених површи](36_dg_gauss_bonnet_closed.html): дискретна верзија није апроксимација него **тачан идентитет** за сваку мрежу, ма колико груба била. Померање једног темена мења дефекте у њему и у његовим суседима, али никада њихов збир.
+
+> 💡 **Интуиција**: топологија одређује буџет кривине од $2\pi\chi$; геометрија само одлучује у којим теменима ће он бити потрошен.
+
+### Г. Зашто је дефект права кривина
+* **То је површина Гаусове слике.** У конвексном темену спољашње јединичне нормале околних страна разапињу мали сферни многоугао. Његови углови су $\pi - \theta_j$, па формула за површину сферног многоугла даје $\sum_j(\pi - \theta_j) - (k - 2)\pi = \delta(v)$ — баш као што глатко Гаусово пресликавање мери $\iint K\,dA$ површином ([површи и кривина](35_dg_surfaces_curvature.html)).
+* **Кривина у тачки.** Дељењем површином $A_v$ придруженом темену, на пример трећином површина околних троуглова, добија се $K(v) \approx \delta(v)/A_v$. За октаедар уписан у јединичну сферу је $\delta = 2\pi/3$ и $A_v = 2/\sqrt{3}$, па је $K \approx \pi/\sqrt{3} \approx 1.81$ уместо $1$: на грубој мрежи вредности у тачкама су грубе, али је збир $6\cdot\frac{2\pi}{3} = 4\pi$ тачан.
+* **Развојне мреже.** Ако свако унутрашње теме има $\delta = 0$, мрежа је унутрашње равна, и њен просто повезан део може се развити у раван без истезања (можда уз самопреклапање). Тако се пројектују кројеви за лим, папир и тканину.
+
+### Д. Многоуглови: кривина у теменима
+Затворени многоугао је прав дуж својих страница, па му кривина седи у теменима. Са означеним **угловима скретања** $\varphi_i$ (спољашњим угловима, позитивним при скретању улево),
+
+$$\sum_{i}\varphi_i = 2\pi n$$
+
+где је $n$ тангентни број намотаја — дискретни близанац формуле $\int\kappa\,ds = 2\pi n$ за [равне криве](33_dg_plane_curves.html). За конвексан многоугао са $m$ темена унутрашњи углови сабирају се у $(m - 2)\pi$, па је $\sum_i\varphi_i = \sum_i(\pi - \theta_i) = 2\pi$. Многоуглови и полиедри поштују једну исту теорему: за триангулисану површ $M$ са границом
+
+$$\sum_{v \notin \partial M}\delta(v) + \sum_{v \in \partial M}(\pi - \theta_v) = 2\pi\chi$$
+
+где је $\theta_v$ укупан угао у граничном темену. Гранични углови скретања $\pi - \theta_v$ играју улогу геодезијске кривине $\oint k_g\,ds$, а раван многоугао (диск са $\chi = 1$ и без унутрашњих дефеката) враћа $\sum_i\varphi_i = 2\pi$.
+
+---
+
+## 🫧 2. Средња кривина и котангенсни лапласијан
+
+### А. Где живи средња кривина
+Задебљајте коцку странице $a$ за растојање $\varepsilon$. Стране додају плоче, дванаест ивица додаје четвртине ваљака, а осам темена осмине лопте, па задебљана коцка има запремину
+
+$$\mathcal{V}(\varepsilon) = a^3 + 6a^2\varepsilon + 3\pi a\,\varepsilon^2 + \frac{4\pi}{3}\varepsilon^3$$
+
+За глатко конвексно тело **Штајнерова (Steiner) формула** гласи $\mathcal{V}(\varepsilon) = \mathcal{V} + \mathcal{A}\,\varepsilon + \varepsilon^2\iint H\,dA + \frac{\varepsilon^3}{3}\iint K\,dA$, где је $H = \frac{1}{2}(\kappa_1 + \kappa_2)$; лопта полупречника $r$ даје коефицијенте $4\pi r^2$, $4\pi r$ и $\frac{4\pi}{3}$. Поређење члан по члан: површина $6a^2$ живи на странама; члан средње кривине $3\pi a = 12\cdot\frac{1}{2}\cdot\frac{\pi}{2}\cdot a$ живи на ивицама, при чему свака ивица носи $\frac{1}{2}\theta_e\ell_e$, где је $\theta_e$ угао између нормала њених двеју страна, а $\ell_e$ њена дужина; Гаусов члан $\frac{4\pi}{3} = \frac{1}{3}\cdot 8\cdot\frac{\pi}{2}$ живи у теменима, а свако теме носи свој дефект.
+
+> 💡 **Интуиција**: на полиедру површина живи на странама, средња кривина на ивицама, а Гаусова кривина у теменима.
+
+### Б. Котангенсни лапласијан
+На мрежи троуглова функција је списак вредности $f_i$ у теменима, линеарно продужен преко сваког троугла. Њен лапласијан у темену $i$ је
+
+$$(\Delta f)_i = \frac{1}{2}\sum_{j \sim i}\big(\cot\alpha_{ij} + \cot\beta_{ij}\big)(f_j - f_i)$$
+
+> 📌 **Индекс параметара**:
+> * $j \sim i$: суседи темена $i$, тј. темена спојена са $i$ ивицом.
+> * $\alpha_{ij}, \beta_{ij}$: два угла **наспрам** ивице $ij$, по један у сваком од два троугла који је деле (погледајте слику).
+> * $w_{ij} = \cot\alpha_{ij} + \cot\beta_{ij}$: **котангенсна тежина** ивице.
+> * $A_i$: површина придружена темену $i$ (трећина околних троуглова или његова Воронојева (Voronoi) ћелија); $(\Delta f)_i/A_i$ апроксимира глатки лапласијан у тачки.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="30" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">КОТАНГЕНСНА ТЕЖИНА ИВИЦЕ</text>
+  <circle cx="160" cy="146.2" r="87" fill="none" stroke="rgba(148,163,184,0.55)" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <polygon points="75,165 245,165 185.5,63" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.6"/>
+  <polygon points="245,165 75,165 138.8,275.5" fill="rgba(168,85,247,0.12)" stroke="#a855f7" stroke-width="1.6"/>
+  <line x1="75" y1="165" x2="245" y2="165" stroke="#fbbf24" stroke-width="3.2"/>
+  <path d="M 167.9 79.3 A 24 24 0 0 0 197.6 83.7" fill="none" stroke="#f472b6" stroke-width="2"/>
+  <text x="179.9" y="105.6" fill="#f472b6" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">α</text>
+  <path d="M 155.4 258.2 A 24 24 0 0 0 126.8 254.7" fill="none" stroke="#c084fc" stroke-width="2"/>
+  <text x="143.3" y="242.8" fill="#c084fc" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">β</text>
+  <circle cx="75" cy="165" r="3.5" fill="#e2e8f0"/>
+  <circle cx="245" cy="165" r="3.5" fill="#e2e8f0"/>
+  <circle cx="185.5" cy="63" r="3.5" fill="#e2e8f0"/>
+  <circle cx="138.8" cy="275.5" r="3.5" fill="#e2e8f0"/>
+  <text x="65" y="170" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-style="italic" text-anchor="end">i</text>
+  <text x="255" y="170" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-style="italic">j</text>
+  <text x="193.5" y="55" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-style="italic">k</text>
+  <text x="148.8" y="287.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-style="italic">l</text>
+  <text x="316" y="74" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">w = cot α + cot β</text>
+  <text x="316" y="97" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">α, β: углови наспрам ивице</text>
+  <text x="316" y="131" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">овде: α ≈ 78°, β ≈ 74°</text>
+  <text x="316" y="152" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">w ≈ 0,22 + 0,29 = 0,51</text>
+  <text x="316" y="186" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">w &gt; 0 ⇔ α + β &lt; π</text>
+  <text x="316" y="207" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">⇔ l је изван кружнице</text>
+  <text x="316" y="226" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">(Делонеова ивица)</text>
+  <rect x="308" y="246" width="214" height="54" rx="10" fill="rgba(251,191,36,0.08)" stroke="rgba(251,191,36,0.45)"/>
+  <text x="415" y="268" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">(Δf)(i) = ½ Σ w · (f(j) − f(i))</text>
+  <text x="415" y="288" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">збир по суседима j темена i</text>
+</svg>
+</div>
+
+Формула има познати облик „тежински збир по суседима минус центар“, као шема од пет тачака код коначних разлика. Тежине потичу из **Дирихлеове енергије** део по део линеарне функције, коју су Пинкал и Полтир (Polthier) записали као збир по свим ивицама $ij$:
+
+$$E_D(f) = \frac{1}{2}\int_M\lvert\nabla f\rvert^2\,dA = \frac{1}{4}\sum_{ij}\big(\cot\alpha_{ij} + \cot\beta_{ij}\big)(f_i - f_j)^2$$
+
+Диференцирањем се добија $(\Delta f)_i = -\partial E_D/\partial f_i$: котангенсни лапласијан је минус градијент Дирихлеове енергије, тачно као у глатком случају. Иста матрица је матрица крутости линеарних коначних елемената, па инжењери и геометри рачунају са истим објектом.
+
+> 💡 **Делонеов тест**: $\cot\alpha + \cot\beta = \frac{\sin(\alpha + \beta)}{\sin\alpha\,\sin\beta}$, па је тежина позитивна тачно када је $\alpha + \beta < \pi$, што се дешава тачно када четврто теме лежи изван описане кружнице другог троугла: ивица је **Делонеова (Delaunay)**. На Делонеовој мрежи свака вредност дискретне хармонијске функције ($\Delta f = 0$) је тежински просек вредности у суседима, па важи принцип максимума.
+
+### В. Нормала средње кривине
+Применимо лапласијан на три координатне функције, то јест на положаје темена $p_i \in \mathbb{R}^3$. За глатку површ $f$, уз конвенције овог сајта (спољашња нормала, тако да сфера полупречника $r$ има $H = 1/r$),
+
+$$\Delta f = -2HN$$
+
+Провера на јединичној сфери: [страница о сапунским опнама](37_dg_variations_willmore.html) израчунала је $\Delta z = -2z$, а тамо је $f = N$ и $H = 1$. Пошто је градијент површине $2HN$, ово каже да је $-\Delta f$ смер у коме површина најбрже расте. На мрежи је исто тврђење тачна формула за градијент укупне површине $\mathcal{A}$:
+
+$$\frac{\partial\mathcal{A}}{\partial p_i} = \frac{1}{2}\sum_{j \sim i}\big(\cot\alpha_{ij} + \cot\beta_{ij}\big)(p_i - p_j) = -(\Delta p)_i \approx 2H_iN_i\,A_i$$
+
+Вектор $-(\Delta p)_i/A_i$ је **дискретна нормала средње кривине**: његов правац апроксимира нормалу, а дужина је $2\lvert H\rvert$. Многи текстови из рачунарске графике оријентишу $N$ или $H$ супротно и пишу $\Delta f = 2HN$; тврђење које не зависи од конвенције гласи да је $\Delta f$ двоструки вектор средње кривине и да показује ка конкавној страни.
+
+### Г. Решен пример: две мале мреже
+> 💡 **Решен пример (раван шестоугао)**: шест једнакостраничних троуглова окружује теме $0$, сви углови су $60^\circ$, и свака жбица има $w = 2\cot 60^\circ = 2/\sqrt{3}$. Узмимо $f = x^2 + y^2$ са јединичним жбицама: $f_0 = 0$ и $f_j = 1$, па је $(\Delta f)_0 = \frac{1}{2}\cdot\frac{2}{\sqrt{3}}\cdot 6 = 2\sqrt{3}$. Површина темена је трећина шест троуглова површине $\frac{\sqrt{3}}{4}$, па је $A_0 = \frac{\sqrt{3}}{2}$ и $(\Delta f)_0/A_0 = 4$ — тачно глатко $\Delta(x^2 + y^2) = 4$. За $f = x$ суседи се поништавају и $(\Delta f)_0 = 0$, како и мора бити за линеарну функцију.
+
+> 💡 **Решен пример (октаедар)**: упишите октаедар у јединичну сферу и узмите теме $p_0 = (0, 0, 1)$ са суседима $(\pm 1, 0, 0)$ и $(0, \pm 1, 0)$. Сви углови су $60^\circ$, па је опет $w = 2/\sqrt{3}$ и $\frac{\partial\mathcal{A}}{\partial p_0} = \frac{1}{\sqrt{3}}\sum_j(p_0 - p_j) = \frac{4}{\sqrt{3}}\,p_0$. Свака страна има површину $\frac{\sqrt{3}}{2}$, па је $A_0 = \frac{1}{3}\cdot 4\cdot\frac{\sqrt{3}}{2} = \frac{2}{\sqrt{3}}$ и $2H_0 = \frac{4/\sqrt{3}}{2/\sqrt{3}} = 2$. Процена даје $H = 1$, тачну средњу кривину јединичне сфере, док је процена из дефекта у §1.Г дала $K \approx 1.81$. То није случајност: површина расте као квадрат величине, па је за тетраедар, октаедар и икосаедар уписане у јединичну сферу котангенсна процена за $H$ тачно $1$, док је $\delta/A_v$ једнако $4\pi$ подељено површином полиедра.
+
+### Д. Дискретне минималне површи (Пинкал–Полтир 1993)
+Пинкал и Конрад Полтир дефинисали су **дискретну минималну површ** као мрежу троуглова која је критична тачка своје укупне површине када се унутрашња темена померају. По §2.В то значи да у сваком унутрашњем темену $i$ важи
+
+$$\sum_{j \sim i}\big(\cot\alpha_{ij} + \cot\beta_{ij}\big)(p_i - p_j) = 0$$
+
+Свако унутрашње теме седи у котангенсно-тежинском просеку својих суседа: то је дискретни облик услова $H = 0$ ([сапунске опне](37_dg_variations_willmore.html), [површи и кривина](35_dg_surfaces_curvature.html)). Њихов алгоритам позајмљује идеју којом су Даглас (Douglas) и Радо (Radó) решили Платоов проблем, минимизујући Дирихлеову енергију уместо површине. Полазећи од мреже $M_0$, алгоритам рачуна $M_{k+1}$ као мрежу која минимизује Дирихлеову енергију пресликавања $M_k \to M_{k+1}$, са котангенсним тежинама узетим са $M_k$; сваки корак је један линеаран систем. Пошто Дирихлеова енергија пресликавања никад није мања од површине његове слике, уз једнакост за конформна пресликавања,
+
+$$\mathcal{A}(M_k) = E_D(\mathrm{id}_{M_k}) \ge E_D(M_k \to M_{k+1}) \ge \mathcal{A}(M_{k+1})$$
+
+површина опада у сваком кораку. Исти рад конструише дискретне *конјуговане* минималне површи, дискретни аналог класичног спаривања катеноида са хеликоидом.
+
+---
+
+## 🧵 3. Дискретне криве и еластични штапови
+
+### А. Углови скретања и дискретна кривина
+Изломљена линија има темена $\gamma_0, \gamma_1, \dots$ и ивице $e_i = \gamma_{i+1} - \gamma_i$ са јединичним тангентама $t_i = e_i/\lvert e_i\rvert$. Тангенте живе на ивицама, па се савијање дешава у теменима: у темену $i$ изломљена линија скреће за угао $\varphi_i$ између $t_{i-1}$ и $t_i$. Са $\ell_i = \frac{1}{2}(\lvert e_{i-1}\rvert + \lvert e_i\rvert)$, дужином која „припада“ темену $i$, у употреби су три дискретне кривине:
+
+$$\kappa_i = \frac{\varphi_i}{\ell_i}, \qquad \kappa_i = \frac{2\sin(\varphi_i/2)}{\ell_i}, \qquad \kappa_i = \frac{2\tan(\varphi_i/2)}{\ell_i}$$
+
+Све три се слажу за мале углове, а свака тачно чува по једну другу глатку чињеницу. Прва чини укупну кривину једнаком укупном скретању $\sum_i\varphi_i$ из §1.Д. Друга је кривина кружнице кроз три узастопна темена када су две ивице једнаке дужине. Трећа неограничено расте када се изломљена линија пресавија назад преко себе ($\varphi_i \to \pi$), и управо она се користи за еластичне штапове у наставку.
+
+> 💡 **Решен пример**: правилан шестоугао уписан у кружницу полупречника $r$ има $\varphi_i = \pi/3$ и ивице дужине $r$. Три формуле дају $1.047/r$, тачно $1/r$ и $1.155/r$, док је укупно скретање $6\cdot\frac{\pi}{3} = 2\pi$ у сваком случају.
+
+### Б. Паралелни пренос дуж изломљене линије
+На изломљеној линији репери седе на ивицама. Да бисмо нормални вектор пренели са ивице $i-1$ на ивицу $i$ без увијања, заротирамо га **најмањом ротацијом која $t_{i-1}$ преводи у $t_i$**: ротацијом $P_i$ око осе $t_{i-1}\times t_i$ за угао скретања $\varphi_i$. То је дискретни паралелни пренос, а итерирање $u_i = P_iu_{i-1}$, $v_i = t_i\times u_i$ даје дискретни **паралелни репер** $\{t_i, u_i, v_i\}$, звани и Бишопов (Bishop) репер, близанац паралелних нормалних поља са [просторних кривих](34_dg_space_curves.html). Као у глатком случају, затворена изломљена линија има **холономију**: репер се враћа заротиран за угао једнак (по модулу $2\pi$) површини коју на јединичној сфери ограничава многоугао тангенти $t_0, t_1, \dots$. Овде се ништа не апроксимира: $P_i$ је тачно паралелни пренос сфере дуж лука великог круга од $t_{i-1}$ до $t_i$.
+
+### В. Дискретни еластични штапови (2008)
+Бергу (Bergou), Вардецки (Wardetzky), Робинсон (Robinson), Одоли (Audoly) и Гринспун (Grinspun) претворили су ове састојке у симулатор танких еластичних штапова: изломљена централна линија и по један **материјални репер** на свакој ивици. Савијање се у сваком темену мери **бинормалом кривине**
+
+$$(\kappa b)_i = \frac{2\,e_{i-1}\times e_i}{\lvert e_{i-1}\rvert\,\lvert e_i\rvert + e_{i-1}\cdot e_i}$$
+
+Пошто је $\lvert e_{i-1}\times e_i\rvert = \lvert e_{i-1}\rvert\lvert e_i\rvert\sin\varphi_i$ и $e_{i-1}\cdot e_i = \lvert e_{i-1}\rvert\lvert e_i\rvert\cos\varphi_i$, њена дужина је $\frac{2\sin\varphi_i}{1 + \cos\varphi_i} = 2\tan\frac{\varphi_i}{2}$: трећа кривина одозго, интегрисана преко темена. Усмерена је дуж бинормале равни двеју ивица и једноставно је нула тамо где је изломљена линија права, иако сама бинормала тамо није дефинисана. За изотропан штап који је прав у опуштеном стању **енергија савијања** је
+
+$$E_\kappa = \sum_i\frac{\alpha\,\lvert(\kappa b)_i\rvert^2}{\bar\ell_i}, \qquad \bar\ell_i = \lvert\bar e_{i-1}\rvert + \lvert\bar e_i\rvert$$
+
+> 📌 **Индекс параметара**:
+> * $\alpha$: крутост штапа на савијање.
+> * $\bar e_i$: ивице у стању мировања; штап се не истеже, па се њихове дужине никад не мењају, а $\bar\ell_i/2$ је дужина придружена темену $i$.
+> * $(\kappa b)_i/(\bar\ell_i/2)$: вектор кривине у тачки; његов квадрат помножен са $\frac{\alpha}{2}$ и са дужином $\bar\ell_i/2$ даје члан збира.
+
+Дакле, $E_\kappa$ је дискретни облик израза $\frac{\alpha}{2}\int\kappa^2\,ds = \alpha B$, енергије савијања [еластичних кривих](32_dg_curves_elastica.html). Провера на правилном $n$-тоуглу полупречника $1$: збир је $\alpha\,\frac{n\tan^2(\pi/n)}{\sin(\pi/n)}$, што износи $4\alpha$ за шестоугао и $3.144\alpha$ за $n = 100$, и тежи ка $\pi\alpha$, енергији савијања јединичне кружнице.
+
+**Увијање.** Материјални репер на ивици $i$ је Бишопов репер заротиран око тангенте за угао $\theta_i$: $m_1 = \cos\theta_i\,u_i + \sin\theta_i\,v_i$. Пошто се Бишопов репер уопште не увија, увијање је просто промена овог угла од ивице до ивице, а **енергија увијања** је
+
+$$E_\theta = \sum_i\frac{\beta\,(\theta_i - \theta_{i-1})^2}{\bar\ell_i}$$
+
+са крутошћу на увијање $\beta$. То је дискретни облик израза $\frac{\beta}{2}\int\tau^2\,ds$, укупне квадратне торзије криве са репером са [странице о просторним кривама](34_dg_space_curves.html). Таласи увијања путују много брже од таласа савијања, па метода у сваком тренутку држи углове $\theta_i$ у минимуму енергије. За штап који је изотропан и прав у мировању, са укљештеним крајевима, увијање се тада равномерно распоређује — дискретна верзија напомене са те странице да је најјефтиније увијати равномерно.
+
+### Г. Коса, конци и тканина
+Предговор књиге Пинкала и Гроса (Gross) наводи „моделовање косе за рачунарски генерисане слике“ као примену еластичних кривих и цитира управо овај рад. Модели штапова ове врсте анимирају косу, ужад, конце и чворове у рачунарској графици, а сам рад репродукује лабораторијске експерименте са увијеним штаповима. Тканина и друге танке љуске третирају се на исти начин, једну димензију више: њихова енергија савијања је тежински збир по ивицама квадрата промене угла између суседних троуглова.
+
+---
+
+## ⭕ 4. Дискретна конформна геометрија
+
+### А. Паковања кругова и Кебе–Андрејев–Терстонова теорема
+Конформно пресликавање слика бесконачно мале кругове у бесконачно мале кругове. **Паковања кругова** то схватају дословно, са коначним круговима. **Граф додира** паковања има по једно теме за сваки круг и по једну ивицу за сваки пар кругова који се додирују.
+
+> 🎯 **Кебе–Андрејев–Терстонова теорема**: за сваку триангулацију сфере постоји паковање кругова на сфери чији је граф додира граф ивица триангулације, и оно је јединствено до на Мебијусове трансформације и рефлексије.
+
+Паул Кебе (Paul Koebe) доказао ју је 1936. Вилијам Терстон (William Thurston) поново ју је открио крајем 1970-их, као последицу теореме Е. М. Андрејева (E. M. Andreev) из 1970. о полиедрима у хиперболичком простору ([Терстонове геометрије](07_thurston_geometries.html)). Сама комбинаторика одређује облик паковања, до на симетрије сфере.
+
+### Б. Терстонова хипотеза и Родин–Саливанова теорема
+На конференцији 1985. посвећеној доказу Бибербахове (Bieberbach) хипотезе Терстон је предложио да се Риманово пресликавање просто повезане области $\Omega$ на јединични диск израчуна помоћу кругова:
+
+1. испуните $\Omega$ круговима полупречника $\varepsilon$ из правилног шестоугаоног паковања;
+2. помоћу горње теореме нађите паковање јединичног диска са истим графом додира чији спољашњи кругови додирују јединичну кружницу;
+3. пошаљите свако средиште у одговарајуће средиште и продужите линеарно преко троуглова; то пресликавање означите са $f_\varepsilon$.
+
+Бартон Родин (Burton Rodin) и Денис Саливан (Dennis Sullivan) доказали су 1987. да $f_\varepsilon$ конвергира ка Римановом пресликавању, равномерно на компактним подскуповима, када $\varepsilon \to 0$. Чисто комбинаторна конструкција тако враћа једну од централних теорема комплексне анализе ([резидууми и контурни интеграли](39_residues_contours.html)).
+
+> 💡 **Интуиција**: мали кругови који остају кругови су дискретни облик тврђења „углови се чувају“, а правилно шестоугаоно паковање је круто, па је једина слобода која у граници преостаје — конформна.
+
+### В. Конформно еквивалентне мреже троуглова
+Паковања кругова носе само полупречнике, док мрежа троуглова има своје дужине ивица. Фенг Луо (Feng Luo, 2004), а у облику погодном за рачунање Шпрингборн (Springborn), Шредер (Schröder) и Пинкал (2008), називају две мреже исте комбинаторике **дискретно конформно еквивалентним** ако постоје бројеви $u_i$ у теменима такви да је
+
+$$\tilde\ell_{ij} = e^{(u_i + u_j)/2}\,\ell_{ij}$$
+
+То је дискретна верзија глатке конформне промене $\tilde g = e^{2u}g$, која истеже дужине за $e^u$: на мрежи се свака ивица истеже за геометријску средину $e^{u_i/2}e^{u_j/2}$ фактора у њена два краја. Фактори скалирања се скраћују у **дворазмери дужина** унутрашње ивице $ij$ са суседним троугловима $ijk$ и $jil$,
+
+$$c_{ij} = \frac{\ell_{il}\,\ell_{jk}}{\ell_{lj}\,\ell_{ki}}$$
+
+јер се свако теме појављује једном у бројиоцу и једном у имениоцу.
+
+**Изравнавање.** Да бисмо површ конформно пресликали у раван, тражимо факторе скалирања при којима је збир углова у сваком унутрашњем темену једнак $2\pi$. У првом реду дефекти се мењају за котангенсни лапласијан фактора скалирања,
+
+$$\tilde\delta_i \approx \delta_i - (\Delta u)_i \qquad \longleftrightarrow \qquad e^{2u}\tilde K = K - \Delta u$$
+
+што је дискретни близанац глатке формуле десно, па је линеаризовано изравнавање Поасонова једначина $\Delta u = \delta$. Шпрингборн, Шредер и Пинкал отишли су даље и нашли експлицитну **конвексну** енергију променљивих $u_i$ чији минимизатор има тачно прописане збирове углова и чији је хесијан котангенсна Лапласова матрица, па се нелинеарни проблем може поуздано решити конвексном оптимизацијом. Затворена површ мора да се расече пре него што легне у раван, а Гаус–Боне каже да њена укупна кривина $2\pi\chi$ мора негде да оде: они је сакупљају у неколико **конусних тачака**, аутоматски постављених тако да смање изобличење, а остатак изравнавају.
+
+### Г. Дискретни Ричијев ток (Чау–Луо 2003)
+Бенет Чау (Bennett Chow) и Фенг Луо направили су дискретну верзију Хамилтоновог (Hamilton) Ричијевог тока $\partial_t g = -2Kg$ са [странице о Перелману](08_perelman_poincare.html). Ставите круг полупречника $r_i$ у свако теме и свакој ивици дајте дужину $r_i + r_j$, тако да сваки троугао спаја средишта три круга који се међусобно додирују. **Комбинаторни Ричијев ток** је
+
+$$\frac{dr_i}{dt} = -\delta_i\,r_i \quad\Longleftrightarrow\quad \frac{d}{dt}\log r_i = -\delta_i$$
+
+близанац глатког тока, који за $g = e^{2u}g_0$ гласи $\partial_t u = -K$. Смањивање круга у темену отвара углове у њему, па темена са превише кривине губе кривину, а темена са премало је добијају, као топлота која се шири. Чау и Луо доказали су да нормализовани ток, са одузетом просечном кривином $2\pi\chi/V$, постоји за сва времена и експоненцијално брзо конвергира ка паковању кругова константне кривине кад год такво паковање постоји; са хиперболичким троугловима на површи са $\chi < 0$ конвергира ка хиперболичкој метрици са збиром углова $2\pi$ у сваком темену. То је дало нови доказ Терстонове теореме о паковању кругова и нови алгоритам за рачунање паковања.
+
+---
+
+## 🛠️ 5. Примене
+
+### А. Мапирање текстура и параметризација
+Да би се равна слика нанела на 3D модел, свако теме мора да добије координате у равни. Конформна пресликавања су природан избор: мале квадрате претварају у мале квадрате, па се шаховска текстура скалира, али не искошава. **Конформна пресликавања најмањих квадрата** (Леви (Lévy), Петижан (Petitjean), Ре (Ray) и Мајо (Maillot), 2002) решавају Коши–Риманове једначине у смислу најмањих квадрата једним ретким линеарним системом, чија је матрица даље од границе управо котангенсни лапласијан; метода из §4.В је тачно конформна у дискретном смислу и рукује конусним тачкама. Гаус–Боне објашњава шавове: укупни дефект $2\pi\chi$ мора да заврши на резовима или у конусима.
+
+### Б. 3D штампа и архитектура слободних форми
+* **3D штампа и скенирање**: штампачи читају мреже троуглова (уобичајени формат STL није ништа друго до списак троуглова). Скениране мреже су зашумљене и изглађују се дискретним током средње кривине $\dot p = \Delta p$, који свако теме помера за $-2HN$ и најбрже поравнава мале избочине (имплицитно изглађивање: Дебрен (Desbrun), Мејер (Meyer), Шредер и Бар (Barr), 1999).
+* **Архитектура слободних форми**: закривљени стаклени кровови и фасаде склапају се од равних панела, јер је равно стакло далеко јефтиније од савијеног. Троуглови су увек равни, али у типичном чвору састаје се шест греда, а мрежа троуглова има око $3V$ ивица; мрежа четвороуглова тражи само четири греде по чвору и око $2V$ ивица, али је четвороугао раван само ако су му сва четири темена у истој равни. **Мреже равних четвороуглова** су дискретне верзије конјугованих мрежа кривих на површи, а **конусне мреже** (Љу (Liu), Потман (Pottmann), Валнер (Wallner), Јанг (Yang) и Ванг (Wang), 2006) прате линије кривине и имају паралелне мреже на сталном растојању, које су потребне вишеслојним конструкцијама од стакла и челика.
+
+### В. Изравнавање површи мозга
+Кора великог мозга је танак слој згужван у лобањи, и већи део ње скривен је унутар набора. Да би је видели и упоређивали мозгове, неуронаучници конформно пресликавају сваку хемисферу на сферу или диск: углови, а са њима и локални облици набора, остају сачувани, док се површине изобличавају на контролисан начин. За површ рода $0$ такво пресликавање постоји по теореми униформизације. Ангенент (Angenent), Хакер (Haker), Таненбаум (Tannenbaum) и Кикинис (Kikinis) (1999) израчунали су га из линеарног система са лапласијаном коначних елемената, а Хердал (Hurdal) и Стивенсон (Stephenson) (2004) помоћу паковања кругова (§4.А–Б).
+
+### Г. Физички заснована анимација
+Програми за физичку симулацију у филмовима и играма чувају тела као мреже и изломљене линије и рачунају силе као градијенте дискретних енергија: истезање из дужина ивица, савијање штапова из бинормала кривине из §3.В, савијање тканине из углова између суседних троуглова, увијање из углова према Бишоповом реперу. Свака енергија зависи само од облика, па се не мења при крутим кретањима; по Нетериној (Noether) теореми резултујуће силе чувају укупни импулс и момент импулса ([математички алати](30_qm_math_toolbox.html)).
+
+> 💡 **Једна матрица свуда**: исти котангенсни лапласијан изглађује скениране мреже, рачуна минималне површи, изравнава текстуре и мозгове, па чак мери и растојања: метода топлоте (Крејн (Crane), Вајшедел (Weischedel) и Вардецки, 2013) пушта топлоту да се кратко шири, а затим решава Поасонову једначину, обоје са котангенсном матрицом.
+
+---
+
+## 📊 6. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Угаони дефект | $\delta(v) = 2\pi - \sum_j\theta_j$ | Гаусова кривина сакупљена у темену |
+| Дискретна Гаус–Бонеова теорема | $\sum_v\delta(v) = 2\pi(V - E + F)$ | тачна за сваку затворену мрежу; Декарт: $4\pi$ |
+| Многоуглови | $\sum_i\varphi_i = 2\pi n$ | углови скретања броје намотаје |
+| Где живи кривина | $\frac{1}{2}\theta_e\ell_e$ на ивицама, $\delta(v)$ у теменима | средња и Гаусова кривина полиедра |
+| Котангенсни лапласијан | $(\Delta f)_i = \frac{1}{2}\sum_{j \sim i}(\cot\alpha_{ij} + \cot\beta_{ij})(f_j - f_i)$ | минус градијент Дирихлеове енергије |
+| Нормала средње кривине | $\frac{\partial\mathcal{A}}{\partial p_i} = -(\Delta p)_i \approx 2H_iN_iA_i$ | нула за дискретне минималне површи |
+| Бинормала кривине | $\lvert(\kappa b)_i\rvert = 2\tan\frac{\varphi_i}{2}$ | интегрисана кривина штапа |
+| Енергије штапа | $E_\kappa = \sum_i\frac{\alpha\lvert(\kappa b)_i\rvert^2}{\bar\ell_i}$, $E_\theta = \sum_i\frac{\beta(\theta_i - \theta_{i-1})^2}{\bar\ell_i}$ | савијање и увијање |
+| Паковања кругова | граф додира = триангулација | Кебе–Андрејев–Терстон; Родин–Саливан |
+| Дискретна конформна пресликавања | $\tilde\ell_{ij} = e^{(u_i + u_j)/2}\ell_{ij}$ | фактори скалирања у теменима |
+| Комбинаторни Ричијев ток | $\frac{d}{dt}\log r_i = -\delta_i$ | Чау–Луо: експоненцијална конвергенција |
+
+---
+
+## 🧪 7. Проверите разумевање
+
+* Колики је угаони дефект у темену правилног тетраедра и колики је збир? — *Састају се три једнакостранична троугла, па је $\delta = 2\pi - 3\cdot\frac{\pi}{3} = \pi$; четири темена дају $4\cdot\pi = 4\pi = 2\pi\cdot 2$.*
+* Проверите дискретну Гаус–Бонеову теорему за коцку. — *Свако од $8$ темена има $\delta = \frac{\pi}{2}$, што даје $4\pi$; а $V - E + F = 8 - 12 + 6 = 2$, па је и $2\pi\chi = 4\pi$.*
+* Фудбалска лопта (зарубљени икосаедар) има $60$ темена, од којих свако деле један правилан петоугао и два правилна шестоугла. Колики је дефект у сваком темену? — *$\delta = 2\pi - \big(\frac{3\pi}{5} + 2\cdot\frac{2\pi}{3}\big) = \frac{\pi}{15}$, тј. $12^\circ$, и $60\cdot\frac{\pi}{15} = 4\pi$.*
+* Квадратни рам за слику (блок $3 \times 3 \times 1$ са квадратним отвором $1 \times 1$) је полиедарски торус. Нађите његове дефекте. — *$8$ спољашњих темена има $\delta = \frac{\pi}{2}$. У сваком од $8$ унутрашњих темена горња или доња страна доприноси $\frac{3\pi}{2}$, а два зида по $\frac{\pi}{2}$, па је $\delta = 2\pi - \frac{5\pi}{2} = -\frac{\pi}{2}$. Збир је $8\cdot\frac{\pi}{2} - 8\cdot\frac{\pi}{2} = 0 = 2\pi\chi$ за торус.*
+* Који котангенси улазе у тежине ивица правоуглог једнакокраког троугла и шта постаје котангенсни лапласијан на мрежи јединичних квадрата од којих је сваки пресечен дијагоналом у истом смеру? — *Хипотенуза лежи наспрам правог угла, $\cot 90^\circ = 0$, а свака катета наспрам угла од $45^\circ$, $\cot 45^\circ = 1$. На мрежи свака дијагонала добија $w = 0 + 0 = 0$, а свака хоризонтална или вертикална ивица $w = 1 + 1 = 2$, па је $(\Delta f)_0 = f_1 + f_2 + f_3 + f_4 - 4f_0$ по четири суседа дуж оса: класична шема од пет тачака, са површином темена $A_0 = 1$.*
+* Изломљена линија скреће за прав угао у темену $i$, између две ивице дужине $1$. Нађите $\lvert(\kappa b)_i\rvert$ и енергију савијања сачувану у $i$. — *$\lvert(\kappa b)_i\rvert = 2\tan 45^\circ = 2$ и $\bar\ell_i = 2$, па теме чува $\alpha\cdot\frac{4}{2} = 2\alpha$.*
+
+> 🔗 **Везе на овом сајту**: [Гаус–Боне](06_gauss_bonnet.html) · [Терстонове геометрије](07_thurston_geometries.html) · [Перелман и Ричијев ток](08_perelman_poincare.html) · [Еластичне криве](32_dg_curves_elastica.html) · [Равне криве](33_dg_plane_curves.html) · [Просторне криве](34_dg_space_curves.html) · [Површи и кривина](35_dg_surfaces_curvature.html) · [Гаус–Боне и затворене површи](36_dg_gauss_bonnet_closed.html) · [Сапунске опне и Вилморове површи](37_dg_variations_willmore.html) · [Резидууми и контурни интеграли](39_residues_contours.html).
+</script>
+
+</body>
+</html>
