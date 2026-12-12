@@ -196,6 +196,12 @@
         { file: '49_lean_concept_map.html', part: 'V', emoji: '🔷', hue: 250,
           en: 'Lean: A Map of Concepts', sr: 'Lean: мапа појмова',
           keys: { en: 'Proof assistant · Mathlib · concept graph', sr: 'Доказивач теорема · Mathlib · граф појмова' } },
+        { file: '57_reflections_spin_quantum_jumps.html', part: 'V', emoji: '🪞', hue: 285,
+          en: 'Reflections, Spin & Quantum Jumps', sr: 'Рефлексије, спин и квантни скокови',
+          keys: { en: 'Two mirrors · Pauli matrices · pencils of cycles · Grover · quantum trajectories', sr: 'Два огледала · Паулијеве матрице · праменови циклова · Гровер · квантне трајекторије' } },
+        { file: '58_local_curvature_quantum_gravity.html', part: 'V', emoji: '🔬', hue: 60,
+          en: 'The ε-Ball: Local Curvature, Quantum & Gravity', sr: 'ε-лопта: локална кривина, кванти и гравитација',
+          keys: { en: 'Normal coordinates · Bertrand–Puiseux · comparison theorems · equivalence principle · heat kernel · Hawking & Unruh', sr: 'Нормалне координате · Бертран–Пизе · теореме поређења · принцип еквиваленције · топлотно језгро · Хокинг и Унру' } },
         // Part VI — a guided reading of Zoran Lučić, "Euklidska i hiperbolička geometrija" + Riemannian synthesis
         { file: '51_ehg_map.html', part: 'VI', emoji: '🏛️', hue: 215,
           en: 'Map of Part VI', sr: 'Мапа дела VI',

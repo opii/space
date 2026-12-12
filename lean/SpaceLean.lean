@@ -5,3 +5,5 @@ import SpaceLean.Pentagons
 import SpaceLean.SoapFilms
 import SpaceLean.Information
 import SpaceLean.Definitions
+import SpaceLean.Reflections
+import SpaceLean.Comparison
