@@ -18,8 +18,16 @@ the Hilbert curve on the sphere behind Google's S2 library, and through it Googl
   before and after. Never use `$` for currency without checking the page still renders.
 - Parts: **I** Geometry, Topology & Physics · **II** AI & Deep Learning · **III** Quantum Mechanics: a mathematical guide
   (Gustafson & Sigal) · **IV** Differential Geometry: Curves & Surfaces (Pinkall & Gross, Open Access CC BY 4.0) ·
-  **V** Bridges: Connections & Applications (pages that connect the other parts). Each part has a hub/map page.
-- Do not commit copyrighted books or PDFs (a `books/` folder was removed from history on purpose).
+  **V** Bridges: Connections & Applications (pages that connect the other parts) · **VI** Euclidean & Hyperbolic
+  Geometry (a guided reading of Zoran Lučić, *Euklidska i hiperbolička geometrija*, 2nd ed., Total Design & Matematički
+  fakultet, Beograd 1997; nav line `> 🧭 **Part VI · Euclidean & Hyperbolic Geometry** — …`, hub `51_ehg_map.html`).
+  Each part has a hub/map page. In English text use English terms; give a Serbian term of the book once, in italics
+  (*orisfera*), never as code.
+- Do not commit copyrighted books or PDFs (a `books/` folder was removed from history on purpose). The owner keeps
+  reference books locally in `books /` (the folder name ends in a space); `.gitignore` excludes it and every `*.pdf`.
+  Use them only as sources: paraphrase, cite, never copy text or figures. The Lučić PDF is a scan: PDF page = book
+  page + 14 (e.g. §26 starts on book p. 204 = PDF p. 218); check the printed page number, and render pages with
+  `pdftoppm -r 90 -f N -l M -png`.
 
 ## Writing style — the owner's explicit wishes
 1. **Formulas are the backbone.** Every key definition, equation and theorem appears in display math with its
@@ -123,7 +131,8 @@ theorem that a computer checks. Where Mathlib stops, say so plainly; abstraction
   `figures/data/49_concept_edges.txt`; `python3 figures/49_concept_graph.py <out> --refresh` reruns it).
 - **`python3 tools/lean_links.py --url Name …`**: prints the Mathlib documentation link of each name. Never type such a
   link by hand. `python3 tools/lean_links.py` without arguments checks every Mathlib link in `work/` against the
-  installed Mathlib (the name exists, the module is right).
+  installed Mathlib (the name exists, the module is right); `--live` checks the same links against the online
+  documentation, which follows Mathlib master and is what readers open.
 - **🔷 box**: every chapter page (not the hubs) ends, just above its `> 🔗`/`> ➕` lines, with one line per language:
   `> 🔷 **In Lean**: <1–3 Mathlib links with plain glosses>. Not yet in Mathlib: <…>. See the [Lean map](49_lean_concept_map.html).`
   The Serbian version is `> 🔷 **У Lean-у**: … Још није у Mathlib-у: … Погледајте [мапу Lean-а](49_lean_concept_map.html).`

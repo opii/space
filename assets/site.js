@@ -34,6 +34,10 @@
         V: {
             en: { label: 'Part V', title: 'Bridges: Connections & Applications' },
             sr: { label: 'Део V', title: 'Мостови: везе и примене' }
+        },
+        VI: {
+            en: { label: 'Part VI', title: 'Euclidean & Hyperbolic Geometry' },
+            sr: { label: 'Део VI', title: 'Еуклидска и хиперболичка геометрија' }
         }
     };
 
@@ -41,7 +45,7 @@
     const CHAPTERS = [
         { file: 'index.html', part: null, emoji: '📖', hue: 265,
           en: 'Master Textbook Plan', sr: 'Главни план уџбеника',
-          keys: { en: 'Book architecture · 5 parts', sr: 'Архитектура књиге · 5 делова' } },
+          keys: { en: 'Book architecture · 6 parts', sr: 'Архитектура књиге · 6 делова' } },
         { file: '02_poincare_curves.html', part: 'I', emoji: '🌐', hue: 235,
           en: 'Poincaré Models & Drawings', sr: 'Поенкареови модели и цртежи',
           keys: { en: 'Hyperbolic disk · geodesics · Escher', sr: 'Хиперболички диск · геодезијске линије · Ешер' } },
@@ -159,6 +163,9 @@
         { file: '38_dg_covariant_riemann.html', part: 'V', emoji: '🔄', hue: 195,
           en: 'Covariant Derivative & Riemann Tensor', sr: 'Коваријантни извод и Риманов тензор',
           keys: { en: 'Christoffel symbols · parallel transport · Coriolis', sr: 'Кристофелови симболи · паралелни пренос · Кориолис' } },
+        { file: '50_rotating_frames_torsion_crystals.html', part: 'V', emoji: '🌀', hue: 175,
+          en: 'Rotating Frames, Torsion & Crystals', sr: 'Ротирајуће координате, торзија и кристали',
+          keys: { en: 'Born disk · off-diagonal Riemann · Burgers circuit · disclinations', sr: 'Борнов диск · недијагонални Риман · Бургерсов циклус · дисклинације' } },
         { file: '39_residues_contours.html', part: 'V', emoji: '⭕', hue: 320,
           en: 'Residues & Contour Integrals', sr: 'Резидууми и контурни интеграли',
           keys: { en: 'Winding numbers · hyperbolic plane · poles in QM', sr: 'Бројеви намотаја · хиперболичка раван · полови у КМ' } },
@@ -188,7 +195,26 @@
           keys: { en: 'Linking number · twist · writhe · supercoiling', sr: 'Број уланчавања · увијање · завојитост · суперувијање' } },
         { file: '49_lean_concept_map.html', part: 'V', emoji: '🔷', hue: 250,
           en: 'Lean: A Map of Concepts', sr: 'Lean: мапа појмова',
-          keys: { en: 'Proof assistant · Mathlib · concept graph', sr: 'Доказивач теорема · Mathlib · граф појмова' } }
+          keys: { en: 'Proof assistant · Mathlib · concept graph', sr: 'Доказивач теорема · Mathlib · граф појмова' } },
+        // Part VI — a guided reading of Zoran Lučić, "Euklidska i hiperbolička geometrija" + Riemannian synthesis
+        { file: '51_ehg_map.html', part: 'VI', emoji: '🏛️', hue: 215,
+          en: 'Map of Part VI', sr: 'Мапа дела VI',
+          keys: { en: 'Zoran Lučić · 5 axiom groups · 35 sections', sr: 'Зоран Лучић · 5 група аксиома · 35 одељака' } },
+        { file: '52_ehg_order_topology.html', part: 'VI', emoji: '📐', hue: 190,
+          en: 'Incidence, Order & Polyhedral Topology', sr: 'Инциденција, распоред и топологија полиедара',
+          keys: { en: 'Pasch · Euler genus · S² & RP² order breakdown', sr: 'Паш · Ојлеров род · пад распореда на S² и RP²' } },
+        { file: '53_ehg_congruence_pencils_bundles.html', part: 'VI', emoji: '🪞', hue: 270,
+          en: 'Congruence, Pencils & Bundles', sr: 'Подударност, праменови и снопови',
+          keys: { en: 'Reflections · pencils & bundles · epicycles · higher dimensions', sr: 'Рефлексије · праменови и снопови · епицикли · више димензије' } },
+        { file: '54_ehg_continuity_legendre_parallel.html', part: 'VI', emoji: '⚖️', hue: 40,
+          en: 'Continuity, Legendre & 10 Parallel Postulates', sr: 'Непрекидност, Лежандр и 10 аксиома паралелности',
+          keys: { en: 'Dedekind cuts · Saccheri · Playfair 10 equivalents · inversion', sr: 'Дедекиндови пресеци · Сакери · 10 лица Плејфера · инверзија' } },
+        { file: '55_ehg_hyperbolic_horosphere.html', part: 'VI', emoji: '🌌', hue: 245,
+          en: 'Hyperbolic Space, Horosphere & Lobachevsky', sr: 'Хиперболички простор, орисфера и Лобачевски',
+          keys: { en: 'Defect area · Euclidean horosphere · Π(x) · Poincaré models', sr: 'Површина из дефекта · еуклидска орисфера · Π(x) · Поенкареови модели' } },
+        { file: '56_ehg_exponential_map_curvatures.html', part: 'VI', emoji: '🧭', hue: 165,
+          en: 'Exponential Map & Curvatures K ∈ {0, −1, +1}', sr: 'Експоненцијално пресликавање и K ∈ {0, −1, +1}',
+          keys: { en: 'exp_p · Jacobi ODE · S² order vs hemisphere · Busemann', sr: 'exp_p · Јакобијева ЈДЈ · распоред на S² и хемисфери · Буземан' } }
     ];
 
     /* ------------------------------------------------------------------ UI strings */
@@ -212,7 +238,7 @@
             startReading: 'Start reading',
             masterPlan: 'Read the master plan',
             statChapters: (n) => `<b>${n}</b> chapters`,
-            statParts: '<b>5</b> parts',
+            statParts: '<b>6</b> parts',
             statLangs: '<b>English</b> · <b lang="sr-Cyrl">Српски</b>',
             chapterCount: (n) => (n === 1 ? '1 chapter' : `${n} chapters`),
             missing: 'This chapter has not been translated into Serbian yet — showing the English original.',
@@ -240,7 +266,7 @@
             startReading: 'Почни читање',
             masterPlan: 'Погледај главни план',
             statChapters: (n) => `<b>${n}</b> ${plural(n, 'поглавље', 'поглавља', 'поглавља')}`,
-            statParts: '<b>5</b> делова',
+            statParts: '<b>6</b> делова',
             statLangs: '<b lang="en">English</b> · <b>српски</b>',
             chapterCount: (n) => `${n} ${plural(n, 'поглавље', 'поглавља', 'поглавља')}`,
             missing: 'Ово поглавље још није преведено на српски — приказује се оригинал на енглеском.',

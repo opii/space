@@ -2,6 +2,7 @@
 
   python3 tools/lean_links.py --url NAME [NAME ...]   print the documentation link of each Mathlib name
   python3 tools/lean_links.py                         check every Mathlib link in work/en and work/sr
+  python3 tools/lean_links.py --live                  the same links against the live online documentation
 
 A link has the form [`Name`](https://leanprover-community.github.io/mathlib4_docs/Path/To/Module.html#Name);
 the check fails if the name is not in Mathlib or the link points to the wrong module.
@@ -45,6 +46,21 @@ if __name__ == '__main__':
         for md in sorted((ROOT / 'work' / lang).glob('*.md')):
             for m in LINK.finditer(md.read_text(encoding='utf-8')):
                 links.append((f'{lang}/{md.name}', m.group(1), m.group(3), m.group(4)))
+    if sys.argv[1:2] == ['--live']:
+        # check against the live documentation (built from Mathlib master), which is what readers open
+        import urllib.request
+        pages, bad = {}, 0
+        for where, name, path, anchor in links:
+            if path not in pages:
+                try:
+                    pages[path] = urllib.request.urlopen(f'{DOCS}{path}.html', timeout=30).read().decode('utf-8', 'replace')
+                except Exception as exc:  # noqa: BLE001
+                    pages[path] = ''
+                    print(f'cannot fetch {DOCS}{path}.html: {exc}')
+            if f'id="{anchor}"' not in pages[path]:
+                print(f'{where}: `{name}` has no anchor in the live docs ({path})'); bad += 1
+        print(f'{len(links)} Mathlib links, {len(pages)} documentation pages fetched, {bad} problems (live)')
+        sys.exit(1 if bad else 0)
     found = lookup(sorted({l[1] for l in links}))
     bad = 0
     for where, name, path, anchor in links:

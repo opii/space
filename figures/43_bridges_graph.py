@@ -5,7 +5,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path.cwd()
 registry = (ROOT / 'assets' / 'site.js').read_text(encoding='utf-8')
 PART_OF = {m.group(1): m.group(2) for m in re.finditer(r"file: '(\d\d)_[a-z0-9_]+\.html', part: '([IV]+)'", registry)}
-BRIDGES = [('38_dg_covariant_riemann', 'Riemann tensor', 'Риманов тензор'), ('39_residues_contours', 'Residues', 'Резидууми'),
+BRIDGES = [('38_dg_covariant_riemann', 'Riemann tensor', 'Риманов тензор'), ('50_rotating_frames_torsion_crystals', 'Rotation & crystal torsion', 'Ротација и торзија кристала'),
+           ('39_residues_contours', 'Residues', 'Резидууми'),
            ('40_riemann_zeta', 'Zeta function', 'Зета функција'), ('41_projective_geometry', 'Projective geometry', 'Пројективна геометрија'),
            ('42_quaternions_octonions', 'Quaternions & octonions', 'Кватерниони и октониони'), ('44_mapping_sphere_s2', 'Mapping the sphere', 'Мапирање сфере'),
            ('45_energy_landscapes_morse', 'Energy landscapes', 'Енергетски пејзажи'), ('46_discrete_geometry', 'Discrete geometry', 'Дискретна геометрија'),
@@ -24,7 +25,7 @@ for stem, *_ in BRIDGES:
 F = "font-family=\"'Inter', sans-serif\""
 PX, BX = 196, 334
 part_y = {p[0]: y for p, y in zip(PARTS, (82, 142, 202, 262))}
-bridge_y = {b[0]: 52 + i * 23 for i, b in enumerate(BRIDGES)}
+bridge_y = {b[0]: 50 + i * 21 for i, b in enumerate(BRIDGES)}
 TITLE = {'en': 'HOW THE BRIDGES CONNECT THE PARTS', 'sr': 'КАКО МОСТОВИ ПОВЕЗУЈУ ДЕЛОВЕ'}
 NOTE = {'en': 'line width = number of links', 'sr': 'дебљина линије = број линкова'}
 for k, lang in enumerate(('en', 'sr')):
@@ -37,11 +38,11 @@ for k, lang in enumerate(('en', 'sr')):
     for p, en, sr, colour in PARTS:
         y = part_y[p]
         s.append(f'  <circle cx="{PX}" cy="{y}" r="9" fill="{colour}"/>')
-        s.append(f'  <text x="{PX - 16}" y="{y + 4}" fill="{colour}" {F} font-size="11.5" font-weight="bold" text-anchor="end">{en if lang == "en" else sr}</text>')
+        s.append(f'  <text x="{PX - 16}" y="{y + 4}" fill="{colour}" {F} font-size="11.5" font-weight="bold" text-anchor="end">{(en if lang == "en" else sr).replace("&", "&amp;")}</text>')
     for stem, en, sr in BRIDGES:
         y = bridge_y[stem]
         s.append(f'  <circle cx="{BX}" cy="{y}" r="5" fill="#e2e8f0"/>')
-        s.append(f'  <text x="{BX + 12}" y="{y + 4}" fill="#e2e8f0" {F} font-size="11">{stem[:2]} · {en if lang == "en" else sr}</text>')
+        s.append(f'  <text x="{BX + 12}" y="{y + 4}" fill="#e2e8f0" {F} font-size="11">{stem[:2]} · {(en if lang == "en" else sr).replace("&", "&amp;")}</text>')
     s.append(f'  <text x="24" y="300" fill="#64748b" {F} font-size="10">{NOTE[lang]}</text>')
     s.append('</svg>')
     (OUT / f'fig43_{lang}.svg').write_text('\n'.join(s), encoding='utf-8')
