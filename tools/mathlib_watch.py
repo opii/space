@@ -1,0 +1,98 @@
+"""Watch the Mathlib work that would fill the "Not yet in Mathlib" gaps of the site's 🔷 boxes.
+
+  python3 tools/mathlib_watch.py
+
+For each watched topic it prints:
+- the state of the Mathlib pull requests that bring it (open, draft, merged, closed);
+- whether Mathlib master already has matching files, and whether the installed `lean/` has them too;
+- which pages' 🔷 boxes still name the topic after "Not yet in Mathlib", so you know what to refresh.
+
+It makes a handful of requests to the public GitHub API without authentication. Set GITHUB_TOKEN to raise the
+rate limit. When something has landed, follow the "Lean and Mathlib" section of CLAUDE.md:
+`cd lean && lake update && lake exe cache get && lake build`, then `python3 tools/lean_links.py` (and `--live`),
+then rewrite the affected boxes.
+"""
+import json, os, pathlib, re, sys, urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+API = 'https://api.github.com/repos/leanprover-community/mathlib4'
+LOCAL = ROOT / 'lean' / '.lake' / 'packages' / 'mathlib' / 'Mathlib'
+
+# topic, pull requests that bring it, a pattern for Mathlib file paths, a pattern for the boxes' "not yet" text
+WATCH = [
+    ('Riemann curvature tensor', [45069, 36036], r'Geometry/Manifold/.*Curvature',
+     r'curvature tensor|riemann curvature|sectional curvature|gaussian curvature|theorema egregium'),
+    ('Christoffel symbols', [36036, 43042], r'Christoffel', r'christoffel'),
+    ('Geodesics, exponential map, parallel transport', [36036, 34288],
+     r'Geometry/Manifold/.*(Geodesic|ExpMap|Exponential|ParallelTransport)',
+     r'geodesic|exponential map|normal coordinates|parallel transport'),
+    ('Ehresmann connections', [36036], r'Ehresmann', r'ehresmann'),
+    ('Frenet–Serret frame of curves', [38348, 36731], r'Frenet', r'frenet'),
+]
+
+
+def get(path):
+    req = urllib.request.Request(f'{API}/{path}', headers={'Accept': 'application/vnd.github+json',
+                                                           'User-Agent': 'space-mathlib-watch'})
+    if os.environ.get('GITHUB_TOKEN'):
+        req.add_header('Authorization', f"Bearer {os.environ['GITHUB_TOKEN']}")
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return json.load(resp)
+
+
+def pr_state(number):
+    try:
+        pr = get(f'pulls/{number}')
+    except Exception as exc:  # noqa: BLE001
+        return f'#{number}: cannot read ({exc})', False
+    if pr.get('merged_at'):
+        return f"#{number} MERGED {pr['merged_at'][:10]} — {pr['title']}", True
+    state = pr['state'] + (', draft' if pr.get('draft') else '')
+    return f"#{number} {state}, updated {pr['updated_at'][:10]} — {pr['title']}", False
+
+
+def box_claims():
+    """page number -> the text after 'Not yet in Mathlib:' in its English 🔷 box."""
+    claims = {}
+    for page in sorted(ROOT.glob('[0-9][0-9]_*.html')):
+        block = re.search(r'data-lang="en">\n?(.*?)</script>', page.read_text(encoding='utf-8'), re.S)
+        for line in (block.group(1) if block else '').split('\n'):
+            if line.startswith('> 🔷') and 'Not yet in Mathlib:' in line:
+                claims[page.name[:2]] = line.split('Not yet in Mathlib:', 1)[1].split('See the [Lean map]')[0].strip()
+    return claims
+
+
+def main():
+    try:
+        tree = get('git/trees/master?recursive=1')
+        master = [t['path'] for t in tree['tree'] if t['path'].startswith('Mathlib/') and t['path'].endswith('.lean')]
+    except Exception as exc:  # noqa: BLE001
+        print(f'cannot read the Mathlib master tree: {exc}')
+        master = []
+    local = {str(p.relative_to(LOCAL.parent)) for p in LOCAL.rglob('*.lean')} if LOCAL.exists() else set()
+    claims = box_claims()
+    actions = 0
+    for topic, prs, file_pat, claim_pat in WATCH:
+        print(f'\n■ {topic}')
+        for number in dict.fromkeys(prs):
+            text, merged = pr_state(number)
+            print(f'  PR {text}')
+        on_master = [p for p in master if re.search(file_pat, p)]
+        if not on_master:
+            print('  master: nothing yet')
+        for p in on_master:
+            if p in local:
+                print(f'  master and your lean/: {p}')
+            else:
+                print(f'  NEW on master, not in your lean/: {p}  → run lake update')
+                actions += 1
+        pages = sorted(k for k, v in claims.items() if re.search(claim_pat, v, re.I))
+        print(f"  boxes saying 'not yet': {', '.join(pages) if pages else 'none'}")
+        if on_master and pages:
+            actions += 1
+            print('  → recheck these boxes: Mathlib may now have it')
+    print('\nNothing to do yet.' if actions == 0 else f'\n{actions} action(s): see the arrows above.')
+
+
+if __name__ == '__main__':
+    sys.exit(main())
