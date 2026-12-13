@@ -11,6 +11,6 @@ for (const m of math) {
   catch (e) { bad++; console.log('ERR', m.tex.slice(0, 80), '::', String(e.message).slice(0, 100)); }
 }
 console.log('math segments', math.length, 'errors', bad);
-// leftover $ in text
+// leftover $ in text (an escaped \$ is a literal dollar sign, e.g. currency, and is fine)
 const lines = text.split('\n');
-lines.forEach((l, i) => { if (l.includes('$')) console.log('stray $ line', i + 1, l.slice(0, 100)); });
+lines.forEach((l, i) => { if (l.replace(/\\\$/g, '').includes('$')) console.log('stray $ line', i + 1, l.slice(0, 100)); });

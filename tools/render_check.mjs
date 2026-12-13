@@ -31,9 +31,18 @@ for (const p of pages) {
       const figures = [...document.querySelectorAll('article svg')].filter((s) => s.viewBox?.baseVal?.width >= 200);
       const outside = figures.flatMap((s) => {
         const vb = s.viewBox.baseVal;
+        // getBBox() is in the label's own coordinates; map its corners into the viewBox so that
+        // rotated or translated labels are judged where they are actually drawn.
+        const toViewBox = s.getScreenCTM().inverse();
         return [...s.querySelectorAll('text')].filter((t) => {
           const bb = t.getBBox();
-          return bb.x < 0 || bb.y < 0 || bb.x + bb.width > vb.width || bb.y + bb.height > vb.height;
+          const m = toViewBox.multiply(t.getScreenCTM());
+          const pts = [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]]
+            .map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
+          const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+          const eps = 0.5;
+          return Math.min(...xs) < -eps || Math.min(...ys) < -eps
+            || Math.max(...xs) > vb.width + eps || Math.max(...ys) > vb.height + eps;
         }).map((t) => t.textContent);
       });
       return {
