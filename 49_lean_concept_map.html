@@ -287,7 +287,7 @@ In words: every zero of ζ other than the trivial zeros $-2, -4, -6, \dots$ has 
 
 ## 🛠️ 3. Small Theorems Proved for This Site
 
-The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds six short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.37.0-rc1 on 2026-12-01. In the other direction, every chapter page of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
+The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds eight short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.37.0-rc1 on 2026-12-01 (the two files of E and F on 2026-12-12). In the other direction, every chapter page of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
 
 ### A. Twelve Pentagons and the Soccer Ball (pages 44 and 46)
 Besides the theorem of §1, used on [page 44](44_mapping_sphere_s2.html) and [page 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) checks the soccer ball:
@@ -364,6 +364,66 @@ example (q : Quaternion ℝ) (hq : q.re = 0) :
 The first line is Euler's identity $e^{i\pi} = -1$ ([`Complex.exp_pi_mul_I`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.html#Complex.exp_pi_mul_I)); since `Real.pi` was defined through the cosine, it closes the loop from the zero of the cosine back to the exponential. The second is the quaternion formula of §2.B, where `↑` turns the real number $\cos\lVert q\rVert$ into a quaternion.
 
 > 💡 **Worked example**: $q = \frac{\pi}{4}\,i$ has $\lVert q\rVert = \frac{\pi}{4}$, so $\exp q = \cos\frac{\pi}{4} + \sin\frac{\pi}{4}\,i \approx 0.707 + 0.707\,i$, the unit quaternion that rotates space by $2\cdot\frac{\pi}{4} = \frac{\pi}{2}$, a quarter turn about the $x$-axis ([page 42](42_quaternions_octonions.html)).
+
+### E. Two Mirrors Make a Motion: Rotations, Spin and Grover (page 57)
+[Page 57](57_reflections_spin_quantum_jumps.html) builds rotations, spin and Grover's search out of reflections. From [`Reflections.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Reflections.lean):
+
+```lean
+noncomputable def reflMat (α : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![Real.cos (2 * α), Real.sin (2 * α); Real.sin (2 * α), -Real.cos (2 * α)]
+
+noncomputable def rotMat (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![Real.cos t, -Real.sin t; Real.sin t, Real.cos t]
+
+theorem reflMat_mul (α β : ℝ) : reflMat β * reflMat α = rotMat (2 * (β - α)) := by
+  rw [show 2 * (β - α) = 2 * β - 2 * α by ring]
+  simp only [reflMat, rotMat, Real.cos_sub, Real.sin_sub, mul_fin_two]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp <;> ring
+
+theorem mirror_pair_neg (a : Fin 3 → ℝ) (ha : a ⬝ᵥ a = 1) : dotσ (-a) * dotσ a = -1 := by
+  have h : dotσ (-a) = -dotσ a := by
+    simp [dotσ]
+    abel
+  rw [h, neg_mul, dotσ_mul, ha, cross_self]
+  simp [dotσ]
+```
+
+`reflMat α` is the reflection of the plane in the line at angle $\alpha$ and `rotMat t` the rotation by $t$; `reflMat_mul` says that the mirrors at angles $\alpha$ and $\beta$ compose to the rotation by $2(\beta - \alpha)$. In `mirror_pair_neg`, `dotσ a` is the matrix $a\cdot\sigma = a_1\sigma_x + a_2\sigma_y + a_3\sigma_z$, and the proof uses the product formula `dotσ_mul`, $(a\cdot\sigma)(b\cdot\sigma) = (a\cdot b)\,I + i\,(a\times b)\cdot\sigma$, with $a\times a = 0$: the mirror pair $(a, -a)$ moves no vector, yet gives a spinor the sign $-1$.
+
+> 💡 **Worked example**: Grover's search with $N = 4$ has $\sin\theta = \frac{1}{\sqrt4} = \frac12$, so $\theta = 30^\circ$; one step, the oracle mirror (`reflMat 0`) followed by the diffusion mirror (`reflMat θ`), rotates by $2\theta = 60^\circ$ and carries the uniform state at $30^\circ$ to the marked state at $90^\circ$. The file proves this step as `grover_step` and its result as `grover_four`.
+
+The file also sorts the motions with Mathlib's [`Matrix.IsElliptic`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/FinTwo.html#Matrix.IsElliptic), [`Matrix.IsParabolic`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/FinTwo.html#Matrix.IsParabolic) and [`Matrix.IsHyperbolic`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/FinTwo.html#Matrix.IsHyperbolic), which classify a $2\times 2$ matrix $A$ that is not a multiple of $I$ by the sign of $(\operatorname{tr}A)^2 - 4\det A$: a rotation is elliptic (`rotMat_isElliptic`), the no-jump evolution of a decaying qubit is hyperbolic (`noJump_isHyperbolic`), and a Jordan block and an exceptional point are parabolic (`jordan_isParabolic`, `exceptionalPoint_isParabolic`).
+
+> 💡 **Hint**: `reflMat_mul` depends only on $\beta - \alpha$: turn both mirrors together and the motion does not change. Only the angle between the mirrors counts.
+
+### F. Comparison Geometry in the Model Case (page 58)
+[Page 58](58_local_curvature_quantum_gravity.html) compares small circles on any surface with circles in the models of constant curvature, where the model function $s_K(r)$ is $\sin r$, $r$ or $\sinh r$ for $K = 1, 0, -1$. Mathlib does not yet have geodesics or the curvature tensor (§4), so [`Comparison.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Comparison.lean) checks the model case:
+
+```lean
+theorem jacobi_sphere (r : ℝ) : deriv (deriv sin) r + sin r = 0 := by
+  simp [Real.deriv_sin, Real.deriv_cos']
+
+theorem jacobi_hyperbolic (r : ℝ) : deriv (deriv sinh) r - sinh r = 0 := by
+  simp [Real.deriv_sinh, Real.deriv_cosh]
+
+theorem circle_comparison {r : ℝ} (hr : 0 ≤ r) :
+    2 * π * sin r ≤ 2 * π * r ∧ 2 * π * r ≤ 2 * π * sinh r :=
+  ⟨mul_le_mul_of_nonneg_left (sin_le hr) (by positivity),
+    mul_le_mul_of_nonneg_left (self_le_sinh_iff.mpr hr) (by positivity)⟩
+```
+
+The first two theorems say that $\sin$ and $\sinh$ solve Jacobi's equation $J'' + KJ = 0$ for $K = 1$ and $K = -1$ (`jacobi_plane` does $K = 0$ with $J = r$). The third, from Mathlib's [`Real.sin_le`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/Bounds.html#Real.sin_le) and [`Real.self_le_sinh_iff`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/DerivHyp.html#Real.self_le_sinh_iff), orders the circumferences of circles of radius $r$:
+
+$$
+C_{1}(r) \le C_{0}(r) \le C_{-1}(r), \qquad C_K(r) = 2\pi\,s_K(r), \qquad r \ge 0
+$$
+
+More curvature, shorter circles. The bounds `circle_ratio_sphere` and `circle_ratio_hyperbolic`, $1 - \frac{r^2}{6} \le \frac{\sin r}{r} \le 1$ and $\frac{\sinh r}{r} \ge 1 + \frac{r^2}{6}$, pin down the term $-\frac{K}{6}r^2$ of the circumference formula, and `cap_area_ge`, $2\pi(1 - \cos r) \ge \pi r^2\left(1 - \frac{r^2}{12}\right)$, does the same for the area of a spherical cap.
+
+> 💡 **Worked example**: at $r = 0.5$ the three circles measure $2\pi\sin 0.5 \approx 3.012$, $2\pi\cdot 0.5 \approx 3.142$ and $2\pi\sinh 0.5 \approx 3.274$. Sanity check: $\frac{\sin 0.5}{0.5} \approx 0.9589$, just above the bound $1 - \frac{0.25}{6} \approx 0.9583$.
+
+> 💡 **Hint**: Rauch's and Bishop's comparison theorems say that on a surface with $K \ge k$ a small circle is at most as long as the circle of the same radius in the model of curvature $k$; `circle_comparison` is the case where the surface is itself a model.
 
 ---
 
@@ -712,7 +772,7 @@ example : RiemannHypothesis ↔
 
 ## 🛠️ 3. Мале теореме доказане за овај сајт
 
-Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи шест кратких Lean датотека које исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.37.0-rc1 1. децембра 2026. У супротном смеру, свако поглавље овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
+Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи осам кратких Lean датотека које исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.37.0-rc1 1. децембра 2026 (две датотеке из Д и Ђ 12. децембра 2026). У супротном смеру, свако поглавље овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
 
 ### А. Дванаест петоуглова и фудбалска лопта (странице 44 и 46)
 Поред теореме из §1, коришћене на [страници 44](44_mapping_sphere_s2.html) и [страници 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) проверава фудбалску лопту:
@@ -789,6 +849,66 @@ example (q : Quaternion ℝ) (hq : q.re = 0) :
 Први ред је Ојлеров идентитет $e^{i\pi} = -1$ ([`Complex.exp_pi_mul_I`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.html#Complex.exp_pi_mul_I)); пошто је `Real.pi` дефинисан преко косинуса, овај идентитет затвара круг од нуле косинуса назад до експоненцијалне функције. Други ред је формула за кватернионе из §2.Б, где `↑` претвара реалан број $\cos\lVert q\rVert$ у кватернион.
 
 > 💡 **Решен пример**: $q = \frac{\pi}{4}\,i$ има $\lVert q\rVert = \frac{\pi}{4}$, па је $\exp q = \cos\frac{\pi}{4} + \sin\frac{\pi}{4}\,i \approx 0.707 + 0.707\,i$, јединични кватернион који ротира простор за $2\cdot\frac{\pi}{4} = \frac{\pi}{2}$, четвртину обрта око $x$-осе ([страница 42](42_quaternions_octonions.html)).
+
+### Д. Два огледала дају кретање: ротације, спин и Гровер (страница 57)
+[Страница 57](57_reflections_spin_quantum_jumps.html) гради ротације, спин и Гроверову (Grover) претрагу од рефлексија. Из [`Reflections.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Reflections.lean):
+
+```lean
+noncomputable def reflMat (α : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![Real.cos (2 * α), Real.sin (2 * α); Real.sin (2 * α), -Real.cos (2 * α)]
+
+noncomputable def rotMat (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![Real.cos t, -Real.sin t; Real.sin t, Real.cos t]
+
+theorem reflMat_mul (α β : ℝ) : reflMat β * reflMat α = rotMat (2 * (β - α)) := by
+  rw [show 2 * (β - α) = 2 * β - 2 * α by ring]
+  simp only [reflMat, rotMat, Real.cos_sub, Real.sin_sub, mul_fin_two]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp <;> ring
+
+theorem mirror_pair_neg (a : Fin 3 → ℝ) (ha : a ⬝ᵥ a = 1) : dotσ (-a) * dotσ a = -1 := by
+  have h : dotσ (-a) = -dotσ a := by
+    simp [dotσ]
+    abel
+  rw [h, neg_mul, dotσ_mul, ha, cross_self]
+  simp [dotσ]
+```
+
+`reflMat α` је рефлексија равни у правој под углом $\alpha$, а `rotMat t` ротација за $t$; `reflMat_mul` каже да се огледала под угловима $\alpha$ и $\beta$ слажу у ротацију за $2(\beta - \alpha)$. У `mirror_pair_neg`, `dotσ a` је матрица $a\cdot\sigma = a_1\sigma_x + a_2\sigma_y + a_3\sigma_z$, а доказ користи формулу производа `dotσ_mul`, $(a\cdot\sigma)(b\cdot\sigma) = (a\cdot b)\,I + i\,(a\times b)\cdot\sigma$, уз $a\times a = 0$: пар огледала $(a, -a)$ не помера ниједан вектор, а ипак даје спинору знак $-1$.
+
+> 💡 **Решен пример**: Гроверова претрага са $N = 4$ има $\sin\theta = \frac{1}{\sqrt4} = \frac12$, па је $\theta = 30^\circ$; један корак, огледало оракла (`reflMat 0`) па огледало дифузије (`reflMat θ`), ротира за $2\theta = 60^\circ$ и преводи униформно стање на $30^\circ$ у означено стање на $90^\circ$. Датотека доказује тај корак као `grover_step`, а његов исход као `grover_four`.
+
+Датотека такође разврстава кретања помоћу Mathlib-ових [`Matrix.IsElliptic`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/FinTwo.html#Matrix.IsElliptic), [`Matrix.IsParabolic`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/FinTwo.html#Matrix.IsParabolic) и [`Matrix.IsHyperbolic`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/FinTwo.html#Matrix.IsHyperbolic), који класификују $2\times 2$ матрицу $A$ која није умножак од $I$ по знаку израза $(\operatorname{tr}A)^2 - 4\det A$: ротација је елиптичка (`rotMat_isElliptic`), еволуција без скока кјубита који се распада је хиперболичка (`noJump_isHyperbolic`), а Жорданов (Jordan) блок и изузетна тачка су параболички (`jordan_isParabolic`, `exceptionalPoint_isParabolic`).
+
+> 💡 **Савет**: `reflMat_mul` зависи само од $\beta - \alpha$: окрените оба огледала заједно и кретање се неће променити. Рачуна се само угао између огледала.
+
+### Ђ. Геометрија поређења у моделском случају (страница 58)
+[Страница 58](58_local_curvature_quantum_gravity.html) пореди мале кружнице на било којој површи са кружницама у моделима константне кривине, где је моделска функција $s_K(r)$ једнака $\sin r$, $r$ или $\sinh r$ за $K = 1, 0, -1$. Mathlib још нема геодезијске линије ни тензор кривине (§4), па [`Comparison.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Comparison.lean) проверава моделски случај:
+
+```lean
+theorem jacobi_sphere (r : ℝ) : deriv (deriv sin) r + sin r = 0 := by
+  simp [Real.deriv_sin, Real.deriv_cos']
+
+theorem jacobi_hyperbolic (r : ℝ) : deriv (deriv sinh) r - sinh r = 0 := by
+  simp [Real.deriv_sinh, Real.deriv_cosh]
+
+theorem circle_comparison {r : ℝ} (hr : 0 ≤ r) :
+    2 * π * sin r ≤ 2 * π * r ∧ 2 * π * r ≤ 2 * π * sinh r :=
+  ⟨mul_le_mul_of_nonneg_left (sin_le hr) (by positivity),
+    mul_le_mul_of_nonneg_left (self_le_sinh_iff.mpr hr) (by positivity)⟩
+```
+
+Прве две теореме кажу да $\sin$ и $\sinh$ решавају Јакобијеву (Jacobi) једначину $J'' + KJ = 0$ за $K = 1$ и $K = -1$ (`jacobi_plane` обрађује $K = 0$ са $J = r$). Трећа, изведена из Mathlib-ових [`Real.sin_le`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/Bounds.html#Real.sin_le) и [`Real.self_le_sinh_iff`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/DerivHyp.html#Real.self_le_sinh_iff), уређује обиме кружница полупречника $r$:
+
+$$
+C_{1}(r) \le C_{0}(r) \le C_{-1}(r), \qquad C_K(r) = 2\pi\,s_K(r), \qquad r \ge 0
+$$
+
+Већа кривина, краће кружнице. Оцене `circle_ratio_sphere` и `circle_ratio_hyperbolic`, $1 - \frac{r^2}{6} \le \frac{\sin r}{r} \le 1$ и $\frac{\sinh r}{r} \ge 1 + \frac{r^2}{6}$, утврђују члан $-\frac{K}{6}r^2$ формуле за обим, а `cap_area_ge`, $2\pi(1 - \cos r) \ge \pi r^2\left(1 - \frac{r^2}{12}\right)$, чини исто за површину сферне капе.
+
+> 💡 **Решен пример**: за $r = 0.5$ три кружнице имају обиме $2\pi\sin 0.5 \approx 3.012$, $2\pi\cdot 0.5 \approx 3.142$ и $2\pi\sinh 0.5 \approx 3.274$. Провера: $\frac{\sin 0.5}{0.5} \approx 0.9589$, тек нешто изнад оцене $1 - \frac{0.25}{6} \approx 0.9583$.
+
+> 💡 **Савет**: Раухова (Rauch) и Бишопова (Bishop) теорема поређења кажу да је на површи са $K \ge k$ мала кружница највише онолико дуга колико и кружница истог полупречника у моделу кривине $k$; `circle_comparison` је случај у коме је сама површ модел.
 
 ---
 
