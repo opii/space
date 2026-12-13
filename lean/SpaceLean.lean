@@ -7,3 +7,5 @@ import SpaceLean.Information
 import SpaceLean.Definitions
 import SpaceLean.Reflections
 import SpaceLean.Comparison
+import SpaceLean.Transport
+import SpaceLean.Defects

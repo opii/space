@@ -288,8 +288,9 @@ def make_fig53():
         s.append(f'  <text x="502" y="187" fill="#38bdf8" {F} font-size="11" font-weight="bold">π</text>')
         # Coaxial planes alpha, beta, gamma around vertical axis o through (404, 188)
         ax_x, ax_top, ax_bot = 404.0, 74.0, 244.0
-        planes = [(-68, -22, '#a855f7', 'α'), (-18, -36, '#f472b6', 'β'), (58, -18, '#fbbf24', 'γ')]
-        for dx_w, dy_w, col, lbl in planes:
+        # the last number lowers the label below the wing's top corner (β's corner sits just under the subtitle)
+        planes = [(-68, -22, '#a855f7', 'α', 4), (-18, -36, '#f472b6', 'β', 14), (58, -18, '#fbbf24', 'γ', 4)]
+        for dx_w, dy_w, col, lbl, dy_lbl in planes:
             # Plane wing from axis
             p_tl = (ax_x, ax_top + 14)
             p_bl = (ax_x, ax_bot - 14)
@@ -298,7 +299,7 @@ def make_fig53():
             s.append(f'  <polygon points="{p_tl[0]:.1f},{p_tl[1]:.1f} {p_tr[0]:.1f},{p_tr[1]:.1f} {p_br[0]:.1f},{p_br[1]:.1f} {p_bl[0]:.1f},{p_bl[1]:.1f}" fill="rgba(168,85,247,0.10)" stroke="{col}" stroke-width="1.5"/>')
             # Intersection line in plane pi
             s.append(f'  <line x1="{ax_x - 0.75*dx_w:.1f}" y1="{188 - 0.45*dy_w:.1f}" x2="{ax_x + 0.95*dx_w:.1f}" y2="{188 + 0.58*dy_w:.1f}" stroke="{col}" stroke-width="2.4"/>')
-            s.append(f'  <text x="{p_tr[0] + (6 if dx_w>0 else -12):.1f}" y="{p_tr[1] + 4:.1f}" fill="{col}" {F} font-size="10.5" font-weight="bold">{lbl}</text>')
+            s.append(f'  <text x="{p_tr[0] + (6 if dx_w>0 else -12):.1f}" y="{p_tr[1] + dy_lbl:.1f}" fill="{col}" {F} font-size="10.5" font-weight="bold">{lbl}</text>')
         # Axis o of pencil Y_o
         s.append(f'  <line x1="{ax_x:.1f}" y1="{ax_top:.1f}" x2="{ax_x:.1f}" y2="{ax_bot:.1f}" stroke="#e2e8f0" stroke-width="2.6"/>')
         s.append(f'  <circle cx="{ax_x:.1f}" cy="188.0" r="4.5" fill="#e2e8f0"/>')

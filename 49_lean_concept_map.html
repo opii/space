@@ -287,7 +287,7 @@ In words: every zero of ζ other than the trivial zeros $-2, -4, -6, \dots$ has 
 
 ## 🛠️ 3. Small Theorems Proved for This Site
 
-The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds eight short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.37.0-rc1 on 2026-12-01 (the two files of E and F on 2026-12-12). In the other direction, every chapter page of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
+The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds ten short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.37.0-rc1 on 2026-12-01 (the files of E and F on 2026-12-12, those of G and H on 2026-12-13). In the other direction, every chapter page of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
 
 ### A. Twelve Pentagons and the Soccer Ball (pages 44 and 46)
 Besides the theorem of §1, used on [page 44](44_mapping_sphere_s2.html) and [page 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) checks the soccer ball:
@@ -425,6 +425,61 @@ More curvature, shorter circles. The bounds `circle_ratio_sphere` and `circle_ra
 
 > 💡 **Hint**: Rauch's and Bishop's comparison theorems say that on a surface with $K \ge k$ a small circle is at most as long as the circle of the same radius in the model of curvature $k$; `circle_comparison` is the case where the surface is itself a model.
 
+### G. Counting Mirrors: Transport and the Riemann Tensor (page 59)
+[Page 59](59_mirrors_transport_lie_riemann.html) counts mirrors: one is a reflection, two make a motion, and a loop of them measures curvature. Mathlib has point reflections in any affine space, [`Equiv.pointReflection`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Torsor/Defs.html#Equiv.pointReflection), and [`Transport.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Transport.lean) composes them:
+
+```lean
+theorem pointRefl_comp {G : Type*} [AddCommGroup G] (a b x : G) :
+    Equiv.pointReflection b (Equiv.pointReflection a x) = x + 2 • (b - a) := by
+  simp only [Equiv.pointReflection_apply, vsub_eq_sub, vadd_eq_add, two_nsmul]
+  abel
+
+theorem odd_tensor_zero {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (T : V →ₗ[ℝ] V →ₗ[ℝ] V →ₗ[ℝ] V →ₗ[ℝ] V)
+    (h : ∀ x y z w, -(T x y z w) = T (-x) (-y) (-z) (-w)) : T = 0 := by
+  ext x y z w
+  have h1 := h x y z w
+  simp only [map_neg, LinearMap.neg_apply, neg_neg] at h1
+  have h2 : (2 : ℝ) • T x y z w = 0 := by
+    rw [two_smul]
+    nth_rewrite 1 [← h1]
+    exact neg_add_cancel _
+  simpa using (smul_eq_zero.mp h2).resolve_left two_ne_zero
+```
+
+`pointRefl_comp` says that the mirror at $a$, $x \mapsto 2a - x$, followed by the mirror at $b$ is the translation by $2(b - a)$, in any additive group; on wave functions the same pair is $e^{-2i(b - a)p/\hbar}$ (`parity_comp`), so momentum generates pairs of mirrors. `odd_tensor_zero` is the algebraic core of Cartan's theorem $\nabla R = 0$ in a symmetric space: the mirror $s_p$ reverses every vector at $p$, and a tensor with four inputs and one output, such as $\nabla R$, collects five sign changes, so if $s_p$ keeps it, it equals its own negative and vanishes. The file also proves that two point reflections of the sphere make a rotation (`sphereRefl_mul`), that the holonomy of a latitude is the area of its cap (`holonomy_eq_cap_area`), the magnetic commutator (`magnetic_commutator`), the Killing bracket $[V_a, V_b] = -V_{a\times b}$ (`killing_bracket`) and the symmetries of the curvature tensor of constant curvature (`curvModel_bianchi`, `curvModel_sectional`).
+
+> 💡 **Worked example**: the mirrors at $a = 1$ and $b = 3.5$ on the line are $x \mapsto 2 - x$ and $x \mapsto 7 - x$; together they give $x \mapsto 7 - (2 - x) = x + 5 = x + 2(3.5 - 1)$. Sanity check: $0 \mapsto 2 \mapsto 5$.
+
+> 💡 **Hint**: the curvature tensor $R$ has four slots, three inputs and one output, and survives the mirror; $\nabla R$ has five and does not. An odd number of slots is all it takes.
+
+### H. Four Mirrors Make a Defect: the Burgers Vector (page 60)
+[Page 60](60_torsion_defects_strong_sources.html) builds Volterra's crystal defects from rigid motions: the rotation of a motion is curvature, its shift is torsion. From [`Defects.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Defects.lean), with the points of the plane as complex numbers:
+
+```lean
+noncomputable def rot (c : ℂ) (Ω : ℝ) (z : ℂ) : ℂ := c + exp (Ω * I) * (z - c)
+
+theorem disclination_dipole (Ω : ℝ) (c₁ c₂ z : ℂ) :
+    rot c₂ (-Ω) (rot c₁ Ω z) = z + (c₂ - c₁) * (1 - exp (-Ω * I)) := by
+  have h : exp (-Ω * I) * exp (Ω * I) = 1 := by
+    rw [← exp_add]
+    ring_nf
+    exact exp_zero
+  simp only [rot, ofReal_neg]
+  linear_combination (z - c₁) * h
+
+theorem dipole_burgers_sixty (c₁ c₂ : ℂ) :
+    ‖(c₂ - c₁) * (1 - exp (-(Real.pi / 3 : ℝ) * I))‖ = ‖c₂ - c₁‖ := by
+  rw [dipole_burgers_norm, show Real.pi / 3 / 2 = Real.pi / 6 by ring, Real.sin_pi_div_six]
+  norm_num
+```
+
+`rot c Ω` turns the plane by $\Omega$ about the point $c$. The rotation by $\Omega$ about $c_1$ followed by the opposite rotation about $c_2$ is a pair of opposite disclinations, a pentagon next to a heptagon in graphene, and `disclination_dipole` says that the rotations cancel and leave a pure translation, the Burgers vector $b = (c_2 - c_1)(1 - e^{-i\Omega})$: two opposite curvatures make torsion. Its length is $\lvert b\rvert = 2\lvert\sin\frac{\Omega}{2}\rvert\,\lvert c_2 - c_1\rvert$ (`dipole_burgers_norm`), and for $\Omega = 60^\circ$ the factor is $2\sin 30^\circ = 1$ (`dipole_burgers_sixty`). The file also shows that four mirrors, two vertical planes and two horizontal ones, make the screw motion of a screw dislocation (`screw_four_reflections`), and, from Mathlib's [`circleIntegral.integral_sub_inv_of_mem_ball`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/CircleIntegral.html#circleIntegral.integral_sub_inv_of_mem_ball), that the displacement $\frac{b\varphi}{2\pi}$ around the line grows by exactly $b$ in one loop (`screw_burgers`).
+
+> 💡 **Worked example**: a regular pentagon and a regular heptagon of side $1.42$ Å sharing an edge, as in graphene, have their centres $\lvert c_2 - c_1\rvert \approx 2.45$ Å apart. For $c_1 = 0$, $c_2 = 2.45$ Å and $\Omega = 60^\circ$ the shift is $b = 2.45\,(1 - e^{-i\pi/3}) = 2.45\,(0.5 + 0.866\,i)$ Å, of length $2.45$ Å, close to the lattice spacing $a \approx 2.46$ Å. Sanity check: $0.5^2 + 0.866^2 \approx 1$.
+
+> 💡 **Hint**: curvature that cancels in total leaves torsion behind: two opposite rotations about different centres add up to a shift, as two point mirrors do (§3.G).
+
 ---
 
 ## 🚧 4. The Frontier: What Is Not Formalized Yet
@@ -435,6 +490,7 @@ A search of the installed Mathlib for the central concepts of this site, under s
 * **The Frenet–Serret frame** ([page 34](34_dg_space_curves.html)), $T' = \kappa N$, $N' = -\kappa T + \tau B$, $B' = -\tau N$: on derivatives of curves in $\mathbb{R}^3$ and the cross product [`crossProduct`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/CrossProduct.html#crossProduct).
 * **The Riemann curvature tensor and sectional curvature** ([page 38](38_dg_covariant_riemann.html)): on `CovariantDerivative` and `VectorField.mlieBracket`, as shown in §4.B.
 * **Geodesics and the Riemannian exponential map** ([page 03](03_pursuit_geometry.html)), $\nabla_{\dot\gamma}\dot\gamma = 0$ and $\exp_p(v) = \gamma_v(1)$, where $\gamma_v$ is the geodesic that leaves $p$ with velocity $v$: on `CovariantDerivative.leviCivitaConnection` and integral curves of vector fields, [`IsMIntegralCurve`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/IntegralCurve/Basic.html#IsMIntegralCurve). The map has its limits: on the unit sphere it is one-to-one on the disc $\lvert v\rvert < \pi$ and sends the whole circle $\lvert v\rvert = \pi$ to the antipode $-p$.
+* **Parallel transport, holonomy and Killing fields** ([page 59](59_mirrors_transport_lie_riemann.html)), $\nabla_{\dot\gamma}V = 0$ along a curve $\gamma$ and $\mathcal{L}_Xg = 0$: on `CovariantDerivative`, `VectorField.mlieBracket` and integral curves; the Wilson loop of [page 60](60_torsion_defects_strong_sources.html) is the trace of a holonomy.
 * **Mean curvature and minimal surfaces** ([page 37](37_dg_variations_willmore.html)), the soap films with $H = \frac{\kappa_1 + \kappa_2}{2} = 0$: on derivatives of maps into $\mathbb{R}^3$ and the inner product.
 * **The Gauss–Bonnet theorem** ([page 36](36_dg_gauss_bonnet_closed.html)), $\iint_M K\,dA = 2\pi\chi(M)$ for a closed surface: on the curvature tensor and an area measure on surfaces, both still missing; its discrete version with angle defects could start from the angle sum of a triangle, [`EuclideanGeometry.angle_add_angle_add_angle_eq_pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Euclidean/Triangle.html#EuclideanGeometry.angle_add_angle_add_angle_eq_pi).
 * **The residue theorem** ([page 39](39_residues_contours.html)), $\oint_\gamma f\,dz = 2\pi i\sum_k n(\gamma, z_k)\operatorname{Res}(f, z_k)$: on poles, [`MeromorphicAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Basic.html#MeromorphicAt) and their order [`meromorphicOrderAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Order.html#meromorphicOrderAt), and on `circleIntegral`. Laurent series exist only as formal series, [`LaurentSeries`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/LaurentSeries.html#LaurentSeries), and single residues are stated as limits, such as [`riemannZeta_residue_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/RiemannZeta.html#riemannZeta_residue_one): $(s - 1)\,\zeta(s) \to 1$ as $s \to 1$.
@@ -772,7 +828,7 @@ example : RiemannHypothesis ↔
 
 ## 🛠️ 3. Мале теореме доказане за овај сајт
 
-Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи осам кратких Lean датотека које исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.37.0-rc1 1. децембра 2026 (две датотеке из Д и Ђ 12. децембра 2026). У супротном смеру, свако поглавље овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
+Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи десет кратких Lean датотека које исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.37.0-rc1 1. децембра 2026 (датотеке из Д и Ђ 12. децембра 2026, а оне из Е и Ж 13. децембра 2026). У супротном смеру, свако поглавље овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
 
 ### А. Дванаест петоуглова и фудбалска лопта (странице 44 и 46)
 Поред теореме из §1, коришћене на [страници 44](44_mapping_sphere_s2.html) и [страници 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) проверава фудбалску лопту:
@@ -910,6 +966,61 @@ $$
 
 > 💡 **Савет**: Раухова (Rauch) и Бишопова (Bishop) теорема поређења кажу да је на површи са $K \ge k$ мала кружница највише онолико дуга колико и кружница истог полупречника у моделу кривине $k$; `circle_comparison` је случај у коме је сама површ модел.
 
+### Е. Бројање огледала: пренос и Риманов тензор (страница 59)
+[Страница 59](59_mirrors_transport_lie_riemann.html) броји огледала: једно је рефлексија, два дају кретање, а петља од њих мери кривину. Mathlib има рефлексије у тачки у сваком афином простору, [`Equiv.pointReflection`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Torsor/Defs.html#Equiv.pointReflection), а [`Transport.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Transport.lean) их компонује:
+
+```lean
+theorem pointRefl_comp {G : Type*} [AddCommGroup G] (a b x : G) :
+    Equiv.pointReflection b (Equiv.pointReflection a x) = x + 2 • (b - a) := by
+  simp only [Equiv.pointReflection_apply, vsub_eq_sub, vadd_eq_add, two_nsmul]
+  abel
+
+theorem odd_tensor_zero {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (T : V →ₗ[ℝ] V →ₗ[ℝ] V →ₗ[ℝ] V →ₗ[ℝ] V)
+    (h : ∀ x y z w, -(T x y z w) = T (-x) (-y) (-z) (-w)) : T = 0 := by
+  ext x y z w
+  have h1 := h x y z w
+  simp only [map_neg, LinearMap.neg_apply, neg_neg] at h1
+  have h2 : (2 : ℝ) • T x y z w = 0 := by
+    rw [two_smul]
+    nth_rewrite 1 [← h1]
+    exact neg_add_cancel _
+  simpa using (smul_eq_zero.mp h2).resolve_left two_ne_zero
+```
+
+`pointRefl_comp` каже да огледало у $a$, $x \mapsto 2a - x$, па огледало у $b$ дају транслацију за $2(b - a)$, у свакој адитивној групи; на таласним функцијама исти пар је $e^{-2i(b - a)p/\hbar}$ (`parity_comp`), па импулс генерише парове огледала. `odd_tensor_zero` је алгебарско језгро Картанове (Cartan) теореме $\nabla R = 0$ у симетричном простору: огледало $s_p$ обрће сваки вектор у $p$, а тензор са четири улаза и једним излазом, какав је $\nabla R$, скупи пет промена знака, па ако га $s_p$ чува, једнак је свом негативу и ишчезава. Датотека доказује и да две рефлексије сфере у тачкама дају ротацију (`sphereRefl_mul`), да је холономија упоредника површина његове капе (`holonomy_eq_cap_area`), магнетни комутатор (`magnetic_commutator`), Килингову заграду $[V_a, V_b] = -V_{a\times b}$ (`killing_bracket`) и симетрије тензора кривине сталне кривине (`curvModel_bianchi`, `curvModel_sectional`).
+
+> 💡 **Решен пример**: огледала у $a = 1$ и $b = 3.5$ на правој су $x \mapsto 2 - x$ и $x \mapsto 7 - x$; заједно дају $x \mapsto 7 - (2 - x) = x + 5 = x + 2(3.5 - 1)$. Провера: $0 \mapsto 2 \mapsto 5$.
+
+> 💡 **Савет**: тензор кривине $R$ има четири места, три улаза и један излаз, и преживљава огледало; $\nabla R$ има пет и не преживљава. Довољан је непаран број места.
+
+### Ж. Четири огледала дају дефект: Бургерсов вектор (страница 60)
+[Страница 60](60_torsion_defects_strong_sources.html) гради Волтерине (Volterra) дефекте кристала од крутих кретања: обртање кретања је кривина, његов помак је торзија. Из [`Defects.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Defects.lean), са тачкама равни као комплексним бројевима:
+
+```lean
+noncomputable def rot (c : ℂ) (Ω : ℝ) (z : ℂ) : ℂ := c + exp (Ω * I) * (z - c)
+
+theorem disclination_dipole (Ω : ℝ) (c₁ c₂ z : ℂ) :
+    rot c₂ (-Ω) (rot c₁ Ω z) = z + (c₂ - c₁) * (1 - exp (-Ω * I)) := by
+  have h : exp (-Ω * I) * exp (Ω * I) = 1 := by
+    rw [← exp_add]
+    ring_nf
+    exact exp_zero
+  simp only [rot, ofReal_neg]
+  linear_combination (z - c₁) * h
+
+theorem dipole_burgers_sixty (c₁ c₂ : ℂ) :
+    ‖(c₂ - c₁) * (1 - exp (-(Real.pi / 3 : ℝ) * I))‖ = ‖c₂ - c₁‖ := by
+  rw [dipole_burgers_norm, show Real.pi / 3 / 2 = Real.pi / 6 by ring, Real.sin_pi_div_six]
+  norm_num
+```
+
+`rot c Ω` обрће раван за $\Omega$ око тачке $c$. Ротација за $\Omega$ око $c_1$, па супротна ротација око $c_2$, чине пар супротних дисклинација, петоугао поред седмоугла у графену, а `disclination_dipole` каже да се ротације поништавају и остављају чисту транслацију, Бургерсов вектор $b = (c_2 - c_1)(1 - e^{-i\Omega})$: две супротне кривине дају торзију. Његова дужина је $\lvert b\rvert = 2\lvert\sin\frac{\Omega}{2}\rvert\,\lvert c_2 - c_1\rvert$ (`dipole_burgers_norm`), а за $\Omega = 60^\circ$ чинилац је $2\sin 30^\circ = 1$ (`dipole_burgers_sixty`). Датотека показује и да четири огледала, две вертикалне и две хоризонталне равни, дају завојно кретање завојне дислокације (`screw_four_reflections`), и, из Mathlib-ове теореме [`circleIntegral.integral_sub_inv_of_mem_ball`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/CircleIntegral.html#circleIntegral.integral_sub_inv_of_mem_ball), да помак $\frac{b\varphi}{2\pi}$ око линије порасте тачно за $b$ у једном обиласку (`screw_burgers`).
+
+> 💡 **Решен пример**: правилни петоугао и правилни седмоугао странице $1.42$ Å са заједничком ивицом, као у графену, имају центре на растојању $\lvert c_2 - c_1\rvert \approx 2.45$ Å. За $c_1 = 0$, $c_2 = 2.45$ Å и $\Omega = 60^\circ$ помак је $b = 2.45\,(1 - e^{-i\pi/3}) = 2.45\,(0.5 + 0.866\,i)$ Å, дужине $2.45$ Å, блиске размаку решетке $a \approx 2.46$ Å. Провера: $0.5^2 + 0.866^2 \approx 1$.
+
+> 💡 **Савет**: кривина која се укупно поништи оставља торзију за собом: две супротне ротације око различитих центара дају помак, као што то чине два огледала у тачкама (§3.Е).
+
 ---
 
 ## 🚧 4. Граница: шта још није формализовано
@@ -920,6 +1031,7 @@ $$
 * **Френе–Сереов (Frenet–Serret) репер** ([страница 34](34_dg_space_curves.html)), $T' = \kappa N$, $N' = -\kappa T + \tau B$, $B' = -\tau N$: на изводима кривих у $\mathbb{R}^3$ и векторском производу [`crossProduct`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/CrossProduct.html#crossProduct).
 * **Риманов тензор кривине и секциона кривина** ([страница 38](38_dg_covariant_riemann.html)): на `CovariantDerivative` и `VectorField.mlieBracket`, као што показује §4.Б.
 * **Геодезијске линије и Риманово експоненцијално пресликавање** ([страница 03](03_pursuit_geometry.html)), $\nabla_{\dot\gamma}\dot\gamma = 0$ и $\exp_p(v) = \gamma_v(1)$, где је $\gamma_v$ геодезијска линија која полази из $p$ брзином $v$: на `CovariantDerivative.leviCivitaConnection` и интегралним кривама векторских поља, [`IsMIntegralCurve`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/IntegralCurve/Basic.html#IsMIntegralCurve). Пресликавање има своје границе: на јединичној сфери оно је инјективно на диску $\lvert v\rvert < \pi$, а целу кружницу $\lvert v\rvert = \pi$ слика у антиподну тачку $-p$.
+* **Паралелни пренос, холономија и Килингова поља** ([страница 59](59_mirrors_transport_lie_riemann.html)), $\nabla_{\dot\gamma}V = 0$ дуж криве $\gamma$ и $\mathcal{L}_Xg = 0$: на `CovariantDerivative`, `VectorField.mlieBracket` и интегралним кривама; Вилсонова (Wilson) петља са [странице 60](60_torsion_defects_strong_sources.html) је траг холономије.
 * **Средња кривина и минималне површи** ([страница 37](37_dg_variations_willmore.html)), сапунске опне са $H = \frac{\kappa_1 + \kappa_2}{2} = 0$: на изводима пресликавања у $\mathbb{R}^3$ и скаларном производу.
 * **Гаус–Бонеова (Gauss–Bonnet) теорема** ([страница 36](36_dg_gauss_bonnet_closed.html)), $\iint_M K\,dA = 2\pi\chi(M)$ за затворену површ: на тензору кривине и мери површине на површима, а ни једно ни друго још не постоји; њена дискретна верзија са угаоним дефектима могла би да почне од збира углова троугла, [`EuclideanGeometry.angle_add_angle_add_angle_eq_pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Euclidean/Triangle.html#EuclideanGeometry.angle_add_angle_add_angle_eq_pi).
 * **Теорема о резидуумима** ([страница 39](39_residues_contours.html)), $\oint_\gamma f\,dz = 2\pi i\sum_k n(\gamma, z_k)\operatorname{Res}(f, z_k)$: на половима, [`MeromorphicAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Basic.html#MeromorphicAt), и њиховом реду [`meromorphicOrderAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Order.html#meromorphicOrderAt), као и на `circleIntegral`. Лоранови (Laurent) редови постоје само као формални редови, [`LaurentSeries`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/LaurentSeries.html#LaurentSeries), а појединачни резидууми исказују се као граничне вредности, као у [`riemannZeta_residue_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/RiemannZeta.html#riemannZeta_residue_one): $(s - 1)\,\zeta(s) \to 1$ када $s \to 1$.

@@ -202,6 +202,12 @@
         { file: '58_local_curvature_quantum_gravity.html', part: 'V', emoji: '🔬', hue: 60,
           en: 'The ε-Ball: Local Curvature, Quantum & Gravity', sr: 'ε-лопта: локална кривина, кванти и гравитација',
           keys: { en: 'Normal coordinates · Bertrand–Puiseux · comparison theorems · equivalence principle · heat kernel · Hawking & Unruh', sr: 'Нормалне координате · Бертран–Пизе · теореме поређења · принцип еквиваленције · топлотно језгро · Хокинг и Унру' } },
+        { file: '59_mirrors_transport_lie_riemann.html', part: 'V', emoji: '🔁', hue: 155,
+          en: 'Count the Mirrors: Transport & Curvature', sr: 'Пребројте огледала: пренос и кривина',
+          keys: { en: 'One mirror · parity & momentum · transvections · holonomy · Foucault · magnetic translations · Lie dragging · Killing fields', sr: 'Једно огледало · парност и импулс · трансвекције · холономија · Фуко · магнетске транслације · Лијево превлачење · Килингова поља' } },
+        { file: '60_torsion_defects_strong_sources.html', part: 'V', emoji: '🔩', hue: 5,
+          en: 'Torsion: Defects, Spacetime & Strong Sources', sr: 'Торзија: дефекти, простор-време и јаки извори',
+          keys: { en: 'Volterra defects · Burgers vector · disclination dipoles · teleparallel gravity · Einstein–Cartan · cosmic strings · Wilson loops · confinement', sr: 'Волтерини дефекти · Бургерсов вектор · диполи дисклинација · телепаралелна гравитација · Ајнштајн–Картан · космичке струне · Вилсонове петље · заточење' } },
         // Part VI — a guided reading of Zoran Lučić, "Euklidska i hiperbolička geometrija" + Riemannian synthesis
         { file: '51_ehg_map.html', part: 'VI', emoji: '🏛️', hue: 215,
           en: 'Map of Part VI', sr: 'Мапа дела VI',
