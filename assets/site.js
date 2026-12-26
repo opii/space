@@ -208,6 +208,12 @@
         { file: '60_torsion_defects_strong_sources.html', part: 'V', emoji: '🔩', hue: 5,
           en: 'Torsion: Defects, Spacetime & Strong Sources', sr: 'Торзија: дефекти, простор-време и јаки извори',
           keys: { en: 'Volterra defects · Burgers vector · disclination dipoles · teleparallel gravity · Einstein–Cartan · cosmic strings · Wilson loops · confinement', sr: 'Волтерини дефекти · Бургерсов вектор · диполи дисклинација · телепаралелна гравитација · Ајнштајн–Картан · космичке струне · Вилсонове петље · заточење' } },
+        { file: '61_hyperbolic_reflections_born_oppenheimer.html', part: 'V', emoji: '🌠', hue: 230,
+          en: 'Hyperbolic Mirrors: Boosts, Quanta & Born–Oppenheimer', sr: 'Хиперболичка огледала: бустови, кванти и Борн–Опенхајмер',
+          keys: { en: 'Lorentz boosts · Lobachevsky\'s angle · aberration · Wigner–Thomas rotation · fine structure · Bogoliubov · squeezing · Unruh · Kato\'s transport · conical intersections', sr: 'Лоренцови бустови · угао Лобачевског · аберација · Вигнер–Томасова ротација · фина структура · Богољубов · стискање · Унру · Катов пренос · конусни пресеци' } },
+        { file: '62_quantum_first_mirrors_fields_gravity.html', part: 'V', emoji: '💎', hue: 180,
+          en: 'Quantum-First Geometry: Mirrors, Fields & Gravity', sr: 'Квантно заснована геометрија: огледала, поља и гравитација',
+          keys: { en: 'commuting mirrors · codimension ladder · hinges · Regge calculus · ε-ball · normal coordinates · vacuum tides · Bisognano–Wichmann · Weyl group · Wilson loops · Planck length · Connes\'s distance', sr: 'огледала која комутирају · лествица кодимензија · шарке · Ређеов рачун · ε-лопта · нормалне координате · вакуумске плиме · Бизоњано–Вихман · Вејлова група · Вилсонове петље · Планкова дужина · Коново растојање' } },
         // Part VI — a guided reading of Zoran Lučić, "Euklidska i hiperbolička geometrija" + Riemannian synthesis
         { file: '51_ehg_map.html', part: 'VI', emoji: '🏛️', hue: 215,
           en: 'Map of Part VI', sr: 'Мапа дела VI',

@@ -15,7 +15,9 @@ BRIDGES = [('38_dg_covariant_riemann', 'Riemann tensor', 'Риманов тен�
            ('57_reflections_spin_quantum_jumps', 'Mirrors, spin & jumps', 'Огледала, спин и скокови'),
            ('58_local_curvature_quantum_gravity', 'ε-ball: quantum & gravity', 'ε-лопта: кванти и гравитација'),
            ('59_mirrors_transport_lie_riemann', 'Count the mirrors', 'Пребројте огледала'),
-           ('60_torsion_defects_strong_sources', 'Torsion & strong sources', 'Торзија и јаки извори')]
+           ('60_torsion_defects_strong_sources', 'Torsion & strong sources', 'Торзија и јаки извори'),
+           ('61_hyperbolic_reflections_born_oppenheimer', 'Hyperbolic mirrors', 'Хиперболичка огледала'),
+           ('62_quantum_first_mirrors_fields_gravity', 'Quantum-first geometry', 'Квантно заснована геометрија')]
 PARTS = [('I', 'I · Geometry & physics', 'I · Геометрија и физика', '#38bdf8'), ('II', 'II · AI', 'II · Вештачка интелигенција', '#f472b6'),
          ('III', 'III · Quantum mechanics', 'III · Квантна механика', '#a855f7'), ('IV', 'IV · Curves & surfaces', 'IV · Криве и површи', '#fbbf24')]
 counts = {}
@@ -27,7 +29,7 @@ for stem, *_ in BRIDGES:
         if part in ('I', 'II', 'III', 'IV'):
             counts[(stem, part)] = counts.get((stem, part), 0) + 1
 F = "font-family=\"'Inter', sans-serif\""
-PX, BX = 196, 334
+PX, BX = 196, 322
 part_y = {p[0]: y for p, y in zip(PARTS, (82, 142, 202, 262))}
 STEP = min(23.0, 232.0 / (len(BRIDGES) - 1))   # fit every bridge between y = 50 and y = 282
 bridge_y = {b[0]: 50 + i * STEP for i, b in enumerate(BRIDGES)}

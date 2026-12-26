@@ -9,3 +9,6 @@ import SpaceLean.Reflections
 import SpaceLean.Comparison
 import SpaceLean.Transport
 import SpaceLean.Defects
+import SpaceLean.Kerr
+import SpaceLean.HyperbolicQuantum
+import SpaceLean.QuantumFirst

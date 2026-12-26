@@ -287,7 +287,7 @@ In words: every zero of ζ other than the trivial zeros $-2, -4, -6, \dots$ has 
 
 ## 🛠️ 3. Small Theorems Proved for This Site
 
-The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds ten short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-20. In the other direction, every chapter page of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
+The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds fourteen short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-26. In the other direction, every chapter page of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
 
 ### A. Twelve Pentagons and the Soccer Ball (pages 44 and 46)
 Besides the theorem of §1, used on [page 44](44_mapping_sphere_s2.html) and [page 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) checks the soccer ball:
@@ -480,6 +480,125 @@ theorem dipole_burgers_sixty (c₁ c₂ : ℂ) :
 
 > 💡 **Hint**: curvature that cancels in total leaves torsion behind: two opposite rotations about different centres add up to a shift, as two point mirrors do (§3.G).
 
+### I. Two Mirrors That Do Not Meet: Boosts, Quanta and Kato's Transport (page 61)
+[Page 61](61_hyperbolic_reflections_born_oppenheimer.html) moves the mirrors into hyperbolic space, where two mirrors need not meet; then their product is a boost, and a boost changes angles. From [`HyperbolicQuantum.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/HyperbolicQuantum.lean):
+
+```lean
+noncomputable def lobachevsky (x : ℝ) : ℝ := 2 * arctan (exp (-x))
+
+theorem cos_lobachevsky (x : ℝ) : cos (lobachevsky x) = tanh x := by
+  have hp : 0 < exp x := exp_pos x
+  rw [lobachevsky, cos_two_arctan, tanh_eq_sinh_div_cosh, sinh_eq, cosh_eq, exp_neg]
+  field_simp
+
+noncomputable def bogoliubov (r : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![cosh r, sinh r; sinh r, cosh r]
+
+noncomputable def hypMirror (d : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![cosh (2 * d), -sinh (2 * d); sinh (2 * d), -cosh (2 * d)]
+
+theorem bogoliubov_two_mirrors (r : ℝ) : hypMirror (r / 2) * hypMirror 0 = bogoliubov r := by
+  rw [hypMirror_mul]
+  congr 1
+  ring
+
+theorem kato_bridge (P P' : R) (h : P' * P + P * P' = P') :
+    2 * P' * (2 * P - 1) = 2 * (P' * P - P * P') := by
+  linear_combination (norm := noncomm_ring) (2 : R) * h
+```
+
+`lobachevsky` is the angle of parallelism $\Pi(x) = 2\arctan e^{-x}$ of [page 55](55_ehg_hyperbolic_horosphere.html), for the length constant $k = 1$ (Lučić's Theorem 34.6; that it decreases strictly, his Theorem 33.6, is `lobachevsky_strictAnti`), and `cos_lobachevsky` reads it as kinematics: if $x$ is the rapidity of a boost, then $\cos\Pi(x) = \tanh x = \frac{v}{c}$, and `sin_lobachevsky` adds $\sin\Pi(x) = \frac{1}{\cosh x} = \frac{1}{\gamma}$; a light ray that leaves at a right angle is seen at the angle $\Pi(x)$ (`aberration_lobachevsky`). `bogoliubov_two_mirrors` says that the matrix that mixes annihilation and creation operators, $b = \cosh r\,a + \sinh r\,a^\dagger$, is a product of two hyperbolic mirrors at the distance $\frac{r}{2}$; in a state that $a$ annihilates, the number of $b$-quanta is then $\sinh^2 r$ (`bogoliubov_number`, with a model on polynomials in `fock_number`). `kato_bridge`, valid in any ring `R`, is the algebra behind adiabatic transport ([page 24](24_qm_born_oppenheimer_berry.html)): differentiating $P^2 = P$ gives $\dot P P + P\dot P = \dot P$, and then the velocity of the pair of mirrors $S = 2P - 1$ is twice Kato's generator $[\dot P, P]$ (`kato_generator` states this with a derivative). The file also proves that two mirrors with a common perpendicular at the distance $d$ make the boost of rapidity $2d$ (`lineMirror_lineMirror`), that one mirror carries a momentum to any other momentum of the same mass shell (`massShell_mirror_kick`), that two boosts along different axes leave a rotation by the Wigner angle, $\tan\frac{\omega}{2} = \tanh\frac{\eta_1}{2}\tanh\frac{\eta_2}{2}$, which is the defect of a right triangle (`wigner_decomposition`, `wignerAngle_eq_defect`), the area $2\pi(\cosh\eta - 1)$ of a hyperbolic disc (`cap_defect`) and the sign $-1$ after one lap around a conical intersection (`cone_lap`).
+
+> 💡 **Worked example**: for $x = 1$ we get $e^{-1} \approx 0.3679$ and $\Pi(1) = 2\arctan 0.3679 \approx 40.4^\circ$, and indeed $\cos 40.4^\circ \approx 0.7616 = \tanh 1$. Sanity check: $\sin 40.4^\circ \approx 0.6481 = \frac{1}{\cosh 1} = \frac{1}{1.5431}$.
+
+> 💡 **Hint**: two Euclidean mirrors that do not meet are parallel and make a translation, which keeps every direction; two hyperbolic mirrors that do not meet make a boost, which turns every direction except those along its own axis.
+
+### J. The Innermost Stable Orbit of a Kerr Black Hole (page 12)
+[Page 12](12_pulsars_kerr_observables.html) reads the spin of a black hole from the inner edge of its accretion disc, the innermost stable circular orbit. Bardeen, Press and Teukolsky (1972) gave its radius, here in units of $\frac{GM}{c^2}$ and with the spin $a_*$ between $-1$ and $1$:
+
+$$r_{\mp} = 3 + Z_2 \mp \sqrt{(3 - Z_1)(3 + Z_1 + 2Z_2)}$$
+
+$$Z_1 = 1 + \left(1 - a_*^2\right)^{1/3}\left[(1 + a_*)^{1/3} + (1 - a_*)^{1/3}\right], \qquad Z_2 = \sqrt{3a_*^2 + Z_1^2}$$
+
+The minus sign is the orbit that turns with the hole (prograde), the plus sign the one that turns against it (retrograde). [`Kerr.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Kerr.lean) defines both radii (`iscoRetro` has the plus sign) and checks the values that every textbook quotes:
+
+```lean
+noncomputable def Z₁ (a : ℝ) : ℝ :=
+  1 + (1 - a ^ 2) ^ (1 / 3 : ℝ) * ((1 + a) ^ (1 / 3 : ℝ) + (1 - a) ^ (1 / 3 : ℝ))
+
+noncomputable def Z₂ (a : ℝ) : ℝ := √(3 * a ^ 2 + Z₁ a ^ 2)
+
+noncomputable def iscoPro (a : ℝ) : ℝ := 3 + Z₂ a - √((3 - Z₁ a) * (3 + Z₁ a + 2 * Z₂ a))
+
+theorem isco_schwarzschild : iscoPro 0 = 6 ∧ iscoRetro 0 = 6 := by
+  constructor <;> simp [iscoPro, iscoRetro, Z₁_zero, Z₂_zero] <;> norm_num
+
+theorem isco_extremal : iscoPro 1 = 1 ∧ iscoRetro 1 = 9 := by
+  have h : √((3 - Z₁ 1) * (3 + Z₁ 1 + 2 * Z₂ 1)) = 4 := by
+    rw [Z₁_one, Z₂_one, show ((3 - 1 : ℝ) * (3 + 1 + 2 * 2)) = 4 ^ 2 by norm_num]
+    exact sqrt_sq (by norm_num)
+  constructor
+  · rw [iscoPro, h, Z₂_one]; norm_num
+  · rw [iscoRetro, h, Z₂_one]; norm_num
+```
+
+`isco_schwarzschild` says that without spin both orbits sit at $6$, the Schwarzschild value, and `isco_extremal` that at maximal spin the prograde orbit comes in to $1$ while the retrograde one moves out to $9$. The formula sees the spin only through $a_*^2$ and the symmetric sum $(1 + a_*)^{1/3} + (1 - a_*)^{1/3}$, so reversing the spin changes nothing (`isco_neg`): the two orbits are told apart by the sign in front of the root, and the table of page 12 only labels the retrograde one by a negative $a_*$. Lean checks here the arithmetic of cube roots and square roots; deriving the formula from the geodesics of the Kerr metric needs Lorentzian geometry, which Mathlib does not have yet.
+
+> 💡 **Worked example**: at $a_* = 1$ we get $Z_1 = 1 + 0 = 1$ and $Z_2 = \sqrt{3 + 1} = 2$, the root is $\sqrt{(3 - 1)(3 + 1 + 4)} = \sqrt{16} = 4$, so $r_- = 5 - 4 = 1$ and $r_+ = 5 + 4 = 9$. Sanity check: for $a_* = 0.5$ a calculator gives $Z_1 \approx 2.761$, $Z_2 \approx 2.894$ and $r_- \approx 4.233$, the value $4.23$ in the table of page 12.
+
+> 💡 **Hint**: the root vanishes only for $Z_1 = 3$, that is, without spin; spin is what splits the single orbit at $6$ into a prograde and a retrograde one.
+
+### K. Mirrors Before Points: the Ladder, the ε-Ball and Colour (page 62)
+[Page 62](62_quantum_first_mirrors_fields_gravity.html) starts geometry from mirrors instead of points and asks how far this reading carries into physics. From [`QuantumFirst.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QuantumFirst.lean):
+
+```lean
+noncomputable def mirror (u x : E) : E := x - (2 * ⟪u, x⟫) • u
+
+theorem mirror_comm_sub (u v x : E) :
+    mirror u (mirror v x) - mirror v (mirror u x)
+      = (4 * ⟪u, v⟫) • (⟪v, x⟫ • u - ⟪u, x⟫ • v) := by
+  simp only [mirror, inner_sub_right, real_inner_smul_right, real_inner_comm u v]
+  module
+
+def coordMirrors (s : Finset (Fin n)) (x : Fin n → ℝ) : Fin n → ℝ :=
+  fun j => if j ∈ s then -x j else x j
+
+theorem coordMirrors_univ (x : Fin n → ℝ) : coordMirrors Finset.univ x = -x := by
+  ext j
+  simp [coordMirrors]
+
+noncomputable def g2 (R : E →ₗ[ℝ] E →ₗ[ℝ] E →ₗ[ℝ] E) (x v w : E) : ℝ :=
+  ⟪v, w⟫ - 1 / 3 * ⟪R v x x, w⟫
+
+theorem g2_mirror (R : E →ₗ[ℝ] E →ₗ[ℝ] E →ₗ[ℝ] E) (x v w : E) :
+    g2 R (-x) (-v) (-w) = g2 R x v w := by
+  simp [g2]
+
+def plane (i j : Fin 4) (x y : Fin 4 → ℝ) : ℝ := x i * y j - x j * y i
+
+def tidal (κ : ℝ) (x y z w : Fin 4 → ℝ) : ℝ :=
+  2 * κ * (plane 0 1 x y * plane 0 1 w z + plane 2 3 x y * plane 2 3 w z)
+    - κ * (plane 0 2 x y * plane 0 2 w z + plane 0 3 x y * plane 0 3 w z
+      + plane 1 2 x y * plane 1 2 w z + plane 1 3 x y * plane 1 3 w z)
+
+theorem tidal_ricci (κ : ℝ) (u w : Fin 4 → ℝ) : ∑ i, tidal κ u (e i) (e i) w = 0 := by
+  simp [Fin.sum_univ_four, tidal, plane, e]
+  ring
+
+theorem braid (x : Fin 3 → ℝ) : s₁ (s₂ (s₁ x)) = s₂ (s₁ (s₂ x)) := by
+  simp [s₁_apply, s₂_apply]
+```
+
+`mirror u` is the reflection $R_u(x) = x - 2\langle u, x\rangle u$ in the hyperplane perpendicular to the unit vector $u$, and `mirror_comm_sub` measures how far two mirrors are from commuting:
+
+$$R_uR_vx - R_vR_ux = 4\langle u, v\rangle\left(\langle v, x\rangle\,u - \langle u, x\rangle\,v\right)$$
+
+Perpendicular mirrors commute, and two different mirrors commute only if they are perpendicular (`mirror_comm_iff`): a right angle is a property of the group of mirrors. Then $k$ pairwise perpendicular mirrors fix a subspace of dimension $n - k$ (`ladder_finrank`), and all $n$ coordinate mirrors together are the point mirror $x \mapsto -x$ (`coordMirrors_univ`); the point is the last rung of the ladder, not the first. `g2_mirror` is the ε-ball of [page 58](58_local_curvature_quantum_gravity.html): the metric in normal coordinates, $\langle v, w\rangle - \frac{1}{3}\langle R(v, x)x, w\rangle$ up to second order, does not notice the point mirror whatever the curvature $R$ is, while the next term, which contains $\nabla R$, changes its sign (`g3_mirror`). `tidal` is the curvature of the vacuum around a mass at one point, with the sectional curvatures $2\kappa, 2\kappa, -\kappa, -\kappa, -\kappa, -\kappa$ on the six coordinate planes: its Ricci tensor vanishes (`tidal_ricci`), yet one plane is curved like a sphere and another like a saddle (`tidal_two_signs`). `braid` is about the mirrors of two roots of $SU(3)$, which exchange two of the three colours: $s_1s_2s_1 = s_2s_1s_2$, the two mirrors generate the group $S_3$ of six elements (`weyl_generated`, `weyl_card`), and the six roots are one orbit (`roots_transitive`). The file also proves that five regular tetrahedra around a common edge leave a gap while six overlap (`five_tetrahedra_deficit`, `six_tetrahedra_excess`), Connes's distance on a space of two points (`connes_two_points`), and that the Compton wavelength $\frac{\hbar}{mc}$ equals the gravitational radius $\frac{Gm}{c^2}$ exactly at the Planck mass (`compton_eq_grav_iff`), so that a ball smaller than the Planck length lies inside its own horizon (`self_horizon`).
+
+> 💡 **Worked example**: in the plane take $u = (1, 0)$, $v = \frac{1}{\sqrt{2}}(1, 1)$, two mirrors at $45^\circ$, and $x = u$. Then $\langle u, v\rangle = \langle v, x\rangle = \frac{1}{\sqrt{2}}$ and $\langle u, x\rangle = 1$, so the formula gives $\frac{4}{\sqrt{2}}\left(\frac{1}{\sqrt{2}}u - v\right) = (0, -2)$. Sanity check: $R_vx = (0, -1)$ and $R_uR_vx = (0, -1)$, while $R_ux = (-1, 0)$ and $R_vR_ux = (0, 1)$; the two orders are the rotations by $-90^\circ$ and $90^\circ$, and their difference is $(0, -2)$.
+
+> 💡 **Hint**: a mirror that commutes with another one is either the same mirror or perpendicular to it; this is how a group of mirrors knows about right angles without ever mentioning a point.
+
 ---
 
 ## 🚧 4. The Frontier: What Is Not Formalized Yet
@@ -491,6 +610,8 @@ A search of the installed Mathlib for the central concepts of this site, under s
 * **The Riemann curvature tensor and sectional curvature** ([page 38](38_dg_covariant_riemann.html)): on `CovariantDerivative` and `VectorField.mlieBracket`, as shown in §4.B.
 * **Geodesics and the Riemannian exponential map** ([page 03](03_pursuit_geometry.html)), $\nabla_{\dot\gamma}\dot\gamma = 0$ and $\exp_p(v) = \gamma_v(1)$, where $\gamma_v$ is the geodesic that leaves $p$ with velocity $v$: on `CovariantDerivative.leviCivitaConnection` and integral curves of vector fields, [`IsMIntegralCurve`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/IntegralCurve/Basic.html#IsMIntegralCurve). The map has its limits: on the unit sphere it is one-to-one on the disc $\lvert v\rvert < \pi$ and sends the whole circle $\lvert v\rvert = \pi$ to the antipode $-p$.
 * **Parallel transport, holonomy and Killing fields** ([page 59](59_mirrors_transport_lie_riemann.html)), $\nabla_{\dot\gamma}V = 0$ along a curve $\gamma$ and $\mathcal{L}_Xg = 0$: on `CovariantDerivative`, `VectorField.mlieBracket` and integral curves; the Wilson loop of [page 60](60_torsion_defects_strong_sources.html) is the trace of a holonomy.
+* **The Lorentz group and the hyperbolic space of velocities** ([page 61](61_hyperbolic_reflections_born_oppenheimer.html)), with the hyperboloid model, horospheres and the angle of parallelism $\Pi(x) = 2\arctan e^{-x}$: on the half-plane model [`UpperHalfPlane`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Basic.html#UpperHalfPlane) and its isometries, which Mathlib has; creation and annihilation operators and the adiabatic theorem are missing as well.
+* **Normal coordinates, Regge's piecewise flat spaces and spectral triples** ([page 62](62_quantum_first_mirrors_fields_gravity.html)): the first two wait for the curvature tensor; for the Tomita–Takesaki theory behind the Bisognano–Wichmann theorem Mathlib has a first step, [`StandardSubspace`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/StandardSubspace.html#StandardSubspace), with the Tomita conjugation still on its list of things to do.
 * **Mean curvature and minimal surfaces** ([page 37](37_dg_variations_willmore.html)), the soap films with $H = \frac{\kappa_1 + \kappa_2}{2} = 0$: on derivatives of maps into $\mathbb{R}^3$ and the inner product.
 * **The Gauss–Bonnet theorem** ([page 36](36_dg_gauss_bonnet_closed.html)), $\iint_M K\,dA = 2\pi\chi(M)$ for a closed surface: on the curvature tensor and an area measure on surfaces, both still missing; its discrete version with angle defects could start from the angle sum of a triangle, [`EuclideanGeometry.angle_add_angle_add_angle_eq_pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Euclidean/Triangle.html#EuclideanGeometry.angle_add_angle_add_angle_eq_pi).
 * **The residue theorem** ([page 39](39_residues_contours.html)), $\oint_\gamma f\,dz = 2\pi i\sum_k n(\gamma, z_k)\operatorname{Res}(f, z_k)$: on poles, [`MeromorphicAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Basic.html#MeromorphicAt) and their order [`meromorphicOrderAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Order.html#meromorphicOrderAt), and on `circleIntegral`. Laurent series exist only as formal series, [`LaurentSeries`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/LaurentSeries.html#LaurentSeries), and single residues are stated as limits, such as [`riemannZeta_residue_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/RiemannZeta.html#riemannZeta_residue_one): $(s - 1)\,\zeta(s) \to 1$ as $s \to 1$.
@@ -563,7 +684,7 @@ lake build
 
 > 🔗 **Connections on this site**: [Plane curves & winding numbers](33_dg_plane_curves.html) · [Soap films & Willmore surfaces](37_dg_variations_willmore.html) · [Covariant derivative & Riemann tensor](38_dg_covariant_riemann.html) · [Residues & contour integrals](39_residues_contours.html) · [The Riemann zeta function](40_riemann_zeta.html) · [Quaternions & octonions](42_quaternions_octonions.html) · [Mapping the sphere](44_mapping_sphere_s2.html) · [Discrete differential geometry](46_discrete_geometry.html) · [Information geometry](47_information_geometry.html) · [Map of the bridges](43_bridges_map.html).
 
-> ➕ **More small theorems**: two mirrors make a rotation, the half angle of spin and Grover's step in [Reflections, Spin & Quantum Jumps](57_reflections_spin_quantum_jumps.html); Jacobi's equation and the circle comparison of the model spaces in [The ε-Ball: Local Curvature, Quantum & Gravity](58_local_curvature_quantum_gravity.html).
+> ➕ **More small theorems**: two mirrors make a rotation, the half angle of spin and Grover's step in [Reflections, Spin & Quantum Jumps](57_reflections_spin_quantum_jumps.html); Jacobi's equation and the circle comparison of the model spaces in [The ε-Ball: Local Curvature, Quantum & Gravity](58_local_curvature_quantum_gravity.html); point mirrors as parallel transport and the mirror that forces $\nabla R = 0$ in [Count the Mirrors: Transport & Curvature](59_mirrors_transport_lie_riemann.html); the disclination dipole and the Burgers vector in [Torsion: Defects, Spacetime & Strong Sources](60_torsion_defects_strong_sources.html); hyperbolic mirrors, the Wigner angle, Bogoliubov pairs and Kato's generator in [Hyperbolic Mirrors: Boosts, Quanta & Born–Oppenheimer](61_hyperbolic_reflections_born_oppenheimer.html); commuting mirrors, the vacuum with two signs of curvature, the mirrors of colour and the Planck length in [Quantum-First Geometry: Mirrors, Fields & Gravity](62_quantum_first_mirrors_fields_gravity.html); three values of the innermost stable orbit in [Pulsars & Kerr Observables](12_pulsars_kerr_observables.html).
 </script>
 
 <!-- ======================= СРПСКИ (ћирилица) ======================= -->
@@ -828,7 +949,7 @@ example : RiemannHypothesis ↔
 
 ## 🛠️ 3. Мале теореме доказане за овај сајт
 
-Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи десет кратких Lean датотека које исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 20. децембра 2026. У супротном смеру, свако поглавље овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
+Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи четрнаест кратких Lean датотека које исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 26. децембра 2026. У супротном смеру, свако поглавље овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
 
 ### А. Дванаест петоуглова и фудбалска лопта (странице 44 и 46)
 Поред теореме из §1, коришћене на [страници 44](44_mapping_sphere_s2.html) и [страници 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) проверава фудбалску лопту:
@@ -1021,6 +1142,125 @@ theorem dipole_burgers_sixty (c₁ c₂ : ℂ) :
 
 > 💡 **Савет**: кривина која се укупно поништи оставља торзију за собом: две супротне ротације око различитих центара дају помак, као што то чине два огледала у тачкама (§3.Е).
 
+### З. Два огледала која се не секу: бустови, кванти и Катов пренос (страница 61)
+[Страница 61](61_hyperbolic_reflections_born_oppenheimer.html) премешта огледала у хиперболички простор, где два огледала не морају да се секу; тада је њихов производ буст, а буст мења углове. Из [`HyperbolicQuantum.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/HyperbolicQuantum.lean):
+
+```lean
+noncomputable def lobachevsky (x : ℝ) : ℝ := 2 * arctan (exp (-x))
+
+theorem cos_lobachevsky (x : ℝ) : cos (lobachevsky x) = tanh x := by
+  have hp : 0 < exp x := exp_pos x
+  rw [lobachevsky, cos_two_arctan, tanh_eq_sinh_div_cosh, sinh_eq, cosh_eq, exp_neg]
+  field_simp
+
+noncomputable def bogoliubov (r : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![cosh r, sinh r; sinh r, cosh r]
+
+noncomputable def hypMirror (d : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![cosh (2 * d), -sinh (2 * d); sinh (2 * d), -cosh (2 * d)]
+
+theorem bogoliubov_two_mirrors (r : ℝ) : hypMirror (r / 2) * hypMirror 0 = bogoliubov r := by
+  rw [hypMirror_mul]
+  congr 1
+  ring
+
+theorem kato_bridge (P P' : R) (h : P' * P + P * P' = P') :
+    2 * P' * (2 * P - 1) = 2 * (P' * P - P * P') := by
+  linear_combination (norm := noncomm_ring) (2 : R) * h
+```
+
+`lobachevsky` је угао паралелности $\Pi(x) = 2\arctan e^{-x}$ са [странице 55](55_ehg_hyperbolic_horosphere.html), за константу дужине $k = 1$ (Лучићева теорема 34.6; да строго опада, његова теорема 33.6, јесте `lobachevsky_strictAnti`), а `cos_lobachevsky` га чита као кинематику: ако је $x$ рапидитет буста, онда је $\cos\Pi(x) = \tanh x = \frac{v}{c}$, а `sin_lobachevsky` додаје $\sin\Pi(x) = \frac{1}{\cosh x} = \frac{1}{\gamma}$; светлосни зрак који полази под правим углом види се под углом $\Pi(x)$ (`aberration_lobachevsky`). `bogoliubov_two_mirrors` каже да је матрица која меша операторе анихилације и креације, $b = \cosh r\,a + \sinh r\,a^\dagger$, производ два хиперболичка огледала на растојању $\frac{r}{2}$; у стању које $a$ анихилира број $b$-кваната је тада $\sinh^2 r$ (`bogoliubov_number`, са моделом на полиномима у `fock_number`). `kato_bridge`, који важи у сваком прстену `R`, јесте алгебра иза адијабатског преноса ([страница 24](24_qm_born_oppenheimer_berry.html)): диференцирање једнакости $P^2 = P$ даје $\dot P P + P\dot P = \dot P$, па је брзина пара огледала $S = 2P - 1$ двоструки Катов (Kato) генератор $[\dot P, P]$ (`kato_generator` то исказује помоћу извода). Датотека доказује и да два огледала са заједничком нормалом на растојању $d$ дају буст рапидитета $2d$ (`lineMirror_lineMirror`), да једно огледало преводи импулс у било који други импулс исте масене љуске (`massShell_mirror_kick`), да два буста дуж различитих оса остављају ротацију за Вигнеров (Wigner) угао, $\tan\frac{\omega}{2} = \tanh\frac{\eta_1}{2}\tanh\frac{\eta_2}{2}$, који је дефект правоуглог троугла (`wigner_decomposition`, `wignerAngle_eq_defect`), површину $2\pi(\cosh\eta - 1)$ хиперболичког круга (`cap_defect`) и знак $-1$ после једног обиласка око конусног пресека (`cone_lap`).
+
+> 💡 **Решен пример**: за $x = 1$ добијамо $e^{-1} \approx 0.3679$ и $\Pi(1) = 2\arctan 0.3679 \approx 40.4^\circ$, и заиста је $\cos 40.4^\circ \approx 0.7616 = \tanh 1$. Провера: $\sin 40.4^\circ \approx 0.6481 = \frac{1}{\cosh 1} = \frac{1}{1.5431}$.
+
+> 💡 **Савет**: два еуклидска огледала која се не секу паралелна су и дају транслацију, која чува сваки правац; два хиперболичка огледала која се не секу дају буст, који окреће сваки правац осим оних дуж сопствене осе.
+
+### И. Најунутрашња стабилна орбита Керове црне рупе (страница 12)
+[Страница 12](12_pulsars_kerr_observables.html) чита спин црне рупе са унутрашње ивице њеног акреционог диска, најунутрашње стабилне кружне орбите. Бардин, Прес и Тјуколски (Bardeen, Press, Teukolsky) дали су 1972. њен полупречник, овде у јединицама $\frac{GM}{c^2}$ и са спином $a_*$ између $-1$ и $1$:
+
+$$r_{\mp} = 3 + Z_2 \mp \sqrt{(3 - Z_1)(3 + Z_1 + 2Z_2)}$$
+
+$$Z_1 = 1 + \left(1 - a_*^2\right)^{1/3}\left[(1 + a_*)^{1/3} + (1 - a_*)^{1/3}\right], \qquad Z_2 = \sqrt{3a_*^2 + Z_1^2}$$
+
+Знак минус је орбита која кружи у смеру обртања рупе (проградна), знак плус она која кружи супротно (ретроградна). [`Kerr.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Kerr.lean) дефинише оба полупречника (`iscoRetro` има знак плус) и проверава вредности које наводи сваки уџбеник:
+
+```lean
+noncomputable def Z₁ (a : ℝ) : ℝ :=
+  1 + (1 - a ^ 2) ^ (1 / 3 : ℝ) * ((1 + a) ^ (1 / 3 : ℝ) + (1 - a) ^ (1 / 3 : ℝ))
+
+noncomputable def Z₂ (a : ℝ) : ℝ := √(3 * a ^ 2 + Z₁ a ^ 2)
+
+noncomputable def iscoPro (a : ℝ) : ℝ := 3 + Z₂ a - √((3 - Z₁ a) * (3 + Z₁ a + 2 * Z₂ a))
+
+theorem isco_schwarzschild : iscoPro 0 = 6 ∧ iscoRetro 0 = 6 := by
+  constructor <;> simp [iscoPro, iscoRetro, Z₁_zero, Z₂_zero] <;> norm_num
+
+theorem isco_extremal : iscoPro 1 = 1 ∧ iscoRetro 1 = 9 := by
+  have h : √((3 - Z₁ 1) * (3 + Z₁ 1 + 2 * Z₂ 1)) = 4 := by
+    rw [Z₁_one, Z₂_one, show ((3 - 1 : ℝ) * (3 + 1 + 2 * 2)) = 4 ^ 2 by norm_num]
+    exact sqrt_sq (by norm_num)
+  constructor
+  · rw [iscoPro, h, Z₂_one]; norm_num
+  · rw [iscoRetro, h, Z₂_one]; norm_num
+```
+
+`isco_schwarzschild` каже да без спина обе орбите леже на $6$, што је Шварцшилдова вредност, а `isco_extremal` да при највећем спину проградна орбита силази на $1$, док се ретроградна удаљава на $9$. Формула види спин само кроз $a_*^2$ и симетрични збир $(1 + a_*)^{1/3} + (1 - a_*)^{1/3}$, па обртање спина ништа не мења (`isco_neg`): две орбите разликује знак испред корена, а табела странице 12 само означава ретроградну негативним $a_*$. Lean овде проверава рачун са кубним и квадратним коренима; извођење формуле из геодезијских линија Керове метрике тражи Лоренцову геометрију, коју Mathlib још нема.
+
+> 💡 **Решен пример**: за $a_* = 1$ добијамо $Z_1 = 1 + 0 = 1$ и $Z_2 = \sqrt{3 + 1} = 2$, корен је $\sqrt{(3 - 1)(3 + 1 + 4)} = \sqrt{16} = 4$, па је $r_- = 5 - 4 = 1$ и $r_+ = 5 + 4 = 9$. Провера: за $a_* = 0.5$ калкулатор даје $Z_1 \approx 2.761$, $Z_2 \approx 2.894$ и $r_- \approx 4.233$, вредност $4.23$ из табеле странице 12.
+
+> 💡 **Савет**: корен ишчезава само за $Z_1 = 3$, то јест без спина; спин је оно што једину орбиту на $6$ раздваја на проградну и ретроградну.
+
+### Ј. Огледала пре тачака: лествица, ε-лопта и боја (страница 62)
+[Страница 62](62_quantum_first_mirrors_fields_gravity.html) полази у геометрију од огледала уместо од тачака и пита докле такво читање досеже у физику. Из датотеке [`QuantumFirst.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QuantumFirst.lean):
+
+```lean
+noncomputable def mirror (u x : E) : E := x - (2 * ⟪u, x⟫) • u
+
+theorem mirror_comm_sub (u v x : E) :
+    mirror u (mirror v x) - mirror v (mirror u x)
+      = (4 * ⟪u, v⟫) • (⟪v, x⟫ • u - ⟪u, x⟫ • v) := by
+  simp only [mirror, inner_sub_right, real_inner_smul_right, real_inner_comm u v]
+  module
+
+def coordMirrors (s : Finset (Fin n)) (x : Fin n → ℝ) : Fin n → ℝ :=
+  fun j => if j ∈ s then -x j else x j
+
+theorem coordMirrors_univ (x : Fin n → ℝ) : coordMirrors Finset.univ x = -x := by
+  ext j
+  simp [coordMirrors]
+
+noncomputable def g2 (R : E →ₗ[ℝ] E →ₗ[ℝ] E →ₗ[ℝ] E) (x v w : E) : ℝ :=
+  ⟪v, w⟫ - 1 / 3 * ⟪R v x x, w⟫
+
+theorem g2_mirror (R : E →ₗ[ℝ] E →ₗ[ℝ] E →ₗ[ℝ] E) (x v w : E) :
+    g2 R (-x) (-v) (-w) = g2 R x v w := by
+  simp [g2]
+
+def plane (i j : Fin 4) (x y : Fin 4 → ℝ) : ℝ := x i * y j - x j * y i
+
+def tidal (κ : ℝ) (x y z w : Fin 4 → ℝ) : ℝ :=
+  2 * κ * (plane 0 1 x y * plane 0 1 w z + plane 2 3 x y * plane 2 3 w z)
+    - κ * (plane 0 2 x y * plane 0 2 w z + plane 0 3 x y * plane 0 3 w z
+      + plane 1 2 x y * plane 1 2 w z + plane 1 3 x y * plane 1 3 w z)
+
+theorem tidal_ricci (κ : ℝ) (u w : Fin 4 → ℝ) : ∑ i, tidal κ u (e i) (e i) w = 0 := by
+  simp [Fin.sum_univ_four, tidal, plane, e]
+  ring
+
+theorem braid (x : Fin 3 → ℝ) : s₁ (s₂ (s₁ x)) = s₂ (s₁ (s₂ x)) := by
+  simp [s₁_apply, s₂_apply]
+```
+
+`mirror u` је рефлексија $R_u(x) = x - 2\langle u, x\rangle u$ у хиперравни управној на јединични вектор $u$, а `mirror_comm_sub` мери колико су два огледала далеко од комутирања:
+
+$$R_uR_vx - R_vR_ux = 4\langle u, v\rangle\left(\langle v, x\rangle\,u - \langle u, x\rangle\,v\right)$$
+
+Управна огледала комутирају, а два различита огледала комутирају само ако су управна (`mirror_comm_iff`): прав угао је својство групе огледала. Затим $k$ узајамно управних огледала фиксира потпростор димензије $n - k$ (`ladder_finrank`), а свих $n$ координатних огледала заједно чине огледало у тачки $x \mapsto -x$ (`coordMirrors_univ`); тачка је последња пречка лествице, а не прва. `g2_mirror` је ε-лопта са [странице 58](58_local_curvature_quantum_gravity.html): метрика у нормалним координатама, $\langle v, w\rangle - \frac{1}{3}\langle R(v, x)x, w\rangle$ до другог реда, не примећује огледало у тачки каква год била кривина $R$, док следећи члан, који садржи $\nabla R$, мења знак (`g3_mirror`). `tidal` је кривина вакуума око масе у једној тачки, са секционим кривинама $2\kappa, 2\kappa, -\kappa, -\kappa, -\kappa, -\kappa$ на шест координатних равни: њен Ричијев тензор је једнак нули (`tidal_ricci`), а ипак је једна раван закривљена као сфера, а друга као седло (`tidal_two_signs`). `braid` говори о огледалима два корена групе $SU(3)$, која замењују две од три боје: $s_1s_2s_1 = s_2s_1s_2$, та два огледала генеришу групу $S_3$ од шест елемената (`weyl_generated`, `weyl_card`), а шест корена чини једну орбиту (`roots_transitive`). Датотека доказује и да пет правилних тетраедара око заједничке ивице оставља процеп, док се шест преклапа (`five_tetrahedra_deficit`, `six_tetrahedra_excess`), Коново (Connes) растојање на простору од две тачке (`connes_two_points`), и да је Комптонова таласна дужина $\frac{\hbar}{mc}$ једнака гравитационом радијусу $\frac{Gm}{c^2}$ тачно за Планкову масу (`compton_eq_grav_iff`), па лопта мања од Планкове дужине лежи унутар сопственог хоризонта (`self_horizon`).
+
+> 💡 **Решен пример**: у равни узмимо $u = (1, 0)$, $v = \frac{1}{\sqrt{2}}(1, 1)$, два огледала под углом $45^\circ$, и $x = u$. Тада је $\langle u, v\rangle = \langle v, x\rangle = \frac{1}{\sqrt{2}}$ и $\langle u, x\rangle = 1$, па формула даје $\frac{4}{\sqrt{2}}\left(\frac{1}{\sqrt{2}}u - v\right) = (0, -2)$. Провера: $R_vx = (0, -1)$ и $R_uR_vx = (0, -1)$, док је $R_ux = (-1, 0)$ и $R_vR_ux = (0, 1)$; два редоследа су ротације за $-90^\circ$ и $90^\circ$, а њихова разлика је $(0, -2)$.
+
+> 💡 **Савет**: огледало које комутира са другим или је то исто огледало или је на њега управно; тако група огледала зна за праве углове а да нигде не помене тачку.
+
 ---
 
 ## 🚧 4. Граница: шта још није формализовано
@@ -1032,6 +1272,8 @@ theorem dipole_burgers_sixty (c₁ c₂ : ℂ) :
 * **Риманов тензор кривине и секциона кривина** ([страница 38](38_dg_covariant_riemann.html)): на `CovariantDerivative` и `VectorField.mlieBracket`, као што показује §4.Б.
 * **Геодезијске линије и Риманово експоненцијално пресликавање** ([страница 03](03_pursuit_geometry.html)), $\nabla_{\dot\gamma}\dot\gamma = 0$ и $\exp_p(v) = \gamma_v(1)$, где је $\gamma_v$ геодезијска линија која полази из $p$ брзином $v$: на `CovariantDerivative.leviCivitaConnection` и интегралним кривама векторских поља, [`IsMIntegralCurve`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/IntegralCurve/Basic.html#IsMIntegralCurve). Пресликавање има своје границе: на јединичној сфери оно је инјективно на диску $\lvert v\rvert < \pi$, а целу кружницу $\lvert v\rvert = \pi$ слика у антиподну тачку $-p$.
 * **Паралелни пренос, холономија и Килингова поља** ([страница 59](59_mirrors_transport_lie_riemann.html)), $\nabla_{\dot\gamma}V = 0$ дуж криве $\gamma$ и $\mathcal{L}_Xg = 0$: на `CovariantDerivative`, `VectorField.mlieBracket` и интегралним кривама; Вилсонова (Wilson) петља са [странице 60](60_torsion_defects_strong_sources.html) је траг холономије.
+* **Лоренцова група и хиперболички простор брзина** ([страница 61](61_hyperbolic_reflections_born_oppenheimer.html)), са моделом хиперболоида, орисферама и углом паралелности $\Pi(x) = 2\arctan e^{-x}$: на моделу полуравни [`UpperHalfPlane`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Basic.html#UpperHalfPlane) и његовим изометријама, које Mathlib има; недостају и оператори креације и анихилације и адијабатска теорема.
+* **Нормалне координате, Ређеови део по део равни простори и спектралне тројке** ([страница 62](62_quantum_first_mirrors_fields_gravity.html)): прва два појма чекају тензор кривине; за Томита–Такесакијеву теорију која стоји иза Бизоњано–Вихманове теореме Mathlib има први корак, [`StandardSubspace`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/StandardSubspace.html#StandardSubspace), а Томитина конјугација је још на његовом списку послова.
 * **Средња кривина и минималне површи** ([страница 37](37_dg_variations_willmore.html)), сапунске опне са $H = \frac{\kappa_1 + \kappa_2}{2} = 0$: на изводима пресликавања у $\mathbb{R}^3$ и скаларном производу.
 * **Гаус–Бонеова (Gauss–Bonnet) теорема** ([страница 36](36_dg_gauss_bonnet_closed.html)), $\iint_M K\,dA = 2\pi\chi(M)$ за затворену површ: на тензору кривине и мери површине на површима, а ни једно ни друго још не постоји; њена дискретна верзија са угаоним дефектима могла би да почне од збира углова троугла, [`EuclideanGeometry.angle_add_angle_add_angle_eq_pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Euclidean/Triangle.html#EuclideanGeometry.angle_add_angle_add_angle_eq_pi).
 * **Теорема о резидуумима** ([страница 39](39_residues_contours.html)), $\oint_\gamma f\,dz = 2\pi i\sum_k n(\gamma, z_k)\operatorname{Res}(f, z_k)$: на половима, [`MeromorphicAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Basic.html#MeromorphicAt), и њиховом реду [`meromorphicOrderAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Order.html#meromorphicOrderAt), као и на `circleIntegral`. Лоранови (Laurent) редови постоје само као формални редови, [`LaurentSeries`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/LaurentSeries.html#LaurentSeries), а појединачни резидууми исказују се као граничне вредности, као у [`riemannZeta_residue_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/RiemannZeta.html#riemannZeta_residue_one): $(s - 1)\,\zeta(s) \to 1$ када $s \to 1$.
@@ -1104,7 +1346,7 @@ lake build
 
 > 🔗 **Везе на овом сајту**: [Равне криве и бројеви намотаја](33_dg_plane_curves.html) · [Сапунске опне и Вилморове површи](37_dg_variations_willmore.html) · [Коваријантни извод и Риманов тензор](38_dg_covariant_riemann.html) · [Резидууми и контурни интеграли](39_residues_contours.html) · [Риманова зета функција](40_riemann_zeta.html) · [Кватерниони и октониони](42_quaternions_octonions.html) · [Мапирање сфере](44_mapping_sphere_s2.html) · [Дискретна диференцијална геометрија](46_discrete_geometry.html) · [Информациона геометрија](47_information_geometry.html) · [Мапа мостова](43_bridges_map.html).
 
-> ➕ **Још малих теорема**: два огледала дају ротацију, половина угла код спина и Гроверов корак на страници [Рефлексије, спин и квантни скокови](57_reflections_spin_quantum_jumps.html); Јакобијева једначина и поређење кругова модела простора на страници [ε-лопта: локална кривина, кванти и гравитација](58_local_curvature_quantum_gravity.html).
+> ➕ **Још малих теорема**: два огледала дају ротацију, половина угла код спина и Гроверов корак на страници [Рефлексије, спин и квантни скокови](57_reflections_spin_quantum_jumps.html); Јакобијева једначина и поређење кругова модела простора на страници [ε-лопта: локална кривина, кванти и гравитација](58_local_curvature_quantum_gravity.html); огледала у тачкама као паралелни пренос и огледало које намеће $\nabla R = 0$ на страници [Пребројте огледала: пренос и кривина](59_mirrors_transport_lie_riemann.html); дипол дисклинација и Бургерсов вектор на страници [Торзија: дефекти, простор-време и јаки извори](60_torsion_defects_strong_sources.html); хиперболичка огледала, Вигнеров угао, Богољубовљеви парови и Катов генератор на страници [Хиперболичка огледала: бустови, кванти и Борн–Опенхајмер](61_hyperbolic_reflections_born_oppenheimer.html); огледала која комутирају, вакуум са два знака кривине, огледала боје и Планкова дужина на страници [Квантно заснована геометрија: огледала, поља и гравитација](62_quantum_first_mirrors_fields_gravity.html); три вредности најунутрашње стабилне орбите на страници [Пулсари и Керове опсервабле](12_pulsars_kerr_observables.html).
 </script>
 
 </body>
