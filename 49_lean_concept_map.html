@@ -287,7 +287,7 @@ In words: every zero of ζ other than the trivial zeros $-2, -4, -6, \dots$ has 
 
 ## 🛠️ 3. Small Theorems Proved for This Site
 
-The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds fourteen short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-26. In the other direction, every chapter page of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
+The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds fifteen short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-26. In the other direction, every chapter page of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
 
 ### A. Twelve Pentagons and the Soccer Ball (pages 44 and 46)
 Besides the theorem of §1, used on [page 44](44_mapping_sphere_s2.html) and [page 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) checks the soccer ball:
@@ -599,6 +599,73 @@ Perpendicular mirrors commute, and two different mirrors commute only if they ar
 
 > 💡 **Hint**: a mirror that commutes with another one is either the same mirror or perpendicular to it; this is how a group of mirrors knows about right angles without ever mentioning a point.
 
+### L. Forces as Curvature: Three Signs of One Sun, Focusing and a Fifth Momentum (page 63)
+[Page 63](63_force_fields_curvature_relativity.html) asks when a force is the curvature of a space, and where the three signs of curvature sit. From [`ForceCurvature.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/ForceCurvature.lean):
+
+```lean
+noncomputable def gaussCurvConformal (F Fx Fy Fxx Fyy : ℝ) : ℝ :=
+  -(1 / (2 * F)) * ((Fxx * F - Fx ^ 2) / F ^ 2 + (Fyy * F - Fy ^ 2) / F ^ 2)
+
+theorem jacobi_curvature (E V Vx Vy Vxx Vyy : ℝ) (h : E - V ≠ 0) :
+    gaussCurvConformal (E - V) (-Vx) (-Vy) (-Vxx) (-Vyy)
+      = ((E - V) * (Vxx + Vyy) + (Vx ^ 2 + Vy ^ 2)) / (2 * (E - V) ^ 3) := by
+  unfold gaussCurvConformal
+  field_simp
+  ring
+
+noncomputable def keplerF (E α r : ℝ) : ℝ := E + α / r
+
+noncomputable def keplerK (E α r : ℝ) : ℝ := -(E * α) / (2 * (E * r + α) ^ 3)
+
+theorem kepler_trichotomy {E α r : ℝ} (hα : 0 < α) (hr : 0 < r) (hF : 0 < keplerF E α r) :
+    (E < 0 → 0 < keplerK E α r) ∧ (E = 0 → keplerK E α r = 0) ∧ (0 < E → keplerK E α r < 0) := by
+  have h : 0 < E * r + α := (keplerF_pos_iff hr).mp hF
+  have hd : 0 < 2 * (E * r + α) ^ 3 := by positivity
+  unfold keplerK
+  refine ⟨fun hE => div_pos ?_ hd, fun hE => by simp [hE], fun hE => div_neg_of_neg_of_pos ?_ hd⟩
+  · nlinarith
+  · nlinarith
+
+theorem squaring_pullback (E α : ℝ) {w : ℂ} (hw : w ≠ 0) (v : ℂ) :
+    (E + α / ‖w ^ 2‖) * ‖2 * w * v‖ ^ 2 = 4 * (α + E * ‖w‖ ^ 2) * ‖v‖ ^ 2 := by
+  have h : ‖w‖ ≠ 0 := norm_ne_zero_iff.mpr hw
+  simp only [norm_mul, norm_pow, Complex.norm_two]
+  field_simp
+  ring
+
+noncomputable def optK (m r : ℝ) : ℝ := -(2 * m / r ^ 3) * (1 - 3 * m / (2 * r))
+
+theorem optK_neg {m r : ℝ} (hm : 0 < m) (hr : 2 * m < r) : optK m r < 0 := by
+  have hr0 : 0 < r := by linarith
+  have h1 : 0 < 1 - 3 * m / (2 * r) := by
+    rw [sub_pos, div_lt_one (by positivity)]; linarith
+  unfold optK
+  have h2 : 0 < 2 * m / r ^ 3 := by positivity
+  nlinarith
+
+theorem raychaudhuri_focusing {θ θ' : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    (hd : ∀ t ∈ Set.Icc 0 T, HasDerivAt θ (θ' t) t)
+    (hineq : ∀ t ∈ Set.Icc 0 T, θ' t ≤ -(θ t) ^ 2 / 3) (h0 : θ 0 < 0) : T < -3 / θ 0 := by
+  obtain ⟨hneg, hT'⟩ := raychaudhuri_reciprocal hd hineq h0 T ⟨hT, le_rfl⟩
+  have h1 : 1 / θ T < 0 := one_div_neg.mpr hneg
+  have h2 : -3 / θ 0 = 3 * (-(1 / θ 0)) := by ring
+  rw [h2]
+  linarith
+
+theorem kk_momentum_conserved {p : ℝ → ℝ} (h : ∀ t, HasDerivAt p 0 t) (t : ℝ) : p t = p 0 :=
+  is_const_of_deriv_eq_zero (fun s => (h s).differentiableAt) (fun s => (h s).deriv) t 0
+```
+
+Mathlib has no curvature of a Riemannian metric yet, so the file starts from Liouville's formula for a metric $F\lvert dx\rvert^2$ in the plane:
+
+$$K = -\frac{1}{2F}\,\Delta\ln F$$
+
+`gaussCurvConformal` is this expression written with the values of $F$ and of its first and second partial derivatives at one point. `jacobi_curvature` puts in Jacobi's metric $F = E - V$ of a particle with the energy $E$ in the potential $V$ (in units with $2m = 1$) and gets $K = \frac{(E - V)\Delta V + \lvert\nabla V\rvert^2}{2(E - V)^3}$. For Kepler's potential $V = -\frac{\alpha}{r}$ this is `keplerK`, $K = -\frac{E\alpha}{2(Er + \alpha)^3}$ (`gaussCurv_kepler'`, where the derivatives are certified by `HasDerivAt`), and `kepler_trichotomy` reads off its sign: positive for bound ellipses ($E < 0$), zero at the escape energy, negative for hyperbolic fly-bys. `squaring_pullback` is the substitution $z = w^2$ of Levi-Civita and Bohlin, which turns Kepler's metric into that of a spring and makes the case $E = 0$ flat. `optK` is the curvature of the optical metric of Schwarzschild's solution, with $m = \frac{GM}{c^2}$, and `optK_neg` says that light outside the horizon moves on a negatively curved surface (`optical_curvature` derives the formula). `raychaudhuri_focusing` is the focusing theorem: an expansion $\theta$ with $\theta' \le -\frac{\theta^2}{3}$ that starts negative cannot last longer than $\frac{3}{\lvert\theta(0)\rvert}$. `kk_momentum_conserved` is the conservation of the momentum around the fifth dimension, the electric charge of Kaluza and Klein; `kk_lorentz_force` then derives the Lorentz force from the Euler–Lagrange equations of a free particle in five dimensions. The file also proves the deflection of a fly-by as an integral of the curvature (`far_side_curvature`, `flyby_deflection`), the curvature of space inside a uniform star and outside it (`slice_uniform`, `slice_vacuum`, `slice_scalar_curvature`), the photon sphere as the waist of the optical surface (`photon_sphere`), Jacobi's equation on the sphere and on the hyperboloid of velocities (`spread_sphere_jacobi`, `spread_shell_jacobi`), the negative curvature of the rotating disk (`disk_curvature`) and the quantization of charge on a circle (`charge_quantized`).
+
+> 💡 **Worked example**: `keplerK` with $\alpha = 1$ at $r = 1$. For $E = -\frac12$ (an ellipse) $K = \frac{1/2}{2\cdot(1/2)^3} = 2 > 0$; for $E = 0$ (a parabola) $K = 0$; for $E = 1$ (a hyperbola) $K = -\frac{1}{2\cdot 2^3} = -\frac{1}{16} < 0$. Sanity check with `jacobi_curvature` at $E = 1$: $E - V = 2$, $\Delta V = -1$ and $\lvert\nabla V\rvert^2 = 1$ give $\frac{2\cdot(-1) + 1}{2\cdot 8} = -\frac{1}{16}$.
+
+> 💡 **Hint**: Lean checks the calculus and the algebra. That orbits are the geodesics of Jacobi's metric, and that matter obeys Einstein's equation, are inputs: they appear as definitions and hypotheses, not as theorems.
+
 ---
 
 ## 🚧 4. The Frontier: What Is Not Formalized Yet
@@ -612,6 +679,7 @@ A search of the installed Mathlib for the central concepts of this site, under s
 * **Parallel transport, holonomy and Killing fields** ([page 59](59_mirrors_transport_lie_riemann.html)), $\nabla_{\dot\gamma}V = 0$ along a curve $\gamma$ and $\mathcal{L}_Xg = 0$: on `CovariantDerivative`, `VectorField.mlieBracket` and integral curves; the Wilson loop of [page 60](60_torsion_defects_strong_sources.html) is the trace of a holonomy.
 * **The Lorentz group and the hyperbolic space of velocities** ([page 61](61_hyperbolic_reflections_born_oppenheimer.html)), with the hyperboloid model, horospheres and the angle of parallelism $\Pi(x) = 2\arctan e^{-x}$: on the half-plane model [`UpperHalfPlane`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Basic.html#UpperHalfPlane) and its isometries, which Mathlib has; creation and annihilation operators and the adiabatic theorem are missing as well.
 * **Normal coordinates, Regge's piecewise flat spaces and spectral triples** ([page 62](62_quantum_first_mirrors_fields_gravity.html)): the first two wait for the curvature tensor; for the Tomita–Takesaki theory behind the Bisognano–Wichmann theorem Mathlib has a first step, [`StandardSubspace`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/StandardSubspace.html#StandardSubspace), with the Tomita conjugation still on its list of things to do.
+* **Lorentzian metrics, Jacobi's metric and bundles with a connection** ([page 63](63_force_fields_curvature_relativity.html)): a metric tensor in Mathlib is positive definite ([`IsRiemannianManifold`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/Riemannian/Basic.html#IsRiemannianManifold)), so spacetime, Einstein's equation and Raychaudhuri's equation $\frac{d\theta}{d\tau} = -\frac{\theta^2}{3} - \sigma^2 - c^2\,\mathrm{Ric}(u, u)$ cannot be stated yet; Jacobi's theorem, that orbits of energy $E$ are geodesics of $2m(E - V)\lvert dx\rvert^2$, waits for geodesics; and Kaluza–Klein theory needs a connection on a principal bundle, where Mathlib has fibre bundles ([`FiberBundle`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/FiberBundle/Basic.html#FiberBundle)) and no principal ones.
 * **Mean curvature and minimal surfaces** ([page 37](37_dg_variations_willmore.html)), the soap films with $H = \frac{\kappa_1 + \kappa_2}{2} = 0$: on derivatives of maps into $\mathbb{R}^3$ and the inner product.
 * **The Gauss–Bonnet theorem** ([page 36](36_dg_gauss_bonnet_closed.html)), $\iint_M K\,dA = 2\pi\chi(M)$ for a closed surface: on the curvature tensor and an area measure on surfaces, both still missing; its discrete version with angle defects could start from the angle sum of a triangle, [`EuclideanGeometry.angle_add_angle_add_angle_eq_pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Euclidean/Triangle.html#EuclideanGeometry.angle_add_angle_add_angle_eq_pi).
 * **The residue theorem** ([page 39](39_residues_contours.html)), $\oint_\gamma f\,dz = 2\pi i\sum_k n(\gamma, z_k)\operatorname{Res}(f, z_k)$: on poles, [`MeromorphicAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Basic.html#MeromorphicAt) and their order [`meromorphicOrderAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Order.html#meromorphicOrderAt), and on `circleIntegral`. Laurent series exist only as formal series, [`LaurentSeries`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/LaurentSeries.html#LaurentSeries), and single residues are stated as limits, such as [`riemannZeta_residue_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/RiemannZeta.html#riemannZeta_residue_one): $(s - 1)\,\zeta(s) \to 1$ as $s \to 1$.
@@ -684,7 +752,7 @@ lake build
 
 > 🔗 **Connections on this site**: [Plane curves & winding numbers](33_dg_plane_curves.html) · [Soap films & Willmore surfaces](37_dg_variations_willmore.html) · [Covariant derivative & Riemann tensor](38_dg_covariant_riemann.html) · [Residues & contour integrals](39_residues_contours.html) · [The Riemann zeta function](40_riemann_zeta.html) · [Quaternions & octonions](42_quaternions_octonions.html) · [Mapping the sphere](44_mapping_sphere_s2.html) · [Discrete differential geometry](46_discrete_geometry.html) · [Information geometry](47_information_geometry.html) · [Map of the bridges](43_bridges_map.html).
 
-> ➕ **More small theorems**: two mirrors make a rotation, the half angle of spin and Grover's step in [Reflections, Spin & Quantum Jumps](57_reflections_spin_quantum_jumps.html); Jacobi's equation and the circle comparison of the model spaces in [The ε-Ball: Local Curvature, Quantum & Gravity](58_local_curvature_quantum_gravity.html); point mirrors as parallel transport and the mirror that forces $\nabla R = 0$ in [Count the Mirrors: Transport & Curvature](59_mirrors_transport_lie_riemann.html); the disclination dipole and the Burgers vector in [Torsion: Defects, Spacetime & Strong Sources](60_torsion_defects_strong_sources.html); hyperbolic mirrors, the Wigner angle, Bogoliubov pairs and Kato's generator in [Hyperbolic Mirrors: Boosts, Quanta & Born–Oppenheimer](61_hyperbolic_reflections_born_oppenheimer.html); commuting mirrors, the vacuum with two signs of curvature, the mirrors of colour and the Planck length in [Quantum-First Geometry: Mirrors, Fields & Gravity](62_quantum_first_mirrors_fields_gravity.html); three values of the innermost stable orbit in [Pulsars & Kerr Observables](12_pulsars_kerr_observables.html).
+> ➕ **More small theorems**: two mirrors make a rotation, the half angle of spin and Grover's step in [Reflections, Spin & Quantum Jumps](57_reflections_spin_quantum_jumps.html); Jacobi's equation and the circle comparison of the model spaces in [The ε-Ball: Local Curvature, Quantum & Gravity](58_local_curvature_quantum_gravity.html); point mirrors as parallel transport and the mirror that forces $\nabla R = 0$ in [Count the Mirrors: Transport & Curvature](59_mirrors_transport_lie_riemann.html); the disclination dipole and the Burgers vector in [Torsion: Defects, Spacetime & Strong Sources](60_torsion_defects_strong_sources.html); hyperbolic mirrors, the Wigner angle, Bogoliubov pairs and Kato's generator in [Hyperbolic Mirrors: Boosts, Quanta & Born–Oppenheimer](61_hyperbolic_reflections_born_oppenheimer.html); commuting mirrors, the vacuum with two signs of curvature, the mirrors of colour and the Planck length in [Quantum-First Geometry: Mirrors, Fields & Gravity](62_quantum_first_mirrors_fields_gravity.html); Jacobi's metric with Kepler's three signs, Raychaudhuri's focusing, the optical curvature and the Lorentz force from five dimensions in [Force Fields as Curvature: Orbits, Focusing & Kaluza–Klein](63_force_fields_curvature_relativity.html); three values of the innermost stable orbit in [Pulsars & Kerr Observables](12_pulsars_kerr_observables.html).
 </script>
 
 <!-- ======================= СРПСКИ (ћирилица) ======================= -->
@@ -949,7 +1017,7 @@ example : RiemannHypothesis ↔
 
 ## 🛠️ 3. Мале теореме доказане за овај сајт
 
-Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи четрнаест кратких Lean датотека које исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 26. децембра 2026. У супротном смеру, свако поглавље овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
+Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи петнаест кратких Lean датотека које исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 26. децембра 2026. У супротном смеру, свако поглавље овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
 
 ### А. Дванаест петоуглова и фудбалска лопта (странице 44 и 46)
 Поред теореме из §1, коришћене на [страници 44](44_mapping_sphere_s2.html) и [страници 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) проверава фудбалску лопту:
@@ -1261,6 +1329,73 @@ $$R_uR_vx - R_vR_ux = 4\langle u, v\rangle\left(\langle v, x\rangle\,u - \langle
 
 > 💡 **Савет**: огледало које комутира са другим или је то исто огледало или је на њега управно; тако група огледала зна за праве углове а да нигде не помене тачку.
 
+### К. Силе као кривина: три знака једног Сунца, фокусирање и пети импулс (страница 63)
+[Страница 63](63_force_fields_curvature_relativity.html) пита када је сила кривина неког простора и где седе три знака кривине. Из датотеке [`ForceCurvature.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/ForceCurvature.lean):
+
+```lean
+noncomputable def gaussCurvConformal (F Fx Fy Fxx Fyy : ℝ) : ℝ :=
+  -(1 / (2 * F)) * ((Fxx * F - Fx ^ 2) / F ^ 2 + (Fyy * F - Fy ^ 2) / F ^ 2)
+
+theorem jacobi_curvature (E V Vx Vy Vxx Vyy : ℝ) (h : E - V ≠ 0) :
+    gaussCurvConformal (E - V) (-Vx) (-Vy) (-Vxx) (-Vyy)
+      = ((E - V) * (Vxx + Vyy) + (Vx ^ 2 + Vy ^ 2)) / (2 * (E - V) ^ 3) := by
+  unfold gaussCurvConformal
+  field_simp
+  ring
+
+noncomputable def keplerF (E α r : ℝ) : ℝ := E + α / r
+
+noncomputable def keplerK (E α r : ℝ) : ℝ := -(E * α) / (2 * (E * r + α) ^ 3)
+
+theorem kepler_trichotomy {E α r : ℝ} (hα : 0 < α) (hr : 0 < r) (hF : 0 < keplerF E α r) :
+    (E < 0 → 0 < keplerK E α r) ∧ (E = 0 → keplerK E α r = 0) ∧ (0 < E → keplerK E α r < 0) := by
+  have h : 0 < E * r + α := (keplerF_pos_iff hr).mp hF
+  have hd : 0 < 2 * (E * r + α) ^ 3 := by positivity
+  unfold keplerK
+  refine ⟨fun hE => div_pos ?_ hd, fun hE => by simp [hE], fun hE => div_neg_of_neg_of_pos ?_ hd⟩
+  · nlinarith
+  · nlinarith
+
+theorem squaring_pullback (E α : ℝ) {w : ℂ} (hw : w ≠ 0) (v : ℂ) :
+    (E + α / ‖w ^ 2‖) * ‖2 * w * v‖ ^ 2 = 4 * (α + E * ‖w‖ ^ 2) * ‖v‖ ^ 2 := by
+  have h : ‖w‖ ≠ 0 := norm_ne_zero_iff.mpr hw
+  simp only [norm_mul, norm_pow, Complex.norm_two]
+  field_simp
+  ring
+
+noncomputable def optK (m r : ℝ) : ℝ := -(2 * m / r ^ 3) * (1 - 3 * m / (2 * r))
+
+theorem optK_neg {m r : ℝ} (hm : 0 < m) (hr : 2 * m < r) : optK m r < 0 := by
+  have hr0 : 0 < r := by linarith
+  have h1 : 0 < 1 - 3 * m / (2 * r) := by
+    rw [sub_pos, div_lt_one (by positivity)]; linarith
+  unfold optK
+  have h2 : 0 < 2 * m / r ^ 3 := by positivity
+  nlinarith
+
+theorem raychaudhuri_focusing {θ θ' : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    (hd : ∀ t ∈ Set.Icc 0 T, HasDerivAt θ (θ' t) t)
+    (hineq : ∀ t ∈ Set.Icc 0 T, θ' t ≤ -(θ t) ^ 2 / 3) (h0 : θ 0 < 0) : T < -3 / θ 0 := by
+  obtain ⟨hneg, hT'⟩ := raychaudhuri_reciprocal hd hineq h0 T ⟨hT, le_rfl⟩
+  have h1 : 1 / θ T < 0 := one_div_neg.mpr hneg
+  have h2 : -3 / θ 0 = 3 * (-(1 / θ 0)) := by ring
+  rw [h2]
+  linarith
+
+theorem kk_momentum_conserved {p : ℝ → ℝ} (h : ∀ t, HasDerivAt p 0 t) (t : ℝ) : p t = p 0 :=
+  is_const_of_deriv_eq_zero (fun s => (h s).differentiableAt) (fun s => (h s).deriv) t 0
+```
+
+Mathlib још нема кривину Риманове метрике, па датотека полази од Лиувилове (Liouville) формуле за метрику $F\lvert dx\rvert^2$ у равни:
+
+$$K = -\frac{1}{2F}\,\Delta\ln F$$
+
+`gaussCurvConformal` је тај израз записан помоћу вредности функције $F$ и њених првих и других парцијалних извода у једној тачки. `jacobi_curvature` у њега уврштава Јакобијеву (Jacobi) метрику $F = E - V$ честице са енергијом $E$ у потенцијалу $V$ (у јединицама са $2m = 1$) и добија $K = \frac{(E - V)\Delta V + \lvert\nabla V\rvert^2}{2(E - V)^3}$. За Кеплеров (Kepler) потенцијал $V = -\frac{\alpha}{r}$ то је `keplerK`, $K = -\frac{E\alpha}{2(Er + \alpha)^3}$ (`gaussCurv_kepler'`, где изводе оверава `HasDerivAt`), а `kepler_trichotomy` очитава њен знак: позитиван за везане елипсе ($E < 0$), нула на енергији ослобађања, негативан за хиперболичке пролете. `squaring_pullback` је смена $z = w^2$ Леви-Чивите и Болина (Bohlin), која Кеплерову метрику претвара у метрику опруге и случај $E = 0$ чини равним. `optK` је кривина оптичке метрике Шварцшилдовог решења, са $m = \frac{GM}{c^2}$, а `optK_neg` каже да се светлост изван хоризонта креће по негативно закривљеној површи (`optical_curvature` изводи формулу). `raychaudhuri_focusing` је теорема о фокусирању: експанзија $\theta$ са $\theta' \le -\frac{\theta^2}{3}$ која почиње негативна не може трајати дуже од $\frac{3}{\lvert\theta(0)\rvert}$. `kk_momentum_conserved` је очување импулса око пете димензије, електричног наелектрисања Калуце (Kaluza) и Клајна; `kk_lorentz_force` затим изводи Лоренцову силу из Ојлер–Лагранжевих једначина слободне честице у пет димензија. Датотека доказује и скретање при пролету као интеграл кривине (`far_side_curvature`, `flyby_deflection`), кривину простора унутар униформне звезде и изван ње (`slice_uniform`, `slice_vacuum`, `slice_scalar_curvature`), фотонску сферу као струк оптичке површи (`photon_sphere`), Јакобијеву једначину на сфери и на хиперболоиду брзина (`spread_sphere_jacobi`, `spread_shell_jacobi`), негативну кривину ротирајућег диска (`disk_curvature`) и квантовање наелектрисања на кружници (`charge_quantized`).
+
+> 💡 **Решен пример**: `keplerK` са $\alpha = 1$ на $r = 1$. За $E = -\frac12$ (елипса) $K = \frac{1/2}{2\cdot(1/2)^3} = 2 > 0$; за $E = 0$ (парабола) $K = 0$; за $E = 1$ (хипербола) $K = -\frac{1}{2\cdot 2^3} = -\frac{1}{16} < 0$. Провера помоћу `jacobi_curvature` за $E = 1$: $E - V = 2$, $\Delta V = -1$ и $\lvert\nabla V\rvert^2 = 1$ дају $\frac{2\cdot(-1) + 1}{2\cdot 8} = -\frac{1}{16}$.
+
+> 💡 **Савет**: Lean проверава анализу и алгебру. То да су орбите геодезијске линије Јакобијеве метрике и да материја задовољава Ајнштајнову једначину јесу улази: јављају се као дефиниције и претпоставке, а не као теореме.
+
 ---
 
 ## 🚧 4. Граница: шта још није формализовано
@@ -1274,6 +1409,7 @@ $$R_uR_vx - R_vR_ux = 4\langle u, v\rangle\left(\langle v, x\rangle\,u - \langle
 * **Паралелни пренос, холономија и Килингова поља** ([страница 59](59_mirrors_transport_lie_riemann.html)), $\nabla_{\dot\gamma}V = 0$ дуж криве $\gamma$ и $\mathcal{L}_Xg = 0$: на `CovariantDerivative`, `VectorField.mlieBracket` и интегралним кривама; Вилсонова (Wilson) петља са [странице 60](60_torsion_defects_strong_sources.html) је траг холономије.
 * **Лоренцова група и хиперболички простор брзина** ([страница 61](61_hyperbolic_reflections_born_oppenheimer.html)), са моделом хиперболоида, орисферама и углом паралелности $\Pi(x) = 2\arctan e^{-x}$: на моделу полуравни [`UpperHalfPlane`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Basic.html#UpperHalfPlane) и његовим изометријама, које Mathlib има; недостају и оператори креације и анихилације и адијабатска теорема.
 * **Нормалне координате, Ређеови део по део равни простори и спектралне тројке** ([страница 62](62_quantum_first_mirrors_fields_gravity.html)): прва два појма чекају тензор кривине; за Томита–Такесакијеву теорију која стоји иза Бизоњано–Вихманове теореме Mathlib има први корак, [`StandardSubspace`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/StandardSubspace.html#StandardSubspace), а Томитина конјугација је још на његовом списку послова.
+* **Лоренцове метрике, Јакобијева метрика и раслојења са конексијом** ([страница 63](63_force_fields_curvature_relativity.html)): метрички тензор у Mathlib-у је позитивно дефинитан ([`IsRiemannianManifold`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/Riemannian/Basic.html#IsRiemannianManifold)), па простор-време, Ајнштајнова једначина и Рајчаудуријева једначина $\frac{d\theta}{d\tau} = -\frac{\theta^2}{3} - \sigma^2 - c^2\,\mathrm{Ric}(u, u)$ још не могу ни да се искажу; Јакобијева теорема, да су орбите енергије $E$ геодезијске линије метрике $2m(E - V)\lvert dx\rvert^2$, чека геодезијске линије; а Калуца–Клајновој теорији треба конексија на главном раслојењу, где Mathlib има раслојења ([`FiberBundle`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/FiberBundle/Basic.html#FiberBundle)), али не и главна.
 * **Средња кривина и минималне површи** ([страница 37](37_dg_variations_willmore.html)), сапунске опне са $H = \frac{\kappa_1 + \kappa_2}{2} = 0$: на изводима пресликавања у $\mathbb{R}^3$ и скаларном производу.
 * **Гаус–Бонеова (Gauss–Bonnet) теорема** ([страница 36](36_dg_gauss_bonnet_closed.html)), $\iint_M K\,dA = 2\pi\chi(M)$ за затворену површ: на тензору кривине и мери површине на површима, а ни једно ни друго још не постоји; њена дискретна верзија са угаоним дефектима могла би да почне од збира углова троугла, [`EuclideanGeometry.angle_add_angle_add_angle_eq_pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Euclidean/Triangle.html#EuclideanGeometry.angle_add_angle_add_angle_eq_pi).
 * **Теорема о резидуумима** ([страница 39](39_residues_contours.html)), $\oint_\gamma f\,dz = 2\pi i\sum_k n(\gamma, z_k)\operatorname{Res}(f, z_k)$: на половима, [`MeromorphicAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Basic.html#MeromorphicAt), и њиховом реду [`meromorphicOrderAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Order.html#meromorphicOrderAt), као и на `circleIntegral`. Лоранови (Laurent) редови постоје само као формални редови, [`LaurentSeries`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/LaurentSeries.html#LaurentSeries), а појединачни резидууми исказују се као граничне вредности, као у [`riemannZeta_residue_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/RiemannZeta.html#riemannZeta_residue_one): $(s - 1)\,\zeta(s) \to 1$ када $s \to 1$.
@@ -1346,7 +1482,7 @@ lake build
 
 > 🔗 **Везе на овом сајту**: [Равне криве и бројеви намотаја](33_dg_plane_curves.html) · [Сапунске опне и Вилморове површи](37_dg_variations_willmore.html) · [Коваријантни извод и Риманов тензор](38_dg_covariant_riemann.html) · [Резидууми и контурни интеграли](39_residues_contours.html) · [Риманова зета функција](40_riemann_zeta.html) · [Кватерниони и октониони](42_quaternions_octonions.html) · [Мапирање сфере](44_mapping_sphere_s2.html) · [Дискретна диференцијална геометрија](46_discrete_geometry.html) · [Информациона геометрија](47_information_geometry.html) · [Мапа мостова](43_bridges_map.html).
 
-> ➕ **Још малих теорема**: два огледала дају ротацију, половина угла код спина и Гроверов корак на страници [Рефлексије, спин и квантни скокови](57_reflections_spin_quantum_jumps.html); Јакобијева једначина и поређење кругова модела простора на страници [ε-лопта: локална кривина, кванти и гравитација](58_local_curvature_quantum_gravity.html); огледала у тачкама као паралелни пренос и огледало које намеће $\nabla R = 0$ на страници [Пребројте огледала: пренос и кривина](59_mirrors_transport_lie_riemann.html); дипол дисклинација и Бургерсов вектор на страници [Торзија: дефекти, простор-време и јаки извори](60_torsion_defects_strong_sources.html); хиперболичка огледала, Вигнеров угао, Богољубовљеви парови и Катов генератор на страници [Хиперболичка огледала: бустови, кванти и Борн–Опенхајмер](61_hyperbolic_reflections_born_oppenheimer.html); огледала која комутирају, вакуум са два знака кривине, огледала боје и Планкова дужина на страници [Квантно заснована геометрија: огледала, поља и гравитација](62_quantum_first_mirrors_fields_gravity.html); три вредности најунутрашње стабилне орбите на страници [Пулсари и Керове опсервабле](12_pulsars_kerr_observables.html).
+> ➕ **Још малих теорема**: два огледала дају ротацију, половина угла код спина и Гроверов корак на страници [Рефлексије, спин и квантни скокови](57_reflections_spin_quantum_jumps.html); Јакобијева једначина и поређење кругова модела простора на страници [ε-лопта: локална кривина, кванти и гравитација](58_local_curvature_quantum_gravity.html); огледала у тачкама као паралелни пренос и огледало које намеће $\nabla R = 0$ на страници [Пребројте огледала: пренос и кривина](59_mirrors_transport_lie_riemann.html); дипол дисклинација и Бургерсов вектор на страници [Торзија: дефекти, простор-време и јаки извори](60_torsion_defects_strong_sources.html); хиперболичка огледала, Вигнеров угао, Богољубовљеви парови и Катов генератор на страници [Хиперболичка огледала: бустови, кванти и Борн–Опенхајмер](61_hyperbolic_reflections_born_oppenheimer.html); огледала која комутирају, вакуум са два знака кривине, огледала боје и Планкова дужина на страници [Квантно заснована геометрија: огледала, поља и гравитација](62_quantum_first_mirrors_fields_gravity.html); Јакобијева метрика са три Кеплерова знака, Рајчаудуријево фокусирање, оптичка кривина и Лоренцова сила из пет димензија на страници [Поља сила као кривина: орбите, фокусирање и Калуца–Клајн](63_force_fields_curvature_relativity.html); три вредности најунутрашње стабилне орбите на страници [Пулсари и Керове опсервабле](12_pulsars_kerr_observables.html).
 </script>
 
 </body>

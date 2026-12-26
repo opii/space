@@ -214,6 +214,9 @@
         { file: '62_quantum_first_mirrors_fields_gravity.html', part: 'V', emoji: '💎', hue: 180,
           en: 'Quantum-First Geometry: Mirrors, Fields & Gravity', sr: 'Квантно заснована геометрија: огледала, поља и гравитација',
           keys: { en: 'commuting mirrors · codimension ladder · hinges · Regge calculus · ε-ball · normal coordinates · vacuum tides · Bisognano–Wichmann · Weyl group · Wilson loops · Planck length · Connes\'s distance', sr: 'огледала која комутирају · лествица кодимензија · шарке · Ређеов рачун · ε-лопта · нормалне координате · вакуумске плиме · Бизоњано–Вихман · Вејлова група · Вилсонове петље · Планкова дужина · Коново растојање' } },
+        { file: '63_force_fields_curvature_relativity.html', part: 'V', emoji: '🪐', hue: 45,
+          en: 'Force Fields as Curvature: Orbits, Focusing & Kaluza–Klein', sr: 'Поља сила као кривина: орбите, фокусирање и Калуца–Клајн',
+          keys: { en: 'Jacobi–Maupertuis metric · Kepler\'s three signs · Levi-Civita squaring · fly-by deflection · Raychaudhuri focusing · Schwarzschild interior · optical metric · Gibbons–Werner · velocity space · rotating disk · Kaluza–Klein · Lorentz force', sr: 'Јакоби–Мопертуијева метрика · три Кеплерова знака · Леви-Чивитино квадрирање · скретање при пролету · Рајчаудуријево фокусирање · Шварцшилдово унутрашње решење · оптичка метрика · Гибонс–Вернер · простор брзина · ротирајући диск · Калуца–Клајн · Лоренцова сила' } },
         // Part VI — a guided reading of Zoran Lučić, "Euklidska i hiperbolička geometrija" + Riemannian synthesis
         { file: '51_ehg_map.html', part: 'VI', emoji: '🏛️', hue: 215,
           en: 'Map of Part VI', sr: 'Мапа дела VI',

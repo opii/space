@@ -139,9 +139,10 @@ theorem that a computer checks. Where Mathlib stops, say so plainly; abstraction
   Write "not yet in Mathlib" only after grepping `lean/.lake/packages/mathlib/Mathlib`. Mathlib grows fast, so recheck
   the boxes when you update Mathlib (`lake update`, then `lake exe cache get`).
 - **`python3 tools/mathlib_watch.py`**: the state of the Mathlib pull requests the site is waiting for (curvature
-  tensor, Christoffel symbols, geodesics and the exponential map, Ehresmann connections, Frenet–Serret), whether
-  master already has them, and which pages' 🔷 boxes still say "not yet". Add a topic to `WATCH` in the script when a
-  new gap appears. Also recheck section 4 of page 49, which lists the gaps in prose.
+  tensor, Christoffel symbols, geodesics and the exponential map, Ehresmann connections, principal bundles with a
+  connection, Lorentzian metrics, Frenet–Serret), whether master already has them, and which pages' 🔷 boxes still
+  say "not yet". Add a topic to `WATCH` in the script when a new gap appears. Also recheck section 4 of page 49,
+  which lists the gaps in prose.
 
 ## Git
 Commit and push **only when the owner asks**. Branch `main` → `origin` (`github.com:opii/space`). End commit messages

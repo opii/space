@@ -12,3 +12,4 @@ import SpaceLean.Defects
 import SpaceLean.Kerr
 import SpaceLean.HyperbolicQuantum
 import SpaceLean.QuantumFirst
+import SpaceLean.ForceCurvature

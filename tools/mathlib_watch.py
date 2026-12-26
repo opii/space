@@ -27,6 +27,8 @@ WATCH = [
      r'Geometry/Manifold/.*(Geodesic|ExpMap|Exponential|ParallelTransport)',
      r'geodesic|exponential map|normal coordinates|parallel transport'),
     ('Ehresmann connections', [36036], r'Ehresmann', r'ehresmann'),
+    ('Principal bundles with a connection', [38374, 36036], r'Principal\w*Bundle', r'principal bundle'),
+    ('Lorentzian (indefinite) metrics', [38194], r'Lorentz|PseudoRiemannian|IndefiniteMetric', r'lorentzian metric'),
     ('Frenet–Serret frame of curves', [38348, 36731], r'Frenet', r'frenet'),
 ]
 

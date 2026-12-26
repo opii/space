@@ -17,7 +17,8 @@ BRIDGES = [('38_dg_covariant_riemann', 'Riemann tensor', 'Риманов тен�
            ('59_mirrors_transport_lie_riemann', 'Count the mirrors', 'Пребројте огледала'),
            ('60_torsion_defects_strong_sources', 'Torsion & strong sources', 'Торзија и јаки извори'),
            ('61_hyperbolic_reflections_born_oppenheimer', 'Hyperbolic mirrors', 'Хиперболичка огледала'),
-           ('62_quantum_first_mirrors_fields_gravity', 'Quantum-first geometry', 'Квантно заснована геометрија')]
+           ('62_quantum_first_mirrors_fields_gravity', 'Quantum-first geometry', 'Квантно заснована геометрија'),
+           ('63_force_fields_curvature_relativity', 'Forces as curvature', 'Силе као кривина')]
 PARTS = [('I', 'I · Geometry & physics', 'I · Геометрија и физика', '#38bdf8'), ('II', 'II · AI', 'II · Вештачка интелигенција', '#f472b6'),
          ('III', 'III · Quantum mechanics', 'III · Квантна механика', '#a855f7'), ('IV', 'IV · Curves & surfaces', 'IV · Криве и површи', '#fbbf24')]
 counts = {}
