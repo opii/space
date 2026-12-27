@@ -159,6 +159,9 @@
           en: 'Reflections, Spin & Quantum Jumps', sr: 'Рефлексије, спин и квантни скокови',
           keys: { en: 'Two mirrors · Pauli matrices · pencils of cycles · Grover · quantum trajectories', sr: 'Два огледала · Паулијеве матрице · праменови циклова · Гровер · квантне трајекторије' } },
         // toolkit
+        { file: '68_normal_forms_jordan_schur.html', chapter: 'toolkit', emoji: '🪜', hue: 215,
+          en: 'Normal Forms: Diagonal, Triangular, Jordan', sr: 'Нормалне форме: дијагонална, троугаона, Жорданова',
+          keys: { en: 'Schur · Jordan · spectral theorem · Petrov types', sr: 'Шур · Жордан · спектрална теорема · Петровљеви типови' } },
         { file: '30_qm_math_toolbox.html', chapter: 'toolkit', emoji: '🧮', hue: 300,
           en: 'The Mathematical Toolbox', sr: 'Математички алат',
           keys: { en: 'Operator theory · calculus of variations', sr: 'Теорија оператора · варијациони рачун' } },

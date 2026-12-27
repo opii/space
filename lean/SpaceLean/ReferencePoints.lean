@@ -13,6 +13,7 @@ import SpaceLean.GaussBonnet
 import SpaceLean.Lagrange
 import SpaceLean.Hamilton
 import SpaceLean.RicciFlow
+import SpaceLean.NormalForms
 
 /-!
 # Reference Points: the statements of the spine on which the physics hangs (page 43)
@@ -50,6 +51,7 @@ Mathlib has no absolute plane, no curvature of a metric and no parallel transpor
 | 56.1 Jacobi's equation and the three models | 56 | Lean, formula | `RP_56_1` |
 | 56.2 Gauss's equation with a sign | 56 | Lean, formula | `RP_56_2` |
 | 08.1 The Ricci flow only rescales an Einstein metric | 08 | Lean, formula | `RP_08_1` |
+| 68.1 A self-adjoint operator has an orthonormal basis of eigenvectors | 68 | Lean | `RP_68_1` |
 | 59.1 Holonomy is the enclosed curvature | 59 | Lean, formula | `RP_59_1` |
 | 50.1 Torsion is the translation by which a loop fails to close | 50 | Lean, formula | `RP_50_1` |
 -/
@@ -554,6 +556,28 @@ theorem RP_08_1_sphere (n r0 t : ℝ) :
     HasDerivAt (fun s : ℝ => r0 ^ 2 - 2 * (n - 1) * s) (-2 * (n - 1)) t ∧
     (n - 1 ≠ 0 → r0 ^ 2 - 2 * (n - 1) * (r0 ^ 2 / (2 * (n - 1))) = 0) :=
   ⟨RicciFlow.sphere_radius n r0 t, RicciFlow.sphere_life n r0⟩
+
+/-! ## 68.1 · A self-adjoint operator has an orthonormal basis of eigenvectors -/
+
+/-- **Reference Point 68.1** (Lean). The spectral theorem: a Hermitian matrix is `U D U*` with `U`
+unitary (its columns are an orthonormal basis of eigenvectors) and `D` real diagonal (the
+eigenvalues). The proof is Mathlib's `Matrix.IsHermitian.spectral_theorem`. -/
+theorem RP_68_1 {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) (hA : A.IsHermitian) :
+    ∃ U : Matrix n n ℂ, U ∈ Matrix.unitaryGroup n ℂ ∧ ∃ d : n → ℝ,
+      A = U * diagonal (fun i => (d i : ℂ)) * star U :=
+  NormalForms.spectral_hermitian A hA
+
+/-- Companion of 68.1, the real case: a symmetric real matrix is `U D Uᵀ` with `U` orthogonal
+(principal axes, normal modes). -/
+theorem RP_68_1_real {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) (hA : A.IsSymm) :
+    ∃ U : Matrix n n ℝ, U ∈ Matrix.orthogonalGroup n ℝ ∧ ∃ d : n → ℝ, A = U * diagonal d * Uᵀ :=
+  NormalForms.spectral_symmetric A hA
+
+/-- Companion of 68.1, the widest case: a normal matrix (`A A* = A* A`) is unitarily diagonal, by
+Schur's theorem, which is proved in `NormalForms.lean` in every dimension. -/
+theorem RP_68_1_normal (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ) (hA : A * Aᴴ = Aᴴ * A) :
+    ∃ U : Matrix (Fin n) (Fin n) ℂ, star U * U = 1 ∧ ∀ i j, i ≠ j → (star U * A * U) i j = 0 :=
+  NormalForms.spectral_normal n A hA
 
 /-! ## 59.1 · Holonomy is the enclosed curvature -/
 

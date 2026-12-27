@@ -40,7 +40,7 @@ informal); answer in Serbian. The owner likes light, modern UI and dislikes dark
 ## Textbook architecture (approved by the owner on 2026-12-27)
 Three levels: **part** (the mathematical spine; the physical applications) → **chapter** → **lesson** (one page).
 - File names never change. The number `NN` of `NN_slug.html` is the lesson's permanent name ("page 61" in the text) and
-  says nothing about the reading order. Numbers 04 and 16 are retired (the AI pages); new lessons get 64 and up.
+  says nothing about the reading order. Numbers 04 and 16 are retired (the AI pages); new lessons get 64 and up (68 is the last one used).
 - Reading order and grouping live only in the registry (`assets/site.js`). Markdown never contains a chapter number:
   name a chapter by its title, with a link.
 - Words: a **lesson** is a page of the site and is cited as "page 61" („страница 61“); a **chapter** of the course is
@@ -57,7 +57,7 @@ Three levels: **part** (the mathematical spine; the physical applications) → *
 | 4 · Connections, torsion and curvature | 65\* · 38 · 59 · 50 · 66\* |
 | 5 · The exponential map, the ε-ball and model geometries | 56 · 58 · 47 · 07 · 08 · 67\* |
 | 6 · Projective, complex and spinor geometry | 41 · 39 · 40 · 42 · 57 |
-| 7 · The variational and spectral toolkit | 30 · 45 |
+| 7 · The variational and spectral toolkit | 68 · 69\* · 30 · 45 |
 | **The Bridge** | 43 (the map of Reference Points) |
 | **Part Two · Physical applications** | |
 | 8 · Classical mechanics: forces as curvature | 17 · 18 · 63 |
@@ -66,7 +66,8 @@ Three levels: **part** (the mathematical spine; the physical applications) → *
 | 11 · Fields, gauge forces and quantum gravity | 29 · 60 · 62 · 14 |
 | **Appendices** | 49 (Lean map) · 15 (Fields Medal) |
 
-\* not written yet: **65** manifolds and forms, **66** bundles with a connection, **67** Lorentzian geometry.
+\* not written yet: **65** manifolds and forms, **66** bundles with a connection, **67** Lorentzian geometry,
+**69** linear systems and the exponential of a matrix.
 Lesson **64**, curves and surfaces from mirrors (pencils give epicycles, bundles give epispheres; Lučić §17, §19, §21,
 §25, §32), is one the owner cares about in particular. Chapter 3 (topology, dimension, Sierpiński, the Hilbert curve
 behind S2) is mathematics the owner wants kept, connected and improved.
@@ -118,8 +119,8 @@ lessons cite it by number.
   or state *not formalized*; cite it at the place of use in every lesson the block names, and in their "Rests on"
   lines; then `lake build`, `python3 tools/refpoints.py --update`, `python3 figures/43_refpoints_graph.py --update`
   and `python3 figures/43_bridges_graph.py --update`.
-- The twenty-two so far, in reading order: 53.1, 53.2, 55.1, 64.1, 64.2, 02.1, 02.2, 35.1, 06.1, 06.2, 10.1, 05.1,
-  44.1, 59.1, 50.1, 56.1, 56.2, 08.1, 30.1, 30.3, 30.4, 30.2
+- The twenty-three so far, in reading order: 53.1, 53.2, 55.1, 64.1, 64.2, 02.1, 02.2, 35.1, 06.1, 06.2, 10.1, 05.1,
+  44.1, 59.1, 50.1, 56.1, 56.2, 08.1, 68.1, 30.1, 30.3, 30.4, 30.2
   (`python3 tools/refpoints.py` prints them with their readers).
 
 ## Writing style — the owner's explicit wishes
@@ -222,6 +223,9 @@ One-time setup: `cd tools && npm install` (katex, playwright-core; Chrome expect
   it (every page registered once, the course plan, the 🧭 lines, the table on page 43).
 - `python3 tools/refpoints.py` — the Reference Points and who cites them, then every problem found; `--strict`,
   `--update` (section "Reference Points").
+- `python3 tools/lean_names.py` — every name of `lean/SpaceLean` that a page quotes in backticks with its namespace
+  exists, and EN and SR quote the same names; `--pages` counts them per page, `--unused` lists the theorems that no
+  page quotes. New parts name their Lean theorems in the running text, right after the statement they check.
 - `node tools/check_sr.mjs --all` (or page stems) — EN/SR structure parity, identical math, KaTeX rendering.
 - `node tools/katex_en.mjs work/en/<stem>.md` — KaTeX check of one Markdown file.
 - `python3 tools/boxcheck.py work/en/*.md work/sr/*.md` — ASCII box alignment.
@@ -255,7 +259,7 @@ theorem that a computer checks. Where Mathlib stops, say so plainly; abstraction
   tensor, Christoffel symbols, geodesics and the exponential map, Ehresmann connections, principal bundles with a
   connection, Lorentzian metrics, Frenet–Serret, the models of the hyperbolic plane, planar graphs, the box-counting
   dimension, the Euler–Lagrange equations and Noether's theorem, the Legendre transform, Poisson brackets and
-  symplectic manifolds, left-invariant metrics on Lie groups, the Ricci tensor and the Ricci flow), whether master already has them, and which pages' 🔷 boxes still say "not yet". Add a topic
+  symplectic manifolds, left-invariant metrics on Lie groups, the Ricci tensor and the Ricci flow, the Jordan normal form and Schur's triangular form), whether master already has them, and which pages' 🔷 boxes still say "not yet". Add a topic
   to `WATCH` in the script when a new gap appears. Also recheck section 4 of page 49, which lists the gaps in prose.
 
 ## Roadmap of the reorganization
@@ -272,6 +276,7 @@ at the end of each phase, and commit or push only when the owner asks.
 | 5 | Topology: rewrites of 10 (quotients, connected sums, the classification of surfaces, covers, embeddings and immersions; RP 10.1; `Surfaces.lean`), 09 (Euler's count, five colours, the status of four, Heawood's bound, seven colours on the torus) and 05 (similarity and Hausdorff dimension, Cantor, Koch, Sierpiński, the Hölder bound; RP 05.1; `Dimension.lean`; icon ❄️); page 44 connected (RP 44.1, the Hilbert curve on grids) | done 2026-12-27 |
 | 6 | Rewrites of first priority: 03 (the tractrix, the pseudosphere and pursuit; `Pursuit.lean`), 06 (area is defect: triangles, polygons and closed surfaces; RP 06.1, 06.2; `GaussBonnet.lean`), 17 (the action and its equation, Noether's theorem, the double pendulum, the rigid body and the top; RP 30.3; `Lagrange.lean`), 18 (the Legendre transformation, the symplectic form, Liouville's theorem, Poisson brackets and the fences of quantization; RP 30.4; `Hamilton.lean`; icon 🌊) and 11 (Einstein's equation, Schwarzschild's solution from one differential equation, orbits, light, tides and Kerr's black hole; `Schwarzschild.lean`, the second part of `Kerr.lean`; icon 🕳️); page 38 defines torsion (§3.F) | done 2026-12-27 |
 | 7 | Other rewrites: 13, 19, 12, 07, 08, 14, 15; pages 39–42 get short hints and one computed example each | open; 12 done 2026-12-27 (circular orbits of Kerr and the energy of the last stable one, the computed iron line, pulsar timing and the plane of two masses, the geodetic turn; third part of `Kerr.lean`), 13 done 2026-12-27 (the Thomas half from the triangle of velocities, the spin–orbit term from Dirac's equation as a Schur complement, the fine structure of hydrogen in numbers; `FineStructure.lean`; icon 🧲) and 19 done 2026-12-27 (identical particles as mirrors of the space of configurations, the two steps of Born and Oppenheimer on the hydrogen molecular ion in numbers, the fourth root, isotopes, the atom as the smallest molecule; `Molecule.lean`; icon ⚗️) and 07 done 2026-12-27 (the definition of a model geometry, the sorting by the stabilizer, Nil and Sol in numbers by the frame method, torus bundles by the trace, the right-angled dodecahedron; `Thurston.lean`; icon 🎱) and 08 done 2026-12-27 (the Ricci flow computed on the eight geometries, on surfaces and on a neck, solitons, Perelman's entropy, surgery; RP 08.1; `RicciFlow.lean`; icon 🔥); next 14, 15 and the additions on 39–42 |
+| 7b | Two books of the owner (Blažić & Bokan, *Uvod u diferencijalnu geometriju*; Janković & Knežević-Miljanović, *Diferencijalne jednačine II*; plan of 2026-12-27, copy in `work/p7/plan_books_lean.md`): new lessons 68 and 69 in chapter 7, Gauss's proof of Gauss–Bonnet on 56, 06, 36, additions on 38 and 50; every new part tied to Lean, names in the running text (`tools/lean_names.py`) | open; 68 done 2026-12-27 (three normal forms, Schur's theorem proved in Lean in every dimension, forms against operators, what coordinates can do to a metric, Petrov types as Jordan forms; RP 68.1; `NormalForms.lean`; icon 🪜); next 69, then the additions |
 | 8 | New spine lessons 65, 66, 67 | open |
 | 9 | Final pass: page 49, `tools/mathlib_watch.py`, the whole network of Reference Points | open |
 

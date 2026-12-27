@@ -52,6 +52,10 @@ WATCH = [
     # no pull request is known for this one (2026-12-27); it needs the curvature tensor first
     ('Ricci tensor of a Riemannian metric and the Ricci flow', [],
      r'Geometry/Manifold/.*Ricci|RicciFlow|RicciTensor', r'ricci tensor|ricci flow'),
+    # no pull request is known for these two (2026-12-27); Schur's form is proved in lean/SpaceLean/NormalForms.lean
+    ('Jordan normal form', [], r'JordanNormalForm|JordanCanonical|JordanBlock', r'jordan normal form|jordan canonical'),
+    ('Schur triangular form (unitary triangularization)', [], r'SchurTriangul|SchurDecomposition|SchurForm',
+     r"schur's triangular form|schur decomposition|schur triangul"),
 ]
 
 
