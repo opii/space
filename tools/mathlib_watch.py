@@ -59,6 +59,10 @@ WATCH = [
     # no pull request is known (2026-12-28); a TODO of Mathlib's MatrixExponential.lean, proved in lean/SpaceLean/MatrixExp.lean
     ('Determinant of the matrix exponential (det exp A = exp tr A)', [], r'MatrixExponential/(Det|Trace)|ExpDet',
      r'\\det e\^'),
+    # no pull request is known for these two (2026-12-28); the integer of RP 70.1 is proved in lean/SpaceLean/Logarithm.lean
+    ('Winding number of a closed plane curve and the residue theorem', [],
+     r'Analysis/Complex/.*(Winding|Residue)', r'winding number|residue theorem'),
+    ('Logarithm of a matrix', [], r'Matrix\w*Log|MatrixLogarithm', r'logarithm of a matrix'),
 ]
 
 

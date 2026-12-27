@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Logarithm: Undoing the Exponential — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="70_logarithm_inverse_exponential.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🐚 The Logarithm: Undoing the Exponential
+
+> 🧭 **[The Variational and Spectral Toolkit](index.html#ch-toolkit)** — the inverse of the exponential: the area under $1/t$, the many values of the complex logarithm, and why the integral of $dz/z$ counts windings.
+
+[Page 69](69_linear_systems_matrix_exponential.html) built the exponential and showed that it is the one solution of a linear system. This page runs it backwards. For positive numbers the inverse is the area under a hyperbola, and it turns products into sums. For complex numbers the inverse has infinitely many values, one on each sheet of a spiral surface, and the number of sheets a curve climbs is what a contour integral measures: that is where residues come from. For matrices the inverse reads the angle off a rotation, and it does not always exist.
+
+## 🧰 0. Math You Will Meet Here
+* **The exponential** $e^x$, $e^z$, $e^{A}$ and its uniqueness ([page 69](69_linear_systems_matrix_exponential.html)).
+* **The fundamental theorem of calculus**: the derivative of $\int_a^x f$ is $f(x)$.
+* **Polar form**: $z = r\,e^{i\theta}$ with $r = \lvert z\rvert$ and $\theta = \arg z$, by Euler's formula.
+* **A covering**: a map under which every small disc has a stack of copies above it ([page 10](10_topological_gluing.html)).
+* **A residue**: the coefficient of $(z - c)^{-1}$ in a Laurent series ([page 39](39_residues_contours.html)).
+
+---
+
+## 📐 1. The Area Under the Hyperbola
+
+### A. The One Power Without a Power
+Every power is the derivative of a power, with one exception (`Logarithm.power_primitive`):
+
+$$\frac{d}{dx}\,\frac{x^{n+1}}{n+1} = x^{n}, \qquad n \ne -1$$
+
+The function $1/x$ needs a primitive of its own. Define, for $x > 0$,
+
+$$\ln x = \int_1^x \frac{dt}{t}$$
+
+This is the **natural logarithm**: the signed area under the hyperbola $1/t$ between $1$ and $x$, negative for $x < 1$ (`Logarithm.log_eq_integral`).
+
+> 💡 **Intuition**: the logarithm is the missing power. The primitive $\frac{x^{h} - 1}{h}$ of $x^{h-1}$ that vanishes at $1$ has a limit as $h \to 0$, and the limit is $\ln x$; for $x = 2$ and $h = 0.01$ it is already $0.6956$, against $\ln 2 = 0.6931$.
+
+### B. Products Become Sums
+The **substitution** $t = a\,u$ stretches the axis $a$ times and squeezes the height $a$ times, so it keeps the area (`Logarithm.integral_scale`):
+
+$$\int_a^{ab}\frac{dt}{t} = \int_1^{b}\frac{du}{u}$$
+
+Cut the area from $1$ to $ab$ at the point $a$, and the law of the logarithm follows (`Logarithm.log_mul_by_area`):
+
+$$\ln(ab) = \ln a + \ln b, \qquad \ln\frac{a}{b} = \ln a - \ln b, \qquad \ln a^{p} = p\,\ln a$$
+
+> 💡 **Intuition**: the area under $1/t$ depends only on the ratio of the two ends. Over $[1, 2]$, over $[3, 6]$ and over $[50, 100]$ it is the same number, $\ln 2$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">equal ratios, equal areas</text>
+  <path d="M 118.00 282.00 L 118.00 132.00 L 120.40 136.84 L 122.80 141.38 L 125.20 145.64 L 127.60 149.65 L 130.00 153.43 L 132.40 157.00 L 134.80 160.38 L 137.20 163.58 L 139.60 166.62 L 142.00 169.50 L 144.40 172.24 L 146.80 174.86 L 149.20 177.35 L 151.60 179.73 L 154.00 182.00 L 156.40 184.17 L 158.80 186.26 L 161.20 188.25 L 163.60 190.16 L 166.00 192.00 L 168.40 193.76 L 170.80 195.46 L 173.20 197.09 L 175.60 198.67 L 178.00 200.18 L 180.40 201.64 L 182.80 203.05 L 185.20 204.41 L 187.60 205.73 L 190.00 207.00 L 192.40 208.23 L 194.80 209.42 L 197.20 210.57 L 199.60 211.69 L 202.00 212.77 L 204.40 213.82 L 206.80 214.84 L 209.20 215.82 L 211.60 216.78 L 214.00 217.71 L 216.40 218.62 L 218.80 219.50 L 221.20 220.36 L 223.60 221.19 L 226.00 222.00 L 228.40 222.79 L 230.80 223.56 L 233.20 224.31 L 235.60 225.04 L 238.00 225.75 L 240.40 226.44 L 242.80 227.12 L 245.20 227.78 L 247.60 228.43 L 250.00 229.06 L 252.40 229.67 L 254.80 230.28 L 257.20 230.86 L 259.60 231.44 L 262.00 232.00 L 262.00 282.00 Z" fill="#a855f7" fill-opacity="0.3"/>
+  <path d="M 262.00 282.00 L 262.00 232.00 L 265.60 232.82 L 269.20 233.61 L 272.80 234.38 L 276.40 235.12 L 280.00 235.85 L 283.60 236.55 L 287.20 237.22 L 290.80 237.88 L 294.40 238.52 L 298.00 239.14 L 301.60 239.75 L 305.20 240.33 L 308.80 240.90 L 312.40 241.46 L 316.00 242.00 L 319.60 242.53 L 323.20 243.04 L 326.80 243.54 L 330.40 244.03 L 334.00 244.50 L 337.60 244.96 L 341.20 245.41 L 344.80 245.86 L 348.40 246.29 L 352.00 246.71 L 355.60 247.12 L 359.20 247.52 L 362.80 247.91 L 366.40 248.29 L 370.00 248.67 L 373.60 249.03 L 377.20 249.39 L 380.80 249.74 L 384.40 250.09 L 388.00 250.42 L 391.60 250.75 L 395.20 251.07 L 398.80 251.39 L 402.40 251.70 L 406.00 252.00 L 409.60 252.30 L 413.20 252.59 L 416.80 252.87 L 420.40 253.15 L 424.00 253.43 L 427.60 253.70 L 431.20 253.96 L 434.80 254.22 L 438.40 254.48 L 442.00 254.73 L 445.60 254.97 L 449.20 255.21 L 452.80 255.45 L 456.40 255.68 L 460.00 255.91 L 463.60 256.14 L 467.20 256.36 L 470.80 256.58 L 474.40 256.79 L 478.00 257.00 L 478.00 282.00 Z" fill="#38bdf8" fill-opacity="0.3"/>
+  <path d="M 118.00 282.00 L 118.00 132.00 L 119.20 134.46 L 120.40 136.84 L 121.60 139.14 L 122.80 141.38 L 124.00 143.54 L 125.20 145.64 L 126.40 147.67 L 127.60 149.65 L 128.80 151.57 L 130.00 153.43 L 131.20 155.24 L 132.40 157.00 L 133.60 158.71 L 134.80 160.38 L 136.00 162.00 L 137.20 163.58 L 138.40 165.12 L 139.60 166.62 L 140.80 168.08 L 142.00 169.50 L 143.20 170.89 L 144.40 172.24 L 145.60 173.57 L 146.80 174.86 L 148.00 176.12 L 149.20 177.35 L 150.40 178.55 L 151.60 179.73 L 152.80 180.88 L 154.00 182.00 L 155.20 183.10 L 156.40 184.17 L 157.60 185.23 L 158.80 186.26 L 160.00 187.26 L 161.20 188.25 L 162.40 189.22 L 163.60 190.16 L 164.80 191.09 L 166.00 192.00 L 167.20 192.89 L 168.40 193.76 L 169.60 194.62 L 170.80 195.46 L 172.00 196.29 L 173.20 197.09 L 174.40 197.89 L 175.60 198.67 L 176.80 199.43 L 178.00 200.18 L 179.20 200.92 L 180.40 201.64 L 181.60 202.35 L 182.80 203.05 L 184.00 203.74 L 185.20 204.41 L 186.40 205.08 L 187.60 205.73 L 188.80 206.37 L 190.00 207.00 L 190.00 282.00 Z" fill="#f472b6" fill-opacity="0.0" stroke="#f472b6" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <path d="M 46.00 282.00 L 521.20 282.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 46.00 282.00 L 46.00 57.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 94.96 61.41 L 97.08 70.58 L 99.21 79.02 L 101.33 86.81 L 103.46 94.03 L 105.58 100.73 L 107.70 106.97 L 109.83 112.80 L 111.95 118.24 L 114.08 123.35 L 116.20 128.15 L 118.32 132.67 L 120.45 136.93 L 122.57 140.96 L 124.70 144.76 L 126.82 148.37 L 128.94 151.79 L 131.07 155.04 L 133.19 158.14 L 135.32 161.08 L 137.44 163.89 L 139.56 166.57 L 141.69 169.13 L 143.81 171.58 L 145.94 173.93 L 148.06 176.18 L 150.18 178.34 L 152.31 180.41 L 154.43 182.40 L 156.56 184.31 L 158.68 186.15 L 160.80 187.93 L 162.93 189.64 L 165.05 191.28 L 167.18 192.87 L 169.30 194.41 L 171.42 195.89 L 173.55 197.33 L 175.67 198.71 L 177.80 200.06 L 179.92 201.35 L 182.04 202.61 L 184.17 203.83 L 186.29 205.02 L 188.42 206.17 L 190.54 207.28 L 192.66 208.36 L 194.79 209.41 L 196.91 210.44 L 199.04 211.43 L 201.16 212.39 L 203.28 213.33 L 205.41 214.25 L 207.53 215.14 L 209.66 216.01 L 211.78 216.85 L 213.90 217.68 L 216.03 218.48 L 218.15 219.26 L 220.28 220.03 L 222.40 220.78 L 224.52 221.50 L 226.65 222.22 L 228.77 222.91 L 230.90 223.59 L 233.02 224.25 L 235.14 224.90 L 237.27 225.53 L 239.39 226.15 L 241.52 226.76 L 243.64 227.36 L 245.76 227.94 L 247.89 228.50 L 250.01 229.06 L 252.14 229.61 L 254.26 230.14 L 256.38 230.67 L 258.51 231.18 L 260.63 231.68 L 262.76 232.17 L 264.88 232.66 L 267.00 233.13 L 269.13 233.60 L 271.25 234.05 L 273.38 234.50 L 275.50 234.94 L 277.62 235.37 L 279.75 235.80 L 281.87 236.21 L 284.00 236.62 L 286.12 237.02 L 288.24 237.42 L 290.37 237.80 L 292.49 238.19 L 294.62 238.56 L 296.74 238.93 L 298.86 239.29 L 300.99 239.65 L 303.11 239.99 L 305.24 240.34 L 307.36 240.68 L 309.48 241.01 L 311.61 241.34 L 313.73 241.66 L 315.86 241.98 L 317.98 242.29 L 320.10 242.60 L 322.23 242.90 L 324.35 243.20 L 326.48 243.49 L 328.60 243.78 L 330.72 244.07 L 332.85 244.35 L 334.97 244.63 L 337.10 244.90 L 339.22 245.17 L 341.34 245.43 L 343.47 245.69 L 345.59 245.95 L 347.72 246.20 L 349.84 246.45 L 351.96 246.70 L 354.09 246.95 L 356.21 247.19 L 358.34 247.42 L 360.46 247.66 L 362.58 247.89 L 364.71 248.11 L 366.83 248.34 L 368.96 248.56 L 371.08 248.78 L 373.20 248.99 L 375.33 249.21 L 377.45 249.42 L 379.58 249.62 L 381.70 249.83 L 383.82 250.03 L 385.95 250.23 L 388.07 250.43 L 390.20 250.62 L 392.32 250.81 L 394.44 251.01 L 396.57 251.19 L 398.69 251.38 L 400.82 251.56 L 402.94 251.74 L 405.06 251.92 L 407.19 252.10 L 409.31 252.27 L 411.44 252.45 L 413.56 252.62 L 415.68 252.79 L 417.81 252.95 L 419.93 253.12 L 422.06 253.28 L 424.18 253.44 L 426.30 253.60 L 428.43 253.76 L 430.55 253.92 L 432.68 254.07 L 434.80 254.22 L 436.92 254.37 L 439.05 254.52 L 441.17 254.67 L 443.30 254.82 L 445.42 254.96 L 447.54 255.10 L 449.67 255.25 L 451.79 255.39 L 453.92 255.52 L 456.04 255.66 L 458.16 255.80 L 460.29 255.93 L 462.41 256.06 L 464.54 256.20 L 466.66 256.33 L 468.78 256.46 L 470.91 256.58 L 473.03 256.71 L 475.16 256.83 L 477.28 256.96 L 479.40 257.08 L 481.53 257.20 L 483.65 257.32 L 485.78 257.44 L 487.90 257.56 L 490.02 257.68 L 492.15 257.79 L 494.27 257.91 L 496.40 258.02 L 498.52 258.13 L 500.64 258.25 L 502.77 258.36 L 504.89 258.47 L 507.02 258.57 L 509.14 258.68 L 511.26 258.79 L 513.39 258.89 L 515.51 259.00 L 517.64 259.10 L 519.76 259.20" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 118.00 282.00 L 118.00 286.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="118.0" y="299.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <path d="M 190.00 282.00 L 190.00 286.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="190.0" y="299.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">2</text>
+  <path d="M 262.00 282.00 L 262.00 286.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="262.0" y="299.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">3</text>
+  <path d="M 478.00 282.00 L 478.00 286.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="478.0" y="299.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">6</text>
+  <text x="525.2" y="286.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">t</text>
+  <text x="119.4" y="91.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">1/t</text>
+  <text x="154.0" y="222.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">ln 2</text>
+  <text x="190.0" y="270.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">ln 3 = 1.099</text>
+  <text x="370.0" y="270.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">ln 2 = 0.693</text>
+  <text x="370.0" y="219.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">the same area</text>
+  <path d="M 174.16 217.50 L 312.40 216.00" fill="none" stroke="#f472b6" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="3 3"/>
+  <text x="355.6" y="139.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">together:  ln 6 = ln 3 + ln 2 = 1.792</text>
+</svg>
+</div>
+
+> 💡 **Worked example**: $\ln 2 = 0.6931$ and $\ln 3 = 1.0986$ (`Logarithm.log_two_bounds`), so $\ln 6 = 1.7918$ (`Logarithm.log_two_add_log_three`). **Sanity check**: Simpson's rule gives the area over $[3, 6]$ as $0.6931$, the area over $[1, 2]$.
+
+John Napier published the first tables of logarithms in 1614, to turn the multiplications of astronomers into additions. The area came later: Grégoire de Saint-Vincent found in a book of 1647 that the areas under a hyperbola over intervals of equal ratio are equal, and his student Alphonse Antonio de Sarasa recognized in 1649 that such areas behave like logarithms.
+
+### C. The Inverse of the Exponential
+By the fundamental theorem of calculus $\ln$ has the derivative $1/x > 0$, so it increases; by the law of products $\ln 2^{k} = k\ln 2$, so it takes every real value. It therefore has an inverse $E$, defined on the whole line, with $E(0) = 1$. The **rule for the derivative of an inverse** gives $E' = E$, and by [RP 69.1](69_linear_systems_matrix_exponential.html#rp-69-1), in its smallest case of a $1\times1$ matrix, the only such function is the exponential (`Logarithm.log_exp_inverse`):
+
+$$\ln e^{x} = x, \qquad e^{\ln y} = y \quad (y > 0), \qquad \frac{d}{dx}\ln x = \frac1x, \qquad a^{x} = e^{x\ln a}$$
+
+The number $e = 2.718\ldots$ is the point where the area reaches one, $\int_1^{e}\frac{dt}{t} = 1$ (`Logarithm.area_one`).
+
+> 💡 **Intuition**: the exponential answers "where am I after the time $t$, if I grow at a rate equal to my size". The logarithm answers "how long did it take". Doubling takes the time $\ln 2$, whatever the size.
+
+The same number appears when interest is added more and more often. Since $\ln(1 + x)$ is close to $x$ for small $x$, the logarithm of $\big(1 + \frac1n\big)^{n}$ is $n\ln\big(1 + \frac1n\big) \to 1$, so
+
+$$\Big(1 + \frac1n\Big)^{n} \longrightarrow e$$
+
+> 💡 **Worked example**: interest added monthly gives $\big(1 + \frac1{12}\big)^{12} = 2.613$, daily $\big(1 + \frac1{365}\big)^{365} = 2.7146$. **Sanity check**: both lie below $e = 2.7183$, and the second is closer.
+
+### D. A Series and the Harmonic Sum
+Integrating the geometric series $\frac{1}{1 - x} = 1 + x + x^2 + \dots$ term by term gives **Mercator's series** (`Logarithm.log_series`):
+
+$$-\ln(1 - x) = x + \frac{x^2}{2} + \frac{x^3}{3} + \dots, \qquad \lvert x\rvert < 1$$
+
+The sum $H_n = 1 + \frac12 + \dots + \frac1n$ is the area of $n$ rectangles that cover, or lie under, the hyperbola. The **comparison of a sum with an integral** gives (`Logarithm.harmonic_between`, `Logarithm.harmonic_sub_log_tendsto`, `Logarithm.euler_mascheroni_bounds`)
+
+$$\ln(n + 1) \le H_n \le 1 + \ln n, \qquad H_n - \ln n \longrightarrow \gamma = 0.5772\ldots$$
+
+The number $\gamma$ is the constant of Euler and Mascheroni; it is not known whether it is rational.
+
+> 💡 **Worked example**: $H_{10} = \frac{7381}{2520} = 2.9290$ (`Logarithm.harmonic_ten`) and $\ln 10 = 2.3026$, so $H_{10} - \ln 10 = 0.6264$; taking away the next correction $\frac{1}{2n} = 0.05$ leaves $0.5764$, already close to $\gamma$. **Sanity check**: $\ln 11 = 2.3979 \le 2.9290 \le 3.3026$. The sum does grow without bound, but to pass $100$ it needs about $e^{100 - \gamma} = 1.5\cdot10^{43}$ terms.
+
+### E. Scales and Straight Lines
+Because the logarithm turns ratios into differences, it is the scale for quantities that vary by factors: a sound twice as strong is $10\log_{10}2 = 3.01$ decibels louder, and the slide rule multiplied by adding lengths. A **power law** becomes a straight line whose slope is the exponent (`Logarithm.power_law`):
+
+$$y = c\,x^{a} \quad\Longleftrightarrow\quad \ln y = \ln c + a\,\ln x$$
+
+Logarithms to another base differ from the natural one by a constant factor, the **change of base**:
+
+$$\log_b x = \frac{\ln x}{\ln b}, \qquad \log_2 x = \frac{\ln x}{0.6931}, \qquad \log_{10}x = \frac{\ln x}{2.3026}$$
+
+The logarithm to the base $2$ counts halvings, and that is how software meets it: a search in a sorted list of $n$ items takes about $\log_2 n$ steps, and a number $n$ needs about $\log_2 n$ binary digits.
+
+> 💡 **Worked example**: the S2 library of [page 44](44_mapping_sphere_s2.html) cuts each face of a cube into $4^{k}$ cells at the level $k$. A cell of the last level, $k = 30$, is named by $\log_2 4^{30} = 60$ binary digits, and a search among all $6\cdot4^{30}$ of them takes about $\log_2\big(6\cdot 4^{30}\big) = 62.6$ halvings. **Sanity check**: $6\cdot4^{30} = 6.9\cdot10^{18}$ and $2^{62.6} = 6.9\cdot10^{18}$.
+
+> 💡 **Worked example**: the Koch curve needs $N = 4^{k}$ pieces of the size $\varepsilon = 3^{-k}$, so $\ln N = -D\ln\varepsilon$ with the slope $D = \frac{\ln 4}{\ln 3} = 1.2619$, its dimension on [page 05](05_fractals.html). **Sanity check**: the slope does not depend on $k$.
+
+---
+
+## 🌀 2. The Complex Logarithm
+
+### A. Many Values
+By Euler's formula ([page 69](69_linear_systems_matrix_exponential.html), §4.E) the complex exponential has the period $2\pi i$ (`Logarithm.exp_period`): going up by $2\pi$ in the plane of $w$ turns $e^{w}$ once around the origin. So the equation $e^{w} = z$ has, for every $z \ne 0$, infinitely many solutions (`Logarithm.all_logarithms`, `Logarithm.log_parts`):
+
+$$\log z = \ln\lvert z\rvert + i\,(\arg z + 2\pi n), \qquad n \in \mathbb{Z}$$
+
+> 📌 **Parameter Index**:
+> * $\ln\lvert z\rvert$: the real logarithm of the distance from the origin; it fixes the real part.
+> * $\arg z$: the angle of $z$, known only up to whole turns; it gives the imaginary part.
+> * $n$: the number of the sheet.
+
+> 💡 **Worked example**: $\log(-1) = i\pi(2n + 1)$ and $\log i = i\big(\frac\pi2 + 2\pi n\big)$. Then $i^{\,i} = e^{i\log i} = e^{-\pi/2 - 2\pi n}$: every value is real, and the one with $n = 0$ is $0.2079$. **Sanity check**: $e^{i\pi} = -1$, Euler's identity read backwards.
+
+### B. One Branch and Its Cut
+The **principal value** $\operatorname{Log}z$ takes $\arg z$ in $(-\pi, \pi]$. It is continuous except across the negative real axis, the **cut**, where it jumps by $2\pi i$ (`Logarithm.log_on_cut`). On one branch the law of products fails (`Logarithm.log_mul_fails`):
+
+$$\operatorname{Log}\big((-1)(-1)\big) = 0 \ne 2\pi i = \operatorname{Log}(-1) + \operatorname{Log}(-1)$$
+
+Programming languages return this value: their complex logarithm is $\operatorname{Log}$, with the angle computed by the function of two arguments that knows the quadrant of the point.
+
+> 💡 **Intuition**: the cut is a convention and can be drawn anywhere from $0$ to infinity. The jump is not a convention: no continuous logarithm exists on the whole plane without the origin, because a walk once around the origin must change the angle by $2\pi$.
+
+### C. The Surface of the Logarithm
+Instead of cutting the plane, enlarge it. The map $w \mapsto e^{w}$ sends the horizontal line $\operatorname{Im}w = \theta$ to the ray of the angle $\theta$, the vertical line $\operatorname{Re}w = \rho$ to the circle of the radius $e^{\rho}$, and every horizontal strip of the height $2\pi$ once onto the plane without the origin. The strips are the **sheets**, and
+
+$$\exp\colon\ \mathbb{C} \longrightarrow \mathbb{C}\setminus\{0\}$$
+
+is a **covering** ([page 10](10_topological_gluing.html)): above every small disc that avoids the origin lies a stack of copies of it, one in each strip (`Logarithm.exp_covering`, a theorem of Mathlib). On the plane of $w$ the logarithm is single-valued: it is the coordinate $w$ itself.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="140.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">a curve twice around 0</text>
+  <text x="400.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">its logarithm climbs two strips</text>
+  <path d="M 22.00 170.00 L 258.00 170.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.7"/>
+  <path d="M 140.00 58.00 L 140.00 282.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.7"/>
+  <path d="M 233.00 170.00 L 232.97 167.57 L 232.87 165.13 L 232.70 162.70 L 232.46 160.28 L 232.16 157.87 L 231.79 155.46 L 231.35 153.07 L 230.85 150.69 L 230.28 148.32 L 229.65 145.98 L 228.95 143.65 L 228.19 141.34 L 227.37 139.06 L 226.48 136.80 L 225.54 134.57 L 224.53 132.37 L 223.46 130.19 L 222.33 128.05 L 221.14 125.94 L 219.90 123.87 L 218.60 121.83 L 217.25 119.84 L 215.84 117.88 L 214.38 115.96 L 212.87 114.09 L 211.31 112.26 L 209.70 110.47 L 208.04 108.74 L 206.34 107.05 L 204.59 105.41 L 202.80 103.82 L 200.97 102.28 L 199.10 100.80 L 197.20 99.37 L 195.25 97.99 L 193.27 96.67 L 191.26 95.41 L 189.22 94.21 L 187.15 93.06 L 185.05 91.98 L 182.92 90.95 L 180.77 89.99 L 178.60 89.08 L 176.40 88.24 L 174.19 87.46 L 171.96 86.74 L 169.72 86.08 L 167.46 85.49 L 165.19 84.96 L 162.91 84.50 L 160.62 84.10 L 158.33 83.76 L 156.03 83.49 L 153.74 83.28 L 151.44 83.13 L 149.14 83.05 L 146.84 83.03 L 144.56 83.08 L 142.27 83.19 L 140.00 83.36 L 137.74 83.59 L 135.49 83.88 L 133.25 84.24 L 131.03 84.65 L 128.83 85.12 L 126.64 85.66 L 124.48 86.25 L 122.34 86.90 L 120.22 87.61 L 118.13 88.37 L 116.06 89.19 L 114.03 90.06 L 112.02 90.98 L 110.04 91.96 L 108.10 92.99 L 106.19 94.07 L 104.32 95.19 L 102.48 96.37 L 100.68 97.59 L 98.93 98.86 L 97.21 100.17 L 95.53 101.52 L 93.89 102.91 L 92.30 104.35 L 90.75 105.82 L 89.25 107.33 L 87.79 108.87 L 86.39 110.45 L 85.02 112.07 L 83.71 113.71 L 82.45 115.39 L 81.23 117.09 L 80.07 118.82 L 78.96 120.57 L 77.90 122.35 L 76.89 124.15 L 75.94 125.97 L 75.03 127.81 L 74.18 129.67 L 73.39 131.54 L 72.65 133.43 L 71.96 135.33 L 71.32 137.24 L 70.74 139.16 L 70.22 141.09 L 69.74 143.03 L 69.33 144.97 L 68.96 146.92 L 68.65 148.87 L 68.39 150.81 L 68.19 152.76 L 68.04 154.70 L 67.94 156.64 L 67.90 158.58 L 67.90 160.51 L 67.96 162.43 L 68.07 164.34 L 68.23 166.24 L 68.44 168.13 L 68.70 170.00 L 69.01 171.86 L 69.36 173.70 L 69.77 175.53 L 70.22 177.33 L 70.72 179.12 L 71.26 180.89 L 71.85 182.63 L 72.48 184.35 L 73.15 186.05 L 73.87 187.72 L 74.62 189.37 L 75.42 190.98 L 76.25 192.57 L 77.13 194.13 L 78.04 195.67 L 78.99 197.17 L 79.97 198.63 L 80.98 200.07 L 82.03 201.47 L 83.12 202.84 L 84.23 204.18 L 85.37 205.48 L 86.54 206.74 L 87.74 207.97 L 88.97 209.16 L 90.22 210.31 L 91.49 211.43 L 92.79 212.51 L 94.11 213.54 L 95.46 214.54 L 96.82 215.51 L 98.20 216.43 L 99.59 217.31 L 101.01 218.15 L 102.44 218.95 L 103.88 219.71 L 105.34 220.43 L 106.81 221.11 L 108.29 221.75 L 109.77 222.35 L 111.27 222.91 L 112.78 223.43 L 114.29 223.90 L 115.81 224.34 L 117.33 224.73 L 118.85 225.09 L 120.38 225.40 L 121.91 225.68 L 123.44 225.91 L 124.97 226.11 L 126.49 226.27 L 128.02 226.38 L 129.54 226.46 L 131.05 226.50 L 132.56 226.50 L 134.06 226.47 L 135.56 226.40 L 137.05 226.29 L 138.53 226.14 L 140.00 225.96 L 141.46 225.74 L 142.91 225.48 L 144.34 225.19 L 145.77 224.87 L 147.18 224.51 L 148.57 224.12 L 149.95 223.70 L 151.32 223.25 L 152.67 222.76 L 154.00 222.24 L 155.31 221.69 L 156.61 221.11 L 157.88 220.51 L 159.14 219.87 L 160.38 219.20 L 161.60 218.51 L 162.79 217.79 L 163.97 217.04 L 165.12 216.27 L 166.25 215.47 L 167.36 214.65 L 168.45 213.80 L 169.51 212.93 L 170.54 212.04 L 171.56 211.13 L 172.54 210.19 L 173.51 209.23 L 174.44 208.25 L 175.36 207.26 L 176.24 206.24 L 177.10 205.21 L 177.93 204.15 L 178.74 203.08 L 179.51 202.00 L 180.26 200.90 L 180.99 199.78 L 181.68 198.65 L 182.35 197.50 L 182.99 196.34 L 183.60 195.17 L 184.18 193.99 L 184.73 192.79 L 185.25 191.58 L 185.75 190.37 L 186.21 189.14 L 186.64 187.91 L 187.05 186.66 L 187.43 185.41 L 187.77 184.15 L 188.09 182.89 L 188.38 181.61 L 188.63 180.34 L 188.86 179.06 L 189.06 177.77 L 189.22 176.48 L 189.36 175.19 L 189.46 173.89 L 189.54 172.60 L 189.58 171.30 L 189.60 170.00" fill="none" stroke="#f472b6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 189.60 170.00 L 189.58 168.70 L 189.54 167.40 L 189.46 166.11 L 189.36 164.81 L 189.22 163.52 L 189.06 162.23 L 188.86 160.94 L 188.63 159.66 L 188.38 158.39 L 188.09 157.11 L 187.77 155.85 L 187.43 154.59 L 187.05 153.34 L 186.64 152.09 L 186.21 150.86 L 185.75 149.63 L 185.25 148.42 L 184.73 147.21 L 184.18 146.01 L 183.60 144.83 L 182.99 143.66 L 182.35 142.50 L 181.68 141.35 L 180.99 140.22 L 180.26 139.10 L 179.51 138.00 L 178.74 136.92 L 177.93 135.85 L 177.10 134.79 L 176.24 133.76 L 175.36 132.74 L 174.44 131.75 L 173.51 130.77 L 172.54 129.81 L 171.56 128.87 L 170.54 127.96 L 169.51 127.07 L 168.45 126.20 L 167.36 125.35 L 166.25 124.53 L 165.12 123.73 L 163.97 122.96 L 162.79 122.21 L 161.60 121.49 L 160.38 120.80 L 159.14 120.13 L 157.88 119.49 L 156.61 118.89 L 155.31 118.31 L 154.00 117.76 L 152.67 117.24 L 151.32 116.75 L 149.95 116.30 L 148.57 115.88 L 147.18 115.49 L 145.77 115.13 L 144.34 114.81 L 142.91 114.52 L 141.46 114.26 L 140.00 114.04 L 138.53 113.86 L 137.05 113.71 L 135.56 113.60 L 134.06 113.53 L 132.56 113.50 L 131.05 113.50 L 129.54 113.54 L 128.02 113.62 L 126.49 113.73 L 124.97 113.89 L 123.44 114.09 L 121.91 114.32 L 120.38 114.60 L 118.85 114.91 L 117.33 115.27 L 115.81 115.66 L 114.29 116.10 L 112.78 116.57 L 111.27 117.09 L 109.78 117.65 L 108.29 118.25 L 106.81 118.89 L 105.34 119.57 L 103.88 120.29 L 102.44 121.05 L 101.01 121.85 L 99.59 122.69 L 98.20 123.57 L 96.82 124.49 L 95.46 125.46 L 94.11 126.46 L 92.79 127.49 L 91.49 128.57 L 90.22 129.69 L 88.97 130.84 L 87.74 132.03 L 86.54 133.26 L 85.37 134.52 L 84.23 135.82 L 83.12 137.16 L 82.03 138.53 L 80.98 139.93 L 79.97 141.37 L 78.99 142.83 L 78.04 144.33 L 77.13 145.87 L 76.25 147.43 L 75.42 149.02 L 74.62 150.63 L 73.87 152.28 L 73.15 153.95 L 72.48 155.65 L 71.85 157.37 L 71.26 159.11 L 70.72 160.88 L 70.22 162.67 L 69.77 164.47 L 69.36 166.30 L 69.01 168.14 L 68.70 170.00 L 68.44 171.87 L 68.23 173.76 L 68.07 175.66 L 67.96 177.57 L 67.90 179.49 L 67.90 181.42 L 67.94 183.36 L 68.04 185.30 L 68.19 187.24 L 68.39 189.19 L 68.65 191.13 L 68.96 193.08 L 69.33 195.03 L 69.74 196.97 L 70.22 198.91 L 70.74 200.84 L 71.32 202.76 L 71.96 204.67 L 72.65 206.57 L 73.39 208.46 L 74.18 210.33 L 75.03 212.19 L 75.94 214.03 L 76.89 215.85 L 77.90 217.65 L 78.96 219.43 L 80.07 221.18 L 81.23 222.91 L 82.45 224.61 L 83.71 226.29 L 85.02 227.93 L 86.39 229.55 L 87.79 231.13 L 89.25 232.67 L 90.75 234.18 L 92.30 235.65 L 93.89 237.09 L 95.53 238.48 L 97.21 239.83 L 98.92 241.14 L 100.68 242.41 L 102.48 243.63 L 104.32 244.81 L 106.19 245.93 L 108.10 247.01 L 110.04 248.04 L 112.02 249.02 L 114.03 249.94 L 116.06 250.81 L 118.13 251.63 L 120.22 252.39 L 122.34 253.10 L 124.48 253.75 L 126.64 254.34 L 128.83 254.88 L 131.03 255.35 L 133.25 255.76 L 135.49 256.12 L 137.74 256.41 L 140.00 256.64 L 142.27 256.81 L 144.56 256.92 L 146.84 256.97 L 149.14 256.95 L 151.44 256.87 L 153.74 256.72 L 156.03 256.51 L 158.33 256.24 L 160.62 255.90 L 162.91 255.50 L 165.19 255.04 L 167.46 254.51 L 169.72 253.92 L 171.96 253.26 L 174.19 252.54 L 176.40 251.76 L 178.60 250.92 L 180.77 250.01 L 182.92 249.05 L 185.05 248.02 L 187.15 246.94 L 189.22 245.79 L 191.26 244.59 L 193.27 243.33 L 195.25 242.01 L 197.20 240.63 L 199.10 239.20 L 200.97 237.72 L 202.80 236.18 L 204.59 234.59 L 206.34 232.95 L 208.04 231.26 L 209.70 229.53 L 211.31 227.74 L 212.87 225.91 L 214.38 224.04 L 215.84 222.12 L 217.25 220.16 L 218.60 218.17 L 219.90 216.13 L 221.14 214.06 L 222.33 211.95 L 223.46 209.81 L 224.53 207.63 L 225.54 205.43 L 226.48 203.20 L 227.37 200.94 L 228.19 198.66 L 228.95 196.35 L 229.65 194.02 L 230.28 191.68 L 230.85 189.31 L 231.35 186.93 L 231.79 184.54 L 232.16 182.13 L 232.46 179.72 L 232.70 177.30 L 232.87 174.87 L 232.97 172.43 L 233.00 170.00" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="140.00" cy="170.00" r="3" fill="#fbbf24"/>
+  <text x="131.0" y="185.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <circle cx="233.00" cy="170.00" r="3.2" fill="#e2e8f0"/>
+  <text x="235.0" y="188.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">start = end</text>
+  <text x="240.0" y="74.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">z</text>
+  <path d="M 290.00 268.00 L 510.00 268.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <text x="284.0" y="272.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0</text>
+  <path d="M 290.00 164.33 L 510.00 164.33" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <text x="284.0" y="168.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">2π</text>
+  <path d="M 290.00 60.65 L 510.00 60.65" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <text x="284.0" y="64.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">4π</text>
+  <path d="M 400.00 276.00 L 400.00 50.65" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.7"/>
+  <path d="M 460.82 268.00 L 460.82 267.57 L 460.81 267.14 L 460.79 266.70 L 460.77 266.27 L 460.74 265.84 L 460.71 265.41 L 460.67 264.98 L 460.63 264.54 L 460.58 264.11 L 460.52 263.68 L 460.46 263.25 L 460.39 262.82 L 460.31 262.38 L 460.23 261.95 L 460.15 261.52 L 460.05 261.09 L 459.95 260.66 L 459.85 260.22 L 459.74 259.79 L 459.62 259.36 L 459.50 258.93 L 459.37 258.50 L 459.24 258.06 L 459.10 257.63 L 458.95 257.20 L 458.80 256.77 L 458.64 256.34 L 458.48 255.90 L 458.31 255.47 L 458.13 255.04 L 457.95 254.61 L 457.76 254.18 L 457.57 253.75 L 457.37 253.31 L 457.17 252.88 L 456.96 252.45 L 456.74 252.02 L 456.52 251.59 L 456.29 251.15 L 456.06 250.72 L 455.82 250.29 L 455.57 249.86 L 455.32 249.43 L 455.06 248.99 L 454.80 248.56 L 454.53 248.13 L 454.26 247.70 L 453.98 247.27 L 453.70 246.83 L 453.41 246.40 L 453.11 245.97 L 452.81 245.54 L 452.50 245.11 L 452.19 244.67 L 451.87 244.24 L 451.55 243.81 L 451.22 243.38 L 450.89 242.95 L 450.55 242.51 L 450.20 242.08 L 449.85 241.65 L 449.50 241.22 L 449.13 240.79 L 448.77 240.35 L 448.40 239.92 L 448.02 239.49 L 447.64 239.06 L 447.25 238.63 L 446.86 238.19 L 446.46 237.76 L 446.06 237.33 L 445.65 236.90 L 445.24 236.47 L 444.82 236.03 L 444.40 235.60 L 443.97 235.17 L 443.54 234.74 L 443.10 234.31 L 442.66 233.87 L 442.21 233.44 L 441.76 233.01 L 441.30 232.58 L 440.84 232.15 L 440.38 231.71 L 439.91 231.28 L 439.43 230.85 L 438.95 230.42 L 438.47 229.99 L 437.98 229.55 L 437.49 229.12 L 436.99 228.69 L 436.49 228.26 L 435.99 227.83 L 435.48 227.39 L 434.96 226.96 L 434.45 226.53 L 433.93 226.10 L 433.40 225.67 L 432.87 225.24 L 432.34 224.80 L 431.80 224.37 L 431.26 223.94 L 430.72 223.51 L 430.17 223.08 L 429.62 222.64 L 429.06 222.21 L 428.50 221.78 L 427.94 221.35 L 427.38 220.92 L 426.81 220.48 L 426.24 220.05 L 425.66 219.62 L 425.08 219.19 L 424.50 218.76 L 423.92 218.32 L 423.33 217.89 L 422.75 217.46 L 422.15 217.03 L 421.56 216.60 L 420.96 216.16 L 420.37 215.73 L 419.76 215.30 L 419.16 214.87 L 418.56 214.44 L 417.95 214.00 L 417.34 213.57 L 416.73 213.14 L 416.11 212.71 L 415.50 212.28 L 414.88 211.84 L 414.27 211.41 L 413.65 210.98 L 413.03 210.55 L 412.41 210.12 L 411.78 209.68 L 411.16 209.25 L 410.53 208.82 L 409.91 208.39 L 409.28 207.96 L 408.66 207.52 L 408.03 207.09 L 407.40 206.66 L 406.78 206.23 L 406.15 205.80 L 405.52 205.36 L 404.89 204.93 L 404.27 204.50 L 403.64 204.07 L 403.02 203.64 L 402.39 203.20 L 401.77 202.77 L 401.14 202.34 L 400.52 201.91 L 399.90 201.48 L 399.28 201.04 L 398.66 200.61 L 398.04 200.18 L 397.43 199.75 L 396.81 199.32 L 396.20 198.88 L 395.59 198.45 L 394.99 198.02 L 394.38 197.59 L 393.78 197.16 L 393.18 196.73 L 392.58 196.29 L 391.99 195.86 L 391.40 195.43 L 390.81 195.00 L 390.23 194.57 L 389.65 194.13 L 389.07 193.70 L 388.50 193.27 L 387.93 192.84 L 387.37 192.41 L 386.81 191.97 L 386.25 191.54 L 385.70 191.11 L 385.16 190.68 L 384.61 190.25 L 384.08 189.81 L 383.55 189.38 L 383.02 188.95 L 382.50 188.52 L 381.99 188.09 L 381.48 187.65 L 380.98 187.22 L 380.48 186.79 L 379.99 186.36 L 379.51 185.93 L 379.04 185.49 L 378.57 185.06 L 378.10 184.63 L 377.65 184.20 L 377.20 183.77 L 376.76 183.33 L 376.33 182.90 L 375.90 182.47 L 375.48 182.04 L 375.07 181.61 L 374.67 181.17 L 374.28 180.74 L 373.89 180.31 L 373.52 179.88 L 373.15 179.45 L 372.79 179.01 L 372.44 178.58 L 372.10 178.15 L 371.77 177.72 L 371.44 177.29 L 371.13 176.85 L 370.83 176.42 L 370.53 175.99 L 370.25 175.56 L 369.97 175.13 L 369.71 174.69 L 369.45 174.26 L 369.21 173.83 L 368.97 173.40 L 368.75 172.97 L 368.53 172.53 L 368.33 172.10 L 368.14 171.67 L 367.96 171.24 L 367.78 170.81 L 367.62 170.38 L 367.47 169.94 L 367.33 169.51 L 367.21 169.08 L 367.09 168.65 L 366.98 168.22 L 366.89 167.78 L 366.80 167.35 L 366.73 166.92 L 366.67 166.49 L 366.62 166.06 L 366.58 165.62 L 366.55 165.19 L 366.53 164.76 L 366.53 164.33" fill="none" stroke="#f472b6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 366.53 164.33 L 366.53 163.90 L 366.55 163.46 L 366.58 163.03 L 366.62 162.60 L 366.67 162.17 L 366.73 161.74 L 366.80 161.30 L 366.89 160.87 L 366.98 160.44 L 367.09 160.01 L 367.21 159.58 L 367.33 159.14 L 367.47 158.71 L 367.62 158.28 L 367.78 157.85 L 367.96 157.42 L 368.14 156.98 L 368.33 156.55 L 368.53 156.12 L 368.75 155.69 L 368.97 155.26 L 369.21 154.82 L 369.45 154.39 L 369.71 153.96 L 369.97 153.53 L 370.25 153.10 L 370.53 152.66 L 370.83 152.23 L 371.13 151.80 L 371.44 151.37 L 371.77 150.94 L 372.10 150.50 L 372.44 150.07 L 372.79 149.64 L 373.15 149.21 L 373.52 148.78 L 373.89 148.34 L 374.28 147.91 L 374.67 147.48 L 375.07 147.05 L 375.48 146.62 L 375.90 146.18 L 376.33 145.75 L 376.76 145.32 L 377.20 144.89 L 377.65 144.46 L 378.10 144.02 L 378.57 143.59 L 379.04 143.16 L 379.51 142.73 L 379.99 142.30 L 380.48 141.87 L 380.98 141.43 L 381.48 141.00 L 381.99 140.57 L 382.50 140.14 L 383.02 139.71 L 383.55 139.27 L 384.08 138.84 L 384.61 138.41 L 385.16 137.98 L 385.70 137.55 L 386.25 137.11 L 386.81 136.68 L 387.37 136.25 L 387.93 135.82 L 388.50 135.39 L 389.07 134.95 L 389.65 134.52 L 390.23 134.09 L 390.81 133.66 L 391.40 133.23 L 391.99 132.79 L 392.58 132.36 L 393.18 131.93 L 393.78 131.50 L 394.38 131.07 L 394.99 130.63 L 395.59 130.20 L 396.20 129.77 L 396.81 129.34 L 397.43 128.91 L 398.04 128.47 L 398.66 128.04 L 399.28 127.61 L 399.90 127.18 L 400.52 126.75 L 401.14 126.31 L 401.77 125.88 L 402.39 125.45 L 403.02 125.02 L 403.64 124.59 L 404.27 124.15 L 404.89 123.72 L 405.52 123.29 L 406.15 122.86 L 406.78 122.43 L 407.40 121.99 L 408.03 121.56 L 408.66 121.13 L 409.28 120.70 L 409.91 120.27 L 410.53 119.83 L 411.16 119.40 L 411.78 118.97 L 412.41 118.54 L 413.03 118.11 L 413.65 117.67 L 414.27 117.24 L 414.88 116.81 L 415.50 116.38 L 416.11 115.95 L 416.73 115.51 L 417.34 115.08 L 417.95 114.65 L 418.56 114.22 L 419.16 113.79 L 419.76 113.36 L 420.37 112.92 L 420.96 112.49 L 421.56 112.06 L 422.15 111.63 L 422.75 111.20 L 423.33 110.76 L 423.92 110.33 L 424.50 109.90 L 425.08 109.47 L 425.66 109.04 L 426.24 108.60 L 426.81 108.17 L 427.38 107.74 L 427.94 107.31 L 428.50 106.88 L 429.06 106.44 L 429.62 106.01 L 430.17 105.58 L 430.72 105.15 L 431.26 104.72 L 431.80 104.28 L 432.34 103.85 L 432.87 103.42 L 433.40 102.99 L 433.93 102.56 L 434.45 102.12 L 434.96 101.69 L 435.48 101.26 L 435.99 100.83 L 436.49 100.40 L 436.99 99.96 L 437.49 99.53 L 437.98 99.10 L 438.47 98.67 L 438.95 98.24 L 439.43 97.80 L 439.91 97.37 L 440.38 96.94 L 440.84 96.51 L 441.30 96.08 L 441.76 95.64 L 442.21 95.21 L 442.66 94.78 L 443.10 94.35 L 443.54 93.92 L 443.97 93.48 L 444.40 93.05 L 444.82 92.62 L 445.24 92.19 L 445.65 91.76 L 446.06 91.32 L 446.46 90.89 L 446.86 90.46 L 447.25 90.03 L 447.64 89.60 L 448.02 89.16 L 448.40 88.73 L 448.77 88.30 L 449.13 87.87 L 449.50 87.44 L 449.85 87.00 L 450.20 86.57 L 450.55 86.14 L 450.89 85.71 L 451.22 85.28 L 451.55 84.85 L 451.87 84.41 L 452.19 83.98 L 452.50 83.55 L 452.81 83.12 L 453.11 82.69 L 453.41 82.25 L 453.70 81.82 L 453.98 81.39 L 454.26 80.96 L 454.53 80.53 L 454.80 80.09 L 455.06 79.66 L 455.32 79.23 L 455.57 78.80 L 455.82 78.37 L 456.06 77.93 L 456.29 77.50 L 456.52 77.07 L 456.74 76.64 L 456.96 76.21 L 457.17 75.77 L 457.37 75.34 L 457.57 74.91 L 457.76 74.48 L 457.95 74.05 L 458.13 73.61 L 458.31 73.18 L 458.48 72.75 L 458.64 72.32 L 458.80 71.89 L 458.95 71.45 L 459.10 71.02 L 459.24 70.59 L 459.37 70.16 L 459.50 69.73 L 459.62 69.29 L 459.74 68.86 L 459.85 68.43 L 459.95 68.00 L 460.05 67.57 L 460.15 67.13 L 460.23 66.70 L 460.31 66.27 L 460.39 65.84 L 460.46 65.41 L 460.52 64.97 L 460.58 64.54 L 460.63 64.11 L 460.67 63.68 L 460.71 63.25 L 460.74 62.81 L 460.77 62.38 L 460.79 61.95 L 460.81 61.52 L 460.82 61.09 L 460.82 60.65" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="460.82" cy="268.00" r="3.2" fill="#e2e8f0"/>
+  <circle cx="460.82" cy="60.65" r="3.2" fill="#e2e8f0"/>
+  <text x="468.8" y="282.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10">start</text>
+  <text x="468.8" y="54.7" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10">end</text>
+  <text x="340.0" y="220.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">w = log z</text>
+  <text x="340.0" y="116.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">4πi = 2πi · 2</text>
+  <text x="270.0" y="306.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">z = e<tspan dy="-5.0" font-size="8.6">w</tspan><tspan dy="5.0"></tspan></text>
+</svg>
+</div>
+
+> 💡 **Worked example**: the slanted line $w = (a + i)\,t$ goes to the **logarithmic spiral** $z = e^{at}e^{it}$, the shape of a snail's shell, which grows by the factor $e^{2\pi a}$ in each turn. For $a = 0.1$ the factor is $1.874$. **Sanity check**: for $a = 0$ the line is vertical and the spiral is the unit circle, with the factor $1$.
+
+### D. Powers, Roots and a Map of the Earth
+With the logarithm every power is defined, $z^{a} = e^{a\log z}$, and it has as many values as the numbers $e^{2\pi i\,an}$: one for an integer $a$, exactly $q$ for a fraction $a = \frac pq$ in lowest terms, infinitely many otherwise. The square root has two values, and its surface has two sheets, joined at $0$.
+
+The logarithm is also a **conformal map**: it keeps angles, since it has a derivative $\frac1z \ne 0$. It turns the polar net of rays and circles into the square net of the plane of $w$, and a wedge of the angle $\alpha$ into a strip of the height $\alpha$.
+
+> 💡 **Worked example**: the stereographic map sends the point of the sphere with the latitude $\varphi$ and the longitude $\lambda$ to $\zeta = \tan\big(\frac\pi4 + \frac\varphi2\big)e^{i\lambda}$. Its logarithm is $\log\zeta = \ln\tan\big(\frac\pi4 + \frac\varphi2\big) + i\lambda$: the real part is the height of the parallel on Mercator's map, the imaginary part is the longitude ([page 44](44_mapping_sphere_s2.html)). **Sanity check**: at $\varphi = 60^\circ$ the height is $\ln\tan 75^\circ = 1.317$, and the many values of the logarithm are the copies of the Earth side by side on an endless map.
+
+---
+
+## 🧵 3. Unwinding: the Integral of $dz/z$
+
+### A. The Logarithm Along a Curve
+Let $\gamma(t)$, $a \le t \le b$, be a curve with a continuous derivative that avoids the origin. A continuous logarithm along it is found by integration (`Logarithm.lift_log`):
+
+$$L(t) = \log\gamma(a) + \int_a^{t}\frac{\gamma'(s)}{\gamma(s)}\,ds, \qquad e^{L(t)} = \gamma(t)$$
+
+The proof is the **method of the integrating factor** of [page 69](69_linear_systems_matrix_exponential.html), §1.C: with $g(t) = \int_a^t\gamma'/\gamma$,
+
+$$\frac{d}{dt}\Big(\gamma\,e^{-g}\Big) = \gamma'e^{-g} - \gamma\,\frac{\gamma'}{\gamma}\,e^{-g} = 0$$
+
+so $\gamma\,e^{-g}$ is constant and equal to $\gamma(a)$. The curve $L$ is the **lift** of $\gamma$ to the surface of the logarithm: it follows $\gamma$ sheet by sheet, without jumps. A branch chooses the value of the logarithm from the point alone and must jump somewhere; the lift chooses it from the way the point was reached, and never jumps.
+
+### B. The Reference Point
+> ⚓ **Reference Point 70.1 · The integral of dz/z counts windings.** Let $\gamma\colon [a, b] \to \mathbb{C}\setminus\{0\}$ be a curve with a continuous derivative. Then the integral of $\gamma'/\gamma$ is a continuous logarithm along $\gamma$, and if the curve is closed, $\gamma(a) = \gamma(b)$, the integral around it is a whole multiple of $2\pi i$:
+>
+> $$\gamma(t) = \gamma(a)\,\exp\int_a^{t}\frac{\gamma'(s)}{\gamma(s)}\,ds, \qquad \frac{1}{2\pi i}\oint_\gamma\frac{dz}{z} = n(\gamma, 0) \in \mathbb{Z}$$
+>
+> *Proof*: §3.A; a closed curve gives $e^{L(b) - L(a)} = 1$, and the exponential is $1$ only at the multiples of $2\pi i$ (§2.A). *Lean*: [`RP_70_1`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) is the statement, proved from `Logarithm.lift_log` and `Logarithm.winding_integer`; the companions are `RP_70_1_circle` (a circle run $n$ times gives exactly $n$; one turn sees a pole inside and not outside) and `RP_70_1_values` (all the values of the logarithm). *Physics reads it as*: a wave on a circle is single-valued only for a whole number of turns of its phase, which makes the charge a multiple of one unit ([63](63_force_fields_curvature_relativity.html), §4.C); the potential of a thin solenoid is a multiple of the imaginary part of $dz/z$, and its integral around the solenoid is the flux, which no deformation of the loop changes ([22](22_qm_spectrum_scattering.html), §2.F).
+
+The integer $n(\gamma, 0)$ is the **winding number** of $\gamma$ about the origin: the number of sheets by which the lift ends above its start. About another point $c$ it is $n(\gamma, c)$, with $z - c$ in place of $z$. It does not change when the curve is deformed without crossing the point, because the lift moves continuously and its ends stay on sheets a whole number apart; this second half is the covering property of §2.C and is cited here (Ahlfors, chapter 4).
+
+> 💡 **Worked example**: the curve of the figure, $\gamma(\theta) = \big(1.15 + 0.35\cos\frac\theta2\big)e^{i\theta}$ for $0 \le \theta \le 4\pi$, closes after two turns. Its logarithm starts at $\ln 1.5$ and ends at $\ln 1.5 + 4\pi i$, so $n(\gamma, 0) = 2$ (`Logarithm.winding_circle` is the case of a circle). **Sanity check**: numerical integration of $\gamma'/\gamma$ gives $12.566\,i = 4\pi i$. One turn of a circle gives $1$ for a point inside it and $0$ for a point outside (`Logarithm.circle_inside`, `Logarithm.circle_outside`).
+
+### C. Why Residues Exist
+Around a point $c$ expand a function in its Laurent series, $f(z) = \sum_k a_k (z - c)^{k}$. Every term but one has the single-valued primitive $\frac{(z - c)^{k+1}}{k + 1}$, and its integral around any closed curve is zero (`Logarithm.power_no_residue`). The one term left is $a_{-1}(z - c)^{-1}$, whose primitive is the logarithm, and the logarithm gains $2\pi i$ in each turn (`Logarithm.residue_laurent`). That is the whole content of the residue theorem ([page 39](39_residues_contours.html), §2):
+
+$$\oint_\gamma f(z)\,dz = 2\pi i\sum_{k} n(\gamma, c_k)\,\operatorname{Res}_{c_k}f$$
+
+> 💡 **Intuition**: a tangled contour is untangled by its lift. The integral does not see the shape of the curve, only how many sheets it climbs above each pole; the residue is the part of the function whose primitive is a logarithm.
+
+> 💡 **Worked example**: let $f(z) = \frac{3}{z - 1} + \frac{5}{z + 1}$ and let $\gamma$ be a figure eight that goes once anticlockwise around $1$ and once clockwise around $-1$. Then $n(\gamma, 1) = 1$, $n(\gamma, -1) = -1$ and $\oint_\gamma f\,dz = 2\pi i\,(3 - 5) = -4\pi i$. **Sanity check**: a circle that holds both poles has both numbers equal to $1$ and gives $2\pi i\cdot 8$ (`Logarithm.two_poles` is the case of two residues $1$).
+
+### D. The Argument Principle
+The quotient $f'/f$ is the derivative of $\log f$. So its integral around $\gamma$ measures how many times the curve $f\circ\gamma$ winds about the origin, and by the residue theorem it counts the zeros $Z$ and the poles $P$ of $f$ inside a simple closed curve, each with its order (`Logarithm.argument_principle_power` is the case of one power):
+
+$$\frac{1}{2\pi i}\oint_\gamma\frac{f'(z)}{f(z)}\,dz = n(f\circ\gamma, 0) = Z - P$$
+
+> 💡 **Worked example**: $f(z) = \frac{z^3}{z - 2}$ has $\frac{f'}{f} = \frac3z - \frac{1}{z - 2}$. On the circle $\lvert z\rvert = 1$ the count is $3 - 0 = 3$; on the circle $\lvert z\rvert = 3$ it is $3 - 1 = 2$. **Sanity check**: on the unit circle $f$ is close to $-\frac12 z^3$, which turns three times. [Page 40](40_riemann_zeta.html), §3, counts the zeros of the zeta function in this way.
+
+### E. The Same Integer Elsewhere
+The winding number is the simplest invariant of topology: the closed curves of the plane without a point are sorted by one integer ([page 10](10_topological_gluing.html)). The same integer is the degree of the tangent of a closed plane curve ([page 33](33_dg_plane_curves.html)), and in physics it appears whenever a phase must return to itself: by [RP 30.2](30_qm_math_toolbox.html#rp-30-2) the momentum on a circle is an integer for the same reason.
+
+> 💡 **Intuition**: an integral that can only take whole values cannot change a little. That is why a winding number survives every small deformation, and why a quantity tied to it in physics is quantized and stable.
+
+---
+
+## 🔁 4. The Logarithm of a Matrix
+
+### A. Reading Off the Generator
+A logarithm of a matrix $B$ is a matrix $A$ with $e^{A} = B$. For a rotation it is the angle times the generator, and it can be read off the matrix (`Logarithm.log_rotation_formula`):
+
+$$\begin{gathered} R_\theta = \begin{pmatrix}\cos\theta & -\sin\theta \\ \sin\theta & \cos\theta\end{pmatrix}, \qquad \cos\theta = \frac{\operatorname{tr}R_\theta}{2}, \\[4pt] \log R_\theta = \frac{\theta}{2\sin\theta}\,\big(R_\theta - R_\theta^{T}\big) = \theta\begin{pmatrix}0 & -1 \\ 1 & 0\end{pmatrix} \end{gathered}$$
+
+In space the same formula holds with $\cos\theta = \frac{\operatorname{tr}R - 1}{2}$; it is Rodrigues' formula of [page 69](69_linear_systems_matrix_exponential.html), §4.C, solved for the axis and the angle. Near the identity there is also a series, the matrix twin of Mercator's:
+
+$$\log(\mathbf 1 + X) = X - \frac{X^2}{2} + \frac{X^3}{3} - \dots, \qquad \lVert X\rVert < 1$$
+
+> 💡 **Worked example**: for the quarter turn, $R - R^{T} = \begin{pmatrix}0 & -2 \\ 2 & 0\end{pmatrix}$ and $\frac{\theta}{2\sin\theta} = \frac\pi4$, so $\log R = \frac\pi2\begin{pmatrix}0 & -1 \\ 1 & 0\end{pmatrix}$. **Sanity check**: the trace of $R$ is $0 = 2\cos\frac\pi2$.
+
+### B. Not Unique, and Not Always There
+The angles $\theta$ and $\theta + 2\pi$ give the same rotation (`Logarithm.log_rotation_not_unique`), so a rotation has as many logarithms as a complex number. The matrix $-\mathbf 1$ of the plane is the half turn, with the logarithm $\pi\begin{pmatrix}0 & -1 \\ 1 & 0\end{pmatrix}$, the twin of $\log(-1) = i\pi$ (`Logarithm.neg_one_has_log`). Liouville's formula ([page 69](69_linear_systems_matrix_exponential.html), §1.D), read backwards, is a law for logarithms (`Logarithm.log_det_eq_trace`):
+
+$$\ln\det B = \operatorname{tr}\log B$$
+
+and it forbids a real logarithm to every real matrix with $\det B \le 0$, since $\det e^{A} = e^{\operatorname{tr}A} > 0$ (`Logarithm.no_real_log`).
+
+> 💡 **Intuition**: a mirror has no logarithm (`Logarithm.mirror_no_log`). A flow $e^{tA}$ starts at the identity and moves continuously, and the determinant cannot jump from $1$ to $-1$. Two mirrors do have one: by [RP 53.2](53_ehg_congruence_pencils_bundles.html#rp-53-2) their product is a rotation.
+
+A positive determinant is not enough. The matrix $\begin{pmatrix}-1 & 0 \\ 0 & -2\end{pmatrix}$ has no real logarithm: the eigenvalues of a logarithm would be $i\pi(2k + 1)$ and $\ln 2 + i\pi(2m + 1)$, and the eigenvalues of a real matrix that are not real come in conjugate pairs. The criterion of Culver (1966) says that a real invertible matrix has a real logarithm exactly when each of its Jordan blocks ([page 68](68_normal_forms_jordan_schur.html)) with a negative eigenvalue occurs an even number of times.
+
+### C. Logarithms in Geometry
+On a group of matrices the logarithm is a chart near the identity: it sends the group to its generators, the rotations to skew-symmetric matrices, Nil to nilpotent matrices ([page 07](07_thurston_geometries.html)). On a surface the inverse of the exponential map $\exp_p$ of [page 56](56_ehg_exponential_map_curvatures.html) plays the same role: it sends a point $q$ to the vector at $p$ that points to $q$ and has the length of the distance, as long as $q$ lies before the first conjugate point. Normal coordinates are this logarithm.
+
+The logarithm also measures how far a group is from being commutative. For matrices that commute $\log\big(e^{X}e^{Y}\big) = X + Y$ ([page 69](69_linear_systems_matrix_exponential.html), §1.D). In general the **formula of Baker, Campbell and Hausdorff** adds brackets, $[X, Y] = XY - YX$, then brackets of brackets:
+
+$$\log\big(e^{X}e^{Y}\big) = X + Y + \frac12\,[X, Y] + \frac1{12}\,\big[X, [X, Y]\big] - \frac1{12}\,\big[Y, [X, Y]\big] + \dots$$
+
+For the strictly upper triangular $3\times3$ matrices of Nil every bracket of brackets is zero, and the series stops after the first bracket (`Logarithm.bch_nil`).
+
+> 💡 **Worked example**: let $X$ have the single entry $1$ above the diagonal in the first row, and $Y$ in the second row. Then $[X, Y]$ has the single entry $1$ in the corner, and $e^{X}e^{Y} = \begin{pmatrix}1 & 1 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 1\end{pmatrix}$ is the exponential of $X + Y + \frac12[X, Y]$, with $\frac12$ in the corner. **Sanity check**: by the formula of [page 69](69_linear_systems_matrix_exponential.html), §4.E, the exponential of the matrix with $a = b = 1$, $c = \frac12$ has the corner $c + \frac{ab}{2} = 1$.
+
+---
+
+## ✅ 5. What Lean Checks
+The file [`Logarithm.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Logarithm.lean) checks the algebra of this page. Three of its statements:
+
+```lean
+theorem lift_log (hγ : ∀ t, HasDerivAt γ (γ' t) t) (hc : Continuous γ') (h0 : ∀ t, γ t ≠ 0)
+    (a t : ℝ) : γ t = γ a * exp (∫ s in a..t, γ' s / γ s)
+
+theorem winding_integer (hγ : ∀ t, HasDerivAt γ (γ' t) t) (hc : Continuous γ')
+    (h0 : ∀ t, γ t ≠ 0) (a b : ℝ) (hab : γ a = γ b) :
+    ∃ n : ℤ, ∫ t in a..b, γ' t / γ t = n * (2 * Real.pi * I)
+
+theorem no_real_log (B : Matrix n n ℝ) (hB : B.det ≤ 0) : ¬ ∃ A : Matrix n n ℝ, exp A = B
+```
+
+The first two are [RP 70.1](#rp-70-1) for any curve $\gamma\colon \mathbb{R} \to \mathbb{C}$ with a continuous derivative $\gamma'$; the proof is the integrating factor of §3.A, word for word. The third is a consequence of `MatrixExp.det_exp`, the bridge to page 69, as are `Logarithm.log_unit_circle`, the two logarithms of a rotation and the formula of Baker, Campbell and Hausdorff for Nil. The real logarithm as an area, the harmonic sum and the covering are Mathlib's theorems, restated here. Lean does not check the invariance of the winding number under deformations, the residue theorem for a general function and curve, the series of the matrix logarithm, nor Culver's criterion.
+
+## 📊 6. Summary Table
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Natural logarithm | $\ln x = \int_1^x\frac{dt}{t}$ | the area under the hyperbola |
+| Law of products | $\ln(ab) = \ln a + \ln b$ | the area depends on the ratio of the ends |
+| Inverse | $\ln e^{x} = x$, $e^{\ln y} = y$ | undoes the exponential |
+| Harmonic sum | $H_n - \ln n \to \gamma$ | a sum compared with an integral |
+| Power law | $\ln y = \ln c + a\ln x$ | a straight line; the slope is the exponent |
+| Complex logarithm | $\log z = \ln\lvert z\rvert + i(\arg z + 2\pi n)$ | one value on each sheet |
+| Covering | $\exp\colon \mathbb{C} \to \mathbb{C}\setminus\{0\}$ | strips of the height $2\pi$ are the sheets |
+| Lift | $\gamma(t) = \gamma(a)\exp\int_a^t\gamma'/\gamma$ | a continuous logarithm along a curve |
+| Winding number | $\frac{1}{2\pi i}\oint\frac{dz}{z - c} = n(\gamma, c)$ | the sheets climbed |
+| Residues | $\oint f = 2\pi i\sum_k n(\gamma, c_k)\operatorname{Res}_{c_k}f$ | only the logarithmic term counts |
+| Argument principle | $\frac{1}{2\pi i}\oint\frac{f'}{f} = Z - P$ | the winding of $f\circ\gamma$ |
+| Matrix logarithm | $\ln\det B = \operatorname{tr}\log B$ | none for $\det B \le 0$ |
+| Baker–Campbell–Hausdorff | $\log\big(e^{X}e^{Y}\big) = X + Y + \frac12[X, Y] + \dots$ | the bracket measures the failure to commute |
+
+## 🧪 7. Check Your Understanding
+* The area under $1/t$ over $[2, 10]$ is $\ln 5 = 1.6094$. What is it over $[20, 100]$ and over $[1, 25]$? — *The ratio of the ends of $[20, 100]$ is again $5$, so $1.6094$; and $\ln 25 = 2\ln 5 = 3.2189$.*
+* A quantity grows at the rate of $7$ per cent of itself per year. When has it doubled? — *It is $e^{0.07t}$, so $t = \frac{\ln 2}{0.07} = 9.9$ years.*
+* Find all the values of $\log(1 + i)$ and the principal one. — *$\lvert 1 + i\rvert = \sqrt2$ and the angle is $\frac\pi4$: $\frac12\ln 2 + i\big(\frac\pi4 + 2\pi n\big)$; the principal value is $0.3466 + 0.7854\,i$.*
+* A closed curve goes three times anticlockwise around $0$ and never around $2$. Compute $\oint\big(\frac{4}{z} + \frac{7}{z - 2} + z^2\big)dz$. — *Only the logarithmic terms count, with their windings: $2\pi i\,(3\cdot 4 + 0\cdot 7) = 24\pi i$.*
+* How many zeros does $z^5 + 3z + 1$ have in the unit disc? — *On the unit circle $\lvert 3z\rvert = 3 > 2 \ge \lvert z^5 + 1\rvert$, so the image curve winds about $0$ as often as that of $3z$, once: one zero. This comparison is Rouché's theorem.*
+* Does $\begin{pmatrix}0 & 1 \\ 1 & 0\end{pmatrix}$ have a real logarithm? And $\begin{pmatrix}-1 & 0 \\ 0 & -1\end{pmatrix}$? — *The first has the determinant $-1$, so it has none: it is a mirror. The second is the half turn, with the logarithm $\pi\begin{pmatrix}0 & -1 \\ 1 & 0\end{pmatrix}$.*
+
+> 🔷 **In Lean**: Mathlib defines the real logarithm ([`Real.log`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Log/Basic.html#Real.log)) and proves that it is the integral of $1/x$ ([`integral_inv_of_pos`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Integrals/Basic.html#integral_inv_of_pos)); it has the principal value of the complex logarithm ([`Complex.log`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Complex/Log.html#Complex.log)), the period of the exponential ([`Complex.exp_eq_exp_iff_exists_int`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Complex/Log.html#Complex.exp_eq_exp_iff_exists_int)), the exponential as a covering map ([`Complex.isCoveringMap_exp`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/CoveringMap.html#Complex.isCoveringMap_exp)) and the integral once around a circle ([`circleIntegral.integral_sub_inv_of_mem_ball`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/CircleIntegral.html#circleIntegral.integral_sub_inv_of_mem_ball)). Not yet in Mathlib: the winding number of a closed curve in the plane and the residue theorem (the integer of RP 70.1 is proved in our `Logarithm.lean`), the logarithm of a matrix. See the [Lean map](49_lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Linear Systems and the Exponential of a Matrix](69_linear_systems_matrix_exponential.html) (the exponential and its uniqueness) · [Residues & Contour Integrals](39_residues_contours.html) (computing with residues) · [Riemann Zeta Function](40_riemann_zeta.html) (the argument principle counts zeros) · [Gluing & the Classification of Surfaces](10_topological_gluing.html) (coverings) · [Fractals & Dimension](05_fractals.html) (dimension as a slope) · [Mapping the Sphere & S2](44_mapping_sphere_s2.html) (Mercator's logarithm) · [Thurston's Eight Geometries](07_thurston_geometries.html) (groups and their generators) · [Exponential Map & Curvatures K ∈ {0, −1, +1}](56_ehg_exponential_map_curvatures.html) (the exponential map of a surface)
+
+> 📚 **Sources**: L. V. Ahlfors, *Complex Analysis*, 3rd ed., McGraw-Hill, 1979 (chapters 3 and 4) · T. Needham, *Visual Complex Analysis*, Oxford University Press, 1997 · J. Napier, *Mirifici logarithmorum canonis descriptio*, Edinburgh, 1614 · G. de Saint-Vincent, *Opus geometricum quadraturae circuli et sectionum coni*, Antwerp, 1647 · W. J. Culver, *On the existence and uniqueness of the real logarithm of a matrix*, Proceedings of the American Mathematical Society 17 (1966), 1146–1151 · N. J. Higham, *Functions of Matrices: Theory and Computation*, SIAM, 2008 (chapter 11)
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🐚 Логаритам: експонент уназад
+
+> 🧭 **[Варијациони и спектрални апарат](index.html#ch-toolkit)** — инверз експонента: површина испод $1/t$, многе вредности комплексног логаритма, и зашто интеграл од $dz/z$ броји намотаје.
+
+[Страница 69](69_linear_systems_matrix_exponential.html) је саградила експонент и показала да је он једино решење линеарног система. Ова страница га пушта уназад. За позитивне бројеве инверз је површина испод хиперболе, и он претвара производе у збирове. За комплексне бројеве инверз има бесконачно много вредности, по једну на сваком листу једне завојне површи, а број листова за који се крива попне јесте оно што мери контурни интеграл: одатле долазе резидууми. За матрице инверз чита угао из ротације, и не постоји увек.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Експонент** $e^x$, $e^z$, $e^{A}$ и његова јединственост ([страница 69](69_linear_systems_matrix_exponential.html)).
+* **Основна теорема рачуна**: извод од $\int_a^x f$ је $f(x)$.
+* **Поларни облик**: $z = r\,e^{i\theta}$ са $r = \lvert z\rvert$ и $\theta = \arg z$, по Ојлеровој формули.
+* **Наткривање**: пресликавање при којем сваки мали круг има изнад себе стог својих копија ([страница 10](10_topological_gluing.html)).
+* **Резидуум**: коефицијент уз $(z - c)^{-1}$ у Лорановом реду ([страница 39](39_residues_contours.html)).
+
+---
+
+## 📐 1. Површина испод хиперболе
+
+### А. Једини степен без степена
+Сваки степен је извод неког степена, са једним изузетком (`Logarithm.power_primitive`):
+
+$$\frac{d}{dx}\,\frac{x^{n+1}}{n+1} = x^{n}, \qquad n \ne -1$$
+
+Функцији $1/x$ потребна је сопствена примитивна функција. Дефинишимо, за $x > 0$,
+
+$$\ln x = \int_1^x \frac{dt}{t}$$
+
+То је **природни логаритам**: површина са знаком испод хиперболе $1/t$ између $1$ и $x$, негативна за $x < 1$ (`Logarithm.log_eq_integral`).
+
+> 💡 **Интуиција**: логаритам је степен који недостаје. Примитивна функција $\frac{x^{h} - 1}{h}$ функције $x^{h-1}$ која се анулира у $1$ има граничну вредност кад $h \to 0$, и та вредност је $\ln x$; за $x = 2$ и $h = 0.01$ она је већ $0.6956$, наспрам $\ln 2 = 0.6931$.
+
+### Б. Производи постају збирови
+**Смена** $t = a\,u$ истеже осу $a$ пута и сабија висину $a$ пута, па чува површину (`Logarithm.integral_scale`):
+
+$$\int_a^{ab}\frac{dt}{t} = \int_1^{b}\frac{du}{u}$$
+
+Пресецимо површину од $1$ до $ab$ у тачки $a$, и закон логаритма следи (`Logarithm.log_mul_by_area`):
+
+$$\ln(ab) = \ln a + \ln b, \qquad \ln\frac{a}{b} = \ln a - \ln b, \qquad \ln a^{p} = p\,\ln a$$
+
+> 💡 **Интуиција**: површина испод $1/t$ зависи само од односа два краја. Над $[1, 2]$, над $[3, 6]$ и над $[50, 100]$ она је исти број, $\ln 2$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">једнаки односи, једнаке површине</text>
+  <path d="M 118.00 282.00 L 118.00 132.00 L 120.40 136.84 L 122.80 141.38 L 125.20 145.64 L 127.60 149.65 L 130.00 153.43 L 132.40 157.00 L 134.80 160.38 L 137.20 163.58 L 139.60 166.62 L 142.00 169.50 L 144.40 172.24 L 146.80 174.86 L 149.20 177.35 L 151.60 179.73 L 154.00 182.00 L 156.40 184.17 L 158.80 186.26 L 161.20 188.25 L 163.60 190.16 L 166.00 192.00 L 168.40 193.76 L 170.80 195.46 L 173.20 197.09 L 175.60 198.67 L 178.00 200.18 L 180.40 201.64 L 182.80 203.05 L 185.20 204.41 L 187.60 205.73 L 190.00 207.00 L 192.40 208.23 L 194.80 209.42 L 197.20 210.57 L 199.60 211.69 L 202.00 212.77 L 204.40 213.82 L 206.80 214.84 L 209.20 215.82 L 211.60 216.78 L 214.00 217.71 L 216.40 218.62 L 218.80 219.50 L 221.20 220.36 L 223.60 221.19 L 226.00 222.00 L 228.40 222.79 L 230.80 223.56 L 233.20 224.31 L 235.60 225.04 L 238.00 225.75 L 240.40 226.44 L 242.80 227.12 L 245.20 227.78 L 247.60 228.43 L 250.00 229.06 L 252.40 229.67 L 254.80 230.28 L 257.20 230.86 L 259.60 231.44 L 262.00 232.00 L 262.00 282.00 Z" fill="#a855f7" fill-opacity="0.3"/>
+  <path d="M 262.00 282.00 L 262.00 232.00 L 265.60 232.82 L 269.20 233.61 L 272.80 234.38 L 276.40 235.12 L 280.00 235.85 L 283.60 236.55 L 287.20 237.22 L 290.80 237.88 L 294.40 238.52 L 298.00 239.14 L 301.60 239.75 L 305.20 240.33 L 308.80 240.90 L 312.40 241.46 L 316.00 242.00 L 319.60 242.53 L 323.20 243.04 L 326.80 243.54 L 330.40 244.03 L 334.00 244.50 L 337.60 244.96 L 341.20 245.41 L 344.80 245.86 L 348.40 246.29 L 352.00 246.71 L 355.60 247.12 L 359.20 247.52 L 362.80 247.91 L 366.40 248.29 L 370.00 248.67 L 373.60 249.03 L 377.20 249.39 L 380.80 249.74 L 384.40 250.09 L 388.00 250.42 L 391.60 250.75 L 395.20 251.07 L 398.80 251.39 L 402.40 251.70 L 406.00 252.00 L 409.60 252.30 L 413.20 252.59 L 416.80 252.87 L 420.40 253.15 L 424.00 253.43 L 427.60 253.70 L 431.20 253.96 L 434.80 254.22 L 438.40 254.48 L 442.00 254.73 L 445.60 254.97 L 449.20 255.21 L 452.80 255.45 L 456.40 255.68 L 460.00 255.91 L 463.60 256.14 L 467.20 256.36 L 470.80 256.58 L 474.40 256.79 L 478.00 257.00 L 478.00 282.00 Z" fill="#38bdf8" fill-opacity="0.3"/>
+  <path d="M 118.00 282.00 L 118.00 132.00 L 119.20 134.46 L 120.40 136.84 L 121.60 139.14 L 122.80 141.38 L 124.00 143.54 L 125.20 145.64 L 126.40 147.67 L 127.60 149.65 L 128.80 151.57 L 130.00 153.43 L 131.20 155.24 L 132.40 157.00 L 133.60 158.71 L 134.80 160.38 L 136.00 162.00 L 137.20 163.58 L 138.40 165.12 L 139.60 166.62 L 140.80 168.08 L 142.00 169.50 L 143.20 170.89 L 144.40 172.24 L 145.60 173.57 L 146.80 174.86 L 148.00 176.12 L 149.20 177.35 L 150.40 178.55 L 151.60 179.73 L 152.80 180.88 L 154.00 182.00 L 155.20 183.10 L 156.40 184.17 L 157.60 185.23 L 158.80 186.26 L 160.00 187.26 L 161.20 188.25 L 162.40 189.22 L 163.60 190.16 L 164.80 191.09 L 166.00 192.00 L 167.20 192.89 L 168.40 193.76 L 169.60 194.62 L 170.80 195.46 L 172.00 196.29 L 173.20 197.09 L 174.40 197.89 L 175.60 198.67 L 176.80 199.43 L 178.00 200.18 L 179.20 200.92 L 180.40 201.64 L 181.60 202.35 L 182.80 203.05 L 184.00 203.74 L 185.20 204.41 L 186.40 205.08 L 187.60 205.73 L 188.80 206.37 L 190.00 207.00 L 190.00 282.00 Z" fill="#f472b6" fill-opacity="0.0" stroke="#f472b6" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <path d="M 46.00 282.00 L 521.20 282.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 46.00 282.00 L 46.00 57.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 94.96 61.41 L 97.08 70.58 L 99.21 79.02 L 101.33 86.81 L 103.46 94.03 L 105.58 100.73 L 107.70 106.97 L 109.83 112.80 L 111.95 118.24 L 114.08 123.35 L 116.20 128.15 L 118.32 132.67 L 120.45 136.93 L 122.57 140.96 L 124.70 144.76 L 126.82 148.37 L 128.94 151.79 L 131.07 155.04 L 133.19 158.14 L 135.32 161.08 L 137.44 163.89 L 139.56 166.57 L 141.69 169.13 L 143.81 171.58 L 145.94 173.93 L 148.06 176.18 L 150.18 178.34 L 152.31 180.41 L 154.43 182.40 L 156.56 184.31 L 158.68 186.15 L 160.80 187.93 L 162.93 189.64 L 165.05 191.28 L 167.18 192.87 L 169.30 194.41 L 171.42 195.89 L 173.55 197.33 L 175.67 198.71 L 177.80 200.06 L 179.92 201.35 L 182.04 202.61 L 184.17 203.83 L 186.29 205.02 L 188.42 206.17 L 190.54 207.28 L 192.66 208.36 L 194.79 209.41 L 196.91 210.44 L 199.04 211.43 L 201.16 212.39 L 203.28 213.33 L 205.41 214.25 L 207.53 215.14 L 209.66 216.01 L 211.78 216.85 L 213.90 217.68 L 216.03 218.48 L 218.15 219.26 L 220.28 220.03 L 222.40 220.78 L 224.52 221.50 L 226.65 222.22 L 228.77 222.91 L 230.90 223.59 L 233.02 224.25 L 235.14 224.90 L 237.27 225.53 L 239.39 226.15 L 241.52 226.76 L 243.64 227.36 L 245.76 227.94 L 247.89 228.50 L 250.01 229.06 L 252.14 229.61 L 254.26 230.14 L 256.38 230.67 L 258.51 231.18 L 260.63 231.68 L 262.76 232.17 L 264.88 232.66 L 267.00 233.13 L 269.13 233.60 L 271.25 234.05 L 273.38 234.50 L 275.50 234.94 L 277.62 235.37 L 279.75 235.80 L 281.87 236.21 L 284.00 236.62 L 286.12 237.02 L 288.24 237.42 L 290.37 237.80 L 292.49 238.19 L 294.62 238.56 L 296.74 238.93 L 298.86 239.29 L 300.99 239.65 L 303.11 239.99 L 305.24 240.34 L 307.36 240.68 L 309.48 241.01 L 311.61 241.34 L 313.73 241.66 L 315.86 241.98 L 317.98 242.29 L 320.10 242.60 L 322.23 242.90 L 324.35 243.20 L 326.48 243.49 L 328.60 243.78 L 330.72 244.07 L 332.85 244.35 L 334.97 244.63 L 337.10 244.90 L 339.22 245.17 L 341.34 245.43 L 343.47 245.69 L 345.59 245.95 L 347.72 246.20 L 349.84 246.45 L 351.96 246.70 L 354.09 246.95 L 356.21 247.19 L 358.34 247.42 L 360.46 247.66 L 362.58 247.89 L 364.71 248.11 L 366.83 248.34 L 368.96 248.56 L 371.08 248.78 L 373.20 248.99 L 375.33 249.21 L 377.45 249.42 L 379.58 249.62 L 381.70 249.83 L 383.82 250.03 L 385.95 250.23 L 388.07 250.43 L 390.20 250.62 L 392.32 250.81 L 394.44 251.01 L 396.57 251.19 L 398.69 251.38 L 400.82 251.56 L 402.94 251.74 L 405.06 251.92 L 407.19 252.10 L 409.31 252.27 L 411.44 252.45 L 413.56 252.62 L 415.68 252.79 L 417.81 252.95 L 419.93 253.12 L 422.06 253.28 L 424.18 253.44 L 426.30 253.60 L 428.43 253.76 L 430.55 253.92 L 432.68 254.07 L 434.80 254.22 L 436.92 254.37 L 439.05 254.52 L 441.17 254.67 L 443.30 254.82 L 445.42 254.96 L 447.54 255.10 L 449.67 255.25 L 451.79 255.39 L 453.92 255.52 L 456.04 255.66 L 458.16 255.80 L 460.29 255.93 L 462.41 256.06 L 464.54 256.20 L 466.66 256.33 L 468.78 256.46 L 470.91 256.58 L 473.03 256.71 L 475.16 256.83 L 477.28 256.96 L 479.40 257.08 L 481.53 257.20 L 483.65 257.32 L 485.78 257.44 L 487.90 257.56 L 490.02 257.68 L 492.15 257.79 L 494.27 257.91 L 496.40 258.02 L 498.52 258.13 L 500.64 258.25 L 502.77 258.36 L 504.89 258.47 L 507.02 258.57 L 509.14 258.68 L 511.26 258.79 L 513.39 258.89 L 515.51 259.00 L 517.64 259.10 L 519.76 259.20" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 118.00 282.00 L 118.00 286.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="118.0" y="299.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <path d="M 190.00 282.00 L 190.00 286.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="190.0" y="299.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">2</text>
+  <path d="M 262.00 282.00 L 262.00 286.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="262.0" y="299.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">3</text>
+  <path d="M 478.00 282.00 L 478.00 286.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="478.0" y="299.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">6</text>
+  <text x="525.2" y="286.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">t</text>
+  <text x="119.4" y="91.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">1/t</text>
+  <text x="154.0" y="222.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">ln 2</text>
+  <text x="190.0" y="270.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">ln 3 = 1,099</text>
+  <text x="370.0" y="270.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">ln 2 = 0,693</text>
+  <text x="370.0" y="219.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">иста површина</text>
+  <path d="M 174.16 217.50 L 312.40 216.00" fill="none" stroke="#f472b6" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="3 3"/>
+  <text x="355.6" y="139.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">заједно:  ln 6 = ln 3 + ln 2 = 1,792</text>
+</svg>
+</div>
+
+> 💡 **Решен пример**: $\ln 2 = 0.6931$ и $\ln 3 = 1.0986$ (`Logarithm.log_two_bounds`), па је $\ln 6 = 1.7918$ (`Logarithm.log_two_add_log_three`). **Провера**: Симпсоново правило даје за површину над $[3, 6]$ вредност $0.6931$, површину над $[1, 2]$.
+
+Џон Непер (John Napier) објавио је прве таблице логаритама 1614, да би множења астронома претворио у сабирања. Површина је дошла касније: Грегоар де Сен-Венсан (Grégoire de Saint-Vincent) нашао је у књизи из 1647. да су површине испод хиперболе над интервалима једнаког односа једнаке, а његов ученик Алфонс Антонио де Сараса (Alphonse Antonio de Sarasa) препознао је 1649. да се такве површине понашају као логаритми.
+
+### В. Инверз експонента
+По основној теореми рачуна $\ln$ има извод $1/x > 0$, па расте; по закону производа је $\ln 2^{k} = k\ln 2$, па узима сваку реалну вредност. Зато има инверз $E$, дефинисан на целој правој, са $E(0) = 1$. **Правило за извод инверзне функције** даје $E' = E$, а по [ослонцу 69.1](69_linear_systems_matrix_exponential.html#rp-69-1), у његовом најмањем случају $1\times1$ матрице, једина таква функција је експонент (`Logarithm.log_exp_inverse`):
+
+$$\ln e^{x} = x, \qquad e^{\ln y} = y \quad (y > 0), \qquad \frac{d}{dx}\ln x = \frac1x, \qquad a^{x} = e^{x\ln a}$$
+
+Број $e = 2.718\ldots$ је тачка у којој површина достиже један, $\int_1^{e}\frac{dt}{t} = 1$ (`Logarithm.area_one`).
+
+> 💡 **Интуиција**: експонент одговара на питање „где сам после времена $t$, ако растем брзином једнаком својој величини“. Логаритам одговара на питање „колико је то трајало“. Удвостручење траје $\ln 2$, без обзира на величину.
+
+Исти број се јавља кад се камата додаје све чешће. Пошто је $\ln(1 + x)$ блиско $x$ за мало $x$, логаритам израза $\big(1 + \frac1n\big)^{n}$ је $n\ln\big(1 + \frac1n\big) \to 1$, па
+
+$$\Big(1 + \frac1n\Big)^{n} \longrightarrow e$$
+
+> 💡 **Решен пример**: камата која се додаје месечно даје $\big(1 + \frac1{12}\big)^{12} = 2.613$, дневно $\big(1 + \frac1{365}\big)^{365} = 2.7146$. **Провера**: оба броја су испод $e = 2.7183$, а други је ближи.
+
+### Г. Један ред и хармонијски збир
+Интеграција геометријског реда $\frac{1}{1 - x} = 1 + x + x^2 + \dots$ члан по члан даје **Меркаторов ред** (`Logarithm.log_series`):
+
+$$-\ln(1 - x) = x + \frac{x^2}{2} + \frac{x^3}{3} + \dots, \qquad \lvert x\rvert < 1$$
+
+Збир $H_n = 1 + \frac12 + \dots + \frac1n$ је површина $n$ правоугаоника који покривају хиперболу, или леже испод ње. **Поређење збира са интегралом** даје (`Logarithm.harmonic_between`, `Logarithm.harmonic_sub_log_tendsto`, `Logarithm.euler_mascheroni_bounds`)
+
+$$\ln(n + 1) \le H_n \le 1 + \ln n, \qquad H_n - \ln n \longrightarrow \gamma = 0.5772\ldots$$
+
+Број $\gamma$ је Ојлер–Маскеронијева константа; није познато да ли је рационалан.
+
+> 💡 **Решен пример**: $H_{10} = \frac{7381}{2520} = 2.9290$ (`Logarithm.harmonic_ten`) и $\ln 10 = 2.3026$, па је $H_{10} - \ln 10 = 0.6264$; кад се одузме следећа поправка $\frac{1}{2n} = 0.05$, остаје $0.5764$, већ близу $\gamma$. **Провера**: $\ln 11 = 2.3979 \le 2.9290 \le 3.3026$. Збир заиста расте неограничено, али да би прешао $100$ треба му око $e^{100 - \gamma} = 1.5\cdot10^{43}$ чланова.
+
+### Д. Скале и праве линије
+Пошто логаритам претвара односе у разлике, он је скала за величине које се мењају за чиниоце: двапут јачи звук гласнији је за $10\log_{10}2 = 3.01$ децибела, а логаритмар је множио сабирањем дужина. **Степени закон** постаје права линија чији је нагиб изложилац (`Logarithm.power_law`):
+
+$$y = c\,x^{a} \quad\Longleftrightarrow\quad \ln y = \ln c + a\,\ln x$$
+
+Логаритми са другом основом разликују се од природног за константан чинилац, а то је **промена основе**:
+
+$$\log_b x = \frac{\ln x}{\ln b}, \qquad \log_2 x = \frac{\ln x}{0.6931}, \qquad \log_{10}x = \frac{\ln x}{2.3026}$$
+
+Логаритам са основом $2$ броји половљења, и тако га софтвер среће: претрага у уређеној листи од $n$ ставки траје око $\log_2 n$ корака, а броју $n$ треба око $\log_2 n$ бинарних цифара.
+
+> 💡 **Решен пример**: библиотека S2 са [странице 44](44_mapping_sphere_s2.html) сече сваку страну коцке на $4^{k}$ ћелија на нивоу $k$. Ћелију последњег нивоа, $k = 30$, именује $\log_2 4^{30} = 60$ бинарних цифара, а претрага међу свих $6\cdot4^{30}$ ћелија траје око $\log_2\big(6\cdot 4^{30}\big) = 62.6$ половљења. **Провера**: $6\cdot4^{30} = 6.9\cdot10^{18}$ и $2^{62.6} = 6.9\cdot10^{18}$.
+
+> 💡 **Решен пример**: Коховој кривој треба $N = 4^{k}$ делова величине $\varepsilon = 3^{-k}$, па је $\ln N = -D\ln\varepsilon$ са нагибом $D = \frac{\ln 4}{\ln 3} = 1.2619$, њеном димензијом са [странице 05](05_fractals.html). **Провера**: нагиб не зависи од $k$.
+
+---
+
+## 🌀 2. Комплексни логаритам
+
+### А. Много вредности
+По Ојлеровој формули ([страница 69](69_linear_systems_matrix_exponential.html), §4.Д) комплексни експонент има период $2\pi i$ (`Logarithm.exp_period`): пењање за $2\pi$ у равни променљиве $w$ окрене $e^{w}$ једном око координатног почетка. Зато једначина $e^{w} = z$ има, за свако $z \ne 0$, бесконачно много решења (`Logarithm.all_logarithms`, `Logarithm.log_parts`):
+
+$$\log z = \ln\lvert z\rvert + i\,(\arg z + 2\pi n), \qquad n \in \mathbb{Z}$$
+
+> 📌 **Индекс параметара**:
+> * $\ln\lvert z\rvert$: реални логаритам растојања од координатног почетка; одређује реални део.
+> * $\arg z$: угао броја $z$, познат само до на целе обрте; даје имагинарни део.
+> * $n$: редни број листа.
+
+> 💡 **Решен пример**: $\log(-1) = i\pi(2n + 1)$ и $\log i = i\big(\frac\pi2 + 2\pi n\big)$. Тада је $i^{\,i} = e^{i\log i} = e^{-\pi/2 - 2\pi n}$: свака вредност је реална, а она са $n = 0$ износи $0.2079$. **Провера**: $e^{i\pi} = -1$, Ојлеров идентитет прочитан уназад.
+
+### Б. Једна грана и њен рез
+**Главна вредност** $\operatorname{Log}z$ узима $\arg z$ из $(-\pi, \pi]$. Она је непрекидна свуда осим преко негативне реалне осе, **реза**, где скаче за $2\pi i$ (`Logarithm.log_on_cut`). На једној грани закон производа не важи (`Logarithm.log_mul_fails`):
+
+$$\operatorname{Log}\big((-1)(-1)\big) = 0 \ne 2\pi i = \operatorname{Log}(-1) + \operatorname{Log}(-1)$$
+
+Програмски језици враћају ту вредност: њихов комплексни логаритам је $\operatorname{Log}$, са углом који рачуна функција два аргумента која зна у ком је квадранту тачка.
+
+> 💡 **Интуиција**: рез је договор и може се повући било куда од $0$ до бесконачности. Скок није договор: непрекидан логаритам не постоји на целој равни без координатног почетка, јер шетња једном око почетка мора да промени угао за $2\pi$.
+
+### В. Површ логаритма
+Уместо да сечемо раван, увећајмо је. Пресликавање $w \mapsto e^{w}$ шаље хоризонталну праву $\operatorname{Im}w = \theta$ на полуправу под углом $\theta$, вертикалну праву $\operatorname{Re}w = \rho$ на круг полупречника $e^{\rho}$, а сваку хоризонталну траку висине $2\pi$ једном на раван без координатног почетка. Траке су **листови**, а
+
+$$\exp\colon\ \mathbb{C} \longrightarrow \mathbb{C}\setminus\{0\}$$
+
+је **наткривање** ([страница 10](10_topological_gluing.html)): изнад сваког малог круга који избегава координатни почетак лежи стог његових копија, по једна у свакој траци (`Logarithm.exp_covering`, теорема Mathlib-а). На равни променљиве $w$ логаритам је једнозначан: он је сама координата $w$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="140.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">крива двапут око 0</text>
+  <text x="400.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">њен логаритам се пење за две траке</text>
+  <path d="M 22.00 170.00 L 258.00 170.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.7"/>
+  <path d="M 140.00 58.00 L 140.00 282.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.7"/>
+  <path d="M 233.00 170.00 L 232.97 167.57 L 232.87 165.13 L 232.70 162.70 L 232.46 160.28 L 232.16 157.87 L 231.79 155.46 L 231.35 153.07 L 230.85 150.69 L 230.28 148.32 L 229.65 145.98 L 228.95 143.65 L 228.19 141.34 L 227.37 139.06 L 226.48 136.80 L 225.54 134.57 L 224.53 132.37 L 223.46 130.19 L 222.33 128.05 L 221.14 125.94 L 219.90 123.87 L 218.60 121.83 L 217.25 119.84 L 215.84 117.88 L 214.38 115.96 L 212.87 114.09 L 211.31 112.26 L 209.70 110.47 L 208.04 108.74 L 206.34 107.05 L 204.59 105.41 L 202.80 103.82 L 200.97 102.28 L 199.10 100.80 L 197.20 99.37 L 195.25 97.99 L 193.27 96.67 L 191.26 95.41 L 189.22 94.21 L 187.15 93.06 L 185.05 91.98 L 182.92 90.95 L 180.77 89.99 L 178.60 89.08 L 176.40 88.24 L 174.19 87.46 L 171.96 86.74 L 169.72 86.08 L 167.46 85.49 L 165.19 84.96 L 162.91 84.50 L 160.62 84.10 L 158.33 83.76 L 156.03 83.49 L 153.74 83.28 L 151.44 83.13 L 149.14 83.05 L 146.84 83.03 L 144.56 83.08 L 142.27 83.19 L 140.00 83.36 L 137.74 83.59 L 135.49 83.88 L 133.25 84.24 L 131.03 84.65 L 128.83 85.12 L 126.64 85.66 L 124.48 86.25 L 122.34 86.90 L 120.22 87.61 L 118.13 88.37 L 116.06 89.19 L 114.03 90.06 L 112.02 90.98 L 110.04 91.96 L 108.10 92.99 L 106.19 94.07 L 104.32 95.19 L 102.48 96.37 L 100.68 97.59 L 98.93 98.86 L 97.21 100.17 L 95.53 101.52 L 93.89 102.91 L 92.30 104.35 L 90.75 105.82 L 89.25 107.33 L 87.79 108.87 L 86.39 110.45 L 85.02 112.07 L 83.71 113.71 L 82.45 115.39 L 81.23 117.09 L 80.07 118.82 L 78.96 120.57 L 77.90 122.35 L 76.89 124.15 L 75.94 125.97 L 75.03 127.81 L 74.18 129.67 L 73.39 131.54 L 72.65 133.43 L 71.96 135.33 L 71.32 137.24 L 70.74 139.16 L 70.22 141.09 L 69.74 143.03 L 69.33 144.97 L 68.96 146.92 L 68.65 148.87 L 68.39 150.81 L 68.19 152.76 L 68.04 154.70 L 67.94 156.64 L 67.90 158.58 L 67.90 160.51 L 67.96 162.43 L 68.07 164.34 L 68.23 166.24 L 68.44 168.13 L 68.70 170.00 L 69.01 171.86 L 69.36 173.70 L 69.77 175.53 L 70.22 177.33 L 70.72 179.12 L 71.26 180.89 L 71.85 182.63 L 72.48 184.35 L 73.15 186.05 L 73.87 187.72 L 74.62 189.37 L 75.42 190.98 L 76.25 192.57 L 77.13 194.13 L 78.04 195.67 L 78.99 197.17 L 79.97 198.63 L 80.98 200.07 L 82.03 201.47 L 83.12 202.84 L 84.23 204.18 L 85.37 205.48 L 86.54 206.74 L 87.74 207.97 L 88.97 209.16 L 90.22 210.31 L 91.49 211.43 L 92.79 212.51 L 94.11 213.54 L 95.46 214.54 L 96.82 215.51 L 98.20 216.43 L 99.59 217.31 L 101.01 218.15 L 102.44 218.95 L 103.88 219.71 L 105.34 220.43 L 106.81 221.11 L 108.29 221.75 L 109.77 222.35 L 111.27 222.91 L 112.78 223.43 L 114.29 223.90 L 115.81 224.34 L 117.33 224.73 L 118.85 225.09 L 120.38 225.40 L 121.91 225.68 L 123.44 225.91 L 124.97 226.11 L 126.49 226.27 L 128.02 226.38 L 129.54 226.46 L 131.05 226.50 L 132.56 226.50 L 134.06 226.47 L 135.56 226.40 L 137.05 226.29 L 138.53 226.14 L 140.00 225.96 L 141.46 225.74 L 142.91 225.48 L 144.34 225.19 L 145.77 224.87 L 147.18 224.51 L 148.57 224.12 L 149.95 223.70 L 151.32 223.25 L 152.67 222.76 L 154.00 222.24 L 155.31 221.69 L 156.61 221.11 L 157.88 220.51 L 159.14 219.87 L 160.38 219.20 L 161.60 218.51 L 162.79 217.79 L 163.97 217.04 L 165.12 216.27 L 166.25 215.47 L 167.36 214.65 L 168.45 213.80 L 169.51 212.93 L 170.54 212.04 L 171.56 211.13 L 172.54 210.19 L 173.51 209.23 L 174.44 208.25 L 175.36 207.26 L 176.24 206.24 L 177.10 205.21 L 177.93 204.15 L 178.74 203.08 L 179.51 202.00 L 180.26 200.90 L 180.99 199.78 L 181.68 198.65 L 182.35 197.50 L 182.99 196.34 L 183.60 195.17 L 184.18 193.99 L 184.73 192.79 L 185.25 191.58 L 185.75 190.37 L 186.21 189.14 L 186.64 187.91 L 187.05 186.66 L 187.43 185.41 L 187.77 184.15 L 188.09 182.89 L 188.38 181.61 L 188.63 180.34 L 188.86 179.06 L 189.06 177.77 L 189.22 176.48 L 189.36 175.19 L 189.46 173.89 L 189.54 172.60 L 189.58 171.30 L 189.60 170.00" fill="none" stroke="#f472b6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 189.60 170.00 L 189.58 168.70 L 189.54 167.40 L 189.46 166.11 L 189.36 164.81 L 189.22 163.52 L 189.06 162.23 L 188.86 160.94 L 188.63 159.66 L 188.38 158.39 L 188.09 157.11 L 187.77 155.85 L 187.43 154.59 L 187.05 153.34 L 186.64 152.09 L 186.21 150.86 L 185.75 149.63 L 185.25 148.42 L 184.73 147.21 L 184.18 146.01 L 183.60 144.83 L 182.99 143.66 L 182.35 142.50 L 181.68 141.35 L 180.99 140.22 L 180.26 139.10 L 179.51 138.00 L 178.74 136.92 L 177.93 135.85 L 177.10 134.79 L 176.24 133.76 L 175.36 132.74 L 174.44 131.75 L 173.51 130.77 L 172.54 129.81 L 171.56 128.87 L 170.54 127.96 L 169.51 127.07 L 168.45 126.20 L 167.36 125.35 L 166.25 124.53 L 165.12 123.73 L 163.97 122.96 L 162.79 122.21 L 161.60 121.49 L 160.38 120.80 L 159.14 120.13 L 157.88 119.49 L 156.61 118.89 L 155.31 118.31 L 154.00 117.76 L 152.67 117.24 L 151.32 116.75 L 149.95 116.30 L 148.57 115.88 L 147.18 115.49 L 145.77 115.13 L 144.34 114.81 L 142.91 114.52 L 141.46 114.26 L 140.00 114.04 L 138.53 113.86 L 137.05 113.71 L 135.56 113.60 L 134.06 113.53 L 132.56 113.50 L 131.05 113.50 L 129.54 113.54 L 128.02 113.62 L 126.49 113.73 L 124.97 113.89 L 123.44 114.09 L 121.91 114.32 L 120.38 114.60 L 118.85 114.91 L 117.33 115.27 L 115.81 115.66 L 114.29 116.10 L 112.78 116.57 L 111.27 117.09 L 109.78 117.65 L 108.29 118.25 L 106.81 118.89 L 105.34 119.57 L 103.88 120.29 L 102.44 121.05 L 101.01 121.85 L 99.59 122.69 L 98.20 123.57 L 96.82 124.49 L 95.46 125.46 L 94.11 126.46 L 92.79 127.49 L 91.49 128.57 L 90.22 129.69 L 88.97 130.84 L 87.74 132.03 L 86.54 133.26 L 85.37 134.52 L 84.23 135.82 L 83.12 137.16 L 82.03 138.53 L 80.98 139.93 L 79.97 141.37 L 78.99 142.83 L 78.04 144.33 L 77.13 145.87 L 76.25 147.43 L 75.42 149.02 L 74.62 150.63 L 73.87 152.28 L 73.15 153.95 L 72.48 155.65 L 71.85 157.37 L 71.26 159.11 L 70.72 160.88 L 70.22 162.67 L 69.77 164.47 L 69.36 166.30 L 69.01 168.14 L 68.70 170.00 L 68.44 171.87 L 68.23 173.76 L 68.07 175.66 L 67.96 177.57 L 67.90 179.49 L 67.90 181.42 L 67.94 183.36 L 68.04 185.30 L 68.19 187.24 L 68.39 189.19 L 68.65 191.13 L 68.96 193.08 L 69.33 195.03 L 69.74 196.97 L 70.22 198.91 L 70.74 200.84 L 71.32 202.76 L 71.96 204.67 L 72.65 206.57 L 73.39 208.46 L 74.18 210.33 L 75.03 212.19 L 75.94 214.03 L 76.89 215.85 L 77.90 217.65 L 78.96 219.43 L 80.07 221.18 L 81.23 222.91 L 82.45 224.61 L 83.71 226.29 L 85.02 227.93 L 86.39 229.55 L 87.79 231.13 L 89.25 232.67 L 90.75 234.18 L 92.30 235.65 L 93.89 237.09 L 95.53 238.48 L 97.21 239.83 L 98.92 241.14 L 100.68 242.41 L 102.48 243.63 L 104.32 244.81 L 106.19 245.93 L 108.10 247.01 L 110.04 248.04 L 112.02 249.02 L 114.03 249.94 L 116.06 250.81 L 118.13 251.63 L 120.22 252.39 L 122.34 253.10 L 124.48 253.75 L 126.64 254.34 L 128.83 254.88 L 131.03 255.35 L 133.25 255.76 L 135.49 256.12 L 137.74 256.41 L 140.00 256.64 L 142.27 256.81 L 144.56 256.92 L 146.84 256.97 L 149.14 256.95 L 151.44 256.87 L 153.74 256.72 L 156.03 256.51 L 158.33 256.24 L 160.62 255.90 L 162.91 255.50 L 165.19 255.04 L 167.46 254.51 L 169.72 253.92 L 171.96 253.26 L 174.19 252.54 L 176.40 251.76 L 178.60 250.92 L 180.77 250.01 L 182.92 249.05 L 185.05 248.02 L 187.15 246.94 L 189.22 245.79 L 191.26 244.59 L 193.27 243.33 L 195.25 242.01 L 197.20 240.63 L 199.10 239.20 L 200.97 237.72 L 202.80 236.18 L 204.59 234.59 L 206.34 232.95 L 208.04 231.26 L 209.70 229.53 L 211.31 227.74 L 212.87 225.91 L 214.38 224.04 L 215.84 222.12 L 217.25 220.16 L 218.60 218.17 L 219.90 216.13 L 221.14 214.06 L 222.33 211.95 L 223.46 209.81 L 224.53 207.63 L 225.54 205.43 L 226.48 203.20 L 227.37 200.94 L 228.19 198.66 L 228.95 196.35 L 229.65 194.02 L 230.28 191.68 L 230.85 189.31 L 231.35 186.93 L 231.79 184.54 L 232.16 182.13 L 232.46 179.72 L 232.70 177.30 L 232.87 174.87 L 232.97 172.43 L 233.00 170.00" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="140.00" cy="170.00" r="3" fill="#fbbf24"/>
+  <text x="131.0" y="185.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <circle cx="233.00" cy="170.00" r="3.2" fill="#e2e8f0"/>
+  <text x="235.0" y="188.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">почетак = крај</text>
+  <text x="240.0" y="74.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">z</text>
+  <path d="M 290.00 268.00 L 510.00 268.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <text x="284.0" y="272.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0</text>
+  <path d="M 290.00 164.33 L 510.00 164.33" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <text x="284.0" y="168.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">2π</text>
+  <path d="M 290.00 60.65 L 510.00 60.65" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <text x="284.0" y="64.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">4π</text>
+  <path d="M 400.00 276.00 L 400.00 50.65" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.7"/>
+  <path d="M 460.82 268.00 L 460.82 267.57 L 460.81 267.14 L 460.79 266.70 L 460.77 266.27 L 460.74 265.84 L 460.71 265.41 L 460.67 264.98 L 460.63 264.54 L 460.58 264.11 L 460.52 263.68 L 460.46 263.25 L 460.39 262.82 L 460.31 262.38 L 460.23 261.95 L 460.15 261.52 L 460.05 261.09 L 459.95 260.66 L 459.85 260.22 L 459.74 259.79 L 459.62 259.36 L 459.50 258.93 L 459.37 258.50 L 459.24 258.06 L 459.10 257.63 L 458.95 257.20 L 458.80 256.77 L 458.64 256.34 L 458.48 255.90 L 458.31 255.47 L 458.13 255.04 L 457.95 254.61 L 457.76 254.18 L 457.57 253.75 L 457.37 253.31 L 457.17 252.88 L 456.96 252.45 L 456.74 252.02 L 456.52 251.59 L 456.29 251.15 L 456.06 250.72 L 455.82 250.29 L 455.57 249.86 L 455.32 249.43 L 455.06 248.99 L 454.80 248.56 L 454.53 248.13 L 454.26 247.70 L 453.98 247.27 L 453.70 246.83 L 453.41 246.40 L 453.11 245.97 L 452.81 245.54 L 452.50 245.11 L 452.19 244.67 L 451.87 244.24 L 451.55 243.81 L 451.22 243.38 L 450.89 242.95 L 450.55 242.51 L 450.20 242.08 L 449.85 241.65 L 449.50 241.22 L 449.13 240.79 L 448.77 240.35 L 448.40 239.92 L 448.02 239.49 L 447.64 239.06 L 447.25 238.63 L 446.86 238.19 L 446.46 237.76 L 446.06 237.33 L 445.65 236.90 L 445.24 236.47 L 444.82 236.03 L 444.40 235.60 L 443.97 235.17 L 443.54 234.74 L 443.10 234.31 L 442.66 233.87 L 442.21 233.44 L 441.76 233.01 L 441.30 232.58 L 440.84 232.15 L 440.38 231.71 L 439.91 231.28 L 439.43 230.85 L 438.95 230.42 L 438.47 229.99 L 437.98 229.55 L 437.49 229.12 L 436.99 228.69 L 436.49 228.26 L 435.99 227.83 L 435.48 227.39 L 434.96 226.96 L 434.45 226.53 L 433.93 226.10 L 433.40 225.67 L 432.87 225.24 L 432.34 224.80 L 431.80 224.37 L 431.26 223.94 L 430.72 223.51 L 430.17 223.08 L 429.62 222.64 L 429.06 222.21 L 428.50 221.78 L 427.94 221.35 L 427.38 220.92 L 426.81 220.48 L 426.24 220.05 L 425.66 219.62 L 425.08 219.19 L 424.50 218.76 L 423.92 218.32 L 423.33 217.89 L 422.75 217.46 L 422.15 217.03 L 421.56 216.60 L 420.96 216.16 L 420.37 215.73 L 419.76 215.30 L 419.16 214.87 L 418.56 214.44 L 417.95 214.00 L 417.34 213.57 L 416.73 213.14 L 416.11 212.71 L 415.50 212.28 L 414.88 211.84 L 414.27 211.41 L 413.65 210.98 L 413.03 210.55 L 412.41 210.12 L 411.78 209.68 L 411.16 209.25 L 410.53 208.82 L 409.91 208.39 L 409.28 207.96 L 408.66 207.52 L 408.03 207.09 L 407.40 206.66 L 406.78 206.23 L 406.15 205.80 L 405.52 205.36 L 404.89 204.93 L 404.27 204.50 L 403.64 204.07 L 403.02 203.64 L 402.39 203.20 L 401.77 202.77 L 401.14 202.34 L 400.52 201.91 L 399.90 201.48 L 399.28 201.04 L 398.66 200.61 L 398.04 200.18 L 397.43 199.75 L 396.81 199.32 L 396.20 198.88 L 395.59 198.45 L 394.99 198.02 L 394.38 197.59 L 393.78 197.16 L 393.18 196.73 L 392.58 196.29 L 391.99 195.86 L 391.40 195.43 L 390.81 195.00 L 390.23 194.57 L 389.65 194.13 L 389.07 193.70 L 388.50 193.27 L 387.93 192.84 L 387.37 192.41 L 386.81 191.97 L 386.25 191.54 L 385.70 191.11 L 385.16 190.68 L 384.61 190.25 L 384.08 189.81 L 383.55 189.38 L 383.02 188.95 L 382.50 188.52 L 381.99 188.09 L 381.48 187.65 L 380.98 187.22 L 380.48 186.79 L 379.99 186.36 L 379.51 185.93 L 379.04 185.49 L 378.57 185.06 L 378.10 184.63 L 377.65 184.20 L 377.20 183.77 L 376.76 183.33 L 376.33 182.90 L 375.90 182.47 L 375.48 182.04 L 375.07 181.61 L 374.67 181.17 L 374.28 180.74 L 373.89 180.31 L 373.52 179.88 L 373.15 179.45 L 372.79 179.01 L 372.44 178.58 L 372.10 178.15 L 371.77 177.72 L 371.44 177.29 L 371.13 176.85 L 370.83 176.42 L 370.53 175.99 L 370.25 175.56 L 369.97 175.13 L 369.71 174.69 L 369.45 174.26 L 369.21 173.83 L 368.97 173.40 L 368.75 172.97 L 368.53 172.53 L 368.33 172.10 L 368.14 171.67 L 367.96 171.24 L 367.78 170.81 L 367.62 170.38 L 367.47 169.94 L 367.33 169.51 L 367.21 169.08 L 367.09 168.65 L 366.98 168.22 L 366.89 167.78 L 366.80 167.35 L 366.73 166.92 L 366.67 166.49 L 366.62 166.06 L 366.58 165.62 L 366.55 165.19 L 366.53 164.76 L 366.53 164.33" fill="none" stroke="#f472b6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 366.53 164.33 L 366.53 163.90 L 366.55 163.46 L 366.58 163.03 L 366.62 162.60 L 366.67 162.17 L 366.73 161.74 L 366.80 161.30 L 366.89 160.87 L 366.98 160.44 L 367.09 160.01 L 367.21 159.58 L 367.33 159.14 L 367.47 158.71 L 367.62 158.28 L 367.78 157.85 L 367.96 157.42 L 368.14 156.98 L 368.33 156.55 L 368.53 156.12 L 368.75 155.69 L 368.97 155.26 L 369.21 154.82 L 369.45 154.39 L 369.71 153.96 L 369.97 153.53 L 370.25 153.10 L 370.53 152.66 L 370.83 152.23 L 371.13 151.80 L 371.44 151.37 L 371.77 150.94 L 372.10 150.50 L 372.44 150.07 L 372.79 149.64 L 373.15 149.21 L 373.52 148.78 L 373.89 148.34 L 374.28 147.91 L 374.67 147.48 L 375.07 147.05 L 375.48 146.62 L 375.90 146.18 L 376.33 145.75 L 376.76 145.32 L 377.20 144.89 L 377.65 144.46 L 378.10 144.02 L 378.57 143.59 L 379.04 143.16 L 379.51 142.73 L 379.99 142.30 L 380.48 141.87 L 380.98 141.43 L 381.48 141.00 L 381.99 140.57 L 382.50 140.14 L 383.02 139.71 L 383.55 139.27 L 384.08 138.84 L 384.61 138.41 L 385.16 137.98 L 385.70 137.55 L 386.25 137.11 L 386.81 136.68 L 387.37 136.25 L 387.93 135.82 L 388.50 135.39 L 389.07 134.95 L 389.65 134.52 L 390.23 134.09 L 390.81 133.66 L 391.40 133.23 L 391.99 132.79 L 392.58 132.36 L 393.18 131.93 L 393.78 131.50 L 394.38 131.07 L 394.99 130.63 L 395.59 130.20 L 396.20 129.77 L 396.81 129.34 L 397.43 128.91 L 398.04 128.47 L 398.66 128.04 L 399.28 127.61 L 399.90 127.18 L 400.52 126.75 L 401.14 126.31 L 401.77 125.88 L 402.39 125.45 L 403.02 125.02 L 403.64 124.59 L 404.27 124.15 L 404.89 123.72 L 405.52 123.29 L 406.15 122.86 L 406.78 122.43 L 407.40 121.99 L 408.03 121.56 L 408.66 121.13 L 409.28 120.70 L 409.91 120.27 L 410.53 119.83 L 411.16 119.40 L 411.78 118.97 L 412.41 118.54 L 413.03 118.11 L 413.65 117.67 L 414.27 117.24 L 414.88 116.81 L 415.50 116.38 L 416.11 115.95 L 416.73 115.51 L 417.34 115.08 L 417.95 114.65 L 418.56 114.22 L 419.16 113.79 L 419.76 113.36 L 420.37 112.92 L 420.96 112.49 L 421.56 112.06 L 422.15 111.63 L 422.75 111.20 L 423.33 110.76 L 423.92 110.33 L 424.50 109.90 L 425.08 109.47 L 425.66 109.04 L 426.24 108.60 L 426.81 108.17 L 427.38 107.74 L 427.94 107.31 L 428.50 106.88 L 429.06 106.44 L 429.62 106.01 L 430.17 105.58 L 430.72 105.15 L 431.26 104.72 L 431.80 104.28 L 432.34 103.85 L 432.87 103.42 L 433.40 102.99 L 433.93 102.56 L 434.45 102.12 L 434.96 101.69 L 435.48 101.26 L 435.99 100.83 L 436.49 100.40 L 436.99 99.96 L 437.49 99.53 L 437.98 99.10 L 438.47 98.67 L 438.95 98.24 L 439.43 97.80 L 439.91 97.37 L 440.38 96.94 L 440.84 96.51 L 441.30 96.08 L 441.76 95.64 L 442.21 95.21 L 442.66 94.78 L 443.10 94.35 L 443.54 93.92 L 443.97 93.48 L 444.40 93.05 L 444.82 92.62 L 445.24 92.19 L 445.65 91.76 L 446.06 91.32 L 446.46 90.89 L 446.86 90.46 L 447.25 90.03 L 447.64 89.60 L 448.02 89.16 L 448.40 88.73 L 448.77 88.30 L 449.13 87.87 L 449.50 87.44 L 449.85 87.00 L 450.20 86.57 L 450.55 86.14 L 450.89 85.71 L 451.22 85.28 L 451.55 84.85 L 451.87 84.41 L 452.19 83.98 L 452.50 83.55 L 452.81 83.12 L 453.11 82.69 L 453.41 82.25 L 453.70 81.82 L 453.98 81.39 L 454.26 80.96 L 454.53 80.53 L 454.80 80.09 L 455.06 79.66 L 455.32 79.23 L 455.57 78.80 L 455.82 78.37 L 456.06 77.93 L 456.29 77.50 L 456.52 77.07 L 456.74 76.64 L 456.96 76.21 L 457.17 75.77 L 457.37 75.34 L 457.57 74.91 L 457.76 74.48 L 457.95 74.05 L 458.13 73.61 L 458.31 73.18 L 458.48 72.75 L 458.64 72.32 L 458.80 71.89 L 458.95 71.45 L 459.10 71.02 L 459.24 70.59 L 459.37 70.16 L 459.50 69.73 L 459.62 69.29 L 459.74 68.86 L 459.85 68.43 L 459.95 68.00 L 460.05 67.57 L 460.15 67.13 L 460.23 66.70 L 460.31 66.27 L 460.39 65.84 L 460.46 65.41 L 460.52 64.97 L 460.58 64.54 L 460.63 64.11 L 460.67 63.68 L 460.71 63.25 L 460.74 62.81 L 460.77 62.38 L 460.79 61.95 L 460.81 61.52 L 460.82 61.09 L 460.82 60.65" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="460.82" cy="268.00" r="3.2" fill="#e2e8f0"/>
+  <circle cx="460.82" cy="60.65" r="3.2" fill="#e2e8f0"/>
+  <text x="468.8" y="282.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10">почетак</text>
+  <text x="468.8" y="54.7" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10">крај</text>
+  <text x="340.0" y="220.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">w = log z</text>
+  <text x="340.0" y="116.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">4πi = 2πi · 2</text>
+  <text x="270.0" y="306.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">z = e<tspan dy="-5.0" font-size="8.6">w</tspan><tspan dy="5.0"></tspan></text>
+</svg>
+</div>
+
+> 💡 **Решен пример**: коса права $w = (a + i)\,t$ прелази у **логаритамску спиралу** $z = e^{at}e^{it}$, облик пужеве кућице, која у сваком обрту порасте за чинилац $e^{2\pi a}$. За $a = 0.1$ чинилац је $1.874$. **Провера**: за $a = 0$ права је вертикална, а спирала је јединични круг, са чиниоцем $1$.
+
+### Г. Степени, корени и једна карта Земље
+Са логаритмом је дефинисан сваки степен, $z^{a} = e^{a\log z}$, и он има онолико вредности колико има бројева $e^{2\pi i\,an}$: једну за цео број $a$, тачно $q$ за разломак $a = \frac pq$ који се не може скратити, бесконачно много иначе. Квадратни корен има две вредности, а његова површ два листа, спојена у $0$.
+
+Логаритам је и **конформно пресликавање**: чува углове, јер има извод $\frac1z \ne 0$. Он поларну мрежу полуправих и кругова претвара у квадратну мрежу равни променљиве $w$, а клин угла $\alpha$ у траку висине $\alpha$.
+
+> 💡 **Решен пример**: стереографска пројекција шаље тачку сфере са географском ширином $\varphi$ и дужином $\lambda$ у $\zeta = \tan\big(\frac\pi4 + \frac\varphi2\big)e^{i\lambda}$. Њен логаритам је $\log\zeta = \ln\tan\big(\frac\pi4 + \frac\varphi2\big) + i\lambda$: реални део је висина паралеле на Меркаторовој карти, а имагинарни део је географска дужина ([страница 44](44_mapping_sphere_s2.html)). **Провера**: за $\varphi = 60^\circ$ висина је $\ln\tan 75^\circ = 1.317$, а многе вредности логаритма су копије Земље једна до друге на бескрајној карти.
+
+---
+
+## 🧵 3. Размотавање: интеграл од $dz/z$
+
+### А. Логаритам дуж криве
+Нека је $\gamma(t)$, $a \le t \le b$, крива са непрекидним изводом која избегава координатни почетак. Непрекидан логаритам дуж ње налази се интеграцијом (`Logarithm.lift_log`):
+
+$$L(t) = \log\gamma(a) + \int_a^{t}\frac{\gamma'(s)}{\gamma(s)}\,ds, \qquad e^{L(t)} = \gamma(t)$$
+
+Доказ је **метода интеграционог фактора** са [странице 69](69_linear_systems_matrix_exponential.html), §1.В: за $g(t) = \int_a^t\gamma'/\gamma$,
+
+$$\frac{d}{dt}\Big(\gamma\,e^{-g}\Big) = \gamma'e^{-g} - \gamma\,\frac{\gamma'}{\gamma}\,e^{-g} = 0$$
+
+па је $\gamma\,e^{-g}$ константно и једнако $\gamma(a)$. Крива $L$ је **подизање** криве $\gamma$ на површ логаритма: она прати $\gamma$ лист по лист, без скокова. Грана бира вредност логаритма само по тачки и негде мора да скочи; подизање је бира по путу којим се до тачке стигло, и никад не скаче.
+
+### Б. Ослонац
+> ⚓ **Ослонац 70.1 · Интеграл од dz/z броји намотаје.** Нека је $\gamma\colon [a, b] \to \mathbb{C}\setminus\{0\}$ крива са непрекидним изводом. Тада је интеграл од $\gamma'/\gamma$ непрекидан логаритам дуж $\gamma$, а ако је крива затворена, $\gamma(a) = \gamma(b)$, интеграл око ње је цео умножак броја $2\pi i$:
+>
+> $$\gamma(t) = \gamma(a)\,\exp\int_a^{t}\frac{\gamma'(s)}{\gamma(s)}\,ds, \qquad \frac{1}{2\pi i}\oint_\gamma\frac{dz}{z} = n(\gamma, 0) \in \mathbb{Z}$$
+>
+> *Доказ*: §3.А; затворена крива даје $e^{L(b) - L(a)} = 1$, а експонент је $1$ само у умношцима броја $2\pi i$ (§2.А). *Lean*: [`RP_70_1`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) је то тврђење, доказано из `Logarithm.lift_log` и `Logarithm.winding_integer`; пратиоци су `RP_70_1_circle` (круг пређен $n$ пута даје тачно $n$; један обрт види пол унутра, а не види онај споља) и `RP_70_1_values` (све вредности логаритма). *Физика га чита као*: талас на кругу је једнозначан само за цео број обрта своје фазе, па је наелектрисање умножак једне јединице ([63](63_force_fields_curvature_relativity.html), §4.В); потенцијал танког соленоида је умножак имагинарног дела од $dz/z$, а његов интеграл око соленоида је флукс, који ниједна деформација петље не мења ([22](22_qm_spectrum_scattering.html), §2.Ђ).
+
+Цео број $n(\gamma, 0)$ је **број намотаја** криве $\gamma$ око координатног почетка: број листова за који се подизање завршава изнад свог почетка. Око друге тачке $c$ то је $n(\gamma, c)$, са $z - c$ уместо $z$. Он се не мења кад се крива деформише не прелазећи преко тачке, јер се подизање креће непрекидно, а његови крајеви остају на листовима удаљеним за цео број; та друга половина је својство наткривања из §2.В и овде се наводи (Алфорс, поглавље 4).
+
+> 💡 **Решен пример**: крива са слике, $\gamma(\theta) = \big(1.15 + 0.35\cos\frac\theta2\big)e^{i\theta}$ за $0 \le \theta \le 4\pi$, затвара се после два обрта. Њен логаритам почиње у $\ln 1.5$ и завршава у $\ln 1.5 + 4\pi i$, па је $n(\gamma, 0) = 2$ (`Logarithm.winding_circle` је случај круга). **Провера**: нумеричка интеграција функције $\gamma'/\gamma$ даје $12.566\,i = 4\pi i$. Један обрт круга даје $1$ за тачку унутар њега и $0$ за тачку ван њега (`Logarithm.circle_inside`, `Logarithm.circle_outside`).
+
+### В. Зашто резидууми постоје
+Око тачке $c$ развијмо функцију у њен Лоранов ред, $f(z) = \sum_k a_k (z - c)^{k}$. Сваки члан осим једног има једнозначну примитивну функцију $\frac{(z - c)^{k+1}}{k + 1}$, и његов интеграл око било које затворене криве је нула (`Logarithm.power_no_residue`). Једини преостали члан је $a_{-1}(z - c)^{-1}$, чија је примитивна функција логаритам, а логаритам добија $2\pi i$ у сваком обрту (`Logarithm.residue_laurent`). То је цео садржај теореме о резидуумима ([страница 39](39_residues_contours.html), §2):
+
+$$\oint_\gamma f(z)\,dz = 2\pi i\sum_{k} n(\gamma, c_k)\,\operatorname{Res}_{c_k}f$$
+
+> 💡 **Интуиција**: упетљану контуру распетљава њено подизање. Интеграл не види облик криве, него само за колико се листова она попне изнад сваког пола; резидуум је онај део функције чија је примитивна функција логаритам.
+
+> 💡 **Решен пример**: нека је $f(z) = \frac{3}{z - 1} + \frac{5}{z + 1}$ и нека је $\gamma$ осмица која једном обиђе $1$ супротно казаљци на сату и једном $-1$ у смеру казаљке. Тада је $n(\gamma, 1) = 1$, $n(\gamma, -1) = -1$ и $\oint_\gamma f\,dz = 2\pi i\,(3 - 5) = -4\pi i$. **Провера**: круг који обухвата оба пола има оба броја једнака $1$ и даје $2\pi i\cdot 8$ (`Logarithm.two_poles` је случај два резидуума $1$).
+
+### Г. Принцип аргумента
+Количник $f'/f$ је извод функције $\log f$. Зато његов интеграл око $\gamma$ мери колико пута крива $f\circ\gamma$ обиђе координатни почетак, а по теореми о резидуумима он броји нуле $Z$ и полове $P$ функције $f$ унутар просте затворене криве, сваку са њеним редом (`Logarithm.argument_principle_power` је случај једног степена):
+
+$$\frac{1}{2\pi i}\oint_\gamma\frac{f'(z)}{f(z)}\,dz = n(f\circ\gamma, 0) = Z - P$$
+
+> 💡 **Решен пример**: $f(z) = \frac{z^3}{z - 2}$ има $\frac{f'}{f} = \frac3z - \frac{1}{z - 2}$. На кругу $\lvert z\rvert = 1$ број је $3 - 0 = 3$; на кругу $\lvert z\rvert = 3$ он је $3 - 1 = 2$. **Провера**: на јединичном кругу $f$ је блиско $-\frac12 z^3$, што се окрене три пута. [Страница 40](40_riemann_zeta.html), §3, тако броји нуле зета функције.
+
+### Д. Исти цео број на другим местима
+Број намотаја је најједноставнија инваријанта топологије: затворене криве равни без једне тачке разврставају се једним целим бројем ([страница 10](10_topological_gluing.html)). Исти цео број је степен тангенте затворене равне криве ([страница 33](33_dg_plane_curves.html)), а у физици се јавља кад год фаза мора да се врати у себе: по [ослонцу 30.2](30_qm_math_toolbox.html#rp-30-2) импулс на кругу је цео број из истог разлога.
+
+> 💡 **Интуиција**: интеграл који може да узима само целе вредности не може да се промени мало. Зато број намотаја преживљава сваку малу деформацију, и зато је величина која је у физици везана за њега квантована и стабилна.
+
+---
+
+## 🔁 4. Логаритам матрице
+
+### А. Читање генератора
+Логаритам матрице $B$ је матрица $A$ са $e^{A} = B$. За ротацију то је угао пута генератор, и може се прочитати из матрице (`Logarithm.log_rotation_formula`):
+
+$$\begin{gathered} R_\theta = \begin{pmatrix}\cos\theta & -\sin\theta \\ \sin\theta & \cos\theta\end{pmatrix}, \qquad \cos\theta = \frac{\operatorname{tr}R_\theta}{2}, \\[4pt] \log R_\theta = \frac{\theta}{2\sin\theta}\,\big(R_\theta - R_\theta^{T}\big) = \theta\begin{pmatrix}0 & -1 \\ 1 & 0\end{pmatrix} \end{gathered}$$
+
+У простору иста формула важи са $\cos\theta = \frac{\operatorname{tr}R - 1}{2}$; то је Родригова формула са [странице 69](69_linear_systems_matrix_exponential.html), §4.В, решена по оси и углу. Близу јединичне матрице постоји и ред, матрични близанац Меркаторовог:
+
+$$\log(\mathbf 1 + X) = X - \frac{X^2}{2} + \frac{X^3}{3} - \dots, \qquad \lVert X\rVert < 1$$
+
+> 💡 **Решен пример**: за четвртину обрта је $R - R^{T} = \begin{pmatrix}0 & -2 \\ 2 & 0\end{pmatrix}$ и $\frac{\theta}{2\sin\theta} = \frac\pi4$, па је $\log R = \frac\pi2\begin{pmatrix}0 & -1 \\ 1 & 0\end{pmatrix}$. **Провера**: траг матрице $R$ је $0 = 2\cos\frac\pi2$.
+
+### Б. Није јединствен, и не постоји увек
+Углови $\theta$ и $\theta + 2\pi$ дају исту ротацију (`Logarithm.log_rotation_not_unique`), па ротација има онолико логаритама колико и комплексан број. Матрица $-\mathbf 1$ равни је пола обрта, са логаритмом $\pi\begin{pmatrix}0 & -1 \\ 1 & 0\end{pmatrix}$, близанцем једнакости $\log(-1) = i\pi$ (`Logarithm.neg_one_has_log`). Лиувилова формула ([страница 69](69_linear_systems_matrix_exponential.html), §1.Г), прочитана уназад, јесте закон за логаритме (`Logarithm.log_det_eq_trace`):
+
+$$\ln\det B = \operatorname{tr}\log B$$
+
+и она забрањује реалан логаритам свакој реалној матрици са $\det B \le 0$, јер је $\det e^{A} = e^{\operatorname{tr}A} > 0$ (`Logarithm.no_real_log`).
+
+> 💡 **Интуиција**: огледало нема логаритам (`Logarithm.mirror_no_log`). Ток $e^{tA}$ полази из јединичне матрице и креће се непрекидно, а детерминанта не може да скочи са $1$ на $-1$. Два огледала га имају: по [ослонцу 53.2](53_ehg_congruence_pencils_bundles.html#rp-53-2) њихов производ је ротација.
+
+Позитивна детерминанта није довољна. Матрица $\begin{pmatrix}-1 & 0 \\ 0 & -2\end{pmatrix}$ нема реалан логаритам: сопствене вредности логаритма биле би $i\pi(2k + 1)$ и $\ln 2 + i\pi(2m + 1)$, а сопствене вредности реалне матрице које нису реалне долазе у коњугованим паровима. Калверов (Culver) критеријум из 1966. каже да реална инвертибилна матрица има реалан логаритам тачно онда кад се сваки њен Жорданов блок ([страница 68](68_normal_forms_jordan_schur.html)) са негативном сопственом вредношћу јавља паран број пута.
+
+### В. Логаритми у геометрији
+На групи матрица логаритам је карта близу јединичне матрице: он шаље групу у њене генераторе, ротације у кососиметричне матрице, Nil у нилпотентне матрице ([страница 07](07_thurston_geometries.html)). На површи исту улогу игра инверз експоненцијалног пресликавања $\exp_p$ са [странице 56](56_ehg_exponential_map_curvatures.html): он шаље тачку $q$ у вектор у $p$ који показује ка $q$ и има дужину растојања, све док $q$ лежи пре прве коњуговане тачке. Нормалне координате су тај логаритам.
+
+Логаритам мери и колико је група далеко од комутативне. За матрице које комутирају је $\log\big(e^{X}e^{Y}\big) = X + Y$ ([страница 69](69_linear_systems_matrix_exponential.html), §1.Г). У општем случају **формула Бејкера, Кембела и Хаусдорфа** (Baker, Campbell, Hausdorff) додаје заграде, $[X, Y] = XY - YX$, па заграде заграда:
+
+$$\log\big(e^{X}e^{Y}\big) = X + Y + \frac12\,[X, Y] + \frac1{12}\,\big[X, [X, Y]\big] - \frac1{12}\,\big[Y, [X, Y]\big] + \dots$$
+
+За строго горње троугаоне $3\times3$ матрице групе Nil свака заграда заграда је нула, и ред се прекида после прве заграде (`Logarithm.bch_nil`).
+
+> 💡 **Решен пример**: нека $X$ има једини елемент $1$ изнад дијагонале у првој врсти, а $Y$ у другој врсти. Тада $[X, Y]$ има једини елемент $1$ у углу, а $e^{X}e^{Y} = \begin{pmatrix}1 & 1 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 1\end{pmatrix}$ је експонент матрице $X + Y + \frac12[X, Y]$, са $\frac12$ у углу. **Провера**: по формули са [странице 69](69_linear_systems_matrix_exponential.html), §4.Д, експонент матрице са $a = b = 1$, $c = \frac12$ има у углу $c + \frac{ab}{2} = 1$.
+
+---
+
+## ✅ 5. Шта Lean проверава
+Датотека [`Logarithm.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Logarithm.lean) проверава алгебру ове странице. Три њена тврђења:
+
+```lean
+theorem lift_log (hγ : ∀ t, HasDerivAt γ (γ' t) t) (hc : Continuous γ') (h0 : ∀ t, γ t ≠ 0)
+    (a t : ℝ) : γ t = γ a * exp (∫ s in a..t, γ' s / γ s)
+
+theorem winding_integer (hγ : ∀ t, HasDerivAt γ (γ' t) t) (hc : Continuous γ')
+    (h0 : ∀ t, γ t ≠ 0) (a b : ℝ) (hab : γ a = γ b) :
+    ∃ n : ℤ, ∫ t in a..b, γ' t / γ t = n * (2 * Real.pi * I)
+
+theorem no_real_log (B : Matrix n n ℝ) (hB : B.det ≤ 0) : ¬ ∃ A : Matrix n n ℝ, exp A = B
+```
+
+Прва два су [ослонац 70.1](#rp-70-1) за било коју криву $\gamma\colon \mathbb{R} \to \mathbb{C}$ са непрекидним изводом $\gamma'$; доказ је интеграциони фактор из §3.А, реч по реч. Треће је последица тврђења `MatrixExp.det_exp`, моста ка страници 69, као што су то и `Logarithm.log_unit_circle`, два логаритма ротације и формула Бејкера, Кембела и Хаусдорфа за Nil. Реални логаритам као површина, хармонијски збир и наткривање су теореме Mathlib-а, овде поново исказане. Lean не проверава инваријантност броја намотаја при деформацијама, теорему о резидуумима за општу функцију и криву, ред матричног логаритма, нити Калверов критеријум.
+
+## 📊 6. Збирна табела
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Природни логаритам | $\ln x = \int_1^x\frac{dt}{t}$ | површина испод хиперболе |
+| Закон производа | $\ln(ab) = \ln a + \ln b$ | површина зависи од односа крајева |
+| Инверз | $\ln e^{x} = x$, $e^{\ln y} = y$ | поништава експонент |
+| Хармонијски збир | $H_n - \ln n \to \gamma$ | збир упоређен са интегралом |
+| Степени закон | $\ln y = \ln c + a\ln x$ | права линија; нагиб је изложилац |
+| Комплексни логаритам | $\log z = \ln\lvert z\rvert + i(\arg z + 2\pi n)$ | по једна вредност на сваком листу |
+| Наткривање | $\exp\colon \mathbb{C} \to \mathbb{C}\setminus\{0\}$ | траке висине $2\pi$ су листови |
+| Подизање | $\gamma(t) = \gamma(a)\exp\int_a^t\gamma'/\gamma$ | непрекидан логаритам дуж криве |
+| Број намотаја | $\frac{1}{2\pi i}\oint\frac{dz}{z - c} = n(\gamma, c)$ | листови за које се крива попела |
+| Резидууми | $\oint f = 2\pi i\sum_k n(\gamma, c_k)\operatorname{Res}_{c_k}f$ | рачуна се само логаритамски члан |
+| Принцип аргумента | $\frac{1}{2\pi i}\oint\frac{f'}{f} = Z - P$ | намотаји криве $f\circ\gamma$ |
+| Логаритам матрице | $\ln\det B = \operatorname{tr}\log B$ | не постоји за $\det B \le 0$ |
+| Бејкер–Кембел–Хаусдорф | $\log\big(e^{X}e^{Y}\big) = X + Y + \frac12[X, Y] + \dots$ | заграда мери одступање од комутативности |
+
+## 🧪 7. Проверите разумевање
+* Површина испод $1/t$ над $[2, 10]$ је $\ln 5 = 1.6094$. Колика је над $[20, 100]$ и над $[1, 25]$? — *Однос крајева интервала $[20, 100]$ је опет $5$, дакле $1.6094$; а $\ln 25 = 2\ln 5 = 3.2189$.*
+* Величина расте брзином од $7$ одсто себе годишње. Када се удвостручила? — *Она је $e^{0.07t}$, па је $t = \frac{\ln 2}{0.07} = 9.9$ година.*
+* Нађите све вредности $\log(1 + i)$ и главну вредност. — *$\lvert 1 + i\rvert = \sqrt2$ и угао је $\frac\pi4$: $\frac12\ln 2 + i\big(\frac\pi4 + 2\pi n\big)$; главна вредност је $0.3466 + 0.7854\,i$.*
+* Затворена крива обиђе три пута $0$ супротно казаљци на сату, а $2$ ниједном. Израчунајте $\oint\big(\frac{4}{z} + \frac{7}{z - 2} + z^2\big)dz$. — *Рачунају се само логаритамски чланови, са својим намотајима: $2\pi i\,(3\cdot 4 + 0\cdot 7) = 24\pi i$.*
+* Колико нула има $z^5 + 3z + 1$ у јединичном кругу? — *На јединичној кружници је $\lvert 3z\rvert = 3 > 2 \ge \lvert z^5 + 1\rvert$, па слика кружнице обиђе $0$ онолико пута колико и слика при $3z$, једном: једна нула. То поређење је Рушеова теорема.*
+* Да ли $\begin{pmatrix}0 & 1 \\ 1 & 0\end{pmatrix}$ има реалан логаритам? А $\begin{pmatrix}-1 & 0 \\ 0 & -1\end{pmatrix}$? — *Прва има детерминанту $-1$, па га нема: она је огледало. Друга је пола обрта, са логаритмом $\pi\begin{pmatrix}0 & -1 \\ 1 & 0\end{pmatrix}$.*
+
+> 🔷 **У Lean-у**: Mathlib дефинише реални логаритам ([`Real.log`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Log/Basic.html#Real.log)) и доказује да је он интеграл од $1/x$ ([`integral_inv_of_pos`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Integrals/Basic.html#integral_inv_of_pos)); има главну вредност комплексног логаритма ([`Complex.log`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Complex/Log.html#Complex.log)), период експонента ([`Complex.exp_eq_exp_iff_exists_int`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Complex/Log.html#Complex.exp_eq_exp_iff_exists_int)), експонент као наткривање ([`Complex.isCoveringMap_exp`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/CoveringMap.html#Complex.isCoveringMap_exp)) и интеграл једном око круга ([`circleIntegral.integral_sub_inv_of_mem_ball`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/CircleIntegral.html#circleIntegral.integral_sub_inv_of_mem_ball)). Још није у Mathlib-у: број намотаја затворене криве у равни и теорема о резидуумима (цео број из ослонца 70.1 доказан је у нашој `Logarithm.lean`), логаритам матрице. Погледајте [мапу Lean-а](49_lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Линеарни системи и експонент матрице](69_linear_systems_matrix_exponential.html) (експонент и његова јединственост) · [Резидууми и контурни интеграли](39_residues_contours.html) (рачун са резидуумима) · [Риманова зета функција](40_riemann_zeta.html) (принцип аргумента броји нуле) · [Лепљење и класификација површи](10_topological_gluing.html) (наткривања) · [Фрактали и димензија](05_fractals.html) (димензија као нагиб) · [Мапирање сфере и S2](44_mapping_sphere_s2.html) (Меркаторов логаритам) · [Терстонових осам геометрија](07_thurston_geometries.html) (групе и њихови генератори) · [Експоненцијално пресликавање и K ∈ {0, −1, +1}](56_ehg_exponential_map_curvatures.html) (експоненцијално пресликавање површи)
+
+> 📚 **Извори**: L. V. Ahlfors, *Complex Analysis*, 3. изд., McGraw-Hill, 1979 (поглавља 3 и 4) · T. Needham, *Visual Complex Analysis*, Oxford University Press, 1997 · J. Napier, *Mirifici logarithmorum canonis descriptio*, Edinburgh, 1614 · G. de Saint-Vincent, *Opus geometricum quadraturae circuli et sectionum coni*, Antwerp, 1647 · W. J. Culver, *On the existence and uniqueness of the real logarithm of a matrix*, Proceedings of the American Mathematical Society 17 (1966), 1146–1151 · N. J. Higham, *Functions of Matrices: Theory and Computation*, SIAM, 2008 (поглавље 11)
+</script>
+
+</body>
+</html>

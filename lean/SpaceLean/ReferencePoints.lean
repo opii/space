@@ -15,6 +15,7 @@ import SpaceLean.Hamilton
 import SpaceLean.RicciFlow
 import SpaceLean.NormalForms
 import SpaceLean.MatrixExp
+import SpaceLean.Logarithm
 
 /-!
 # Reference Points: the statements of the spine on which the physics hangs (page 43)
@@ -54,6 +55,7 @@ Mathlib has no absolute plane, no curvature of a metric and no parallel transpor
 | 08.1 The Ricci flow only rescales an Einstein metric | 08 | Lean, formula | `RP_08_1` |
 | 68.1 A self-adjoint operator has an orthonormal basis of eigenvectors | 68 | Lean | `RP_68_1` |
 | 69.1 The exponential is the one solution of a linear system | 69 | Lean | `RP_69_1` |
+| 70.1 The integral of dz/z counts windings | 70 | Lean | `RP_70_1` |
 | 59.1 Holonomy is the enclosed curvature | 59 | Lean, formula | `RP_59_1` |
 | 50.1 Torsion is the translation by which a loop fails to close | 50 | Lean, formula | `RP_50_1` |
 -/
@@ -616,6 +618,35 @@ theorem RP_69_1_plane (A : Matrix (Fin 2) (Fin 2) ℝ) (hA : A.trace = 0)
     (hs0 : s 0 = 0) (hc0 : c 0 = 1) (t : ℝ) :
     NormedSpace.exp (t • A) = c t • (1 : Matrix (Fin 2) (Fin 2) ℝ) + s t • A :=
   MatrixExp.exp_planar A hA c s hs hc hs0 hc0 t
+
+/-! ## 70.1 · The integral of dz/z counts windings -/
+
+/-- **Reference Point 70.1** (Lean). Let `γ` be a curve in the plane with a continuous derivative
+that avoids the origin. Then the integral of `γ'/γ` is a continuous logarithm along the curve,
+`γ t = γ a · exp (∫ₐᵗ γ'/γ)`, and if the curve closes, `γ a = γ b`, the integral from `a` to `b`
+is an integer multiple of `2πi`. -/
+theorem RP_70_1 (γ γ' : ℝ → ℂ) (hγ : ∀ t, HasDerivAt γ (γ' t) t) (hc : Continuous γ')
+    (h0 : ∀ t, γ t ≠ 0) (a b : ℝ) :
+    (∀ t, γ t = γ a * Complex.exp (∫ s in a..t, γ' s / γ s)) ∧
+    (γ a = γ b → ∃ n : ℤ, ∫ t in a..b, γ' t / γ t = n * (2 * Real.pi * Complex.I)) :=
+  ⟨fun t => Logarithm.lift_log γ γ' hγ hc h0 a t,
+    fun hab => Logarithm.winding_integer γ γ' hγ hc h0 a b hab⟩
+
+/-- Companion of 70.1: the circle about `c` run `n` times gives exactly `n`, and one turn of a
+circle sees a pole inside it and not one outside. -/
+theorem RP_70_1_circle (c w : ℂ) {R : ℝ} (hR : 0 < R) (n : ℤ) :
+    (∫ θ in (0:ℝ)..2 * Real.pi * n, (R * Complex.exp (θ * Complex.I) * Complex.I) /
+        (c + R * Complex.exp (θ * Complex.I) - c) = n * (2 * Real.pi * Complex.I)) ∧
+    (w ∈ Metric.ball c R → (∮ z in C(c, R), (z - w)⁻¹) = 2 * Real.pi * Complex.I) ∧
+    (w ∉ Metric.closedBall c R → (∮ z in C(c, R), (z - w)⁻¹) = 0) :=
+  ⟨Logarithm.winding_circle c hR.ne' n, fun hw => Logarithm.circle_inside hw,
+    fun hw => Logarithm.circle_outside hR.le hw⟩
+
+/-- Companion of 70.1: every logarithm of `z ≠ 0` differs from the principal one by a multiple
+of `2πi`. -/
+theorem RP_70_1_values {z : ℂ} (hz : z ≠ 0) (w : ℂ) :
+    Complex.exp w = z ↔ ∃ n : ℤ, w = Complex.log z + n * (2 * Real.pi * Complex.I) :=
+  Logarithm.all_logarithms hz w
 
 /-! ## 59.1 · Holonomy is the enclosed curvature -/
 
