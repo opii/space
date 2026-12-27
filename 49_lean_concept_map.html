@@ -287,7 +287,7 @@ In words: every zero of ζ other than the trivial zeros $-2, -4, -6, \dots$ has 
 
 ## 🛠️ 3. Small Theorems Proved for This Site
 
-The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds twenty-seven short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-27. In the other direction, every lesson of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
+The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds twenty-eight short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-27. In the other direction, every lesson of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
 
 ### A. Twelve Pentagons and the Soccer Ball (pages 44 and 46)
 Besides the theorem of §1, used on [page 44](44_mapping_sphere_s2.html) and [page 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) checks the soccer ball:
@@ -1354,6 +1354,74 @@ theorem hydrogen_bo_bound (x : ℝ) (hx : 0 < x) :
 
 > 💡 **Worked example**: for $d = 2$, `count_three` reads $8 = 4 + 0 + 4$: four symmetric states, no antisymmetric one and four of mixed symmetry. For the hydrogen atom $x = \frac{1}{1836.15}$, and `hydrogen_diagonal` puts the diagonal term between $7.40$ and $7.42$ meV. Sanity check: with $h = -\frac12 - J$, $b = -\frac{S}{2} - K$ the roots of `lcao_roots` are $-\frac12 - \frac{J \pm K}{1 \pm S}$ (`lcao_energy`), the two curves of page 19 without the repulsion $\frac1R$ of the protons.
 
+### Y. Thurston's Geometries: Three Brackets, Two Groups and a Dodecahedron (page 07)
+
+[Page 07](07_thurston_geometries.html) sorts the eight model geometries of dimension three and computes two of them, Nil and Sol. Its algebra is in [`Thurston.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Thurston.lean). In a frame with $[e_2, e_3] = \lambda_1 e_1$, $[e_3, e_1] = \lambda_2 e_2$, $[e_1, e_2] = \lambda_3 e_3$ the Levi-Civita connection of a left-invariant metric turns the frame, $\nabla_{e_i} = \mu_i L_i$ with $\mu_i = \frac12(\lambda_1 + \lambda_2 + \lambda_3) - \lambda_i$, and the brackets of the rotations give the curvature:
+
+$$[\nabla_{e_1}, \nabla_{e_2}] - \nabla_{[e_1, e_2]} = (\mu_1\mu_2 - \lambda_3\mu_3)\,L_3, \qquad K(e_1, e_2) = \lambda_3\mu_3 - \mu_1\mu_2$$
+
+```lean
+def Lx : Matrix (Fin 3) (Fin 3) ℝ := !![0, 0, 0; 0, 0, -1; 0, 1, 0]
+def Ly : Matrix (Fin 3) (Fin 3) ℝ := !![0, 0, 1; 0, 0, 0; -1, 0, 0]
+def Lz : Matrix (Fin 3) (Fin 3) ℝ := !![0, -1, 0; 1, 0, 0; 0, 0, 0]
+
+theorem so3_bracket :
+    Lx * Ly - Ly * Lx = Lz ∧ Ly * Lz - Lz * Ly = Lx ∧ Lz * Lx - Lx * Lz = Ly
+
+theorem frame_curvature (l3 m1 m2 m3 : ℝ) :
+    (m1 • Lx) * (m2 • Ly) - (m2 • Ly) * (m1 • Lx) - l3 • (m3 • Lz) = (m1 * m2 - l3 * m3) • Lz
+
+def secK (l1 l2 l3 : ℝ) : ℝ × ℝ × ℝ :=
+  (l3 * ((l1 + l2 - l3) / 2) - (l2 + l3 - l1) / 2 * ((l1 + l3 - l2) / 2),
+   l2 * ((l1 + l3 - l2) / 2) - (l2 + l3 - l1) / 2 * ((l1 + l2 - l3) / 2),
+   l1 * ((l2 + l3 - l1) / 2) - (l1 + l3 - l2) / 2 * ((l1 + l2 - l3) / 2))
+
+theorem milnor_ricci (l1 l2 l3 : ℝ) :
+    (secK l1 l2 l3).1 + (secK l1 l2 l3).2.1 = 2 * ((l1 + l3 - l2) / 2) * ((l1 + l2 - l3) / 2)
+
+theorem nil_curvature : secK 0 0 1 = (-3 / 4, 1 / 4, 1 / 4)
+
+theorem sol_curvature : secK 1 (-1) 0 = (1, -1, -1)
+
+def heis (g h : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
+  (g.1 + h.1, g.2.1 + h.2.1, g.2.2 + h.2.2 + g.1 * h.2.1)
+
+theorem heis_commutator (a b : ℝ) :
+    heis (heis (heis (a, 0, 0) (0, b, 0)) (-a, 0, 0)) (0, -b, 0) = (0, 0, a * b)
+
+theorem heis_magnetic (g h : ℝ × ℝ × ℝ) :
+    toMag (heis g h) = Transport.hmul 1 (toMag g) (toMag h)
+
+theorem lift_circle (r t : ℝ) :
+    HasDerivAt (fun s => r ^ 2 / 2 * (s + Real.sin s * Real.cos s))
+      (r * Real.cos t * (r * Real.cos t)) t
+
+theorem helix_shorter (ρ : ℝ) (hρ : ρ ≠ 0) :
+    (2 * Real.pi) ^ 2 * (1 + ρ ^ 2) < (2 * Real.pi + Real.pi * ρ ^ 2) ^ 2
+
+theorem sol_metric_invariant (c z p q r : ℝ) :
+    Real.exp (c + z) ^ 2 * (Real.exp (-c) * p) ^ 2
+        + Real.exp (-(c + z)) ^ 2 * (Real.exp c * q) ^ 2 + r ^ 2
+      = Real.exp z ^ 2 * p ^ 2 + Real.exp (-z) ^ 2 * q ^ 2 + r ^ 2
+
+theorem cat_eigenvalue :
+    ((3 + Real.sqrt 5) / 2) ^ 2 - 3 * ((3 + Real.sqrt 5) / 2) + 1 = 0 ∧
+      (3 + Real.sqrt 5) / 2 = ((1 + Real.sqrt 5) / 2) ^ 2 ∧
+      (3 + Real.sqrt 5) / 2 * ((3 - Real.sqrt 5) / 2) = 1
+
+theorem real_eigenvalue_trace (t x : ℝ) (h : x ^ 2 - t * x + 1 = 0) : 4 ≤ t ^ 2
+
+theorem right_angled_dodecahedron :
+    (5 + 2 * Real.sqrt 5) / 15 * (3 * (Real.sqrt 5 - 2)) = 1 / Real.sqrt 5 ∧
+      (1 - 3 * (Real.sqrt 5 - 2) * (Real.sqrt 5 / 3)) / (1 - 3 * (Real.sqrt 5 - 2))
+        = (1 + Real.sqrt 5) / 2
+```
+
+`Lx`, `Ly`, `Lz` are the infinitesimal rotations and `so3_bracket` their brackets; `frame_curvature` says that with $\nabla_{e_i} = \mu_i L_i$ the curvature operator of the plane $(e_1, e_2)$ is the third generator times $\mu_1\mu_2 - \lambda_3\mu_3$. `secK` lists the three sectional curvatures that follow, `milnor_ricci` is Milnor's formula $\operatorname{Ric}(e_1) = 2\mu_2\mu_3$, and `nil_curvature` and `sol_curvature` evaluate them (`sl2_curvature`, `su2_curvature` and `plane_motions_flat` do the same for three more groups). `heis` is the product of Nil; `heis_commutator` is its twist, and `heis_magnetic` identifies it with the magnetic translations `Transport.hmul` of `Transport.lean`. `lift_circle` is the horizontal lift of a circle, with its derivative, and `helix_shorter` compares a helix with the vertical segment. `sol_metric_invariant` is the invariance of the metric of Sol under a left translation; `cat_eigenvalue` and `real_eigenvalue_trace` are the arithmetic of the torus bundles, and `right_angled_dodecahedron` that of the dodecahedron with right dihedral angles. Lean does not check here that the numbers of `secK` are curvatures of a Riemannian metric: Mathlib has no left-invariant metrics yet (§4.A).
+
+> 💡 **Worked example**: `nil_curvature` reads $\left(-\frac34, \frac14, \frac14\right)$ for $\lambda = (0, 0, 1)$, and `milnor_ricci` adds the first two to $2\mu_2\mu_3 = -\frac12$, the Ricci curvature of $e_1$. Sanity check: for $\lambda = (2, 2, 2)$ all three are $1$ (`su2_curvature`), the unit sphere $S^3$, and the script of page 07 finds the numbers of Nil and Sol once more from the metrics in coordinates.
+
+
 ---
 
 ## 🚧 4. The Frontier: What Is Not Formalized Yet
@@ -1363,6 +1431,7 @@ A search of the installed Mathlib for the central concepts of this site, under s
 
 * **The Frenet–Serret frame** ([page 34](34_dg_space_curves.html)), $T' = \kappa N$, $N' = -\kappa T + \tau B$, $B' = -\tau N$: on derivatives of curves in $\mathbb{R}^3$ and the cross product [`crossProduct`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/CrossProduct.html#crossProduct).
 * **The Riemann curvature tensor and sectional curvature** ([page 38](38_dg_covariant_riemann.html)): on `CovariantDerivative` and `VectorField.mlieBracket`, as shown in §4.B.
+* **Left-invariant metrics and the eight model geometries** ([page 07](07_thurston_geometries.html)), with the frame formula $K(e_i, e_j) = \lambda_k\mu_k - \mu_i\mu_j$ for a Lie group of dimension three: on Lie groups and their Lie algebra, [`LieGroup`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/Algebra/LieGroup.html#LieGroup) and [`GroupLieAlgebra`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/GroupLieAlgebra.html#GroupLieAlgebra), together with the curvature tensor of §4.B.
 * **Geodesics and the Riemannian exponential map** ([page 03](03_pursuit_geometry.html)), $\nabla_{\dot\gamma}\dot\gamma = 0$ and $\exp_p(v) = \gamma_v(1)$, where $\gamma_v$ is the geodesic that leaves $p$ with velocity $v$: on `CovariantDerivative.leviCivitaConnection` and integral curves of vector fields, [`IsMIntegralCurve`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/IntegralCurve/Basic.html#IsMIntegralCurve). The map has its limits: on the unit sphere it is one-to-one on the disc $\lvert v\rvert < \pi$ and sends the whole circle $\lvert v\rvert = \pi$ to the antipode $-p$.
 * **Parallel transport, holonomy and Killing fields** ([page 59](59_mirrors_transport_lie_riemann.html)), $\nabla_{\dot\gamma}V = 0$ along a curve $\gamma$ and $\mathcal{L}_Xg = 0$: on `CovariantDerivative`, `VectorField.mlieBracket` and integral curves; the Wilson loop of [page 60](60_torsion_defects_strong_sources.html) is the trace of a holonomy.
 * **The Lorentz group and the hyperbolic space of velocities** ([page 61](61_hyperbolic_reflections_born_oppenheimer.html)), with the hyperboloid model, horospheres and the angle of parallelism $\Pi(x) = 2\arctan e^{-x}$: on the half-plane model [`UpperHalfPlane`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Basic.html#UpperHalfPlane) and its isometries, which Mathlib has; creation and annihilation operators and the adiabatic theorem are missing as well.
@@ -1713,7 +1782,7 @@ example : RiemannHypothesis ↔
 
 ## 🛠️ 3. Мале теореме доказане за овај сајт
 
-Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи двадесет седам кратких Lean датотека, а све оне исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 27. децембра 2026. У супротном смеру, свака лекција овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
+Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи двадесет осам кратких Lean датотека, а све оне исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 27. децембра 2026. У супротном смеру, свака лекција овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
 
 ### А. Дванаест петоуглова и фудбалска лопта (странице 44 и 46)
 Поред теореме из §1, коришћене на [страници 44](44_mapping_sphere_s2.html) и [страници 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) проверава фудбалску лопту:
@@ -2780,6 +2849,74 @@ theorem hydrogen_bo_bound (x : ℝ) (hx : 0 < x) :
 
 > 💡 **Решен пример**: за $d = 2$ `count_three` гласи $8 = 4 + 0 + 4$: четири симетрична стања, ниједно антисиметрично и четири мешовите симетрије. За атом водоника је $x = \frac{1}{1836.15}$, и `hydrogen_diagonal` ставља дијагонални члан између $7.40$ и $7.42$ meV. Провера: са $h = -\frac12 - J$, $b = -\frac{S}{2} - K$ корени из `lcao_roots` су $-\frac12 - \frac{J \pm K}{1 \pm S}$ (`lcao_energy`), две криве странице 19 без одбијања $\frac1R$ протона.
 
+### Ф. Терстонове геометрије: три заграде, две групе и један додекаедар (страница 07)
+
+[Страница 07](07_thurston_geometries.html) разврстава осам моделских геометрија димензије три и рачуна две од њих, Nil и Sol. Њена алгебра је у [`Thurston.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Thurston.lean). У реперу са $[e_2, e_3] = \lambda_1 e_1$, $[e_3, e_1] = \lambda_2 e_2$, $[e_1, e_2] = \lambda_3 e_3$ Леви-Чивитина конексија левоинваријантне метрике окреће репер, $\nabla_{e_i} = \mu_i L_i$ са $\mu_i = \frac12(\lambda_1 + \lambda_2 + \lambda_3) - \lambda_i$, а заграде ротација дају кривину:
+
+$$[\nabla_{e_1}, \nabla_{e_2}] - \nabla_{[e_1, e_2]} = (\mu_1\mu_2 - \lambda_3\mu_3)\,L_3, \qquad K(e_1, e_2) = \lambda_3\mu_3 - \mu_1\mu_2$$
+
+```lean
+def Lx : Matrix (Fin 3) (Fin 3) ℝ := !![0, 0, 0; 0, 0, -1; 0, 1, 0]
+def Ly : Matrix (Fin 3) (Fin 3) ℝ := !![0, 0, 1; 0, 0, 0; -1, 0, 0]
+def Lz : Matrix (Fin 3) (Fin 3) ℝ := !![0, -1, 0; 1, 0, 0; 0, 0, 0]
+
+theorem so3_bracket :
+    Lx * Ly - Ly * Lx = Lz ∧ Ly * Lz - Lz * Ly = Lx ∧ Lz * Lx - Lx * Lz = Ly
+
+theorem frame_curvature (l3 m1 m2 m3 : ℝ) :
+    (m1 • Lx) * (m2 • Ly) - (m2 • Ly) * (m1 • Lx) - l3 • (m3 • Lz) = (m1 * m2 - l3 * m3) • Lz
+
+def secK (l1 l2 l3 : ℝ) : ℝ × ℝ × ℝ :=
+  (l3 * ((l1 + l2 - l3) / 2) - (l2 + l3 - l1) / 2 * ((l1 + l3 - l2) / 2),
+   l2 * ((l1 + l3 - l2) / 2) - (l2 + l3 - l1) / 2 * ((l1 + l2 - l3) / 2),
+   l1 * ((l2 + l3 - l1) / 2) - (l1 + l3 - l2) / 2 * ((l1 + l2 - l3) / 2))
+
+theorem milnor_ricci (l1 l2 l3 : ℝ) :
+    (secK l1 l2 l3).1 + (secK l1 l2 l3).2.1 = 2 * ((l1 + l3 - l2) / 2) * ((l1 + l2 - l3) / 2)
+
+theorem nil_curvature : secK 0 0 1 = (-3 / 4, 1 / 4, 1 / 4)
+
+theorem sol_curvature : secK 1 (-1) 0 = (1, -1, -1)
+
+def heis (g h : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
+  (g.1 + h.1, g.2.1 + h.2.1, g.2.2 + h.2.2 + g.1 * h.2.1)
+
+theorem heis_commutator (a b : ℝ) :
+    heis (heis (heis (a, 0, 0) (0, b, 0)) (-a, 0, 0)) (0, -b, 0) = (0, 0, a * b)
+
+theorem heis_magnetic (g h : ℝ × ℝ × ℝ) :
+    toMag (heis g h) = Transport.hmul 1 (toMag g) (toMag h)
+
+theorem lift_circle (r t : ℝ) :
+    HasDerivAt (fun s => r ^ 2 / 2 * (s + Real.sin s * Real.cos s))
+      (r * Real.cos t * (r * Real.cos t)) t
+
+theorem helix_shorter (ρ : ℝ) (hρ : ρ ≠ 0) :
+    (2 * Real.pi) ^ 2 * (1 + ρ ^ 2) < (2 * Real.pi + Real.pi * ρ ^ 2) ^ 2
+
+theorem sol_metric_invariant (c z p q r : ℝ) :
+    Real.exp (c + z) ^ 2 * (Real.exp (-c) * p) ^ 2
+        + Real.exp (-(c + z)) ^ 2 * (Real.exp c * q) ^ 2 + r ^ 2
+      = Real.exp z ^ 2 * p ^ 2 + Real.exp (-z) ^ 2 * q ^ 2 + r ^ 2
+
+theorem cat_eigenvalue :
+    ((3 + Real.sqrt 5) / 2) ^ 2 - 3 * ((3 + Real.sqrt 5) / 2) + 1 = 0 ∧
+      (3 + Real.sqrt 5) / 2 = ((1 + Real.sqrt 5) / 2) ^ 2 ∧
+      (3 + Real.sqrt 5) / 2 * ((3 - Real.sqrt 5) / 2) = 1
+
+theorem real_eigenvalue_trace (t x : ℝ) (h : x ^ 2 - t * x + 1 = 0) : 4 ≤ t ^ 2
+
+theorem right_angled_dodecahedron :
+    (5 + 2 * Real.sqrt 5) / 15 * (3 * (Real.sqrt 5 - 2)) = 1 / Real.sqrt 5 ∧
+      (1 - 3 * (Real.sqrt 5 - 2) * (Real.sqrt 5 / 3)) / (1 - 3 * (Real.sqrt 5 - 2))
+        = (1 + Real.sqrt 5) / 2
+```
+
+`Lx`, `Ly`, `Lz` су инфинитезималне ротације, а `so3_bracket` њихове заграде; `frame_curvature` каже да је уз $\nabla_{e_i} = \mu_i L_i$ оператор кривине равни $(e_1, e_2)$ трећи генератор помножен са $\mu_1\mu_2 - \lambda_3\mu_3$. `secK` наводи три секционе кривине које следе, `milnor_ricci` је Милнорова формула $\operatorname{Ric}(e_1) = 2\mu_2\mu_3$, а `nil_curvature` и `sol_curvature` их израчунавају (`sl2_curvature`, `su2_curvature` и `plane_motions_flat` чине исто за још три групе). `heis` је производ простора Nil; `heis_commutator` је његово увијање, а `heis_magnetic` га поистовећује са магнетским транслацијама `Transport.hmul` из `Transport.lean`. `lift_circle` је хоризонтално подизање кружнице, са својим изводом, а `helix_shorter` пореди завојницу са вертикалном дужи. `sol_metric_invariant` је инваријантност метрике простора Sol при левој транслацији; `cat_eigenvalue` и `real_eigenvalue_trace` су аритметика раслојења торуса, а `right_angled_dodecahedron` аритметика додекаедра са правим диедарским угловима. Lean овде не проверава да су бројеви из `secK` кривине Риманове метрике: Mathlib још нема левоинваријантне метрике (§4.А).
+
+> 💡 **Решен пример**: `nil_curvature` гласи $\left(-\frac34, \frac14, \frac14\right)$ за $\lambda = (0, 0, 1)$, а `milnor_ricci` сабира прва два у $2\mu_2\mu_3 = -\frac12$, Ричијеву кривину вектора $e_1$. Провера: за $\lambda = (2, 2, 2)$ сва три су $1$ (`su2_curvature`), јединична сфера $S^3$, а скрипта странице 07 налази бројеве за Nil и Sol још једном из метрика у координатама.
+
+
 ---
 
 ## 🚧 4. Граница: шта још није формализовано
@@ -2789,6 +2926,7 @@ theorem hydrogen_bo_bound (x : ℝ) (hx : 0 < x) :
 
 * **Френе–Сереов (Frenet–Serret) репер** ([страница 34](34_dg_space_curves.html)), $T' = \kappa N$, $N' = -\kappa T + \tau B$, $B' = -\tau N$: на изводима кривих у $\mathbb{R}^3$ и векторском производу [`crossProduct`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/CrossProduct.html#crossProduct).
 * **Риманов тензор кривине и секциона кривина** ([страница 38](38_dg_covariant_riemann.html)): на `CovariantDerivative` и `VectorField.mlieBracket`, као што показује §4.Б.
+* **Левоинваријантне метрике и осам моделских геометрија** ([страница 07](07_thurston_geometries.html)), са формулом репера $K(e_i, e_j) = \lambda_k\mu_k - \mu_i\mu_j$ за Лијеву групу димензије три: на Лијевим групама и њиховој Лијевој алгебри, [`LieGroup`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/Algebra/LieGroup.html#LieGroup) и [`GroupLieAlgebra`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/GroupLieAlgebra.html#GroupLieAlgebra), заједно са тензором кривине из §4.Б.
 * **Геодезијске линије и Риманово експоненцијално пресликавање** ([страница 03](03_pursuit_geometry.html)), $\nabla_{\dot\gamma}\dot\gamma = 0$ и $\exp_p(v) = \gamma_v(1)$, где је $\gamma_v$ геодезијска линија која полази из $p$ брзином $v$: на `CovariantDerivative.leviCivitaConnection` и интегралним кривама векторских поља, [`IsMIntegralCurve`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/IntegralCurve/Basic.html#IsMIntegralCurve). Пресликавање има своје границе: на јединичној сфери оно је инјективно на диску $\lvert v\rvert < \pi$, а целу кружницу $\lvert v\rvert = \pi$ слика у антиподну тачку $-p$.
 * **Паралелни пренос, холономија и Килингова поља** ([страница 59](59_mirrors_transport_lie_riemann.html)), $\nabla_{\dot\gamma}V = 0$ дуж криве $\gamma$ и $\mathcal{L}_Xg = 0$: на `CovariantDerivative`, `VectorField.mlieBracket` и интегралним кривама; Вилсонова (Wilson) петља са [странице 60](60_torsion_defects_strong_sources.html) је траг холономије.
 * **Лоренцова група и хиперболички простор брзина** ([страница 61](61_hyperbolic_reflections_born_oppenheimer.html)), са моделом хиперболоида, орисферама и углом паралелности $\Pi(x) = 2\arctan e^{-x}$: на моделу полуравни [`UpperHalfPlane`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Basic.html#UpperHalfPlane) и његовим изометријама, које Mathlib има; недостају и оператори креације и анихилације и адијабатска теорема.

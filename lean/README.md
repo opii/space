@@ -29,7 +29,8 @@ Small statements from the site **space**, checked by Lean 4 against Mathlib, plu
   relation, and Groenewold's obstruction, Schwarzschild's black hole: the vacuum equation in one variable and its
   only solutions, the form of Eddington and Finkelstein, the effective potential with its circular orbits and the
   last stable one, the turn of the perihelion by the method of Lindstedt and Poincaré with bounds, the barrier
-  of light at the photon sphere, and the first order of the bending of light, spin–orbit coupling: the two values of L·S, the three corrections of the fine structure of hydrogen, the Thomas half and the magic numbers of nuclei, a molecule in numbers: the swaps of identical particles, the two orbitals of the hydrogen molecular ion, the fourth root of Born and Oppenheimer and the hydrogen atom as the smallest molecule).
+  of light at the photon sphere, and the first order of the bending of light, spin–orbit coupling: the two values of L·S, the three corrections of the fine structure of hydrogen, the Thomas half and the magic numbers of nuclei, a molecule in numbers: the swaps of identical particles, the two orbitals of the hydrogen molecular ion, the fourth root of Born and Oppenheimer and the hydrogen atom as the smallest molecule, Thurston's geometries: the brackets of the rotations and the frame method for the curvature of a
+  left-invariant metric, the groups Nil and Sol, the cat map and the right-angled dodecahedron of hyperbolic space).
 - `SpaceLean/ReferencePoints.lean` — the Reference Points of the textbook (⚓ on the pages, the map on page 43): one
   theorem `RP_NN_k` for the Reference Point `NN.k`, proved from the lemmas of the other files, so that `lake build`
   checks the whole list in one place. `../tools/refpoints.py` checks that the pages and this file agree.

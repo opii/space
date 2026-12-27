@@ -42,6 +42,9 @@ WATCH = [
      r'EulerLagrange|CalculusOfVariations|Calculus/Variation|Mechanics/', r'euler–lagrange|noether\'s theorem'),
     ('Legendre transform (convex conjugate) and Fenchel–Moreau duality', [47864],
      r'Analysis/Convex/.*(Fenchel|Conjugate|Legendre)', r'legendre transform'),
+    # no pull request is known for this one (2026-12-27); LeftInvariantDerivation.lean is something else
+    ('Left-invariant Riemannian metrics on Lie groups and their curvature', [],
+     r'LeftInvariant(?!Derivation)|InvariantMetric|InvariantRiemannian', r'left-invariant riemannian metric'),
     # no pull request is known for this one either (2026-12-27)
     ('Poisson brackets, symplectic manifolds and Hamiltonian flows', [],
      r'Geometry/Manifold/.*Symplectic|PoissonBracket|PoissonAlgebra|HamiltonianFlow|HamiltonianVectorField',
