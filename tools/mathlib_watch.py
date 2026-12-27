@@ -30,6 +30,22 @@ WATCH = [
     ('Principal bundles with a connection', [38374, 36036], r'Principal\w*Bundle', r'principal bundle'),
     ('Lorentzian (indefinite) metrics', [38194], r'Lorentz|PseudoRiemannian|IndefiniteMetric', r'lorentzian metric'),
     ('Frenet–Serret frame of curves', [38348, 36731], r'Frenet', r'frenet'),
+    ('Models of the hyperbolic plane: the disc, Klein, the hyperboloid; horocycles', [47850, 47853],
+     r'UnitDisc/(?!Basic)|Hyperboloid|PoincareDisc|KleinDisc|KleinModel|Horocycle|Hypercycle',
+     r'hyperbolic metric of the disc|hyperboloid model|horocycle'),
+    ('Planar graphs and graphs drawn on a surface', [16074, 31243],
+     r'Combinatorics/.*(Planar|CombinatorialMap)', r'graphs drawn on a surface|planar graph'),
+    ('Box-counting (Minkowski) dimension', [42041],
+     r'MetricSpace/.*(Minkowski|BoxDim|BoxCounting)', r'box dimension|box-counting'),
+    # no pull request is known for this one (2026-12-27): the file pattern alone keeps the watch
+    ('Calculus of variations: the Euler–Lagrange equations and Noether\'s theorem', [],
+     r'EulerLagrange|CalculusOfVariations|Calculus/Variation|Mechanics/', r'euler–lagrange|noether\'s theorem'),
+    ('Legendre transform (convex conjugate) and Fenchel–Moreau duality', [47864],
+     r'Analysis/Convex/.*(Fenchel|Conjugate|Legendre)', r'legendre transform'),
+    # no pull request is known for this one either (2026-12-27)
+    ('Poisson brackets, symplectic manifolds and Hamiltonian flows', [],
+     r'Geometry/Manifold/.*Symplectic|PoissonBracket|PoissonAlgebra|HamiltonianFlow|HamiltonianVectorField',
+     r'poisson bracket|symplectic manifold'),
 ]
 
 

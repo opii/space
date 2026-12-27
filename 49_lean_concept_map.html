@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Geometry, Flow &amp; Topology Suite - Lean: Connecting Concepts with a Computer-Checked Map</title>
-    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <title>Lean: A Map of Concepts — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
     <meta name="theme-color" content="#f7f6f2">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
@@ -29,7 +29,7 @@
 <script type="text/markdown" data-lang="en">
 # 🔷 Lean: Connecting Concepts with a Computer-Checked Map
 
-> 🧭 **Part V · Bridges** — how the proof assistant Lean and its library Mathlib turn the connections between this site's concepts into checked definitions and theorems, and where the map is still blank. Start at the [map of the bridges](43_bridges_map.html).
+> 🧭 **[Appendices](index.html#ch-appendices)** — how the proof assistant Lean and its library Mathlib turn the connections between this site's concepts into checked definitions and theorems, and where the map is still blank.
 
 This site keeps saying "this is the same idea as that": the winding number counts the residues, the missing wedge is the curvature, the Levi-Civita connection decides what "straight" means. **Lean** is a programming language and a proof assistant in which such a sentence stops being a figure of speech: one concept is either defined from the other, or a theorem states the link, and a small program checks every step. This page shows how a statement reads in Lean, three ways in which its library **Mathlib** connects concepts (with two concept maps computed from Mathlib itself), the small theorems proved for this site, and the frontier: what this site uses that is not formalized yet.
 
@@ -287,7 +287,7 @@ In words: every zero of ζ other than the trivial zeros $-2, -4, -6, \dots$ has 
 
 ## 🛠️ 3. Small Theorems Proved for This Site
 
-The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds fifteen short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-26. In the other direction, every chapter page of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
+The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds twenty-five short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-27. In the other direction, every lesson of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
 
 ### A. Twelve Pentagons and the Soccer Ball (pages 44 and 46)
 Besides the theorem of §1, used on [page 44](44_mapping_sphere_s2.html) and [page 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) checks the soccer ball:
@@ -666,6 +666,579 @@ $$K = -\frac{1}{2F}\,\Delta\ln F$$
 
 > 💡 **Hint**: Lean checks the calculus and the algebra. That orbits are the geodesics of Jacobi's metric, and that matter obeys Einstein's equation, are inputs: they appear as definitions and hypotheses, not as theorems.
 
+### M. The Reference Points: One Theorem for Each (page 43)
+The course hangs its physics on a short list of named statements of the mathematical spine, the **Reference Points**; [the Bridge](43_bridges_map.html) is their map. [`ReferencePoints.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) restates each of them as one theorem `RP_NN_k`, named after its number `NN.k`, and proves it from the lemmas of the other sections, so that one run of `lake build` checks the whole list. Two of them:
+
+```lean
+theorem RP_53_2 {G : Type*} [AddCommGroup G] :
+    (∀ α β : ℝ, Reflections.reflMat β * Reflections.reflMat α = Reflections.rotMat (2 * (β - α))) ∧
+    (∀ a b x : G, Equiv.pointReflection b (Equiv.pointReflection a x) = x + 2 • (b - a)) ∧
+    (∀ (d : ℝ) (x : Fin 3 → ℝ),
+      HyperbolicQuantum.lineMirror ![sinh d, cosh d, 0] (HyperbolicQuantum.lineMirror ![0, 1, 0] x)
+        = (HyperbolicQuantum.boostX (2 * d)).mulVec x) :=
+  ⟨Reflections.reflMat_mul, Transport.pointRefl_comp, HyperbolicQuantum.lineMirror_lineMirror⟩
+
+theorem RP_59_1 (θ : ℝ) :
+    (∀ s : ℝ, HasDerivAt (fun s => sin (cos θ * s)) (cos θ * cos (cos θ * s)) s ∧
+      HasDerivAt (fun s => cos (cos θ * s)) (-cos θ * sin (cos θ * s)) s) ∧
+    2 * π - 2 * π * cos θ = ∫ u in (0 : ℝ)..θ, 2 * π * sin u :=
+  ⟨fun s => Transport.latitude_transport θ s, Transport.holonomy_eq_cap_area θ⟩
+```
+
+`RP_53_2` is [RP 53.2](53_ehg_congruence_pencils_bundles.html#rp-53-2), two mirrors make a motion, in three models at once. In the Euclidean plane the mirrors at the angles $\alpha$ and $\beta$ give the rotation by $2(\beta - \alpha)$; in any commutative group the point mirrors $x \mapsto 2a - x$ and $x \mapsto 2b - x$ give the translation by $2(b - a)$; in the hyperboloid model of the hyperbolic plane two line mirrors at the distance $d$ along their common perpendicular give the boost of rapidity $2d$. `RP_59_1` is [RP 59.1](59_mirrors_transport_lie_riemann.html#rp-59-1) on the unit sphere, along the circle of colatitude $\theta$: its first half says that the vector with the components $(\sin(s\cos\theta), \cos(s\cos\theta))$ in the frame that points south and east solves the equations of parallel transport, its second half that the angle after one lap is the area of the polar cap:
+
+$$2\pi - 2\pi\cos\theta = \int_0^\theta 2\pi\sin u\,du$$
+
+The table lists all twenty-one. The tool `tools/refpoints.py` computes it from the boxes on the pages and from the Lean file, and checks on the way that every box names a theorem that exists; the last column shows which lemmas of the other files each proof uses.
+
+| Reference Point | Theorem | Lean | Lemmas it uses |
+| :--- | :--- | :--- | :--- |
+| ⚓ [53.1 · A mirror is an observable with two values](53_ehg_congruence_pencils_bundles.html#rp-53-1) | `RP_53_1`, `RP_53_1_selfAdjoint` | Lean | [`HyperbolicQuantum.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/HyperbolicQuantum.lean): `mirror_sq` |
+| ⚓ [53.2 · Two mirrors make a motion](53_ehg_congruence_pencils_bundles.html#rp-53-2) | `RP_53_2` | Lean, formula | [`Reflections.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Reflections.lean): `reflMat_mul`; [`Transport.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Transport.lean): `pointRefl_comp`; [`HyperbolicQuantum.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/HyperbolicQuantum.lean): `lineMirror_lineMirror` |
+| ⚓ [55.1 · The defect of a triangle is its area and its angle of rotation](55_ehg_hyperbolic_horosphere.html#rp-55-1) | `RP_55_1` | Lean, formula | [`HyperbolicQuantum.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/HyperbolicQuantum.lean): `wigner_decomposition`, `wignerAngle_eq_defect` |
+| ⚓ [64.1 · An epicycle is a curve of constant curvature](64_ehg_epicycles_epispheres.html#rp-64-1) | `RP_64_1`, `RP_64_1_frame`, `RP_64_1_section` | Lean, formula | [`Epicycles.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Epicycles.lean): `circle_tangent_chord`, `horo_tangent_chord`, `equi_tangent_chord`, `circle_frenet`, `horo_frenet`, `equi_frenet`, `lineMirror_level`, `level_mirror` |
+| ⚓ [64.2 · The three epispheres carry the three geometries of constant curvature](64_ehg_epicycles_epispheres.html#rp-64-2) | `RP_64_2`, `RP_64_2_sections` | Lean, formula | [`Epicycles.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Epicycles.lean): `sphere_chord`, `equiSurf_chord`, `gauss_epispheres`, `episphere_sections`; [`HyperbolicQuantum.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/HyperbolicQuantum.lean): `horo_flat` |
+| ⚓ [02.1 · Four maps, one distance](02_poincare_curves.html#rp-02-1) | `RP_02_1`, `RP_02_1_maps` | Lean, formula | [`Models.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Models.lean): `disc_dist`, `klein_dist`, `half_dist`, `cosh_dist_toHalf`, `klein_disc`, `half_disc`, `disc_radius`, `klein_radius` |
+| ⚓ [02.2 · Poincaré's observation: a matrix of determinant one is a motion](02_poincare_curves.html#rp-02-2) | `RP_02_2`, `RP_02_2_half`, `RP_02_2_mathlib` | Lean, formula | [`Models.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Models.lean): `det_symMat`, `symMat_sl2Act`, `sl2Act_mink`, `sl2Act_sheet`, `half_sl2Act`, `sl2Act_neg`, `sl2Act_filter`, `sl2Act_rot`, `toHalf_smul` |
+| ⚓ [35.1 · Curvature of a conformal metric](35_dg_surfaces_curvature.html#rp-35-1) | `RP_35_1` | Lean, formula | [`ForceCurvature.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/ForceCurvature.lean): `jacobi_curvature` |
+| ⚓ [06.1 · Curvature inside and turning along the edge make one full turn](06_gauss_bonnet.html#rp-06-1) | `RP_06_1`, `RP_06_1_discs` | Lean, formula | [`GaussBonnet.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/GaussBonnet.lean): `area_one_ideal`, `triangle_from_ideal`, `girard`, `disc_sphere`, `disc_plane`, `disc_hyperbolic` |
+| ⚓ [06.2 · The total curvature of a closed surface is fixed by its topology](06_gauss_bonnet.html#rp-06-2) | `RP_06_2` | Lean, formula | [`GaussBonnet.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/GaussBonnet.lean): `triangulation_count`, `sphere_total`, `torus_total` |
+| ⚓ [10.1 · The Euler characteristic adds under gluing](10_topological_gluing.html#rp-10-1) | `RP_10_1`, `RP_10_1_words` | Lean, formula | [`Surfaces.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Surfaces.lean): `gluing_counts`, `connectedSum_genus`, `connectedSum_crosscaps`, `cover_chi`, `chi_torus`, `chi_klein`, `chi_projective`, `dyck` |
+| ⚓ [05.1 · A Hölder map raises the dimension at most 1/α times](05_fractals.html#rp-05-1) | `RP_05_1`, `RP_05_1_curve` | Lean | [`Dimension.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Dimension.lean): `holder_dim_le`, `holder_exponent_le_half` |
+| ⚓ [44.1 · The Hilbert curve is continuous, onto and Hölder with the exponent ½](44_mapping_sphere_s2.html#rp-44-1) | `RP_44_1` | Lean, formula | [`Dimension.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Dimension.lean): `hilbert_local` |
+| ⚓ [59.1 · Holonomy is the enclosed curvature](59_mirrors_transport_lie_riemann.html#rp-59-1) | `RP_59_1` | Lean, formula | [`Transport.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Transport.lean): `latitude_transport`, `holonomy_eq_cap_area` |
+| ⚓ [50.1 · Torsion is the translation by which a loop fails to close](50_rotating_frames_torsion_crystals.html#rp-50-1) | `RP_50_1` | Lean, formula | [`Defects.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Defects.lean): `screw_burgers`, `dipole_burgers_norm` |
+| ⚓ [56.1 · Jacobi's equation and the three models](56_ehg_exponential_map_curvatures.html#rp-56-1) | `RP_56_1` | Lean, formula | [`Comparison.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Comparison.lean): `jacobi_sphere`, `jacobi_plane`, `jacobi_hyperbolic`, `circle_comparison` |
+| ⚓ [56.2 · Gauss's equation with a sign](56_ehg_exponential_map_curvatures.html#rp-56-2) | `RP_56_2` | Lean, formula | [`ForceCurvature.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/ForceCurvature.lean): `sphere_geodesic`, `shell_geodesic`, `sphere_spread`, `shell_spread`, `spread_sphere_jacobi`, `spread_shell_jacobi` |
+| ⚓ [30.1 · Two nearby mirrors of a moving projection](30_qm_math_toolbox.html#rp-30-1) | `RP_30_1` | Lean | [`HyperbolicQuantum.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/HyperbolicQuantum.lean): `deriv_projection`, `proj_deriv_offdiag`, `kato_generator`, `kato_intertwine` |
+| ⚓ [30.3 · Stationary action is the Euler–Lagrange equation](30_qm_math_toolbox.html#rp-30-3) | `RP_30_3` | Lean, formula | [`Lagrange.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Lagrange.lean): `first_variation`, `stationary_of_newton` |
+| ⚓ [30.4 · A Hamiltonian flow keeps the symplectic form, and with it the volume](30_qm_math_toolbox.html#rp-30-4) | `RP_30_4` | Lean, formula | [`Hamilton.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Hamilton.lean): `symplectic_derivative`, `hamiltonian_trace_zero` |
+| ⚓ [30.2 · A symmetry conserves its momentum; on a circle the momentum is an integer](30_qm_math_toolbox.html#rp-30-2) | `RP_30_2` | Lean, formula | [`ForceCurvature.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/ForceCurvature.lean): `kk_momentum_conserved`, `charge_quantized` |
+
+The column **Lean** says how much of the box the theorem covers, in the words of the box itself. *Lean* (53.1, 05.1 and 30.1): Lean proves the statement itself in full generality, for an involution of any algebra over $\mathbb{R}$, for a Hölder map between any two metric spaces, where the theorem is Mathlib's own, and for any differentiable family of projections in a normed algebra. *Lean, formula* (the other eighteen): Lean checks the computation in a model, and the general theorem behind it is cited from a book: Mathlib has no absolute plane, no curvature of a metric, no parallel transport and no surface cut into cells yet (§4). A third status, *not formalized*, waits for statements that Lean cannot reach at all; none of the twenty-one needs it.
+
+> 💡 **Worked example**: `RP_59_1` at $\theta = \frac{\pi}{3}$. The angle is $2\pi - 2\pi\cdot\frac12 = \pi$, and the cap has the area $\int_0^{\pi/3}2\pi\sin u\,du = 2\pi\left(1 - \frac12\right) = \pi$, a quarter of the sphere's $4\pi$. Sanity check on the equator, $\theta = \frac{\pi}{2}$: the angle is $2\pi$, a full turn, so the vector comes back as it left, as it must along a great circle.
+
+> 💡 **Hint**: ask Lean what a proof rests on. `#print axioms ReferencePoints.RP_59_1` answers with `propext`, `Classical.choice` and `Quot.sound`, the three standard axioms of Lean's logic, and so does every other theorem of the file: nothing is assumed except the hypotheses that the statement shows.
+
+### N. Curves Drawn by Mirrors: Epicycles and Epispheres (page 64)
+[Page 64](64_ehg_epicycles_epispheres.html) draws a curve with a pencil of mirrors and a surface with a bundle, and then measures how they bend. From [`Epicycles.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Epicycles.lean), which works in the hyperboloid model of section I:
+
+```lean
+theorem lineMirror_level (u w x : Fin 3 → ℝ) (hu : mink u w = 0) :
+    mink (lineMirror u x) w = mink x w := by
+  simp only [mink, lineMirror, Pi.sub_apply, Pi.smul_apply, smul_eq_mul] at *
+  linear_combination (-2 * (-(u 0 * x 0) + u 1 * x 1 + u 2 * x 2)) * hu
+
+noncomputable def horoPt (u : ℝ) : Fin 3 → ℝ := ![1 + u ^ 2 / 2, u, -(u ^ 2 / 2)]
+
+theorem mirror_horo (t u : ℝ) : lineMirror ![t, 1, -t] (horoPt u) = horoPt (2 * t - u) := by
+  refine vec3_ext ?_ ?_ ?_ <;> coords <;> ring
+
+theorem section_tangent_chord_id (κ : ℝ) (Q : Fin 3 → ℝ) (hQ : mink Q Q = -1)
+    (hlevel : mink Q ![κ, 0, -1] = mink ![1, 0, 0] ![κ, 0, -1]) :
+    ((mink ![1, 0, 0] Q) ^ 2 - 1) - (mink ![0, 1, 0] Q) ^ 2
+      = κ ^ 2 * (-mink ![1, 0, 0] Q - 1) ^ 2 := by
+  simp only [mink, Matrix.cons_val] at hQ hlevel ⊢
+  linear_combination (-1 : ℝ) * hQ - (Q 2 - κ * (Q 0 - 1)) * hlevel
+
+theorem section_tangent_chord {κ c β : ℝ} {Q : Fin 3 → ℝ} (hκ : 0 ≤ κ) (hc : 0 < c)
+    (hβ₀ : 0 ≤ β) (hβπ : β ≤ π) (hQ : mink Q Q = -1)
+    (hlevel : mink Q ![κ, 0, -1] = mink ![1, 0, 0] ![κ, 0, -1])
+    (hdist : -mink ![1, 0, 0] Q = cosh c) (hangle : cos β = mink ![0, 1, 0] Q / sinh c) :
+    sin β = κ * tanh (c / 2) :=
+  tangent_chord_law hc hκ hβ₀ hβπ hdist hangle (section_tangent_chord_id κ Q hQ hlevel)
+
+def frenet (κ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ := !![0, 1, 0; 1, 0, -κ; 0, κ, 0]
+
+theorem frenet_cube (κ : ℝ) : frenet κ ^ 3 = (1 - κ ^ 2) • frenet κ := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [frenet, pow_succ, Matrix.mul_apply, Fin.sum_univ_three] <;>
+    first | ring1 | (left; ring1)
+
+theorem equiSurf_chord (d : ℝ) (p q : Fin 3 → ℝ) :
+    mink4 (equiSurfPt d p - equiSurfPt d q) (equiSurfPt d p - equiSurfPt d q)
+      = cosh d ^ 2 * mink (p - q) (p - q) := by
+  coords
+  ring
+```
+
+The product `mink` is $\langle x, y\rangle = -x_0y_0 + x_1y_1 + x_2y_2$, a point of the hyperbolic plane has $\langle x, x\rangle = -1$, and `lineMirror u` is the mirror in the line with the unit normal $u$. A pencil is the set of the lines whose normals are orthogonal to one vector $w$, its pole: the common point of the lines ($\langle w, w\rangle < 0$), their common ideal point ($\langle w, w\rangle = 0$) or the normal of their common base ($\langle w, w\rangle > 0$). `lineMirror_level` says that every mirror of the pencil keeps the number $\langle x, w\rangle$; `level_mirror` is the converse, that two points of the plane with the same value of it are mirror images of each other in a line of the pencil. Together they turn Lučić's definition of an epicycle, the set of the mirror images of one point in the lines of a pencil, into a plane section of the hyperboloid. `mirror_horo` shows it on the horocycle `horoPt`, on which $u$ is the arc length: the mirror with the parameter $t$ sends the point at $u$ to the point at $2t - u$ (`mirror_circle` and `mirror_equi` are the same statement for a circle and for an equidistant curve). `section_tangent_chord` is the law of the tangent and the chord for the section through $P = (1, 0, 0)$ with the pole $(\kappa, 0, -1)$ and the tangent $(0, 1, 0)$: if the chord $PQ$ has the length $c$ and makes the angle $\beta$ with the tangent, then
+
+$$\sin\beta = \kappa\,\tanh\frac{c}{2}$$
+
+Its algebra is one line, `section_tangent_chord_id`, which `linear_combination` certifies from the two hypotheses on $Q$; `tangent_chord_law` then takes the square root, which needs $0 \le \beta \le \pi$ and $\kappa \ge 0$. `frenet κ` is the matrix $A$ of the frame equations $P' = T$, $T' = P - \kappa N$, $N' = \kappa T$ (`circle_frenet`, `horo_frenet` and `equi_frenet` check them on the three curves), and `frenet_cube` is $A^3 = (1 - \kappa^2)A$, which decides whether the solution $e^{sA}$ runs through hyperbolic functions, a polynomial of degree two or trigonometric functions. `equiSurf_chord` is one of three chord laws in the hyperboloid model of hyperbolic space: the chords of an equidistant surface of height $d$ are $\cosh d$ times the chords of a hyperbolic plane, next to `sphere_chord` (a Euclidean sphere of radius $\sinh r$) and `HyperbolicQuantum.horo_flat` (Euclid's plane); `gauss_epispheres` checks that $-1 + \kappa^2$ gives the same three curvatures $\frac{1}{\sinh^2 r}$, $0$ and $-\frac{1}{\cosh^2 d}$. The word `coords` is a small macro of the file that unfolds the coordinates of its vectors.
+
+> 💡 **Worked example**: `section_tangent_chord` with $\kappa = 1$ at $Q = (3, 2, -2)$, the point `horoPt 2`. The hypotheses hold: $\langle Q, Q\rangle = -9 + 4 + 4 = -1$, and $\langle Q, w\rangle = -3 + 2 = -1 = \langle P, w\rangle$ for $w = (1, 0, -1)$. Then $\cosh c = 3$, so $\sinh c = 2\sqrt2$ and $c = 1.763$, and $\cos\beta = \frac{2}{2\sqrt2}$ gives $\beta = 45^\circ$. The theorem says $\sin 45^\circ = \tanh\frac{c}{2} = \frac{\sinh c}{1 + \cosh c} = \frac{2\sqrt2}{4} = 0.7071$. Sanity check with the identity: $(3^2 - 1) - 2^2 = 4 = 1^2\cdot(3 - 1)^2$.
+
+> 💡 **Hint**: the three kinds of curve do not appear in `section_tangent_chord`. The number $\kappa$ alone decides, through the sign of $\langle w, w\rangle = 1 - \kappa^2$ (`section_pole`): one proof serves the circle, the horocycle and the equidistant curve.
+
+### O. Four Maps, One Distance: the Models of the Hyperbolic Plane (page 02)
+[Page 02](02_poincare_curves.html) draws the hyperbolic plane on four maps: the sheet of the hyperboloid, Poincaré's disc, Klein's disc and Poincaré's half-plane. From [`Models.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Models.lean), which starts from the hyperboloid model of sections I and N:
+
+```lean
+def OnSheet (x : Fin 3 → ℝ) : Prop := mink x x = -1 ∧ 0 < x 0
+noncomputable def disc (x : Fin 3 → ℝ) : ℂ := ⟨x 1 / (1 + x 0), x 2 / (1 + x 0)⟩
+noncomputable def klein (x : Fin 3 → ℝ) : ℂ := ⟨x 1 / x 0, x 2 / x 0⟩
+noncomputable def half (x : Fin 3 → ℝ) : ℂ := ⟨x 1 / (x 0 - x 2), 1 / (x 0 - x 2)⟩
+
+theorem disc_dist {x y : Fin 3 → ℝ} (hx : OnSheet x) (hy : OnSheet y) :
+    1 + 2 * Complex.normSq (disc x - disc y)
+          / ((1 - Complex.normSq (disc x)) * (1 - Complex.normSq (disc y)))
+      = -mink x y
+theorem klein_dist {x y : Fin 3 → ℝ} (hx : OnSheet x) (hy : OnSheet y) :
+    (1 - ((klein x).re * (klein y).re + (klein x).im * (klein y).im))
+          / √((1 - Complex.normSq (klein x)) * (1 - Complex.normSq (klein y)))
+      = -mink x y
+theorem half_dist {x y : Fin 3 → ℝ} (hx : OnSheet x) (hy : OnSheet y) :
+    1 + Complex.normSq (half x - half y) / (2 * (half x).im * (half y).im) = -mink x y
+theorem dist_toHalf {x y : Fin 3 → ℝ} (hx : OnSheet x) (hy : OnSheet y) :
+    dist (toHalf x hx) (toHalf y hy) = arcosh (-mink x y)
+
+def symMat (x : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![x 0 + x 2, x 1; x 1, x 0 - x 2]
+theorem det_symMat (x : Fin 3 → ℝ) : (symMat x).det = -mink x x
+theorem sl2Act_neg (A : Matrix (Fin 2) (Fin 2) ℝ) (x : Fin 3 → ℝ) : sl2Act (-A) x = sl2Act A x
+theorem sl2Act_filter (η : ℝ) (x : Fin 3 → ℝ) :
+    sl2Act (filterMat η) x = (boostY η).mulVec x
+theorem sl2Act_rot (θ : ℝ) (x : Fin 3 → ℝ) :
+    sl2Act !![cos (θ / 2), sin (θ / 2); -sin (θ / 2), cos (θ / 2)] x = (rotS θ).mulVec x
+```
+
+`OnSheet x` says that $x$ lies on the upper sheet, $\langle x, x\rangle = -1$ and $x_0 > 0$, and `disc`, `klein` and `half` are the three flat maps of the sheet; write $z$, $k$, $w$ for the images of $x$ and $z'$, $k'$, $w'$ for the images of $y$. The first three theorems say that three formulas, each found on its own map, compute one number:
+
+$$\begin{aligned} 1 + \frac{2\,\lvert z - z'\rvert^2}{(1 - \lvert z\rvert^2)(1 - \lvert z'\rvert^2)} &= \frac{1 - \operatorname{Re}(k\,\overline{k'})}{\sqrt{(1 - \lvert k\rvert^2)(1 - \lvert k'\rvert^2)}}\\[4pt] &= 1 + \frac{\lvert w - w'\rvert^2}{2\operatorname{Im}w\,\operatorname{Im}w'} = -\langle x, y\rangle\end{aligned}$$
+
+The fourth is the bridge to Mathlib. The half-plane is the one model whose metric Mathlib has ([`UpperHalfPlane.cosh_dist`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.html#UpperHalfPlane.cosh_dist)), and `dist_toHalf` says that Mathlib's distance between the images of $x$ and $y$ is $\operatorname{arcosh}(-\langle x, y\rangle)$. So the common number is the hyperbolic cosine of a distance in a metric space, and the two discs inherit that distance through the first two theorems; Mathlib's own unit disc, [`Complex.UnitDisc`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UnitDisc/Basic.html#Complex.UnitDisc), has no hyperbolic metric yet.
+
+The second half of the file is Poincaré's observation. `symMat x` is the symmetric matrix $X$ of a vector, and `det_symMat` says that $\det X = -\langle x, x\rangle$: the sheet is the set of the positive definite symmetric matrices of determinant $1$. `sl2Act A` reads the matrix $AXA^{\mathsf T}$ back as a vector. For $\det A = 1$ it keeps the product and the sheet (`sl2Act_mink`, `sl2Act_sheet`), and `sl2Act_neg` says that $A$ and $-A$ are one motion. The last two theorems show the half angle: the diagonal matrix `HyperbolicQuantum.filterMat η`, which is $\operatorname{diag}(e^{\eta/2}, e^{-\eta/2})$, acts as the boost of rapidity $\eta$ (`HyperbolicQuantum.boostY η`), and the rotation matrix of the angle $\frac{\theta}{2}$ acts as the rotation by $\theta$ about the point $(1, 0, 0)$ (`HyperbolicQuantum.rotS θ`). On the half-plane the same action is the Möbius map $w \mapsto \frac{aw + b}{cw + d}$ (`half_sl2Act`), and `toHalf_smul` identifies it with Mathlib's action of $SL(2, \mathbb{R})$ on its half-plane, which Mathlib proves to keep distances.
+
+> 💡 **Worked example**: `sl2Act_filter` at $\eta = \ln 4$. The matrix is $A = \operatorname{diag}(2, \frac12)$, and the point $x = (1, 0, 0)$ has $X = I$, so $AXA^{\mathsf T} = \operatorname{diag}(4, \frac14)$ and the image is $y = \left(\frac{17}{8}, 0, \frac{15}{8}\right) = (\cosh\eta, 0, \sinh\eta)$. On the maps $x$ is $z = 0$, $k = 0$, $w = i$, and $y$ is $z' = \frac35 i$, $k' = \frac{15}{17}i$, $w' = 4i$. The three formulas give $1 + \frac{2\cdot 9/25}{16/25} = \frac{17}{8}$, then $\frac{1}{\sqrt{1 - 225/289}} = \frac{17}{8}$ and $1 + \frac{9}{2\cdot 4} = \frac{17}{8}$, which is $-\langle x, y\rangle$; so $d = \operatorname{arcosh}\frac{17}{8} = \ln 4 = 1.386$. Sanity check: $\lvert z'\rvert = \tanh\frac{d}{2} = \frac35$ and $\lvert k'\rvert = \tanh d = \frac{15}{17}$ (`disc_radius`, `klein_radius`), and the Möbius map of $A$ sends $i$ to $\frac{2i}{1/2} = 4i$.
+
+> 💡 **Hint**: only two theorems of the file mention a distance, `cosh_dist_toHalf` and `dist_toHalf`. Everything else is algebra on the sheet, and these two carry all of it into Mathlib's metric space.
+
+### P. Gluing and Colouring: a Surface Is a Word (pages 10 and 09)
+[Page 10](10_topological_gluing.html) glues the sides of a polygon in pairs and reads the surface off a word; [page 09](09_map_coloring.html) counts edges to bound the number of colours of a map. From [`Surfaces.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Surfaces.lean):
+
+```lean
+abbrev Side := ℕ × Bool
+def s (n : ℕ) : Side := (n, true)
+def s' (n : ℕ) : Side := (n, false)
+def chi (w : List Side) : ℤ := (vertices w : ℤ) - edges w + 1
+
+theorem chi_torus :
+    vertices [s 0, s 1, s' 0, s' 1] = 1 ∧ chi [s 0, s 1, s' 0, s' 1] = 0
+      ∧ orientable [s 0, s 1, s' 0, s' 1] = true
+theorem chi_klein :
+    vertices [s 0, s 1, s 0, s' 1] = 1 ∧ chi [s 0, s 1, s 0, s' 1] = 0
+      ∧ orientable [s 0, s 1, s 0, s' 1] = false
+theorem cover_chi (d V E F : ℤ) : d * V - d * E + d * F = d * (V - E + F)
+
+theorem edge_bound_surface {V E F χ : ℤ} (euler : χ ≤ V - E + F) (faces : 3 * F ≤ 2 * E) :
+    E ≤ 3 * V - 3 * χ
+theorem exists_degree_le_five {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (h : 2 * G.edgeFinset.card + 12 ≤ 6 * Fintype.card V) : ∃ v, G.degree v ≤ 5
+def heawood (ε : ℕ) : ℕ := (7 + Nat.sqrt (1 + 24 * ε)) / 2
+theorem heawood_spec (ε n : ℕ) (hn : 3 ≤ n) : n ≤ heawood ε ↔ n * n + 12 ≤ 7 * n + 6 * ε
+def hexColour (a b : ℤ) : ℤ := (a + 3 * b) % 7
+theorem seven_colours (a b : ℤ) :
+    (([(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)] : List (ℤ × ℤ)).map
+      fun d => hexColour (a + d.1) (b + d.2)).Nodup
+```
+
+A word is a list of sides: `s n` is the side with the letter number $n$ read along the boundary and `s' n` the same letter read against it, so `[s 0, s 1, s' 0, s' 1]` is the torus $a\,b\,a^{-1}b^{-1}$. The function `vertices` glues the corners of the polygon as the word dictates and counts the classes, the number of edges is half the length of the word, and `chi` is $V - E + 1$, with the one face. The first two theorems are proved by `decide`, so the kernel itself runs the gluing: the torus and the Klein bottle $a\,b\,a\,b^{-1}$ both have one vertex and $\chi = 0$, and only the torus is orientable. The number $\chi$ alone does not tell them apart. `cover_chi` is the count behind a cover with $d$ sheets; with the other counts of the file it makes [RP 10.1](10_topological_gluing.html#rp-10-1).
+
+The second half is page 09. `edge_bound_surface` is the edge bound, which `omega` proves from Euler's inequality $\chi \le V - E + F$ and from the fact that every face has at least three sides, $3F \le 2E$; `exists_degree_le_five` turns the bound on the sphere into a country with at most five neighbours, the first step of the five-colour theorem, for every graph of Mathlib's type [`SimpleGraph`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Basic.html#SimpleGraph). `heawood ε` is Heawood's number of a surface with $\chi = 2 - \varepsilon$, and `heawood_spec` is the property that defines it: for $n \ge 3$,
+
+$$n \le \left\lfloor \frac{7 + \sqrt{1 + 24\varepsilon}}{2} \right\rfloor \iff n^2 + 12 \le 7n + 6\varepsilon$$
+
+The right side says that the complete graph $K_n$ passes the edge bound. `seven_colours` says that under the colouring $(a + 3b) \bmod 7$ of the hexagonal grid a hexagon and its six neighbours carry seven different colours, for all $a$ and $b$ at once.
+
+> 💡 **Worked example**: `heawood_spec` on the torus, $\varepsilon = 2$. The right side is $n^2 - 7n \le 0$, so $n \le 7$, and the left side agrees: $\left\lfloor \frac{7 + \sqrt{49}}{2} \right\rfloor = 7$. Sanity check with $K_7$: it has $E = 21 = 3\cdot 7 - 3\cdot 0$ edges, equality in the edge bound, so every face of its drawing on the torus is a triangle; `seven_colours` is that drawing seen from the dual side, seven hexagons that all touch.
+
+> 💡 **Hint**: Lean checks counts here, and the theorems behind them are cited on the two pages: that $\chi$ does not depend on the cut, the classification of closed surfaces, and the five-colour and four-colour theorems. Mathlib has no graph drawn on a surface yet (§4.A).
+
+### Q. Dimension, Hölder Maps and the Hilbert Curve on a Grid (pages 05 and 44)
+[Page 05](05_fractals.html) reads a dimension as a scaling exponent and bounds what a map can do to it; [page 44](44_mapping_sphere_s2.html) orders the cells of a square along Hilbert's curve. From [`Dimension.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Dimension.lean):
+
+```lean
+noncomputable def simDim (N : ℕ) (r : ℝ) : ℝ := Real.log N / Real.log (1 / r)
+theorem moran {N : ℕ} (hN : 0 < N) {r : ℝ} (hr : 0 < r) (hr1 : r < 1) :
+    (N : ℝ) * r ^ simDim N r = 1
+theorem koch_dim :
+    simDim 4 (1 / 3) = Real.log 4 / Real.log 3 ∧ 1 < simDim 4 (1 / 3) ∧ simDim 4 (1 / 3) < 2
+theorem holder_dim_le {X Y : Type*} [EMetricSpace X] [EMetricSpace Y] {C r : ℝ≥0} {f : X → Y}
+    {s : Set X} (h : HolderOnWith C r f s) (hr : 0 < r) : dimH (f '' s) ≤ dimH s / r
+theorem holder_exponent_le_half {C r : ℝ≥0} {f : ℝ → ℝ × ℝ} (h : HolderOnWith C r f (Icc 0 1))
+    (hr : 0 < r) (hfill : (interior (f '' Icc 0 1)).Nonempty) : (r : ℝ) ≤ 1 / 2
+
+def hilbert (n d : ℕ) : ℕ × ℕ := passes n 1 d (0, 0)
+theorem hilbert_order_two :
+    (List.range 16).map (hilbert 2)
+      = [(0, 0), (1, 0), (1, 1), (0, 1), (0, 2), (0, 3), (1, 3), (1, 2),
+         (2, 2), (2, 3), (3, 3), (3, 2), (3, 1), (2, 1), (2, 0), (3, 0)]
+theorem hilbert_bijective :
+    ((List.range 64).map (hilbert 3)).Nodup
+      ∧ ∀ d < 64, (hilbert 3 d).1 < 8 ∧ (hilbert 3 d).2 < 8
+theorem hilbert_local :
+    ∀ i < 64, ∀ j < 64, sqDist (hilbert 3 i) (hilbert 3 j) ≤ 6 * (max i j - min i j)
+theorem morton_jump : sqDist (3, 1) (0, 2) = 10
+```
+
+`simDim N r` is the similarity dimension $\frac{\ln N}{\ln(1/r)}$ of a figure made of $N$ copies of itself at the scale $r$; `moran` says that it solves Moran's equation $N r^s = 1$, and `koch_dim` places Koch's curve strictly between the dimensions $1$ and $2$. The next two theorems are [RP 05.1](05_fractals.html#rp-05-1). `holder_dim_le` is Mathlib's theorem [`HolderOnWith.dimH_image_le`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/MetricSpace/HausdorffDimension.html#HolderOnWith.dimH_image_le) under the name of this site: for a map that is Hölder with the exponent $r$ on a set $s$,
+
+$$\dim_H f(s) \le \frac{\dim_H s}{r}$$
+
+`holder_exponent_le_half` draws the consequence for a curve that covers an open piece of the plane. The segment has dimension at most $1$, a set of the plane with an interior point has dimension $2$ ([`Real.dimH_of_nonempty_interior`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/MetricSpace/HausdorffDimension.html#Real.dimH_of_nonempty_interior)), so $2 \le \frac{1}{r}$. Here the site did not have to build anything: Mathlib has the Hausdorff dimension, and the theorem takes a few lines.
+
+The second half is the Hilbert curve of [RP 44.1](44_mapping_sphere_s2.html#rp-44-1) on its grids. `hilbert n d` is the cell with the index $d$ on the curve of order $n$, the routine of page 44, §3.C, written as a recursion. `hilbert_order_two` is the table of that page, `hilbert_bijective` says that the curve of order three visits each of the $64$ cells exactly once, and `hilbert_local` is the Hölder estimate on the grid: the squared distance of two cells is at most six times the difference of their indices. `morton_jump` is the contrast: in the Z-order of the $4 \times 4$ grid the consecutive cells number $7$ and $8$ lie at the squared distance $10$.
+
+> 💡 **Worked example**: the worst pair of `hilbert_local`. The cells number $5$ and $21$ of order three are $(3, 0)$ and $(0, 7)$: the squared distance is $3^2 + 7^2 = 58$, and the bound is $6 \cdot 16 = 96$. The quotient $\frac{58}{16} = 3.625$ is the largest among all pairs of the $64$ cells. Sanity check in the units of the curve, with the side $\frac18$ and the time $\frac{1}{64}$ for a cell: $\lvert H_3(s) - H_3(t)\rvert^2 = \frac{58}{64}$ against $6\,\lvert s - t\rvert = \frac{96}{64}$. On finer grids the largest quotient grows, $4.481$ at order four and $5.233$ at order five (the script of the figures of page 05 computes them), towards the constant $6$ of RP 44.1.
+
+> 💡 **Hint**: `decide` asks the kernel to evaluate every case. `hilbert_local` has $64 \cdot 64 = 4096$ of them, and the file has to raise Lean's limit on the depth of recursion for it (`set_option maxRecDepth`); a proof for every order needs an induction over the four quarters, which is not written yet.
+
+---
+
+### R. A Dragged Watch and a Chase: the Tractrix, the Pseudosphere and Pursuit (page 03)
+[Page 03](03_pursuit_geometry.html) drags a watch on a chain, turns its path into a surface of the curvature $-\frac{1}{a^2}$ and lets a wolf chase a rabbit, in the plane and in the hyperbolic plane. From [`Pursuit.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pursuit.lean):
+
+```lean
+noncomputable def tracX (a t : ℝ) : ℝ := a * (t - tanh t)
+noncomputable def tracY (a t : ℝ) : ℝ := a / cosh t
+theorem tractrix_velocity (a t : ℝ) :
+    HasDerivAt (tracX a) (a * tanh t * tanh t) t ∧
+      HasDerivAt (tracY a) (a * tanh t * (-(1 / cosh t))) t
+theorem tractrix_leash (a t : ℝ) :
+    tanh t ^ 2 + (1 / cosh t) ^ 2 = 1 ∧ tracX a t + a * tanh t = a * t
+      ∧ tracY a t + a * (-(1 / cosh t)) = 0
+theorem tractrix_evolute (a t : ℝ) :
+    tracX a t + a * sinh t * (1 / cosh t) = a * t
+      ∧ tracY a t + a * sinh t * tanh t = a * cosh t
+
+theorem profile_curvature (a s : ℝ) (ha : a ≠ 0) :
+    HasDerivAt (fun x => a * exp (-x / a)) (-exp (-s / a)) s
+      ∧ HasDerivAt (fun x => -exp (-x / a)) (exp (-s / a) / a) s
+      ∧ -(exp (-s / a) / a) / (a * exp (-s / a)) = -1 / a ^ 2
+theorem halfplane_curvature (a v : ℝ) (ha : a ≠ 0) (hv : v ≠ 0) :
+    ForceCurvature.gaussCurvConformal (a ^ 2 / v ^ 2) 0 (-2 * a ^ 2 / v ^ 3) 0 (6 * a ^ 2 / v ^ 4)
+      = -1 / a ^ 2
+theorem horn_area (a : ℝ) (ha : 0 < a) :
+    ∫ s in Ioi (0 : ℝ), 2 * π * (a * exp (-s / a)) = 2 * π * a ^ 2
+
+theorem gap_rate_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (e r' : E) (w : ℝ)
+    (he : ‖e‖ = 1) : inner ℝ (r' - w • e) e ≤ ‖r'‖ - w
+theorem height_capture (d k : ℝ) (hk : 1 < k) :
+    height d k 1 = 0 ∧ height d k 0 = d * k / (k ^ 2 - 1)
+theorem detour_ge {d h ρ : ℝ} (hh : 0 ≤ h) (hρ : 0 ≤ ρ) (hp : cosh ρ = cosh d * cosh h) :
+    h + log (cosh d) ≤ ρ
+theorem chase_lower {d h ρ k : ℝ} (hh : 0 ≤ h) (hρ : 0 ≤ ρ) (hp : cosh ρ = cosh d * cosh h)
+    (hk : ρ ≤ k * h) : log (cosh d) ≤ (k - 1) * h
+```
+
+`tracX` and `tracY` are the coordinates of the tractrix $\gamma(t) = \big(a(t - \tanh t), \frac{a}{\cosh t}\big)$, drawn by a watch whose chain of the length $a$ is held by a hand at $(at, 0)$. `tractrix_velocity` computes the velocity, $a\tanh t$ times the vector $E = \big(\tanh t, -\frac{1}{\cosh t}\big)$; `tractrix_leash` says that $E$ has the length one and that the point at the distance $a$ along it from the watch is the hand, so the chain lies along the velocity and keeps its length; `tractrix_evolute` goes the distance $a\sinh t$, the radius of curvature, along the normal $N = \big(\frac{1}{\cosh t}, \tanh t\big)$ and arrives at $(at, a\cosh t)$, a point of a catenary. The next three theorems are the pseudosphere, the surface that the tractrix sweeps when it turns about the axis. `profile_curvature` differentiates the radius $r(s) = ae^{-s/a}$ of a parallel twice, in the arc length $s$ of the meridian, and gets
+
+$$-\frac{r''}{r} = -\frac{1}{a^2}$$
+
+`halfplane_curvature` finds the same number a second time: in the coordinates $u = \theta$, $v = e^{s/a}$ the metric of the horn is $\frac{a^2(du^2 + dv^2)}{v^2}$, and the function `gaussCurvConformal` of §3.L, the formula of [RP 35.1](35_dg_surfaces_curvature.html#rp-35-1), takes the factor $F = \frac{a^2}{v^2}$ with its derivatives $F_v = -\frac{2a^2}{v^3}$ and $F_{vv} = \frac{6a^2}{v^4}$. `horn_area` adds the lengths of the parallels, $\int_0^\infty 2\pi a e^{-s/a}\,ds = 2\pi a^2$, with Mathlib's [`integral_exp_mul_Ioi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/ImproperIntegrals.html#integral_exp_mul_Ioi).
+
+The last four theorems are the chase. `gap_rate_le` is the first variation of the distance in a Euclidean space of any dimension: if the wolf runs with the speed $w$ along the unit vector $e$ that points at the rabbit, and the rabbit has the velocity $r'$, the gap changes at the rate $\langle r' - we, e\rangle \le \lvert r'\rvert - w$, so a faster wolf always arrives. `height_capture` evaluates Bouguer's curve of pursuit at its two ends: a wolf $k$ times as fast as the rabbit, which starts at the distance $d$ from the rabbit's line, catches it after the rabbit's run $\frac{dk}{k^2 - 1}$. `detour_ge` is a step to the side in the hyperbolic plane of the curvature $-1$: in a right triangle with the legs $d$, $h$ and the hypotenuse $\rho$, where $\cosh\rho = \cosh d\,\cosh h$,
+
+$$\rho \ge h + \ln\cosh d$$
+
+`chase_lower` reads it as a bound on every strategy of the wolf: whatever path of the length $\rho \le kh$ it takes, the rabbit has run at least $h \ge \frac{\ln\cosh d}{k - 1}$ before it is caught.
+
+> 💡 **Worked example**: `chase_lower` for $d = 1.5$ and $k = 2$. Since $\cosh 1.5 = 2.3524$, the rabbit runs at least $\ln 2.3524 = 0.855$; the table of page 03, §5.C, has $0.969$ for the straight run of the wolf and $1.058$ for the pursuit. Sanity check against the plane, where the straight run costs the rabbit $\frac{d}{\sqrt{k^2 - 1}} = 0.866$: at $d = 3$ the hyperbolic bound, $\ln\cosh 3 = 2.309$, is already above the Euclidean straight run $\frac{3}{\sqrt 3} = 1.732$, so there no strategy in the hyperbolic plane is as quick as the plain straight run in the flat one.
+
+> 💡 **Hint**: Lean checks derivatives, one integral and inequalities between hyperbolic functions here. Three theorems are cited on page 03: that the Gaussian curvature of a surface of revolution is $-\frac{r''}{r}$, that the geodesics of the half-plane are the vertical lines and the half-circles centred on its edge, and the first variation of the distance on a curved surface. Mathlib has no curvature of a surface and no geodesics yet (§4.A).
+
+### S. Area Is Defect: Triangles, Polygons and Closed Surfaces (page 06)
+[Page 06](06_gauss_bonnet.html) puts the Gauss–Bonnet theorem to work: the angles of a geodesic triangle count the curvature inside it, on the sphere, in the hyperbolic plane and on a closed surface cut into polygons. From [`GaussBonnet.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/GaussBonnet.lean):
+
+```lean
+theorem halfplane_curvature (y : ℝ) (hy : y ≠ 0) :
+    ForceCurvature.gaussCurvConformal (1 / y ^ 2) 0 (-2 / y ^ 3) 0 (6 / y ^ 4) = -1
+theorem strip_area {c : ℝ} (hc : 0 < c) : ∫ y in Ioi c, 1 / y ^ 2 = 1 / c
+theorem area_one_ideal {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (h : α + β ≤ π) :
+    ∫ x in (-cos α)..(cos β), 1 / √(1 - x ^ 2) = π - α - β
+theorem ideal_triangle_area : ∫ x in (-1 : ℝ)..1, 1 / √(1 - x ^ 2) = π
+theorem defect_scaling (k α β γ : ℝ) (hk : k ≠ 0) :
+    -1 / k ^ 2 * (k ^ 2 * (π - α - β - γ)) = α + β + γ - π
+
+theorem lune_area (R α : ℝ) :
+    ∫ _φ in (0 : ℝ)..α, ∫ θ in (0 : ℝ)..π, R ^ 2 * sin θ = 2 * α * R ^ 2
+theorem girard {R A α β γ : ℝ}
+    (h : 2 * (2 * α * R ^ 2) + 2 * (2 * β * R ^ 2) + 2 * (2 * γ * R ^ 2) = 4 * π * R ^ 2 + 4 * A) :
+    A = R ^ 2 * (α + β + γ - π)
+
+theorem ideal_thin : arsinh 1 = log (1 + √2)
+theorem octagon_radius :
+    (cos (π / 8) / sin (π / 8)) ^ 2 = 3 + 2 * √2
+      ∧ (3 + 2 * √2 - 1) / (3 + 2 * √2 + 1) = √2 / 2
+theorem hurwitz_count (g : ℝ) : 4 * π * (g - 1) / (2 * (π / 42)) = 84 * (g - 1)
+
+theorem triangulation_count {V E F S C : ℝ} (faces : C + (π * (2 * E) - S) = 2 * π * F)
+    (vertices : S = 2 * π * V) : C = 2 * π * (V - E + F)
+theorem torus_total : ∫ _u in (0 : ℝ)..(2 * π), ∫ v in (0 : ℝ)..(2 * π), cos v = 0
+```
+
+The first five theorems are the hyperbolic plane on the map $y > 0$ with the metric $\frac{dx^2 + dy^2}{y^2}$. `halfplane_curvature` gives the factor $F = \frac{1}{y^2}$ and its derivatives $F_y = -\frac{2}{y^3}$, $F_{yy} = \frac{6}{y^4}$ to the function `gaussCurvConformal` of §3.L, the formula of [RP 35.1](35_dg_surfaces_curvature.html#rp-35-1), and gets $K = -1$. `strip_area` integrates the area element $\frac{dx\,dy}{y^2}$ up a vertical strip, with Mathlib's [`integral_Ioi_rpow_of_lt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/ImproperIntegrals.html#integral_Ioi_rpow_of_lt): the strip above the height $c$ reaches infinity and still has the area $\frac{dx}{c}$. `area_one_ideal` adds the strips above the unit half-circle between $x = -\cos\alpha$ and $x = \cos\beta$, where they fill a triangle with the angles $\alpha$, $\beta$ and a vertex at infinity:
+
+$$\int_{-\cos\alpha}^{\cos\beta}\frac{dx}{\sqrt{1 - x^2}} = \pi - \alpha - \beta$$
+
+The integrand is unbounded at $x = \pm 1$, so for $\alpha = 0$ or $\beta = 0$ the integral is improper. The proof needs the derivative of $\arcsin$ only inside the interval and its continuity at the ends ([`intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.html#intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le)), and the integrability follows from the sign of the derivative ([`intervalIntegral.intervalIntegrable_deriv_of_nonneg`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.html#intervalIntegral.intervalIntegrable_deriv_of_nonneg)). `ideal_triangle_area` is the case $\alpha = \beta = 0$, the ideal triangle of the area $\pi$. `defect_scaling` changes the unit: in the plane of the curvature $-\frac{1}{k^2}$ the area is $k^2(\pi - \alpha - \beta - \gamma)$, and the curvature times the area is again $\alpha + \beta + \gamma - \pi$, now a negative number.
+
+The next two theorems are the sphere of the radius $R$. `lune_area` integrates the area element $R^2\sin\theta\,d\theta\,d\varphi$ over a lune of the angle $\alpha$ and gets $2\alpha R^2$. `girard` is the count of [RP 06.1](06_gauss_bonnet.html#rp-06-1): the three pairs of lunes cover the sphere once, and the triangle $T$ with its antipodal triangle three times, so
+
+$$2\,(2\alpha + 2\beta + 2\gamma)\,R^2 = 4\pi R^2 + 4\,\lvert T\rvert \quad\Longrightarrow\quad \lvert T\rvert = R^2\,(\alpha + \beta + \gamma - \pi)$$
+
+`ideal_thin`, `octagon_radius` and `hurwitz_count` are three numbers of the page: the distance $\ln(1 + \sqrt2)$ from the top of a side of the ideal triangle to the other two sides; the size $\cosh R = \cot^2\frac{\pi}{8} = 3 + 2\sqrt2$ of the octagon with the angles $\frac{\pi}{4}$, with $\tanh^2\frac{R}{2} = \frac{\sqrt2}{2}$ for its vertices on Poincaré's disc; and Hurwitz's number $84(g - 1)$, the area $4\pi(g - 1)$ of a surface over the area $\frac{\pi}{21}$ of the smallest tile. `triangulation_count` is the count of [RP 06.2](06_gauss_bonnet.html#rp-06-2): with $C$ for the total curvature and $S$ for the sum of all the angles of the faces, $C + 2\pi E - S = 2\pi F$ and $S = 2\pi V$ give $C = 2\pi(V - E + F)$. `torus_total` is a closed surface on which both sides can be computed: $\int_0^{2\pi}\!\int_0^{2\pi}\cos v\,dv\,du = 0 = 2\pi\chi$.
+
+> 💡 **Worked example**: `triangulation_count` on the cube blown up onto the unit sphere, $V = 8$, $E = 12$, $F = 6$. Three faces meet at each vertex, so every angle is $\frac{2\pi}{3}$ and $S = 24\cdot\frac{2\pi}{3} = 16\pi = 2\pi V$. Each face is a quadrilateral with the excess $4\cdot\frac{2\pi}{3} - 2\pi = \frac{2\pi}{3}$, which is its area, so $C = 6\cdot\frac{2\pi}{3} = 4\pi$. Sanity check: $C + 2\pi E - S = 4\pi + 24\pi - 16\pi = 12\pi = 2\pi F$, and $2\pi(V - E + F) = 4\pi$ is the area of the sphere.
+
+> 💡 **Hint**: Lean checks integrals and counts here. The theorem that joins them is cited on page 06: Mathlib has no Gaussian curvature of a surface, no geodesic curvature of a curve and no Euler characteristic of a surface cut into polygons yet (§4.A). So the two sides of the Gauss–Bonnet formula are compared where both can be computed: on the sphere, on the torus and in the half-plane.
+
+### T. One Function Instead of All the Forces: the Action, a Symmetry and the Top (page 17)
+[Page 17](17_lagrangian_mechanics_inertia.html) derives the motion of a machine from one function, its Lagrangian: the action and its equation, a symmetry and the quantity it conserves, then the double pendulum, the rigid body and the top. From [`Lagrange.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Lagrange.lean):
+
+```lean
+theorem first_variation {m a b : ℝ} {q q' q'' η η' V' : ℝ → ℝ}
+    (hq' : ∀ t ∈ Set.uIcc a b, HasDerivAt q' (q'' t) t)
+    (hη : ∀ t ∈ Set.uIcc a b, HasDerivAt η (η' t) t)
+    (hq'' : ContinuousOn q'' (Set.uIcc a b)) (hη' : ContinuousOn η' (Set.uIcc a b))
+    (hV : ContinuousOn (fun t => V' (q t)) (Set.uIcc a b)) (ha : η a = 0) (hb : η b = 0) :
+    ∫ t in a..b, (m * q' t * η' t - V' (q t) * η t)
+      = -∫ t in a..b, (m * q'' t + V' (q t)) * η t
+theorem oscillator_second_variation {τ : ℝ} (hτ : τ ≠ 0) {k : ℕ} (hk : k ≠ 0) :
+    ∫ t in (0 : ℝ)..τ, ((k * π / τ * cos (k * π / τ * t)) ^ 2 - sin (k * π / τ * t) ^ 2) / 2
+      = τ / 4 * ((k * π / τ) ^ 2 - 1)
+theorem oscillator_window {τ : ℝ} (hτ : 0 < τ) : 0 < τ / 4 * ((π / τ) ^ 2 - 1) ↔ τ < π
+
+theorem noether_charge {ι : Type*} (s : Finset ι) {t : ℝ} {p ξ : ι → ℝ → ℝ} {F ξ' : ι → ℝ}
+    (hp : ∀ i ∈ s, HasDerivAt (p i) (F i) t) (hξ : ∀ i ∈ s, HasDerivAt (ξ i) (ξ' i) t)
+    (invariant : ∑ i ∈ s, (F i * ξ i t + p i t * ξ' i) = 0) :
+    HasDerivAt (fun u => ∑ i ∈ s, p i u * ξ i u) 0 t
+theorem areal_velocity {t f : ℝ} {x y x' y' x'' y'' : ℝ → ℝ}
+    (hx : HasDerivAt x (x' t) t) (hy : HasDerivAt y (y' t) t)
+    (hx' : HasDerivAt x' (x'' t) t) (hy' : HasDerivAt y' (y'' t) t)
+    (cx : x'' t = f * x t) (cy : y'' t = f * y t) :
+    HasDerivAt (fun s => x s * y' s - y s * x' s) 0 t
+
+theorem kinetic_det (m₁ m₂ l₁ l₂ Δ : ℝ) :
+    (m₁ + m₂) * l₁ ^ 2 * (m₂ * l₂ ^ 2) - (m₂ * l₁ * l₂ * cos Δ) ^ 2
+      = m₂ * l₁ ^ 2 * l₂ ^ 2 * (m₁ + m₂ * sin Δ ^ 2)
+theorem normal_modes :
+    (2 - √2) ^ 2 - 4 * (2 - √2) + 2 = 0 ∧ (2 + √2) ^ 2 - 4 * (2 + √2) + 2 = 0
+      ∧ (2 - 2 * (2 - √2)) - (2 - √2) * √2 = 0 ∧ (2 - 2 * (2 + √2)) - (2 + √2) * (-√2) = 0
+
+theorem block_moment (b c : ℝ) :
+    ∫ y in (-(b / 2))..(b / 2), ∫ z in (-(c / 2))..(c / 2), (y ^ 2 + z ^ 2)
+      = b * c * (b ^ 2 + c ^ 2) / 12
+theorem parallel_axis {ι : Type*} (s : Finset ι) (m x : ι → ℝ) (d : ℝ)
+    (hcm : ∑ k ∈ s, m k * x k = 0) :
+    ∑ k ∈ s, m k * (x k + d) ^ 2 = ∑ k ∈ s, m k * x k ^ 2 + (∑ k ∈ s, m k) * d ^ 2
+theorem tennis_racket {I₁ I₂ I₃ Ω : ℝ} (h0 : 0 < I₁) (h12 : I₁ < I₂) (h23 : I₂ < I₃)
+    (hΩ : Ω ≠ 0) :
+    0 < (I₂ - I₁) * (I₃ - I₂) * Ω ^ 2 / (I₁ * I₃)
+      ∧ (I₁ - I₂) * (I₃ - I₁) * Ω ^ 2 / (I₂ * I₃) < 0
+      ∧ (I₃ - I₁) * (I₂ - I₃) * Ω ^ 2 / (I₁ * I₂) < 0
+
+theorem steady_precession {I₁ G pψ θ Ω : ℝ} (hs : sin θ ≠ 0) :
+    sin θ * (pψ * Ω - I₁ * Ω ^ 2 * cos θ - G) = 0 ↔ I₁ * cos θ * Ω ^ 2 - pψ * Ω + G = 0
+theorem sleeping_top {I₁ I₃ G ω₃ : ℝ} (hI₁ : 0 < I₁) (hI₃ : 0 < I₃) (hG : 0 < G) (hω : 0 < ω₃) :
+    4 * I₁ * G < (I₃ * ω₃) ^ 2 ↔ 2 * √(I₁ * G) / I₃ < ω₃
+```
+
+The first three theorems are the action of one coordinate. `first_variation` takes $L = \frac12m\dot q^2 - V(q)$ and a variation $\eta$ that vanishes at both ends of $[a, b]$, and moves the derivative from $\eta$ to $\dot q$ with Mathlib's integration by parts ([`intervalIntegral.integral_mul_deriv_eq_deriv_mul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/IntervalIntegral/IntegrationByParts.html#intervalIntegral.integral_mul_deriv_eq_deriv_mul)); the boundary term is $m\,\dot q\,\eta$ at the two ends, which is zero:
+
+$$\int_a^b\big(m\,\dot q\,\dot\eta - V'(q)\,\eta\big)\,dt = -\int_a^b\big(m\,\ddot q + V'(q)\big)\,\eta\,dt$$
+
+The left side is the derivative of the action along $\eta$, and the right side tests Newton's equation against $\eta$. With its companion `stationary_of_newton` this is the theorem `RP_30_3` of §3.M, the computation behind [RP 30.3](30_qm_math_toolbox.html#rp-30-3). `oscillator_second_variation` integrates $\frac12(\dot\eta^2 - \eta^2)$ for $\eta = \sin\frac{k\pi t}{\tau}$ over $[0, \tau]$. The proof hands Lean an antiderivative, $\frac{w^2 - 1}{4}\,t + \frac{w^2 + 1}{8w}\sin 2wt$ with $w = \frac{k\pi}{\tau}$, lets it check the derivative and applies the fundamental theorem of calculus ([`intervalIntegral.integral_eq_sub_of_hasDerivAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.html#intervalIntegral.integral_eq_sub_of_hasDerivAt)); the sine at the upper end is $\sin 2k\pi = 0$ ([`Real.sin_nat_mul_pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.html#Real.sin_nat_mul_pi)). `oscillator_window` reads off the sign for $k = 1$: it is positive exactly for $\tau < \pi$, the time of the first conjugate point.
+
+`noether_charge` is the one line of calculus in Noether's theorem. Along a solution the momenta $p_i$ have the derivatives $F_i = \frac{\partial L}{\partial q_i}$; if the generator $\xi$ of a family of maps satisfies $\sum_i(F_i\xi_i + p_i\dot\xi_i) = 0$, which is the invariance of $L$ differentiated, then $\sum_ip_i\xi_i$ has the derivative zero. The proof is the product rule under a finite sum ([`HasDerivAt.fun_sum`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/Deriv/Add.html#HasDerivAt.fun_sum)). `areal_velocity` is the same law written out for a central field: if the acceleration is a multiple of the position, $x\dot y - y\dot x$ is constant, which is Kepler's second law.
+
+The next two theorems are the double pendulum. `kinetic_det` computes the determinant of its kinetic energy, read as a metric on the torus of the two angles: $m_2l_1^2l_2^2\,(m_1 + m_2\sin^2\Delta)$, which is positive, so the metric is Riemannian. `normal_modes` checks the two tones of equal masses on equal rods: $x = 2 \mp \sqrt2$ solve $x^2 - 4x + 2 = 0$, and the amplitudes $(1, \pm\sqrt2)$ solve the second row of the equation of the modes.
+
+`block_moment` integrates $y^2 + z^2$ over the cross-section of a block and gets $\frac{bc\,(b^2 + c^2)}{12}$; times the length $a$ and the density $\frac{M}{abc}$, that is the moment $\frac{M}{12}(b^2 + c^2)$. `parallel_axis` moves the axis by $d$ away from the centre of mass and finds the extra $Md^2$, for any finite set of point masses. `tennis_racket` gives the three signs behind the flip of a thrown book: for $I_1 < I_2 < I_3$ the square $\lambda^2$ of the rate at which a disturbance grows is positive about the middle axis and negative about the other two. `steady_precession` turns the condition $U'(\theta_0) = 0$ on the well of the top into the quadratic equation for the rate $\Omega$, and `sleeping_top` rewrites $(I_3\omega_3)^2 > 4I_1Mgh$ as a bound on the spin.
+
+> 💡 **Worked example**: `oscillator_second_variation` for $\tau = 2$ and $k = 1$: $w = \frac{\pi}{2}$ and $\frac{\tau}{4}(w^2 - 1) = \frac12\big(\frac{\pi^2}{4} - 1\big) = 0.734$, a minimum. For $\tau = 4$: $w = \frac{\pi}{4}$ and $\frac{\pi^2}{16} - 1 = -0.383$, a saddle. Sanity check: at $\tau = \pi$, $w = 1$ and the value is $0$, the border that `oscillator_window` states.
+
+> 💡 **Hint**: Lean checks the calculus of the lesson here: one integration by parts, one integral, derivatives and identities. The general theorem, that a path is stationary exactly when it solves the Euler–Lagrange equations, also needs the fundamental lemma, which Mathlib has ([`ae_eq_zero_of_integral_contDiff_smul_eq_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Distribution/AEEqOfIntegralContDiff.html#ae_eq_zero_of_integral_contDiff_smul_eq_zero)), and a derivative under the integral sign; Mathlib has no action of a Lagrangian, no Noether's theorem and no rigid body yet (§4.A).
+
+### U. Momenta as Coordinates: the Symplectic Form, the Bracket and the Fences of Quantization (page 18)
+[Page 18](18_hamiltonian_quantum_transition.html) trades the velocities of mechanics for momenta: the Legendre transformation, the symplectic form of phase space and the flows that keep it, the Poisson bracket, and Dirac's rule, which turns brackets into commutators, with the theorems that fence it. From [`Hamilton.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Hamilton.lean):
+
+```lean
+theorem legendre_kinetic {m : ℝ} (hm : 0 < m) (p : ℝ) :
+    IsGreatest (Set.range fun v : ℝ => p * v - m * v ^ 2 / 2) (p ^ 2 / (2 * m))
+theorem legendre_relativistic {m c v : ℝ} (hc : 0 < c) (hv : |v| < c) :
+    m * v / √(1 - v ^ 2 / c ^ 2) * v - (-(m * c ^ 2 * √(1 - v ^ 2 / c ^ 2)))
+        = m * c ^ 2 / √(1 - v ^ 2 / c ^ 2)
+      ∧ (m * c ^ 2 / √(1 - v ^ 2 / c ^ 2)) ^ 2
+        = (m * v / √(1 - v ^ 2 / c ^ 2)) ^ 2 * c ^ 2 + m ^ 2 * c ^ 4
+
+theorem symplectic_derivative {l R : Type*} [DecidableEq l] [Fintype l] [CommRing R]
+    (M S : Matrix (l ⊕ l) (l ⊕ l) R) (hS : Sᵀ = S) :
+    (J l R * S * M)ᵀ * J l R * M + Mᵀ * J l R * (J l R * S * M) = 0
+theorem hamiltonian_trace_zero {l : Type*} [DecidableEq l] [Fintype l]
+    (S : Matrix (l ⊕ l) (l ⊕ l) ℝ) (hS : Sᵀ = S) : trace (J l ℝ * S) = 0
+theorem plane_symplectic (M : Matrix (Fin 2) (Fin 2) ℝ) : Mᵀ * J₂ * M = M.det • J₂
+theorem volume_not_symplectic :
+    (Matrix.diagonal ![2, 1 / 2, 1, 1] : Matrix (Fin 4) (Fin 4) ℝ).det = 1
+      ∧ (Matrix.diagonal ![2, 1 / 2, 1, 1] : Matrix (Fin 4) (Fin 4) ℝ)ᵀ * J₄
+          * Matrix.diagonal ![2, 1 / 2, 1, 1] ≠ J₄
+
+def bracket (Dq Dp : Derivation R A A) (f g : A) : A := Dq f * Dp g - Dp f * Dq g
+theorem bracket_jacobi (comm : ∀ f, Dq (Dp f) = Dp (Dq f)) (f g h : A) :
+    bracket Dq Dp f (bracket Dq Dp g h) + bracket Dq Dp g (bracket Dq Dp h f)
+      + bracket Dq Dp h (bracket Dq Dp f g) = 0
+theorem poisson_theorem (comm : ∀ f, Dq (Dp f) = Dp (Dq f)) {F G H : A}
+    (hF : bracket Dq Dp F H = 0) (hG : bracket Dq Dp G H = 0) :
+    bracket Dq Dp (bracket Dq Dp F G) H = 0
+theorem canonical_bracket :
+    bracket (MvPolynomial.pderiv (0 : Fin 2)) (MvPolynomial.pderiv (1 : Fin 2))
+      (MvPolynomial.X 0 : MvPolynomial (Fin 2) ℝ) (MvPolynomial.X 1) = 1
+
+theorem action_angle_energy {m ω I : ℝ} (hm : 0 < m) (hω : 0 < ω) (hI : 0 ≤ I) (φ : ℝ) :
+    (√(2 * I * m * ω) * cos φ) ^ 2 / (2 * m) + m * ω ^ 2 * (√(2 * I / (m * ω)) * sin φ) ^ 2 / 2
+      = ω * I
+theorem orbit_area {m ω E : ℝ} (hm : 0 < m) (hω : 0 < ω) (hE : 0 ≤ E) :
+    π * (√(2 * E / (m * ω ^ 2)) * √(2 * m * E)) = 2 * π * E / ω
+
+theorem ccr_no_matrices {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
+    (Q P : Matrix n n ℂ) {c : ℂ} (h : Q * P - P * Q = c • (1 : Matrix n n ℂ)) : c = 0
+theorem ccr_power {A : Type*} [Ring A] {Q P c : A} (h : Q * P - P * Q = c) (hc : c * Q = Q * c)
+    (n : ℕ) : Q ^ (n + 1) * P - P * Q ^ (n + 1) = (n + 1) • (Q ^ n * c)
+theorem no_bounded_ccr {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] [Nontrivial A] (Q P : A) :
+    Q * P - P * Q ≠ 1
+theorem ccr_schrodinger {f : ℝ → ℂ} {f' : ℂ} {x : ℝ} (ħ : ℝ) (hf : HasDerivAt f f' x) :
+    (x : ℂ) * (-(Complex.I * ħ) * f') - -(Complex.I * ħ) * deriv (fun y : ℝ => (y : ℂ) * f y) x
+      = Complex.I * ħ * f x
+theorem robertson {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (A B : E →ₗ[ℂ] E)
+    (hA : ∀ x y, inner ℂ (A x) y = inner ℂ x (A y)) (hB : ∀ x y, inner ℂ (B x) y = inner ℂ x (B y))
+    (ψ : E) : ‖inner ℂ ψ (A (B ψ) - B (A ψ))‖ ≤ 2 * ‖A ψ‖ * ‖B ψ‖
+
+theorem quadratic_exact {A : Type*} [Ring A] {Q P c : A} (h : Q * P - P * Q = c)
+    (hQ : c * Q = Q * c) (hP : c * P = P * c) :
+    Q ^ 2 * P ^ 2 - P ^ 2 * Q ^ 2 = 2 • (c * (Q * P + P * Q))
+      ∧ Q ^ 2 * (Q * P + P * Q) - (Q * P + P * Q) * Q ^ 2 = 4 • (c * Q ^ 2)
+      ∧ (Q * P + P * Q) * P ^ 2 - P ^ 2 * (Q * P + P * Q) = 4 • (c * P ^ 2)
+theorem groenewold {A : Type*} [Ring A] {Q P c : A} (h : Q * P - P * Q = c)
+    (hQ : c * Q = Q * c) (hP : c * P = P * c) :
+    4 • (Q ^ 3 * P ^ 3 - P ^ 3 * Q ^ 3)
+      - 3 • ((Q ^ 2 * P + P * Q ^ 2) * (Q * P ^ 2 + P ^ 2 * Q)
+          - (Q * P ^ 2 + P ^ 2 * Q) * (Q ^ 2 * P + P * Q ^ 2))
+      = 12 • c ^ 3
+```
+
+The first two theorems are the Legendre transformation. `legendre_kinetic` states it as a greatest value ([`IsGreatest`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Order/Bounds/Defs.html#IsGreatest)): among the numbers $pv - \frac12mv^2$ the greatest is $\frac{p^2}{2m}$, taken at $v = \frac pm$; the proof is the inequality $(p - mv)^2 \ge 0$. `legendre_relativistic` computes $pv - L$ for $L = -mc^2\sqrt{1 - v^2/c^2}$ at the momentum $p = \frac{mv}{\sqrt{1 - v^2/c^2}}$: it is $\frac{mc^2}{\sqrt{1 - v^2/c^2}}$, and its square is $p^2c^2 + m^2c^4$.
+
+The next four are the symplectic form. `symplectic_derivative` and `hamiltonian_trace_zero` are the linear algebra of Liouville's theorem; the theorem `RP_30_4` of §3.M joins them, as the computation behind [RP 30.4](30_qm_math_toolbox.html#rp-30-4). If $\dot M = JSM$ with a symmetric $S$, then
+
+$$\frac{d}{dt}\big(M^TJM\big) = (JSM)^TJM + M^TJ\,(JSM) = M^TSM - M^TSM = 0$$
+
+by $J^T = -J$ and $J^2 = -I$ ([`Matrix.J_transpose`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/SymplecticGroup.html#Matrix.J_transpose), [`Matrix.J_squared`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/SymplecticGroup.html#Matrix.J_squared)), and the divergence $\operatorname{tr}(JS)$ of the field is zero, because a trace does not change under the transpose and under a cyclic shift of the factors ([`Matrix.trace_mul_comm`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Trace.html#Matrix.trace_mul_comm)). Mathlib's matrix [`Matrix.J`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/SymplecticGroup.html#Matrix.J) is the negative of the $J$ of page 18; both statements read the same for $J$ and for $-J$. That a matrix with $M^TJM = J$ has the determinant one is Mathlib's [`SymplecticGroup.det_eq_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/SymplecticGroup.html#SymplecticGroup.det_eq_one). `plane_symplectic` is the case of the plane, $M^TJM = (\det M)\,J$ for every $2\times2$ matrix: there, symplectic means area-preserving. `volume_not_symplectic` shows that for $n = 2$ this is no longer so: the matrix $\operatorname{diag}\big(2, \frac12, 1, 1\big)$ in the coordinates $(q_1, q_2, p_1, p_2)$ has the determinant one and does not keep the form.
+
+`bracket` is the Poisson bracket reduced to what the algebra needs: two derivations $D_q$, $D_p$ of a commutative ring ([`Derivation`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/Derivation/Basic.html#Derivation)) and $\{f, g\} = D_qf\,D_pg - D_pf\,D_qg$. `bracket_jacobi` proves Jacobi's identity from one hypothesis, $D_qD_p = D_pD_q$, which for partial derivatives is the symmetry of the second derivatives; the proof expands every term by Leibniz's rule ([`Derivation.leibniz`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/Derivation/Basic.html#Derivation.leibniz)), and the tactic `ring` cancels the products. `poisson_theorem` is its corollary: if $\{F, H\} = 0$ and $\{G, H\} = 0$, then $\{\{F, G\}, H\} = 0$, so the bracket of two conserved quantities is conserved. `canonical_bracket` computes $\{q, p\} = 1$ for polynomials in two variables, with Mathlib's partial derivatives ([`MvPolynomial.pderiv`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/MvPolynomial/PDeriv.html#MvPolynomial.pderiv)).
+
+`action_angle_energy` and `orbit_area` are the oscillator in the variables action and angle. With $q = \sqrt{\frac{2I}{m\omega}}\sin\varphi$ and $p = \sqrt{2Im\omega}\cos\varphi$ the energy $\frac{p^2}{2m} + \frac12m\omega^2q^2$ is $\omega I$, without the angle; and the orbit of the energy $E$, an ellipse with the half-axes $\sqrt{\frac{2E}{m\omega^2}}$ and $\sqrt{2mE}$, encloses the area $\frac{2\pi E}{\omega}$, which is $2\pi I$.
+
+The next five theorems are the step to quantum mechanics; the letter $c$ stands for $i\hbar$. `ccr_no_matrices`: if square matrices satisfy $QP - PQ = c\,\mathbf{1}$, then $c = 0$, because the trace of a commutator is zero ([`Matrix.trace_mul_comm`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Trace.html#Matrix.trace_mul_comm) again) and the trace of $c\,\mathbf{1}$ is $nc$. `ccr_power` proves by induction that $Q^{n+1}P - PQ^{n+1} = (n + 1)\,c\,Q^n$ in every ring in which $c$ commutes with $Q$, and `no_bounded_ccr` turns it into Wielandt's argument: in a normed algebra the relation $QP - PQ = \mathbf{1}$ has no solution, because the norm of the left side of the identity is at most $2\,\lVert Q^n\rVert\,\lVert Q\rVert\,\lVert P\rVert$, so either some power of $Q$ is zero, and then the identity makes the power before the first such one zero as well, or $n + 1 \le 2\,\lVert Q\rVert\,\lVert P\rVert$ for every $n$; neither is possible. `ccr_schrodinger` checks that the multiplication by $x$ and $-i\hbar\frac{d}{dx}$ do satisfy the relation, on a differentiable function. `robertson` is the inequality behind the uncertainty relation: for symmetric $A$ and $B$ the mean of their commutator is at most $2\,\lVert A\psi\rVert\,\lVert B\psi\rVert$ in absolute value, by the Cauchy–Schwarz inequality ([`norm_inner_le_norm`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Basic.html#norm_inner_le_norm)) used twice.
+
+`quadratic_exact` and `groenewold` are the last fence. For $Q^2$, $P^2$ and $QP + PQ$ the commutators are $c$ times the operators of the Poisson brackets, for example $Q^2P^2 - P^2Q^2 = 2c\,(QP + PQ)$ next to $\{q^2, p^2\} = 4qp$: on polynomials of degree two Dirac's rule is exact. One degree higher it cannot be exact. Classically $\frac19\{q^3, p^3\} = \frac13\{q^2p, qp^2\} = q^2p^2$, while, with $[A, B] = AB - BA$,
+
+$$4\,\big[Q^3, P^3\big] - 3\,\big[Q^2P + PQ^2,\ QP^2 + P^2Q\big] = 12\,c^3$$
+
+so the two operators that the rule gives for $q^2p^2$ differ by $\frac{c^2}{3} = -\frac{\hbar^2}{3}$. Both proofs bring every product of $Q$ and $P$ to one order with $PQ = QP - c$ and let the tactic `abel` compare the sums.
+
+> 💡 **Worked example**: `ccr_power` for $n = 1$ says $Q^2P - PQ^2 = 2c\,Q$. Take Schrödinger's operators and $f(x) = x$: $Q^2Pf = -i\hbar\,x^2$ and $PQ^2f = -i\hbar\,(x^3)' = -3i\hbar\,x^2$, so the difference is $2i\hbar\,x^2$, and $2c\,Qf = 2i\hbar\,x\cdot x$ is the same. Sanity check: for $n = 0$ the same function gives $QPf - PQf = -i\hbar\,x + 2i\hbar\,x = i\hbar\,x$, which is $cf$, the relation of `ccr_schrodinger`.
+
+> 💡 **Hint**: Lean checks the algebra of the lesson here: matrices, two commuting derivations and a ring with $QP - PQ = c$. The analysis is cited: the existence of the flow and the step from the linearized equation to Liouville's theorem, the theorem of Stone and von Neumann, and the step of Groenewold's argument that fixes the cubic operators. Poincaré's recurrence theorem is in Mathlib ([`MeasureTheory.Conservative.ae_mem_imp_frequently_image_mem`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Dynamics/Ergodic/Conservative.html#MeasureTheory.Conservative.ae_mem_imp_frequently_image_mem)), for conservative maps, among them every map that keeps a finite measure; what is missing is a Hamiltonian flow to apply it to (§4.A).
+
+### V. A Black Hole in One Variable: Schwarzschild's Vacuum, Orbits, Light and Kerr's Horizons (page 11)
+[Page 11](11_schwarzschild_kerr_relativity.html) derives Schwarzschild's metric from one ordinary differential equation and then computes with it: the horizon, the circular orbits and the last stable one, the turn of the perihelion, the photon sphere, the bending of light and the tide; for Kerr's rotating black hole it computes the horizons, the ergosurface and the rate at which the horizon turns. From [`Schwarzschild.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Schwarzschild.lean) and the second part of [`Kerr.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Kerr.lean):
+
+```lean
+theorem vacuum_solves (rs : ℝ) {r : ℝ} (hr : r ≠ 0) :
+    HasDerivAt (fun x : ℝ => x * (1 - rs / x)) 1 r
+theorem vacuum_unique {A : ℝ → ℝ} (h : ∀ r, 0 < r → HasDerivAt (fun x : ℝ => x * A x) 1 r) :
+    ∃ rs : ℝ, ∀ r, 0 < r → A r = 1 - rs / r
+theorem eddington_finkelstein {A T R : ℝ} (hA : A ≠ 0) :
+    -A * (T + R / A) ^ 2 + 2 * (T + R / A) * R = -A * T ^ 2 + R ^ 2 / A
+
+theorem effective_potential {GM c L r : ℝ} (hc : c ≠ 0) (hr : r ≠ 0) :
+    (1 - 2 * GM / c ^ 2 / r) * (c ^ 2 + L ^ 2 / r ^ 2) / 2
+      = c ^ 2 / 2 + (-GM / r + L ^ 2 / (2 * r ^ 2) - GM * L ^ 2 / (c ^ 2 * r ^ 3))
+noncomputable def V (l x : ℝ) : ℝ := -1 / (2 * x) + l ^ 2 / (2 * x ^ 2) - l ^ 2 / (2 * x ^ 3)
+theorem V_deriv (l : ℝ) {x : ℝ} (hx : x ≠ 0) :
+    HasDerivAt (V l) ((x ^ 2 - 2 * l ^ 2 * x + 3 * l ^ 2) / (2 * x ^ 4)) x
+theorem no_circular_orbit {l x : ℝ} (hl : l ^ 2 < 3) (hx : 0 < x) :
+    0 < x ^ 2 - 2 * l ^ 2 * x + 3 * l ^ 2
+theorem isco {l : ℝ} (hl : l ^ 2 = 3) (x : ℝ) : x ^ 2 - 2 * l ^ 2 * x + 3 * l ^ 2 = (x - 3) ^ 2
+theorem circular_momentum {l x : ℝ} (hx : 3 / 2 < x) :
+    x ^ 2 - 2 * l ^ 2 * x + 3 * l ^ 2 = 0 ↔ l ^ 2 = x ^ 2 / (2 * x - 3)
+theorem circular_stable {x : ℝ} (hx : 3 / 2 < x) : 3 * x / (2 * x - 3) < x ↔ 3 < x
+theorem circular_energy {l x : ℝ} (hx : 3 / 2 < x) (hl : l ^ 2 = x ^ 2 / (2 * x - 3)) :
+    1 + 2 * V l x = 2 * (x - 1) ^ 2 / (x * (2 * x - 3))
+theorem isco_energy {l : ℝ} (hl : l ^ 2 = 3) : 1 + 2 * V l 3 = 8 / 9
+theorem kepler_third {l x : ℝ} (hx : 3 / 2 < x) (hl : l ^ 2 = x ^ 2 / (2 * x - 3)) :
+    l ^ 2 / x ^ 4 * (1 - 1 / x) ^ 2 / (1 + 2 * V l x) = 1 / (2 * x ^ 3)
+
+theorem perihelion_residual (A e ω α μ φ : ℝ) :
+    -(A * e * ω ^ 2 * cos (ω * φ)) + A * (1 + e * cos (ω * φ)) - α
+        - 3 * μ * (A * (1 + e * cos (ω * φ))) ^ 2
+      = (A - α - 3 * μ * A ^ 2 * (1 + e ^ 2 / 2)) + A * e * (1 - ω ^ 2 - 6 * μ * A) * cos (ω * φ)
+        - 3 / 2 * μ * A ^ 2 * e ^ 2 * cos (2 * (ω * φ))
+theorem perihelion_advance {μ A : ℝ} (h0 : 0 ≤ μ * A) (h1 : 6 * (μ * A) ≤ 1 / 2) :
+    6 * π * (μ * A) ≤ 2 * π / √(1 - 6 * (μ * A)) - 2 * π
+      ∧ 2 * π / √(1 - 6 * (μ * A)) - 2 * π ≤ 6 * π * (μ * A) + 72 * π * (μ * A) ^ 2
+
+theorem photon_barrier {x : ℝ} (hx : 0 < x) : (1 - 1 / x) / x ^ 2 ≤ 4 / 27
+theorem bending_first_order (μ b φ : ℝ) :
+    -(μ / b ^ 2 * (2 * (cos φ ^ 2 - sin φ ^ 2))) + μ / b ^ 2 * (1 + cos φ ^ 2)
+      = 3 * μ * (sin φ / b) ^ 2
+theorem kretschmann {rs r : ℝ} (hr : r ≠ 0) :
+    4 * (2 * (2 * (rs / (2 * r ^ 3))) ^ 2 + 4 * (rs / (2 * r ^ 3)) ^ 2) = 12 * rs ^ 2 / r ^ 6
+
+theorem horizons {rs a : ℝ} (h : 4 * a ^ 2 ≤ rs ^ 2) (r : ℝ) :
+    r ^ 2 - rs * r + a ^ 2
+      = (r - (rs + √(rs ^ 2 - 4 * a ^ 2)) / 2) * (r - (rs - √(rs ^ 2 - 4 * a ^ 2)) / 2)
+theorem ergosurface {rs a : ℝ} (hrs : 0 ≤ rs) (h : 4 * a ^ 2 ≤ rs ^ 2) (θ : ℝ) :
+    ((rs + √(rs ^ 2 - 4 * a ^ 2 * cos θ ^ 2)) / 2) ^ 2 - rs * ((rs + √(rs ^ 2 - 4 * a ^ 2 * cos θ ^ 2)) / 2)
+        + a ^ 2 * cos θ ^ 2 = 0
+      ∧ (rs + √(rs ^ 2 - 4 * a ^ 2)) / 2 ≤ (rs + √(rs ^ 2 - 4 * a ^ 2 * cos θ ^ 2)) / 2
+      ∧ (rs + √(rs ^ 2 - 4 * a ^ 2 * cos θ ^ 2)) / 2 ≤ rs
+theorem horizon_rigid {rs a c r : ℝ} (hΔ : r ^ 2 - rs * r + a ^ 2 = 0) (hr : r ≠ 0) (hrs : rs ≠ 0)
+    (θ : ℝ) :
+    rs * r * a * c / ((r ^ 2 + a ^ 2) ^ 2 - a ^ 2 * (r ^ 2 - rs * r + a ^ 2) * sin θ ^ 2)
+      = a * c / (rs * r)
+theorem psi2_parts {r u : ℝ} (h : r ≠ 0 ∨ u ≠ 0) :
+    1 / ((r : ℂ) - u * Complex.I) ^ 3
+      = ((r * (r ^ 2 - 3 * u ^ 2) : ℝ) + (u * (3 * r ^ 2 - u ^ 2) : ℝ) * Complex.I)
+          / ((r ^ 2 + u ^ 2 : ℝ) : ℂ) ^ 3
+```
+
+The first three statements are the part of Schwarzschild's theorem that is calculus. For the static metric $-A\,c^2dt^2 + \frac{dr^2}{A} + r^2d\Omega^2$ the vacuum equation is $(rA)' = 1$. `vacuum_solves` checks that $A = 1 - \frac{r_s}{r}$ solves it ([`HasDerivAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/Deriv/Basic.html#HasDerivAt)), and `vacuum_unique` that every solution on $r > 0$ has this form with one constant: the function $rA - r$ has the derivative zero on a half-line, and such a function is constant ([`IsOpen.is_const_of_deriv_eq_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/MeanValue.html#IsOpen.is_const_of_deriv_eq_zero)). `eddington_finkelstein` is the identity behind the coordinates in which the horizon is regular,
+
+$$-A\,\Big(T + \frac RA\Big)^2 + 2\,\Big(T + \frac RA\Big)R = -A\,T^2 + \frac{R^2}{A}$$
+
+with $T$ and $R$ for $c\,dt$ and $dr$: with $dv = T + \frac RA$ the left side is $-A\,dv^2 + 2\,dv\,dr$, a form whose coefficients stay finite at $A = 0$.
+
+The next block is the motion in the potential `V`, in the units $r_s = c = 1$. `effective_potential` is the algebra that turns the normalization of the velocity into Newton's energy equation with one more term. `V_deriv` computes the derivative, and the circular orbits are the roots of its numerator $x^2 - 2\ell^2x + 3\ell^2$. There is none for $\ell^2 < 3$ (`no_circular_orbit`: the numerator is $(x - \ell^2)^2 + \ell^2\,(3 - \ell^2)$); for $\ell^2 = 3$ there is a double root at $x = 3$ (`isco`); and a circle of a given radius $x > \frac32$ needs exactly $\ell^2 = \frac{x^2}{2x - 3}$ (`circular_momentum`), being the outer root for $x > 3$ (`circular_stable`). `circular_energy`, `isco_energy` and `kepler_third` give the energy $\frac{E^2}{c^4} = \frac{2\,(x - 1)^2}{x\,(2x - 3)}$, its value $\frac89$ on the last stable orbit, and Kepler's third law $\big(\frac{d\varphi}{dt}\big)^2 = \frac{1}{2x^3}$. The same radius, $6$ in the units $\frac{GM}{c^2}$, is `isco_schwarzschild` of §3.J, reached there from the formula for Kerr's black hole.
+
+`perihelion_residual` puts $u = A\,(1 + e\cos\omega\varphi)$ into the equation of the orbit, written as $u'' + u - \alpha - 3\mu u^2$ with $\alpha = \frac{GM}{L^2}$ and $\mu = \frac{GM}{c^2}$, and sorts the result by frequencies:
+
+$$\Big(A - \alpha - 3\mu A^2\big(1 + \tfrac{e^2}{2}\big)\Big) + Ae\,\big(1 - \omega^2 - 6\mu A\big)\cos\omega\varphi - \tfrac32\,\mu A^2e^2\cos2\omega\varphi$$
+
+The middle term, the one in resonance, vanishes exactly for $\omega^2 = 1 - 6\mu A$: this is the method of Lindstedt and Poincaré. `perihelion_advance` then encloses the turn $\frac{2\pi}{\omega} - 2\pi$ of the perihelion between $6\pi\mu A$ and $6\pi\mu A + 72\pi\,(\mu A)^2$, from the bounds $1 + \frac x2 \le \frac{1}{\sqrt{1 - x}} \le 1 + \frac x2 + x^2$ for $0 \le x \le \frac12$ (`inv_sqrt_bounds`).
+
+`photon_barrier`: the potential $\frac{1}{x^2}\big(1 - \frac1x\big)$ of a light ray never exceeds $\frac{4}{27}$, its value at $x = \frac32$; the proof is the identity $\frac{4}{27}x^2 - \big(1 - \frac1x\big) = \frac{(2x - 3)^2\,(x + 3)}{27x}$. Hence the photon sphere and $b_c = \frac{3\sqrt3}{2}\,r_s$, which `photon_sphere` of §3.L finds as the waist of the optical surface. `bending_first_order` checks that $\frac{\mu}{b^2}\,(1 + \cos^2\varphi)$ solves the equation of the first order, $u_1'' + u_1 = 3\mu\,\frac{\sin^2\varphi}{b^2}$, from which the deflection $\frac{4\mu}{b}$ is read. `kretschmann` adds the squares of the six sectional curvatures $2\kappa, 2\kappa, -\kappa, -\kappa, -\kappa, -\kappa$ of `tidal` (§3.K), with $\kappa = \frac{r_s}{2r^3}$ and each counted four times, to $\frac{12\,r_s^2}{r^6}$.
+
+The last four statements are Kerr's metric. `horizons` factors $\Delta = r^2 - r_sr + a^2$ into $(r - r_+)(r - r_-)$ when $2a \le r_s$; `ergosurface` checks that $r_E(\theta)$ solves $r^2 - r_sr + a^2\cos^2\theta = 0$ and lies between $r_+$ and $r_s$; `horizon_rigid` shows that on $\Delta = 0$ the rate of dragging $\frac{r_s\,r\,a\,c}{(r^2 + a^2)^2 - a^2\Delta\sin^2\theta}$ is $\frac{ac}{r_sr}$, the same at every latitude; and `psi2_parts` splits $\frac{1}{(r - iu)^3}$, the function in Weyl's scalar with $u = a\cos\theta$, into its real and imaginary parts.
+
+> 💡 **Worked example**: `circular_energy` at $x = 6$: $\ell^2 = \frac{36}{9} = 4$ and $\frac{E^2}{c^4} = \frac{2\cdot25}{6\cdot9} = \frac{25}{27}$, so $E = 0.962\,c^2$. Sanity check: directly from `V`, $1 + \frac{2V}{c^2} = 1 - \frac16 + \frac{4}{36} - \frac{4}{216} = \frac{25}{27}$; this is the orbit of $\ell = 2$ in the first figure of page 11.
+
+> 💡 **Hint**: Lean checks here the calculus and the algebra that remain once the geometry has been reduced to functions of one variable. That the two metrics solve Einstein's equation is not checked: Mathlib has no Lorentzian metric and no curvature tensor (§4.A), so the script of the figures of page 11 recomputes their Ricci tensors numerically, and the page cites Birkhoff's theorem and the theorems of uniqueness.
+
 ---
 
 ## 🚧 4. The Frontier: What Is Not Formalized Yet
@@ -679,12 +1252,19 @@ A search of the installed Mathlib for the central concepts of this site, under s
 * **Parallel transport, holonomy and Killing fields** ([page 59](59_mirrors_transport_lie_riemann.html)), $\nabla_{\dot\gamma}V = 0$ along a curve $\gamma$ and $\mathcal{L}_Xg = 0$: on `CovariantDerivative`, `VectorField.mlieBracket` and integral curves; the Wilson loop of [page 60](60_torsion_defects_strong_sources.html) is the trace of a holonomy.
 * **The Lorentz group and the hyperbolic space of velocities** ([page 61](61_hyperbolic_reflections_born_oppenheimer.html)), with the hyperboloid model, horospheres and the angle of parallelism $\Pi(x) = 2\arctan e^{-x}$: on the half-plane model [`UpperHalfPlane`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Basic.html#UpperHalfPlane) and its isometries, which Mathlib has; creation and annihilation operators and the adiabatic theorem are missing as well.
 * **Normal coordinates, Regge's piecewise flat spaces and spectral triples** ([page 62](62_quantum_first_mirrors_fields_gravity.html)): the first two wait for the curvature tensor; for the Tomita–Takesaki theory behind the Bisognano–Wichmann theorem Mathlib has a first step, [`StandardSubspace`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/StandardSubspace.html#StandardSubspace), with the Tomita conjugation still on its list of things to do.
-* **Lorentzian metrics, Jacobi's metric and bundles with a connection** ([page 63](63_force_fields_curvature_relativity.html)): a metric tensor in Mathlib is positive definite ([`IsRiemannianManifold`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/Riemannian/Basic.html#IsRiemannianManifold)), so spacetime, Einstein's equation and Raychaudhuri's equation $\frac{d\theta}{d\tau} = -\frac{\theta^2}{3} - \sigma^2 - c^2\,\mathrm{Ric}(u, u)$ cannot be stated yet; Jacobi's theorem, that orbits of energy $E$ are geodesics of $2m(E - V)\lvert dx\rvert^2$, waits for geodesics; and Kaluza–Klein theory needs a connection on a principal bundle, where Mathlib has fibre bundles ([`FiberBundle`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/FiberBundle/Basic.html#FiberBundle)) and no principal ones.
+* **Lorentzian metrics, Jacobi's metric and bundles with a connection** ([page 63](63_force_fields_curvature_relativity.html)): a metric tensor in Mathlib is positive definite ([`IsRiemannianManifold`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/Riemannian/Basic.html#IsRiemannianManifold)), so spacetime, Einstein's equation and Raychaudhuri's equation $\frac{d\theta}{d\tau} = -\frac{\theta^2}{3} - \sigma^2 - c^2\,\mathrm{Ric}(u, u)$ cannot be stated yet, nor can the theorem that the metrics of Schwarzschild and Kerr solve Einstein's equation ([page 11](11_schwarzschild_kerr_relativity.html); §3.V checks their calculus); Jacobi's theorem, that orbits of energy $E$ are geodesics of $2m(E - V)\lvert dx\rvert^2$, waits for geodesics; and Kaluza–Klein theory needs a connection on a principal bundle, where Mathlib has fibre bundles ([`FiberBundle`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/FiberBundle/Basic.html#FiberBundle)) and no principal ones.
+* **Horocycles, equidistant curves and geodesic curvature** ([page 64](64_ehg_epicycles_epispheres.html)), the curves with $\kappa_g = 1$ and $\kappa_g = \tanh d$ next to the circle with $\kappa_g = \coth r$: on the half-plane model, where Mathlib already proves that a hyperbolic circle is a Euclidean circle ([`UpperHalfPlane.image_coe_sphere`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.html#UpperHalfPlane.image_coe_sphere)); the geodesic curvature of a curve on a surface waits for a covariant derivative along a curve, and the curvature of a surface for the curvature tensor.
+* **The disc, Klein's disc and the hyperboloid as models of the hyperbolic plane** ([page 02](02_poincare_curves.html)): on the half-plane model, whose distance and isometries Mathlib has ([`UpperHalfPlane.cosh_dist`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.html#UpperHalfPlane.cosh_dist)); the unit disc [`Complex.UnitDisc`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UnitDisc/Basic.html#Complex.UnitDisc) has no hyperbolic metric yet, so the passages between the models, which `Models.lean` checks as formulas, cannot be stated there as isometries of metric spaces.
 * **Mean curvature and minimal surfaces** ([page 37](37_dg_variations_willmore.html)), the soap films with $H = \frac{\kappa_1 + \kappa_2}{2} = 0$: on derivatives of maps into $\mathbb{R}^3$ and the inner product.
-* **The Gauss–Bonnet theorem** ([page 36](36_dg_gauss_bonnet_closed.html)), $\iint_M K\,dA = 2\pi\chi(M)$ for a closed surface: on the curvature tensor and an area measure on surfaces, both still missing; its discrete version with angle defects could start from the angle sum of a triangle, [`EuclideanGeometry.angle_add_angle_add_angle_eq_pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Euclidean/Triangle.html#EuclideanGeometry.angle_add_angle_add_angle_eq_pi).
+* **The Gauss–Bonnet theorem** (pages [06](06_gauss_bonnet.html) and [36](36_dg_gauss_bonnet_closed.html)), $\iint_M K\,dA = 2\pi\chi(M)$ for a closed surface: on the curvature tensor and an area measure on surfaces, both still missing; its discrete version with angle defects could start from the angle sum of a triangle, [`EuclideanGeometry.angle_add_angle_add_angle_eq_pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Euclidean/Triangle.html#EuclideanGeometry.angle_add_angle_add_angle_eq_pi).
 * **The residue theorem** ([page 39](39_residues_contours.html)), $\oint_\gamma f\,dz = 2\pi i\sum_k n(\gamma, z_k)\operatorname{Res}(f, z_k)$: on poles, [`MeromorphicAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Basic.html#MeromorphicAt) and their order [`meromorphicOrderAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Order.html#meromorphicOrderAt), and on `circleIntegral`. Laurent series exist only as formal series, [`LaurentSeries`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/LaurentSeries.html#LaurentSeries), and single residues are stated as limits, such as [`riemannZeta_residue_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/RiemannZeta.html#riemannZeta_residue_one): $(s - 1)\,\zeta(s) \to 1$ as $s \to 1$.
 * **Morse theory** ([page 45](45_energy_landscapes_morse.html)), with the Morse lemma $f = f(p) - \sum_{i \le k}x_i^2 + \sum_{i > k}x_i^2$: on Fréchet derivatives and the fact that the derivative vanishes at a minimum, [`IsLocalMin.hasFDerivAt_eq_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/LocalExtr/Basic.html#IsLocalMin.hasFDerivAt_eq_zero).
 * **The linking number** ([page 48](48_dna_ribbons_linking.html)), $Lk(\gamma_1, \gamma_2) = \frac{1}{4\pi}\oint\oint\frac{(\gamma_1 - \gamma_2)\cdot(d\gamma_1\times d\gamma_2)}{\lvert\gamma_1 - \gamma_2\rvert^3}$: on the cross product and integrals along curves.
+* **The classification of closed surfaces** ([page 10](10_topological_gluing.html)), with connected sums, orientation covers and the Euler characteristic $V - E + F$ of a space cut into cells: on CW complexes, [`Topology.CWComplex`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/CWComplex/Classical/Basic.html#Topology.CWComplex), and on the Euler characteristic of a complex of modules, [`HomologicalComplex.eulerChar`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Homology/EulerCharacteristic.html#HomologicalComplex.eulerChar), which Mathlib has; the cellular homology that would join the two is missing.
+* **Graphs drawn on a surface** ([page 09](09_map_coloring.html)), with Euler's formula for a connected plane graph, the Jordan curve theorem behind it, the five-colour theorem, the four-colour theorem and Heawood's bound: on graphs and their colourings, [`SimpleGraph.Colorable`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html#SimpleGraph.Colorable), which Mathlib has; planar graphs stand on the list of things to do in the same file, and in the status list of the "1000+ theorems" project the Jordan curve theorem and the five-colour and four-colour theorems have no declaration.
+* **Self-similar sets and space-filling curves** ([page 05](05_fractals.html) and [page 44](44_mapping_sphere_s2.html)), with the theorem of Moran and Hutchinson, the value $\frac{\ln 2}{\ln 3}$ for Cantor's set and Hilbert's curve as a continuous map of the segment onto the square: on the Hausdorff dimension [`dimH`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/MetricSpace/HausdorffDimension.html#dimH) and on the set [`cantorSet`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/Instances/CantorSet.html#cantorSet), which Mathlib has side by side; it also proves that every nonempty compact metric space, the square among them, is a continuous image of Cantor's set ([`exists_nat_bool_continuous_surjective_of_compact`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/MetricSpace/HausdorffAlexandroff.html#exists_nat_bool_continuous_surjective_of_compact)), but it has no such map from a segment, and no box dimension or topological dimension.
+* **The action of a Lagrangian, Noether's theorem and the rigid body** ([page 17](17_lagrangian_mechanics_inertia.html)), with the Euler–Lagrange equations $\frac{d}{dt}\frac{\partial L}{\partial\dot q_i} = \frac{\partial L}{\partial q_i}$ and the tensor of inertia $I_{ij} = \int(\lvert x\rvert^2\delta_{ij} - x_ix_j)\,dm$: on the fundamental lemma of the calculus of variations, [`ae_eq_zero_of_integral_contDiff_smul_eq_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Distribution/AEEqOfIntegralContDiff.html#ae_eq_zero_of_integral_contDiff_smul_eq_zero), on integration by parts and on Lagrange multipliers for finitely many constraints in a Banach space, [`IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/LagrangeMultipliers.html#IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt), which Mathlib has; a functional on a space of paths with its first variation is not there yet, so `Lagrange.lean` checks the computation for one coordinate.
+* **Phase space: the Legendre transformation, Poisson brackets and symplectic manifolds** ([page 18](18_hamiltonian_quantum_transition.html)), with Hamilton's equations $\dot q_i = \frac{\partial H}{\partial p_i}$, $\dot p_i = -\frac{\partial H}{\partial q_i}$, the bracket $\{F, G\} = \sum_i\big(\frac{\partial F}{\partial q_i}\frac{\partial G}{\partial p_i} - \frac{\partial F}{\partial p_i}\frac{\partial G}{\partial q_i}\big)$ and Liouville's theorem: on the group of symplectic matrices, [`Matrix.symplecticGroup`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/SymplecticGroup.html#Matrix.symplecticGroup), on derivations of a ring, [`Derivation`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/Derivation/Basic.html#Derivation), and on integral curves of vector fields, [`IsMIntegralCurve`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/IntegralCurve/Basic.html#IsMIntegralCurve), which Mathlib has; the convex conjugate of a function, a symplectic form on a manifold with the Hamiltonian field of a function, and the canonical commutation relations with the theorem of Stone and von Neumann are not there yet, so `Hamilton.lean` checks the algebra: matrices, two commuting derivations and a ring with $QP - PQ = c$.
 
 Mathlib keeps its own record. In the status list of the "1000+ theorems" project that ships with the installed version, the Gauss–Bonnet theorem, the residue theorem, Gauss's Theorema Egregium and Euler's polyhedron formula still have no Mathlib declaration, which is why `twelve_pentagons` takes Euler's formula as a hypothesis. The Mathlib repository also keeps wanted results that are stated but not proved (`proof_wanted`), among them the three-dimensional Poincaré conjecture, proved by Perelman ([page 08](08_perelman_poincare.html)).
 
@@ -737,6 +1317,7 @@ lake build
 | Circle integral | $\oint\frac{dz}{z - w} = 2\pi i$ | the seed of winding numbers and residues |
 | Basel problem | $\zeta(2) = \frac{\pi^2}{6}$ | number theory meets π |
 | `RiemannHypothesis` | $\zeta(s) = 0 \Rightarrow \operatorname{Re}s = \frac12$ for non-trivial zeros | a definition nobody has proved |
+| Reference Point | `RP_59_1`: $2\pi - 2\pi\cos\theta = \int_0^\theta 2\pi\sin u\,du$ | one checked theorem for each statement that carries physics |
 | Frontier | $R(X, Y)Z = \nabla_X\nabla_Y Z - \nabla_Y\nabla_X Z - \nabla_{[X, Y]}Z$ | built on existing pieces, not yet written |
 
 ---
@@ -750,16 +1331,16 @@ lake build
 * Which three ingredients define the Levi-Civita connection in Mathlib, and which condition uses which? — *A covariant derivative on the tangent bundle; the Lie bracket, used by torsion-freeness $\nabla_X Y - \nabla_Y X = [X, Y]$; and the Riemannian metric, used by compatibility $X\langle Y, Z\rangle = \langle\nabla_X Y, Z\rangle + \langle Y, \nabla_X Z\rangle$.*
 * Read aloud `theorem coinFisher_eq (p : ℝ) (h0 : 0 < p) (h1 : p < 1) : coinFisher p = 1 / (p * (1 - p))`, then evaluate it at $p = 0.9$. — *"For every real $p$ with $0 < p$ and $p < 1$, the Fisher information of a coin that shows heads with probability $p$ equals $\frac{1}{p(1 - p)}$." At $p = 0.9$ it is $\frac{1}{0.9\cdot 0.1} \approx 11.1$.*
 
-> 🔗 **Connections on this site**: [Plane curves & winding numbers](33_dg_plane_curves.html) · [Soap films & Willmore surfaces](37_dg_variations_willmore.html) · [Covariant derivative & Riemann tensor](38_dg_covariant_riemann.html) · [Residues & contour integrals](39_residues_contours.html) · [The Riemann zeta function](40_riemann_zeta.html) · [Quaternions & octonions](42_quaternions_octonions.html) · [Mapping the sphere](44_mapping_sphere_s2.html) · [Discrete differential geometry](46_discrete_geometry.html) · [Information geometry](47_information_geometry.html) · [Map of the bridges](43_bridges_map.html).
+> 🔗 **Connections on this site**: [Plane curves & winding numbers](33_dg_plane_curves.html) · [Soap films & Willmore surfaces](37_dg_variations_willmore.html) · [Covariant derivative & Riemann tensor](38_dg_covariant_riemann.html) · [Residues & contour integrals](39_residues_contours.html) · [The Riemann zeta function](40_riemann_zeta.html) · [Quaternions & octonions](42_quaternions_octonions.html) · [Mapping the sphere](44_mapping_sphere_s2.html) · [Discrete differential geometry](46_discrete_geometry.html) · [Information geometry](47_information_geometry.html) · [The Bridge](43_bridges_map.html).
 
-> ➕ **More small theorems**: two mirrors make a rotation, the half angle of spin and Grover's step in [Reflections, Spin & Quantum Jumps](57_reflections_spin_quantum_jumps.html); Jacobi's equation and the circle comparison of the model spaces in [The ε-Ball: Local Curvature, Quantum & Gravity](58_local_curvature_quantum_gravity.html); point mirrors as parallel transport and the mirror that forces $\nabla R = 0$ in [Count the Mirrors: Transport & Curvature](59_mirrors_transport_lie_riemann.html); the disclination dipole and the Burgers vector in [Torsion: Defects, Spacetime & Strong Sources](60_torsion_defects_strong_sources.html); hyperbolic mirrors, the Wigner angle, Bogoliubov pairs and Kato's generator in [Hyperbolic Mirrors: Boosts, Quanta & Born–Oppenheimer](61_hyperbolic_reflections_born_oppenheimer.html); commuting mirrors, the vacuum with two signs of curvature, the mirrors of colour and the Planck length in [Quantum-First Geometry: Mirrors, Fields & Gravity](62_quantum_first_mirrors_fields_gravity.html); Jacobi's metric with Kepler's three signs, Raychaudhuri's focusing, the optical curvature and the Lorentz force from five dimensions in [Force Fields as Curvature: Orbits, Focusing & Kaluza–Klein](63_force_fields_curvature_relativity.html); three values of the innermost stable orbit in [Pulsars & Kerr Observables](12_pulsars_kerr_observables.html).
+> ➕ **More small theorems**: two mirrors make a rotation, the half angle of spin and Grover's step in [Reflections, Spin & Quantum Jumps](57_reflections_spin_quantum_jumps.html); Jacobi's equation and the circle comparison of the model spaces in [The ε-Ball: Local Curvature, Quantum & Gravity](58_local_curvature_quantum_gravity.html); point mirrors as parallel transport and the mirror that forces $\nabla R = 0$ in [Count the Mirrors: Transport & Curvature](59_mirrors_transport_lie_riemann.html); the disclination dipole and the Burgers vector in [Torsion: Defects, Spacetime & Strong Sources](60_torsion_defects_strong_sources.html); hyperbolic mirrors, the Wigner angle, Bogoliubov pairs and Kato's generator in [Hyperbolic Mirrors: Boosts, Quanta & Born–Oppenheimer](61_hyperbolic_reflections_born_oppenheimer.html); commuting mirrors, the vacuum with two signs of curvature, the mirrors of colour and the Planck length in [Quantum-First Geometry: Mirrors, Fields & Gravity](62_quantum_first_mirrors_fields_gravity.html); Jacobi's metric with Kepler's three signs, Raychaudhuri's focusing, the optical curvature and the Lorentz force from five dimensions in [Force Fields as Curvature: Orbits, Focusing & Kaluza–Klein](63_force_fields_curvature_relativity.html); plane sections, the law of the tangent and the chord and the chord laws of the three epispheres in [Curves and Surfaces from Mirrors](64_ehg_epicycles_epispheres.html); four maps of the hyperbolic plane with one distance, and the matrices of determinant $1$ as its motions, in [Poincaré's Models: Four Maps of the Hyperbolic Plane](02_poincare_curves.html); three values of the innermost stable orbit in [Pulsars & Kerr Observables](12_pulsars_kerr_observables.html).
 </script>
 
 <!-- ======================= СРПСКИ (ћирилица) ======================= -->
 <script type="text/markdown" data-lang="sr">
 # 🔷 Lean: повезивање појмова мапом коју проверава рачунар
 
-> 🧭 **Део V · Мостови** — како асистент за доказивање Lean и његова библиотека Mathlib претварају везе између појмова овог сајта у проверене дефиниције и теореме, и где је мапа још празна. Почните од [мапе мостова](43_bridges_map.html).
+> 🧭 **[Додаци](index.html#ch-appendices)** — како асистент за доказивање Lean и његова библиотека Mathlib претварају везе између појмова овог сајта у проверене дефиниције и теореме, и где је мапа још празна.
 
 Овај сајт стално понавља „ово је иста идеја као оно“: број намотаја броји резидууме, исечак који недостаје јесте кривина, Леви-Чивитина (Levi-Civita) конексија одлучује шта значи „право“. **Lean** је програмски језик и асистент за доказивање у коме таква реченица престаје да буде стилска фигура: један појам је или дефинисан помоћу другог, или везу исказује теорема, а мали програм проверава сваки корак. Ова страница показује како се тврђење чита у Lean-у, три начина на која његова библиотека **Mathlib** повезује појмове (уз две мапе појмова израчунате из самог Mathlib-а), мале теореме доказане за овај сајт и границу: шта од онога што сајт користи још није формализовано.
 
@@ -1017,7 +1598,7 @@ example : RiemannHypothesis ↔
 
 ## 🛠️ 3. Мале теореме доказане за овај сајт
 
-Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи петнаест кратких Lean датотека које исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 26. децембра 2026. У супротном смеру, свако поглавље овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
+Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи двадесет пет кратких Lean датотека, а све оне исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 27. децембра 2026. У супротном смеру, свака лекција овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
 
 ### А. Дванаест петоуглова и фудбалска лопта (странице 44 и 46)
 Поред теореме из §1, коришћене на [страници 44](44_mapping_sphere_s2.html) и [страници 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) проверава фудбалску лопту:
@@ -1396,6 +1977,579 @@ $$K = -\frac{1}{2F}\,\Delta\ln F$$
 
 > 💡 **Савет**: Lean проверава анализу и алгебру. То да су орбите геодезијске линије Јакобијеве метрике и да материја задовољава Ајнштајнову једначину јесу улази: јављају се као дефиниције и претпоставке, а не као теореме.
 
+### Л. Ослонци: по једна теорема за сваки (страница 43)
+Курс качи своју физику о кратак списак именованих тврђења математичке кичме, о **ослонце**; [Мост](43_bridges_map.html) је њихова мапа. Датотека [`ReferencePoints.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) исказује сваки од њих као једну теорему `RP_NN_k`, названу по његовом броју `NN.k`, и доказује је из лема осталих одељака, па једно покретање наредбе `lake build` проверава цео списак. Две од њих:
+
+```lean
+theorem RP_53_2 {G : Type*} [AddCommGroup G] :
+    (∀ α β : ℝ, Reflections.reflMat β * Reflections.reflMat α = Reflections.rotMat (2 * (β - α))) ∧
+    (∀ a b x : G, Equiv.pointReflection b (Equiv.pointReflection a x) = x + 2 • (b - a)) ∧
+    (∀ (d : ℝ) (x : Fin 3 → ℝ),
+      HyperbolicQuantum.lineMirror ![sinh d, cosh d, 0] (HyperbolicQuantum.lineMirror ![0, 1, 0] x)
+        = (HyperbolicQuantum.boostX (2 * d)).mulVec x) :=
+  ⟨Reflections.reflMat_mul, Transport.pointRefl_comp, HyperbolicQuantum.lineMirror_lineMirror⟩
+
+theorem RP_59_1 (θ : ℝ) :
+    (∀ s : ℝ, HasDerivAt (fun s => sin (cos θ * s)) (cos θ * cos (cos θ * s)) s ∧
+      HasDerivAt (fun s => cos (cos θ * s)) (-cos θ * sin (cos θ * s)) s) ∧
+    2 * π - 2 * π * cos θ = ∫ u in (0 : ℝ)..θ, 2 * π * sin u :=
+  ⟨fun s => Transport.latitude_transport θ s, Transport.holonomy_eq_cap_area θ⟩
+```
+
+`RP_53_2` је [ослонац 53.2](53_ehg_congruence_pencils_bundles.html#rp-53-2), два огледала чине кретање, у три модела одједном. У еуклидској равни огледала под угловима $\alpha$ и $\beta$ дају ротацију за $2(\beta - \alpha)$; у свакој комутативној групи огледала у тачкама $x \mapsto 2a - x$ и $x \mapsto 2b - x$ дају транслацију за $2(b - a)$; у хиперболоидном моделу хиперболичке равни два огледала у правама на растојању $d$ дуж заједничке нормале дају буст рапидитета $2d$. `RP_59_1` је [ослонац 59.1](59_mirrors_transport_lie_riemann.html#rp-59-1) на јединичној сфери, дуж упоредника на коширини $\theta$: његова прва половина каже да вектор са компонентама $(\sin(s\cos\theta), \cos(s\cos\theta))$ у реперу који показује на југ и на исток решава једначине паралелног преноса, а друга да је угао после једног круга површина поларне капе:
+
+$$2\pi - 2\pi\cos\theta = \int_0^\theta 2\pi\sin u\,du$$
+
+Табела наводи све ослонце, њих двадесет један. Алат `tools/refpoints.py` је рачуна из оквира на страницама и из Lean датотеке и успут проверава да сваки оквир именује теорему која постоји; последња колона показује које леме из осталих датотека користи сваки доказ.
+
+| Ослонац | Теорема | Lean | Леме које користи |
+| :--- | :--- | :--- | :--- |
+| ⚓ [53.1 · Огледало је опсервабла са две вредности](53_ehg_congruence_pencils_bundles.html#rp-53-1) | `RP_53_1`, `RP_53_1_selfAdjoint` | Lean | [`HyperbolicQuantum.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/HyperbolicQuantum.lean): `mirror_sq` |
+| ⚓ [53.2 · Два огледала чине кретање](53_ehg_congruence_pencils_bundles.html#rp-53-2) | `RP_53_2` | Lean, формула | [`Reflections.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Reflections.lean): `reflMat_mul`; [`Transport.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Transport.lean): `pointRefl_comp`; [`HyperbolicQuantum.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/HyperbolicQuantum.lean): `lineMirror_lineMirror` |
+| ⚓ [55.1 · Дефект троугла је његова површина и његов угао ротације](55_ehg_hyperbolic_horosphere.html#rp-55-1) | `RP_55_1` | Lean, формула | [`HyperbolicQuantum.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/HyperbolicQuantum.lean): `wigner_decomposition`, `wignerAngle_eq_defect` |
+| ⚓ [64.1 · Епицикл је крива константне кривине](64_ehg_epicycles_epispheres.html#rp-64-1) | `RP_64_1`, `RP_64_1_frame`, `RP_64_1_section` | Lean, формула | [`Epicycles.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Epicycles.lean): `circle_tangent_chord`, `horo_tangent_chord`, `equi_tangent_chord`, `circle_frenet`, `horo_frenet`, `equi_frenet`, `lineMirror_level`, `level_mirror` |
+| ⚓ [64.2 · Три еписфере носе три геометрије константне кривине](64_ehg_epicycles_epispheres.html#rp-64-2) | `RP_64_2`, `RP_64_2_sections` | Lean, формула | [`Epicycles.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Epicycles.lean): `sphere_chord`, `equiSurf_chord`, `gauss_epispheres`, `episphere_sections`; [`HyperbolicQuantum.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/HyperbolicQuantum.lean): `horo_flat` |
+| ⚓ [02.1 · Четири карте, једно растојање](02_poincare_curves.html#rp-02-1) | `RP_02_1`, `RP_02_1_maps` | Lean, формула | [`Models.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Models.lean): `disc_dist`, `klein_dist`, `half_dist`, `cosh_dist_toHalf`, `klein_disc`, `half_disc`, `disc_radius`, `klein_radius` |
+| ⚓ [02.2 · Поенкареово запажање: матрица детерминанте један је кретање](02_poincare_curves.html#rp-02-2) | `RP_02_2`, `RP_02_2_half`, `RP_02_2_mathlib` | Lean, формула | [`Models.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Models.lean): `det_symMat`, `symMat_sl2Act`, `sl2Act_mink`, `sl2Act_sheet`, `half_sl2Act`, `sl2Act_neg`, `sl2Act_filter`, `sl2Act_rot`, `toHalf_smul` |
+| ⚓ [35.1 · Кривина конформне метрике](35_dg_surfaces_curvature.html#rp-35-1) | `RP_35_1` | Lean, формула | [`ForceCurvature.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/ForceCurvature.lean): `jacobi_curvature` |
+| ⚓ [06.1 · Кривина унутра и скретање дуж руба дају један пун круг](06_gauss_bonnet.html#rp-06-1) | `RP_06_1`, `RP_06_1_discs` | Lean, формула | [`GaussBonnet.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/GaussBonnet.lean): `area_one_ideal`, `triangle_from_ideal`, `girard`, `disc_sphere`, `disc_plane`, `disc_hyperbolic` |
+| ⚓ [06.2 · Укупну кривину затворене површи одређује њена топологија](06_gauss_bonnet.html#rp-06-2) | `RP_06_2` | Lean, формула | [`GaussBonnet.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/GaussBonnet.lean): `triangulation_count`, `sphere_total`, `torus_total` |
+| ⚓ [10.1 · Ојлерова карактеристика се сабира при лепљењу](10_topological_gluing.html#rp-10-1) | `RP_10_1`, `RP_10_1_words` | Lean, формула | [`Surfaces.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Surfaces.lean): `gluing_counts`, `connectedSum_genus`, `connectedSum_crosscaps`, `cover_chi`, `chi_torus`, `chi_klein`, `chi_projective`, `dyck` |
+| ⚓ [05.1 · Хелдерово пресликавање повећава димензију највише 1/α пута](05_fractals.html#rp-05-1) | `RP_05_1`, `RP_05_1_curve` | Lean | [`Dimension.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Dimension.lean): `holder_dim_le`, `holder_exponent_le_half` |
+| ⚓ [44.1 · Хилбертова крива је непрекидна, сурјективна и Хелдерова са експонентом ½](44_mapping_sphere_s2.html#rp-44-1) | `RP_44_1` | Lean, формула | [`Dimension.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Dimension.lean): `hilbert_local` |
+| ⚓ [59.1 · Холономија је обухваћена кривина](59_mirrors_transport_lie_riemann.html#rp-59-1) | `RP_59_1` | Lean, формула | [`Transport.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Transport.lean): `latitude_transport`, `holonomy_eq_cap_area` |
+| ⚓ [50.1 · Торзија је транслација којом се петља не затвара](50_rotating_frames_torsion_crystals.html#rp-50-1) | `RP_50_1` | Lean, формула | [`Defects.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Defects.lean): `screw_burgers`, `dipole_burgers_norm` |
+| ⚓ [56.1 · Јакобијева једначина и три модела](56_ehg_exponential_map_curvatures.html#rp-56-1) | `RP_56_1` | Lean, формула | [`Comparison.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Comparison.lean): `jacobi_sphere`, `jacobi_plane`, `jacobi_hyperbolic`, `circle_comparison` |
+| ⚓ [56.2 · Гаусова једначина са знаком](56_ehg_exponential_map_curvatures.html#rp-56-2) | `RP_56_2` | Lean, формула | [`ForceCurvature.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/ForceCurvature.lean): `sphere_geodesic`, `shell_geodesic`, `sphere_spread`, `shell_spread`, `spread_sphere_jacobi`, `spread_shell_jacobi` |
+| ⚓ [30.1 · Два блиска огледала покретног пројектора](30_qm_math_toolbox.html#rp-30-1) | `RP_30_1` | Lean | [`HyperbolicQuantum.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/HyperbolicQuantum.lean): `deriv_projection`, `proj_deriv_offdiag`, `kato_generator`, `kato_intertwine` |
+| ⚓ [30.3 · Стационарно дејство је Ојлер–Лагранжева једначина](30_qm_math_toolbox.html#rp-30-3) | `RP_30_3` | Lean, формула | [`Lagrange.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Lagrange.lean): `first_variation`, `stationary_of_newton` |
+| ⚓ [30.4 · Хамилтонов ток чува симплектичку форму, а са њом и запремину](30_qm_math_toolbox.html#rp-30-4) | `RP_30_4` | Lean, формула | [`Hamilton.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Hamilton.lean): `symplectic_derivative`, `hamiltonian_trace_zero` |
+| ⚓ [30.2 · Симетрија чува свој импулс; на кружници је импулс цео број](30_qm_math_toolbox.html#rp-30-2) | `RP_30_2` | Lean, формула | [`ForceCurvature.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/ForceCurvature.lean): `kk_momentum_conserved`, `charge_quantized` |
+
+Колона **Lean** каже колики део оквира теорема покрива, речима самог оквира. *Lean* (53.1, 05.1 и 30.1): Lean доказује само тврђење у пуној општости, за инволуцију било које алгебре над $\mathbb{R}$, за Хелдерово (Hölder) пресликавање између било која два метричка простора, где је теорема већ у Mathlib-у, и за сваку диференцијабилну фамилију пројектора у нормираној алгебри. *Lean, формула* (осталих осамнаест): Lean проверава рачун у моделу, а општа теорема иза њега наводи се из књиге: Mathlib још нема апсолутну раван, кривину метрике, паралелни пренос ни површ разложену на ћелије (§4). Трећи статус, *није формализовано*, чека тврђења до којих Lean уопште не допире; ниједном од двадесет једног није потребан.
+
+> 💡 **Решен пример**: `RP_59_1` за $\theta = \frac{\pi}{3}$. Угао је $2\pi - 2\pi\cdot\frac12 = \pi$, а капа има површину $\int_0^{\pi/3}2\pi\sin u\,du = 2\pi\left(1 - \frac12\right) = \pi$, четвртину површине сфере $4\pi$. Провера на екватору, $\theta = \frac{\pi}{2}$: угао је $2\pi$, пун обрт, па се вектор враћа онакав какав је пошао, као што и мора дуж великог круга.
+
+> 💡 **Савет**: питајте Lean на чему доказ почива. `#print axioms ReferencePoints.RP_59_1` одговара са `propext`, `Classical.choice` и `Quot.sound`, три стандардне аксиоме Lean-ове логике, а исто важи за сваку другу теорему те датотеке: не претпоставља се ништа осим претпоставки које тврђење показује.
+
+### Љ. Криве које исцртавају огледала: епицикли и еписфере (страница 64)
+[Страница 64](64_ehg_epicycles_epispheres.html) исцртава криву праменом огледала, а површ снопом, па затим мери како се оне савијају. Из датотеке [`Epicycles.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Epicycles.lean), која ради у моделу хиперболоида из одељка З:
+
+```lean
+theorem lineMirror_level (u w x : Fin 3 → ℝ) (hu : mink u w = 0) :
+    mink (lineMirror u x) w = mink x w := by
+  simp only [mink, lineMirror, Pi.sub_apply, Pi.smul_apply, smul_eq_mul] at *
+  linear_combination (-2 * (-(u 0 * x 0) + u 1 * x 1 + u 2 * x 2)) * hu
+
+noncomputable def horoPt (u : ℝ) : Fin 3 → ℝ := ![1 + u ^ 2 / 2, u, -(u ^ 2 / 2)]
+
+theorem mirror_horo (t u : ℝ) : lineMirror ![t, 1, -t] (horoPt u) = horoPt (2 * t - u) := by
+  refine vec3_ext ?_ ?_ ?_ <;> coords <;> ring
+
+theorem section_tangent_chord_id (κ : ℝ) (Q : Fin 3 → ℝ) (hQ : mink Q Q = -1)
+    (hlevel : mink Q ![κ, 0, -1] = mink ![1, 0, 0] ![κ, 0, -1]) :
+    ((mink ![1, 0, 0] Q) ^ 2 - 1) - (mink ![0, 1, 0] Q) ^ 2
+      = κ ^ 2 * (-mink ![1, 0, 0] Q - 1) ^ 2 := by
+  simp only [mink, Matrix.cons_val] at hQ hlevel ⊢
+  linear_combination (-1 : ℝ) * hQ - (Q 2 - κ * (Q 0 - 1)) * hlevel
+
+theorem section_tangent_chord {κ c β : ℝ} {Q : Fin 3 → ℝ} (hκ : 0 ≤ κ) (hc : 0 < c)
+    (hβ₀ : 0 ≤ β) (hβπ : β ≤ π) (hQ : mink Q Q = -1)
+    (hlevel : mink Q ![κ, 0, -1] = mink ![1, 0, 0] ![κ, 0, -1])
+    (hdist : -mink ![1, 0, 0] Q = cosh c) (hangle : cos β = mink ![0, 1, 0] Q / sinh c) :
+    sin β = κ * tanh (c / 2) :=
+  tangent_chord_law hc hκ hβ₀ hβπ hdist hangle (section_tangent_chord_id κ Q hQ hlevel)
+
+def frenet (κ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ := !![0, 1, 0; 1, 0, -κ; 0, κ, 0]
+
+theorem frenet_cube (κ : ℝ) : frenet κ ^ 3 = (1 - κ ^ 2) • frenet κ := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [frenet, pow_succ, Matrix.mul_apply, Fin.sum_univ_three] <;>
+    first | ring1 | (left; ring1)
+
+theorem equiSurf_chord (d : ℝ) (p q : Fin 3 → ℝ) :
+    mink4 (equiSurfPt d p - equiSurfPt d q) (equiSurfPt d p - equiSurfPt d q)
+      = cosh d ^ 2 * mink (p - q) (p - q) := by
+  coords
+  ring
+```
+
+Производ `mink` је $\langle x, y\rangle = -x_0y_0 + x_1y_1 + x_2y_2$, тачка хиперболичке равни има $\langle x, x\rangle = -1$, а `lineMirror u` је огледало у правој са јединичном нормалом $u$. Прамен је скуп правих чије су нормале ортогоналне на један вектор $w$, његов пол: заједничку тачку тих правих ($\langle w, w\rangle < 0$), њихову заједничку идеалну тачку ($\langle w, w\rangle = 0$) или нормалу њихове заједничке основице ($\langle w, w\rangle > 0$). `lineMirror_level` каже да свако огледало прамена чува број $\langle x, w\rangle$; `level_mirror` је обрат, да су две тачке равни са истом његовом вредношћу слике једна друге у огледалу неке праве прамена. Заједно оне претварају Лучићеву дефиницију епицикла, скупа слика једне тачке у огледалима правих једног прамена, у равански пресек хиперболоида. `mirror_horo` то показује на орициклу `horoPt`, на којем је $u$ дужина лука: огледало са параметром $t$ шаље тачку у $u$ у тачку у $2t - u$ (`mirror_circle` и `mirror_equi` су исто тврђење за круг и за еквидистанту). `section_tangent_chord` је закон тангенте и тетиве за пресек кроз $P = (1, 0, 0)$ са полом $(\kappa, 0, -1)$ и тангентом $(0, 1, 0)$: ако тетива $PQ$ има дужину $c$ и са тангентом гради угао $\beta$, онда је
+
+$$\sin\beta = \kappa\,\tanh\frac{c}{2}$$
+
+Његова алгебра је један ред, `section_tangent_chord_id`, који `linear_combination` оверава из две претпоставке о $Q$; `tangent_chord_law` затим вади квадратни корен, за шта су потребни $0 \le \beta \le \pi$ и $\kappa \ge 0$. `frenet κ` је матрица $A$ једначина репера $P' = T$, $T' = P - \kappa N$, $N' = \kappa T$ (`circle_frenet`, `horo_frenet` и `equi_frenet` их проверавају на три криве), а `frenet_cube` је $A^3 = (1 - \kappa^2)A$, што одлучује да ли решење $e^{sA}$ иде преко хиперболичких функција, полинома другог степена или тригонометријских функција. `equiSurf_chord` је један од три закона тетиве у моделу хиперболоида хиперболичког простора: тетиве еквидистантне површи висине $d$ су $\cosh d$ пута тетиве хиперболичке равни, уз `sphere_chord` (еуклидска сфера полупречника $\sinh r$) и `HyperbolicQuantum.horo_flat` (Еуклидова раван); `gauss_epispheres` проверава да $-1 + \kappa^2$ даје исте три кривине $\frac{1}{\sinh^2 r}$, $0$ и $-\frac{1}{\cosh^2 d}$. Реч `coords` је мали макро те датотеке који развија координате њених вектора.
+
+> 💡 **Решен пример**: `section_tangent_chord` са $\kappa = 1$ у тачки $Q = (3, 2, -2)$, то јест `horoPt 2`. Претпоставке важе: $\langle Q, Q\rangle = -9 + 4 + 4 = -1$, и $\langle Q, w\rangle = -3 + 2 = -1 = \langle P, w\rangle$ за $w = (1, 0, -1)$. Тада је $\cosh c = 3$, па је $\sinh c = 2\sqrt2$ и $c = 1.763$, а $\cos\beta = \frac{2}{2\sqrt2}$ даје $\beta = 45^\circ$. Теорема каже $\sin 45^\circ = \tanh\frac{c}{2} = \frac{\sinh c}{1 + \cosh c} = \frac{2\sqrt2}{4} = 0.7071$. Провера помоћу идентитета: $(3^2 - 1) - 2^2 = 4 = 1^2\cdot(3 - 1)^2$.
+
+> 💡 **Савет**: три врсте криве се у теореми `section_tangent_chord` не појављују. Одлучује сам број $\kappa$, преко знака $\langle w, w\rangle = 1 - \kappa^2$ (`section_pole`): један доказ служи кругу, орициклу и еквидистанти.
+
+### М. Четири карте, једно растојање: модели хиперболичке равни (страница 02)
+[Страница 02](02_poincare_curves.html) црта хиперболичку раван на четири карте: на листу хиперболоида, Поенкареовом диску, Клајновом диску и Поенкареовој полуравни. Из датотеке [`Models.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Models.lean), која полази од модела хиперболоида из одељака З и Љ:
+
+```lean
+def OnSheet (x : Fin 3 → ℝ) : Prop := mink x x = -1 ∧ 0 < x 0
+noncomputable def disc (x : Fin 3 → ℝ) : ℂ := ⟨x 1 / (1 + x 0), x 2 / (1 + x 0)⟩
+noncomputable def klein (x : Fin 3 → ℝ) : ℂ := ⟨x 1 / x 0, x 2 / x 0⟩
+noncomputable def half (x : Fin 3 → ℝ) : ℂ := ⟨x 1 / (x 0 - x 2), 1 / (x 0 - x 2)⟩
+
+theorem disc_dist {x y : Fin 3 → ℝ} (hx : OnSheet x) (hy : OnSheet y) :
+    1 + 2 * Complex.normSq (disc x - disc y)
+          / ((1 - Complex.normSq (disc x)) * (1 - Complex.normSq (disc y)))
+      = -mink x y
+theorem klein_dist {x y : Fin 3 → ℝ} (hx : OnSheet x) (hy : OnSheet y) :
+    (1 - ((klein x).re * (klein y).re + (klein x).im * (klein y).im))
+          / √((1 - Complex.normSq (klein x)) * (1 - Complex.normSq (klein y)))
+      = -mink x y
+theorem half_dist {x y : Fin 3 → ℝ} (hx : OnSheet x) (hy : OnSheet y) :
+    1 + Complex.normSq (half x - half y) / (2 * (half x).im * (half y).im) = -mink x y
+theorem dist_toHalf {x y : Fin 3 → ℝ} (hx : OnSheet x) (hy : OnSheet y) :
+    dist (toHalf x hx) (toHalf y hy) = arcosh (-mink x y)
+
+def symMat (x : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![x 0 + x 2, x 1; x 1, x 0 - x 2]
+theorem det_symMat (x : Fin 3 → ℝ) : (symMat x).det = -mink x x
+theorem sl2Act_neg (A : Matrix (Fin 2) (Fin 2) ℝ) (x : Fin 3 → ℝ) : sl2Act (-A) x = sl2Act A x
+theorem sl2Act_filter (η : ℝ) (x : Fin 3 → ℝ) :
+    sl2Act (filterMat η) x = (boostY η).mulVec x
+theorem sl2Act_rot (θ : ℝ) (x : Fin 3 → ℝ) :
+    sl2Act !![cos (θ / 2), sin (θ / 2); -sin (θ / 2), cos (θ / 2)] x = (rotS θ).mulVec x
+```
+
+`OnSheet x` каже да $x$ лежи на горњем листу, $\langle x, x\rangle = -1$ и $x_0 > 0$, а `disc`, `klein` и `half` су три равне карте тог листа; нека су $z$, $k$, $w$ слике тачке $x$, а $z'$, $k'$, $w'$ слике тачке $y$. Прве три теореме кажу да три формуле, свака нађена на својој карти, рачунају један број:
+
+$$\begin{aligned} 1 + \frac{2\,\lvert z - z'\rvert^2}{(1 - \lvert z\rvert^2)(1 - \lvert z'\rvert^2)} &= \frac{1 - \operatorname{Re}(k\,\overline{k'})}{\sqrt{(1 - \lvert k\rvert^2)(1 - \lvert k'\rvert^2)}}\\[4pt] &= 1 + \frac{\lvert w - w'\rvert^2}{2\operatorname{Im}w\,\operatorname{Im}w'} = -\langle x, y\rangle\end{aligned}$$
+
+Четврта је мост ка Mathlib-у. Полураван је једини модел чију метрику Mathlib има ([`UpperHalfPlane.cosh_dist`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.html#UpperHalfPlane.cosh_dist)), а `dist_toHalf` каже да је растојање Mathlib-а између слика тачака $x$ и $y$ једнако $\operatorname{arcosh}(-\langle x, y\rangle)$. Заједнички број је, дакле, хиперболички косинус растојања у метричком простору, а два диска то растојање наслеђују преко прве две теореме; јединични диск самог Mathlib-а, [`Complex.UnitDisc`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UnitDisc/Basic.html#Complex.UnitDisc), још нема хиперболичку метрику.
+
+Друга половина датотеке је Поенкареово запажање. `symMat x` је симетрична матрица $X$ вектора, а `det_symMat` каже да је $\det X = -\langle x, x\rangle$: лист је скуп позитивно дефинитних симетричних матрица детерминанте $1$. `sl2Act A` чита матрицу $AXA^{\mathsf T}$ назад као вектор. За $\det A = 1$ оно чува производ и лист (`sl2Act_mink`, `sl2Act_sheet`), а `sl2Act_neg` каже да су $A$ и $-A$ једно кретање. Последње две теореме показују половину угла: дијагонална матрица `HyperbolicQuantum.filterMat η`, то јест $\operatorname{diag}(e^{\eta/2}, e^{-\eta/2})$, делује као буст рапидитета $\eta$ (`HyperbolicQuantum.boostY η`), а матрица ротације за угао $\frac{\theta}{2}$ делује као ротација за $\theta$ око тачке $(1, 0, 0)$ (`HyperbolicQuantum.rotS θ`). На полуравни је исто дејство Мебијусово пресликавање $w \mapsto \frac{aw + b}{cw + d}$ (`half_sl2Act`), а `toHalf_smul` га поистовећује са дејством групе $SL(2, \mathbb{R})$ на полураван Mathlib-а, за које Mathlib доказује да чува растојања.
+
+> 💡 **Решен пример**: `sl2Act_filter` за $\eta = \ln 4$. Матрица је $A = \operatorname{diag}(2, \frac12)$, а тачка $x = (1, 0, 0)$ има $X = I$, па је $AXA^{\mathsf T} = \operatorname{diag}(4, \frac14)$ и слика је $y = \left(\frac{17}{8}, 0, \frac{15}{8}\right) = (\cosh\eta, 0, \sinh\eta)$. На картама је $x$ тачка $z = 0$, $k = 0$, $w = i$, а $y$ тачка $z' = \frac35 i$, $k' = \frac{15}{17}i$, $w' = 4i$. Три формуле дају $1 + \frac{2\cdot 9/25}{16/25} = \frac{17}{8}$, затим $\frac{1}{\sqrt{1 - 225/289}} = \frac{17}{8}$ и $1 + \frac{9}{2\cdot 4} = \frac{17}{8}$, што је $-\langle x, y\rangle$; дакле $d = \operatorname{arcosh}\frac{17}{8} = \ln 4 = 1.386$. Провера: $\lvert z'\rvert = \tanh\frac{d}{2} = \frac35$ и $\lvert k'\rvert = \tanh d = \frac{15}{17}$ (`disc_radius`, `klein_radius`), а Мебијусово пресликавање матрице $A$ шаље $i$ у $\frac{2i}{1/2} = 4i$.
+
+> 💡 **Савет**: само две теореме те датотеке помињу растојање, `cosh_dist_toHalf` и `dist_toHalf`. Све остало је алгебра на листу, а те две је целу преносе у метрички простор Mathlib-а.
+
+### Н. Лепљење и бојење: површ је реч (странице 10 и 09)
+[Страница 10](10_topological_gluing.html) лепи странице многоугла у паровима и чита површ из речи; [страница 09](09_map_coloring.html) броји ивице да би ограничила број боја мапе. Из датотеке [`Surfaces.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Surfaces.lean):
+
+```lean
+abbrev Side := ℕ × Bool
+def s (n : ℕ) : Side := (n, true)
+def s' (n : ℕ) : Side := (n, false)
+def chi (w : List Side) : ℤ := (vertices w : ℤ) - edges w + 1
+
+theorem chi_torus :
+    vertices [s 0, s 1, s' 0, s' 1] = 1 ∧ chi [s 0, s 1, s' 0, s' 1] = 0
+      ∧ orientable [s 0, s 1, s' 0, s' 1] = true
+theorem chi_klein :
+    vertices [s 0, s 1, s 0, s' 1] = 1 ∧ chi [s 0, s 1, s 0, s' 1] = 0
+      ∧ orientable [s 0, s 1, s 0, s' 1] = false
+theorem cover_chi (d V E F : ℤ) : d * V - d * E + d * F = d * (V - E + F)
+
+theorem edge_bound_surface {V E F χ : ℤ} (euler : χ ≤ V - E + F) (faces : 3 * F ≤ 2 * E) :
+    E ≤ 3 * V - 3 * χ
+theorem exists_degree_le_five {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (h : 2 * G.edgeFinset.card + 12 ≤ 6 * Fintype.card V) : ∃ v, G.degree v ≤ 5
+def heawood (ε : ℕ) : ℕ := (7 + Nat.sqrt (1 + 24 * ε)) / 2
+theorem heawood_spec (ε n : ℕ) (hn : 3 ≤ n) : n ≤ heawood ε ↔ n * n + 12 ≤ 7 * n + 6 * ε
+def hexColour (a b : ℤ) : ℤ := (a + 3 * b) % 7
+theorem seven_colours (a b : ℤ) :
+    (([(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)] : List (ℤ × ℤ)).map
+      fun d => hexColour (a + d.1) (b + d.2)).Nodup
+```
+
+Реч је листа страница: `s n` је страница са словом број $n$ читана дуж руба, а `s' n` исто слово читано у супротном смеру, па је `[s 0, s 1, s' 0, s' 1]` торус $a\,b\,a^{-1}b^{-1}$. Функција `vertices` лепи темена многоугла како реч налаже и броји класе, број ивица је половина дужине речи, а `chi` је $V - E + 1$, са једном страном. Прве две теореме доказује `decide`, па лепљење изводи само језгро: торус и Клајнова боца $a\,b\,a\,b^{-1}$ имају по једно теме и $\chi = 0$, а само је торус оријентабилан. Сам број $\chi$ их не разликује. `cover_chi` је бројање иза наткривања са $d$ листова; са осталим бројањима из датотеке оно чини [ослонац 10.1](10_topological_gluing.html#rp-10-1).
+
+Друга половина је страница 09. `edge_bound_surface` је граница за ивице, коју `omega` доказује из Ојлерове неједнакости $\chi \le V - E + F$ и из чињенице да свака страна има бар три странице, $3F \le 2E$; `exists_degree_le_five` претвара ту границу на сфери у државу са највише пет суседа, први корак теореме о пет боја, за сваки граф Mathlib-овог типа [`SimpleGraph`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Basic.html#SimpleGraph). `heawood ε` је Хивудов број површи са $\chi = 2 - \varepsilon$, а `heawood_spec` је својство које га дефинише: за $n \ge 3$,
+
+$$n \le \left\lfloor \frac{7 + \sqrt{1 + 24\varepsilon}}{2} \right\rfloor \iff n^2 + 12 \le 7n + 6\varepsilon$$
+
+Десна страна каже да потпун граф $K_n$ пролази границу за ивице. `seven_colours` каже да при бојењу $(a + 3b) \bmod 7$ шестоугаоне мреже шестоугао и његових шест суседа носе седам различитих боја, за све $a$ и $b$ одједном.
+
+> 💡 **Решен пример**: `heawood_spec` на торусу, $\varepsilon = 2$. Десна страна је $n^2 - 7n \le 0$, дакле $n \le 7$, а лева се слаже: $\left\lfloor \frac{7 + \sqrt{49}}{2} \right\rfloor = 7$. Провера на $K_7$: он има $E = 21 = 3\cdot 7 - 3\cdot 0$ ивица, једнакост у граници за ивице, па је свака страна његовог цртежа на торусу троугао; `seven_colours` је тај цртеж гледан са дуалне стране, седам шестоуглова који се сви додирују.
+
+> 💡 **Савет**: Lean овде проверава бројања, а теореме иза њих наводе се на те две странице: да $\chi$ не зависи од разлагања, класификација затворених површи и теореме о пет и о четири боје. Mathlib још нема граф нацртан на површи (§4.А).
+
+### Њ. Димензија, Хелдерова пресликавања и Хилбертова крива на мрежи (странице 05 и 44)
+[Страница 05](05_fractals.html) чита димензију као експонент скалирања и ограничава шта пресликавање може да јој учини; [страница 44](44_mapping_sphere_s2.html) ређа ћелије квадрата дуж Хилбертове криве. Из датотеке [`Dimension.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Dimension.lean):
+
+```lean
+noncomputable def simDim (N : ℕ) (r : ℝ) : ℝ := Real.log N / Real.log (1 / r)
+theorem moran {N : ℕ} (hN : 0 < N) {r : ℝ} (hr : 0 < r) (hr1 : r < 1) :
+    (N : ℝ) * r ^ simDim N r = 1
+theorem koch_dim :
+    simDim 4 (1 / 3) = Real.log 4 / Real.log 3 ∧ 1 < simDim 4 (1 / 3) ∧ simDim 4 (1 / 3) < 2
+theorem holder_dim_le {X Y : Type*} [EMetricSpace X] [EMetricSpace Y] {C r : ℝ≥0} {f : X → Y}
+    {s : Set X} (h : HolderOnWith C r f s) (hr : 0 < r) : dimH (f '' s) ≤ dimH s / r
+theorem holder_exponent_le_half {C r : ℝ≥0} {f : ℝ → ℝ × ℝ} (h : HolderOnWith C r f (Icc 0 1))
+    (hr : 0 < r) (hfill : (interior (f '' Icc 0 1)).Nonempty) : (r : ℝ) ≤ 1 / 2
+
+def hilbert (n d : ℕ) : ℕ × ℕ := passes n 1 d (0, 0)
+theorem hilbert_order_two :
+    (List.range 16).map (hilbert 2)
+      = [(0, 0), (1, 0), (1, 1), (0, 1), (0, 2), (0, 3), (1, 3), (1, 2),
+         (2, 2), (2, 3), (3, 3), (3, 2), (3, 1), (2, 1), (2, 0), (3, 0)]
+theorem hilbert_bijective :
+    ((List.range 64).map (hilbert 3)).Nodup
+      ∧ ∀ d < 64, (hilbert 3 d).1 < 8 ∧ (hilbert 3 d).2 < 8
+theorem hilbert_local :
+    ∀ i < 64, ∀ j < 64, sqDist (hilbert 3 i) (hilbert 3 j) ≤ 6 * (max i j - min i j)
+theorem morton_jump : sqDist (3, 1) (0, 2) = 10
+```
+
+`simDim N r` је димензија сличности $\frac{\ln N}{\ln(1/r)}$ фигуре сачињене од $N$ својих копија у размери $r$; `moran` каже да она решава Моранову једначину $N r^s = 1$, а `koch_dim` смешта Кохову криву строго између димензија $1$ и $2$. Следеће две теореме су [ослонац 05.1](05_fractals.html#rp-05-1). `holder_dim_le` је теорема Mathlib-а [`HolderOnWith.dimH_image_le`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/MetricSpace/HausdorffDimension.html#HolderOnWith.dimH_image_le) под именом овог сајта: за пресликавање које је Хелдерово (Hölder) са експонентом $r$ на скупу $s$,
+
+$$\dim_H f(s) \le \frac{\dim_H s}{r}$$
+
+`holder_exponent_le_half` изводи последицу за криву која покрива отворен део равни. Дуж има димензију највише $1$, скуп у равни са унутрашњом тачком има димензију $2$ ([`Real.dimH_of_nonempty_interior`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/MetricSpace/HausdorffDimension.html#Real.dimH_of_nonempty_interior)), па је $2 \le \frac{1}{r}$. Овде сајт није морао ништа да гради: Mathlib има Хаусдорфову димензију, и теорема стаје у неколико редова.
+
+Друга половина је Хилбертова крива из [ослонца 44.1](44_mapping_sphere_s2.html#rp-44-1) на својим мрежама. `hilbert n d` је ћелија са индексом $d$ на кривој реда $n$, рутина са странице 44, §3.В, записана као рекурзија. `hilbert_order_two` је табела са те странице, `hilbert_bijective` каже да крива реда три обилази сваку од $64$ ћелије тачно једном, а `hilbert_local` је Хелдерова оцена на мрежи: квадрат растојања две ћелије највише је шест пута већи од разлике њихових индекса. `morton_jump` је контраст: у Z-поретку мреже $4 \times 4$ узастопне ћелије број $7$ и $8$ леже на квадрату растојања $10$.
+
+> 💡 **Решен пример**: најгори пар теореме `hilbert_local`. Ћелије број $5$ и $21$ реда три су $(3, 0)$ и $(0, 7)$: квадрат растојања је $3^2 + 7^2 = 58$, а граница је $6 \cdot 16 = 96$. Количник $\frac{58}{16} = 3.625$ је највећи међу свим паровима $64$ ћелије. Провера у јединицама криве, са страницом $\frac18$ и временом $\frac{1}{64}$ по ћелији: $\lvert H_3(s) - H_3(t)\rvert^2 = \frac{58}{64}$ наспрам $6\,\lvert s - t\rvert = \frac{96}{64}$. На финијим мрежама највећи количник расте, $4.481$ за ред четири и $5.233$ за ред пет (рачуна их скрипта слика странице 05), ка константи $6$ из ослонца 44.1.
+
+> 💡 **Савет**: `decide` тражи од језгра да израчуна сваки случај. `hilbert_local` их има $64 \cdot 64 = 4096$, и датотека за њега мора да подигне Lean-ову границу дубине рекурзије (`set_option maxRecDepth`); доказ за сваки ред тражи индукцију по четири четвртине, која још није написана.
+
+---
+
+### О. Вучени сат и потера: трактриса, псеудосфера и крива потере (страница 03)
+[Страница 03](03_pursuit_geometry.html) вуче сат на ланцу, његову путању претвара у површ кривине $-\frac{1}{a^2}$ и пушта вука да јури зеца, у равни и у хиперболичкој равни. Из датотеке [`Pursuit.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pursuit.lean):
+
+```lean
+noncomputable def tracX (a t : ℝ) : ℝ := a * (t - tanh t)
+noncomputable def tracY (a t : ℝ) : ℝ := a / cosh t
+theorem tractrix_velocity (a t : ℝ) :
+    HasDerivAt (tracX a) (a * tanh t * tanh t) t ∧
+      HasDerivAt (tracY a) (a * tanh t * (-(1 / cosh t))) t
+theorem tractrix_leash (a t : ℝ) :
+    tanh t ^ 2 + (1 / cosh t) ^ 2 = 1 ∧ tracX a t + a * tanh t = a * t
+      ∧ tracY a t + a * (-(1 / cosh t)) = 0
+theorem tractrix_evolute (a t : ℝ) :
+    tracX a t + a * sinh t * (1 / cosh t) = a * t
+      ∧ tracY a t + a * sinh t * tanh t = a * cosh t
+
+theorem profile_curvature (a s : ℝ) (ha : a ≠ 0) :
+    HasDerivAt (fun x => a * exp (-x / a)) (-exp (-s / a)) s
+      ∧ HasDerivAt (fun x => -exp (-x / a)) (exp (-s / a) / a) s
+      ∧ -(exp (-s / a) / a) / (a * exp (-s / a)) = -1 / a ^ 2
+theorem halfplane_curvature (a v : ℝ) (ha : a ≠ 0) (hv : v ≠ 0) :
+    ForceCurvature.gaussCurvConformal (a ^ 2 / v ^ 2) 0 (-2 * a ^ 2 / v ^ 3) 0 (6 * a ^ 2 / v ^ 4)
+      = -1 / a ^ 2
+theorem horn_area (a : ℝ) (ha : 0 < a) :
+    ∫ s in Ioi (0 : ℝ), 2 * π * (a * exp (-s / a)) = 2 * π * a ^ 2
+
+theorem gap_rate_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (e r' : E) (w : ℝ)
+    (he : ‖e‖ = 1) : inner ℝ (r' - w • e) e ≤ ‖r'‖ - w
+theorem height_capture (d k : ℝ) (hk : 1 < k) :
+    height d k 1 = 0 ∧ height d k 0 = d * k / (k ^ 2 - 1)
+theorem detour_ge {d h ρ : ℝ} (hh : 0 ≤ h) (hρ : 0 ≤ ρ) (hp : cosh ρ = cosh d * cosh h) :
+    h + log (cosh d) ≤ ρ
+theorem chase_lower {d h ρ k : ℝ} (hh : 0 ≤ h) (hρ : 0 ≤ ρ) (hp : cosh ρ = cosh d * cosh h)
+    (hk : ρ ≤ k * h) : log (cosh d) ≤ (k - 1) * h
+```
+
+`tracX` и `tracY` су координате трактрисе $\gamma(t) = \big(a(t - \tanh t), \frac{a}{\cosh t}\big)$, коју исцртава сат чији ланац дужине $a$ држи рука у тачки $(at, 0)$. `tractrix_velocity` рачуна брзину, $a\tanh t$ пута вектор $E = \big(\tanh t, -\frac{1}{\cosh t}\big)$; `tractrix_leash` каже да $E$ има дужину један и да је тачка на растојању $a$ дуж њега од сата управо рука, па ланац лежи дуж брзине и чува дужину; `tractrix_evolute` прелази растојање $a\sinh t$, полупречник кривине, дуж нормале $N = \big(\frac{1}{\cosh t}, \tanh t\big)$ и стиже у $(at, a\cosh t)$, тачку ланчанице. Следеће три теореме су псеудосфера, површ коју трактриса описује када се обрће око осе. `profile_curvature` два пута диференцира полупречник $r(s) = ae^{-s/a}$ паралеле, по дужини лука $s$ меридијана, и добија
+
+$$-\frac{r''}{r} = -\frac{1}{a^2}$$
+
+`halfplane_curvature` налази исти број други пут: у координатама $u = \theta$, $v = e^{s/a}$ метрика рога је $\frac{a^2(du^2 + dv^2)}{v^2}$, а функција `gaussCurvConformal` из §3.К, формула [ослонца 35.1](35_dg_surfaces_curvature.html#rp-35-1), узима чинилац $F = \frac{a^2}{v^2}$ са изводима $F_v = -\frac{2a^2}{v^3}$ и $F_{vv} = \frac{6a^2}{v^4}$. `horn_area` сабира дужине паралела, $\int_0^\infty 2\pi a e^{-s/a}\,ds = 2\pi a^2$, помоћу теореме Mathlib-а [`integral_exp_mul_Ioi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/ImproperIntegrals.html#integral_exp_mul_Ioi).
+
+Последње четири теореме су потера. `gap_rate_le` је прва варијација растојања у еуклидском простору било које димензије: ако вук трчи брзином $w$ дуж јединичног вектора $e$ усмереног ка зецу, а зец има брзину $r'$, размак се мења брзином $\langle r' - we, e\rangle \le \lvert r'\rvert - w$, па бржи вук увек стиже. `height_capture` рачуна Бугеову (Bouguer) криву потере на њена два краја: вук који је $k$ пута бржи од зеца и креће са растојања $d$ од зечеве праве хвата га пошто зец претрчи $\frac{dk}{k^2 - 1}$. `detour_ge` је корак у страну у хиперболичкој равни кривине $-1$: у правоуглом троуглу са катетама $d$, $h$ и хипотенузом $\rho$, где је $\cosh\rho = \cosh d\,\cosh h$,
+
+$$\rho \ge h + \ln\cosh d$$
+
+`chase_lower` то чита као границу за сваку вукову стратегију: којим год путем дужине $\rho \le kh$ кренуо, зец је пре хватања претрчао бар $h \ge \frac{\ln\cosh d}{k - 1}$.
+
+> 💡 **Решен пример**: `chase_lower` за $d = 1.5$ и $k = 2$. Пошто је $\cosh 1.5 = 2.3524$, зец претрчи бар $\ln 2.3524 = 0.855$; табела са странице 03, §5.В, даје $0.969$ за вуково право трчање и $1.058$ за потеру. Провера према равни, где право трчање кошта зеца $\frac{d}{\sqrt{k^2 - 1}} = 0.866$: за $d = 3$ хиперболичка граница, $\ln\cosh 3 = 2.309$, већ је изнад еуклидског правог трчања $\frac{3}{\sqrt 3} = 1.732$, па ту ниједна стратегија у хиперболичкој равни није брза као обично право трчање у равној.
+
+> 💡 **Савет**: Lean овде проверава изводе, један интеграл и неједнакости међу хиперболичким функцијама. Три теореме се наводе на страници 03: да је Гаусова кривина обртне површи $-\frac{r''}{r}$, да су геодезијске у полуравни вертикалне праве и полукругови са центром на њеном рубу, и прва варијација растојања на закривљеној површи. Mathlib још нема ни кривину површи ни геодезијске (§4.А).
+
+### П. Површина је дефект: троуглови, многоуглови и затворене површи (страница 06)
+[Страница 06](06_gauss_bonnet.html) ставља Гаус–Бонеову теорему у погон: углови геодезијског троугла броје кривину у њему, на сфери, у хиперболичкој равни и на затвореној површи разрезаној на многоуглове. Из датотеке [`GaussBonnet.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/GaussBonnet.lean):
+
+```lean
+theorem halfplane_curvature (y : ℝ) (hy : y ≠ 0) :
+    ForceCurvature.gaussCurvConformal (1 / y ^ 2) 0 (-2 / y ^ 3) 0 (6 / y ^ 4) = -1
+theorem strip_area {c : ℝ} (hc : 0 < c) : ∫ y in Ioi c, 1 / y ^ 2 = 1 / c
+theorem area_one_ideal {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (h : α + β ≤ π) :
+    ∫ x in (-cos α)..(cos β), 1 / √(1 - x ^ 2) = π - α - β
+theorem ideal_triangle_area : ∫ x in (-1 : ℝ)..1, 1 / √(1 - x ^ 2) = π
+theorem defect_scaling (k α β γ : ℝ) (hk : k ≠ 0) :
+    -1 / k ^ 2 * (k ^ 2 * (π - α - β - γ)) = α + β + γ - π
+
+theorem lune_area (R α : ℝ) :
+    ∫ _φ in (0 : ℝ)..α, ∫ θ in (0 : ℝ)..π, R ^ 2 * sin θ = 2 * α * R ^ 2
+theorem girard {R A α β γ : ℝ}
+    (h : 2 * (2 * α * R ^ 2) + 2 * (2 * β * R ^ 2) + 2 * (2 * γ * R ^ 2) = 4 * π * R ^ 2 + 4 * A) :
+    A = R ^ 2 * (α + β + γ - π)
+
+theorem ideal_thin : arsinh 1 = log (1 + √2)
+theorem octagon_radius :
+    (cos (π / 8) / sin (π / 8)) ^ 2 = 3 + 2 * √2
+      ∧ (3 + 2 * √2 - 1) / (3 + 2 * √2 + 1) = √2 / 2
+theorem hurwitz_count (g : ℝ) : 4 * π * (g - 1) / (2 * (π / 42)) = 84 * (g - 1)
+
+theorem triangulation_count {V E F S C : ℝ} (faces : C + (π * (2 * E) - S) = 2 * π * F)
+    (vertices : S = 2 * π * V) : C = 2 * π * (V - E + F)
+theorem torus_total : ∫ _u in (0 : ℝ)..(2 * π), ∫ v in (0 : ℝ)..(2 * π), cos v = 0
+```
+
+Првих пет теорема су хиперболичка раван на карти $y > 0$ са метриком $\frac{dx^2 + dy^2}{y^2}$. `halfplane_curvature` даје чинилац $F = \frac{1}{y^2}$ и његове изводе $F_y = -\frac{2}{y^3}$, $F_{yy} = \frac{6}{y^4}$ функцији `gaussCurvConformal` из §3.К, формули [ослонца 35.1](35_dg_surfaces_curvature.html#rp-35-1), и добија $K = -1$. `strip_area` интеграли елемент површине $\frac{dx\,dy}{y^2}$ уз вертикалну траку, помоћу теореме Mathlib-а [`integral_Ioi_rpow_of_lt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/ImproperIntegrals.html#integral_Ioi_rpow_of_lt): трака изнад висине $c$ досеже бесконачност, а ипак има површину $\frac{dx}{c}$. `area_one_ideal` сабира траке изнад јединичног полукруга између $x = -\cos\alpha$ и $x = \cos\beta$, где оне испуњавају троугао са угловима $\alpha$, $\beta$ и теменом у бесконачности:
+
+$$\int_{-\cos\alpha}^{\cos\beta}\frac{dx}{\sqrt{1 - x^2}} = \pi - \alpha - \beta$$
+
+Подинтегрална функција није ограничена у $x = \pm 1$, па је за $\alpha = 0$ или $\beta = 0$ интеграл несвојствен. Доказу треба извод функције $\arcsin$ само унутар интервала и њена непрекидност на крајевима ([`intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.html#intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le)), а интеграбилност следи из знака извода ([`intervalIntegral.intervalIntegrable_deriv_of_nonneg`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.html#intervalIntegral.intervalIntegrable_deriv_of_nonneg)). `ideal_triangle_area` је случај $\alpha = \beta = 0$, идеални троугао површине $\pi$. `defect_scaling` мења јединицу: у равни кривине $-\frac{1}{k^2}$ површина је $k^2(\pi - \alpha - \beta - \gamma)$, а кривина пута површина је опет $\alpha + \beta + \gamma - \pi$, сада негативан број.
+
+Следеће две теореме су сфера полупречника $R$. `lune_area` интеграли елемент површине $R^2\sin\theta\,d\theta\,d\varphi$ по двоуглу угла $\alpha$ и добија $2\alpha R^2$. `girard` је бројање из [ослонца 06.1](06_gauss_bonnet.html#rp-06-1): три пара двоуглова покривају сферу једном, а троугао $T$ са његовим антиподним троуглом три пута, па је
+
+$$2\,(2\alpha + 2\beta + 2\gamma)\,R^2 = 4\pi R^2 + 4\,\lvert T\rvert \quad\Longrightarrow\quad \lvert T\rvert = R^2\,(\alpha + \beta + \gamma - \pi)$$
+
+`ideal_thin`, `octagon_radius` и `hurwitz_count` су три броја са странице: растојање $\ln(1 + \sqrt2)$ од врха једне странице идеалног троугла до друге две странице; величина $\cosh R = \cot^2\frac{\pi}{8} = 3 + 2\sqrt2$ осмоугла са угловима $\frac{\pi}{4}$, уз $\tanh^2\frac{R}{2} = \frac{\sqrt2}{2}$ за његова темена на Поенкареовом диску; и Хурвицов број $84(g - 1)$, површина $4\pi(g - 1)$ површи подељена површином $\frac{\pi}{21}$ најмање плочице. `triangulation_count` је бројање из [ослонца 06.2](06_gauss_bonnet.html#rp-06-2): ако је $C$ укупна кривина, а $S$ збир свих углова страна поделе, онда $C + 2\pi E - S = 2\pi F$ и $S = 2\pi V$ дају $C = 2\pi(V - E + F)$. `torus_total` је затворена површ на којој се обе стране могу израчунати: $\int_0^{2\pi}\!\int_0^{2\pi}\cos v\,dv\,du = 0 = 2\pi\chi$.
+
+> 💡 **Решен пример**: `triangulation_count` на коцки надуваној на јединичну сферу, $V = 8$, $E = 12$, $F = 6$. У сваком темену састају се три стране, па је сваки угао $\frac{2\pi}{3}$ и $S = 24\cdot\frac{2\pi}{3} = 16\pi = 2\pi V$. Свака страна је четвороугао са ексцесом $4\cdot\frac{2\pi}{3} - 2\pi = \frac{2\pi}{3}$, а то је њена површина, па је $C = 6\cdot\frac{2\pi}{3} = 4\pi$. Провера: $C + 2\pi E - S = 4\pi + 24\pi - 16\pi = 12\pi = 2\pi F$, а $2\pi(V - E + F) = 4\pi$ је површина сфере.
+
+> 💡 **Савет**: Lean овде проверава интеграле и бројања. Теорема која их спаја наводи се на страници 06: Mathlib још нема Гаусову кривину површи, геодезијску кривину криве ни Ојлерову карактеристику површи разрезане на многоуглове (§4.А). Зато се две стране Гаус–Бонеове формуле пореде тамо где се обе могу израчунати: на сфери, на торусу и у полуравни.
+
+### Р. Једна функција уместо свих сила: дејство, симетрија и чигра (страница 17)
+[Страница 17](17_lagrangian_mechanics_inertia.html) изводи кретање машине из једне функције, њеног лагранжијана: дејство и његова једначина, симетрија и величина коју она чува, а затим двоструко клатно, круто тело и чигра. Из датотеке [`Lagrange.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Lagrange.lean):
+
+```lean
+theorem first_variation {m a b : ℝ} {q q' q'' η η' V' : ℝ → ℝ}
+    (hq' : ∀ t ∈ Set.uIcc a b, HasDerivAt q' (q'' t) t)
+    (hη : ∀ t ∈ Set.uIcc a b, HasDerivAt η (η' t) t)
+    (hq'' : ContinuousOn q'' (Set.uIcc a b)) (hη' : ContinuousOn η' (Set.uIcc a b))
+    (hV : ContinuousOn (fun t => V' (q t)) (Set.uIcc a b)) (ha : η a = 0) (hb : η b = 0) :
+    ∫ t in a..b, (m * q' t * η' t - V' (q t) * η t)
+      = -∫ t in a..b, (m * q'' t + V' (q t)) * η t
+theorem oscillator_second_variation {τ : ℝ} (hτ : τ ≠ 0) {k : ℕ} (hk : k ≠ 0) :
+    ∫ t in (0 : ℝ)..τ, ((k * π / τ * cos (k * π / τ * t)) ^ 2 - sin (k * π / τ * t) ^ 2) / 2
+      = τ / 4 * ((k * π / τ) ^ 2 - 1)
+theorem oscillator_window {τ : ℝ} (hτ : 0 < τ) : 0 < τ / 4 * ((π / τ) ^ 2 - 1) ↔ τ < π
+
+theorem noether_charge {ι : Type*} (s : Finset ι) {t : ℝ} {p ξ : ι → ℝ → ℝ} {F ξ' : ι → ℝ}
+    (hp : ∀ i ∈ s, HasDerivAt (p i) (F i) t) (hξ : ∀ i ∈ s, HasDerivAt (ξ i) (ξ' i) t)
+    (invariant : ∑ i ∈ s, (F i * ξ i t + p i t * ξ' i) = 0) :
+    HasDerivAt (fun u => ∑ i ∈ s, p i u * ξ i u) 0 t
+theorem areal_velocity {t f : ℝ} {x y x' y' x'' y'' : ℝ → ℝ}
+    (hx : HasDerivAt x (x' t) t) (hy : HasDerivAt y (y' t) t)
+    (hx' : HasDerivAt x' (x'' t) t) (hy' : HasDerivAt y' (y'' t) t)
+    (cx : x'' t = f * x t) (cy : y'' t = f * y t) :
+    HasDerivAt (fun s => x s * y' s - y s * x' s) 0 t
+
+theorem kinetic_det (m₁ m₂ l₁ l₂ Δ : ℝ) :
+    (m₁ + m₂) * l₁ ^ 2 * (m₂ * l₂ ^ 2) - (m₂ * l₁ * l₂ * cos Δ) ^ 2
+      = m₂ * l₁ ^ 2 * l₂ ^ 2 * (m₁ + m₂ * sin Δ ^ 2)
+theorem normal_modes :
+    (2 - √2) ^ 2 - 4 * (2 - √2) + 2 = 0 ∧ (2 + √2) ^ 2 - 4 * (2 + √2) + 2 = 0
+      ∧ (2 - 2 * (2 - √2)) - (2 - √2) * √2 = 0 ∧ (2 - 2 * (2 + √2)) - (2 + √2) * (-√2) = 0
+
+theorem block_moment (b c : ℝ) :
+    ∫ y in (-(b / 2))..(b / 2), ∫ z in (-(c / 2))..(c / 2), (y ^ 2 + z ^ 2)
+      = b * c * (b ^ 2 + c ^ 2) / 12
+theorem parallel_axis {ι : Type*} (s : Finset ι) (m x : ι → ℝ) (d : ℝ)
+    (hcm : ∑ k ∈ s, m k * x k = 0) :
+    ∑ k ∈ s, m k * (x k + d) ^ 2 = ∑ k ∈ s, m k * x k ^ 2 + (∑ k ∈ s, m k) * d ^ 2
+theorem tennis_racket {I₁ I₂ I₃ Ω : ℝ} (h0 : 0 < I₁) (h12 : I₁ < I₂) (h23 : I₂ < I₃)
+    (hΩ : Ω ≠ 0) :
+    0 < (I₂ - I₁) * (I₃ - I₂) * Ω ^ 2 / (I₁ * I₃)
+      ∧ (I₁ - I₂) * (I₃ - I₁) * Ω ^ 2 / (I₂ * I₃) < 0
+      ∧ (I₃ - I₁) * (I₂ - I₃) * Ω ^ 2 / (I₁ * I₂) < 0
+
+theorem steady_precession {I₁ G pψ θ Ω : ℝ} (hs : sin θ ≠ 0) :
+    sin θ * (pψ * Ω - I₁ * Ω ^ 2 * cos θ - G) = 0 ↔ I₁ * cos θ * Ω ^ 2 - pψ * Ω + G = 0
+theorem sleeping_top {I₁ I₃ G ω₃ : ℝ} (hI₁ : 0 < I₁) (hI₃ : 0 < I₃) (hG : 0 < G) (hω : 0 < ω₃) :
+    4 * I₁ * G < (I₃ * ω₃) ^ 2 ↔ 2 * √(I₁ * G) / I₃ < ω₃
+```
+
+Прве три теореме су дејство једне координате. `first_variation` узима $L = \frac12m\dot q^2 - V(q)$ и варијацију $\eta$ која је нула на оба краја интервала $[a, b]$, и пребацује извод са $\eta$ на $\dot q$ парцијалном интеграцијом из Mathlib-а ([`intervalIntegral.integral_mul_deriv_eq_deriv_mul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/IntervalIntegral/IntegrationByParts.html#intervalIntegral.integral_mul_deriv_eq_deriv_mul)); гранични члан је $m\,\dot q\,\eta$ на два краја, а то је нула:
+
+$$\int_a^b\big(m\,\dot q\,\dot\eta - V'(q)\,\eta\big)\,dt = -\int_a^b\big(m\,\ddot q + V'(q)\big)\,\eta\,dt$$
+
+Лева страна је извод дејства дуж $\eta$, а десна испитује Њутнову једначину функцијом $\eta$. Заједно са пратећом теоремом `stationary_of_newton` то је теорема `RP_30_3` из §3.Л, рачун иза [ослонца 30.3](30_qm_math_toolbox.html#rp-30-3). `oscillator_second_variation` интеграли $\frac12(\dot\eta^2 - \eta^2)$ за $\eta = \sin\frac{k\pi t}{\tau}$ на $[0, \tau]$. Доказ даје Lean-у примитивну функцију, $\frac{w^2 - 1}{4}\,t + \frac{w^2 + 1}{8w}\sin 2wt$ са $w = \frac{k\pi}{\tau}$, пушта га да провери извод и примењује основну теорему анализе ([`intervalIntegral.integral_eq_sub_of_hasDerivAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.html#intervalIntegral.integral_eq_sub_of_hasDerivAt)); синус на горњем крају је $\sin 2k\pi = 0$ ([`Real.sin_nat_mul_pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.html#Real.sin_nat_mul_pi)). `oscillator_window` очитава знак за $k = 1$: позитиван је тачно онда када је $\tau < \pi$, а то је тренутак прве конјуговане тачке.
+
+`noether_charge` је једини ред анализе у теореми Еми Нетер. Дуж решења импулси $p_i$ имају изводе $F_i = \frac{\partial L}{\partial q_i}$; ако генератор $\xi$ неке фамилије пресликавања задовољава $\sum_i(F_i\xi_i + p_i\dot\xi_i) = 0$, што је диференцирана инваријантност лагранжијана $L$, онда $\sum_ip_i\xi_i$ има извод нула. Доказ је правило производа под коначном сумом ([`HasDerivAt.fun_sum`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/Deriv/Add.html#HasDerivAt.fun_sum)). `areal_velocity` је исти закон исписан за централно поље: ако је убрзање умножак положаја, $x\dot y - y\dot x$ је константно, а то је други Кеплеров закон.
+
+Следеће две теореме су двоструко клатно. `kinetic_det` рачуна детерминанту његове кинетичке енергије, прочитане као метрика на торусу два угла: $m_2l_1^2l_2^2\,(m_1 + m_2\sin^2\Delta)$, што је позитивно, па је метрика Риманова. `normal_modes` проверава два тона једнаких маса на једнаким шипкама: $x = 2 \mp \sqrt2$ решавају $x^2 - 4x + 2 = 0$, а амплитуде $(1, \pm\sqrt2)$ решавају други ред једначине модова.
+
+`block_moment` интеграли $y^2 + z^2$ по попречном пресеку квадра и добија $\frac{bc\,(b^2 + c^2)}{12}$; помножено дужином $a$ и густином $\frac{M}{abc}$, то је момент $\frac{M}{12}(b^2 + c^2)$. `parallel_axis` помера осу за $d$ од центра масе и налази додатак $Md^2$, за сваки коначан скуп тачкастих маса. `tennis_racket` даје три знака иза преврта бачене књиге: за $I_1 < I_2 < I_3$ квадрат $\lambda^2$ брзине којом поремећај расте позитиван је око средње осе, а негативан око друге две. `steady_precession` претвара услов $U'(\theta_0) = 0$ на јами чигре у квадратну једначину за брзину $\Omega$, а `sleeping_top` записује $(I_3\omega_3)^2 > 4I_1Mgh$ као границу за брзину обртања.
+
+> 💡 **Решен пример**: `oscillator_second_variation` за $\tau = 2$ и $k = 1$: $w = \frac{\pi}{2}$ и $\frac{\tau}{4}(w^2 - 1) = \frac12\big(\frac{\pi^2}{4} - 1\big) = 0.734$, минимум. За $\tau = 4$: $w = \frac{\pi}{4}$ и $\frac{\pi^2}{16} - 1 = -0.383$, седло. Провера: за $\tau = \pi$ је $w = 1$ и вредност је $0$, граница коју исказује `oscillator_window`.
+
+> 💡 **Савет**: Lean овде проверава рачун лекције: једну парцијалну интеграцију, један интеграл, изводе и идентитете. Општој теореми, да је путања стационарна тачно онда када решава Ојлер–Лагранжеве једначине, потребна је и основна лема, коју Mathlib има ([`ae_eq_zero_of_integral_contDiff_smul_eq_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Distribution/AEEqOfIntegralContDiff.html#ae_eq_zero_of_integral_contDiff_smul_eq_zero)), и извод под знаком интеграла; Mathlib још нема дејство лагранжијана, теорему Еми Нетер ни круто тело (§4.А).
+
+### С. Импулси као координате: симплектичка форма, заграда и ограде квантизације (страница 18)
+[Страница 18](18_hamiltonian_quantum_transition.html) замењује брзине механике импулсима: Лежандрова трансформација, симплектичка форма фазног простора и токови који је чувају, Пуасонова заграда и Дираково правило, које заграде претвара у комутаторе, са теоремама које га ограђују. Из датотеке [`Hamilton.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Hamilton.lean):
+
+```lean
+theorem legendre_kinetic {m : ℝ} (hm : 0 < m) (p : ℝ) :
+    IsGreatest (Set.range fun v : ℝ => p * v - m * v ^ 2 / 2) (p ^ 2 / (2 * m))
+theorem legendre_relativistic {m c v : ℝ} (hc : 0 < c) (hv : |v| < c) :
+    m * v / √(1 - v ^ 2 / c ^ 2) * v - (-(m * c ^ 2 * √(1 - v ^ 2 / c ^ 2)))
+        = m * c ^ 2 / √(1 - v ^ 2 / c ^ 2)
+      ∧ (m * c ^ 2 / √(1 - v ^ 2 / c ^ 2)) ^ 2
+        = (m * v / √(1 - v ^ 2 / c ^ 2)) ^ 2 * c ^ 2 + m ^ 2 * c ^ 4
+
+theorem symplectic_derivative {l R : Type*} [DecidableEq l] [Fintype l] [CommRing R]
+    (M S : Matrix (l ⊕ l) (l ⊕ l) R) (hS : Sᵀ = S) :
+    (J l R * S * M)ᵀ * J l R * M + Mᵀ * J l R * (J l R * S * M) = 0
+theorem hamiltonian_trace_zero {l : Type*} [DecidableEq l] [Fintype l]
+    (S : Matrix (l ⊕ l) (l ⊕ l) ℝ) (hS : Sᵀ = S) : trace (J l ℝ * S) = 0
+theorem plane_symplectic (M : Matrix (Fin 2) (Fin 2) ℝ) : Mᵀ * J₂ * M = M.det • J₂
+theorem volume_not_symplectic :
+    (Matrix.diagonal ![2, 1 / 2, 1, 1] : Matrix (Fin 4) (Fin 4) ℝ).det = 1
+      ∧ (Matrix.diagonal ![2, 1 / 2, 1, 1] : Matrix (Fin 4) (Fin 4) ℝ)ᵀ * J₄
+          * Matrix.diagonal ![2, 1 / 2, 1, 1] ≠ J₄
+
+def bracket (Dq Dp : Derivation R A A) (f g : A) : A := Dq f * Dp g - Dp f * Dq g
+theorem bracket_jacobi (comm : ∀ f, Dq (Dp f) = Dp (Dq f)) (f g h : A) :
+    bracket Dq Dp f (bracket Dq Dp g h) + bracket Dq Dp g (bracket Dq Dp h f)
+      + bracket Dq Dp h (bracket Dq Dp f g) = 0
+theorem poisson_theorem (comm : ∀ f, Dq (Dp f) = Dp (Dq f)) {F G H : A}
+    (hF : bracket Dq Dp F H = 0) (hG : bracket Dq Dp G H = 0) :
+    bracket Dq Dp (bracket Dq Dp F G) H = 0
+theorem canonical_bracket :
+    bracket (MvPolynomial.pderiv (0 : Fin 2)) (MvPolynomial.pderiv (1 : Fin 2))
+      (MvPolynomial.X 0 : MvPolynomial (Fin 2) ℝ) (MvPolynomial.X 1) = 1
+
+theorem action_angle_energy {m ω I : ℝ} (hm : 0 < m) (hω : 0 < ω) (hI : 0 ≤ I) (φ : ℝ) :
+    (√(2 * I * m * ω) * cos φ) ^ 2 / (2 * m) + m * ω ^ 2 * (√(2 * I / (m * ω)) * sin φ) ^ 2 / 2
+      = ω * I
+theorem orbit_area {m ω E : ℝ} (hm : 0 < m) (hω : 0 < ω) (hE : 0 ≤ E) :
+    π * (√(2 * E / (m * ω ^ 2)) * √(2 * m * E)) = 2 * π * E / ω
+
+theorem ccr_no_matrices {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
+    (Q P : Matrix n n ℂ) {c : ℂ} (h : Q * P - P * Q = c • (1 : Matrix n n ℂ)) : c = 0
+theorem ccr_power {A : Type*} [Ring A] {Q P c : A} (h : Q * P - P * Q = c) (hc : c * Q = Q * c)
+    (n : ℕ) : Q ^ (n + 1) * P - P * Q ^ (n + 1) = (n + 1) • (Q ^ n * c)
+theorem no_bounded_ccr {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] [Nontrivial A] (Q P : A) :
+    Q * P - P * Q ≠ 1
+theorem ccr_schrodinger {f : ℝ → ℂ} {f' : ℂ} {x : ℝ} (ħ : ℝ) (hf : HasDerivAt f f' x) :
+    (x : ℂ) * (-(Complex.I * ħ) * f') - -(Complex.I * ħ) * deriv (fun y : ℝ => (y : ℂ) * f y) x
+      = Complex.I * ħ * f x
+theorem robertson {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (A B : E →ₗ[ℂ] E)
+    (hA : ∀ x y, inner ℂ (A x) y = inner ℂ x (A y)) (hB : ∀ x y, inner ℂ (B x) y = inner ℂ x (B y))
+    (ψ : E) : ‖inner ℂ ψ (A (B ψ) - B (A ψ))‖ ≤ 2 * ‖A ψ‖ * ‖B ψ‖
+
+theorem quadratic_exact {A : Type*} [Ring A] {Q P c : A} (h : Q * P - P * Q = c)
+    (hQ : c * Q = Q * c) (hP : c * P = P * c) :
+    Q ^ 2 * P ^ 2 - P ^ 2 * Q ^ 2 = 2 • (c * (Q * P + P * Q))
+      ∧ Q ^ 2 * (Q * P + P * Q) - (Q * P + P * Q) * Q ^ 2 = 4 • (c * Q ^ 2)
+      ∧ (Q * P + P * Q) * P ^ 2 - P ^ 2 * (Q * P + P * Q) = 4 • (c * P ^ 2)
+theorem groenewold {A : Type*} [Ring A] {Q P c : A} (h : Q * P - P * Q = c)
+    (hQ : c * Q = Q * c) (hP : c * P = P * c) :
+    4 • (Q ^ 3 * P ^ 3 - P ^ 3 * Q ^ 3)
+      - 3 • ((Q ^ 2 * P + P * Q ^ 2) * (Q * P ^ 2 + P ^ 2 * Q)
+          - (Q * P ^ 2 + P ^ 2 * Q) * (Q ^ 2 * P + P * Q ^ 2))
+      = 12 • c ^ 3
+```
+
+Прве две теореме су Лежандрова трансформација. `legendre_kinetic` је исказује као највећу вредност ([`IsGreatest`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Order/Bounds/Defs.html#IsGreatest)): међу бројевима $pv - \frac12mv^2$ највећи је $\frac{p^2}{2m}$, а достиже се за $v = \frac pm$; доказ је неједнакост $(p - mv)^2 \ge 0$. `legendre_relativistic` рачуна $pv - L$ за $L = -mc^2\sqrt{1 - v^2/c^2}$ при импулсу $p = \frac{mv}{\sqrt{1 - v^2/c^2}}$: то је $\frac{mc^2}{\sqrt{1 - v^2/c^2}}$, а квадрат тог израза је $p^2c^2 + m^2c^4$.
+
+Следеће четири су симплектичка форма. `symplectic_derivative` и `hamiltonian_trace_zero` су линеарна алгебра Лиувилове теореме; спаја их теорема `RP_30_4` из §3.Л, као рачун иза [ослонца 30.4](30_qm_math_toolbox.html#rp-30-4). Ако је $\dot M = JSM$ са симетричном матрицом $S$, онда је
+
+$$\frac{d}{dt}\big(M^TJM\big) = (JSM)^TJM + M^TJ\,(JSM) = M^TSM - M^TSM = 0$$
+
+по $J^T = -J$ и $J^2 = -I$ ([`Matrix.J_transpose`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/SymplecticGroup.html#Matrix.J_transpose), [`Matrix.J_squared`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/SymplecticGroup.html#Matrix.J_squared)), а дивергенција $\operatorname{tr}(JS)$ поља је нула, јер се траг не мења при транспоновању ни при цикличном померању чинилаца ([`Matrix.trace_mul_comm`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Trace.html#Matrix.trace_mul_comm)). Матрица [`Matrix.J`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/SymplecticGroup.html#Matrix.J) из Mathlib-а супротна је матрици $J$ са странице 18; оба тврђења гласе исто за $J$ и за $-J$. Да матрица са $M^TJM = J$ има детерминанту један, то је [`SymplecticGroup.det_eq_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/SymplecticGroup.html#SymplecticGroup.det_eq_one) из Mathlib-а. `plane_symplectic` је случај равни, $M^TJM = (\det M)\,J$ за сваку матрицу $2\times2$: тамо „симплектичко“ значи „чува површину“. `volume_not_symplectic` показује да за $n = 2$ то више не важи: матрица $\operatorname{diag}\big(2, \frac12, 1, 1\big)$ у координатама $(q_1, q_2, p_1, p_2)$ има детерминанту један, а форму не чува.
+
+`bracket` је Пуасонова заграда сведена на оно што је алгебри потребно: две деривације $D_q$, $D_p$ комутативног прстена ([`Derivation`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/Derivation/Basic.html#Derivation)) и $\{f, g\} = D_qf\,D_pg - D_pf\,D_qg$. `bracket_jacobi` доказује Јакобијев идентитет из једне претпоставке, $D_qD_p = D_pD_q$, што је за парцијалне изводе симетрија других извода; доказ развија сваки члан по Лајбницовом правилу ([`Derivation.leibniz`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/Derivation/Basic.html#Derivation.leibniz)), а тактика `ring` скраћује производе. `poisson_theorem` је његова последица: ако је $\{F, H\} = 0$ и $\{G, H\} = 0$, онда је $\{\{F, G\}, H\} = 0$, па је заграда две очуване величине очувана. `canonical_bracket` рачуна $\{q, p\} = 1$ за полиноме две променљиве, са парцијалним изводима из Mathlib-а ([`MvPolynomial.pderiv`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/MvPolynomial/PDeriv.html#MvPolynomial.pderiv)).
+
+`action_angle_energy` и `orbit_area` су осцилатор у променљивим дејство и угао. За $q = \sqrt{\frac{2I}{m\omega}}\sin\varphi$ и $p = \sqrt{2Im\omega}\cos\varphi$ енергија $\frac{p^2}{2m} + \frac12m\omega^2q^2$ је $\omega I$, без угла; а орбита енергије $E$, елипса са полуосама $\sqrt{\frac{2E}{m\omega^2}}$ и $\sqrt{2mE}$, обухвата површину $\frac{2\pi E}{\omega}$, што је $2\pi I$.
+
+Следећих пет теорема су корак ка квантној механици; слово $c$ стоји уместо $i\hbar$. `ccr_no_matrices`: ако квадратне матрице задовољавају $QP - PQ = c\,\mathbf{1}$, онда је $c = 0$, јер је траг комутатора нула (опет [`Matrix.trace_mul_comm`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Trace.html#Matrix.trace_mul_comm)), а траг матрице $c\,\mathbf{1}$ је $nc$. `ccr_power` доказује индукцијом да је $Q^{n+1}P - PQ^{n+1} = (n + 1)\,c\,Q^n$ у сваком прстену у коме $c$ комутира са $Q$, а `no_bounded_ccr` од тога прави Вилантов аргумент: у нормираној алгебри релација $QP - PQ = \mathbf{1}$ нема решења, јер је норма леве стране идентитета највише $2\,\lVert Q^n\rVert\,\lVert Q\rVert\,\lVert P\rVert$, па је или неки степен елемента $Q$ нула, а тада идентитет даје да је нула и степен испред првог таквог, или је $n + 1 \le 2\,\lVert Q\rVert\,\lVert P\rVert$ за свако $n$; ни једно ни друго није могуће. `ccr_schrodinger` проверава да множење са $x$ и $-i\hbar\frac{d}{dx}$ заиста задовољавају релацију, на диференцијабилној функцији. `robertson` је неједнакост иза релације неодређености: за симетричне $A$ и $B$ средња вредност њиховог комутатора је по апсолутној вредности највише $2\,\lVert A\psi\rVert\,\lVert B\psi\rVert$, по Коши–Шварцовој неједнакости ([`norm_inner_le_norm`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Basic.html#norm_inner_le_norm)) примењеној двапут.
+
+`quadratic_exact` и `groenewold` су последња ограда. За $Q^2$, $P^2$ и $QP + PQ$ комутатори су $c$ пута оператори Пуасонових заграда, на пример $Q^2P^2 - P^2Q^2 = 2c\,(QP + PQ)$ поред $\{q^2, p^2\} = 4qp$: на полиномима другог степена Дираково правило је тачно. Степен више оно не може бити тачно. Класично је $\frac19\{q^3, p^3\} = \frac13\{q^2p, qp^2\} = q^2p^2$, док је, уз $[A, B] = AB - BA$,
+
+$$4\,\big[Q^3, P^3\big] - 3\,\big[Q^2P + PQ^2,\ QP^2 + P^2Q\big] = 12\,c^3$$
+
+па се два оператора која правило даје за $q^2p^2$ разликују за $\frac{c^2}{3} = -\frac{\hbar^2}{3}$. Оба доказа доводе сваки производ елемената $Q$ и $P$ у један поредак помоћу $PQ = QP - c$ и пуштају тактику `abel` да упореди збирове.
+
+> 💡 **Решен пример**: `ccr_power` за $n = 1$ каже $Q^2P - PQ^2 = 2c\,Q$. Узмимо Шредингерове операторе и $f(x) = x$: $Q^2Pf = -i\hbar\,x^2$ и $PQ^2f = -i\hbar\,(x^3)' = -3i\hbar\,x^2$, па је разлика $2i\hbar\,x^2$, а $2c\,Qf = 2i\hbar\,x\cdot x$ је исто то. Провера: за $n = 0$ иста функција даје $QPf - PQf = -i\hbar\,x + 2i\hbar\,x = i\hbar\,x$, што је $cf$, релација из `ccr_schrodinger`.
+
+> 💡 **Савет**: Lean овде проверава алгебру лекције: матрице, две деривације које комутирају и прстен са $QP - PQ = c$. Анализа се наводи из литературе: постојање тока и корак од линеаризоване једначине до Лиувилове теореме, теорема Стоуна и фон Нојмана и корак Груневолдовог аргумента који одређује кубне операторе. Поенкареова теорема о повратку јесте у Mathlib-у ([`MeasureTheory.Conservative.ae_mem_imp_frequently_image_mem`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Dynamics/Ergodic/Conservative.html#MeasureTheory.Conservative.ae_mem_imp_frequently_image_mem)), за конзервативна пресликавања, међу којима је свако пресликавање које чува коначну меру; недостаје Хамилтонов ток на који би се применила (§4.А).
+
+### Т. Црна рупа у једној променљивој: Шварцшилдов вакуум, орбите, светлост и Керови хоризонти (страница 11)
+[Страница 11](11_schwarzschild_kerr_relativity.html) изводи Шварцшилдову метрику из једне обичне диференцијалне једначине, а затим њоме рачуна: хоризонт, кружне орбите и последњу стабилну, померање перихела, фотонску сферу, скретање светлости и плиму; за Керову црну рупу која ротира рачуна хоризонте, ергоповрш и брзину којом се хоризонт окреће. Из датотеке [`Schwarzschild.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Schwarzschild.lean) и другог дела датотеке [`Kerr.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Kerr.lean):
+
+```lean
+theorem vacuum_solves (rs : ℝ) {r : ℝ} (hr : r ≠ 0) :
+    HasDerivAt (fun x : ℝ => x * (1 - rs / x)) 1 r
+theorem vacuum_unique {A : ℝ → ℝ} (h : ∀ r, 0 < r → HasDerivAt (fun x : ℝ => x * A x) 1 r) :
+    ∃ rs : ℝ, ∀ r, 0 < r → A r = 1 - rs / r
+theorem eddington_finkelstein {A T R : ℝ} (hA : A ≠ 0) :
+    -A * (T + R / A) ^ 2 + 2 * (T + R / A) * R = -A * T ^ 2 + R ^ 2 / A
+
+theorem effective_potential {GM c L r : ℝ} (hc : c ≠ 0) (hr : r ≠ 0) :
+    (1 - 2 * GM / c ^ 2 / r) * (c ^ 2 + L ^ 2 / r ^ 2) / 2
+      = c ^ 2 / 2 + (-GM / r + L ^ 2 / (2 * r ^ 2) - GM * L ^ 2 / (c ^ 2 * r ^ 3))
+noncomputable def V (l x : ℝ) : ℝ := -1 / (2 * x) + l ^ 2 / (2 * x ^ 2) - l ^ 2 / (2 * x ^ 3)
+theorem V_deriv (l : ℝ) {x : ℝ} (hx : x ≠ 0) :
+    HasDerivAt (V l) ((x ^ 2 - 2 * l ^ 2 * x + 3 * l ^ 2) / (2 * x ^ 4)) x
+theorem no_circular_orbit {l x : ℝ} (hl : l ^ 2 < 3) (hx : 0 < x) :
+    0 < x ^ 2 - 2 * l ^ 2 * x + 3 * l ^ 2
+theorem isco {l : ℝ} (hl : l ^ 2 = 3) (x : ℝ) : x ^ 2 - 2 * l ^ 2 * x + 3 * l ^ 2 = (x - 3) ^ 2
+theorem circular_momentum {l x : ℝ} (hx : 3 / 2 < x) :
+    x ^ 2 - 2 * l ^ 2 * x + 3 * l ^ 2 = 0 ↔ l ^ 2 = x ^ 2 / (2 * x - 3)
+theorem circular_stable {x : ℝ} (hx : 3 / 2 < x) : 3 * x / (2 * x - 3) < x ↔ 3 < x
+theorem circular_energy {l x : ℝ} (hx : 3 / 2 < x) (hl : l ^ 2 = x ^ 2 / (2 * x - 3)) :
+    1 + 2 * V l x = 2 * (x - 1) ^ 2 / (x * (2 * x - 3))
+theorem isco_energy {l : ℝ} (hl : l ^ 2 = 3) : 1 + 2 * V l 3 = 8 / 9
+theorem kepler_third {l x : ℝ} (hx : 3 / 2 < x) (hl : l ^ 2 = x ^ 2 / (2 * x - 3)) :
+    l ^ 2 / x ^ 4 * (1 - 1 / x) ^ 2 / (1 + 2 * V l x) = 1 / (2 * x ^ 3)
+
+theorem perihelion_residual (A e ω α μ φ : ℝ) :
+    -(A * e * ω ^ 2 * cos (ω * φ)) + A * (1 + e * cos (ω * φ)) - α
+        - 3 * μ * (A * (1 + e * cos (ω * φ))) ^ 2
+      = (A - α - 3 * μ * A ^ 2 * (1 + e ^ 2 / 2)) + A * e * (1 - ω ^ 2 - 6 * μ * A) * cos (ω * φ)
+        - 3 / 2 * μ * A ^ 2 * e ^ 2 * cos (2 * (ω * φ))
+theorem perihelion_advance {μ A : ℝ} (h0 : 0 ≤ μ * A) (h1 : 6 * (μ * A) ≤ 1 / 2) :
+    6 * π * (μ * A) ≤ 2 * π / √(1 - 6 * (μ * A)) - 2 * π
+      ∧ 2 * π / √(1 - 6 * (μ * A)) - 2 * π ≤ 6 * π * (μ * A) + 72 * π * (μ * A) ^ 2
+
+theorem photon_barrier {x : ℝ} (hx : 0 < x) : (1 - 1 / x) / x ^ 2 ≤ 4 / 27
+theorem bending_first_order (μ b φ : ℝ) :
+    -(μ / b ^ 2 * (2 * (cos φ ^ 2 - sin φ ^ 2))) + μ / b ^ 2 * (1 + cos φ ^ 2)
+      = 3 * μ * (sin φ / b) ^ 2
+theorem kretschmann {rs r : ℝ} (hr : r ≠ 0) :
+    4 * (2 * (2 * (rs / (2 * r ^ 3))) ^ 2 + 4 * (rs / (2 * r ^ 3)) ^ 2) = 12 * rs ^ 2 / r ^ 6
+
+theorem horizons {rs a : ℝ} (h : 4 * a ^ 2 ≤ rs ^ 2) (r : ℝ) :
+    r ^ 2 - rs * r + a ^ 2
+      = (r - (rs + √(rs ^ 2 - 4 * a ^ 2)) / 2) * (r - (rs - √(rs ^ 2 - 4 * a ^ 2)) / 2)
+theorem ergosurface {rs a : ℝ} (hrs : 0 ≤ rs) (h : 4 * a ^ 2 ≤ rs ^ 2) (θ : ℝ) :
+    ((rs + √(rs ^ 2 - 4 * a ^ 2 * cos θ ^ 2)) / 2) ^ 2 - rs * ((rs + √(rs ^ 2 - 4 * a ^ 2 * cos θ ^ 2)) / 2)
+        + a ^ 2 * cos θ ^ 2 = 0
+      ∧ (rs + √(rs ^ 2 - 4 * a ^ 2)) / 2 ≤ (rs + √(rs ^ 2 - 4 * a ^ 2 * cos θ ^ 2)) / 2
+      ∧ (rs + √(rs ^ 2 - 4 * a ^ 2 * cos θ ^ 2)) / 2 ≤ rs
+theorem horizon_rigid {rs a c r : ℝ} (hΔ : r ^ 2 - rs * r + a ^ 2 = 0) (hr : r ≠ 0) (hrs : rs ≠ 0)
+    (θ : ℝ) :
+    rs * r * a * c / ((r ^ 2 + a ^ 2) ^ 2 - a ^ 2 * (r ^ 2 - rs * r + a ^ 2) * sin θ ^ 2)
+      = a * c / (rs * r)
+theorem psi2_parts {r u : ℝ} (h : r ≠ 0 ∨ u ≠ 0) :
+    1 / ((r : ℂ) - u * Complex.I) ^ 3
+      = ((r * (r ^ 2 - 3 * u ^ 2) : ℝ) + (u * (3 * r ^ 2 - u ^ 2) : ℝ) * Complex.I)
+          / ((r ^ 2 + u ^ 2 : ℝ) : ℂ) ^ 3
+```
+
+Прва три исказа су онај део Шварцшилдове теореме који је анализа. За статичку метрику $-A\,c^2dt^2 + \frac{dr^2}{A} + r^2d\Omega^2$ једначина вакуума је $(rA)' = 1$. `vacuum_solves` проверава да је $A = 1 - \frac{r_s}{r}$ решава ([`HasDerivAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/Deriv/Basic.html#HasDerivAt)), а `vacuum_unique` да свако решење на $r > 0$ има тај облик са једном константом: функција $rA - r$ има извод нула на полуправој, а таква функција је константна ([`IsOpen.is_const_of_deriv_eq_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/MeanValue.html#IsOpen.is_const_of_deriv_eq_zero)). `eddington_finkelstein` је идентитет иза координата у којима је хоризонт регуларан,
+
+$$-A\,\Big(T + \frac RA\Big)^2 + 2\,\Big(T + \frac RA\Big)R = -A\,T^2 + \frac{R^2}{A}$$
+
+где $T$ и $R$ стоје уместо $c\,dt$ и $dr$: уз $dv = T + \frac RA$ лева страна је $-A\,dv^2 + 2\,dv\,dr$, форма чији коефицијенти остају коначни за $A = 0$.
+
+Следећи блок је кретање у потенцијалу `V`, у јединицама $r_s = c = 1$. `effective_potential` је алгебра која нормирање брзине претвара у Њутнову једначину енергије са још једним чланом. `V_deriv` рачуна извод, а кружне орбите су корени његовог бројиоца $x^2 - 2\ell^2x + 3\ell^2$. Нема их за $\ell^2 < 3$ (`no_circular_orbit`: бројилац је $(x - \ell^2)^2 + \ell^2\,(3 - \ell^2)$); за $\ell^2 = 3$ постоји двоструки корен у $x = 3$ (`isco`); а кружници датог полупречника $x > \frac32$ треба тачно $\ell^2 = \frac{x^2}{2x - 3}$ (`circular_momentum`), и она је спољашњи корен за $x > 3$ (`circular_stable`). `circular_energy`, `isco_energy` и `kepler_third` дају енергију $\frac{E^2}{c^4} = \frac{2\,(x - 1)^2}{x\,(2x - 3)}$, њену вредност $\frac89$ на последњој стабилној орбити и трећи Кеплеров закон $\big(\frac{d\varphi}{dt}\big)^2 = \frac{1}{2x^3}$. Исти полупречник, $6$ у јединицама $\frac{GM}{c^2}$, јесте `isco_schwarzschild` из §3.И, добијен тамо из формуле за Керову црну рупу.
+
+`perihelion_residual` уврштава $u = A\,(1 + e\cos\omega\varphi)$ у једначину орбите, написану као $u'' + u - \alpha - 3\mu u^2$ уз $\alpha = \frac{GM}{L^2}$ и $\mu = \frac{GM}{c^2}$, и разврстава резултат по фреквенцијама:
+
+$$\Big(A - \alpha - 3\mu A^2\big(1 + \tfrac{e^2}{2}\big)\Big) + Ae\,\big(1 - \omega^2 - 6\mu A\big)\cos\omega\varphi - \tfrac32\,\mu A^2e^2\cos2\omega\varphi$$
+
+Средњи члан, онај у резонанцији, нестаје тачно за $\omega^2 = 1 - 6\mu A$: то је метод Линдстета и Поенкареа. `perihelion_advance` затим затвара померање $\frac{2\pi}{\omega} - 2\pi$ перихела између $6\pi\mu A$ и $6\pi\mu A + 72\pi\,(\mu A)^2$, из граница $1 + \frac x2 \le \frac{1}{\sqrt{1 - x}} \le 1 + \frac x2 + x^2$ за $0 \le x \le \frac12$ (`inv_sqrt_bounds`).
+
+`photon_barrier`: потенцијал $\frac{1}{x^2}\big(1 - \frac1x\big)$ светлосног зрака никада не прелази $\frac{4}{27}$, своју вредност за $x = \frac32$; доказ је идентитет $\frac{4}{27}x^2 - \big(1 - \frac1x\big) = \frac{(2x - 3)^2\,(x + 3)}{27x}$. Одатле фотонска сфера и $b_c = \frac{3\sqrt3}{2}\,r_s$, што `photon_sphere` из §3.К налази као струк оптичке површи. `bending_first_order` проверава да $\frac{\mu}{b^2}\,(1 + \cos^2\varphi)$ решава једначину првог реда, $u_1'' + u_1 = 3\mu\,\frac{\sin^2\varphi}{b^2}$, из које се чита скретање $\frac{4\mu}{b}$. `kretschmann` сабира квадрате шест секционих кривина $2\kappa, 2\kappa, -\kappa, -\kappa, -\kappa, -\kappa$ из `tidal` (§3.Ј), уз $\kappa = \frac{r_s}{2r^3}$ и сваки рачунат четири пута, у $\frac{12\,r_s^2}{r^6}$.
+
+Последња четири исказа су Керова метрика. `horizons` раставља $\Delta = r^2 - r_sr + a^2$ на $(r - r_+)(r - r_-)$ када је $2a \le r_s$; `ergosurface` проверава да $r_E(\theta)$ решава $r^2 - r_sr + a^2\cos^2\theta = 0$ и лежи између $r_+$ и $r_s$; `horizon_rigid` показује да је на $\Delta = 0$ брзина повлачења $\frac{r_s\,r\,a\,c}{(r^2 + a^2)^2 - a^2\Delta\sin^2\theta}$ једнака $\frac{ac}{r_sr}$, иста на свакој ширини; а `psi2_parts` раздваја $\frac{1}{(r - iu)^3}$, функцију у Вејловом скалару уз $u = a\cos\theta$, на реални и имагинарни део.
+
+> 💡 **Решен пример**: `circular_energy` за $x = 6$: $\ell^2 = \frac{36}{9} = 4$ и $\frac{E^2}{c^4} = \frac{2\cdot25}{6\cdot9} = \frac{25}{27}$, па је $E = 0.962\,c^2$. Провера: директно из `V`, $1 + \frac{2V}{c^2} = 1 - \frac16 + \frac{4}{36} - \frac{4}{216} = \frac{25}{27}$; то је орбита за $\ell = 2$ на првој слици странице 11.
+
+> 💡 **Савет**: Lean овде проверава анализу и алгебру које остају када се геометрија сведе на функције једне променљиве. Да две метрике решавају Ајнштајнову једначину није проверено: Mathlib нема ни Лоренцову метрику ни тензор кривине (§4.А), па скрипта слика странице 11 њихове Ричијеве тензоре поново рачуна нумерички, а страница наводи Биркхофову теорему и теореме јединствености.
+
 ---
 
 ## 🚧 4. Граница: шта још није формализовано
@@ -1409,12 +2563,19 @@ $$K = -\frac{1}{2F}\,\Delta\ln F$$
 * **Паралелни пренос, холономија и Килингова поља** ([страница 59](59_mirrors_transport_lie_riemann.html)), $\nabla_{\dot\gamma}V = 0$ дуж криве $\gamma$ и $\mathcal{L}_Xg = 0$: на `CovariantDerivative`, `VectorField.mlieBracket` и интегралним кривама; Вилсонова (Wilson) петља са [странице 60](60_torsion_defects_strong_sources.html) је траг холономије.
 * **Лоренцова група и хиперболички простор брзина** ([страница 61](61_hyperbolic_reflections_born_oppenheimer.html)), са моделом хиперболоида, орисферама и углом паралелности $\Pi(x) = 2\arctan e^{-x}$: на моделу полуравни [`UpperHalfPlane`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Basic.html#UpperHalfPlane) и његовим изометријама, које Mathlib има; недостају и оператори креације и анихилације и адијабатска теорема.
 * **Нормалне координате, Ређеови део по део равни простори и спектралне тројке** ([страница 62](62_quantum_first_mirrors_fields_gravity.html)): прва два појма чекају тензор кривине; за Томита–Такесакијеву теорију која стоји иза Бизоњано–Вихманове теореме Mathlib има први корак, [`StandardSubspace`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/StandardSubspace.html#StandardSubspace), а Томитина конјугација је још на његовом списку послова.
-* **Лоренцове метрике, Јакобијева метрика и раслојења са конексијом** ([страница 63](63_force_fields_curvature_relativity.html)): метрички тензор у Mathlib-у је позитивно дефинитан ([`IsRiemannianManifold`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/Riemannian/Basic.html#IsRiemannianManifold)), па простор-време, Ајнштајнова једначина и Рајчаудуријева једначина $\frac{d\theta}{d\tau} = -\frac{\theta^2}{3} - \sigma^2 - c^2\,\mathrm{Ric}(u, u)$ још не могу ни да се искажу; Јакобијева теорема, да су орбите енергије $E$ геодезијске линије метрике $2m(E - V)\lvert dx\rvert^2$, чека геодезијске линије; а Калуца–Клајновој теорији треба конексија на главном раслојењу, где Mathlib има раслојења ([`FiberBundle`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/FiberBundle/Basic.html#FiberBundle)), али не и главна.
+* **Лоренцове метрике, Јакобијева метрика и раслојења са конексијом** ([страница 63](63_force_fields_curvature_relativity.html)): метрички тензор у Mathlib-у је позитивно дефинитан ([`IsRiemannianManifold`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/Riemannian/Basic.html#IsRiemannianManifold)), па простор-време, Ајнштајнова једначина и Рајчаудуријева једначина $\frac{d\theta}{d\tau} = -\frac{\theta^2}{3} - \sigma^2 - c^2\,\mathrm{Ric}(u, u)$ још не могу ни да се искажу, а ни теорема да Шварцшилдова и Керова метрика решавају Ајнштајнову једначину ([страница 11](11_schwarzschild_kerr_relativity.html); §3.Т проверава њихов рачун); Јакобијева теорема, да су орбите енергије $E$ геодезијске линије метрике $2m(E - V)\lvert dx\rvert^2$, чека геодезијске линије; а Калуца–Клајновој теорији треба конексија на главном раслојењу, где Mathlib има раслојења ([`FiberBundle`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/FiberBundle/Basic.html#FiberBundle)), али не и главна.
+* **Орицикли, еквидистанте и геодезијска кривина** ([страница 64](64_ehg_epicycles_epispheres.html)), криве са $\kappa_g = 1$ и $\kappa_g = \tanh d$ уз круг са $\kappa_g = \coth r$: на моделу полуравни, где Mathlib већ доказује да је хиперболички круг еуклидски круг ([`UpperHalfPlane.image_coe_sphere`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.html#UpperHalfPlane.image_coe_sphere)); геодезијска кривина криве на површи чека коваријантни извод дуж криве, а кривина површи тензор кривине.
+* **Диск, Клајнов диск и хиперболоид као модели хиперболичке равни** ([страница 02](02_poincare_curves.html)): на моделу полуравни, чије растојање и изометрије Mathlib има ([`UpperHalfPlane.cosh_dist`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.html#UpperHalfPlane.cosh_dist)); јединични диск [`Complex.UnitDisc`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UnitDisc/Basic.html#Complex.UnitDisc) још нема хиперболичку метрику, па се прелази између модела, које `Models.lean` проверава као формуле, тамо не могу исказати као изометрије метричких простора.
 * **Средња кривина и минималне површи** ([страница 37](37_dg_variations_willmore.html)), сапунске опне са $H = \frac{\kappa_1 + \kappa_2}{2} = 0$: на изводима пресликавања у $\mathbb{R}^3$ и скаларном производу.
-* **Гаус–Бонеова (Gauss–Bonnet) теорема** ([страница 36](36_dg_gauss_bonnet_closed.html)), $\iint_M K\,dA = 2\pi\chi(M)$ за затворену површ: на тензору кривине и мери површине на површима, а ни једно ни друго још не постоји; њена дискретна верзија са угаоним дефектима могла би да почне од збира углова троугла, [`EuclideanGeometry.angle_add_angle_add_angle_eq_pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Euclidean/Triangle.html#EuclideanGeometry.angle_add_angle_add_angle_eq_pi).
+* **Гаус–Бонеова (Gauss–Bonnet) теорема** (странице [06](06_gauss_bonnet.html) и [36](36_dg_gauss_bonnet_closed.html)), $\iint_M K\,dA = 2\pi\chi(M)$ за затворену површ: на тензору кривине и мери површине на површима, а ни једно ни друго још не постоји; њена дискретна верзија са угаоним дефектима могла би да почне од збира углова троугла, [`EuclideanGeometry.angle_add_angle_add_angle_eq_pi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Euclidean/Triangle.html#EuclideanGeometry.angle_add_angle_add_angle_eq_pi).
 * **Теорема о резидуумима** ([страница 39](39_residues_contours.html)), $\oint_\gamma f\,dz = 2\pi i\sum_k n(\gamma, z_k)\operatorname{Res}(f, z_k)$: на половима, [`MeromorphicAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Basic.html#MeromorphicAt), и њиховом реду [`meromorphicOrderAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Order.html#meromorphicOrderAt), као и на `circleIntegral`. Лоранови (Laurent) редови постоје само као формални редови, [`LaurentSeries`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/LaurentSeries.html#LaurentSeries), а појединачни резидууми исказују се као граничне вредности, као у [`riemannZeta_residue_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/RiemannZeta.html#riemannZeta_residue_one): $(s - 1)\,\zeta(s) \to 1$ када $s \to 1$.
 * **Морсова (Morse) теорија** ([страница 45](45_energy_landscapes_morse.html)), са Морсовом лемом $f = f(p) - \sum_{i \le k}x_i^2 + \sum_{i > k}x_i^2$: на Фрешеовим (Fréchet) изводима и чињеници да се извод анулира у минимуму, [`IsLocalMin.hasFDerivAt_eq_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/LocalExtr/Basic.html#IsLocalMin.hasFDerivAt_eq_zero).
 * **Број уланчавања** ([страница 48](48_dna_ribbons_linking.html)), $Lk(\gamma_1, \gamma_2) = \frac{1}{4\pi}\oint\oint\frac{(\gamma_1 - \gamma_2)\cdot(d\gamma_1\times d\gamma_2)}{\lvert\gamma_1 - \gamma_2\rvert^3}$: на векторском производу и интегралима дуж кривих.
+* **Класификација затворених површи** ([страница 10](10_topological_gluing.html)), са повезаним сумама, оријентационим наткривањима и Ојлеровом карактеристиком $V - E + F$ простора разложеног на ћелије: на CW комплексима, [`Topology.CWComplex`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/CWComplex/Classical/Basic.html#Topology.CWComplex), и на Ојлеровој карактеристици комплекса модула, [`HomologicalComplex.eulerChar`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Homology/EulerCharacteristic.html#HomologicalComplex.eulerChar), које Mathlib има; недостаје ћелијска хомологија, која би их спојила.
+* **Графови нацртани на површи** ([страница 09](09_map_coloring.html)), са Ојлеровом формулом за повезан раван граф, Жордановом (Jordan) теоремом о кривој иза ње, теоремом о пет боја, теоремом о четири боје и Хивудовом границом: на графовима и њиховим бојењима, [`SimpleGraph.Colorable`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html#SimpleGraph.Colorable), које Mathlib има; планарни графови стоје на списку послова у истој датотеци, а на списку стања пројекта „1000+ теорема“ Жорданова теорема и теореме о пет и о четири боје немају декларацију.
+* **Самослични скупови и криве које испуњавају квадрат** ([страница 05](05_fractals.html) и [страница 44](44_mapping_sphere_s2.html)), са теоремом Морана и Хачинсона, вредношћу $\frac{\ln 2}{\ln 3}$ за Канторов скуп и Хилбертовом кривом као непрекидним пресликавањем дужи на квадрат: на Хаусдорфовој димензији [`dimH`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/MetricSpace/HausdorffDimension.html#dimH) и на скупу [`cantorSet`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/Instances/CantorSet.html#cantorSet), које Mathlib има једно поред другог; он доказује и да је сваки непразан компактан метрички простор, па и квадрат, непрекидна слика Канторовог скупа ([`exists_nat_bool_continuous_surjective_of_compact`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/MetricSpace/HausdorffAlexandroff.html#exists_nat_bool_continuous_surjective_of_compact)), али нема такво пресликавање са дужи, нити димензију бројања кутија и тополошку димензију.
+* **Дејство лагранжијана, теорема Еми Нетер и круто тело** ([страница 17](17_lagrangian_mechanics_inertia.html)), са Ојлер–Лагранжевим једначинама $\frac{d}{dt}\frac{\partial L}{\partial\dot q_i} = \frac{\partial L}{\partial q_i}$ и тензором инерције $I_{ij} = \int(\lvert x\rvert^2\delta_{ij} - x_ix_j)\,dm$: на основној леми варијационог рачуна, [`ae_eq_zero_of_integral_contDiff_smul_eq_zero`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Distribution/AEEqOfIntegralContDiff.html#ae_eq_zero_of_integral_contDiff_smul_eq_zero), на парцијалној интеграцији и на Лагранжевим множиоцима за коначно много веза у Банаховом простору, [`IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/LagrangeMultipliers.html#IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt), које Mathlib има; функционала на простору путања са његовом првом варијацијом још нема, па `Lagrange.lean` проверава рачун за једну координату.
+* **Фазни простор: Лежандрова трансформација, Пуасонове заграде и симплектичке многострукости** ([страница 18](18_hamiltonian_quantum_transition.html)), са Хамилтоновим једначинама $\dot q_i = \frac{\partial H}{\partial p_i}$, $\dot p_i = -\frac{\partial H}{\partial q_i}$, заградом $\{F, G\} = \sum_i\big(\frac{\partial F}{\partial q_i}\frac{\partial G}{\partial p_i} - \frac{\partial F}{\partial p_i}\frac{\partial G}{\partial q_i}\big)$ и Лиувиловом теоремом: на групи симплектичких матрица, [`Matrix.symplecticGroup`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/SymplecticGroup.html#Matrix.symplecticGroup), на деривацијама прстена, [`Derivation`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/Derivation/Basic.html#Derivation), и на интегралним кривама векторских поља, [`IsMIntegralCurve`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/IntegralCurve/Basic.html#IsMIntegralCurve), које Mathlib има; конвексно конјуговане функције, симплектичке форме на многострукости са Хамилтоновим пољем функције и канонских комутационих релација са теоремом Стоуна и фон Нојмана још нема, па `Hamilton.lean` проверава алгебру: матрице, две деривације које комутирају и прстен са $QP - PQ = c$.
 
 Mathlib води и сопствену евиденцију. На списку стања пројекта „1000+ теорема“ који долази уз инсталирану верзију, Гаус–Бонеова теорема, теорема о резидуумима, Гаусова Theorema Egregium и Ојлерова формула за полиедре још немају декларацију у Mathlib-у, па зато `twelve_pentagons` узима Ојлерову формулу као хипотезу. Репозиторијум Mathlib-а чува и тражене резултате који су исказани, али нису доказани (`proof_wanted`), међу њима тродимензионалну Поенкареову (Poincaré) хипотезу, коју је доказао Перелман (Perelman) ([страница 08](08_perelman_poincare.html)).
 
@@ -1467,6 +2628,7 @@ lake build
 | Интеграл по кружници | $\oint\frac{dz}{z - w} = 2\pi i$ | клица бројева намотаја и резидуума |
 | Базелски проблем | $\zeta(2) = \frac{\pi^2}{6}$ | теорија бројева среће π |
 | `RiemannHypothesis` | $\zeta(s) = 0 \Rightarrow \operatorname{Re}s = \frac12$ за нетривијалне нуле | дефиниција коју нико није доказао |
+| Ослонац | `RP_59_1`: $2\pi - 2\pi\cos\theta = \int_0^\theta 2\pi\sin u\,du$ | по једна проверена теорема за свако тврђење које носи физику |
 | Граница | $R(X, Y)Z = \nabla_X\nabla_Y Z - \nabla_Y\nabla_X Z - \nabla_{[X, Y]}Z$ | изграђено на постојећим деловима, још незаписано |
 
 ---
@@ -1480,9 +2642,9 @@ lake build
 * Која три састојка дефинишу Леви-Чивитину конексију у Mathlib-у и који услов користи који састојак? — *Коваријантни извод на тангентном раслојењу; Лијеву заграду, коју користи одсуство торзије $\nabla_X Y - \nabla_Y X = [X, Y]$; и Риманову метрику, коју користи сагласност $X\langle Y, Z\rangle = \langle\nabla_X Y, Z\rangle + \langle Y, \nabla_X Z\rangle$.*
 * Прочитајте наглас `theorem coinFisher_eq (p : ℝ) (h0 : 0 < p) (h1 : p < 1) : coinFisher p = 1 / (p * (1 - p))`, а затим је примените на $p = 0.9$. — *„За сваки реалан број $p$ такав да је $0 < p$ и $p < 1$, Фишерова информација новчића који пада на главу са вероватноћом $p$ једнака је $\frac{1}{p(1 - p)}$.“ За $p = 0.9$ она износи $\frac{1}{0.9\cdot 0.1} \approx 11.1$.*
 
-> 🔗 **Везе на овом сајту**: [Равне криве и бројеви намотаја](33_dg_plane_curves.html) · [Сапунске опне и Вилморове површи](37_dg_variations_willmore.html) · [Коваријантни извод и Риманов тензор](38_dg_covariant_riemann.html) · [Резидууми и контурни интеграли](39_residues_contours.html) · [Риманова зета функција](40_riemann_zeta.html) · [Кватерниони и октониони](42_quaternions_octonions.html) · [Мапирање сфере](44_mapping_sphere_s2.html) · [Дискретна диференцијална геометрија](46_discrete_geometry.html) · [Информациона геометрија](47_information_geometry.html) · [Мапа мостова](43_bridges_map.html).
+> 🔗 **Везе на овом сајту**: [Равне криве и бројеви намотаја](33_dg_plane_curves.html) · [Сапунске опне и Вилморове површи](37_dg_variations_willmore.html) · [Коваријантни извод и Риманов тензор](38_dg_covariant_riemann.html) · [Резидууми и контурни интеграли](39_residues_contours.html) · [Риманова зета функција](40_riemann_zeta.html) · [Кватерниони и октониони](42_quaternions_octonions.html) · [Мапирање сфере](44_mapping_sphere_s2.html) · [Дискретна диференцијална геометрија](46_discrete_geometry.html) · [Информациона геометрија](47_information_geometry.html) · [Мост](43_bridges_map.html).
 
-> ➕ **Још малих теорема**: два огледала дају ротацију, половина угла код спина и Гроверов корак на страници [Рефлексије, спин и квантни скокови](57_reflections_spin_quantum_jumps.html); Јакобијева једначина и поређење кругова модела простора на страници [ε-лопта: локална кривина, кванти и гравитација](58_local_curvature_quantum_gravity.html); огледала у тачкама као паралелни пренос и огледало које намеће $\nabla R = 0$ на страници [Пребројте огледала: пренос и кривина](59_mirrors_transport_lie_riemann.html); дипол дисклинација и Бургерсов вектор на страници [Торзија: дефекти, простор-време и јаки извори](60_torsion_defects_strong_sources.html); хиперболичка огледала, Вигнеров угао, Богољубовљеви парови и Катов генератор на страници [Хиперболичка огледала: бустови, кванти и Борн–Опенхајмер](61_hyperbolic_reflections_born_oppenheimer.html); огледала која комутирају, вакуум са два знака кривине, огледала боје и Планкова дужина на страници [Квантно заснована геометрија: огледала, поља и гравитација](62_quantum_first_mirrors_fields_gravity.html); Јакобијева метрика са три Кеплерова знака, Рајчаудуријево фокусирање, оптичка кривина и Лоренцова сила из пет димензија на страници [Поља сила као кривина: орбите, фокусирање и Калуца–Клајн](63_force_fields_curvature_relativity.html); три вредности најунутрашње стабилне орбите на страници [Пулсари и Керове опсервабле](12_pulsars_kerr_observables.html).
+> ➕ **Још малих теорема**: два огледала дају ротацију, половина угла код спина и Гроверов корак на страници [Рефлексије, спин и квантни скокови](57_reflections_spin_quantum_jumps.html); Јакобијева једначина и поређење кругова модела простора на страници [ε-лопта: локална кривина, кванти и гравитација](58_local_curvature_quantum_gravity.html); огледала у тачкама као паралелни пренос и огледало које намеће $\nabla R = 0$ на страници [Пребројте огледала: пренос и кривина](59_mirrors_transport_lie_riemann.html); дипол дисклинација и Бургерсов вектор на страници [Торзија: дефекти, простор-време и јаки извори](60_torsion_defects_strong_sources.html); хиперболичка огледала, Вигнеров угао, Богољубовљеви парови и Катов генератор на страници [Хиперболичка огледала: бустови, кванти и Борн–Опенхајмер](61_hyperbolic_reflections_born_oppenheimer.html); огледала која комутирају, вакуум са два знака кривине, огледала боје и Планкова дужина на страници [Квантно заснована геометрија: огледала, поља и гравитација](62_quantum_first_mirrors_fields_gravity.html); Јакобијева метрика са три Кеплерова знака, Рајчаудуријево фокусирање, оптичка кривина и Лоренцова сила из пет димензија на страници [Поља сила као кривина: орбите, фокусирање и Калуца–Клајн](63_force_fields_curvature_relativity.html); равански пресеци, закон тангенте и тетиве и закони тетиве три еписфере на страници [Криве и површи из огледала](64_ehg_epicycles_epispheres.html); четири карте хиперболичке равни са једним растојањем и матрице детерминанте $1$ као њена кретања на страници [Поенкареови модели: четири карте хиперболичке равни](02_poincare_curves.html); три вредности најунутрашње стабилне орбите на страници [Пулсари и Керове опсервабле](12_pulsars_kerr_observables.html).
 </script>
 
 </body>

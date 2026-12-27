@@ -3,11 +3,36 @@
 Small statements from the site **space**, checked by Lean 4 against Mathlib, plus two scripts that read Mathlib itself:
 
 - `SpaceLean/` — verified examples used on the pages (twelve pentagons, Steiner networks, Plateau's angle, the Fisher
-  information of a coin, Euler's identity, quaternion rotations, the Cauchy formula, ζ(2) = π²/6, reflections and
+  information of a coin and the curvature −1/2 of the normal distributions, Euler's identity, quaternion rotations, the Cauchy formula, ζ(2) = π²/6, reflections and
   spin, comparison geometry, parallel transport by mirrors, crystal defects, hyperbolic mirrors and Born–Oppenheimer,
-  the innermost orbit of a Kerr black hole, mirrors before points: the codimension ladder, the ε-ball, the mirrors of
+  the innermost orbit of a Kerr black hole, its horizons, its ergosurface and the rigid turning of its horizon,
+  mirrors before points: the codimension ladder, the ε-ball, the mirrors of
   colour and the Planck length, forces as curvature: Jacobi's metric with Kepler's three signs, Raychaudhuri's
-  focusing, the optical metric and the Lorentz force from five dimensions).
+  focusing, the optical metric and the Lorentz force from five dimensions, epicycles and epispheres: the curves and
+  surfaces that pencils and bundles of mirrors draw, the law of the tangent and the chord, the frame equations with a
+  constant curvature and the chords of the three epispheres, four maps of the hyperbolic plane: one distance on the
+  hyperboloid, on Poincaré's disc, on Klein's disc and on the half-plane, mirrors as inversions, and the real
+  matrices of determinant one as the motions, gluing and colouring: a surface as a word with its Euler
+  characteristic, the counts behind connected sums and covers, the edge bound of a map and Heawood's number, seven
+  colours on the torus, dimension: Moran's equation, the Hölder bound on the Hausdorff dimension from Mathlib, and
+  the Hilbert curve on grids, the tractrix, the pseudosphere and pursuit: the chain and the catenary, the curvature
+  −1/a² of the horn and its area, Bouguer's curve of pursuit, and the bound on a chase in the hyperbolic plane,
+  Gauss–Bonnet at work: the area π − α − β of a triangle of the half-plane with a vertex at infinity, the ideal
+  triangle of the area π, Girard's count of lunes, the octagon of the area 4π, Hurwitz's number, and the count that
+  turns the formulas of the faces of a cut surface into 2πχ, Lagrangian mechanics: the first variation of the
+  action by one integration by parts, the second variation of the oscillator and its sign, the computation in
+  Noether's theorem, the normal modes of the double pendulum, the moments of a block, the stability of the three
+  axes of a rigid body, and the momenta, the steady precession and the sleeping bound of the top, Hamiltonian
+  mechanics: the Legendre transform of two kinetic energies, the linear algebra of Liouville's theorem, the rules
+  of the Poisson bracket, the action of the oscillator, the canonical commutation relation with its two
+  impossibility theorems, for matrices and for bounded operators, the inequality behind the uncertainty
+  relation, and Groenewold's obstruction, Schwarzschild's black hole: the vacuum equation in one variable and its
+  only solutions, the form of Eddington and Finkelstein, the effective potential with its circular orbits and the
+  last stable one, the turn of the perihelion by the method of Lindstedt and Poincaré with bounds, the barrier
+  of light at the photon sphere, and the first order of the bending of light).
+- `SpaceLean/ReferencePoints.lean` — the Reference Points of the textbook (⚓ on the pages, the map on page 43): one
+  theorem `RP_NN_k` for the Reference Point `NN.k`, proved from the lemmas of the other files, so that `lake build`
+  checks the whole list in one place. `../tools/refpoints.py` checks that the pages and this file agree.
 - `scripts/ConceptGraph.lean` — which concept is defined using which (the graphs on page 49).
 - `scripts/DocLinks.lean` — where a Mathlib name lives (used by `../tools/lean_links.py`).
 

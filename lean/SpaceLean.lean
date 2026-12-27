@@ -13,3 +13,13 @@ import SpaceLean.Kerr
 import SpaceLean.HyperbolicQuantum
 import SpaceLean.QuantumFirst
 import SpaceLean.ForceCurvature
+import SpaceLean.Epicycles
+import SpaceLean.Models
+import SpaceLean.Surfaces
+import SpaceLean.Dimension
+import SpaceLean.Pursuit
+import SpaceLean.GaussBonnet
+import SpaceLean.Lagrange
+import SpaceLean.Hamilton
+import SpaceLean.Schwarzschild
+import SpaceLean.ReferencePoints

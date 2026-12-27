@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Geometry, Flow & Topology Suite - Map Coloring & 4-Color Theorem</title>
-    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <title>Map Colouring &amp; Heawood's Bound — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
     <meta name="theme-color" content="#f7f6f2">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
@@ -27,318 +27,912 @@
 
 <!-- ============================ ENGLISH ============================ -->
 <script type="text/markdown" data-lang="en">
-# Map Coloring & The Four Color Theorem: Visual Proofs & Higher Dimensions
+# 🎨 Map Colouring: Euler's Count, Five Colours and Heawood's Bound
+
+> 🧭 **[Topology, Dimension and Space-Filling Curves](index.html#ch-topology)** — how many colours a map needs is decided by one count, $V - E + F = \chi$: it gives five colours in the plane by hand, a bound on every other closed surface, and no bound at all in space.
+
+In October 1852 Francis Guthrie, colouring a map of the counties of England, noticed that four colours were enough to give neighbouring counties different colours, and asked whether this is so for every map. His brother Frederick brought the question to his teacher Augustus De Morgan, who described it in a letter to William Rowan Hamilton on 23 October 1852. For the plane the answer took 124 years and a computer. On every other closed surface a bound follows in a few lines from the Euler characteristic of [the previous lesson](10_topological_gluing.html), and with one exception that bound is the answer.
+
+## 🧰 0. Math You Will Meet Here
+* **Graph**: a finite set of vertices and a set of edges, each joining two different vertices, with at most one edge for a pair. The **degree** $\deg v$ is the number of edges at $v$. Every edge has two ends, so $\sum_v \deg v = 2E$.
+* **Complete graph** $K_n$: $n$ vertices, every two of them joined, $\frac{n(n-1)}{2}$ edges.
+* **Drawing without crossings**: the vertices are points of a surface and the edges are arcs that meet only at common ends. The pieces into which the drawing cuts the surface are its **faces**.
+* **Euler characteristic** of a closed surface: $\chi = V - E + F$ for every cut into discs ([page 10](10_topological_gluing.html), §2.A). It is $2$ for the sphere, $0$ for the torus and the Klein bottle, $2 - 2g$ with $g$ handles and $2 - k$ with $k$ crosscaps.
+* **The Jordan curve theorem**: a closed curve without self-crossings splits the plane, or the sphere, into two parts, and every path from one part to the other meets the curve.
+* **Smallest counterexample**: induction in the form "if the claim failed, it would fail for a map with the fewest countries", followed by a contradiction.
 
 ---
 
-## 📜 Francis Guthrie's Question (1852)
-In 1852, while coloring a map of the counties of England, South African mathematician **Francis Guthrie** noticed that he only needed **4 colors** so that no two adjacent counties sharing a border had the same color. He asked his brother Frederick: *"Is this true for ANY planar map?"*
+## 🗺️ 1. From a Map to a Graph
 
----
+### A. Countries, Borders and the Dual Graph
+A **map** on a surface $M$ is a graph drawn on $M$ without crossings. Its faces are the **countries** and its edges are the borders. Two countries are **neighbours** when they share a border; a common corner does not count, since any number of countries can meet at one point, like the slices of a cake. A **colouring** gives every country a colour so that neighbours get different colours.
 
-## 🎨 1. High-Contrast Visual SVG 2D Map
+The shapes play no part. Put a capital inside every country and join the capitals of two neighbours by a road across their common border. The capitals and the roads form the **dual graph** $G$ of the map, again drawn on $M$ without crossings, and a colouring of the map is a colouring of the vertices of $G$ in which the two ends of every edge differ. The number to be found is
 
-Below is a 2D planar map showing that 4 distinct colors (Cyan, Purple, Pink, Emerald) are sufficient to color 8 adjacent countries without any shared border colors:
-
-<div style="text-align: center; margin: 2rem 0;">
-<svg viewBox="0 0 500 360" width="460" height="320" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
-  <!-- Country 1 (Central Hub - Cyan) -->
-  <polygon points="180,100 320,100 350,200 250,250 150,200" fill="rgba(56,189,248,0.4)" stroke="#38bdf8" stroke-width="3"/>
-  <text x="250" y="175" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Country A (Color 1)</text>
-
-  <!-- Country 2 (Top North - Purple) -->
-  <polygon points="180,100 320,100 400,20 100,20" fill="rgba(168,85,247,0.4)" stroke="#a855f7" stroke-width="3"/>
-  <text x="250" y="65" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Country B (Color 2)</text>
-
-  <!-- Country 3 (East - Pink) -->
-  <polygon points="320,100 400,20 480,180 350,200" fill="rgba(236,72,153,0.4)" stroke="#ec4899" stroke-width="3"/>
-  <text x="390" y="125" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Country C (Color 3)</text>
-
-  <!-- Country 4 (South East - Emerald) -->
-  <polygon points="350,200 480,180 430,340 250,250" fill="rgba(16,185,129,0.4)" stroke="#10b981" stroke-width="3"/>
-  <text x="375" y="270" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Country D (Color 4)</text>
-
-  <!-- Country 5 (South West - Purple) -->
-  <polygon points="250,250 430,340 70,340 150,200" fill="rgba(168,85,247,0.4)" stroke="#a855f7" stroke-width="3"/>
-  <text x="225" y="300" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Country E (Color 2)</text>
-
-  <!-- Country 6 (West - Pink) -->
-  <polygon points="150,200 70,340 20,180 180,100" fill="rgba(236,72,153,0.4)" stroke="#ec4899" stroke-width="3"/>
-  <text x="100" y="210" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Country F (Color 3)</text>
-
-  <!-- Title Badge -->
-  <rect x="120" y="322" width="260" height="24" rx="12" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="1"/>
-  <text x="250" y="338" fill="#38bdf8" font-family="'Outfit', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">PLANAR DUAL GRAPH: χ(G) ≤ 4</text>
-</svg>
-</div>
-
----
-
-## 🔗 2. Derivation: Euler's Formula $\leftrightarrow$ Gauss-Bonnet $\leftrightarrow$ Map Coloring
-
-How does continuous curvature integration ($K$) connect to discrete vertex-edge counting ($V-E+F$) and map coloring? Here is the step-by-step mathematical synthesis:
-
----
-
-### Step A: Triangulating Surface $M$ & Angle Deficit
-Discretize smooth compact 2D surface $M$ into $F$ geodesic triangles, $E$ edges, and $V$ vertices. On a curved surface, interior angles of triangle $j$ sum to:
-
-$$\sum_{\text{angles in } T_j} \alpha = \pi + \iint_{T_j} K \, dA$$
-
-Summing across all $F$ triangles:
-$$\sum_{j=1}^F \sum_{\text{angles}} \alpha = F \cdot \pi + \iint_M K \, dA$$
-
----
-
-### Step B: Vertex Angle Sum
-Around every vertex $v_i$, surrounding angles must sum to $2\pi$:
-$$\sum_{j=1}^F \sum_{\text{angles}} \alpha = 2\pi V$$
-
-Equating the two expressions for total angle sum:
-$$2\pi V = F \cdot \pi + \iint_M K \, dA \implies \iint_M K \, dA = 2\pi V - F \pi$$
-
----
-
-### Step C: Edge Constraints & Euler Characteristic
-Since every triangle has 3 edges and each interior edge is shared by 2 triangles:
-$$3F = 2E \implies F\pi = (3F - 2E)\pi = 2\pi(E - F)$$
-
-Substituting $F\pi$ back into our curvature integral yields the **Gauss-Bonnet Theorem**:
-
-$$\iint_M K \, dA = 2\pi(V - E + F) = 2\pi \chi(M)$$
+$$\begin{aligned} c(G) &= \min\big\{\,n \;:\; \exists\, f : V(G) \to \{1, \dots, n\},\ \ uv \in E(G) \Rightarrow f(u) \ne f(v)\,\big\},\\[4pt] c(M) &= \max_{G \subset M} c(G)\end{aligned}$$
 
 > 📌 **Parameter Index**:
-> * $K$: Intrinsic Gaussian curvature of surface
-> * $dA$: Surface area element
-> * $V, E, F$: Triangulation Vertices, Edges, Faces
-> * $\chi(M) = V - E + F$: Euler characteristic topological invariant ($2 - 2g$)
+> * $V(G)$, $E(G)$: the sets of vertices and edges of $G$, and $uv$ the edge that joins $u$ and $v$; the letters $V$, $E$, $F$ alone are the numbers of vertices, edges and faces
+> * $f$: a colouring with the colours $1, \dots, n$
+> * $c(G)$: the least number of colours for $G$; graph theory calls it the chromatic number and writes $\chi(G)$, but on this page $\chi$ is the Euler characteristic
+> * $c(M)$: the largest $c(G)$ over all graphs $G$ drawn on $M$ without crossings; that it is finite is part of what has to be proved
 
----
+> 💡 **Worked example**: the surface of a cube is a map on the sphere with six countries. Each face touches four others and not the opposite one, so the dual graph has $V = 6$ and $E = \frac{6 \cdot 4}{2} = 12$: it is the graph of the octahedron. Opposite faces may share a colour, which gives a colouring with $3$ colours, and the three faces at one corner of the cube touch one another, so $c = 3$. Sanity check: $\sum_v \deg v = 6 \cdot 4 = 24 = 2E$.
 
-### Step D: Heawood Surface Map Coloring Bound
-Using $\chi(M) = \frac{1}{2\pi}\iint_M K dA$, Percy Heawood proved that the maximum chromatic number $\chi(\text{Surface})$ for any map drawn on surface $M$ is:
+> 💡 **Intuition**: a map is a list of who touches whom. Areas, coastlines and the shape of the surface in space can all be forgotten.
 
-$$\chi(\text{Surface}) = \left\lfloor \frac{7 + \sqrt{49 - 24\chi(M)}}{2} \right\rfloor = \left\lfloor \frac{7 + \sqrt{49 - \frac{12}{\pi}\iint_M K dA}}{2} \right\rfloor$$
-
-* **Sphere ($K > 0, \chi = 2$)**: $\chi(\mathbb{S}^2) = 4$ (Four Color Theorem)
-* **Torus ($K = 0, \chi = 0$)**: $\chi(\mathbb{T}^2) = 7$ (Seven Color Theorem)
-* **Double Torus ($K < 0, \chi = -2$)**: $\chi(M_2) = 8$
-
----
-
-## 📐 3. The 5-Color Theorem: Hand-Calculable Proof
-
-While the **Four Color Theorem** required checking 1,936 configurations on a computer (Appel & Haken, 1976), the **Five Color Theorem** (Heawood, 1890) can be proven rigorously by hand using Euler's formula for planar graphs:
+### B. Euler's Count Bounds the Number of Borders
+For a connected graph drawn on the sphere, **Euler's formula** says
 
 $$V - E + F = 2$$
 
+This is $\chi(\mathbb{S}^2) = 2$ of [RP 10.1](10_topological_gluing.html#rp-10-1), since the faces of a connected graph on the sphere are discs. A direct proof goes by **induction on the edges**: a tree has $E = V - 1$ and one face, and every further edge closes a cycle, which by the Jordan curve theorem splits one face in two, so $E$ and $F$ grow together. In the plane the unbounded face is counted as well.
+
+On another closed surface $M$ the faces need not be discs (draw a small triangle on a torus), and then the count is too large, never too small:
+
+$$V - E + F \ge \chi(M)$$
+
+with equality when every face is a disc. The reason is the cutting of page 10: a new edge across a face either splits it in two, and then $E$ and $F$ both grow by one, or it does not, and then only $E$ grows. When all the faces have become discs the count is $\chi(M)$, and on the way it never went up.
+
+> 🎯 **Edge bound.** Let $G$ be a graph with $V \ge 3$ vertices and $E$ edges, drawn without crossings on a closed surface with the Euler characteristic $\chi$. Then
+>
+> $$E \le 3V - 3\chi, \qquad E \le 3V - 6 \quad (\chi = 2)$$
+
+*Proof.* Joining two components of $G$ by an edge across a face that they share only raises $E$, so let $G$ be connected. Walk around every face and count the sides of the edges that are passed. An edge has two sides, so the total is $2E$. A face with one or two sides would need an edge from a vertex to itself, two edges for one pair of vertices, or a graph that is a single edge; none of these occurs, so every face has at least three sides:
+
+$$3F \le 2E \quad\Longrightarrow\quad \chi \le V - E + F \le V - \tfrac13 E \quad\Longrightarrow\quad E \le 3V - 3\chi$$
+
+Two consequences carry the rest of the lesson. The first is the average number of neighbours:
+
+$$\frac{1}{V}\sum_{v} \deg v = \frac{2E}{V} \le 6 - \frac{6\chi}{V}$$
+
+On the sphere this is less than $6$, so **every map on the sphere has a country with at most five neighbours**. On the torus the average is at most $6$. For $\chi < 0$ the bound exceeds $6$, but only by $\frac{6\lvert\chi\rvert}{V}$, which fades as the map grows; §3 lives on this term. The second consequence is that some graphs cannot be drawn at all.
+
+> 💡 **Worked example**: can five countries of the plane all touch one another? Their dual graph would be $K_5$, with $V = 5$ and $E = 10$, and the bound allows only $3 \cdot 5 - 6 = 9$ edges: no. Sanity check: $K_4$ has $6 \le 3 \cdot 4 - 6$ edges, and four countries that all touch do exist, a disc cut into three sectors together with the country around it.
+
+> 💡 **Worked example**: that five countries cannot all touch does not prove that four colours suffice. Take an island of six countries, five in a ring around the sixth. No four of the six touch one another, because that would need three countries of the ring that all touch. Still the island needs $4$ colours: the ring is a cycle of odd length and needs $3$, and the centre touches all of it. Sanity check: $V = 6$ and $E = 5 + 5 = 10 \le 3 \cdot 6 - 6$. A proof has to control whole maps, not only sets of countries that all touch.
+
+---
+
+## 🖍️ 2. Six, Five, Four Colours on the Sphere
+
+### A. Six Colours: Remove, Colour, Put Back
+> 🎯 **Six colours.** Every map on the sphere can be coloured with six colours: $c(\mathbb{S}^2) \le 6$.
+
+*Proof, by a smallest counterexample.* Suppose that some graph on the sphere needs more than six colours, and take one, $G$, with the fewest vertices. It has a vertex $v$ with $\deg v \le 5$ (§1.B). The graph $G - v$ is smaller, so it has a colouring with six colours. The neighbours of $v$ use at most five of them, the sixth is free for $v$, and $G$ is coloured after all: a contradiction.
+
+The proof has two parts, and every later proof of this lesson has the same two. A configuration that **cannot be avoided**: every map contains a country with at most five neighbours. And a reason why the configuration is **reducible**: it cannot occur in a smallest counterexample, because a colouring of the rest extends to it.
+
+### B. Five Colours: the Kempe Chain
+> 🎯 **Five colours** (Heawood 1890). Every map on the sphere can be coloured with five colours: $c(\mathbb{S}^2) \le 5$.
+
+With five colours the argument of §2.A fails in one case only: $v$ has exactly five neighbours $v_1, \dots, v_5$, named in the order in which they lie around $v$, and they carry five different colours, say $f(v_i) = i$. The tool for this case is due to Alfred Kempe (1879). For two colours $i$ and $j$ take the vertices that carry one of them, with the edges between them:
+
+$$G_{ij} = \{\,u \in G - v \;:\; f(u) \in \{i, j\}\,\}$$
+
+A **Kempe chain** is a connected component of $G_{ij}$. **Swapping** the two colours on one whole chain gives a colouring again: a vertex next to the chain and outside it has neither the colour $i$ nor the colour $j$, or it would belong to the chain.
+
+*Proof.* Take a smallest counterexample $G$, a vertex $v$ with five neighbours coloured $1, \dots, 5$ as above, and a colouring $f$ of $G - v$.
+1. Look at the chain of $G_{13}$ that contains $v_1$. If $v_3$ is not in it, swap the colours $1$ and $3$ on it. Now $v_1$ has the colour $3$, no neighbour of $v$ has the colour $1$, and $v$ takes it.
+2. Otherwise the chain contains a path from $v_1$ to $v_3$ with the colours $1, 3, 1, \dots$ in turn. Together with $v$ it forms a closed curve $C$. Around $v$ the neighbour $v_2$ lies between $v_1$ and $v_3$ and the neighbour $v_4$ does not, so $C$ has $v_2$ on one side and $v_4$ on the other (Figure 1).
+3. The chain of $G_{24}$ that contains $v_2$ cannot reach $v_4$. By the Jordan curve theorem a path from $v_2$ to $v_4$ meets $C$; the drawing has no crossings, so it would meet $C$ at a vertex, and the vertices of $C$ are $v$ and vertices coloured $1$ or $3$.
+4. Swap the colours $2$ and $4$ on the chain of $v_2$. Now $v_2$ has the colour $4$, no neighbour of $v$ has the colour $2$, and $v$ takes it. $\blacksquare$
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24.0" y="30.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold">FIVE COLOURS: A KEMPE CHAIN FREES A COLOUR FOR v</text>
+  <path d="M 150.0 178.0 L 150.0 118.0 L 200.9 73.7 L 252.4 123.5 L 264.9 194.1 L 233.4 258.6 L 185.3 226.5 Z" fill="rgba(56,189,248,0.08)" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+  <line x1="150.0" y1="178.0" x2="150.0" y2="118.0" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="150.0" y1="178.0" x2="207.1" y2="159.5" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="150.0" y1="178.0" x2="185.3" y2="226.5" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="150.0" y1="178.0" x2="114.7" y2="226.5" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="150.0" y1="178.0" x2="92.9" y2="159.5" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="150.0" y1="118.0" x2="200.9" y2="73.7" stroke="#38bdf8" stroke-width="2.4"/>
+  <line x1="200.9" y1="73.7" x2="252.4" y2="123.5" stroke="#38bdf8" stroke-width="2.4"/>
+  <line x1="252.4" y1="123.5" x2="264.9" y2="194.1" stroke="#38bdf8" stroke-width="2.4"/>
+  <line x1="264.9" y1="194.1" x2="233.4" y2="258.6" stroke="#38bdf8" stroke-width="2.4"/>
+  <line x1="233.4" y1="258.6" x2="185.3" y2="226.5" stroke="#38bdf8" stroke-width="2.4"/>
+  <line x1="207.1" y1="159.5" x2="221.3" y2="129.9" stroke="#f472b6" stroke-width="2.2" stroke-dasharray="5 3"/>
+  <line x1="221.3" y1="129.9" x2="239.5" y2="187.4" stroke="#f472b6" stroke-width="2.2" stroke-dasharray="5 3"/>
+  <circle cx="150.0" cy="178.0" r="11.0" fill="#050811" stroke="#94a3b8" stroke-width="1.8"/>
+  <text x="150.0" y="182.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">?</text>
+  <text x="150.0" y="207.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">v</text>
+  <circle cx="150.0" cy="118.0" r="9.5" fill="#38bdf8"/>
+  <text x="150.0" y="121.8" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">1</text>
+  <circle cx="207.1" cy="159.5" r="9.5" fill="#f472b6"/>
+  <text x="207.1" y="163.3" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">2</text>
+  <circle cx="185.3" cy="226.5" r="9.5" fill="#fbbf24"/>
+  <text x="185.3" y="230.3" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">3</text>
+  <circle cx="114.7" cy="226.5" r="9.5" fill="#a855f7"/>
+  <text x="114.7" y="230.3" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">4</text>
+  <circle cx="92.9" cy="159.5" r="9.5" fill="#e2e8f0"/>
+  <text x="92.9" y="163.3" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">5</text>
+  <circle cx="200.9" cy="73.7" r="9.5" fill="#fbbf24"/>
+  <text x="200.9" y="77.5" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">3</text>
+  <circle cx="252.4" cy="123.5" r="9.5" fill="#38bdf8"/>
+  <text x="252.4" y="127.3" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">1</text>
+  <circle cx="264.9" cy="194.1" r="9.5" fill="#fbbf24"/>
+  <text x="264.9" y="197.9" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">3</text>
+  <circle cx="233.4" cy="258.6" r="9.5" fill="#38bdf8"/>
+  <text x="233.4" y="262.4" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">1</text>
+  <circle cx="221.3" cy="129.9" r="9.5" fill="#a855f7"/>
+  <text x="221.3" y="133.7" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">4</text>
+  <circle cx="239.5" cy="187.4" r="9.5" fill="#f472b6"/>
+  <text x="239.5" y="191.2" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">2</text>
+  <text x="131.0" y="112.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">v₁</text>
+  <text x="209.1" y="184.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">v₂</text>
+  <text x="183.3" y="252.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">v₃</text>
+  <text x="94.7" y="238.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">v₄</text>
+  <text x="72.9" y="151.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">v₅</text>
+  <text x="184.2" y="105.3" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">inside</text>
+  <text x="322.0" y="92.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11.5">chain 1–3 from v₁ to v₃</text>
+  <text x="322.0" y="118.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11.5">with v: a closed curve</text>
+  <text x="322.0" y="144.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">v₂ is inside, v₄ is outside</text>
+  <text x="322.0" y="180.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11.5">chain 2–4 from v₂ is trapped:</text>
+  <text x="322.0" y="206.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11.5">swap 2 ↔ 4 on it</text>
+  <text x="322.0" y="242.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold">→ colour 2 is free for v</text>
+</svg>
+</div>
+
+> 💡 **Intuition**: a chain of the colours $1$ and $3$ is a wall that the colours $2$ and $4$ cannot cross. This is the one place where the proof uses the surface: on a sphere a closed curve separates, on a torus it need not.
+
+### C. Four Colours: Kempe's Gap, Discharging and the Computer
+Kempe's paper of 1879 claimed more: four colours. With four colours a country with four neighbours is handled by one swap, exactly as above. For a country with five neighbours, on which one of the four colours occurs twice, Kempe swapped two chains at once. Percy Heawood showed in 1890, by a map on which the two swaps spoil each other, that this step fails; the proof had stood for eleven years. Heawood kept what was sound, and that is the proof of §2.B.
+
+The plan survived, and the proof that finally succeeded follows it.
+
+* **An unavoidable set**: a list of configurations, small pieces of a map, such that every map contains at least one of them. Kempe's list was a country with at most five neighbours.
+* **Reducibility**: a configuration is reducible when it cannot occur in a smallest counterexample, because every colouring of the rest of the map can be changed by Kempe swaps so that it extends over the configuration (George Birkhoff, 1913). No such argument is known for a single country with five neighbours, so the list has to consist of larger pieces.
+* **Discharging** proves that a list is unavoidable (Heinrich Heesch, 1969). Cut the sphere into triangles, so that $3F = 2E$ and $E = 3V - 6$, and give every vertex the charge $6 - \deg v$. The total charge is positive:
+
+$$\sum_{v} (6 - \deg v) = 6V - 2E = 12$$
+
+Then move charge between neighbouring vertices by fixed rules. The total stays $12$, so some vertex ends with a positive charge, and the rules are chosen so that a configuration of the list must appear near such a vertex.
+
+Kenneth Appel and Wolfgang Haken announced on 21 June 1976 an unavoidable set of $1936$ reducible configurations (about $1500$ in later versions), with the reducibility checked by computer; the proof was published in 1977. Robertson, Sanders, Seymour and Thomas (1996) repeated the plan with $633$ configurations and $32$ discharging rules, and in 2005 Georges Gonthier checked a complete proof, programs and reasoning alike, in the proof assistant Coq.
+
+> 🎯 **The four-colour theorem** (Appel and Haken, 1976). Every map on the sphere, and so every map in the plane, can be coloured with four colours: $c(\mathbb{S}^2) = 4$.
+
+> 💡 **Intuition**: the charge $6 - \deg v$ is curvature. If every triangle is equilateral, the angles at $v$ add up to $\deg v \cdot \frac{\pi}{3}$, and the angle defect is $2\pi - \deg v \cdot \frac{\pi}{3} = \frac{\pi}{3}(6 - \deg v)$. The total $12 \cdot \frac{\pi}{3} = 4\pi$ is Descartes' theorem of [page 46](46_discrete_geometry.html), §1.C, the Gauss–Bonnet theorem of a polyhedron. On a surface with the Euler characteristic $\chi$ the same count gives $\sum_v (6 - \deg v) = 6\chi$.
+
+> 💡 **Worked example**: the icosahedron has $12$ vertices of degree $5$, and $12 \cdot 1 = 12$. The octahedron has $6$ vertices of degree $4$, and $6 \cdot 2 = 12$. A triangulation of the sphere whose vertices all have degree $5$ or $6$ has exactly twelve of degree $5$, however many of degree $6$ it has. Sanity check: seen from the dual side, these are the twelve pentagons of [page 44](44_mapping_sphere_s2.html), §5.B.
+
+---
+
+## 🍩 3. Other Surfaces: Heawood's Bound
+
+### A. The Bound and Its Proof
+The paper in which Heawood found the gap also posed the question for surfaces with handles and proved a bound. His count works on every closed surface.
+
+> 🎯 **Heawood's bound.** Let $M$ be a closed surface with the Euler characteristic $\chi \le 1$, that is, any closed surface but the sphere. Then
+>
+> $$c(M) \le H(\chi) = \left\lfloor \frac{7 + \sqrt{49 - 24\chi}}{2} \right\rfloor$$
+
 > 📌 **Parameter Index**:
-> * $V$: Number of vertices (regions / countries) in planar graph $G$
-> * $E$: Number of edges (shared borders) between adjacent regions
-> * $F$: Number of faces (enclosed regions including exterior)
-> * $\deg(v)$: Degree of vertex $v$ (number of neighbors touching country $v$)
+> * $\lfloor x \rfloor$: the largest integer not above $x$
+> * $H(\chi)$: Heawood's number; for the surface with $g$ handles, $\chi = 2 - 2g$ and $H = \left\lfloor \frac{7 + \sqrt{1 + 48g}}{2} \right\rfloor$
+> * $c(M)$: the least number of colours that suffices for every map on $M$ (§1.A)
+
+*Proof.* Let $n$ be the number of colours that some graph on $M$ needs, and let $G$ be such a graph with the fewest vertices. Every vertex of $G$ has at least $n - 1$ neighbours: if $\deg v \le n - 2$, colour the smaller graph $G - v$ with $n - 1$ colours; the neighbours of $v$ leave one of them free, and $G$ would not need $n$. Add up the degrees and use the edge bound of §1.B:
+
+$$(n - 1)\,V \le 2E \le 6V - 6\chi \quad\Longrightarrow\quad n - 1 \le 6 - \frac{6\chi}{V}$$
+
+A graph that needs $n$ colours has $V \ge n$ vertices. For $\chi \le 0$ the right side is therefore at most $6 - \frac{6\chi}{n}$, and
+
+$$n - 1 \le 6 - \frac{6\chi}{n} \quad\Longleftrightarrow\quad n^2 - 7n + 6\chi \le 0 \quad\Longleftrightarrow\quad n \le \frac{7 + \sqrt{49 - 24\chi}}{2}$$
+
+For $\chi = 1$, the projective plane, the first line gives $n - 1 \le 6 - \frac{6}{V} < 6$, so $n \le 6 = H(1)$. $\blacksquare$
+
+For the sphere the same line reads $n - 1 \le 6 - \frac{12}{V} < 6$, which is the six-colour theorem of §2.A and nothing more. There the term $-\frac{6\chi}{V}$ is negative for every $V$, and the count cannot tell $6$ from $4$. The value $H(2) = 4$ is right, but it is the four-colour theorem.
+
+> 💡 **Intuition**: negative curvature is room for neighbours. On a surface with $\chi < 0$ a country can have more than six neighbours on average, but only in a small map. A map that needs many colours must be small, and a small map cannot need more colours than it has countries. The square root is the balance of the two.
+
+### B. The Table, and Where the Bound Is the Answer
+A set of $n$ countries that all touch one another needs $n$ colours. Its dual graph is $K_n$, and for $n \ge 3$ the graph $K_n$ passes the edge bound exactly when $n$ is at most Heawood's number:
+
+$$\frac{n(n-1)}{2} \le 3n - 3\chi \quad\Longleftrightarrow\quad n^2 - 7n + 6\chi \le 0 \quad\Longleftrightarrow\quad n \le H(\chi)$$
+
+So Heawood's bound says that no map needs more colours than the largest complete graph that the count allows. Whether that graph can in fact be drawn is another question, and Heawood settled it for the torus only (§3.C). The answer is the **Map Colour Theorem**, completed by Gerhard Ringel and J. W. T. Youngs in 1968: on every closed surface except the Klein bottle the graph $K_{H(\chi)}$ can be drawn. With Heawood's bound, and with the four-colour theorem for the sphere,
+
+$$c(M) = H(\chi(M)) \qquad (M \ne N_2)$$
+
+The Klein bottle $N_2$ needs six colours and not seven (Philip Franklin, 1934). In the table $\Sigma_g$ is the surface with $g$ handles and $N_k$ the surface with $k$ crosscaps, as on page 10, §2.C.
+
+| $\chi$ | Closed surfaces | $H(\chi)$ | $c(M)$ |
+| :--- | :--- | :--- | :--- |
+| $2$ | $\mathbb{S}^2$ | $4$ | $4$, the four-colour theorem |
+| $1$ | $\mathbb{RP}^2 = N_1$ | $6$ | $6$ |
+| $0$ | $T^2$, $N_2$ | $7$ | $7$ on the torus, $6$ on the Klein bottle |
+| $-1$ | $N_3$ | $7$ | $7$ |
+| $-2$ | $\Sigma_2$, $N_4$ | $8$ | $8$ |
+| $-3$ | $N_5$ | $9$ | $9$ |
+| $-4$ | $\Sigma_3$, $N_6$ | $9$ | $9$ |
+| $-5$ | $N_7$ | $10$ | $10$ |
+| $-6$ | $\Sigma_4$, $N_8$ | $10$ | $10$ |
+
+> 💡 **Worked example**: the surface with two handles has $\chi = -2$, so $H = \left\lfloor \frac{7 + \sqrt{97}}{2} \right\rfloor = \lfloor 8.42 \rfloor = 8$. Sanity check with the edge count: $K_8$ has $28 \le 3 \cdot 8 + 6 = 30$ edges, and $K_9$ has $36 > 3 \cdot 9 + 6 = 33$.
+
+> 💡 **Worked example**: on the Klein bottle $\chi = 0$ and $H = 7$, and $K_7$ passes the count with $21 \le 21$. Still it cannot be drawn there, and six colours suffice. The edge count is necessary for a drawing and not sufficient: the torus and the Klein bottle have the same $\chi$ and different answers.
+
+### C. Seven Colours on the Torus
+Tile the plane by regular hexagons and give them coordinates $(a, b)$ along two directions at $60^\circ$, so that the six neighbours of $(a, b)$ are $(a \pm 1, b)$, $(a, b \pm 1)$, $(a + 1, b - 1)$ and $(a - 1, b + 1)$. Colour the hexagon $(a, b)$ by
+
+$$f(a, b) = (a + 3b) \bmod 7$$
+
+A step to a neighbour changes $a + 3b$ by $\pm 1$, $\pm 3$ or $\pm 2$, and these are all the residues modulo $7$ other than $0$. So a hexagon and its six neighbours carry all seven colours. The colouring repeats under two translations:
+
+$$f(a + 3,\, b - 1) = f(a, b), \quad f(a + 1,\, b + 2) = f(a, b), \quad \det\begin{pmatrix} 3 & 1 \\ -1 & 2 \end{pmatrix} = 7$$
+
+The plane in which points that differ by these translations are glued is a torus, a parallelogram with opposite sides glued as on [page 10](10_topological_gluing.html), §1.C. The determinant says that the parallelogram holds seven hexagons, one of each colour. On this torus every colour is one country, and every country touches the other six (Figure 2, where the colours are written $1, \dots, 7$).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24.0" y="30.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold">SEVEN COLOURS ON THE TORUS: EVERY COUNTRY TOUCHES THE OTHER SIX</text>
+  <path d="M 80.8 248.5 L 62.6 238.0 L 44.4 248.5 L 44.4 269.5 L 62.6 280.0 L 80.8 269.5 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 117.2 248.5 L 99.0 238.0 L 80.8 248.5 L 80.8 269.5 L 99.0 280.0 L 117.2 269.5 Z" fill="#fbbf24" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 153.6 248.5 L 135.4 238.0 L 117.2 248.5 L 117.2 269.5 L 135.4 280.0 L 153.6 269.5 Z" fill="#a855f7" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 189.9 248.5 L 171.7 238.0 L 153.6 248.5 L 153.6 269.5 L 171.7 280.0 L 189.9 269.5 Z" fill="#e2e8f0" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 226.3 248.5 L 208.1 238.0 L 189.9 248.5 L 189.9 269.5 L 208.1 280.0 L 226.3 269.5 Z" fill="#94a3b8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 262.7 248.5 L 244.5 238.0 L 226.3 248.5 L 226.3 269.5 L 244.5 280.0 L 262.7 269.5 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 299.1 248.5 L 280.9 238.0 L 262.7 248.5 L 262.7 269.5 L 280.9 280.0 L 299.1 269.5 Z" fill="#38bdf8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 335.4 248.5 L 317.2 238.0 L 299.1 248.5 L 299.1 269.5 L 317.2 280.0 L 335.4 269.5 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 62.6 217.0 L 44.4 206.5 L 26.3 217.0 L 26.3 238.0 L 44.4 248.5 L 62.6 238.0 Z" fill="#a855f7" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 99.0 217.0 L 80.8 206.5 L 62.6 217.0 L 62.6 238.0 L 80.8 248.5 L 99.0 238.0 Z" fill="#e2e8f0" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 135.4 217.0 L 117.2 206.5 L 99.0 217.0 L 99.0 238.0 L 117.2 248.5 L 135.4 238.0 Z" fill="#94a3b8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 171.7 217.0 L 153.6 206.5 L 135.4 217.0 L 135.4 238.0 L 153.6 248.5 L 171.7 238.0 Z" fill="#34d399" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 208.1 217.0 L 189.9 206.5 L 171.7 217.0 L 171.7 238.0 L 189.9 248.5 L 208.1 238.0 Z" fill="#38bdf8" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 244.5 217.0 L 226.3 206.5 L 208.1 217.0 L 208.1 238.0 L 226.3 248.5 L 244.5 238.0 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 280.9 217.0 L 262.7 206.5 L 244.5 217.0 L 244.5 238.0 L 262.7 248.5 L 280.9 238.0 Z" fill="#fbbf24" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 317.2 217.0 L 299.1 206.5 L 280.9 217.0 L 280.9 238.0 L 299.1 248.5 L 317.2 238.0 Z" fill="#a855f7" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 80.8 185.5 L 62.6 175.0 L 44.4 185.5 L 44.4 206.5 L 62.6 217.0 L 80.8 206.5 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 117.2 185.5 L 99.0 175.0 L 80.8 185.5 L 80.8 206.5 L 99.0 217.0 L 117.2 206.5 Z" fill="#38bdf8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 153.6 185.5 L 135.4 175.0 L 117.2 185.5 L 117.2 206.5 L 135.4 217.0 L 153.6 206.5 Z" fill="#f472b6" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 189.9 185.5 L 171.7 175.0 L 153.6 185.5 L 153.6 206.5 L 171.7 217.0 L 189.9 206.5 Z" fill="#fbbf24" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 226.3 185.5 L 208.1 175.0 L 189.9 185.5 L 189.9 206.5 L 208.1 217.0 L 226.3 206.5 Z" fill="#a855f7" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 262.7 185.5 L 244.5 175.0 L 226.3 185.5 L 226.3 206.5 L 244.5 217.0 L 262.7 206.5 Z" fill="#e2e8f0" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 299.1 185.5 L 280.9 175.0 L 262.7 185.5 L 262.7 206.5 L 280.9 217.0 L 299.1 206.5 Z" fill="#94a3b8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 335.4 185.5 L 317.2 175.0 L 299.1 185.5 L 299.1 206.5 L 317.2 217.0 L 335.4 206.5 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 62.6 154.0 L 44.4 143.5 L 26.3 154.0 L 26.3 175.0 L 44.4 185.5 L 62.6 175.0 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 99.0 154.0 L 80.8 143.5 L 62.6 154.0 L 62.6 175.0 L 80.8 185.5 L 99.0 175.0 Z" fill="#fbbf24" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 135.4 154.0 L 117.2 143.5 L 99.0 154.0 L 99.0 175.0 L 117.2 185.5 L 135.4 175.0 Z" fill="#a855f7" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 171.7 154.0 L 153.6 143.5 L 135.4 154.0 L 135.4 175.0 L 153.6 185.5 L 171.7 175.0 Z" fill="#e2e8f0" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 208.1 154.0 L 189.9 143.5 L 171.7 154.0 L 171.7 175.0 L 189.9 185.5 L 208.1 175.0 Z" fill="#94a3b8" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 244.5 154.0 L 226.3 143.5 L 208.1 154.0 L 208.1 175.0 L 226.3 185.5 L 244.5 175.0 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 280.9 154.0 L 262.7 143.5 L 244.5 154.0 L 244.5 175.0 L 262.7 185.5 L 280.9 175.0 Z" fill="#38bdf8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 317.2 154.0 L 299.1 143.5 L 280.9 154.0 L 280.9 175.0 L 299.1 185.5 L 317.2 175.0 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 80.8 122.5 L 62.6 112.0 L 44.4 122.5 L 44.4 143.5 L 62.6 154.0 L 80.8 143.5 Z" fill="#e2e8f0" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 117.2 122.5 L 99.0 112.0 L 80.8 122.5 L 80.8 143.5 L 99.0 154.0 L 117.2 143.5 Z" fill="#94a3b8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 153.6 122.5 L 135.4 112.0 L 117.2 122.5 L 117.2 143.5 L 135.4 154.0 L 153.6 143.5 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 189.9 122.5 L 171.7 112.0 L 153.6 122.5 L 153.6 143.5 L 171.7 154.0 L 189.9 143.5 Z" fill="#38bdf8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 226.3 122.5 L 208.1 112.0 L 189.9 122.5 L 189.9 143.5 L 208.1 154.0 L 226.3 143.5 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 262.7 122.5 L 244.5 112.0 L 226.3 122.5 L 226.3 143.5 L 244.5 154.0 L 262.7 143.5 Z" fill="#fbbf24" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 299.1 122.5 L 280.9 112.0 L 262.7 122.5 L 262.7 143.5 L 280.9 154.0 L 299.1 143.5 Z" fill="#a855f7" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 335.4 122.5 L 317.2 112.0 L 299.1 122.5 L 299.1 143.5 L 317.2 154.0 L 335.4 143.5 Z" fill="#e2e8f0" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 62.6 91.0 L 44.4 80.5 L 26.3 91.0 L 26.3 112.0 L 44.4 122.5 L 62.6 112.0 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 99.0 91.0 L 80.8 80.5 L 62.6 91.0 L 62.6 112.0 L 80.8 122.5 L 99.0 112.0 Z" fill="#38bdf8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 135.4 91.0 L 117.2 80.5 L 99.0 91.0 L 99.0 112.0 L 117.2 122.5 L 135.4 112.0 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 171.7 91.0 L 153.6 80.5 L 135.4 91.0 L 135.4 112.0 L 153.6 122.5 L 171.7 112.0 Z" fill="#fbbf24" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 208.1 91.0 L 189.9 80.5 L 171.7 91.0 L 171.7 112.0 L 189.9 122.5 L 208.1 112.0 Z" fill="#a855f7" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 244.5 91.0 L 226.3 80.5 L 208.1 91.0 L 208.1 112.0 L 226.3 122.5 L 244.5 112.0 Z" fill="#e2e8f0" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 280.9 91.0 L 262.7 80.5 L 244.5 91.0 L 244.5 112.0 L 262.7 122.5 L 280.9 112.0 Z" fill="#94a3b8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 317.2 91.0 L 299.1 80.5 L 280.9 91.0 L 280.9 112.0 L 299.1 122.5 L 317.2 112.0 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 80.8 59.5 L 62.6 49.0 L 44.4 59.5 L 44.4 80.5 L 62.6 91.0 L 80.8 80.5 Z" fill="#fbbf24" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 117.2 59.5 L 99.0 49.0 L 80.8 59.5 L 80.8 80.5 L 99.0 91.0 L 117.2 80.5 Z" fill="#a855f7" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 153.6 59.5 L 135.4 49.0 L 117.2 59.5 L 117.2 80.5 L 135.4 91.0 L 153.6 80.5 Z" fill="#e2e8f0" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 189.9 59.5 L 171.7 49.0 L 153.6 59.5 L 153.6 80.5 L 171.7 91.0 L 189.9 80.5 Z" fill="#94a3b8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 226.3 59.5 L 208.1 49.0 L 189.9 59.5 L 189.9 80.5 L 208.1 91.0 L 226.3 80.5 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 262.7 59.5 L 244.5 49.0 L 226.3 59.5 L 226.3 80.5 L 244.5 91.0 L 262.7 80.5 Z" fill="#38bdf8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 299.1 59.5 L 280.9 49.0 L 262.7 59.5 L 262.7 80.5 L 280.9 91.0 L 299.1 80.5 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 335.4 59.5 L 317.2 49.0 L 299.1 59.5 L 299.1 80.5 L 317.2 91.0 L 335.4 80.5 Z" fill="#fbbf24" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 117.2 185.5 L 208.1 217.0 L 280.9 154.0 L 189.9 122.5 Z" fill="none" stroke="#050811" stroke-width="4.0" stroke-linejoin="round"/>
+  <path d="M 117.2 185.5 L 208.1 217.0 L 280.9 154.0 L 189.9 122.5 Z" fill="none" stroke="#e2e8f0" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 3"/>
+  <circle cx="117.2" cy="185.5" r="3.2" fill="#050811" stroke="#e2e8f0" stroke-width="1.6"/>
+  <circle cx="208.1" cy="217.0" r="3.2" fill="#050811" stroke="#e2e8f0" stroke-width="1.6"/>
+  <circle cx="280.9" cy="154.0" r="3.2" fill="#050811" stroke="#e2e8f0" stroke-width="1.6"/>
+  <circle cx="189.9" cy="122.5" r="3.2" fill="#050811" stroke="#e2e8f0" stroke-width="1.6"/>
+  <text x="62.6" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="99.0" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="135.4" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="171.7" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="208.1" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+  <text x="244.5" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="280.9" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+  <text x="317.2" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="44.4" y="231.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="80.8" y="231.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="117.2" y="231.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+  <text x="153.6" y="231.5" fill="#050811" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="189.9" y="231.5" fill="#050811" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+  <text x="226.3" y="231.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="262.7" y="231.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="299.1" y="231.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="62.6" y="200.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="99.0" y="200.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+  <text x="135.4" y="200.0" fill="#050811" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="171.7" y="200.0" fill="#050811" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="208.1" y="200.0" fill="#050811" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="244.5" y="200.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="280.9" y="200.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+  <text x="317.2" y="200.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="44.4" y="168.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="80.8" y="168.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="117.2" y="168.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="153.6" y="168.5" fill="#050811" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="189.9" y="168.5" fill="#050811" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+  <text x="226.3" y="168.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="262.7" y="168.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+  <text x="299.1" y="168.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="62.6" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="99.0" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+  <text x="135.4" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="171.7" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+  <text x="208.1" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="244.5" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="280.9" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="317.2" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="44.4" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="80.8" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+  <text x="117.2" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="153.6" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="189.9" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="226.3" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="262.7" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+  <text x="299.1" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="62.6" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="99.0" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="135.4" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="171.7" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+  <text x="208.1" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="244.5" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+  <text x="280.9" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="317.2" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="350.0" y="84.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">bright: 7 countries,</text>
+  <text x="350.0" y="108.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold">each touches the other six</text>
+  <text x="350.0" y="140.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">colour = (a + 3b) mod 7</text>
+  <text x="350.0" y="164.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">neighbours: ±1, ±2, ±3</text>
+  <text x="350.0" y="196.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">the rhombus is the torus:</text>
+  <text x="350.0" y="220.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">opposite sides are glued</text>
+  <text x="350.0" y="252.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">V = 14, E = 21, F = 7</text>
+  <text x="350.0" y="276.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold">χ = 14 − 21 + 7 = 0</text>
+</svg>
+</div>
+
+> 💡 **Worked example**: count the map on the torus. It has $F = 7$ countries. Each has $6$ borders and each border belongs to two countries, so $E = \frac{7 \cdot 6}{2} = 21$; each has $6$ corners and each corner belongs to three, so $V = \frac{7 \cdot 6}{3} = 14$. Sanity check: $V - E + F = 14 - 21 + 7 = 0 = \chi(T^2)$. The dual graph is $K_7$ with $21 = 3 \cdot 7 - 3 \cdot 0$ edges. The edge bound holds with equality, so every face of this drawing of $K_7$ is a triangle: it is the triangulation of the torus with seven vertices from the exercises of page 10.
 
 ---
 
-### Step 1: Every Planar Graph Has a Low-Degree Vertex
-Since every face in a planar graph is bounded by at least 3 edges ($2E \ge 3F$), substituting $F \le \frac{2}{3}E$ into Euler's formula yields:
+## 🧱 4. In Space There Is No Bound
+Countries in space are solid bodies, and neighbours share a piece of surface. For every $n$ there are $n$ bodies that all touch one another. Lay $n$ bars side by side, lay $n$ more across them on top, and let the body number $i$ be the $i$-th bar below together with the $i$-th bar above:
 
-$$V - E + \frac{2}{3}E \ge 2 \implies 6V - 2E \ge 12 \implies 2E \le 6V - 12$$
+$$B_i = \big([0, n] \times [i - 1, i] \times [0, 1]\big) \,\cup\, \big([i - 1, i] \times [0, n] \times [1, 2]\big), \qquad i = 1, \dots, n$$
 
-Since the sum of vertex degrees $\sum_{v \in V} \deg(v) = 2E$, we get:
+The two bars of $B_i$ touch each other, so $B_i$ is one body, and for $i \ne j$ the lower bar of $B_i$ meets the upper bar of $B_j$ in a square:
 
-$$\sum_{v \in V} \deg(v) \le 6V - 12 < 6V$$
+$$B_i \cap B_j \supseteq [j - 1, j] \times [i - 1, i] \times \{1\}$$
 
-Therefore, the average degree is strictly less than 6! **Every planar map must contain at least one country with 5 or fewer neighbors ($\deg(v) \le 5$).** $\blacksquare$
+So these $n$ bodies need $n$ colours, and $n$ is arbitrary: no number of colours suffices for all maps in space. The observation goes back to Frederick Guthrie (1880), who used flexible rods that all touch one another.
 
----
+> 💡 **Worked example**: for $n = 3$ the bodies $B_1$ and $B_3$ share the squares $[2, 3] \times [0, 1] \times \{1\}$ and $[0, 1] \times [2, 3] \times \{1\}$, the lower bar of each under the upper bar of the other. Sanity check: the interiors of the bodies are disjoint, since two lower bars differ in the second coordinate, two upper bars in the first, and a lower and an upper bar in the third.
 
-### Step 2: Proof by Mathematical Induction
-1. **Base Case**: A map with $V \le 5$ countries can obviously be colored with $\le 5$ colors.
-2. **Inductive Step**: Assume all planar maps with $V-1$ countries can be 5-colored.
-3. Pick a vertex $v$ with $\deg(v) \le 5$ and temporarily remove it.
-4. Color the remaining $V-1$ map using 5 colors.
-5. Reinsert vertex $v$:
-   * If $\deg(v) \le 4$, at most 4 colors are used by its neighbors, so $v$ gets the 5th unused color!
-   * If $\deg(v) = 5$, use a **Kempe Chain** (swapping colors along alternating paths) to free up one color for $v$. $\quad \blacksquare$
+> 💡 **Intuition**: on a surface a closed curve can fence a country in, and Euler's count measures how often. In space a curve fences in nothing: every graph can be drawn in $\mathbb{R}^3$ without crossings, so the list of who touches whom is unrestricted.
 
 ---
 
-## 🌌 4. Higher Dimensions & Surface Teaser
+## ✅ 5. What Lean Checks
 
-### A. Torus Map Coloring ($\chi(\mathbb{T}^2) = 7$)
-What if countries are drawn on a doughnut (Torus $g=1$)?
-Using Percy Heawood's formula for genus $g$:
+[`Surfaces.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Surfaces.lean), the file of the previous lesson, also holds the counts of this one. It compiles without `sorry`. The statements, without the proofs:
 
-$$\chi(\text{Surface}) = \left\lfloor \frac{7 + \sqrt{1 + 48g}}{2} \right\rfloor$$
+```lean
+theorem edge_bound {V E F : ℤ} (euler : V - E + F = 2) (faces : 3 * F ≤ 2 * E) : E ≤ 3 * V - 6
+theorem edge_bound_surface {V E F χ : ℤ} (euler : χ ≤ V - E + F) (faces : 3 * F ≤ 2 * E) :
+    E ≤ 3 * V - 3 * χ
+theorem exists_degree_le_five {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (h : 2 * G.edgeFinset.card + 12 ≤ 6 * Fintype.card V) : ∃ v, G.degree v ≤ 5
+def heawood (ε : ℕ) : ℕ := (7 + Nat.sqrt (1 + 24 * ε)) / 2
+theorem heawood_table :
+    [heawood 0, heawood 1, heawood 2, heawood 3, heawood 4, heawood 5, heawood 6, heawood 7,
+      heawood 8] = [4, 6, 7, 7, 8, 9, 9, 10, 10]
+theorem heawood_spec (ε n : ℕ) (hn : 3 ≤ n) : n ≤ heawood ε ↔ n * n + 12 ≤ 7 * n + 6 * ε
+def hexColour (a b : ℤ) : ℤ := (a + 3 * b) % 7
+theorem seven_colours (a b : ℤ) :
+    (([(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)] : List (ℤ × ℤ)).map
+      fun d => hexColour (a + d.1) (b + d.2)).Nodup
+theorem seven_colours_periods (a b : ℤ) :
+    hexColour (a + 3) (b - 1) = hexColour a b ∧ hexColour (a + 1) (b + 2) = hexColour a b
+```
 
-For a Torus ($g=1$), $\chi(\mathbb{T}^2) = \left\lfloor \frac{7 + \sqrt{49}}{2} \right\rfloor = 7$. **On a donut, you can draw 7 mutually adjacent countries that all touch each other, requiring exactly 7 colors!**
+`edge_bound` and `edge_bound_surface` are the implications of §1.B, with $3F \le 2E$ as a stated hypothesis. `exists_degree_le_five` speaks about a graph of Mathlib and uses Mathlib's sum of degrees: a finite graph with $2E \le 6V - 12$ has a vertex of degree at most five. `heawood ε` is Heawood's number written with $\varepsilon = 2 - \chi$, so that $49 - 24\chi = 1 + 24\varepsilon$, with the integer square root. `heawood_table` is the column $H(\chi)$ of the table in §3.B, and `heawood_spec` is the equivalence above it: $n \le H$ exactly when $n^2 + 12 \le 7n + 6\varepsilon$, which is $n^2 - 7n + 6\chi \le 0$. `seven_colours` says that the hexagon $(a, b)$ and its six neighbours have seven different colours, for all integers $a$ and $b$, and `seven_colours_periods` gives the two translations.
+
+Lean does not check that a drawing without crossings obeys Euler's formula, nor the Jordan curve theorem behind the Kempe chain, nor the five-colour theorem, nor the Map Colour Theorem: they are cited. Mathlib has graphs, colourings and the least number of colours (see the 🔷 box), but no graphs drawn on a surface; planar graphs stand on the to-do list of its file on colourings. The four-colour theorem does have a complete formal proof, Gonthier's of 2005, and it is written in Coq, not in Lean.
 
 ---
 
-Thus, for 3D spatial maps:
-$$\chi(\mathbb{R}^3) = \infty$$
-There is NO upper bound for 3D map coloring!
+## 📊 6. Summary Table
 
-> 🔷 **In Lean**: Mathlib defines a coloring [`SimpleGraph.Coloring`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html#SimpleGraph.Coloring), in which adjacent vertices get different colors, and the chromatic number [`SimpleGraph.chromaticNumber`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html#SimpleGraph.chromaticNumber), and proves the degree sum $\sum_v \deg(v) = 2E$ of the five color proof ([`SimpleGraph.sum_degrees_eq_twice_card_edges`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/DegreeSum.html#SimpleGraph.sum_degrees_eq_twice_card_edges)). Not yet in Mathlib: planar graphs, and with them the four and five color theorems. See the [Lean map](49_lean_concept_map.html).
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Colours of a map | $c(G) = \min\{n : \exists f,\ uv \in E(G) \Rightarrow f(u) \ne f(v)\}$ | A map is coloured through its dual graph |
+| Euler's formula | $V - E + F = 2$ | A connected graph on the sphere; on a surface $V - E + F \ge \chi$ |
+| Edge bound | $E \le 3V - 3\chi$ | Every face has at least three sides |
+| Average degree | $\frac{2E}{V} \le 6 - \frac{6\chi}{V}$ | On the sphere some country has at most five neighbours |
+| Kempe chain | $G_{ij} = \{u : f(u) \in \{i, j\}\}$ | Swapping two colours on a component keeps a colouring |
+| Charge | $\sum_v (6 - \deg v) = 6\chi$ | $12$ on the sphere: discharging, and the twelve pentagons |
+| Four colours | $c(\mathbb{S}^2) = 4$ | Appel and Haken 1976; six and five by hand |
+| Heawood's bound | $c(M) \le \left\lfloor \frac{7 + \sqrt{49 - 24\chi}}{2} \right\rfloor$ | For $\chi \le 1$; an equality except on the Klein bottle |
+| Complete graphs | $n^2 - 7n + 6\chi \le 0$ | $K_n$ passes the edge count |
+| Torus | $f(a, b) = (a + 3b) \bmod 7$ | Seven countries, each touching the other six |
+| Space | $B_i \cap B_j \supseteq [j - 1, j] \times [i - 1, i] \times \{1\}$ | $n$ bodies that all touch, for every $n$ |
+
+## 🧪 7. Check Your Understanding
+
+* Three houses are to be joined to three wells by paths that do not cross. Show that it cannot be done in the plane. — *The graph has $V = 6$ and $E = 9$, and it has no cycle of three edges, since every path alternates between houses and wells. So every face has at least four sides, $4F \le 2E$, and Euler's formula gives $2 = V - E + F \le V - \frac12 E$, that is $E \le 2V - 4 = 8 < 9$.*
+* Compute Heawood's number of the surface with six handles and check it with complete graphs. — *$\chi = 2 - 12 = -10$, so $H = \left\lfloor \frac{7 + \sqrt{289}}{2} \right\rfloor = \frac{7 + 17}{2} = 12$. The graph $K_{12}$ has $66$ edges and the bound allows $3 \cdot 12 + 30 = 66$; $K_{13}$ has $78 > 3 \cdot 13 + 30 = 69$.*
+* The icosahedron with opposite points glued is a map on the projective plane. Count it and name its graph. — *$V = \frac{12}{2} = 6$, $E = \frac{30}{2} = 15$, $F = \frac{20}{2} = 10$, and $6 - 15 + 10 = 1 = \chi(\mathbb{RP}^2)$. A vertex of the icosahedron has five neighbours, and with their opposites they are all the other ten vertices, so every two of the six glued vertices are joined: the graph is $K_6$, with $15 = 3 \cdot 6 - 3 \cdot 1$ edges. The projective plane needs six colours, and $H(1) = 6$ is attained.*
+* In the colouring of §3.C, which colours do the hexagon $(5, 4)$ and its six neighbours get? — *$f(5, 4) = 17 \bmod 7 = 3$. The neighbours $(6, 4)$, $(4, 4)$, $(5, 5)$, $(5, 3)$, $(6, 3)$, $(4, 5)$ give $18, 16, 20, 14, 15, 19$, that is $4, 2, 6, 0, 1, 5$ modulo $7$: the other six colours, each once.*
+* With four colours, a country $v$ has four neighbours $v_1, \dots, v_4$ in this order around it, coloured $1, 2, 3, 4$. Free a colour for $v$. — *If the chain of $G_{13}$ through $v_1$ misses $v_3$, swap $1$ and $3$ on it, and $v$ takes the colour $1$. Otherwise a path of the colours $1$ and $3$ from $v_1$ to $v_3$ closes with $v$ to a curve that separates $v_2$ from $v_4$; the chain of $G_{24}$ through $v_2$ then misses $v_4$, a swap of $2$ and $4$ on it gives $v_2$ the colour $4$, and $v$ takes the colour $2$. A country with four neighbours is reducible for four colours.*
+* Show that every graph can be drawn in $\mathbb{R}^3$ with straight edges and without crossings, by placing the vertices at the points $(t, t^2, t^3)$, $t = 1, 2, \dots$ — *A plane $\alpha x + \beta y + \gamma z = \delta$ contains the point with the parameter $t$ only if $t$ is a root of the polynomial $\alpha t + \beta t^2 + \gamma t^3 - \delta$, which is not zero and has degree at most three. So no four of the points lie in one plane, and no three on one line. Two edges that crossed would put their four ends in one plane, and two edges with a common end that overlapped would put three ends on one line.*
+
+> 🔷 **In Lean**: a colouring of a graph is [`SimpleGraph.Coloring`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html#SimpleGraph.Coloring), in which adjacent vertices get different colours, and the least number of colours is [`SimpleGraph.chromaticNumber`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html#SimpleGraph.chromaticNumber). The sum of degrees $\sum_v \deg v = 2E$ is [`SimpleGraph.sum_degrees_eq_twice_card_edges`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/DegreeSum.html#SimpleGraph.sum_degrees_eq_twice_card_edges). Not yet in Mathlib: graphs drawn on a surface and Euler's formula for them, the Jordan curve theorem, and with them the five-colour theorem, the four-colour theorem and Heawood's bound. See the [Lean map](49_lean_concept_map.html).
+
+> 🔗 **Connections on this site**: before this lesson, [Gluing: Quotients, Connected Sums and the Classification of Surfaces](10_topological_gluing.html), where $\chi$ is counted · next in this chapter, [Fractals and Dimension](05_fractals.html) · the twelve pentagons in [the Hilbert curve and S2](44_mapping_sphere_s2.html) · angle defects and Descartes' theorem in [Discrete Geometry](46_discrete_geometry.html) · Euler's formula from the axioms of order in [Incidence, Order & Polyhedral Topology](52_ehg_order_topology.html) · curvature integrates to $2\pi\chi$ in [Gauss–Bonnet & Closed Surfaces](36_dg_gauss_bonnet_closed.html)
+
+> ➕ **The same number from curvature**: the Euler characteristic that bounds the colours is also the total curvature of the surface, $\iint_M K\,dA = 2\pi\chi$ — see [Gauss–Bonnet at Work: Area Is Defect](06_gauss_bonnet.html) ([RP 06.2](06_gauss_bonnet.html#rp-06-2)).
 </script>
 
 <!-- ======================= СРПСКИ (ћирилица) ======================= -->
 <script type="text/markdown" data-lang="sr">
-# Бојење мапа и теорема о четири боје: визуелни докази и више димензије
+# 🎨 Бојење мапа: Ојлерово бројање, пет боја и Хивудова граница
+
+> 🧭 **[Топологија, димензија и криве које покривају површ](index.html#ch-topology)** — колико боја треба мапи одлучује једно бројање, $V - E + F = \chi$: оно даје пет боја у равни руком, границу на свакој другој затвореној површи, а у простору никакву границу.
+
+Октобра 1852. Френсис Гатри (Francis Guthrie) је, бојећи мапу енглеских грофовија, приметио да су четири боје довољне да суседне грофовије добију различите боје, и запитао се да ли је тако за сваку мапу. Његов брат Фредерик однео је питање свом професору Огастусу де Моргану (Augustus De Morgan), који га је 23. октобра 1852. описао у писму Вилијаму Роуану Хамилтону (William Rowan Hamilton). За раван је одговор тражио 124 године и рачунар. На свакој другој затвореној површи граница следи у неколико редова из Ојлерове (Euler) карактеристике из [претходне лекције](10_topological_gluing.html), и уз један изузетак та граница је и одговор.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Граф**: коначан скуп темена и скуп ивица, од којих свака спаја два различита темена, с највише једном ивицом за један пар. **Степен** $\deg v$ је број ивица у темену $v$. Свака ивица има два краја, па је $\sum_v \deg v = 2E$.
+* **Потпун граф** $K_n$: $n$ темена, свака два спојена, $\frac{n(n-1)}{2}$ ивица.
+* **Цртеж без пресека**: темена су тачке површи, а ивице лукови који се састају само у заједничким крајевима. Делови на које цртеж сече површ су његове **стране**.
+* **Ојлерова карактеристика** затворене површи: $\chi = V - E + F$ за сваку поделу на дискове ([страница 10](10_topological_gluing.html), §2.А). Она је $2$ за сферу, $0$ за торус и Клајнову (Klein) боцу, $2 - 2g$ са $g$ ручки и $2 - k$ са $k$ унакрсних капа.
+* **Жорданова (Jordan) теорема о кривој**: затворена крива без самопресека дели раван, или сферу, на два дела, и сваки пут из једног дела у други сече криву.
+* **Најмањи контрапример**: индукција у облику „кад тврђење не би важило, не би важило ни за неку мапу са најмање држава“, после чега следи противречност.
 
 ---
 
-## 📜 Питање Френсиса Гатрија (1852)
-Године 1852, док је бојио мапу грофовија Енглеске, јужноафрички математичар **Френсис Гатри (Francis Guthrie)** приметио је да су му потребне само **4 боје** да никоје две суседне грофовије са заједничком границом не буду исте боје. Упитао је свог брата Фредерика (Frederick): *„Да ли ово важи за БИЛО КОЈУ планарну мапу?“*
+## 🗺️ 1. Од мапе до графа
 
----
+### А. Државе, границе и дуални граф
+**Мапа** на површи $M$ је граф нацртан на $M$ без пресека. Његове стране су **државе**, а његове ивице границе. Две државе су **суседи** кад деле границу; заједничко теме се не рачуна, јер се у једној тачки може састати произвољно много држава, као кришке торте. **Бојење** даје свакој држави боју тако да суседи добију различите боје.
 
-## 🎨 1. Визуелна SVG 2D мапа високог контраста
+Облици не играју никакву улогу. Ставимо престоницу у сваку државу и спојимо престонице двају суседа путем преко њихове заједничке границе. Престонице и путеви чине **дуални граф** $G$ мапе, опет нацртан на $M$ без пресека, а бојење мапе је бојење темена графа $G$ у коме се два краја сваке ивице разликују. Број који се тражи је
 
-Испод је 2D планарна мапа која показује да су 4 различите боје (цијан, љубичаста, розе, смарагдна) довољне да се обоји 8 суседних држава, а да ниједна заједничка граница не раздваја исте боје:
-
-<div style="text-align: center; margin: 2rem 0;">
-<svg viewBox="0 0 500 360" width="460" height="320" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
-  <!-- Country 1 (Central Hub - Cyan) -->
-  <polygon points="180,100 320,100 350,200 250,250 150,200" fill="rgba(56,189,248,0.4)" stroke="#38bdf8" stroke-width="3"/>
-  <text x="250" y="175" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Држава A (боја 1)</text>
-
-  <!-- Country 2 (Top North - Purple) -->
-  <polygon points="180,100 320,100 400,20 100,20" fill="rgba(168,85,247,0.4)" stroke="#a855f7" stroke-width="3"/>
-  <text x="250" y="65" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Држава B (боја 2)</text>
-
-  <!-- Country 3 (East - Pink) -->
-  <polygon points="320,100 400,20 480,180 350,200" fill="rgba(236,72,153,0.4)" stroke="#ec4899" stroke-width="3"/>
-  <text x="390" y="125" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Држава C (боја 3)</text>
-
-  <!-- Country 4 (South East - Emerald) -->
-  <polygon points="350,200 480,180 430,340 250,250" fill="rgba(16,185,129,0.4)" stroke="#10b981" stroke-width="3"/>
-  <text x="375" y="270" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Држава D (боја 4)</text>
-
-  <!-- Country 5 (South West - Purple) -->
-  <polygon points="250,250 430,340 70,340 150,200" fill="rgba(168,85,247,0.4)" stroke="#a855f7" stroke-width="3"/>
-  <text x="225" y="300" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Држава E (боја 2)</text>
-
-  <!-- Country 6 (West - Pink) -->
-  <polygon points="150,200 70,340 20,180 180,100" fill="rgba(236,72,153,0.4)" stroke="#ec4899" stroke-width="3"/>
-  <text x="100" y="210" fill="#ffffff" font-family="'Outfit', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Држава F (боја 3)</text>
-
-  <!-- Title Badge -->
-  <rect x="120" y="322" width="260" height="24" rx="12" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="1"/>
-  <text x="250" y="338" fill="#38bdf8" font-family="'Outfit', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">ПЛАНАРНИ ДУАЛНИ ГРАФ: χ(G) ≤ 4</text>
-</svg>
-</div>
-
----
-
-## 🔗 2. Извођење: Ојлерова формула $\leftrightarrow$ Гаус–Боне $\leftrightarrow$ бојење мапа
-
-Како је непрекидна интеграција кривине ($K$) повезана са дискретним пребројавањем темена и ивица ($V-E+F$) и са бојењем мапа? Ево математичке синтезе корак по корак:
-
----
-
-### Корак А: Триангулација површи $M$ и дефицит углова
-Дискретизујмо глатку компактну 2D површ $M$ на $F$ геодезијских троуглова, $E$ ивица и $V$ темена. На закривљеној површи збир унутрашњих углова троугла $j$ износи:
-
-$$\sum_{\text{angles in } T_j} \alpha = \pi + \iint_{T_j} K \, dA$$
-
-Сабирањем по свим $F$ троугловима:
-$$\sum_{j=1}^F \sum_{\text{angles}} \alpha = F \cdot \pi + \iint_M K \, dA$$
-
----
-
-### Корак Б: Збир углова око темена
-Око сваког темена $v_i$ збир околних углова мора бити $2\pi$:
-$$\sum_{j=1}^F \sum_{\text{angles}} \alpha = 2\pi V$$
-
-Изједначавањем два израза за укупан збир углова:
-$$2\pi V = F \cdot \pi + \iint_M K \, dA \implies \iint_M K \, dA = 2\pi V - F \pi$$
-
----
-
-### Корак В: Ограничења ивица и Ојлерова карактеристика
-Пошто сваки троугао има 3 ивице, а сваку унутрашњу ивицу деле 2 троугла:
-$$3F = 2E \implies F\pi = (3F - 2E)\pi = 2\pi(E - F)$$
-
-Враћањем $F\pi$ у наш интеграл кривине добијамо **Гаус–Бонеову (Gauss–Bonnet) теорему**:
-
-$$\iint_M K \, dA = 2\pi(V - E + F) = 2\pi \chi(M)$$
+$$\begin{aligned} c(G) &= \min\big\{\,n \;:\; \exists\, f : V(G) \to \{1, \dots, n\},\ \ uv \in E(G) \Rightarrow f(u) \ne f(v)\,\big\},\\[4pt] c(M) &= \max_{G \subset M} c(G)\end{aligned}$$
 
 > 📌 **Индекс параметара**:
-> * $K$: Унутрашња Гаусова кривина површи
-> * $dA$: Елемент површине
-> * $V, E, F$: Темена, ивице и стране триангулације
-> * $\chi(M) = V - E + F$: Ојлерова (Euler) карактеристика, тополошка инваријанта ($2 - 2g$)
+> * $V(G)$, $E(G)$: скупови темена и ивица графа $G$, а $uv$ је ивица која спаја $u$ и $v$; сама слова $V$, $E$, $F$ су бројеви темена, ивица и страна
+> * $f$: бојење бојама $1, \dots, n$
+> * $c(G)$: најмањи број боја за $G$; теорија графова га зове хроматски број и пише $\chi(G)$, али на овој страници $\chi$ је Ојлерова карактеристика
+> * $c(M)$: највеће $c(G)$ по свим графовима $G$ нацртаним на $M$ без пресека; да је оно коначно, део је онога што треба доказати
 
----
+> 💡 **Решен пример**: површ коцке је мапа на сфери са шест држава. Свака страна додирује четири друге, а наспрамну не, па дуални граф има $V = 6$ и $E = \frac{6 \cdot 4}{2} = 12$: то је граф октаедра. Наспрамне стране могу делити боју, што даје бојење са $3$ боје, а три стране у једном темену коцке додирују се међусобно, па је $c = 3$. Провера: $\sum_v \deg v = 6 \cdot 4 = 24 = 2E$.
 
-### Корак Г: Хивудова граница за бојење мапа на површима
-Користећи $\chi(M) = \frac{1}{2\pi}\iint_M K dA$, Перси Хивуд (Percy Heawood) доказао је да максимални хроматски број $\chi(\text{Surface})$ за било коју мапу нацртану на површи $M$ износи:
+> 💡 **Интуиција**: мапа је списак ко кога додирује. Површине, обале и облик површи у простору могу се заборавити.
 
-$$\chi(\text{Surface}) = \left\lfloor \frac{7 + \sqrt{49 - 24\chi(M)}}{2} \right\rfloor = \left\lfloor \frac{7 + \sqrt{49 - \frac{12}{\pi}\iint_M K dA}}{2} \right\rfloor$$
-
-* **Сфера ($K > 0, \chi = 2$)**: $\chi(\mathbb{S}^2) = 4$ (теорема о четири боје)
-* **Торус ($K = 0, \chi = 0$)**: $\chi(\mathbb{T}^2) = 7$ (теорема о седам боја)
-* **Двоструки торус ($K < 0, \chi = -2$)**: $\chi(M_2) = 8$
-
----
-
-## 📐 3. Теорема о 5 боја: доказ који се може извести ручно
-
-Док је **теорема о четири боје** захтевала проверу 1.936 конфигурација на рачунару (Апел [Appel] и Хакен [Haken], 1976), **теорема о пет боја** (Хивуд, 1890) може се ригорозно доказати ручно помоћу Ојлерове формуле за планарне графове:
+### Б. Ојлерово бројање ограничава број граница
+За повезан граф нацртан на сфери **Ојлерова формула** каже
 
 $$V - E + F = 2$$
 
+То је $\chi(\mathbb{S}^2) = 2$ из [ослонца 10.1](10_topological_gluing.html#rp-10-1), јер су стране повезаног графа на сфери дискови. Директан доказ иде **индукцијом по ивицама**: стабло има $E = V - 1$ и једну страну, а свака следећа ивица затвара циклус, који по Жордановој теореми дели једну страну на две, па $E$ и $F$ расту заједно. У равни се рачуна и неограничена страна.
+
+На другој затвореној површи $M$ стране не морају бити дискови (нацртајте мали троугао на торусу), и тада је збир превелик, никад премали:
+
+$$V - E + F \ge \chi(M)$$
+
+с једнакошћу кад је свака страна диск. Разлог је сечење са странице 10: нова ивица преко неке стране или је дели на две, и тада $E$ и $F$ расту за један, или је не дели, и тада расте само $E$. Кад све стране постану дискови, збир је $\chi(M)$, а успут се никад није повећао.
+
+> 🎯 **Граница за број ивица.** Нека је $G$ граф са $V \ge 3$ темена и $E$ ивица, нацртан без пресека на затвореној површи Ојлерове карактеристике $\chi$. Тада је
+>
+> $$E \le 3V - 3\chi, \qquad E \le 3V - 6 \quad (\chi = 2)$$
+
+*Доказ.* Спајање двеју компоненти графа $G$ ивицом преко стране коју деле само повећава $E$, па нека је $G$ повезан. Обиђимо руб сваке стране и бројимо ивице поред којих прођемо. Свака ивица се тако изброји двапут, по једном са сваке своје стране, па је укупан збир $2E$. Страна са једном или две странице тражила би ивицу од темена до њега самог, две ивице за један пар темена, или граф који је једна једина ивица; ништа од тога није случај, па свака страна има бар три странице:
+
+$$3F \le 2E \quad\Longrightarrow\quad \chi \le V - E + F \le V - \tfrac13 E \quad\Longrightarrow\quad E \le 3V - 3\chi$$
+
+Две последице носе остатак лекције. Прва је просечан број суседа:
+
+$$\frac{1}{V}\sum_{v} \deg v = \frac{2E}{V} \le 6 - \frac{6\chi}{V}$$
+
+На сфери је то мање од $6$, па **свака мапа на сфери има државу са највише пет суседа**. На торусу је просек највише $6$. За $\chi < 0$ граница прелази $6$, али само за $\frac{6\lvert\chi\rvert}{V}$, што се губи како мапа расте; од тог члана живи §3. Друга последица је да се неки графови уопште не могу нацртати.
+
+> 💡 **Решен пример**: може ли се пет држава у равни додиривати свака са сваком? Њихов дуални граф био би $K_5$, са $V = 5$ и $E = 10$, а граница допушта само $3 \cdot 5 - 6 = 9$ ивица: не може. Провера: $K_4$ има $6 \le 3 \cdot 4 - 6$ ивица, и четири државе које се све додирују постоје, диск исечен на три исечка заједно са државом око њега.
+
+> 💡 **Решен пример**: то што се пет држава не може додиривати свака са сваком не доказује да су четири боје довољне. Узмимо острво од шест држава, пет у прстену око шесте. Никоје четири од шест не додирују се све међусобно, јер би за то требале три државе прстена које се све додирују. Ипак острву требају $4$ боје: прстен је циклус непарне дужине и тражи $3$, а средиште додирује цео прстен. Провера: $V = 6$ и $E = 5 + 5 = 10 \le 3 \cdot 6 - 6$. Доказ мора да држи под контролом целе мапе, а не само скупове држава које се све додирују.
+
+---
+
+## 🖍️ 2. Шест, пет, четири боје на сфери
+
+### А. Шест боја: уклони, обој, врати
+> 🎯 **Шест боја.** Свака мапа на сфери може се обојити са шест боја: $c(\mathbb{S}^2) \le 6$.
+
+*Доказ, најмањим контрапримером.* Претпоставимо да неком графу на сфери треба више од шест боја, и узмимо један такав, $G$, са најмање темена. Он има теме $v$ са $\deg v \le 5$ (§1.Б). Граф $G - v$ је мањи, па има бојење са шест боја. Суседи темена $v$ користе највише пет њих, шеста је слободна за $v$, и $G$ је ипак обојен: противречност.
+
+Доказ има два дела, и сваки каснији доказ у овој лекцији има иста два. Конфигурацију која се **не може избећи**: свака мапа садржи државу са највише пет суседа. И разлог зашто је та конфигурација **сводљива**: не може се појавити у најмањем контрапримеру, јер се бојење остатка проширује на њу.
+
+### Б. Пет боја: Кемпеов ланац
+> 🎯 **Пет боја** (Перси Хивуд — Percy Heawood, 1890). Свака мапа на сфери може се обојити са пет боја: $c(\mathbb{S}^2) \le 5$.
+
+Са пет боја аргумент из §2.А отказује у само једном случају: $v$ има тачно пет суседа $v_1, \dots, v_5$, именованих редом којим леже око $v$, и они носе пет различитих боја, рецимо $f(v_i) = i$. Алат за тај случај потиче од Алфреда Кемпеа (Alfred Kempe, 1879). За две боје $i$ и $j$ узмимо темена која носе једну од њих, са ивицама међу њима:
+
+$$G_{ij} = \{\,u \in G - v \;:\; f(u) \in \{i, j\}\,\}$$
+
+**Кемпеов ланац** је компонента повезаности графа $G_{ij}$. **Замена** те две боје на целом једном ланцу опет даје бојење: теме које је суседно ланцу, а није у њему, нема ни боју $i$ ни боју $j$, јер би иначе припадало ланцу.
+
+*Доказ.* Узмимо најмањи контрапример $G$, теме $v$ са пет суседа обојених $1, \dots, 5$ као горе, и бојење $f$ графа $G - v$.
+1. Погледајмо ланац графа $G_{13}$ који садржи $v_1$. Ако $v_3$ није у њему, заменимо на њему боје $1$ и $3$. Сада $v_1$ има боју $3$, ниједан сусед темена $v$ нема боју $1$, и $v$ је узима.
+2. У супротном ланац садржи пут од $v_1$ до $v_3$ са бојама $1, 3, 1, \dots$ наизменично. Заједно са $v$ он чини затворену криву $C$. Око $v$ сусед $v_2$ лежи између $v_1$ и $v_3$, а сусед $v_4$ не, па $C$ има $v_2$ с једне стране, а $v_4$ с друге (слика 1).
+3. Ланац графа $G_{24}$ који садржи $v_2$ не може стићи до $v_4$. По Жордановој теореми пут од $v_2$ до $v_4$ сече $C$; цртеж нема пресека, па би секао $C$ у темену, а темена криве $C$ су $v$ и темена обојена са $1$ или $3$.
+4. Заменимо боје $2$ и $4$ на ланцу темена $v_2$. Сада $v_2$ има боју $4$, ниједан сусед темена $v$ нема боју $2$, и $v$ је узима. $\blacksquare$
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24.0" y="30.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold">ПЕТ БОЈА: КЕМПЕОВ ЛАНАЦ ОСЛОБАЂА БОЈУ ЗА v</text>
+  <path d="M 150.0 178.0 L 150.0 118.0 L 200.9 73.7 L 252.4 123.5 L 264.9 194.1 L 233.4 258.6 L 185.3 226.5 Z" fill="rgba(56,189,248,0.08)" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+  <line x1="150.0" y1="178.0" x2="150.0" y2="118.0" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="150.0" y1="178.0" x2="207.1" y2="159.5" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="150.0" y1="178.0" x2="185.3" y2="226.5" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="150.0" y1="178.0" x2="114.7" y2="226.5" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="150.0" y1="178.0" x2="92.9" y2="159.5" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="150.0" y1="118.0" x2="200.9" y2="73.7" stroke="#38bdf8" stroke-width="2.4"/>
+  <line x1="200.9" y1="73.7" x2="252.4" y2="123.5" stroke="#38bdf8" stroke-width="2.4"/>
+  <line x1="252.4" y1="123.5" x2="264.9" y2="194.1" stroke="#38bdf8" stroke-width="2.4"/>
+  <line x1="264.9" y1="194.1" x2="233.4" y2="258.6" stroke="#38bdf8" stroke-width="2.4"/>
+  <line x1="233.4" y1="258.6" x2="185.3" y2="226.5" stroke="#38bdf8" stroke-width="2.4"/>
+  <line x1="207.1" y1="159.5" x2="221.3" y2="129.9" stroke="#f472b6" stroke-width="2.2" stroke-dasharray="5 3"/>
+  <line x1="221.3" y1="129.9" x2="239.5" y2="187.4" stroke="#f472b6" stroke-width="2.2" stroke-dasharray="5 3"/>
+  <circle cx="150.0" cy="178.0" r="11.0" fill="#050811" stroke="#94a3b8" stroke-width="1.8"/>
+  <text x="150.0" y="182.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">?</text>
+  <text x="150.0" y="207.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">v</text>
+  <circle cx="150.0" cy="118.0" r="9.5" fill="#38bdf8"/>
+  <text x="150.0" y="121.8" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">1</text>
+  <circle cx="207.1" cy="159.5" r="9.5" fill="#f472b6"/>
+  <text x="207.1" y="163.3" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">2</text>
+  <circle cx="185.3" cy="226.5" r="9.5" fill="#fbbf24"/>
+  <text x="185.3" y="230.3" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">3</text>
+  <circle cx="114.7" cy="226.5" r="9.5" fill="#a855f7"/>
+  <text x="114.7" y="230.3" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">4</text>
+  <circle cx="92.9" cy="159.5" r="9.5" fill="#e2e8f0"/>
+  <text x="92.9" y="163.3" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">5</text>
+  <circle cx="200.9" cy="73.7" r="9.5" fill="#fbbf24"/>
+  <text x="200.9" y="77.5" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">3</text>
+  <circle cx="252.4" cy="123.5" r="9.5" fill="#38bdf8"/>
+  <text x="252.4" y="127.3" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">1</text>
+  <circle cx="264.9" cy="194.1" r="9.5" fill="#fbbf24"/>
+  <text x="264.9" y="197.9" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">3</text>
+  <circle cx="233.4" cy="258.6" r="9.5" fill="#38bdf8"/>
+  <text x="233.4" y="262.4" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">1</text>
+  <circle cx="221.3" cy="129.9" r="9.5" fill="#a855f7"/>
+  <text x="221.3" y="133.7" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">4</text>
+  <circle cx="239.5" cy="187.4" r="9.5" fill="#f472b6"/>
+  <text x="239.5" y="191.2" fill="#050811" font-family="'Inter', sans-serif" font-size="10.5" font-weight="bold" text-anchor="middle">2</text>
+  <text x="131.0" y="112.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">v₁</text>
+  <text x="209.1" y="184.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">v₂</text>
+  <text x="183.3" y="252.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">v₃</text>
+  <text x="94.7" y="238.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">v₄</text>
+  <text x="72.9" y="151.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">v₅</text>
+  <text x="184.2" y="105.3" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">унутра</text>
+  <text x="322.0" y="92.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11.5">ланац 1–3 од v₁ до v₃</text>
+  <text x="322.0" y="118.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11.5">са v: затворена крива</text>
+  <text x="322.0" y="144.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">v₂ је унутра, v₄ је напољу</text>
+  <text x="322.0" y="180.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11.5">ланац 2–4 из v₂ је заробљен:</text>
+  <text x="322.0" y="206.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11.5">замена 2 ↔ 4 на њему</text>
+  <text x="322.0" y="242.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold">→ боја 2 је слободна за v</text>
+</svg>
+</div>
+
+> 💡 **Интуиција**: ланац боја $1$ и $3$ је зид који боје $2$ и $4$ не могу да пређу. То је једино место где доказ користи површ: на сфери затворена крива раздваја, на торусу не мора.
+
+### В. Четири боје: Кемпеова празнина, пражњење и рачунар
+Кемпеов рад из 1879. тврдио је више: четири боје. Са четири боје држава са четири суседа решава се једном заменом, исто као горе. За државу са пет суседа, на којима се једна од четири боје јавља двапут, Кемпе је мењао два ланца одједном. Перси Хивуд је 1890. показао, мапом на којој те две замене кваре једна другу, да тај корак не важи; доказ је стајао једанаест година. Хивуд је сачувао оно што је било исправно, и то је доказ из §2.Б.
+
+План је преживео, и доказ који је на крају успео иде по њему.
+
+* **Неизбежан скуп**: списак конфигурација, малих делова мапе, такав да свака мапа садржи бар једну од њих. Кемпеов списак била је држава са највише пет суседа.
+* **Сводљивост**: конфигурација је сводљива кад се не може појавити у најмањем контрапримеру, јер се свако бојење остатка мапе може Кемпеовим заменама променити тако да се прошири преко конфигурације (Џорџ Биркоф — George Birkhoff, 1913). За једну државу са пет суседа такав аргумент није познат, па списак мора да се састоји од већих делова.
+* **Пражњење** (discharging) доказује да је списак неизбежан (Хајнрих Хеш — Heinrich Heesch, 1969). Поделимо сферу на троуглове, тако да је $3F = 2E$ и $E = 3V - 6$, и дајмо сваком темену набој $6 - \deg v$. Укупан набој је позитиван:
+
+$$\sum_{v} (6 - \deg v) = 6V - 2E = 12$$
+
+Затим премештамо набој између суседних темена по утврђеним правилима. Укупан набој остаје $12$, па неко теме завршава са позитивним набојем, а правила су изабрана тако да се близу таквог темена мора појавити конфигурација са списка.
+
+Кенет Апел (Kenneth Appel) и Волфганг Хакен (Wolfgang Haken) саопштили су 21. јуна 1976. неизбежан скуп од $1936$ сводљивих конфигурација (око $1500$ у каснијим верзијама), са сводљивошћу провереном на рачунару; доказ је објављен 1977. Робертсон, Сандерс, Симор и Томас (Robertson, Sanders, Seymour, Thomas; 1996) поновили су план са $633$ конфигурације и $32$ правила пражњења, а 2005. је Жорж Гонтје (Georges Gonthier) проверио потпун доказ, и програме и расуђивање, у асистенту за доказивање Coq.
+
+> 🎯 **Теорема о четири боје** (Апел и Хакен, 1976). Свака мапа на сфери, па тако и свака мапа у равни, може се обојити са четири боје: $c(\mathbb{S}^2) = 4$.
+
+> 💡 **Интуиција**: набој $6 - \deg v$ је кривина. Ако је сваки троугао једнакостраничан, углови у $v$ сабирају се у $\deg v \cdot \frac{\pi}{3}$, а угаони дефект је $2\pi - \deg v \cdot \frac{\pi}{3} = \frac{\pi}{3}(6 - \deg v)$. Укупан збир $12 \cdot \frac{\pi}{3} = 4\pi$ је Декартова (Descartes) теорема са [странице 46](46_discrete_geometry.html), §1.В, то јест Гаус–Бонеова теорема за полиедар. На површи Ојлерове карактеристике $\chi$ исто бројање даје $\sum_v (6 - \deg v) = 6\chi$.
+
+> 💡 **Решен пример**: икосаедар има $12$ темена степена $5$, и $12 \cdot 1 = 12$. Октаедар има $6$ темена степена $4$, и $6 \cdot 2 = 12$. Триангулација сфере чија сва темена имају степен $5$ или $6$ има тачно дванаест темена степена $5$, ма колико имала оних степена $6$. Провера: гледано са дуалне стране, то је дванаест петоуглова са [странице 44](44_mapping_sphere_s2.html), §5.Б.
+
+---
+
+## 🍩 3. Друге површи: Хивудова граница
+
+### А. Граница и њен доказ
+Рад у коме је Хивуд нашао празнину поставио је питање и за површи са ручкама и доказао једну границу. Његово бројање ради на свакој затвореној површи.
+
+> 🎯 **Хивудова граница.** Нека је $M$ затворена површ Ојлерове карактеристике $\chi \le 1$, то јест било која затворена површ осим сфере. Тада је
+>
+> $$c(M) \le H(\chi) = \left\lfloor \frac{7 + \sqrt{49 - 24\chi}}{2} \right\rfloor$$
+
 > 📌 **Индекс параметара**:
-> * $V$: Број темена (области / држава) у планарном графу $G$
-> * $E$: Број ивица (заједничких граница) између суседних области
-> * $F$: Број страна (затворених области, укључујући спољашњу)
-> * $\deg(v)$: Степен темена $v$ (број суседа који додирују државу $v$)
+> * $\lfloor x \rfloor$: највећи цео број који није већи од $x$
+> * $H(\chi)$: Хивудов број; за површ са $g$ ручки је $\chi = 2 - 2g$ и $H = \left\lfloor \frac{7 + \sqrt{1 + 48g}}{2} \right\rfloor$
+> * $c(M)$: најмањи број боја довољан за сваку мапу на $M$ (§1.А)
+
+*Доказ.* Нека је $n$ број боја који треба неком графу на $M$, и нека је $G$ такав граф са најмање темена. Свако теме графа $G$ има бар $n - 1$ суседа: ако је $\deg v \le n - 2$, обојимо мањи граф $G - v$ са $n - 1$ боја; суседи темена $v$ остављају једну од њих слободну, и графу $G$ не би требало $n$. Саберимо степене и употребимо границу за број ивица из §1.Б:
+
+$$(n - 1)\,V \le 2E \le 6V - 6\chi \quad\Longrightarrow\quad n - 1 \le 6 - \frac{6\chi}{V}$$
+
+Граф коме треба $n$ боја има $V \ge n$ темена. За $\chi \le 0$ десна страна је зато највише $6 - \frac{6\chi}{n}$, и
+
+$$n - 1 \le 6 - \frac{6\chi}{n} \quad\Longleftrightarrow\quad n^2 - 7n + 6\chi \le 0 \quad\Longleftrightarrow\quad n \le \frac{7 + \sqrt{49 - 24\chi}}{2}$$
+
+За $\chi = 1$, пројективну раван, први ред даје $n - 1 \le 6 - \frac{6}{V} < 6$, па је $n \le 6 = H(1)$. $\blacksquare$
+
+За сферу исти ред гласи $n - 1 \le 6 - \frac{12}{V} < 6$, што је теорема о шест боја из §2.А и ништа више. Ту је члан $-\frac{6\chi}{V}$ негативан за свако $V$, и бројање не разликује $6$ од $4$. Вредност $H(2) = 4$ је тачна, али то је теорема о четири боје.
+
+> 💡 **Интуиција**: негативна кривина је простор за суседе. На површи са $\chi < 0$ држава може имати више од шест суседа у просеку, али само у малој мапи. Мапа којој треба много боја мора бити мала, а малој мапи не може требати више боја него што има држава. Квадратни корен је равнотежа то двоје.
+
+### Б. Табела, и где је граница одговор
+Скупу од $n$ држава које се све међусобно додирују треба $n$ боја. Његов дуални граф је $K_n$, а за $n \ge 3$ граф $K_n$ пролази границу за број ивица тачно онда кад $n$ није веће од Хивудовог броја:
+
+$$\frac{n(n-1)}{2} \le 3n - 3\chi \quad\Longleftrightarrow\quad n^2 - 7n + 6\chi \le 0 \quad\Longleftrightarrow\quad n \le H(\chi)$$
+
+Хивудова граница, дакле, каже да ниједној мапи не треба више боја него највећем потпуном графу који бројање допушта. Може ли се тај граф заиста нацртати, друго је питање, и Хивуд га је решио само за торус (§3.В). Одговор је **теорема о бојењу мапа**, коју су 1968. довршили Герхард Рингел (Gerhard Ringel) и Џ. В. Т. Јангс (J. W. T. Youngs): на свакој затвореној површи осим Клајнове боце граф $K_{H(\chi)}$ може се нацртати. Са Хивудовом границом, и са теоремом о четири боје за сферу,
+
+$$c(M) = H(\chi(M)) \qquad (M \ne N_2)$$
+
+Клајновој боци $N_2$ треба шест боја, а не седам (Филип Френклин — Philip Franklin, 1934). У табели је $\Sigma_g$ површ са $g$ ручки, а $N_k$ површ са $k$ унакрсних капа, као на страници 10, §2.В.
+
+| $\chi$ | Затворене површи | $H(\chi)$ | $c(M)$ |
+| :--- | :--- | :--- | :--- |
+| $2$ | $\mathbb{S}^2$ | $4$ | $4$, теорема о четири боје |
+| $1$ | $\mathbb{RP}^2 = N_1$ | $6$ | $6$ |
+| $0$ | $T^2$, $N_2$ | $7$ | $7$ на торусу, $6$ на Клајновој боци |
+| $-1$ | $N_3$ | $7$ | $7$ |
+| $-2$ | $\Sigma_2$, $N_4$ | $8$ | $8$ |
+| $-3$ | $N_5$ | $9$ | $9$ |
+| $-4$ | $\Sigma_3$, $N_6$ | $9$ | $9$ |
+| $-5$ | $N_7$ | $10$ | $10$ |
+| $-6$ | $\Sigma_4$, $N_8$ | $10$ | $10$ |
+
+> 💡 **Решен пример**: површ са две ручке има $\chi = -2$, па је $H = \left\lfloor \frac{7 + \sqrt{97}}{2} \right\rfloor = \lfloor 8.42 \rfloor = 8$. Провера бројањем ивица: $K_8$ има $28 \le 3 \cdot 8 + 6 = 30$ ивица, а $K_9$ има $36 > 3 \cdot 9 + 6 = 33$.
+
+> 💡 **Решен пример**: на Клајновој боци је $\chi = 0$ и $H = 7$, и $K_7$ пролази бројање са $21 \le 21$. Ипак се тамо не може нацртати, и шест боја је довољно. Бројање ивица је потребно за цртеж, а није довољно: торус и Клајнова боца имају исто $\chi$ и различите одговоре.
+
+### В. Седам боја на торусу
+Поплочајмо раван правилним шестоугловима и дајмо им координате $(a, b)$ дуж два правца под углом $60^\circ$, тако да су шест суседа шестоугла $(a, b)$ шестоуглови $(a \pm 1, b)$, $(a, b \pm 1)$, $(a + 1, b - 1)$ и $(a - 1, b + 1)$. Обојимо шестоугао $(a, b)$ бојом
+
+$$f(a, b) = (a + 3b) \bmod 7$$
+
+Корак до суседа мења $a + 3b$ за $\pm 1$, $\pm 3$ или $\pm 2$, а то су сви остаци по модулу $7$ осим $0$. Зато шестоугао и његових шест суседа носе свих седам боја. Бојење се понавља при две транслације:
+
+$$f(a + 3,\, b - 1) = f(a, b), \quad f(a + 1,\, b + 2) = f(a, b), \quad \det\begin{pmatrix} 3 & 1 \\ -1 & 2 \end{pmatrix} = 7$$
+
+Раван у којој су слепљене тачке које се разликују за те транслације је торус, паралелограм са слепљеним наспрамним страницама као на [страници 10](10_topological_gluing.html), §1.В. Детерминанта каже да паралелограм садржи седам шестоуглова, по један сваке боје. На том торусу свака боја је једна држава, и свака држава додирује осталих шест (слика 2, где су боје записане као $1, \dots, 7$).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24.0" y="30.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold">СЕДАМ БОЈА НА ТОРУСУ: СВАКА ДРЖАВА ДОДИРУЈЕ ОСТАЛИХ ШЕСТ</text>
+  <path d="M 80.8 248.5 L 62.6 238.0 L 44.4 248.5 L 44.4 269.5 L 62.6 280.0 L 80.8 269.5 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 117.2 248.5 L 99.0 238.0 L 80.8 248.5 L 80.8 269.5 L 99.0 280.0 L 117.2 269.5 Z" fill="#fbbf24" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 153.6 248.5 L 135.4 238.0 L 117.2 248.5 L 117.2 269.5 L 135.4 280.0 L 153.6 269.5 Z" fill="#a855f7" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 189.9 248.5 L 171.7 238.0 L 153.6 248.5 L 153.6 269.5 L 171.7 280.0 L 189.9 269.5 Z" fill="#e2e8f0" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 226.3 248.5 L 208.1 238.0 L 189.9 248.5 L 189.9 269.5 L 208.1 280.0 L 226.3 269.5 Z" fill="#94a3b8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 262.7 248.5 L 244.5 238.0 L 226.3 248.5 L 226.3 269.5 L 244.5 280.0 L 262.7 269.5 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 299.1 248.5 L 280.9 238.0 L 262.7 248.5 L 262.7 269.5 L 280.9 280.0 L 299.1 269.5 Z" fill="#38bdf8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 335.4 248.5 L 317.2 238.0 L 299.1 248.5 L 299.1 269.5 L 317.2 280.0 L 335.4 269.5 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 62.6 217.0 L 44.4 206.5 L 26.3 217.0 L 26.3 238.0 L 44.4 248.5 L 62.6 238.0 Z" fill="#a855f7" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 99.0 217.0 L 80.8 206.5 L 62.6 217.0 L 62.6 238.0 L 80.8 248.5 L 99.0 238.0 Z" fill="#e2e8f0" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 135.4 217.0 L 117.2 206.5 L 99.0 217.0 L 99.0 238.0 L 117.2 248.5 L 135.4 238.0 Z" fill="#94a3b8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 171.7 217.0 L 153.6 206.5 L 135.4 217.0 L 135.4 238.0 L 153.6 248.5 L 171.7 238.0 Z" fill="#34d399" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 208.1 217.0 L 189.9 206.5 L 171.7 217.0 L 171.7 238.0 L 189.9 248.5 L 208.1 238.0 Z" fill="#38bdf8" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 244.5 217.0 L 226.3 206.5 L 208.1 217.0 L 208.1 238.0 L 226.3 248.5 L 244.5 238.0 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 280.9 217.0 L 262.7 206.5 L 244.5 217.0 L 244.5 238.0 L 262.7 248.5 L 280.9 238.0 Z" fill="#fbbf24" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 317.2 217.0 L 299.1 206.5 L 280.9 217.0 L 280.9 238.0 L 299.1 248.5 L 317.2 238.0 Z" fill="#a855f7" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 80.8 185.5 L 62.6 175.0 L 44.4 185.5 L 44.4 206.5 L 62.6 217.0 L 80.8 206.5 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 117.2 185.5 L 99.0 175.0 L 80.8 185.5 L 80.8 206.5 L 99.0 217.0 L 117.2 206.5 Z" fill="#38bdf8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 153.6 185.5 L 135.4 175.0 L 117.2 185.5 L 117.2 206.5 L 135.4 217.0 L 153.6 206.5 Z" fill="#f472b6" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 189.9 185.5 L 171.7 175.0 L 153.6 185.5 L 153.6 206.5 L 171.7 217.0 L 189.9 206.5 Z" fill="#fbbf24" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 226.3 185.5 L 208.1 175.0 L 189.9 185.5 L 189.9 206.5 L 208.1 217.0 L 226.3 206.5 Z" fill="#a855f7" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 262.7 185.5 L 244.5 175.0 L 226.3 185.5 L 226.3 206.5 L 244.5 217.0 L 262.7 206.5 Z" fill="#e2e8f0" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 299.1 185.5 L 280.9 175.0 L 262.7 185.5 L 262.7 206.5 L 280.9 217.0 L 299.1 206.5 Z" fill="#94a3b8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 335.4 185.5 L 317.2 175.0 L 299.1 185.5 L 299.1 206.5 L 317.2 217.0 L 335.4 206.5 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 62.6 154.0 L 44.4 143.5 L 26.3 154.0 L 26.3 175.0 L 44.4 185.5 L 62.6 175.0 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 99.0 154.0 L 80.8 143.5 L 62.6 154.0 L 62.6 175.0 L 80.8 185.5 L 99.0 175.0 Z" fill="#fbbf24" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 135.4 154.0 L 117.2 143.5 L 99.0 154.0 L 99.0 175.0 L 117.2 185.5 L 135.4 175.0 Z" fill="#a855f7" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 171.7 154.0 L 153.6 143.5 L 135.4 154.0 L 135.4 175.0 L 153.6 185.5 L 171.7 175.0 Z" fill="#e2e8f0" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 208.1 154.0 L 189.9 143.5 L 171.7 154.0 L 171.7 175.0 L 189.9 185.5 L 208.1 175.0 Z" fill="#94a3b8" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 244.5 154.0 L 226.3 143.5 L 208.1 154.0 L 208.1 175.0 L 226.3 185.5 L 244.5 175.0 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 280.9 154.0 L 262.7 143.5 L 244.5 154.0 L 244.5 175.0 L 262.7 185.5 L 280.9 175.0 Z" fill="#38bdf8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 317.2 154.0 L 299.1 143.5 L 280.9 154.0 L 280.9 175.0 L 299.1 185.5 L 317.2 175.0 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 80.8 122.5 L 62.6 112.0 L 44.4 122.5 L 44.4 143.5 L 62.6 154.0 L 80.8 143.5 Z" fill="#e2e8f0" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 117.2 122.5 L 99.0 112.0 L 80.8 122.5 L 80.8 143.5 L 99.0 154.0 L 117.2 143.5 Z" fill="#94a3b8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 153.6 122.5 L 135.4 112.0 L 117.2 122.5 L 117.2 143.5 L 135.4 154.0 L 153.6 143.5 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 189.9 122.5 L 171.7 112.0 L 153.6 122.5 L 153.6 143.5 L 171.7 154.0 L 189.9 143.5 Z" fill="#38bdf8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 226.3 122.5 L 208.1 112.0 L 189.9 122.5 L 189.9 143.5 L 208.1 154.0 L 226.3 143.5 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 262.7 122.5 L 244.5 112.0 L 226.3 122.5 L 226.3 143.5 L 244.5 154.0 L 262.7 143.5 Z" fill="#fbbf24" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 299.1 122.5 L 280.9 112.0 L 262.7 122.5 L 262.7 143.5 L 280.9 154.0 L 299.1 143.5 Z" fill="#a855f7" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 335.4 122.5 L 317.2 112.0 L 299.1 122.5 L 299.1 143.5 L 317.2 154.0 L 335.4 143.5 Z" fill="#e2e8f0" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 62.6 91.0 L 44.4 80.5 L 26.3 91.0 L 26.3 112.0 L 44.4 122.5 L 62.6 112.0 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 99.0 91.0 L 80.8 80.5 L 62.6 91.0 L 62.6 112.0 L 80.8 122.5 L 99.0 112.0 Z" fill="#38bdf8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 135.4 91.0 L 117.2 80.5 L 99.0 91.0 L 99.0 112.0 L 117.2 122.5 L 135.4 112.0 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 171.7 91.0 L 153.6 80.5 L 135.4 91.0 L 135.4 112.0 L 153.6 122.5 L 171.7 112.0 Z" fill="#fbbf24" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 208.1 91.0 L 189.9 80.5 L 171.7 91.0 L 171.7 112.0 L 189.9 122.5 L 208.1 112.0 Z" fill="#a855f7" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 244.5 91.0 L 226.3 80.5 L 208.1 91.0 L 208.1 112.0 L 226.3 122.5 L 244.5 112.0 Z" fill="#e2e8f0" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 280.9 91.0 L 262.7 80.5 L 244.5 91.0 L 244.5 112.0 L 262.7 122.5 L 280.9 112.0 Z" fill="#94a3b8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 317.2 91.0 L 299.1 80.5 L 280.9 91.0 L 280.9 112.0 L 299.1 122.5 L 317.2 112.0 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 80.8 59.5 L 62.6 49.0 L 44.4 59.5 L 44.4 80.5 L 62.6 91.0 L 80.8 80.5 Z" fill="#fbbf24" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 117.2 59.5 L 99.0 49.0 L 80.8 59.5 L 80.8 80.5 L 99.0 91.0 L 117.2 80.5 Z" fill="#a855f7" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 153.6 59.5 L 135.4 49.0 L 117.2 59.5 L 117.2 80.5 L 135.4 91.0 L 153.6 80.5 Z" fill="#e2e8f0" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 189.9 59.5 L 171.7 49.0 L 153.6 59.5 L 153.6 80.5 L 171.7 91.0 L 189.9 80.5 Z" fill="#94a3b8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 226.3 59.5 L 208.1 49.0 L 189.9 59.5 L 189.9 80.5 L 208.1 91.0 L 226.3 80.5 Z" fill="#34d399" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 262.7 59.5 L 244.5 49.0 L 226.3 59.5 L 226.3 80.5 L 244.5 91.0 L 262.7 80.5 Z" fill="#38bdf8" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 299.1 59.5 L 280.9 49.0 L 262.7 59.5 L 262.7 80.5 L 280.9 91.0 L 299.1 80.5 Z" fill="#f472b6" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 335.4 59.5 L 317.2 49.0 L 299.1 59.5 L 299.1 80.5 L 317.2 91.0 L 335.4 80.5 Z" fill="#fbbf24" fill-opacity="0.42" stroke="#050811" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 117.2 185.5 L 208.1 217.0 L 280.9 154.0 L 189.9 122.5 Z" fill="none" stroke="#050811" stroke-width="4.0" stroke-linejoin="round"/>
+  <path d="M 117.2 185.5 L 208.1 217.0 L 280.9 154.0 L 189.9 122.5 Z" fill="none" stroke="#e2e8f0" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 3"/>
+  <circle cx="117.2" cy="185.5" r="3.2" fill="#050811" stroke="#e2e8f0" stroke-width="1.6"/>
+  <circle cx="208.1" cy="217.0" r="3.2" fill="#050811" stroke="#e2e8f0" stroke-width="1.6"/>
+  <circle cx="280.9" cy="154.0" r="3.2" fill="#050811" stroke="#e2e8f0" stroke-width="1.6"/>
+  <circle cx="189.9" cy="122.5" r="3.2" fill="#050811" stroke="#e2e8f0" stroke-width="1.6"/>
+  <text x="62.6" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="99.0" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="135.4" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="171.7" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="208.1" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+  <text x="244.5" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="280.9" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+  <text x="317.2" y="263.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="44.4" y="231.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="80.8" y="231.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="117.2" y="231.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+  <text x="153.6" y="231.5" fill="#050811" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="189.9" y="231.5" fill="#050811" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+  <text x="226.3" y="231.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="262.7" y="231.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="299.1" y="231.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="62.6" y="200.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="99.0" y="200.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+  <text x="135.4" y="200.0" fill="#050811" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="171.7" y="200.0" fill="#050811" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="208.1" y="200.0" fill="#050811" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="244.5" y="200.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="280.9" y="200.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+  <text x="317.2" y="200.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="44.4" y="168.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="80.8" y="168.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="117.2" y="168.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="153.6" y="168.5" fill="#050811" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="189.9" y="168.5" fill="#050811" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+  <text x="226.3" y="168.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="262.7" y="168.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+  <text x="299.1" y="168.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="62.6" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="99.0" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+  <text x="135.4" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="171.7" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+  <text x="208.1" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="244.5" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="280.9" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="317.2" y="137.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="44.4" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="80.8" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+  <text x="117.2" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="153.6" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="189.9" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="226.3" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="262.7" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+  <text x="299.1" y="105.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="62.6" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="99.0" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">4</text>
+  <text x="135.4" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">5</text>
+  <text x="171.7" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+  <text x="208.1" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">7</text>
+  <text x="244.5" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+  <text x="280.9" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">2</text>
+  <text x="317.2" y="74.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+  <text x="350.0" y="84.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">светло: 7 држава,</text>
+  <text x="350.0" y="108.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold">свака додирује осталих шест</text>
+  <text x="350.0" y="140.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">боја = (a + 3b) mod 7</text>
+  <text x="350.0" y="164.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">суседи: ±1, ±2, ±3</text>
+  <text x="350.0" y="196.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">ромб је торус:</text>
+  <text x="350.0" y="220.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">наспрамне странице се лепе</text>
+  <text x="350.0" y="252.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">V = 14, E = 21, F = 7</text>
+  <text x="350.0" y="276.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold">χ = 14 − 21 + 7 = 0</text>
+</svg>
+</div>
+
+> 💡 **Решен пример**: пребројмо мапу на торусу. Она има $F = 7$ држава. Свака има $6$ граница и свака граница припада двема државама, па је $E = \frac{7 \cdot 6}{2} = 21$; свака има $6$ темена и свако теме припада трима, па је $V = \frac{7 \cdot 6}{3} = 14$. Провера: $V - E + F = 14 - 21 + 7 = 0 = \chi(T^2)$. Дуални граф је $K_7$ са $21 = 3 \cdot 7 - 3 \cdot 0$ ивица. Граница за број ивица важи с једнакошћу, па је свака страна тог цртежа графа $K_7$ троугао: то је триангулација торуса са седам темена из задатака странице 10.
 
 ---
 
-### Корак 1: Сваки планарни граф има теме ниског степена
-Пошто је свака страна планарног графа ограничена са најмање 3 ивице ($2E \ge 3F$), заменом $F \le \frac{2}{3}E$ у Ојлерову формулу добијамо:
+## 🧱 4. У простору нема границе
+Државе у простору су тела, а суседи деле део површи. За свако $n$ постоји $n$ тела која се сва међусобно додирују. Положимо $n$ греда једну до друге, још $n$ преко њих одозго, и нека тело број $i$ буде $i$-та доња греда заједно са $i$-том горњом:
 
-$$V - E + \frac{2}{3}E \ge 2 \implies 6V - 2E \ge 12 \implies 2E \le 6V - 12$$
+$$B_i = \big([0, n] \times [i - 1, i] \times [0, 1]\big) \,\cup\, \big([i - 1, i] \times [0, n] \times [1, 2]\big), \qquad i = 1, \dots, n$$
 
-Пошто је збир степена темена $\sum_{v \in V} \deg(v) = 2E$, добијамо:
+Две греде тела $B_i$ се додирују, па је $B_i$ једно тело, а за $i \ne j$ доња греда тела $B_i$ и горња греда тела $B_j$ имају заједнички квадрат:
 
-$$\sum_{v \in V} \deg(v) \le 6V - 12 < 6V$$
+$$B_i \cap B_j \supseteq [j - 1, j] \times [i - 1, i] \times \{1\}$$
 
-Дакле, просечан степен је строго мањи од 6! **Свака планарна мапа мора садржати бар једну државу са 5 или мање суседа ($\deg(v) \le 5$).** $\blacksquare$
+Тако тим $n$ телима треба $n$ боја, а $n$ је произвољно: ниједан број боја није довољан за све мапе у простору. Запажање потиче од Фредерика Гатрија (1880), који је користио савитљиве шипке које се све међусобно додирују.
 
----
+> 💡 **Решен пример**: за $n = 3$ тела $B_1$ и $B_3$ деле квадрате $[2, 3] \times [0, 1] \times \{1\}$ и $[0, 1] \times [2, 3] \times \{1\}$, доњу греду једног испод горње греде другог. Провера: унутрашњости тела су дисјунктне, јер се две доње греде разликују у другој координати, две горње у првој, а доња и горња у трећој.
 
-### Корак 2: Доказ математичком индукцијом
-1. **База индукције**: Мапа са $V \le 5$ држава очигледно се може обојити са $\le 5$ боја.
-2. **Индуктивни корак**: Претпоставимо да се све планарне мапе са $V-1$ држава могу обојити са 5 боја.
-3. Изаберимо теме $v$ са $\deg(v) \le 5$ и привремено га уклонимо.
-4. Обојимо преосталу мапу од $V-1$ држава помоћу 5 боја.
-5. Вратимо теме $v$:
-   * Ако је $\deg(v) \le 4$, његови суседи користе највише 4 боје, па $v$ добија пету, неискоришћену боју!
-   * Ако је $\deg(v) = 5$, користимо **Кемпеов (Kempe) ланац** (замену боја дуж алтернирајућих путева) да ослободимо једну боју за $v$. $\quad \blacksquare$
+> 💡 **Интуиција**: на површи затворена крива може да огради државу, а Ојлерово бројање мери колико често. У простору крива не ограђује ништа: сваки граф се може нацртати у $\mathbb{R}^3$ без пресека, па је списак ко кога додирује без ограничења.
 
 ---
 
-## 🌌 4. Више димензије и површи: кратка најава
+## ✅ 5. Шта Lean проверава
 
-### А. Бојење мапа на торусу ($\chi(\mathbb{T}^2) = 7$)
-Шта ако су државе нацртане на крофни (торус $g=1$)?
-Користећи формулу Персија Хивуда за род $g$:
+[`Surfaces.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Surfaces.lean), датотека претходне лекције, садржи и бројања ове. Преводи се без `sorry`. Искази, без доказа:
 
-$$\chi(\text{Surface}) = \left\lfloor \frac{7 + \sqrt{1 + 48g}}{2} \right\rfloor$$
+```lean
+theorem edge_bound {V E F : ℤ} (euler : V - E + F = 2) (faces : 3 * F ≤ 2 * E) : E ≤ 3 * V - 6
+theorem edge_bound_surface {V E F χ : ℤ} (euler : χ ≤ V - E + F) (faces : 3 * F ≤ 2 * E) :
+    E ≤ 3 * V - 3 * χ
+theorem exists_degree_le_five {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (h : 2 * G.edgeFinset.card + 12 ≤ 6 * Fintype.card V) : ∃ v, G.degree v ≤ 5
+def heawood (ε : ℕ) : ℕ := (7 + Nat.sqrt (1 + 24 * ε)) / 2
+theorem heawood_table :
+    [heawood 0, heawood 1, heawood 2, heawood 3, heawood 4, heawood 5, heawood 6, heawood 7,
+      heawood 8] = [4, 6, 7, 7, 8, 9, 9, 10, 10]
+theorem heawood_spec (ε n : ℕ) (hn : 3 ≤ n) : n ≤ heawood ε ↔ n * n + 12 ≤ 7 * n + 6 * ε
+def hexColour (a b : ℤ) : ℤ := (a + 3 * b) % 7
+theorem seven_colours (a b : ℤ) :
+    (([(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)] : List (ℤ × ℤ)).map
+      fun d => hexColour (a + d.1) (b + d.2)).Nodup
+theorem seven_colours_periods (a b : ℤ) :
+    hexColour (a + 3) (b - 1) = hexColour a b ∧ hexColour (a + 1) (b + 2) = hexColour a b
+```
 
-За торус ($g=1$), $\chi(\mathbb{T}^2) = \left\lfloor \frac{7 + \sqrt{49}}{2} \right\rfloor = 7$. **На крофни можете нацртати 7 међусобно суседних држава које се све додирују једна с другом, па је потребно тачно 7 боја!**
+`edge_bound` и `edge_bound_surface` су импликације из §1.Б, са $3F \le 2E$ као наведеном претпоставком. `exists_degree_le_five` говори о графу из Mathlib-а и користи збир степена из Mathlib-а: коначан граф са $2E \le 6V - 12$ има теме степена највише пет. `heawood ε` је Хивудов број записан са $\varepsilon = 2 - \chi$, тако да је $49 - 24\chi = 1 + 24\varepsilon$, са целобројним квадратним кореном. `heawood_table` је колона $H(\chi)$ табеле из §3.Б, а `heawood_spec` је еквиваленција изнад ње: $n \le H$ тачно онда кад је $n^2 + 12 \le 7n + 6\varepsilon$, што је $n^2 - 7n + 6\chi \le 0$. `seven_colours` каже да шестоугао $(a, b)$ и његових шест суседа имају седам различитих боја, за све целе бројеве $a$ и $b$, а `seven_colours_periods` даје две транслације.
+
+Lean не проверава да цртеж без пресека задовољава Ојлерову формулу, ни Жорданову теорему иза Кемпеовог ланца, ни теорему о пет боја, ни теорему о бојењу мапа: оне се наводе. Mathlib има графове, бојења и најмањи број боја (видети оквир 🔷), али нема графове нацртане на површи; планарни графови стоје на списку задатака његове датотеке о бојењима. Теорема о четири боје ипак има потпун формалан доказ, Гонтјеов из 2005, и он је написан у Coq-у, а не у Lean-у.
 
 ---
 
-Дакле, за просторне 3D мапе:
-$$\chi(\mathbb{R}^3) = \infty$$
-НЕ постоји горња граница за бојење 3D мапа!
+## 📊 6. Збирна табела
 
-> 🔷 **У Lean-у**: Mathlib дефинише бојење [`SimpleGraph.Coloring`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html#SimpleGraph.Coloring), у коме суседна темена добијају различите боје, и хроматски број [`SimpleGraph.chromaticNumber`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html#SimpleGraph.chromaticNumber), и доказује збир степена $\sum_v \deg(v) = 2E$ из доказа теореме о пет боја ([`SimpleGraph.sum_degrees_eq_twice_card_edges`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/DegreeSum.html#SimpleGraph.sum_degrees_eq_twice_card_edges)). Још није у Mathlib-у: планарни графови, а с њима ни теореме о четири и пет боја. Погледајте [мапу Lean-а](49_lean_concept_map.html).
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Боје мапе | $c(G) = \min\{n : \exists f,\ uv \in E(G) \Rightarrow f(u) \ne f(v)\}$ | Мапа се боји преко свог дуалног графа |
+| Ојлерова формула | $V - E + F = 2$ | Повезан граф на сфери; на површи је $V - E + F \ge \chi$ |
+| Граница за број ивица | $E \le 3V - 3\chi$ | Свака страна има бар три странице |
+| Просечан степен | $\frac{2E}{V} \le 6 - \frac{6\chi}{V}$ | На сфери нека држава има највише пет суседа |
+| Кемпеов ланац | $G_{ij} = \{u : f(u) \in \{i, j\}\}$ | Замена две боје на компоненти чува бојење |
+| Набој | $\sum_v (6 - \deg v) = 6\chi$ | $12$ на сфери: пражњење, и дванаест петоуглова |
+| Четири боје | $c(\mathbb{S}^2) = 4$ | Апел и Хакен 1976; шест и пет руком |
+| Хивудова граница | $c(M) \le \left\lfloor \frac{7 + \sqrt{49 - 24\chi}}{2} \right\rfloor$ | За $\chi \le 1$; једнакост свуда осим на Клајновој боци |
+| Потпуни графови | $n^2 - 7n + 6\chi \le 0$ | $K_n$ пролази бројање ивица |
+| Торус | $f(a, b) = (a + 3b) \bmod 7$ | Седам држава, свака додирује осталих шест |
+| Простор | $B_i \cap B_j \supseteq [j - 1, j] \times [i - 1, i] \times \{1\}$ | $n$ тела која се сва додирују, за свако $n$ |
+
+## 🧪 7. Проверите разумевање
+
+* Три куће треба спојити са три бунара стазама које се не секу. Покажите да се то у равни не може. — *Граф има $V = 6$ и $E = 9$, и нема циклус од три ивице, јер сваки пут наизменично пролази кроз куће и бунаре. Зато свака страна има бар четири странице, $4F \le 2E$, и Ојлерова формула даје $2 = V - E + F \le V - \frac12 E$, то јест $E \le 2V - 4 = 8 < 9$.*
+* Израчунајте Хивудов број површи са шест ручки и проверите га потпуним графовима. — *$\chi = 2 - 12 = -10$, па је $H = \left\lfloor \frac{7 + \sqrt{289}}{2} \right\rfloor = \frac{7 + 17}{2} = 12$. Граф $K_{12}$ има $66$ ивица, а граница допушта $3 \cdot 12 + 30 = 66$; $K_{13}$ има $78 > 3 \cdot 13 + 30 = 69$.*
+* Икосаедар са слепљеним наспрамним тачкама је мапа на пројективној равни. Пребројте је и именујте њен граф. — *$V = \frac{12}{2} = 6$, $E = \frac{30}{2} = 15$, $F = \frac{20}{2} = 10$, и $6 - 15 + 10 = 1 = \chi(\mathbb{RP}^2)$. Теме икосаедра има пет суседа, и они су са својим наспрамним теменима свих осталих десет темена, па су свака два од шест слепљених темена спојена: граф је $K_6$, са $15 = 3 \cdot 6 - 3 \cdot 1$ ивица. Пројективној равни треба шест боја, и $H(1) = 6$ се достиже.*
+* Које боје у бојењу из §3.В добијају шестоугао $(5, 4)$ и његових шест суседа? — *$f(5, 4) = 17 \bmod 7 = 3$. Суседи $(6, 4)$, $(4, 4)$, $(5, 5)$, $(5, 3)$, $(6, 3)$, $(4, 5)$ дају $18, 16, 20, 14, 15, 19$, то јест $4, 2, 6, 0, 1, 5$ по модулу $7$: осталих шест боја, сваку једном.*
+* Са четири боје, држава $v$ има четири суседа $v_1, \dots, v_4$ овим редом око себе, обојена са $1, 2, 3, 4$. Ослободите боју за $v$. — *Ако ланац графа $G_{13}$ кроз $v_1$ не садржи $v_3$, заменимо на њему $1$ и $3$, и $v$ узима боју $1$. У супротном се пут боја $1$ и $3$ од $v_1$ до $v_3$ затвара са $v$ у криву која раздваја $v_2$ од $v_4$; ланац графа $G_{24}$ кроз $v_2$ тада не садржи $v_4$, замена $2$ и $4$ на њему даје темену $v_2$ боју $4$, и $v$ узима боју $2$. Држава са четири суседа је сводљива за четири боје.*
+* Покажите да се сваки граф може нацртати у $\mathbb{R}^3$ са правим ивицама и без пресека, ако се темена ставе у тачке $(t, t^2, t^3)$, $t = 1, 2, \dots$ — *Раван $\alpha x + \beta y + \gamma z = \delta$ садржи тачку са параметром $t$ само ако је $t$ нула полинома $\alpha t + \beta t^2 + \gamma t^3 - \delta$, који није нула-полином и има степен највише три. Зато никоје четири од тих тачака не леже у једној равни, и никоје три на једној правој. Две ивице које би се секле ставиле би своја четири краја у једну раван, а две ивице са заједничким крајем које би се преклапале ставиле би три краја на једну праву.*
+
+> 🔷 **У Lean-у**: бојење графа је [`SimpleGraph.Coloring`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html#SimpleGraph.Coloring), у коме суседна темена добијају различите боје, а најмањи број боја је [`SimpleGraph.chromaticNumber`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html#SimpleGraph.chromaticNumber). Збир степена $\sum_v \deg v = 2E$ је [`SimpleGraph.sum_degrees_eq_twice_card_edges`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/DegreeSum.html#SimpleGraph.sum_degrees_eq_twice_card_edges). Још није у Mathlib-у: графови нацртани на површи и Ојлерова формула за њих, Жорданова теорема о кривој, а с њима ни теорема о пет боја, теорема о четири боје и Хивудова граница. Погледајте [мапу Lean-а](49_lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: пре ове лекције, [Лепљење: количници, повезане суме и класификација површи](10_topological_gluing.html), где се $\chi$ броји · следеће у овој глави, [Фрактали и димензија](05_fractals.html) · дванаест петоуглова на страници [Хилбертова крива и S2](44_mapping_sphere_s2.html) · угаони дефекти и Декартова теорема на страници [Дискретна геометрија](46_discrete_geometry.html) · Ојлерова формула из аксиома распореда на страници [Инциденција, распоред и топологија полиедара](52_ehg_order_topology.html) · кривина се интеграли у $2\pi\chi$ на страници [Гаус–Боне и затворене површи](36_dg_gauss_bonnet_closed.html)
+
+> ➕ **Исти број из кривине**: Ојлерова карактеристика која ограничава број боја уједно је и укупна кривина површи, $\iint_M K\,dA = 2\pi\chi$ — погледајте [Гаус–Боне на делу: површина је дефект](06_gauss_bonnet.html) ([ослонац 06.2](06_gauss_bonnet.html#rp-06-2)).
 </script>
 
 </body>

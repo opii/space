@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Geometry, Flow &amp; Topology Suite - Information Geometry: Probability Distributions as a Curved Space</title>
-    <meta name="description" content="Interactive Visualizer &amp; Field Guide for Differential Geometry, Kinematics &amp; Topology.">
+    <title>Information Geometry: Fisher Metric &amp; Limits of Measurement — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
     <meta name="theme-color" content="#f7f6f2">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
@@ -27,11 +27,11 @@
 
 <!-- ============================ ENGLISH ============================ -->
 <script type="text/markdown" data-lang="en">
-# 🧠 Information Geometry: Probability Distributions as a Curved Space — and How Machines Learn
+# 🎲 Information Geometry: Probability Distributions as a Curved Space
 
-> 🧭 **Part V · Bridges** — how families of probability distributions form curved spaces, and how their geometry limits every measurement and steers machine learning and quantum sensors. Start at the [map of the bridges](43_bridges_map.html).
+> 🧭 **[The Exponential Map, the ε-Ball and Model Geometries](index.html#ch-models)** — how families of probability distributions form curved spaces, and how their geometry limits every measurement, classical and quantum.
 
-A weather forecast says "70% rain", a language model gives a probability to every possible next word, and every measurement comes with a bell curve of errors. Each of these is a point in a space of probability distributions, and that space has a natural geometry: the distance between two distributions measures how hard they are to tell apart from data. Ronald Fisher found the key quantity in the 1920s, C. R. Rao read it as a Riemannian metric in 1945, and Shun-ichi Amari turned the idea into the field of **information geometry**. This page shows that the bell curves form a hyperbolic plane and the distributions on finitely many outcomes a sphere, and that the same geometry limits the precision of every measurement, tells a neural network which way is really downhill, and returns in quantum mechanics as the Fubini–Study metric.
+A weather forecast says "70% rain", a loaded coin lands heads with a probability of its own, and every measurement comes with a bell curve of errors. Each of these is a point in a space of probability distributions, and that space has a natural geometry: the distance between two distributions measures how hard they are to tell apart from data. Ronald Fisher found the key quantity in the 1920s, C. R. Rao read it as a Riemannian metric in 1945, and Shun-ichi Amari turned the idea into the field of **information geometry**. This page shows that the bell curves form a hyperbolic plane and the distributions on finitely many outcomes a sphere, and that the same geometry limits the precision of every measurement, says which way is really downhill when a model is fitted to data, and returns in quantum mechanics as the Fubini–Study metric.
 
 ## 🧰 0. Math You Will Meet Here
 * **Probability distribution** $p(x)$: non-negative, with total probability $1$; the **expectation** $\mathbb{E}[f] = \int f(x)\,p(x)\,dx$ is the average of $f$ (a sum when there are finitely many outcomes).
@@ -39,7 +39,7 @@ A weather forecast says "70% rain", a language model gives a probability to ever
 * **Riemannian metric** $ds^2 = g_{ij}\,d\theta^i d\theta^j$ (repeated indices are summed): a rule for the length of small steps, from which come distances, geodesics and curvature ([covariant derivative & Riemann tensor](38_dg_covariant_riemann.html)).
 * **Hyperbolic plane and sphere**: the surfaces of constant negative and constant positive curvature ([Poincaré models](02_poincare_curves.html)).
 * **Kullback–Leibler divergence** $D(p\,\Vert\,q)$: the average of $\log(p/q)$, a non-symmetric measure of how different two distributions are.
-* **Preconditioned gradient descent**: $\theta \leftarrow \theta - \eta\,P\,\nabla L$, where a matrix $P$ reshapes the step ([Adam](04_ai_calculus_adam.html)).
+* **Preconditioned gradient descent**: $\theta \leftarrow \theta - \eta\,P\,\nabla L$, where a matrix $P$ reshapes the step; with $P$ the inverse of the Hessian matrix of $L$ and $\eta = 1$ this is Newton's method.
 * **Pure quantum states**: unit vectors up to a phase factor, i.e. points of a projective space ([projective geometry](41_projective_geometry.html)).
 
 ---
@@ -52,7 +52,7 @@ A **statistical model** is a family of distributions $p(x\mid\theta)$ labelled b
 * a coin that shows heads with probability $p$: a segment, $0 < p < 1$;
 * the normal distributions $N(\mu, \sigma^2)$: the half-plane of points $(\mu, \sigma)$ with $\sigma > 0$ (§2);
 * all distributions on $k$ outcomes: a simplex of dimension $k - 1$ (§3);
-* a neural network that outputs probabilities $p(y\mid x, w)$: one point for every weight vector $w$, a manifold with millions of dimensions (§5).
+* a logistic regression, which gives the probability $p(y\mid x, w)$ of a yes-or-no outcome $y$ from measured quantities $x$: one point for every vector of coefficients $w$ (§5).
 
 The same family can be labelled in many ways: a coin by $p$ or by its log-odds $\log\frac{p}{1 - p}$, a bell curve by $(\mu, \sigma)$ or by $(\mu, \sigma^2)$. A geometry worth having must not depend on the labels.
 
@@ -368,9 +368,9 @@ exactly the bound: the frequency of heads is an **efficient** estimator, and no 
 ## 🧭 5. The Natural Gradient: Which Way Is Really Downhill?
 
 ### A. A Gradient Needs a Metric
-Training a model means minimizing a loss $L(\theta)$, typically the average negative log-likelihood of the training data. Plain gradient descent steps along $-\nabla L$. But "steepest" depends on how the length of a step is measured: $\nabla L$ only lists the rates of change $\partial_i L$, and turning them into a direction requires a metric. Plain gradient descent silently uses the Euclidean metric of whatever coordinates the model happens to have.
+Fitting a model to data means minimizing a loss $L(\theta)$, typically the average negative log-likelihood of the data, as in the method of maximum likelihood. Plain gradient descent steps along $-\nabla L$. But "steepest" depends on how the length of a step is measured: $\nabla L$ only lists the rates of change $\partial_i L$, and turning them into a direction requires a metric. Plain gradient descent silently uses the Euclidean metric of whatever coordinates the model happens to have.
 
-Measure steps with the Fisher metric instead: among all small steps $d\theta$ of a fixed Fisher length, $\frac12\,d\theta^{\mathsf T}G(\theta)\,d\theta = \varepsilon$, find the one along which the linearized loss $\nabla L\cdot d\theta$ decreases most. A Lagrange multiplier gives $\nabla L + \lambda\,G\,d\theta = 0$, so the step points along $-G^{-1}\nabla L$. This is Amari's **natural gradient** (1998):
+Measure steps with the Fisher metric instead: among all small steps $d\theta$ of a fixed Fisher length, $\frac12\,d\theta^{\mathsf T}G(\theta)\,d\theta = \varepsilon$, find the one along which the linearized loss $\nabla L\cdot d\theta$ decreases most. A Lagrange multiplier gives $\nabla L + \lambda\,G\,d\theta = 0$, so the step points along $-G^{-1}\nabla L$. This is the gradient of $L$ with respect to the Fisher metric, Amari's **natural gradient** (1998):
 
 $$\tilde\nabla L = G(\theta)^{-1}\,\nabla L, \qquad \theta \ \leftarrow\ \theta - \eta\,G(\theta)^{-1}\,\nabla L(\theta)$$
 
@@ -379,9 +379,9 @@ Equivalently, each step minimizes the linearized loss plus a penalty for moving 
 > 📌 **Parameter Index**:
 > * $L(\theta)$: the loss; $\nabla L$: the column of partial derivatives $\partial_i L$
 > * $G(\theta) = (g_{ij})$: the Fisher matrix of the model's distribution $p_\theta$
-> * $\eta$: the learning rate; $\tilde\nabla L$: the natural gradient
+> * $\eta$: the step size; $\tilde\nabla L$: the natural gradient
 
-Amari also proved that online learning with the natural gradient is **Fisher-efficient**: asymptotically it estimates the parameters as well as the Cramér–Rao bound of §4 allows. [Page 16](16_ai_deep_learning_geometry.html) introduced the update in two lines; this section is the geometry behind them.
+Amari also proved that the natural gradient, applied to one observation at a time, is **Fisher-efficient**: asymptotically it estimates the parameters as well as the Cramér–Rao bound of §4 allows.
 
 ### B. Invariance Under Reparametrization
 Change coordinates, $\theta = \theta(\xi)$, with Jacobian matrix $J = \partial\theta/\partial\xi$. Then $\nabla_\xi L = J^{\mathsf T}\nabla_\theta L$ and $G_\xi = J^{\mathsf T}G_\theta J$, so the natural-gradient step in $\xi$ is
@@ -409,27 +409,16 @@ Start at $\mu_0 = 0$ with $\bar x = 3$ and $\eta = 0.05$:
 
 The effective step of the plain gradient depends on the units of the data, that of the natural gradient does not. With $\eta = 1$ the natural gradient reaches $\bar x$ in one step: here it coincides with Newton's method, because for a log-likelihood loss the Fisher matrix is the expected Hessian.
 
-### D. Adam: a Cheap Diagonal Cousin, Not the Real Thing
-[Adam](04_ai_calculus_adam.html) (Diederik Kingma and Jimmy Ba, 2014) also rescales the gradient. It keeps running averages $\hat m_t$ of the gradients and $\hat v_t$ of their squares, coordinate by coordinate, and steps
+### D. Fisher Scoring: Newton's Method with the Expected Hessian
+Statisticians know the natural gradient with $\eta = 1$ under an older name, **Fisher scoring** (Fisher's method of scoring). For $n$ independent observations let $U(\theta) = \sum_{k=1}^{n}\nabla\log p(x_k\mid\theta)$ be the total score. The maximum-likelihood estimate solves $U(\theta) = 0$, and scoring approaches it by the steps
 
-$$\theta_{t+1} = \theta_t - \frac{\eta}{\sqrt{\hat v_t} + \epsilon}\,\hat m_t$$
+$$\theta \ \leftarrow\ \theta + \big(n\,G(\theta)\big)^{-1}U(\theta) = \theta - G(\theta)^{-1}\,\nabla L(\theta), \qquad L(\theta) = -\frac{1}{n}\sum_{k=1}^{n}\log p(x_k\mid\theta)$$
 
-For a log-likelihood loss the gradient of the loss of one example is minus its score, so the average of the squared per-example gradients is the diagonal of the **empirical Fisher matrix**. Adam is therefore a cheap **diagonal, square-rooted cousin** of the Fisher preconditioner, not the natural gradient itself:
+Newton's method would use the Hessian matrix of $L$, computed from the data, in place of $G$; scoring uses its average over the model (§1.B), which is never negative in any direction, while the Hessian of the data can be.
 
-* it keeps only the diagonal, so it ignores the correlations between parameters;
-* it divides by $\sqrt{\hat v_t}$, the power $-\frac12$ instead of the inverse $G^{-1}$; rescale one coordinate by a factor $c$, and, measured in the original units, the plain gradient step changes by $c^2$, Adam's by $c$ and the natural gradient's not at all;
-* it squares the gradients of mini-batches of observed data, averaged over past steps, while the true Fisher matrix averages the score over the model's own predictions.
+> 💡 **Worked example (the coin, in two coordinates)**: in $n$ flips the frequency of heads is $f = 0.8$, so $L(p) = -f\log p - (1 - f)\log(1 - p)$ and $\partial_p L = \frac{p - f}{p(1 - p)}$. With $G = \frac{1}{p(1 - p)}$ the scoring step is $p \leftarrow p - (p - f) = f$: one step reaches the maximum-likelihood estimate from any starting point. In log-odds $\lambda = \log\frac{p}{1 - p}$ the same family has $\partial_\lambda L = p - f$ and $G = p(1 - p)$ (§1.D), so the step is $\lambda \leftarrow \lambda - \frac{p - f}{p(1 - p)}$. From $\lambda_0 = 0$ it gives $\lambda_1 = 1.2$, $\lambda_2 \approx 1.3769$ and $\lambda_3 \approx 1.38627$, against the exact $\ln 4 \approx 1.38629$. The errors are $0.186$, $0.0094$ and $0.00003$: the last two are about $0.3$ times the square of the one before, the quadratic convergence of Newton's method.
 
-Its per-coordinate scaling still repairs badly scaled coordinates at almost no cost.
-
-### E. K-FAC: a Practical Natural Gradient
-For a network with millions of parameters, $G$ has trillions of entries and cannot even be stored. **K-FAC** (Kronecker-factored approximate curvature; James Martens and Roger Grosse, 2015) keeps one block of $G$ per layer and approximates each block by a Kronecker product. For a layer $s = Wa$ with input $a$ and back-propagated gradient $g = \partial L/\partial s$, the weight gradient is $g\,a^{\mathsf T}$, and
-
-$$G_W \approx A \otimes S, \qquad A = \mathbb{E}\big[a\,a^{\mathsf T}\big], \quad S = \mathbb{E}\big[g\,g^{\mathsf T}\big], \qquad \tilde\nabla_W L \approx S^{-1}\,(\nabla_W L)\,A^{-1}$$
-
-For a layer with $d_1$ inputs and $d_2$ outputs the block $G_W$ has $(d_1d_2)^2$ entries, while $A$ and $S$ are only $d_1 \times d_1$ and $d_2 \times d_2$ and cheap to invert. K-FAC computes $g$ for labels sampled from the model itself, as the true Fisher matrix requires.
-
-> 💡 **The KL leash elsewhere**: in reinforcement learning, the natural policy gradient (Sham Kakade, 2001) and TRPO (John Schulman and co-authors, 2015) limit every update of a policy by the KL divergence between the old and the new policy, the same leash as in §5.A.
+The two coordinates behave differently because §5.B promises the same motion of the distribution only to first order in $\eta$, and a full step $\eta = 1$ is not small. Both behaviours are general. For an **exponential family** $p(x\mid\theta) = h(x)\,e^{\theta\cdot T(x) - \psi(\theta)}$ the Hessian of $L$ in the natural parameters $\theta$ does not depend on the data and equals $G$, so scoring *is* Newton's method; in the mean parameters $\mathbb{E}_\theta[T]$ one scoring step lands on the sample average of $T$, which is the maximum-likelihood estimate whenever one exists. John Nelder and Robert Wedderburn (1972) showed that for generalized linear models, such as logistic regression, a scoring step is a weighted least-squares fit, repeated with updated weights; statistical software still fits these models this way.
 
 ---
 
@@ -478,33 +467,7 @@ Squeezing the phase noise by a factor $e^{-2r}$ in variance improves the sensiti
 
 ---
 
-## 🌳 7. Hyperbolic Embeddings: Trees Live in Negative Curvature
-
-### A. Exponential Room
-In a hyperbolic plane of curvature $-1$ a circle of radius $r$ has circumference and area
-
-$$C(r) = 2\pi\sinh r, \qquad A(r) = 2\pi(\cosh r - 1)$$
-
-both growing like $\pi e^r$. A tree in which every node has $b$ children has $b^r$ nodes at depth $r$, which also grows exponentially. In the Euclidean plane the circumference $2\pi r$ grows only linearly, so the leaves of a deep tree get crowded together; in the hyperbolic plane there is room for all of them at roughly equal spacing.
-
-> 💡 **Worked example**: a binary tree of depth $10$ has $2^{10} = 1024$ leaves. A Euclidean circle of radius $10$ has circumference $20\pi \approx 63$, a hyperbolic one $2\pi\sinh 10 \approx 6.9\cdot 10^4$: room for every leaf, with a gap of about $68$ between neighbours.
-
-Rik Sarkar (2011) made this precise: every tree can be drawn in the hyperbolic plane so that, up to a common scale factor, all distances between its nodes are preserved within a factor $1 + \varepsilon$, for any $\varepsilon > 0$. No Euclidean space can do this for all trees: for large complete binary trees the distortion must grow without bound.
-
-### B. Poincaré Embeddings
-Maximilian Nickel and Douwe Kiela (2017) turned this into a machine-learning method: every word of a hierarchy, such as the nouns of WordNet (mammal → carnivore → dog → …), becomes a point of the Poincaré ball, with the distance
-
-$$d(x, y) = \operatorname{arccosh}\Big(1 + \frac{2\,\lVert x - y\rVert^2}{\big(1 - \lVert x\rVert^2\big)\big(1 - \lVert y\rVert^2\big)}\Big)$$
-
-General concepts settle near the centre and specific ones near the boundary, where there is exponentially much room. In their experiments a 5-dimensional Poincaré embedding of the WordNet noun hierarchy reconstructed it better than Euclidean embeddings with up to 200 dimensions; a careful reproduction by Bansal and Benton (2021) found that well-tuned Euclidean embeddings catch up once they have about 50 dimensions, so hyperbolic space wins mainly when only a few dimensions are available.
-
-Training uses the idea of §5: the metric of the ball is $\big(\frac{2}{1 - \lVert x\rVert^2}\big)^2$ times the Euclidean one, so the Euclidean gradient is multiplied by the inverse factor $\frac{(1 - \lVert x\rVert^2)^2}{4}$, a natural gradient in the Poincaré ball.
-
-> 💡 **Back to the bell curves**: the Gaussian half-plane of §2 has the same exponential room near its boundary: the distance between $N(0, \sigma^2)$ and $N(1, \sigma^2)$ grows like $2\sqrt2\ln\frac{1}{\sigma}$ as $\sigma \to 0$. Escher's fish on the [Poincaré disk](02_poincare_curves.html), shrinking toward the rim, show the same room.
-
----
-
-## 📊 8. Summary Table
+## 📊 7. Summary Table
 
 | Concept | Formula | Meaning |
 | :--- | :--- | :--- |
@@ -517,14 +480,12 @@ Training uses the idea of §5: the metric of the ball is $\big(\frac{2}{1 - \lVe
 | Coin | $I(p) = \frac{1}{p(1 - p)}$ | quarter circle of length $\pi$ |
 | Cramér–Rao | $\operatorname{Var}(\hat\theta) \ge \frac{1}{n\,I(\theta)}$ | resolution $1/\sqrt n$ in Fisher units |
 | Natural gradient | $\theta \leftarrow \theta - \eta\,G^{-1}\nabla L$ | steepest descent, independent of coordinates |
-| Adam | $\theta \leftarrow \theta - \frac{\eta}{\sqrt{\hat v} + \epsilon}\,\hat m$ | diagonal, square-rooted cousin |
-| K-FAC | $G_W \approx A \otimes S$ | practical natural gradient for networks |
+| Fisher scoring | $\theta \leftarrow \theta + (n\,G)^{-1}U$ | Newton's method with the expected Hessian |
 | Quantum Fisher | $F^Q = 4\,g^{FS}$, $\Delta\theta \ge \frac{1}{\sqrt{\nu F^Q}}$ | $1/\sqrt N$ versus $1/N$ |
-| Hyperbolic circle | $C(r) = 2\pi\sinh r$ | room for trees |
 
 ---
 
-## 🧪 9. Check Your Understanding
+## 🧪 8. Check Your Understanding
 
 * What is the Fisher information of a fair coin, and of a coin with $p = 0.9$? — *$I(\frac12) = \frac{1}{\frac12\cdot\frac12} = 4$ and $I(0.9) = \frac{1}{0.9\cdot 0.1} \approx 11.1$.*
 * What is the Fisher distance between $N(5, 1)$ and $N(5, 9)$? — *The means are equal and $\sigma$ grows from $1$ to $3$ (the $9$ is the variance), so $d = \sqrt2\ln 3 \approx 1.55$.*
@@ -533,22 +494,22 @@ Training uses the idea of §5: the metric of the ball is $\big(\frac{2}{1 - \lVe
 * What is the Fisher distance between the uniform distribution on three outcomes and the sure outcome $(1, 0, 0)$? — *$\sum_i\sqrt{p_iq_i} = \frac{1}{\sqrt3}$, so $d = 2\arccos\frac{1}{\sqrt3} \approx 1.91$.*
 * With $N = 10^4$ qubits, what phase precision do the standard quantum limit and the Heisenberg limit allow in one run? — *$1/\sqrt N = 10^{-2}$ rad and $1/N = 10^{-4}$ rad.*
 
-> 🔷 **In Lean**: Mathlib defines the Kullback–Leibler divergence [`InformationTheory.klDiv`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/InformationTheory/KullbackLeibler/Basic.html#InformationTheory.klDiv) between measures and the distance in the hyperbolic half-plane ([`UpperHalfPlane.dist_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.html#UpperHalfPlane.dist_eq)), and this site's Lean project proves the Fisher information of a coin, $I(p) = \frac{1}{p(1 - p)}$ ([`coinFisher_eq`](https://github.com/opii/space/blob/main/lean/SpaceLean/Information.lean)). Mathlib also proves that the divergence vanishes only between equal measures ([`InformationTheory.klDiv_eq_zero_iff`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/InformationTheory/KullbackLeibler/Basic.html#InformationTheory.klDiv_eq_zero_iff)), so its second-order term, the Fisher metric, can serve as a distance. Not yet in Mathlib: the Fisher metric and the natural gradient. See the [Lean map](49_lean_concept_map.html).
+> 🔷 **In Lean**: Mathlib defines the Kullback–Leibler divergence [`InformationTheory.klDiv`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/InformationTheory/KullbackLeibler/Basic.html#InformationTheory.klDiv) between measures and the distance in the hyperbolic half-plane ([`UpperHalfPlane.dist_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.html#UpperHalfPlane.dist_eq)), and this site's Lean project proves the Fisher information of a coin, $I(p) = \frac{1}{p(1 - p)}$ ([`coinFisher_eq`](https://github.com/opii/space/blob/main/lean/SpaceLean/Information.lean)), and the curvature $-\frac12$ of the Gaussian family from Liouville's formula ([`gaussFisher_curvature`](https://github.com/opii/space/blob/main/lean/SpaceLean/Information.lean)). Mathlib also proves that the divergence vanishes only between equal measures ([`InformationTheory.klDiv_eq_zero_iff`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/InformationTheory/KullbackLeibler/Basic.html#InformationTheory.klDiv_eq_zero_iff)), so its second-order term, the Fisher metric, can serve as a distance. Not yet in Mathlib: the Fisher metric and the natural gradient. See the [Lean map](49_lean_concept_map.html).
 
-> 🔗 **Connections on this site**: [Poincaré disk & Escher](02_poincare_curves.html) · [Calculus & Adam](04_ai_calculus_adam.html) · [Deep learning geometry](16_ai_deep_learning_geometry.html) · [Berry phase & quantum geometric tensor](24_qm_born_oppenheimer_berry.html) · [Covariant derivative & Riemann tensor](38_dg_covariant_riemann.html) · [Projective geometry](41_projective_geometry.html).
+> 🔗 **Connections on this site**: [Poincaré disk & Escher](02_poincare_curves.html) · [Berry phase & quantum geometric tensor](24_qm_born_oppenheimer_berry.html) · [Covariant derivative & Riemann tensor](38_dg_covariant_riemann.html) · [Projective geometry](41_projective_geometry.html).
 
-> ➕ **The hyperbolic plane from axioms — Part VI**: the geometry of the Gaussian family, built instead from Lobachevsky's parallel axiom: defect, horocycles and the angle of parallelism — see [Hyperbolic Space, Horosphere & Lobachevsky](55_ehg_hyperbolic_horosphere.html).
+> ➕ **The hyperbolic plane from axioms**: the geometry of the Gaussian family, built instead from Lobachevsky's parallel axiom: defect, horocycles and the angle of parallelism — see [Hyperbolic Space, Horosphere & Lobachevsky](55_ehg_hyperbolic_horosphere.html).
 
 > ➕ **Squeezing is a boost**: a squeezed vacuum is a point of the hyperbolic plane at the distance $2r$ from the vacuum, it holds $\sinh^2 r$ photons, and the ground states of an oscillator carry one eighth of Poincaré's metric — see [Hyperbolic Mirrors: Boosts, Quanta & Born–Oppenheimer](61_hyperbolic_reflections_born_oppenheimer.html).
 </script>
 
 <!-- ======================= СРПСКИ (ћирилица) ======================= -->
 <script type="text/markdown" data-lang="sr">
-# 🧠 Информациона геометрија: расподеле вероватноће као закривљен простор — и како машине уче
+# 🎲 Информациона геометрија: расподеле вероватноће као закривљен простор
 
-> 🧭 **Део V · Мостови** — како фамилије расподела вероватноће чине закривљене просторе и како њихова геометрија ограничава свако мерење и усмерава машинско учење и квантне сензоре. Почните од [мапе мостова](43_bridges_map.html).
+> 🧭 **[Експоненцијално пресликавање, ε-лопта и моделске геометрије](index.html#ch-models)** — како фамилије расподела вероватноће чине закривљене просторе и како њихова геометрија ограничава свако мерење, класично и квантно.
 
-Временска прогноза каже „70% кише“, језички модел даје вероватноћу свакој могућој следећој речи, а свако мерење долази са звонастом кривом грешака. Свака од ових ствари је тачка у простору расподела вероватноће, а тај простор има природну геометрију: растојање између две расподеле мери колико их је тешко разликовати на основу података. Роналд Фишер (Ronald Fisher) пронашао је кључну величину двадесетих година XX века, Рао (C. R. Rao) ју је 1945. протумачио као Риманову (Riemann) метрику, а Шуничи Амари (Shun-ichi Amari) претворио је ту идеју у област **информационе геометрије**. Ова страница показује да звонасте криве чине хиперболичку раван, а расподеле на коначно много исхода сферу, и да иста геометрија ограничава прецизност сваког мерења, говори неуронској мрежи који је смер заиста низбрдо и враћа се у квантној механици као Фубини–Студијева (Fubini–Study) метрика.
+Временска прогноза каже „70% кише“, неправилан новчић пада на главу са својом вероватноћом, а свако мерење долази са звонастом кривом грешака. Свака од ових ствари је тачка у простору расподела вероватноће, а тај простор има природну геометрију: растојање између две расподеле мери колико их је тешко разликовати на основу података. Роналд Фишер (Ronald Fisher) пронашао је кључну величину двадесетих година XX века, Рао (C. R. Rao) ју је 1945. протумачио као Риманову (Riemann) метрику, а Шуничи Амари (Shun-ichi Amari) претворио је ту идеју у област **информационе геометрије**. Ова страница показује да звонасте криве чине хиперболичку раван, а расподеле на коначно много исхода сферу, и да иста геометрија ограничава прецизност сваког мерења, каже који је смер заиста низбрдо када се модел прилагођава подацима, и враћа се у квантној механици као Фубини–Студијева (Fubini–Study) метрика.
 
 ## 🧰 0. Математика коју ћете овде срести
 * **Расподела вероватноће** $p(x)$: ненегативна, са укупном вероватноћом $1$; **очекивање** $\mathbb{E}[f] = \int f(x)\,p(x)\,dx$ је просечна вредност од $f$ (збир када исхода има коначно много).
@@ -556,7 +517,7 @@ Training uses the idea of §5: the metric of the ball is $\big(\frac{2}{1 - \lVe
 * **Риманова метрика** $ds^2 = g_{ij}\,d\theta^i d\theta^j$ (по поновљеним индексима се сабира): правило за дужину малих корака, из кога произлазе растојања, геодезијске линије и кривина ([коваријантни извод и Риманов тензор](38_dg_covariant_riemann.html)).
 * **Хиперболичка раван и сфера**: површи константне негативне и константне позитивне кривине ([Поенкареови (Poincaré) модели](02_poincare_curves.html)).
 * **Кулбак–Лајблерова (Kullback–Leibler) дивергенција** $D(p\,\Vert\,q)$: просечна вредност од $\log(p/q)$, несиметрична мера тога колико су две расподеле различите.
-* **Прекондиционирани градијентни спуст**: $\theta \leftarrow \theta - \eta\,P\,\nabla L$, где матрица $P$ преобликује корак ([Adam](04_ai_calculus_adam.html)).
+* **Прекондиционирани градијентни спуст**: $\theta \leftarrow \theta - \eta\,P\,\nabla L$, где матрица $P$ преобликује корак; када је $P$ инверз хесијана функције $L$ и $\eta = 1$, то је Њутнов (Newton) метод.
 * **Чиста квантна стања**: јединични вектори до на фазни фактор, тј. тачке пројективног простора ([пројективна геометрија](41_projective_geometry.html)).
 
 ---
@@ -569,7 +530,7 @@ Training uses the idea of §5: the metric of the ball is $\big(\frac{2}{1 - \lVe
 * новчић који пада на главу са вероватноћом $p$: дуж, $0 < p < 1$;
 * нормалне расподеле $N(\mu, \sigma^2)$: полураван тачака $(\mu, \sigma)$ са $\sigma > 0$ (§2);
 * све расподеле на $k$ исхода: симплекс димензије $k - 1$ (§3);
-* неуронска мрежа која даје вероватноће $p(y\mid x, w)$: по једна тачка за сваки вектор тежина $w$, многострукост са милионима димензија (§5).
+* логистичка регресија, која даје вероватноћу $p(y\mid x, w)$ исхода $y$ типа да или не на основу измерених величина $x$: по једна тачка за сваки вектор коефицијената $w$ (§5).
 
 Иста фамилија може се означити на много начина: новчић са $p$ или својим логаритмом шансе $\log\frac{p}{1 - p}$, звонаста крива са $(\mu, \sigma)$ или са $(\mu, \sigma^2)$. Геометрија која нешто вреди не сме да зависи од ознака.
 
@@ -885,9 +846,9 @@ $$\operatorname{Var}(\hat p) = \frac{p(1 - p)}{n} = \frac{1}{n\,I(p)}$$
 ## 🧭 5. Природни градијент: који је смер заиста низбрдо?
 
 ### А. Градијенту је потребна метрика
-Тренирати модел значи минимизовати функцију губитка $L(\theta)$, обично просечни негативни логаритам веродостојности података за тренирање. Обичан градијентни спуст корача дуж $-\nabla L$. Али „најстрмији“ зависи од тога како се мери дужина корака: $\nabla L$ само набраја брзине промене $\partial_i L$, а да би се оне претвориле у правац, потребна је метрика. Обичан градијентни спуст прећутно користи еуклидску метрику оних координата које модел случајно има.
+Прилагодити модел подацима значи минимизовати функцију губитка $L(\theta)$, обично просечни негативни логаритам веродостојности података, као у методу максималне веродостојности. Обичан градијентни спуст корача дуж $-\nabla L$. Али „најстрмији“ зависи од тога како се мери дужина корака: $\nabla L$ само набраја брзине промене $\partial_i L$, а да би се оне претвориле у правац, потребна је метрика. Обичан градијентни спуст прећутно користи еуклидску метрику оних координата које модел случајно има.
 
-Мерите уместо тога кораке Фишеровом метриком: међу свим малим корацима $d\theta$ задате Фишерове дужине, $\frac12\,d\theta^{\mathsf T}G(\theta)\,d\theta = \varepsilon$, нађите онај дуж кога линеаризовани губитак $\nabla L\cdot d\theta$ највише опада. Лагранжов множилац даје $\nabla L + \lambda\,G\,d\theta = 0$, па корак показује дуж $-G^{-1}\nabla L$. То је Амаријев **природни градијент** (1998):
+Мерите уместо тога кораке Фишеровом метриком: међу свим малим корацима $d\theta$ задате Фишерове дужине, $\frac12\,d\theta^{\mathsf T}G(\theta)\,d\theta = \varepsilon$, нађите онај дуж кога линеаризовани губитак $\nabla L\cdot d\theta$ највише опада. Лагранжов множилац даје $\nabla L + \lambda\,G\,d\theta = 0$, па корак показује дуж $-G^{-1}\nabla L$. То је градијент функције $L$ у односу на Фишерову метрику, Амаријев **природни градијент** (1998):
 
 $$\tilde\nabla L = G(\theta)^{-1}\,\nabla L, \qquad \theta \ \leftarrow\ \theta - \eta\,G(\theta)^{-1}\,\nabla L(\theta)$$
 
@@ -896,9 +857,9 @@ $$\tilde\nabla L = G(\theta)^{-1}\,\nabla L, \qquad \theta \ \leftarrow\ \theta 
 > 📌 **Индекс параметара**:
 > * $L(\theta)$: губитак; $\nabla L$: колона парцијалних извода $\partial_i L$
 > * $G(\theta) = (g_{ij})$: Фишерова матрица расподеле модела $p_\theta$
-> * $\eta$: стопа учења; $\tilde\nabla L$: природни градијент
+> * $\eta$: величина корака; $\tilde\nabla L$: природни градијент
 
-Амари је такође доказао да је онлајн учење природним градијентом **Фишер-ефикасно**: асимптотски оцењује параметре онолико добро колико дозвољава Крамер–Раова граница из §4. [Страница 16](16_ai_deep_learning_geometry.html) увела је ово ажурирање у два реда; овај одељак је геометрија иза њих.
+Амари је такође доказао да је природни градијент, примењен на једно по једно опажање, **Фишер-ефикасан**: асимптотски оцењује параметре онолико добро колико дозвољава Крамер–Раова граница из §4.
 
 ### Б. Инваријантност при репараметризацији
 Промените координате, $\theta = \theta(\xi)$, са Јакобијевом матрицом $J = \partial\theta/\partial\xi$. Тада је $\nabla_\xi L = J^{\mathsf T}\nabla_\theta L$ и $G_\xi = J^{\mathsf T}G_\theta J$, па је корак природног градијента у $\xi$
@@ -926,27 +887,16 @@ $$\tilde\nabla L = \sigma^2\,\partial_\mu L = -(\bar x - \mu)$$
 
 Ефективни корак обичног градијента зависи од јединица у којима су подаци, а корак природног градијента не зависи. Са $\eta = 1$ природни градијент стиже до $\bar x$ у једном кораку: овде се поклапа са Њутновим методом, јер је за губитак заснован на логаритму веродостојности Фишерова матрица очекивани хесијан.
 
-### Г. Adam: јефтин дијагонални рођак, а не права ствар
-[Adam](04_ai_calculus_adam.html) (Дидерик Кингма (Diederik Kingma) и Џими Ба (Jimmy Ba), 2014) такође преобликује градијент. Он води клизне просеке $\hat m_t$ градијената и $\hat v_t$ њихових квадрата, координату по координату, и корача
+### Г. Фишеров метод скоровања: Њутнов метод са очекиваним хесијаном
+Статистичари познају природни градијент са $\eta = 1$ под старијим именом, **Фишеров метод скоровања** (Fisher scoring). За $n$ независних опажања нека је $U(\theta) = \sum_{k=1}^{n}\nabla\log p(x_k\mid\theta)$ укупни скор. Оцена максималне веродостојности решава $U(\theta) = 0$, а скоровање јој прилази корацима
 
-$$\theta_{t+1} = \theta_t - \frac{\eta}{\sqrt{\hat v_t} + \epsilon}\,\hat m_t$$
+$$\theta \ \leftarrow\ \theta + \big(n\,G(\theta)\big)^{-1}U(\theta) = \theta - G(\theta)^{-1}\,\nabla L(\theta), \qquad L(\theta) = -\frac{1}{n}\sum_{k=1}^{n}\log p(x_k\mid\theta)$$
 
-За губитак заснован на логаритму веродостојности градијент губитка једног примера је минус његов скор, па је просек квадрата градијената појединачних примера дијагонала **емпиријске Фишерове матрице**. Adam је зато јефтин **дијагонални рођак под квадратним кореном** Фишеровог прекондиционера, а не сам природни градијент:
+Њутнов метод би уместо $G$ користио хесијан функције $L$, израчунат из података; скоровање користи његов просек по моделу (§1.Б), који ни у једном правцу није негативан, док хесијан података може бити.
 
-* задржава само дијагоналу, па занемарује корелације између параметара;
-* дели са $\sqrt{\hat v_t}$, степеном $-\frac12$ уместо инверзом $G^{-1}$; ако се једна координата промени фактором $c$, мерено у првобитним јединицама корак обичног градијента мења се фактором $c^2$, корак Adam-а фактором $c$, а корак природног градијента нимало;
-* квадрира градијенте мини-серија посматраних података, усредњене по претходним корацима, док права Фишерова матрица усредњава скор по сопственим предвиђањима модела.
+> 💡 **Решен пример (новчић, у две координате)**: у $n$ бацања учесталост глава је $f = 0.8$, па је $L(p) = -f\log p - (1 - f)\log(1 - p)$ и $\partial_p L = \frac{p - f}{p(1 - p)}$. Са $G = \frac{1}{p(1 - p)}$ корак скоровања је $p \leftarrow p - (p - f) = f$: један корак стиже до оцене максималне веродостојности из било које почетне тачке. У логаритму шансе $\lambda = \log\frac{p}{1 - p}$ иста фамилија има $\partial_\lambda L = p - f$ и $G = p(1 - p)$ (§1.Г), па је корак $\lambda \leftarrow \lambda - \frac{p - f}{p(1 - p)}$. Из $\lambda_0 = 0$ он даје $\lambda_1 = 1.2$, $\lambda_2 \approx 1.3769$ и $\lambda_3 \approx 1.38627$, наспрам тачног $\ln 4 \approx 1.38629$. Грешке су $0.186$, $0.0094$ и $0.00003$: последње две су око $0.3$ пута квадрат претходне, што је квадратна конвергенција Њутновог метода.
 
-Његово скалирање по координатама ипак поправља лоше скалиране координате готово без трошка.
-
-### Д. K-FAC: практични природни градијент
-За мрежу са милионима параметара $G$ има билионе елемената и не може се чак ни сачувати. **K-FAC** (апроксимација кривине Кронекеровим факторима; Џејмс Мартенс (James Martens) и Роџер Грос (Roger Grosse), 2015) задржава по један блок матрице $G$ за сваки слој и сваки блок апроксимира Кронекеровим (Kronecker) производом. За слој $s = Wa$ са улазом $a$ и градијентом пропагираним уназад $g = \partial L/\partial s$, градијент тежина је $g\,a^{\mathsf T}$, и
-
-$$G_W \approx A \otimes S, \qquad A = \mathbb{E}\big[a\,a^{\mathsf T}\big], \quad S = \mathbb{E}\big[g\,g^{\mathsf T}\big], \qquad \tilde\nabla_W L \approx S^{-1}\,(\nabla_W L)\,A^{-1}$$
-
-За слој са $d_1$ улаза и $d_2$ излаза блок $G_W$ има $(d_1d_2)^2$ елемената, док су $A$ и $S$ само $d_1 \times d_1$ и $d_2 \times d_2$ и јефтино се инвертују. K-FAC рачуна $g$ за ознаке узорковане из самог модела, како права Фишерова матрица захтева.
-
-> 💡 **KL поводац на другим местима**: у учењу поткрепљивањем природни градијент политике (Шам Какаде (Sham Kakade), 2001) и TRPO (Џон Шулман (John Schulman) и сарадници, 2015) ограничавају свако ажурирање политике KL дивергенцијом између старе и нове политике, истим поводцем као у §5.А.
+Две координате се понашају различито зато што §5.Б обећава исто померање расподеле само до првог реда по $\eta$, а пун корак $\eta = 1$ није мали. Оба понашања су општа. За **експоненцијалну фамилију** $p(x\mid\theta) = h(x)\,e^{\theta\cdot T(x) - \psi(\theta)}$ хесијан функције $L$ у природним параметрима $\theta$ не зависи од података и једнак је $G$, па скоровање *јесте* Њутнов метод; у параметрима средње вредности $\mathbb{E}_\theta[T]$ један корак скоровања пада на узорачку средину величине $T$, која је оцена максималне веродостојности кад год таква оцена постоји. Џон Нелдер (John Nelder) и Роберт Ведерберн (Robert Wedderburn) показали су 1972. да је за уопштене линеарне моделе, као што је логистичка регресија, корак скоровања прилагођавање методом пондерисаних најмањих квадрата, које се понавља са обновљеним тежинама; статистички софтвер и данас тако прилагођава ове моделе.
 
 ---
 
@@ -995,33 +945,7 @@ LIGO, Virgo и GEO 600 очитавају гравитациони талас у
 
 ---
 
-## 🌳 7. Хиперболичка утапања: стабла живе у негативној кривини
-
-### А. Експоненцијално много места
-У хиперболичкој равни кривине $-1$ кружница полупречника $r$ има обим, а круг површину
-
-$$C(r) = 2\pi\sinh r, \qquad A(r) = 2\pi(\cosh r - 1)$$
-
-Обе величине расту као $\pi e^r$. Стабло у коме сваки чвор има $b$ деце има $b^r$ чворова на дубини $r$, што такође расте експоненцијално. У еуклидској равни обим $2\pi r$ расте само линеарно, па се листови дубоког стабла збијају; у хиперболичкој равни има места за све њих на приближно једнаким размацима.
-
-> 💡 **Решен пример**: бинарно стабло дубине $10$ има $2^{10} = 1024$ листа. Еуклидска кружница полупречника $10$ има обим $20\pi \approx 63$, а хиперболичка $2\pi\sinh 10 \approx 6.9\cdot 10^4$: места има за сваки лист, са размаком од око $68$ између суседа.
-
-Рик Саркар (Rik Sarkar, 2011) учинио је ово прецизним: свако стабло може се нацртати у хиперболичкој равни тако да су, до на заједнички фактор размере, сва растојања између његових чворова очувана унутар фактора $1 + \varepsilon$, за свако $\varepsilon > 0$. Ниједан еуклидски простор то не може за сва стабла: за велика потпуна бинарна стабла изобличење мора неограничено да расте.
-
-### Б. Поенкареова утапања
-Максимилијан Никел (Maximilian Nickel) и Дауве Кила (Douwe Kiela) (2017) претворили су ово у метод машинског учења: свака реч неке хијерархије, као што су именице WordNet-а (сисар → месождер → пас → …), постаје тачка Поенкареове лопте, са растојањем
-
-$$d(x, y) = \operatorname{arccosh}\Big(1 + \frac{2\,\lVert x - y\rVert^2}{\big(1 - \lVert x\rVert^2\big)\big(1 - \lVert y\rVert^2\big)}\Big)$$
-
-Општи појмови смештају се близу центра, а посебни близу границе, где има експоненцијално много места. У њиховим експериментима петодимензионално Поенкареово утапање хијерархије именица WordNet-а реконструисало ју је боље од еуклидских утапања са до 200 димензија; пажљива репродукција коју су објавили Бансал и Бентон (Bansal, Benton, 2021) показала је да добро подешена еуклидска утапања сустижу хиперболичка чим имају око 50 димензија, па хиперболички простор побеђује углавном када је на располагању само неколико димензија.
-
-Тренирање користи идеју из §5: метрика лопте једнака је еуклидској помноженој са $\big(\frac{2}{1 - \lVert x\rVert^2}\big)^2$, па се еуклидски градијент множи инверзним фактором $\frac{(1 - \lVert x\rVert^2)^2}{4}$, што је природни градијент у Поенкареовој лопти.
-
-> 💡 **Назад звонастим кривама**: Гаусова полураван из §2 има исто експоненцијално много места близу своје границе: растојање између $N(0, \sigma^2)$ и $N(1, \sigma^2)$ расте као $2\sqrt2\ln\frac{1}{\sigma}$ када $\sigma \to 0$. Ешерове (Escher) рибе на [Поенкареовом диску](02_poincare_curves.html), које се смањују ка ободу, показују исто то обиље места.
-
----
-
-## 📊 8. Збирна табела
+## 📊 7. Збирна табела
 
 | Појам | Формула | Значење |
 | :--- | :--- | :--- |
@@ -1034,14 +958,12 @@ $$d(x, y) = \operatorname{arccosh}\Big(1 + \frac{2\,\lVert x - y\rVert^2}{\big(1
 | Новчић | $I(p) = \frac{1}{p(1 - p)}$ | четвртина кружнице дужине $\pi$ |
 | Крамер–Рао | $\operatorname{Var}(\hat\theta) \ge \frac{1}{n\,I(\theta)}$ | резолуција $1/\sqrt n$ у Фишеровим јединицама |
 | Природни градијент | $\theta \leftarrow \theta - \eta\,G^{-1}\nabla L$ | најстрмији спуст, независан од координата |
-| Adam | $\theta \leftarrow \theta - \frac{\eta}{\sqrt{\hat v} + \epsilon}\,\hat m$ | дијагонални рођак под квадратним кореном |
-| K-FAC | $G_W \approx A \otimes S$ | практични природни градијент за мреже |
+| Фишеров метод скоровања | $\theta \leftarrow \theta + (n\,G)^{-1}U$ | Њутнов метод са очекиваним хесијаном |
 | Квантна Фишерова информација | $F^Q = 4\,g^{FS}$, $\Delta\theta \ge \frac{1}{\sqrt{\nu F^Q}}$ | $1/\sqrt N$ према $1/N$ |
-| Хиперболичка кружница | $C(r) = 2\pi\sinh r$ | места за стабла |
 
 ---
 
-## 🧪 9. Проверите разумевање
+## 🧪 8. Проверите разумевање
 
 * Колика је Фишерова информација правилног новчића, а колика новчића са $p = 0.9$? — *$I(\frac12) = \frac{1}{\frac12\cdot\frac12} = 4$ и $I(0.9) = \frac{1}{0.9\cdot 0.1} \approx 11.1$.*
 * Колико је Фишерово растојање између $N(5, 1)$ и $N(5, 9)$? — *Средње вредности су једнаке, а $\sigma$ расте од $1$ до $3$ ($9$ је варијанса), па је $d = \sqrt2\ln 3 \approx 1.55$.*
@@ -1050,11 +972,11 @@ $$d(x, y) = \operatorname{arccosh}\Big(1 + \frac{2\,\lVert x - y\rVert^2}{\big(1
 * Колико је Фишерово растојање између униформне расподеле на три исхода и сигурног исхода $(1, 0, 0)$? — *$\sum_i\sqrt{p_iq_i} = \frac{1}{\sqrt3}$, па је $d = 2\arccos\frac{1}{\sqrt3} \approx 1.91$.*
 * Коју прецизност фазе у једном извођењу дозвољавају стандардна квантна граница и Хајзенбергова граница са $N = 10^4$ кјубита? — *$1/\sqrt N = 10^{-2}$ rad и $1/N = 10^{-4}$ rad.*
 
-> 🔷 **У Lean-у**: Mathlib дефинише Кулбак–Лајблерову дивергенцију [`InformationTheory.klDiv`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/InformationTheory/KullbackLeibler/Basic.html#InformationTheory.klDiv) између мера и растојање у хиперболичкој полуравни ([`UpperHalfPlane.dist_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.html#UpperHalfPlane.dist_eq)), а Lean пројекат овог сајта доказује Фишерову информацију новчића, $I(p) = \frac{1}{p(1 - p)}$ ([`coinFisher_eq`](https://github.com/opii/space/blob/main/lean/SpaceLean/Information.lean)). Mathlib доказује и да дивергенција ишчезава само између једнаких мера ([`InformationTheory.klDiv_eq_zero_iff`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/InformationTheory/KullbackLeibler/Basic.html#InformationTheory.klDiv_eq_zero_iff)), па њен члан другог реда, Фишерова метрика, може да служи као растојање. Још није у Mathlib-у: Фишерова метрика и природни градијент. Погледајте [мапу Lean-а](49_lean_concept_map.html).
+> 🔷 **У Lean-у**: Mathlib дефинише Кулбак–Лајблерову дивергенцију [`InformationTheory.klDiv`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/InformationTheory/KullbackLeibler/Basic.html#InformationTheory.klDiv) између мера и растојање у хиперболичкој полуравни ([`UpperHalfPlane.dist_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.html#UpperHalfPlane.dist_eq)), а Lean пројекат овог сајта доказује Фишерову информацију новчића, $I(p) = \frac{1}{p(1 - p)}$ ([`coinFisher_eq`](https://github.com/opii/space/blob/main/lean/SpaceLean/Information.lean)), и кривину $-\frac12$ Гаусове фамилије из Лиувилове (Liouville) формуле ([`gaussFisher_curvature`](https://github.com/opii/space/blob/main/lean/SpaceLean/Information.lean)). Mathlib доказује и да дивергенција ишчезава само између једнаких мера ([`InformationTheory.klDiv_eq_zero_iff`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/InformationTheory/KullbackLeibler/Basic.html#InformationTheory.klDiv_eq_zero_iff)), па њен члан другог реда, Фишерова метрика, може да служи као растојање. Још није у Mathlib-у: Фишерова метрика и природни градијент. Погледајте [мапу Lean-а](49_lean_concept_map.html).
 
-> 🔗 **Везе на овом сајту**: [Поенкареов диск и Ешер](02_poincare_curves.html) · [Диференцијални рачун и Adam](04_ai_calculus_adam.html) · [Геометрија дубоког учења](16_ai_deep_learning_geometry.html) · [Беријева фаза и квантни геометријски тензор](24_qm_born_oppenheimer_berry.html) · [Коваријантни извод и Риманов тензор](38_dg_covariant_riemann.html) · [Пројективна геометрија](41_projective_geometry.html).
+> 🔗 **Везе на овом сајту**: [Поенкареов диск и Ешер](02_poincare_curves.html) · [Беријева фаза и квантни геометријски тензор](24_qm_born_oppenheimer_berry.html) · [Коваријантни извод и Риманов тензор](38_dg_covariant_riemann.html) · [Пројективна геометрија](41_projective_geometry.html).
 
-> ➕ **Хиперболичка раван из аксиома — Део VI**: геометрија Гаусове фамилије, саграђена уместо тога из аксиоме паралелности Лобачевског: дефект, орицикли и угао паралелности — погледајте [Хиперболички простор, орисфера и Лобачевски](55_ehg_hyperbolic_horosphere.html).
+> ➕ **Хиперболичка раван из аксиома**: геометрија Гаусове фамилије, саграђена уместо тога из аксиоме паралелности Лобачевског: дефект, орицикли и угао паралелности — погледајте [Хиперболички простор, орисфера и Лобачевски](55_ehg_hyperbolic_horosphere.html).
 
 > ➕ **Стискање је буст**: стиснути вакуум је тачка хиперболичке равни на растојању $2r$ од вакуума, садржи $\sinh^2 r$ фотона, а основна стања осцилатора носе осмину Поенкареове метрике — погледајте [Хиперболичка огледала: бустови, кванти и Борн–Опенхајмер](61_hyperbolic_reflections_born_oppenheimer.html).
 </script>

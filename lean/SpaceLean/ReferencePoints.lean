@@ -1,0 +1,566 @@
+import SpaceLean.Reflections
+import SpaceLean.Comparison
+import SpaceLean.Transport
+import SpaceLean.Defects
+import SpaceLean.HyperbolicQuantum
+import SpaceLean.QuantumFirst
+import SpaceLean.ForceCurvature
+import SpaceLean.Epicycles
+import SpaceLean.Models
+import SpaceLean.Surfaces
+import SpaceLean.Dimension
+import SpaceLean.GaussBonnet
+import SpaceLean.Lagrange
+import SpaceLean.Hamilton
+
+/-!
+# Reference Points: the statements of the spine on which the physics hangs (page 43)
+
+A *Reference Point* of the textbook is a named mathematical statement, with its hypotheses, on
+which one physical law hangs directly. It has the number `NN.k`: the page that states it and its
+order on that page. This file has one theorem `RP_NN_k` for every Reference Point that Lean
+supports, proved from the lemmas of the other files, so that `lake build` checks the whole list
+in one place.
+
+What a theorem here covers is said in its comment and, in the same words, in the box on the
+page. *Lean* means that the statement itself is proved. *Lean, formula* means that Lean checks
+the computation in a model, while the geometric theorem behind it is cited from a book, because
+Mathlib has no absolute plane, no curvature of a metric and no parallel transport yet.
+
+| Reference Point | Page | Status | Theorem |
+| :--- | :--- | :--- | :--- |
+| 53.1 A mirror is an observable with two values | 53 | Lean | `RP_53_1` |
+| 53.2 Two mirrors make a motion | 53 | Lean, formula | `RP_53_2` |
+| 55.1 The defect of a triangle is its area and its angle of rotation | 55 | Lean, formula | `RP_55_1` |
+| 64.1 An epicycle is a curve of constant curvature | 64 | Lean, formula | `RP_64_1` |
+| 64.2 The three epispheres carry the three geometries of constant curvature | 64 | Lean, formula | `RP_64_2` |
+| 02.1 Four maps, one distance | 02 | Lean, formula | `RP_02_1` |
+| 02.2 Poincaré's observation: a matrix of determinant one is a motion | 02 | Lean, formula | `RP_02_2` |
+| 30.1 Two nearby mirrors of a moving projection | 30 | Lean | `RP_30_1` |
+| 30.2 A symmetry conserves its momentum; on a circle it is an integer | 30 | Lean, formula | `RP_30_2` |
+| 30.3 Stationary action is the Euler–Lagrange equation | 30 | Lean, formula | `RP_30_3` |
+| 30.4 A Hamiltonian flow keeps the symplectic form, and with it the volume | 30 | Lean, formula | `RP_30_4` |
+| 35.1 Curvature of a conformal metric | 35 | Lean, formula | `RP_35_1` |
+| 06.1 Curvature inside and turning along the edge make one full turn | 06 | Lean, formula | `RP_06_1` |
+| 06.2 The total curvature of a closed surface is fixed by its topology | 06 | Lean, formula | `RP_06_2` |
+| 10.1 The Euler characteristic adds under gluing | 10 | Lean, formula | `RP_10_1` |
+| 05.1 A Hölder map raises the dimension at most 1/α times | 05 | Lean | `RP_05_1` |
+| 44.1 The Hilbert curve is continuous, onto and Hölder with the exponent ½ | 44 | Lean, formula | `RP_44_1` |
+| 56.1 Jacobi's equation and the three models | 56 | Lean, formula | `RP_56_1` |
+| 56.2 Gauss's equation with a sign | 56 | Lean, formula | `RP_56_2` |
+| 59.1 Holonomy is the enclosed curvature | 59 | Lean, formula | `RP_59_1` |
+| 50.1 Torsion is the translation by which a loop fails to close | 50 | Lean, formula | `RP_50_1` |
+-/
+
+open Real Matrix
+open scoped NNReal
+
+namespace ReferencePoints
+
+/-! ## 53.1 · A mirror is an observable with two values -/
+
+section Mirror
+
+variable {A : Type*} [Ring A] [Algebra ℝ A]
+
+/-- **Reference Point 53.1** (Lean). An involution `S` of an algebra over `ℝ` (`S² = 1`) splits
+into the two projections `P = (1 + S)/2` and `Q = (1 - S)/2`: they are idempotent, annihilate each
+other, add up to `1`, and `S = P - Q` acts as `+1` on `P` and as `-1` on `Q`. Conversely every
+projection `P` gives the involution `2P - 1`. -/
+theorem RP_53_1 (S : A) (hS : S * S = 1) :
+    ((1 / 2 : ℝ) • (1 + S)) * ((1 / 2 : ℝ) • (1 + S)) = (1 / 2 : ℝ) • (1 + S) ∧
+    ((1 / 2 : ℝ) • (1 - S)) * ((1 / 2 : ℝ) • (1 - S)) = (1 / 2 : ℝ) • (1 - S) ∧
+    ((1 / 2 : ℝ) • (1 + S)) * ((1 / 2 : ℝ) • (1 - S)) = 0 ∧
+    ((1 / 2 : ℝ) • (1 - S)) * ((1 / 2 : ℝ) • (1 + S)) = 0 ∧
+    (1 / 2 : ℝ) • (1 + S) + (1 / 2 : ℝ) • (1 - S) = 1 ∧
+    (1 / 2 : ℝ) • (1 + S) - (1 / 2 : ℝ) • (1 - S) = S ∧
+    S * ((1 / 2 : ℝ) • (1 + S)) = (1 / 2 : ℝ) • (1 + S) ∧
+    S * ((1 / 2 : ℝ) • (1 - S)) = -((1 / 2 : ℝ) • (1 - S)) ∧
+    ∀ P : A, P * P = P → (2 * P - 1) * (2 * P - 1) = 1 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, fun P hP => HyperbolicQuantum.mirror_sq P hP⟩
+  · simp only [smul_mul_smul_comm, mul_add, add_mul, mul_one, one_mul, hS]
+    module
+  · simp only [smul_mul_smul_comm, mul_sub, sub_mul, mul_one, one_mul, hS]
+    module
+  · simp only [smul_mul_smul_comm, mul_sub, add_mul, mul_one, one_mul, hS]
+    module
+  · simp only [smul_mul_smul_comm, mul_add, sub_mul, mul_one, one_mul, hS]
+    module
+  · module
+  · module
+  · simp only [mul_smul_comm, mul_add, mul_one, hS]
+    module
+  · simp only [mul_smul_comm, mul_sub, mul_one, hS]
+    module
+
+/-- If the involution is self-adjoint, so are its two projections: the two subspaces are
+orthogonal, and `S` is an observable with the values `+1` and `-1`. -/
+theorem RP_53_1_selfAdjoint [StarRing A] [StarModule ℝ A] (S : A) (hS : star S = S) :
+    star ((1 / 2 : ℝ) • (1 + S)) = (1 / 2 : ℝ) • (1 + S) ∧
+    star ((1 / 2 : ℝ) • (1 - S)) = (1 / 2 : ℝ) • (1 - S) := by
+  constructor <;> simp [star_smul, hS]
+
+end Mirror
+
+/-! ## 53.2 · Two mirrors make a motion -/
+
+/-- **Reference Point 53.2** (Lean, formula). Two mirrors in three models: in the Euclidean plane
+the mirrors at the angles `α`, `β` give the rotation by `2(β - α)`; two point mirrors at `a`, `b`
+give the translation by `2(b - a)`; in the hyperbolic plane (the hyperboloid model) two line
+mirrors with a common perpendicular, at the distance `d`, give the boost of rapidity `2d`. The
+synthetic theorem for an absolute plane is Lučić, §15–§16. -/
+theorem RP_53_2 {G : Type*} [AddCommGroup G] :
+    (∀ α β : ℝ, Reflections.reflMat β * Reflections.reflMat α = Reflections.rotMat (2 * (β - α))) ∧
+    (∀ a b x : G, Equiv.pointReflection b (Equiv.pointReflection a x) = x + 2 • (b - a)) ∧
+    (∀ (d : ℝ) (x : Fin 3 → ℝ),
+      HyperbolicQuantum.lineMirror ![sinh d, cosh d, 0] (HyperbolicQuantum.lineMirror ![0, 1, 0] x)
+        = (HyperbolicQuantum.boostX (2 * d)).mulVec x) :=
+  ⟨Reflections.reflMat_mul, Transport.pointRefl_comp, HyperbolicQuantum.lineMirror_lineMirror⟩
+
+/-! ## 55.1 · The defect of a triangle is its area and its angle of rotation -/
+
+/-- **Reference Point 55.1** (Lean, formula). Two perpendicular boosts of rapidities `a`, `b`
+(translations of the hyperbolic plane along the legs of a right triangle) equal one boost along
+the hypotenuse times a rotation, and the angle of that rotation is the defect
+`π - (π/2 + A + B)` of the triangle. The general statement for a triangle of the hyperbolic plane
+is Lučić, Theorem 30.11 and Exercise 3 of §31. -/
+theorem RP_55_1 (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    HyperbolicQuantum.boostY b * HyperbolicQuantum.boostX a
+        = HyperbolicQuantum.pureBoost (cosh a * cosh b) (sinh a) (cosh a * sinh b)
+            * HyperbolicQuantum.rotS (HyperbolicQuantum.wignerAngle a b) ∧
+      HyperbolicQuantum.wignerAngle a b
+        = π / 2 - arctan (tanh a / sinh b) - arctan (tanh b / sinh a) :=
+  ⟨HyperbolicQuantum.wigner_decomposition a b, HyperbolicQuantum.wignerAngle_eq_defect a b ha hb⟩
+
+/-! ## 64.1 · An epicycle is a curve of constant curvature -/
+
+/-- **Reference Point 64.1** (Lean, formula). In the hyperboloid model of the hyperbolic plane a
+chord of length `c > 0` of an epicycle meets the tangent at its end under the angle `β` with
+`sin β = κ tanh (c/2)`, where `κ = coth r` on a circle of radius `r`, `κ = 1` on a horocycle and
+`κ = tanh d` on an equidistant of height `d`. Here `cosh c = -⟪P, Q⟫` is the distance of the
+ends `P`, `Q` and `cos β = ⟪T, Q⟫ / sinh c` the angle of the chord with the unit tangent `T` at
+`P`. That every epicycle of the hyperbolic plane is a line or one of these three curves is
+Lučić, §17 and §32. -/
+theorem RP_64_1 :
+    (∀ r φ c β : ℝ, 0 < r → 0 < c → 0 ≤ β → β ≤ π →
+      -HyperbolicQuantum.mink (Epicycles.circlePt r 0) (Epicycles.circlePt r φ) = cosh c →
+      cos β = HyperbolicQuantum.mink (Epicycles.circleTan 0) (Epicycles.circlePt r φ) / sinh c →
+      sin β = cosh r / sinh r * tanh (c / 2)) ∧
+    (∀ u c β : ℝ, 0 < c → 0 ≤ β → β ≤ π →
+      -HyperbolicQuantum.mink (Epicycles.horoPt 0) (Epicycles.horoPt u) = cosh c →
+      cos β = HyperbolicQuantum.mink (Epicycles.horoTan 0) (Epicycles.horoPt u) / sinh c →
+      sin β = tanh (c / 2)) ∧
+    (∀ d a c β : ℝ, 0 ≤ d → 0 < c → 0 ≤ β → β ≤ π →
+      -HyperbolicQuantum.mink (Epicycles.equiPt d 0) (Epicycles.equiPt d a) = cosh c →
+      cos β = HyperbolicQuantum.mink (Epicycles.equiTan 0) (Epicycles.equiPt d a) / sinh c →
+      sin β = tanh d * tanh (c / 2)) :=
+  ⟨fun _ _ _ _ hr hc h0 hπ hd ha => Epicycles.circle_tangent_chord hr hc h0 hπ hd ha,
+    fun _ _ _ hc h0 hπ hd ha => Epicycles.horo_tangent_chord hc h0 hπ hd ha,
+    fun _ _ _ _ hd0 hc h0 hπ hd ha => Epicycles.equi_tangent_chord hd0 hc h0 hπ hd ha⟩
+
+/-- The moving frames of the three epicycles turn at constant rates. In the parameter of the
+group that slides the curve (the arc length is `sinh r · φ`, `u`, `cosh d · a`) the frame
+equations are `P' = f T`, `T' = f P - f' N`, `N' = f' T` with `f = sinh r`, `1`, `cosh d`; in
+the arc length `T' = P - κ N`, `N' = κ T` with `κ = f'/f = coth r`, `1`, `tanh d`. -/
+theorem RP_64_1_frame (r d φ u a : ℝ) :
+    (HasDerivAt (fun t => Epicycles.circlePt r t) (sinh r • Epicycles.circleTan φ) φ ∧
+      HasDerivAt Epicycles.circleTan
+        (sinh r • Epicycles.circlePt r φ - cosh r • Epicycles.circleNor r φ) φ ∧
+      HasDerivAt (fun t => Epicycles.circleNor r t) (cosh r • Epicycles.circleTan φ) φ) ∧
+    (HasDerivAt Epicycles.horoPt (Epicycles.horoTan u) u ∧
+      HasDerivAt Epicycles.horoTan (Epicycles.horoPt u - Epicycles.horoNor u) u ∧
+      HasDerivAt Epicycles.horoNor (Epicycles.horoTan u) u) ∧
+    (HasDerivAt (fun t => Epicycles.equiPt d t) (cosh d • Epicycles.equiTan a) a ∧
+      HasDerivAt Epicycles.equiTan
+        (cosh d • Epicycles.equiPt d a - sinh d • Epicycles.equiNor d a) a ∧
+      HasDerivAt (fun t => Epicycles.equiNor d t) (sinh d • Epicycles.equiTan a) a) :=
+  ⟨Epicycles.circle_frenet r φ, Epicycles.horo_frenet u, Epicycles.equi_frenet d a⟩
+
+/-- An epicycle is a plane section of the hyperboloid: a mirror of the pencil with the pole `w`
+keeps the level `⟪x, w⟫`, and two different points of the hyperbolic plane on one level are
+mirror images of each other in a line of the pencil. -/
+theorem RP_64_1_section (w x y : Fin 3 → ℝ) :
+    (∀ u : Fin 3 → ℝ, HyperbolicQuantum.mink u w = 0 →
+      HyperbolicQuantum.mink (HyperbolicQuantum.lineMirror u x) w = HyperbolicQuantum.mink x w) ∧
+    (HyperbolicQuantum.mink x x = -1 → HyperbolicQuantum.mink y y = -1 → 0 < x 0 → 0 < y 0 →
+      x ≠ y → HyperbolicQuantum.mink x w = HyperbolicQuantum.mink y w →
+      HyperbolicQuantum.mink (HyperbolicQuantum.unitNormal (y - x))
+          (HyperbolicQuantum.unitNormal (y - x)) = 1 ∧
+        HyperbolicQuantum.mink (HyperbolicQuantum.unitNormal (y - x)) w = 0 ∧
+        HyperbolicQuantum.lineMirror (HyperbolicQuantum.unitNormal (y - x)) x = y) :=
+  ⟨fun u hu => Epicycles.lineMirror_level u w x hu,
+    fun hx hy ex ey hne h => Epicycles.level_mirror w x y hx hy ex ey hne h⟩
+
+/-! ## 64.2 · The three epispheres carry the three geometries of constant curvature -/
+
+/-- **Reference Point 64.2** (Lean, formula). In the hyperboloid model of hyperbolic space the
+Minkowski chords of the three epispheres are: on the sphere of radius `r`, `sinh r` times the
+chords of the unit sphere of Euclidean space; on the horosphere, the chords of the Euclidean
+plane; on the equidistant surface of height `d`, `cosh d` times the chords of the hyperbolic
+plane. Gauss's equation `K = -1 + κ²` with the normal curvatures `coth r`, `1`, `tanh d` gives
+the curvatures `1/sinh² r`, `0`, `-1/cosh² d` of the same three geometries. The synthetic
+theorems are Lučić, Theorems 19.1, 19.3, 32.12 and 32.14. -/
+theorem RP_64_2 :
+    (∀ (r : ℝ) (n n' : Fin 3 → ℝ),
+      HyperbolicQuantum.mink4 (Epicycles.spherePt r n - Epicycles.spherePt r n')
+          (Epicycles.spherePt r n - Epicycles.spherePt r n')
+        = sinh r ^ 2 * ((n 0 - n' 0) ^ 2 + (n 1 - n' 1) ^ 2 + (n 2 - n' 2) ^ 2)) ∧
+    (∀ a b a' b' : ℝ,
+      HyperbolicQuantum.mink4 (HyperbolicQuantum.horo a b - HyperbolicQuantum.horo a' b')
+          (HyperbolicQuantum.horo a b - HyperbolicQuantum.horo a' b')
+        = (a - a') ^ 2 + (b - b') ^ 2) ∧
+    (∀ (d : ℝ) (p q : Fin 3 → ℝ),
+      HyperbolicQuantum.mink4 (Epicycles.equiSurfPt d p - Epicycles.equiSurfPt d q)
+          (Epicycles.equiSurfPt d p - Epicycles.equiSurfPt d q)
+        = cosh d ^ 2 * HyperbolicQuantum.mink (p - q) (p - q)) ∧
+    (∀ r d : ℝ, sinh r ≠ 0 →
+      -1 + (cosh r / sinh r) ^ 2 = 1 / sinh r ^ 2 ∧ -1 + (1 : ℝ) ^ 2 = 0 ∧
+        -1 + tanh d ^ 2 = -(1 / cosh d ^ 2)) :=
+  ⟨Epicycles.sphere_chord, HyperbolicQuantum.horo_flat, Epicycles.equiSurf_chord,
+    fun r d hr => Epicycles.gauss_epispheres r d hr⟩
+
+/-- The section of each episphere by a plane through a line of its bundle is the epicycle of the
+same kind and size (the model of Lučić, Theorem 19.1). -/
+theorem RP_64_2_sections (r d φ a u : ℝ) :
+    Epicycles.spherePt r ![cos φ, 0, sin φ] = Epicycles.slice (Epicycles.circlePt r φ) ∧
+      HyperbolicQuantum.horo u 0 = Epicycles.slice (Epicycles.horoPt u) ∧
+      Epicycles.equiSurfPt d ![cosh a, sinh a, 0] = Epicycles.slice (Epicycles.equiPt d a) :=
+  Epicycles.episphere_sections r d φ a u
+
+/-! ## 02.1 · Four maps, one distance -/
+
+/-- **Reference Point 02.1** (Lean, formula). Let `x`, `y` be points of the upper sheet of the
+hyperboloid `⟪x, x⟫ = -1`, and `z = (x₁ + i x₂)/(1 + x₀)`, `k = (x₁, x₂)/x₀`,
+`w = (x₁ + i)/(x₀ - x₂)` their places on Poincaré's disc, on Klein's disc and on the half-plane.
+Then `-⟪x, y⟫` equals `1 + 2|z - z'|²/((1 - |z|²)(1 - |z'|²))`,
+`(1 - k·k')/√((1 - |k|²)(1 - |k'|²))` and `1 + |w - w'|²/(2 Im w Im w')`, and it is the hyperbolic
+cosine of the distance of Mathlib's `UpperHalfPlane`. That the disc with its mirrors is a model
+of the hyperbolic plane is Lučić, Theorem 34.5. -/
+theorem RP_02_1 (x y : Fin 3 → ℝ) (hx : Models.OnSheet x) (hy : Models.OnSheet y) :
+    1 + 2 * Complex.normSq (Models.disc x - Models.disc y)
+          / ((1 - Complex.normSq (Models.disc x)) * (1 - Complex.normSq (Models.disc y)))
+        = -HyperbolicQuantum.mink x y ∧
+    (1 - ((Models.klein x).re * (Models.klein y).re + (Models.klein x).im * (Models.klein y).im))
+          / √((1 - Complex.normSq (Models.klein x)) * (1 - Complex.normSq (Models.klein y)))
+        = -HyperbolicQuantum.mink x y ∧
+    1 + Complex.normSq (Models.half x - Models.half y)
+          / (2 * (Models.half x).im * (Models.half y).im)
+        = -HyperbolicQuantum.mink x y ∧
+    cosh (dist (Models.toHalf x hx) (Models.toHalf y hy)) = -HyperbolicQuantum.mink x y :=
+  ⟨Models.disc_dist hx hy, Models.klein_dist hx hy, Models.half_dist hx hy,
+    Models.cosh_dist_toHalf hx hy⟩
+
+/-- The same point on the three maps: `k = 2z/(1 + |z|²)` and `w = (z + i)/(iz + 1)`; a point at
+the distance `d` from the centre sits at the radius `tanh (d/2)` of Poincaré's disc and at the
+radius `tanh d` of Klein's. -/
+theorem RP_02_1_maps (x : Fin 3 → ℝ) (hx : Models.OnSheet x) (d φ : ℝ) :
+    Models.klein x = ((2 / (1 + Complex.normSq (Models.disc x)) : ℝ) : ℂ) * Models.disc x ∧
+    Models.half x = (Models.disc x + Complex.I) / (Complex.I * Models.disc x + 1) ∧
+    Complex.normSq (Models.disc (Epicycles.circlePt d φ)) = tanh (d / 2) ^ 2 ∧
+    Complex.normSq (Models.klein (Epicycles.circlePt d φ)) = tanh d ^ 2 :=
+  ⟨Models.klein_disc hx, Models.half_disc hx, Models.disc_radius d φ, Models.klein_radius d φ⟩
+
+/-! ## 02.2 · Poincaré's observation: a matrix of determinant one is a motion -/
+
+/-- **Reference Point 02.2** (Lean, formula). Write a vector of `ℝ^{1,2}` as the symmetric matrix
+`X = !![x₀ + x₂, x₁; x₁, x₀ - x₂]`, with `det X = -⟪x, x⟫`. For a real matrix `A` of determinant
+one the map `X ↦ A X Aᵀ` keeps the product `⟪·, ·⟫` and the upper sheet, on the half-plane it is
+the Möbius map `w ↦ (a w + b)/(c w + d)`, and `-A` gives the same map. That the motions of the
+hyperbolic plane are the products of mirrors is Lučić, §34. -/
+theorem RP_02_2 (A : Matrix (Fin 2) (Fin 2) ℝ) (hA : A.det = 1) :
+    (∀ x : Fin 3 → ℝ, (Models.symMat x).det = -HyperbolicQuantum.mink x x) ∧
+    (∀ x : Fin 3 → ℝ, Models.symMat (Models.sl2Act A x) = A * Models.symMat x * Aᵀ) ∧
+    (∀ x y : Fin 3 → ℝ,
+      HyperbolicQuantum.mink (Models.sl2Act A x) (Models.sl2Act A y) = HyperbolicQuantum.mink x y) ∧
+    (∀ x : Fin 3 → ℝ, Models.OnSheet x → Models.OnSheet (Models.sl2Act A x)) ∧
+    (∀ x : Fin 3 → ℝ, Models.OnSheet x →
+      Models.half (Models.sl2Act A x)
+        = ((A 0 0 : ℂ) * Models.half x + (A 0 1 : ℂ)) / ((A 1 0 : ℂ) * Models.half x + (A 1 1 : ℂ))) ∧
+    (∀ x : Fin 3 → ℝ, Models.sl2Act (-A) x = Models.sl2Act A x) :=
+  ⟨Models.det_symMat, Models.symMat_sl2Act A, Models.sl2Act_mink hA,
+    fun _ hx => Models.sl2Act_sheet hA hx, fun _ hx => Models.half_sl2Act hA hx,
+    Models.sl2Act_neg A⟩
+
+/-- **Half parameters.** The matrix `diag (e^{η/2}, e^{-η/2})` is the boost of rapidity `η` (the
+translation of the hyperbolic plane by `η`), and the rotation matrix of the angle `θ/2` is the
+rotation by `θ`. -/
+theorem RP_02_2_half (η θ : ℝ) (x : Fin 3 → ℝ) :
+    Models.sl2Act (HyperbolicQuantum.filterMat η) x = (HyperbolicQuantum.boostY η).mulVec x ∧
+    Models.sl2Act !![cos (θ / 2), sin (θ / 2); -sin (θ / 2), cos (θ / 2)] x
+      = (HyperbolicQuantum.rotS θ).mulVec x :=
+  ⟨Models.sl2Act_filter η x, Models.sl2Act_rot θ x⟩
+
+/-- **Mathlib's action.** The map to `UpperHalfPlane` carries `X ↦ A X Aᵀ` to the action of
+`SL(2, ℝ)` on the upper half-plane, which Mathlib proves to be isometric. -/
+theorem RP_02_2_mathlib (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) (x : Fin 3 → ℝ)
+    (hx : Models.OnSheet x) :
+    g • Models.toHalf x hx
+      = Models.toHalf (Models.sl2Act g x) (Models.sl2Act_sheet g.det_coe hx) :=
+  Models.toHalf_smul g hx
+
+/-! ## 30.1 · Two nearby mirrors of a moving projection -/
+
+/-- **Reference Point 30.1** (Lean). For a differentiable family of projections `P(s)` in a normed
+algebra, with the mirrors `S(s) = 2P(s) - 1`: `P' P + P P' = P'`, `P P' P = 0`, the derivative of
+`S(s) S(t)` at `s = t` is `2 [P', P]`, and `[[P', P], P] = P'`. -/
+theorem RP_30_1 {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] (P : ℝ → A) (P' : A) (t : ℝ)
+    (hP : ∀ s, P s * P s = P s) (hd : HasDerivAt P P' t) :
+    P' * P t + P t * P' = P' ∧ P t * P' * P t = 0 ∧
+      HasDerivAt (fun s => (2 * P s - 1) * (2 * P t - 1)) (2 * (P' * P t - P t * P')) t ∧
+      (P' * P t - P t * P') * P t - P t * (P' * P t - P t * P') = P' := by
+  have h := HyperbolicQuantum.deriv_projection P P' t hP hd
+  exact ⟨h, HyperbolicQuantum.proj_deriv_offdiag (P t) P' (hP t) h,
+    HyperbolicQuantum.kato_generator P P' t hP hd,
+    HyperbolicQuantum.kato_intertwine (P t) P' (hP t) h⟩
+
+/-! ## 30.2 · A symmetry conserves its momentum; on a circle the momentum is an integer -/
+
+/-- **Reference Point 30.2** (Lean, formula). A momentum whose derivative vanishes along the motion
+keeps its value (the Euler–Lagrange equation of a cyclic coordinate says exactly that the
+derivative vanishes), and the wave `e^{ikχ}` on a circle is single-valued exactly when `k` is an
+integer. Noether's theorem itself is cited from Gustafson & Sigal, §26.8. -/
+theorem RP_30_2 :
+    (∀ p : ℝ → ℝ, (∀ t, HasDerivAt p 0 t) → ∀ t, p t = p 0) ∧
+    (∀ k : ℝ, Complex.exp (k * (2 * π) * Complex.I) = 1 ↔ ∃ n : ℤ, k = n) :=
+  ⟨fun _ h t => ForceCurvature.kk_momentum_conserved h t, ForceCurvature.charge_quantized⟩
+
+/-! ## 30.3 · Stationary action is the Euler–Lagrange equation -/
+
+/-- **Reference Point 30.3** (Lean, formula). For one coordinate and `L = m v² / 2 - V(q)`: the
+derivative of the action along a variation `η` that vanishes at both ends,
+`∫ (m q' η' - V'(q) η)`, equals `-∫ (m q'' + V'(q)) η` after one integration by parts; so it
+vanishes along every such `η` when `q` solves Newton's equation, the Euler–Lagrange equation of
+this `L`. The converse is the fundamental lemma of the calculus of variations, Mathlib's
+`ae_eq_zero_of_integral_contDiff_smul_eq_zero`; the theorem for a general Lagrangian is cited on
+the page (Gustafson & Sigal, Example 26.8 and Problem 26.9; Gelfand & Fomin, §4). -/
+theorem RP_30_3 {m a b : ℝ} {q q' q'' η η' V' : ℝ → ℝ}
+    (hq' : ∀ t ∈ Set.uIcc a b, HasDerivAt q' (q'' t) t)
+    (hη : ∀ t ∈ Set.uIcc a b, HasDerivAt η (η' t) t)
+    (hq'' : ContinuousOn q'' (Set.uIcc a b)) (hη' : ContinuousOn η' (Set.uIcc a b))
+    (hV : ContinuousOn (fun t => V' (q t)) (Set.uIcc a b)) (ha : η a = 0) (hb : η b = 0) :
+    (∫ t in a..b, (m * q' t * η' t - V' (q t) * η t)
+        = -∫ t in a..b, (m * q'' t + V' (q t)) * η t) ∧
+      ((∀ t, m * q'' t + V' (q t) = 0) →
+        ∫ t in a..b, (m * q' t * η' t - V' (q t) * η t) = 0) :=
+  ⟨Lagrange.first_variation hq' hη hq'' hη' hV ha hb,
+    fun newton => Lagrange.stationary_of_newton hq' hη hq'' hη' hV ha hb newton⟩
+
+/-! ## 30.4 · A Hamiltonian flow keeps the symplectic form, and with it the volume -/
+
+/-- **Reference Point 30.4** (Lean, formula). The algebra of Liouville's theorem. Along the
+linearized flow `M' = J S M` of a Hamiltonian system, with `S` the symmetric matrix of the second
+derivatives of `H`, the derivative `M'ᵀ J M + Mᵀ J M'` of `Mᵀ J M` is zero; the divergence
+`trace (J S)` of the field is zero; and a matrix with `Mᵀ J M = J` has the determinant one
+(Mathlib's `SymplecticGroup.det_eq_one`). Here `Matrix.J` is Mathlib's matrix, the negative of
+the `J` of the page; the three statements are the same for `J` and for `-J`. That the derivative
+of a flow solves `M' = J S M` is cited on the page (Arnold, §16). -/
+theorem RP_30_4 {l : Type*} [DecidableEq l] [Fintype l] (M S : Matrix (l ⊕ l) (l ⊕ l) ℝ)
+    (hS : Sᵀ = S) :
+    (Matrix.J l ℝ * S * M)ᵀ * Matrix.J l ℝ * M + Mᵀ * Matrix.J l ℝ * (Matrix.J l ℝ * S * M) = 0
+      ∧ Matrix.trace (Matrix.J l ℝ * S) = 0
+      ∧ (Mᵀ * Matrix.J l ℝ * M = Matrix.J l ℝ → M.det = 1) :=
+  ⟨Hamilton.symplectic_derivative M S hS, Hamilton.hamiltonian_trace_zero S hS,
+    fun h => SymplecticGroup.det_eq_one (SymplecticGroup.mem_iff'.mpr h)⟩
+
+/-! ## 35.1 · Curvature of a conformal metric -/
+
+/-- **Reference Point 35.1** (Lean, formula). With the curvature of `F (dx² + dy²)` taken as
+`K = -(1/2F) Δ ln F` (the definition `ForceCurvature.gaussCurvConformal`; Mathlib has no curvature
+of a metric yet), Jacobi's metric `F = E - V` has
+`K = ((E - V) ΔV + |∇V|²) / (2 (E - V)³)`. -/
+theorem RP_35_1 (E V Vx Vy Vxx Vyy : ℝ) (h : E - V ≠ 0) :
+    ForceCurvature.gaussCurvConformal (E - V) (-Vx) (-Vy) (-Vxx) (-Vyy)
+      = ((E - V) * (Vxx + Vyy) + (Vx ^ 2 + Vy ^ 2)) / (2 * (E - V) ^ 3) :=
+  ForceCurvature.jacobi_curvature E V Vx Vy Vxx Vyy h
+
+/-! ## 06.1 · Curvature inside and turning along the edge make one full turn -/
+
+/-- **Reference Point 06.1** (Lean, formula). The formula of a geodesic triangle on the model
+surfaces. In the half-plane (`K = -1`) the triangle above the unit half-circle between
+`x = -cos α` and `x = cos β`, with a vertex at infinity, has the area `π - α - β`: its defect.
+Every other triangle is a difference of two such, with the defect `π - α - β - γ`. On the sphere
+of the radius `R` the count of the three pairs of lunes gives the area `R² (α + β + γ - π)`: its
+excess. The theorem for a disc in any surface is Pinkall & Gross, Theorem 10.6 (smooth boundary),
+and do Carmo, §4-5 (corners); Mathlib has no Gaussian curvature and no geodesic curvature yet. -/
+theorem RP_06_1 :
+    (∀ α β : ℝ, 0 ≤ α → 0 ≤ β → α + β ≤ π →
+      ∫ x in (-cos α)..(cos β), 1 / √(1 - x ^ 2) = π - α - β) ∧
+    (∀ α β γ φ : ℝ, (π - α - (γ + φ)) - (π - (π - β) - φ) = π - α - β - γ) ∧
+    (∀ R A α β γ : ℝ,
+      2 * (2 * α * R ^ 2) + 2 * (2 * β * R ^ 2) + 2 * (2 * γ * R ^ 2) = 4 * π * R ^ 2 + 4 * A →
+        A = R ^ 2 * (α + β + γ - π)) :=
+  ⟨fun _ _ hα hβ h => GaussBonnet.area_one_ideal hα hβ h, GaussBonnet.triangle_from_ideal,
+    fun _ _ _ _ _ h => GaussBonnet.girard h⟩
+
+/-- Companion of 06.1: the discs of the radius `r` in the three geometries of the constant
+curvature `1`, `0`, `-1`. The curvature inside, `K` times the area, and the turning of the rim,
+its geodesic curvature `cot r`, `1/r`, `coth r` times its length, add up to `2π`. -/
+theorem RP_06_1_discs (r : ℝ) :
+    (sin r ≠ 0 → 1 * (2 * π * (1 - cos r)) + cos r / sin r * (2 * π * sin r) = 2 * π) ∧
+    (r ≠ 0 → 0 * (π * r ^ 2) + 1 / r * (2 * π * r) = 2 * π) ∧
+    (sinh r ≠ 0 → -1 * (2 * π * (cosh r - 1)) + cosh r / sinh r * (2 * π * sinh r) = 2 * π) :=
+  ⟨GaussBonnet.disc_sphere r, GaussBonnet.disc_plane r, GaussBonnet.disc_hyperbolic r⟩
+
+/-! ## 06.2 · The total curvature of a closed surface is fixed by its topology -/
+
+/-- **Reference Point 06.2** (Lean, formula). The count that turns the formulas of the faces into
+the formula of the surface: if the total curvature `C`, the `2E` corners of the faces and the sum
+`S` of all the angles satisfy `C + (π · 2E - S) = 2π F`, and the angles around every vertex add up
+to `2π`, so that `S = 2π V`, then `C = 2π (V - E + F)`. Two surfaces: the round sphere of the
+radius `R` has the total curvature `4π`, and the torus of revolution, where `K dA = cos v du dv`,
+has `0`. That the curvatures of the edges cancel, and the theorem itself, are on the page; Mathlib
+has no Gaussian curvature of a surface and no Euler characteristic of a surface cut into
+polygons. -/
+theorem RP_06_2 :
+    (∀ V E F S C : ℝ, C + (π * (2 * E) - S) = 2 * π * F → S = 2 * π * V →
+      C = 2 * π * (V - E + F)) ∧
+    (∀ R : ℝ, R ≠ 0 →
+      ∫ _φ in (0 : ℝ)..(2 * π), ∫ θ in (0 : ℝ)..π, 1 / R ^ 2 * (R ^ 2 * sin θ) = 4 * π) ∧
+    ∫ _u in (0 : ℝ)..(2 * π), ∫ v in (0 : ℝ)..(2 * π), cos v = 0 :=
+  ⟨fun _ _ _ _ _ faces vertices => GaussBonnet.triangulation_count faces vertices,
+    fun R hR => GaussBonnet.sphere_total R hR, GaussBonnet.torus_total⟩
+
+/-! ## 10.1 · The Euler characteristic adds under gluing -/
+
+/-- **Reference Point 10.1** (Lean, formula). The four counts of the statement. The cells of
+`A ∪ B` are those of `A` and of `B`, with the cells of `A ∩ B` counted once, so the alternating
+sums add. The connected sum of the orientable surfaces of genus `g₁` and `g₂` has the genus
+`g₁ + g₂`, and the sum of `k₁` and of `k₂` projective planes is the sum of `k₁ + k₂` of them: each
+hole costs one, the circle of the seam nothing. A cover with `d` sheets multiplies the count by
+`d`. That the Euler characteristic does not depend on the way a space is cut into cells, and the
+classification of closed surfaces, are cited on the page. -/
+theorem RP_10_1 :
+    (∀ V₁ E₁ F₁ V₂ E₂ F₂ V₀ E₀ F₀ : ℤ,
+        (V₁ + V₂ - V₀) - (E₁ + E₂ - E₀) + (F₁ + F₂ - F₀)
+          = (V₁ - E₁ + F₁) + (V₂ - E₂ + F₂) - (V₀ - E₀ + F₀))
+      ∧ (∀ g₁ g₂ : ℤ, ((2 - 2 * g₁) - 1) + ((2 - 2 * g₂) - 1) - 0 = 2 - 2 * (g₁ + g₂))
+      ∧ (∀ k₁ k₂ : ℤ, ((2 - k₁) - 1) + ((2 - k₂) - 1) - 0 = 2 - (k₁ + k₂))
+      ∧ (∀ d V E F : ℤ, d * V - d * E + d * F = d * (V - E + F)) :=
+  ⟨Surfaces.gluing_counts, Surfaces.connectedSum_genus, Surfaces.connectedSum_crosscaps,
+    Surfaces.cover_chi⟩
+
+open Surfaces in
+/-- Companion of 10.1: the count on the words of the lesson, evaluated by Lean's kernel. The torus
+`a b a⁻¹ b⁻¹` and the Klein bottle `a b a b⁻¹` have one vertex and `χ = 0`, the projective plane
+`a b a b` has two vertices and `χ = 1`, and only the torus is orientable. The two sides of Dyck's
+relation, `a a b b c c` and `a b a⁻¹ b⁻¹ c c`, have `χ = -1` and are not orientable. -/
+theorem RP_10_1_words :
+    (vertices [s 0, s 1, s' 0, s' 1] = 1 ∧ chi [s 0, s 1, s' 0, s' 1] = 0
+        ∧ orientable [s 0, s 1, s' 0, s' 1] = true)
+      ∧ (vertices [s 0, s 1, s 0, s' 1] = 1 ∧ chi [s 0, s 1, s 0, s' 1] = 0
+        ∧ orientable [s 0, s 1, s 0, s' 1] = false)
+      ∧ (vertices [s 0, s 1, s 0, s 1] = 2 ∧ chi [s 0, s 1, s 0, s 1] = 1
+        ∧ orientable [s 0, s 1, s 0, s 1] = false)
+      ∧ (chi [s 0, s 0, s 1, s 1, s 2, s 2] = -1 ∧ chi [s 0, s 1, s' 0, s' 1, s 2, s 2] = -1
+        ∧ orientable [s 0, s 0, s 1, s 1, s 2, s 2] = false
+        ∧ orientable [s 0, s 1, s' 0, s' 1, s 2, s 2] = false) :=
+  ⟨Surfaces.chi_torus, Surfaces.chi_klein, Surfaces.chi_projective, Surfaces.dyck⟩
+
+/-! ## 05.1 · A Hölder map raises the dimension at most 1/α times -/
+
+/-- **Reference Point 05.1** (Lean). If `f` is Hölder with the exponent `r > 0` and the constant
+`C` on a set `s` of a metric space, the Hausdorff dimension of the image `f '' s` is at most
+`dimH s / r`. This is Mathlib's `HolderOnWith.dimH_image_le`, in its generality: distances may be
+infinite, and the exponent is any positive number. -/
+theorem RP_05_1 {X Y : Type*} [EMetricSpace X] [EMetricSpace Y] {C r : ℝ≥0} {f : X → Y}
+    {s : Set X} (h : HolderOnWith C r f s) (hr : 0 < r) : dimH (f '' s) ≤ dimH s / r :=
+  Dimension.holder_dim_le h hr
+
+/-- Companion of 05.1 for curves: a map of the segment `[0, 1]` to the plane that is Hölder with
+the exponent `r` and whose image has an interior point has `r ≤ 1/2`. No curve fills a piece of
+the plane with a larger exponent. -/
+theorem RP_05_1_curve {C r : ℝ≥0} {f : ℝ → ℝ × ℝ} (h : HolderOnWith C r f (Set.Icc 0 1))
+    (hr : 0 < r) (hfill : (interior (f '' Set.Icc 0 1)).Nonempty) : (r : ℝ) ≤ 1 / 2 :=
+  Dimension.holder_exponent_le_half h hr hfill
+
+/-! ## 44.1 · The Hilbert curve is continuous, onto and Hölder with the exponent ½ -/
+
+/-- **Reference Point 44.1** (Lean, formula). The Hilbert polygon of order three on the grid of
+`8 × 8` cells: consecutive cells share a side, no cell is visited twice and all of them lie in
+the grid, so each of the `64` cells is visited exactly once; and cells whose indices differ by
+`k` lie at the squared distance at most `6 k`. With the time `d / 64` and the side `1 / 8` the
+last statement reads `|H(s) - H(t)|² ≤ 6 |s - t|`. The limit curve, its continuity and the
+constant `√6` for every order are cited on the page. -/
+theorem RP_44_1 :
+    (∀ d < 63, Dimension.sqDist (Dimension.hilbert 3 d) (Dimension.hilbert 3 (d + 1)) = 1)
+      ∧ ((List.range 64).map (Dimension.hilbert 3)).Nodup
+      ∧ (∀ d < 64, (Dimension.hilbert 3 d).1 < 8 ∧ (Dimension.hilbert 3 d).2 < 8)
+      ∧ (∀ i < 64, ∀ j < 64,
+          Dimension.sqDist (Dimension.hilbert 3 i) (Dimension.hilbert 3 j)
+            ≤ 6 * (max i j - min i j)) :=
+  ⟨Dimension.hilbert_adjacent.2.2, Dimension.hilbert_bijective.1, Dimension.hilbert_bijective.2,
+    Dimension.hilbert_local⟩
+
+/-! ## 56.1 · Jacobi's equation and the three models -/
+
+/-- **Reference Point 56.1** (Lean, formula). The functions `sin r`, `r`, `sinh r` solve Jacobi's
+equation `J'' + K J = 0` for `K = 1, 0, -1`, and the circles of radius `r ≥ 0` in the three model
+planes compare as `2π sin r ≤ 2π r ≤ 2π sinh r`. That these functions are the Jacobi fields of a
+space of constant curvature is cited (do Carmo, *Riemannian Geometry*, Chapter 5). -/
+theorem RP_56_1 :
+    (∀ r : ℝ, deriv (deriv sin) r + sin r = 0) ∧
+    (∀ r : ℝ, deriv (deriv fun t : ℝ => t) r = 0) ∧
+    (∀ r : ℝ, deriv (deriv sinh) r - sinh r = 0) ∧
+    (∀ r : ℝ, 0 ≤ r → 2 * π * sin r ≤ 2 * π * r ∧ 2 * π * r ≤ 2 * π * sinh r) :=
+  ⟨jacobi_sphere, jacobi_plane, jacobi_hyperbolic, fun _ hr => circle_comparison hr⟩
+
+/-! ## 56.2 · Gauss's equation with a sign -/
+
+/-- **Reference Point 56.2** (Lean, formula). For a bilinear form `B`, a point `p` and a unit
+direction `v ⊥ p`: the curve `cos u · p + R sin u · v` stays on the quadric `B(x, x) = R²` and
+`cosh u · p + R sinh u · v` on `B(x, x) = -R²`; two such curves from `p` are `R sin u |v - v'|` and
+`R sinh u |v - v'|` apart; and these spreads, as functions of the arc length `s = R u`, solve
+`J'' + J/R² = 0` and `J'' - J/R² = 0`. That the curves are the geodesics and that the curvature
+is `±1/R²` is cited (O'Neill, *Semi-Riemannian Geometry*, Chapter 4). -/
+theorem RP_56_2 {V : Type*} [AddCommGroup V] [Module ℝ V] (B : LinearMap.BilinForm ℝ V)
+    {p v v' : V} {R : ℝ} (hR : R ≠ 0) (hpv : B p v = 0) (hvp : B v p = 0) (hv : B v v = 1)
+    (u : ℝ) :
+    (B p p = R ^ 2 →
+      B (cos u • p + (R * sin u) • v) (cos u • p + (R * sin u) • v) = R ^ 2) ∧
+    (B p p = -R ^ 2 →
+      B (cosh u • p + (R * sinh u) • v) (cosh u • p + (R * sinh u) • v) = -R ^ 2) ∧
+    B ((cos u • p + (R * sin u) • v) - (cos u • p + (R * sin u) • v'))
+        ((cos u • p + (R * sin u) • v) - (cos u • p + (R * sin u) • v'))
+      = (R * sin u) ^ 2 * B (v - v') (v - v') ∧
+    B ((cosh u • p + (R * sinh u) • v) - (cosh u • p + (R * sinh u) • v'))
+        ((cosh u • p + (R * sinh u) • v) - (cosh u • p + (R * sinh u) • v'))
+      = (R * sinh u) ^ 2 * B (v - v') (v - v') ∧
+    (∀ s : ℝ, HasDerivAt (fun t => R * sin (t / R)) (cos (s / R)) s ∧
+      HasDerivAt (fun t => cos (t / R)) (-(1 / R ^ 2) * (R * sin (s / R))) s) ∧
+    (∀ s : ℝ, HasDerivAt (fun t => R * sinh (t / R)) (cosh (s / R)) s ∧
+      HasDerivAt (fun t => cosh (t / R)) (1 / R ^ 2 * (R * sinh (s / R))) s) :=
+  ⟨fun hp => ForceCurvature.sphere_geodesic B hp hpv hvp hv u,
+    fun hp => ForceCurvature.shell_geodesic B hp hpv hvp hv u,
+    ForceCurvature.sphere_spread B p v v' R u, ForceCurvature.shell_spread B p v v' R u,
+    fun s => ForceCurvature.spread_sphere_jacobi hR s,
+    fun s => ForceCurvature.spread_shell_jacobi hR s⟩
+
+/-! ## 59.1 · Holonomy is the enclosed curvature -/
+
+/-- **Reference Point 59.1** (Lean, formula). On the unit sphere, along the latitude of colatitude
+`θ`: the transported vector `(sin (s cos θ), cos (s cos θ))` solves the equations of parallel
+transport `a' = cos θ · b`, `b' = -cos θ · a`, and after one lap its angle `2π - 2π cos θ` is the
+area `∫₀^θ 2π sin u du` of the polar cap. The theorem for a disc in any surface is Pinkall &
+Gross, Theorem 10.13. -/
+theorem RP_59_1 (θ : ℝ) :
+    (∀ s : ℝ, HasDerivAt (fun s => sin (cos θ * s)) (cos θ * cos (cos θ * s)) s ∧
+      HasDerivAt (fun s => cos (cos θ * s)) (-cos θ * sin (cos θ * s)) s) ∧
+    2 * π - 2 * π * cos θ = ∫ u in (0 : ℝ)..θ, 2 * π * sin u :=
+  ⟨fun s => Transport.latitude_transport θ s, Transport.holonomy_eq_cap_area θ⟩
+
+/-! ## 50.1 · Torsion is the translation by which a loop fails to close -/
+
+/-- **Reference Point 50.1** (Lean, formula). Two circuits that fail to close by a translation:
+around a screw dislocation along the line `w` the displacement `b φ / 2π` jumps by `b` on every
+circle that encloses the line, `(b / 2πi) ∮ dz / (z - w) = b`; and two opposite disclinations of
+angle `Ω` at `c₁`, `c₂` leave the translation of length `2 |sin (Ω/2)| |c₂ - c₁|`. The tensor is
+Mathlib's `CovariantDerivative.torsion`; the expansion of the open parallelogram and the integral
+formula `b = ∮ θ = ∬ dθ` are on page 50. -/
+theorem RP_50_1 :
+    (∀ (b c w : ℂ) (R : ℝ), w ∈ Metric.ball c R →
+      b / (2 * π * Complex.I) * (∮ z in C(c, R), (z - w)⁻¹) = b) ∧
+    (∀ (Ω : ℝ) (c₁ c₂ : ℂ),
+      ‖(c₂ - c₁) * (1 - Complex.exp (-Ω * Complex.I))‖ = 2 * |sin (Ω / 2)| * ‖c₂ - c₁‖) :=
+  ⟨fun b c w _ hw => Defects.screw_burgers b c w hw, Defects.dipole_burgers_norm⟩
+
+end ReferencePoints
