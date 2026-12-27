@@ -49,6 +49,9 @@ WATCH = [
     ('Poisson brackets, symplectic manifolds and Hamiltonian flows', [],
      r'Geometry/Manifold/.*Symplectic|PoissonBracket|PoissonAlgebra|HamiltonianFlow|HamiltonianVectorField',
      r'poisson bracket|symplectic manifold'),
+    # no pull request is known for this one (2026-12-27); it needs the curvature tensor first
+    ('Ricci tensor of a Riemannian metric and the Ricci flow', [],
+     r'Geometry/Manifold/.*Ricci|RicciFlow|RicciTensor', r'ricci tensor|ricci flow'),
 ]
 
 

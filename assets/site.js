@@ -139,9 +139,9 @@
         { file: '07_thurston_geometries.html', chapter: 'models', emoji: '🎱', hue: 290,
           en: 'Thurston\'s Eight Geometries', sr: 'Терстонових осам геометрија',
           keys: { en: 'model geometry · stabilizer · Lie groups · Heisenberg group · Nil · Sol · frame method · torus bundles · hyperbolic dodecahedron · geometrization', sr: 'моделска геометрија · стабилизатор · Лијеве групе · Хајзенбергова група · Nil · Sol · метод репера · раслојења торуса · хиперболички додекаедар · геометризација' } },
-        { file: '08_perelman_poincare.html', chapter: 'models', emoji: '🌌', hue: 255,
-          en: 'Perelman & Poincaré', sr: 'Перелман и Поенкаре',
-          keys: { en: 'Ricci flow · Poincaré conjecture', sr: 'Ричијев ток · Поенкареова хипотеза' } },
+        { file: '08_perelman_poincare.html', chapter: 'models', emoji: '🔥', hue: 255,
+          en: 'The Ricci Flow & the Poincaré Conjecture', sr: 'Ричијев ток и Поенкареова хипотеза',
+          keys: { en: 'Ricci flow · Hamilton · Perelman · solitons · neck pinch · entropy · surgery · geometrization', sr: 'Ричијев ток · Хамилтон · Перелман · солитони · стезање врата · ентропија · хирургија · геометризација' } },
         // projective-spinor
         { file: '41_projective_geometry.html', chapter: 'projective-spinor', emoji: '🔭', hue: 35,
           en: 'Projective Geometry', sr: 'Пројективна геометрија',

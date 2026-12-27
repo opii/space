@@ -25,4 +25,5 @@ import SpaceLean.Schwarzschild
 import SpaceLean.FineStructure
 import SpaceLean.Molecule
 import SpaceLean.Thurston
+import SpaceLean.RicciFlow
 import SpaceLean.ReferencePoints

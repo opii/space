@@ -118,8 +118,8 @@ lessons cite it by number.
   or state *not formalized*; cite it at the place of use in every lesson the block names, and in their "Rests on"
   lines; then `lake build`, `python3 tools/refpoints.py --update`, `python3 figures/43_refpoints_graph.py --update`
   and `python3 figures/43_bridges_graph.py --update`.
-- The twenty-one so far, in reading order: 53.1, 53.2, 55.1, 64.1, 64.2, 02.1, 02.2, 35.1, 06.1, 06.2, 10.1, 05.1,
-  44.1, 59.1, 50.1, 56.1, 56.2, 30.1, 30.3, 30.4, 30.2
+- The twenty-two so far, in reading order: 53.1, 53.2, 55.1, 64.1, 64.2, 02.1, 02.2, 35.1, 06.1, 06.2, 10.1, 05.1,
+  44.1, 59.1, 50.1, 56.1, 56.2, 08.1, 30.1, 30.3, 30.4, 30.2
   (`python3 tools/refpoints.py` prints them with their readers).
 
 ## Writing style — the owner's explicit wishes
@@ -255,7 +255,7 @@ theorem that a computer checks. Where Mathlib stops, say so plainly; abstraction
   tensor, Christoffel symbols, geodesics and the exponential map, Ehresmann connections, principal bundles with a
   connection, Lorentzian metrics, Frenet–Serret, the models of the hyperbolic plane, planar graphs, the box-counting
   dimension, the Euler–Lagrange equations and Noether's theorem, the Legendre transform, Poisson brackets and
-  symplectic manifolds, left-invariant metrics on Lie groups), whether master already has them, and which pages' 🔷 boxes still say "not yet". Add a topic
+  symplectic manifolds, left-invariant metrics on Lie groups, the Ricci tensor and the Ricci flow), whether master already has them, and which pages' 🔷 boxes still say "not yet". Add a topic
   to `WATCH` in the script when a new gap appears. Also recheck section 4 of page 49, which lists the gaps in prose.
 
 ## Roadmap of the reorganization
@@ -271,7 +271,7 @@ at the end of each phase, and commit or push only when the owner asks.
 | 4 | Lučić: new lesson 64 (epicycles and epispheres; RP 64.1, 64.2; `Epicycles.lean`) and the rewrite of 02 (four maps of the hyperbolic plane, the motions as matrices of determinant one, Escher's equidistant curves; RP 02.1, 02.2; `Models.lean`; icon 🔮) | done 2026-12-27 |
 | 5 | Topology: rewrites of 10 (quotients, connected sums, the classification of surfaces, covers, embeddings and immersions; RP 10.1; `Surfaces.lean`), 09 (Euler's count, five colours, the status of four, Heawood's bound, seven colours on the torus) and 05 (similarity and Hausdorff dimension, Cantor, Koch, Sierpiński, the Hölder bound; RP 05.1; `Dimension.lean`; icon ❄️); page 44 connected (RP 44.1, the Hilbert curve on grids) | done 2026-12-27 |
 | 6 | Rewrites of first priority: 03 (the tractrix, the pseudosphere and pursuit; `Pursuit.lean`), 06 (area is defect: triangles, polygons and closed surfaces; RP 06.1, 06.2; `GaussBonnet.lean`), 17 (the action and its equation, Noether's theorem, the double pendulum, the rigid body and the top; RP 30.3; `Lagrange.lean`), 18 (the Legendre transformation, the symplectic form, Liouville's theorem, Poisson brackets and the fences of quantization; RP 30.4; `Hamilton.lean`; icon 🌊) and 11 (Einstein's equation, Schwarzschild's solution from one differential equation, orbits, light, tides and Kerr's black hole; `Schwarzschild.lean`, the second part of `Kerr.lean`; icon 🕳️); page 38 defines torsion (§3.F) | done 2026-12-27 |
-| 7 | Other rewrites: 13, 19, 12, 07, 08, 14, 15; pages 39–42 get short hints and one computed example each | open; 12 done 2026-12-27 (circular orbits of Kerr and the energy of the last stable one, the computed iron line, pulsar timing and the plane of two masses, the geodetic turn; third part of `Kerr.lean`), 13 done 2026-12-27 (the Thomas half from the triangle of velocities, the spin–orbit term from Dirac's equation as a Schur complement, the fine structure of hydrogen in numbers; `FineStructure.lean`; icon 🧲) and 19 done 2026-12-27 (identical particles as mirrors of the space of configurations, the two steps of Born and Oppenheimer on the hydrogen molecular ion in numbers, the fourth root, isotopes, the atom as the smallest molecule; `Molecule.lean`; icon ⚗️) and 07 done 2026-12-27 (the definition of a model geometry, the sorting by the stabilizer, Nil and Sol in numbers by the frame method, torus bundles by the trace, the right-angled dodecahedron; `Thurston.lean`; icon 🎱); next 08, 14, 15 and the additions on 39–42 |
+| 7 | Other rewrites: 13, 19, 12, 07, 08, 14, 15; pages 39–42 get short hints and one computed example each | open; 12 done 2026-12-27 (circular orbits of Kerr and the energy of the last stable one, the computed iron line, pulsar timing and the plane of two masses, the geodetic turn; third part of `Kerr.lean`), 13 done 2026-12-27 (the Thomas half from the triangle of velocities, the spin–orbit term from Dirac's equation as a Schur complement, the fine structure of hydrogen in numbers; `FineStructure.lean`; icon 🧲) and 19 done 2026-12-27 (identical particles as mirrors of the space of configurations, the two steps of Born and Oppenheimer on the hydrogen molecular ion in numbers, the fourth root, isotopes, the atom as the smallest molecule; `Molecule.lean`; icon ⚗️) and 07 done 2026-12-27 (the definition of a model geometry, the sorting by the stabilizer, Nil and Sol in numbers by the frame method, torus bundles by the trace, the right-angled dodecahedron; `Thurston.lean`; icon 🎱) and 08 done 2026-12-27 (the Ricci flow computed on the eight geometries, on surfaces and on a neck, solitons, Perelman's entropy, surgery; RP 08.1; `RicciFlow.lean`; icon 🔥); next 14, 15 and the additions on 39–42 |
 | 8 | New spine lessons 65, 66, 67 | open |
 | 9 | Final pass: page 49, `tools/mathlib_watch.py`, the whole network of Reference Points | open |
 

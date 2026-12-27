@@ -12,6 +12,7 @@ import SpaceLean.Dimension
 import SpaceLean.GaussBonnet
 import SpaceLean.Lagrange
 import SpaceLean.Hamilton
+import SpaceLean.RicciFlow
 
 /-!
 # Reference Points: the statements of the spine on which the physics hangs (page 43)
@@ -48,6 +49,7 @@ Mathlib has no absolute plane, no curvature of a metric and no parallel transpor
 | 44.1 The Hilbert curve is continuous, onto and Hölder with the exponent ½ | 44 | Lean, formula | `RP_44_1` |
 | 56.1 Jacobi's equation and the three models | 56 | Lean, formula | `RP_56_1` |
 | 56.2 Gauss's equation with a sign | 56 | Lean, formula | `RP_56_2` |
+| 08.1 The Ricci flow only rescales an Einstein metric | 08 | Lean, formula | `RP_08_1` |
 | 59.1 Holonomy is the enclosed curvature | 59 | Lean, formula | `RP_59_1` |
 | 50.1 Torsion is the translation by which a loop fails to close | 50 | Lean, formula | `RP_50_1` |
 -/
@@ -534,6 +536,24 @@ theorem RP_56_2 {V : Type*} [AddCommGroup V] [Module ℝ V] (B : LinearMap.Bilin
     ForceCurvature.sphere_spread B p v v' R u, ForceCurvature.shell_spread B p v v' R u,
     fun s => ForceCurvature.spread_sphere_jacobi hR s,
     fun s => ForceCurvature.spread_shell_jacobi hR s⟩
+
+/-! ## 08.1 · The Ricci flow only rescales an Einstein metric -/
+
+/-- **Reference Point 08.1** (Lean, formula). The factor of an Einstein metric under the Ricci
+flow: `1 - 2λt` has the derivative `-2λ`, which is `∂g/∂t = -2 Ric` when `Ric(g₀) = λ g₀`, and
+for `λ ≠ 0` it vanishes at `t = 1/(2λ)`. That the Ricci tensor does not change when the metric is
+multiplied by a constant is cited (page 38, §5); Mathlib has no Ricci tensor of a metric yet. -/
+theorem RP_08_1 (lam t : ℝ) :
+    HasDerivAt (fun s : ℝ => 1 - 2 * lam * s) (-2 * lam) t ∧
+    (lam ≠ 0 → 1 - 2 * lam * (1 / (2 * lam)) = 0) :=
+  ⟨RicciFlow.einstein_scale lam t, RicciFlow.einstein_life lam⟩
+
+/-- Companion of 08.1: the round sphere `Sⁿ` of the radius `r₀`, where `λ = (n - 1)/r₀²`. Its
+squared radius is `r₀² - 2(n - 1)t`, and it is gone at `r₀²/(2(n - 1))`. -/
+theorem RP_08_1_sphere (n r0 t : ℝ) :
+    HasDerivAt (fun s : ℝ => r0 ^ 2 - 2 * (n - 1) * s) (-2 * (n - 1)) t ∧
+    (n - 1 ≠ 0 → r0 ^ 2 - 2 * (n - 1) * (r0 ^ 2 / (2 * (n - 1))) = 0) :=
+  ⟨RicciFlow.sphere_radius n r0 t, RicciFlow.sphere_life n r0⟩
 
 /-! ## 59.1 · Holonomy is the enclosed curvature -/
 

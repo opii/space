@@ -30,7 +30,7 @@ Small statements from the site **space**, checked by Lean 4 against Mathlib, plu
   only solutions, the form of Eddington and Finkelstein, the effective potential with its circular orbits and the
   last stable one, the turn of the perihelion by the method of Lindstedt and Poincaré with bounds, the barrier
   of light at the photon sphere, and the first order of the bending of light, spin–orbit coupling: the two values of L·S, the three corrections of the fine structure of hydrogen, the Thomas half and the magic numbers of nuclei, a molecule in numbers: the swaps of identical particles, the two orbitals of the hydrogen molecular ion, the fourth root of Born and Oppenheimer and the hydrogen atom as the smallest molecule, Thurston's geometries: the brackets of the rotations and the frame method for the curvature of a
-  left-invariant metric, the groups Nil and Sol, the cat map and the right-angled dodecahedron of hyperbolic space).
+  left-invariant metric, the groups Nil and Sol, the cat map and the right-angled dodecahedron of hyperbolic space, the Ricci flow: the factor of an Einstein metric, the three ordinary equations of a left-invariant metric with their conserved quantities, Hamilton's cigar as a steady soliton, the neck against the bells, the entropy of a Gaussian and the thin balls that no local collapsing forbids).
 - `SpaceLean/ReferencePoints.lean` — the Reference Points of the textbook (⚓ on the pages, the map on page 43): one
   theorem `RP_NN_k` for the Reference Point `NN.k`, proved from the lemmas of the other files, so that `lake build`
   checks the whole list in one place. `../tools/refpoints.py` checks that the pages and this file agree.
