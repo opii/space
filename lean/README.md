@@ -5,7 +5,7 @@ Small statements from the site **space**, checked by Lean 4 against Mathlib, plu
 - `SpaceLean/` — verified examples used on the pages (twelve pentagons, Steiner networks, Plateau's angle, the Fisher
   information of a coin and the curvature −1/2 of the normal distributions, Euler's identity, quaternion rotations, the Cauchy formula, ζ(2) = π²/6, reflections and
   spin, comparison geometry, parallel transport by mirrors, crystal defects, hyperbolic mirrors and Born–Oppenheimer,
-  the innermost orbit of a Kerr black hole, its horizons, its ergosurface and the rigid turning of its horizon,
+  the innermost orbit of a Kerr black hole with its energy, the clock of its disc and the turn of a gyroscope in orbit, its horizons, its ergosurface and the rigid turning of its horizon,
   mirrors before points: the codimension ladder, the ε-ball, the mirrors of
   colour and the Planck length, forces as curvature: Jacobi's metric with Kepler's three signs, Raychaudhuri's
   focusing, the optical metric and the Lorentz force from five dimensions, epicycles and epispheres: the curves and

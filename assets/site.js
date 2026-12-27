@@ -188,7 +188,7 @@
           keys: { en: 'Einstein\'s equation · Schwarzschild\'s solution · Birkhoff\'s theorem · horizon · Eddington–Finkelstein · effective potential · innermost stable orbit · perihelion of Mercury · Lindstedt–Poincaré · photon sphere · shadow · bending of light · tides · Kretschmann · Kerr\'s metric · ergosurface · frame dragging · Weyl scalar', sr: 'Ајнштајнова једначина · Шварцшилдово решење · Биркхофова теорема · хоризонт · Едингтон–Финкелстајн · ефективни потенцијал · последња стабилна орбита · Меркуров перихел · Линдстет–Поенкаре · фотонска сфера · сенка · скретање светлости · плима · Кречман · Керова метрика · ергоповрш · повлачење референтног система · Вејлов скалар' } },
         { file: '12_pulsars_kerr_observables.html', chapter: 'relativity', emoji: '⚡', hue: 205,
           en: 'Pulsars & Kerr Observables', sr: 'Пулсари и Керове опсервабле',
-          keys: { en: 'ISCO · Lense–Thirring · pulsar timing', sr: 'ISCO · Ленсе–Тиринг · тајминг пулсара' } },
+          keys: { en: 'last stable orbit · energy given up · iron line · Liouville\'s theorem · pulsar timing · Shapiro delay · Hulse–Taylor pulsar · double pulsar · geodetic precession · Lense–Thirring · shadow of M87*', sr: 'последња стабилна орбита · предата енергија · линија гвожђа · Лиувилова теорема · тајминг пулсара · Шапирово кашњење · пулсар Халса и Тејлора · двоструки пулсар · геодетска прецесија · Ленсе–Тиринг · сенка M87*' } },
         // quantum
         { file: '20_qm_map.html', chapter: 'quantum', emoji: '🗺️', hue: 200,
           en: 'Map of Quantum Mechanics (Gustafson & Sigal)', sr: 'Мапа квантне механике (Густафсон и Сигал)',

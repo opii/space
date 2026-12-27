@@ -544,9 +544,32 @@ theorem isco_extremal : iscoPro 1 = 1 ∧ iscoRetro 1 = 9 := by
 
 `isco_schwarzschild` says that without spin both orbits sit at $6$, the Schwarzschild value, and `isco_extremal` that at maximal spin the prograde orbit comes in to $1$ while the retrograde one moves out to $9$. The formula sees the spin only through $a_*^2$ and the symmetric sum $(1 + a_*)^{1/3} + (1 - a_*)^{1/3}$, so reversing the spin changes nothing (`isco_neg`): the two orbits are told apart by the sign in front of the root, and the table of page 12 only labels the retrograde one by a negative $a_*$. Lean checks here the arithmetic of cube roots and square roots; deriving the formula from the geodesics of the Kerr metric needs Lorentzian geometry, which Mathlib does not have yet.
 
-> 💡 **Worked example**: at $a_* = 1$ we get $Z_1 = 1 + 0 = 1$ and $Z_2 = \sqrt{3 + 1} = 2$, the root is $\sqrt{(3 - 1)(3 + 1 + 4)} = \sqrt{16} = 4$, so $r_- = 5 - 4 = 1$ and $r_+ = 5 + 4 = 9$. Sanity check: for $a_* = 0.5$ a calculator gives $Z_1 \approx 2.761$, $Z_2 \approx 2.894$ and $r_- \approx 4.233$, the value $4.23$ in the table of page 12.
+> 💡 **Worked example**: at $a_* = 1$ we get $Z_1 = 1 + 0 = 1$ and $Z_2 = \sqrt{3 + 1} = 2$, the root is $\sqrt{(3 - 1)(3 + 1 + 4)} = \sqrt{16} = 4$, so $r_- = 5 - 4 = 1$ and $r_+ = 5 + 4 = 9$. Sanity check: for $a_* = 0.5$ a calculator gives $Z_1 \approx 2.761$, $Z_2 \approx 2.894$ and $r_- \approx 4.233$, the value $4.233$ in the table of page 12.
 
 > 💡 **Hint**: the root vanishes only for $Z_1 = 3$, that is, without spin; spin is what splits the single orbit at $6$ into a prograde and a retrograde one.
+
+The third part of the file checks the algebra of the circular orbits of page 12, in units $G = M = c = 1$ and with $x = \sqrt{r}$:
+
+```lean
+theorem circular_orbit {x a : ℝ} (h : x ^ 3 + a ≠ 0) :
+    (x ^ 6 - a ^ 2) * (1 / (x ^ 3 + a)) ^ 2 + 2 * a * (1 / (x ^ 3 + a)) - 1 = 0
+
+theorem isco_energy {x a : ℝ} (hx : x ≠ 0) (hD : x ^ 3 - 3 * x + 2 * a ≠ 0)
+    (h : x ^ 4 - 6 * x ^ 2 + 8 * a * x - 3 * a ^ 2 = 0) :
+    (x ^ 3 - 2 * x + a) ^ 2 / (x ^ 3 * (x ^ 3 - 3 * x + 2 * a)) = 1 - 2 / (3 * x ^ 2)
+
+theorem efficiency_bounds {E : ℝ} (hE : 0 < E) :
+    (E ^ 2 = 8 / 9 → 0.057 < 1 - E ∧ 1 - E < 0.058)
+      ∧ (E ^ 2 = 1 / 3 → 0.422 < 1 - E ∧ 1 - E < 0.423)
+      ∧ (E ^ 2 = 25 / 27 → 0.037 < 1 - E ∧ 1 - E < 0.038)
+
+theorem geodetic_first_order {u : ℝ} (h0 : 0 ≤ u) (h1 : u ≤ 1 / 6) :
+    3 * u / 2 ≤ 1 - √(1 - 3 * u) ∧ 1 - √(1 - 3 * u) ≤ 3 * u / 2 + 9 * u ^ 2 / 4
+```
+
+`circular_orbit` is the equation of the circular geodesics for the angular velocity $\frac{1}{x^3 + a}$. `isco_energy` turns the quartic of the last stable orbit into $E^2 = 1 - \frac{2}{3r}$, and `efficiency_bounds` reads off the three shares of the rest energy, $5.7\,\%$, $42.3\,\%$ and $3.8\,\%$. `clock_rate` is the clock of the orbiting matter, which gives the red end of the iron line, and `gyroscope_frequency` with `geodetic_first_order` gives the turn $2\pi\big(1 - \sqrt{1 - 3u}\big)$ of a gyroscope per orbit, $u = \frac{GM}{c^2r}$, between $3\pi u$ and $3\pi u + \frac92\pi u^2$. `isco_quartic` checks that the three radii of `isco_schwarzschild` and `isco_extremal` solve the quartic; that the closed formula solves it for every spin is not formalized.
+
+> 💡 **Worked example**: without spin $x^2 = 6$ and the quartic reads $36 - 36 = 0$; then `isco_energy` gives $E^2 = 1 - \frac{2}{18} = \frac89$, and $1 - \sqrt{8/9} = 0.0572$ lies between the bounds $0.057$ and $0.058$ of `efficiency_bounds`. Sanity check from page 11: $E^2 = \frac89$ is the energy of Schwarzschild's last stable orbit (§3.V, `Schwarzschild.isco_energy`).
 
 ### K. Mirrors Before Points: the Ladder, the ε-Ball and Colour (page 62)
 [Page 62](62_quantum_first_mirrors_fields_gravity.html) starts geometry from mirrors instead of points and asks how far this reading carries into physics. From [`QuantumFirst.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QuantumFirst.lean):
@@ -1855,9 +1878,32 @@ theorem isco_extremal : iscoPro 1 = 1 ∧ iscoRetro 1 = 9 := by
 
 `isco_schwarzschild` каже да без спина обе орбите леже на $6$, што је Шварцшилдова вредност, а `isco_extremal` да при највећем спину проградна орбита силази на $1$, док се ретроградна удаљава на $9$. Формула види спин само кроз $a_*^2$ и симетрични збир $(1 + a_*)^{1/3} + (1 - a_*)^{1/3}$, па обртање спина ништа не мења (`isco_neg`): две орбите разликује знак испред корена, а табела странице 12 само означава ретроградну негативним $a_*$. Lean овде проверава рачун са кубним и квадратним коренима; извођење формуле из геодезијских линија Керове метрике тражи Лоренцову геометрију, коју Mathlib још нема.
 
-> 💡 **Решен пример**: за $a_* = 1$ добијамо $Z_1 = 1 + 0 = 1$ и $Z_2 = \sqrt{3 + 1} = 2$, корен је $\sqrt{(3 - 1)(3 + 1 + 4)} = \sqrt{16} = 4$, па је $r_- = 5 - 4 = 1$ и $r_+ = 5 + 4 = 9$. Провера: за $a_* = 0.5$ калкулатор даје $Z_1 \approx 2.761$, $Z_2 \approx 2.894$ и $r_- \approx 4.233$, вредност $4.23$ из табеле странице 12.
+> 💡 **Решен пример**: за $a_* = 1$ добијамо $Z_1 = 1 + 0 = 1$ и $Z_2 = \sqrt{3 + 1} = 2$, корен је $\sqrt{(3 - 1)(3 + 1 + 4)} = \sqrt{16} = 4$, па је $r_- = 5 - 4 = 1$ и $r_+ = 5 + 4 = 9$. Провера: за $a_* = 0.5$ калкулатор даје $Z_1 \approx 2.761$, $Z_2 \approx 2.894$ и $r_- \approx 4.233$, вредност $4.233$ из табеле странице 12.
 
 > 💡 **Савет**: корен ишчезава само за $Z_1 = 3$, то јест без спина; спин је оно што једину орбиту на $6$ раздваја на проградну и ретроградну.
+
+Трећи део датотеке проверава алгебру кружних орбита са странице 12, у јединицама $G = M = c = 1$ и уз $x = \sqrt{r}$:
+
+```lean
+theorem circular_orbit {x a : ℝ} (h : x ^ 3 + a ≠ 0) :
+    (x ^ 6 - a ^ 2) * (1 / (x ^ 3 + a)) ^ 2 + 2 * a * (1 / (x ^ 3 + a)) - 1 = 0
+
+theorem isco_energy {x a : ℝ} (hx : x ≠ 0) (hD : x ^ 3 - 3 * x + 2 * a ≠ 0)
+    (h : x ^ 4 - 6 * x ^ 2 + 8 * a * x - 3 * a ^ 2 = 0) :
+    (x ^ 3 - 2 * x + a) ^ 2 / (x ^ 3 * (x ^ 3 - 3 * x + 2 * a)) = 1 - 2 / (3 * x ^ 2)
+
+theorem efficiency_bounds {E : ℝ} (hE : 0 < E) :
+    (E ^ 2 = 8 / 9 → 0.057 < 1 - E ∧ 1 - E < 0.058)
+      ∧ (E ^ 2 = 1 / 3 → 0.422 < 1 - E ∧ 1 - E < 0.423)
+      ∧ (E ^ 2 = 25 / 27 → 0.037 < 1 - E ∧ 1 - E < 0.038)
+
+theorem geodetic_first_order {u : ℝ} (h0 : 0 ≤ u) (h1 : u ≤ 1 / 6) :
+    3 * u / 2 ≤ 1 - √(1 - 3 * u) ∧ 1 - √(1 - 3 * u) ≤ 3 * u / 2 + 9 * u ^ 2 / 4
+```
+
+`circular_orbit` је једначина кружних геодезијских за угаону брзину $\frac{1}{x^3 + a}$. `isco_energy` претвара једначину четвртог степена последње стабилне орбите у $E^2 = 1 - \frac{2}{3r}$, а `efficiency_bounds` из тога чита три удела енергије мировања, $5.7\,\%$, $42.3\,\%$ и $3.8\,\%$. `clock_rate` је часовник материје на орбити, који даје црвени крај линије гвожђа, а `gyroscope_frequency` са `geodetic_first_order` даје заокрет $2\pi\big(1 - \sqrt{1 - 3u}\big)$ жироскопа по орбити, $u = \frac{GM}{c^2r}$, између $3\pi u$ и $3\pi u + \frac92\pi u^2$. `isco_quartic` проверава да три полупречника из `isco_schwarzschild` и `isco_extremal` решавају ту једначину; да је затворена формула решава за сваки спин није формализовано.
+
+> 💡 **Решен пример**: без спина је $x^2 = 6$ и једначина четвртог степена гласи $36 - 36 = 0$; тада `isco_energy` даје $E^2 = 1 - \frac{2}{18} = \frac89$, а $1 - \sqrt{8/9} = 0.0572$ лежи између граница $0.057$ и $0.058$ из `efficiency_bounds`. Провера са странице 11: $E^2 = \frac89$ је енергија Шварцшилдове последње стабилне орбите (§3.Т, `Schwarzschild.isco_energy`).
 
 ### Ј. Огледала пре тачака: лествица, ε-лопта и боја (страница 62)
 [Страница 62](62_quantum_first_mirrors_fields_gravity.html) полази у геометрију од огледала уместо од тачака и пита докле такво читање досеже у физику. Из датотеке [`QuantumFirst.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QuantumFirst.lean):

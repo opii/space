@@ -13,6 +13,13 @@ horizons (`horizons`); the surface `g_tt = 0` lies outside the outer horizon and
 (`ergosurface`); on a horizon the rate at which frames are dragged is the same at every latitude
 (`horizon_rigid`); and the real and the imaginary part of `1/(r - i u)³` are the two parts of the Weyl scalar
 `Ψ₂ = -(r_s/2)/(r - i a cos θ)³` (`psi2_parts`).
+
+The third part, for page 12, is about the circular orbits of the equatorial plane, in units `G = M = c = 1` and
+with `x = √r`: the angular velocity `1/(x³ + a)` solves their equation (`circular_orbit`); the clock of the
+orbiting matter gives the ratio of energies seen along the axis (`clock_rate`); on the last stable orbit the
+energy satisfies `E² = 1 - 2/(3r)` (`isco_energy`), which gives the shares 5.7 %, 42.3 % and 3.8 % of the rest
+energy (`isco_quartic`, `efficiency_bounds`); and a gyroscope on a circular orbit of Schwarzschild's metric
+turns against the stars by `2π(1 - √(1 - 3GM/(c²r)))` per orbit (`gyroscope_frequency`, `geodetic_first_order`).
 -/
 
 open Real
@@ -149,5 +156,82 @@ theorem psi2_parts {r u : ℝ} (h : r ≠ 0 ∨ u ≠ 0) :
       rw [h0, mul_zero] at hprod
       exact hne hprod.symm)))]
   ring
+
+/-! ## Circular orbits of the equatorial plane: the frequency, the clock, the energy, the gyroscope (page 12)
+
+Units `G = M = c = 1`; `x = √r`, and the spin `a` is positive when the orbit turns with the hole. -/
+
+/-- The angular velocity `Ω = 1/(x³ + a)` solves the equation of the circular geodesics,
+`(r³ - a²) Ω² + 2aΩ - 1 = 0`. -/
+theorem circular_orbit {x a : ℝ} (h : x ^ 3 + a ≠ 0) :
+    (x ^ 6 - a ^ 2) * (1 / (x ^ 3 + a)) ^ 2 + 2 * a * (1 / (x ^ 3 + a)) - 1 = 0 := by
+  field_simp
+  ring
+
+/-- The clock of the orbiting matter: `-g(u, u)/(u^t)²` for `u = u^t (∂_t + Ω ∂_φ)` in Kerr's metric
+(`g_tt = -(1 - 2/r)`, `g_tφ = -2a/r`, `g_φφ = r² + a² + 2a²/r`). Its square root is the ratio of the observed
+and the emitted energy of a photon that leaves along the axis. -/
+theorem clock_rate {x a : ℝ} (hx : x ≠ 0) (h : x ^ 3 + a ≠ 0) :
+    (1 - 2 / x ^ 2) + 2 * (1 / (x ^ 3 + a)) * (2 * a / x ^ 2)
+        - (1 / (x ^ 3 + a)) ^ 2 * (x ^ 4 + a ^ 2 + 2 * a ^ 2 / x ^ 2)
+      = x ^ 3 * (x ^ 3 - 3 * x + 2 * a) / (x ^ 3 + a) ^ 2 := by
+  field_simp
+  ring
+
+/-- On the last stable orbit, where `x⁴ - 6x² + 8ax - 3a² = 0`, the energy per unit of rest energy
+satisfies `E² = 1 - 2/(3r)`. -/
+theorem isco_energy {x a : ℝ} (hx : x ≠ 0) (hD : x ^ 3 - 3 * x + 2 * a ≠ 0)
+    (h : x ^ 4 - 6 * x ^ 2 + 8 * a * x - 3 * a ^ 2 = 0) :
+    (x ^ 3 - 2 * x + a) ^ 2 / (x ^ 3 * (x ^ 3 - 3 * x + 2 * a)) = 1 - 2 / (3 * x ^ 2) := by
+  have hden : x ^ 3 * (x ^ 3 - 3 * x + 2 * a) ≠ 0 := mul_ne_zero (pow_ne_zero 3 hx) hD
+  have hrhs : (1 - 2 / (3 * x ^ 2)) * (x ^ 3 * (x ^ 3 - 3 * x + 2 * a))
+      = (3 * x ^ 2 - 2) * x * (x ^ 3 - 3 * x + 2 * a) / 3 := by
+    field_simp
+  rw [div_eq_iff hden, hrhs]
+  linear_combination (-1 / 3 : ℝ) * h
+
+/-- The quartic of the last stable orbit holds at the three orbits that every textbook quotes:
+`r = 6` without spin, `r = 1` at the greatest spin and `r = 9` against it. -/
+theorem isco_quartic :
+    (∀ x : ℝ, x ^ 2 = 6 → x ^ 4 - 6 * x ^ 2 + 8 * 0 * x - 3 * (0 : ℝ) ^ 2 = 0)
+      ∧ ((1 : ℝ) ^ 4 - 6 * 1 ^ 2 + 8 * 1 * 1 - 3 * 1 ^ 2 = 0)
+      ∧ ((3 : ℝ) ^ 4 - 6 * 3 ^ 2 + 8 * (-1) * 3 - 3 * (-1) ^ 2 = 0) := by
+  refine ⟨fun x hx => ?_, by norm_num, by norm_num⟩
+  have h4 : x ^ 4 = (x ^ 2) ^ 2 := by ring
+  rw [h4, hx]
+  norm_num
+
+/-- The share `1 - E` of the rest energy given up on the way to the last stable orbit: 5.7 % without spin
+(`E² = 8/9`), 42.3 % at the greatest spin (`E² = 1/3`), 3.8 % against it (`E² = 25/27`). -/
+theorem efficiency_bounds {E : ℝ} (hE : 0 < E) :
+    (E ^ 2 = 8 / 9 → 0.057 < 1 - E ∧ 1 - E < 0.058)
+      ∧ (E ^ 2 = 1 / 3 → 0.422 < 1 - E ∧ 1 - E < 0.423)
+      ∧ (E ^ 2 = 25 / 27 → 0.037 < 1 - E ∧ 1 - E < 0.038) := by
+  refine ⟨fun h => ⟨?_, ?_⟩, fun h => ⟨?_, ?_⟩, fun h => ⟨?_, ?_⟩⟩ <;> nlinarith
+
+/-- Parallel transport of a vector along the circular orbit `r` of Schwarzschild's metric: its radial
+component obeys `S'' = -(1/r³) S` in the proper time of the orbit, because
+`(u^t)² (1/r⁴ - (1 - 2/r)/r³) = -1/r³` with `(u^t)² = 1/(1 - 3/r)`. -/
+theorem gyroscope_frequency {r : ℝ} (hr : r ≠ 0) (h3 : r ≠ 3) :
+    1 / (1 - 3 / r) * (1 / r ^ 4 - (1 - 2 / r) / r ^ 3) = -(1 / r ^ 3) := by
+  have h : r - 3 ≠ 0 := sub_ne_zero.mpr h3
+  field_simp
+  ring
+
+/-- The turn of a gyroscope per orbit is `2π (1 - √(1 - 3u))` with `u = GM/(c² r)`: more than the first
+order `3πu`, by at most `(9/2)πu²` while `u ≤ 1/6`. -/
+theorem geodetic_first_order {u : ℝ} (h0 : 0 ≤ u) (h1 : u ≤ 1 / 6) :
+    3 * u / 2 ≤ 1 - √(1 - 3 * u) ∧ 1 - √(1 - 3 * u) ≤ 3 * u / 2 + 9 * u ^ 2 / 4 := by
+  have hu : 0 ≤ u * (1 / 6 - u) := mul_nonneg h0 (sub_nonneg.mpr h1)
+  constructor
+  · have : √(1 - 3 * u) ≤ 1 - 3 * u / 2 :=
+      Real.sqrt_le_iff.mpr ⟨by linarith, by nlinarith [sq_nonneg u]⟩
+    linarith
+  · have hp : 0 ≤ 1 - 3 * u / 2 - 9 * u ^ 2 / 4 := by nlinarith
+    have hq : 0 ≤ 9 / 4 - 27 * u / 4 - 81 * u ^ 2 / 16 := by nlinarith
+    have : 1 - 3 * u / 2 - 9 * u ^ 2 / 4 ≤ √(1 - 3 * u) := by
+      calc 1 - 3 * u / 2 - 9 * u ^ 2 / 4 = √((1 - 3 * u / 2 - 9 * u ^ 2 / 4) ^ 2) := (Real.sqrt_sq hp).symm
+        _ ≤ √(1 - 3 * u) := Real.sqrt_le_sqrt (by nlinarith [mul_nonneg (sq_nonneg u) hq])
+    linarith
 
 end Kerr
