@@ -22,4 +22,5 @@ import SpaceLean.GaussBonnet
 import SpaceLean.Lagrange
 import SpaceLean.Hamilton
 import SpaceLean.Schwarzschild
+import SpaceLean.FineStructure
 import SpaceLean.ReferencePoints

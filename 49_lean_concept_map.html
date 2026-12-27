@@ -287,7 +287,7 @@ In words: every zero of ζ other than the trivial zeros $-2, -4, -6, \dots$ has 
 
 ## 🛠️ 3. Small Theorems Proved for This Site
 
-The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds twenty-five short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-27. In the other direction, every lesson of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
+The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds twenty-six short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-27. In the other direction, every lesson of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
 
 ### A. Twelve Pentagons and the Soccer Ball (pages 44 and 46)
 Besides the theorem of §1, used on [page 44](44_mapping_sphere_s2.html) and [page 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) checks the soccer ball:
@@ -1262,6 +1262,47 @@ The last four statements are Kerr's metric. `horizons` factors $\Delta = r^2 - r
 
 > 💡 **Hint**: Lean checks here the calculus and the algebra that remain once the geometry has been reduced to functions of one variable. That the two metrics solve Einstein's equation is not checked: Mathlib has no Lorentzian metric and no curvature tensor (§4.A), so the script of the figures of page 11 recomputes their Ricci tensors numerically, and the page cites Birkhoff's theorem and the theorems of uniqueness.
 
+### W. Two Angular Momenta, One Formula: Spin–Orbit Coupling and the Fine Structure (page 13)
+
+[Page 13](13_spin_orbit_coupling.html) derives the splitting of the levels of hydrogen by the spin of the electron. Its algebra is in [`FineStructure.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/FineStructure.lean). On the states of total angular momentum $j$ the product $\mathbf{L}\cdot\mathbf{S}$ has the value `ls`, in units of $\hbar^2$, and the three corrections of the order $\alpha^4m_ec^2$ add up to a formula in $n$ and $j$:
+
+$$\frac{\mathbf{L}\cdot\mathbf{S}}{\hbar^2} = \frac12\Big[j(j+1) - l(l+1) - \frac34\Big], \qquad \Delta E_{nj} = -\frac{\alpha^4m_ec^2}{2n^4}\Big(\frac{n}{j + \frac12} - \frac34\Big)$$
+
+```lean
+noncomputable def ls (j l : ℝ) : ℝ := (j * (j + 1) - l * (l + 1) - 3 / 4) / 2
+
+theorem ls_plus (l : ℝ) : ls (l + 1 / 2) l = l / 2
+
+theorem ls_minus (l : ℝ) : ls (l - 1 / 2) l = -(l + 1) / 2
+
+theorem centre_of_gravity (l : ℝ) :
+    (2 * (l + 1 / 2) + 1) * ls (l + 1 / 2) l + (2 * (l - 1 / 2) + 1) * ls (l - 1 / 2) l = 0
+
+theorem fine_plus {n l : ℝ} (hn : n ≠ 0) (hl : 0 < l) :
+    kinetic n l + spinOrbit n l (l + 1 / 2) = fine n (l + 1 / 2)
+
+theorem fine_minus {n l : ℝ} (hn : n ≠ 0) (hl : 0 < l) :
+    kinetic n l + spinOrbit n l (l - 1 / 2) = fine n (l - 1 / 2)
+
+theorem fine_s_state {n : ℝ} (hn : n ≠ 0) : kinetic n 0 + darwin n = fine n (1 / 2)
+
+theorem interval_2p {α : ℝ} (h1 : 1 / 137.036 < α) (h2 : α < 1 / 137.035) :
+    45.28 < α ^ 4 * 510998.95 * 1000000 / 32 ∧ α ^ 4 * 510998.95 * 1000000 / 32 < 45.29
+
+theorem thomas_rate {β γ : ℝ} (hγ : 0 < γ) (h : γ ^ 2 * (1 - β ^ 2) = 1) :
+    γ ^ 2 * β ^ 2 / (γ + 1) = γ - 1
+
+theorem thomas_half {β γ : ℝ} (hγ : 1 ≤ γ) (h : γ ^ 2 * (1 - β ^ 2) = 1) :
+    β ^ 2 / 2 ≤ γ - 1 ∧ γ - 1 ≤ γ ^ 2 * β ^ 2 / 2
+
+theorem oscillator_closure (M : ℕ) :
+    3 * ∑ N ∈ Finset.range (M + 1), (N + 1) * (N + 2) = (M + 1) * (M + 2) * (M + 3)
+```
+
+`ls_plus` and `ls_minus` are the two values $\frac{l}{2}$ and $-\frac{l+1}{2}$, and `centre_of_gravity` says that the $2j + 1$ states of the two levels, weighted by their shifts, sum to zero. `kinetic`, `spinOrbit` and `darwin` are the three corrections in units of $\alpha^4m_ec^2$; `fine_plus`, `fine_minus` and `fine_s_state` prove that their sum is `fine`, which depends on $n$ and $j$ only. `interval_2p` bounds the interval of the level $2p$ of hydrogen between $45.28$ and $45.29$ μeV. `thomas_rate` and `thomas_half` are the exact rate of the Thomas turn on a circle and its half; the rotation itself is [`RP_55_1`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean). `oscillator_closure` counts the states of the oscillator in space, from which page 13 reads the magic numbers of nuclei. Lean checks the algebra; Dirac's equation and the means of $r^{-3}$ in hydrogen are not formalized, because Mathlib has no hydrogen atom.
+
+> 💡 **Worked example**: for $l = 1$, `ls_plus` gives $\frac12$ and `ls_minus` gives $-1$; the level $j = \frac32$ has $4$ states and $j = \frac12$ has $2$, and $4\cdot\frac12 + 2\cdot(-1) = 0$. In units of $\alpha^4m_ec^2$ the level $2p_{3/2}$ gets $-\frac{7}{384} + \frac{1}{96} = -\frac{1}{128}$ and $2p_{1/2}$ gets $-\frac{7}{384} - \frac{1}{48} = -\frac{5}{128}$ (`level_two`). Sanity check: the difference is $\frac{1}{32}$, and $\frac{1449.0}{32} = 45.28$ μeV.
+
 ---
 
 ## 🚧 4. The Frontier: What Is Not Formalized Yet
@@ -1621,7 +1662,7 @@ example : RiemannHypothesis ↔
 
 ## 🛠️ 3. Мале теореме доказане за овај сајт
 
-Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи двадесет пет кратких Lean датотека, а све оне исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 27. децембра 2026. У супротном смеру, свака лекција овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
+Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи двадесет шест кратких Lean датотека, а све оне исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 27. децембра 2026. У супротном смеру, свака лекција овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
 
 ### А. Дванаест петоуглова и фудбалска лопта (странице 44 и 46)
 Поред теореме из §1, коришћене на [страници 44](44_mapping_sphere_s2.html) и [страници 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) проверава фудбалску лопту:
@@ -2595,6 +2636,47 @@ $$\Big(A - \alpha - 3\mu A^2\big(1 + \tfrac{e^2}{2}\big)\Big) + Ae\,\big(1 - \om
 > 💡 **Решен пример**: `circular_energy` за $x = 6$: $\ell^2 = \frac{36}{9} = 4$ и $\frac{E^2}{c^4} = \frac{2\cdot25}{6\cdot9} = \frac{25}{27}$, па је $E = 0.962\,c^2$. Провера: директно из `V`, $1 + \frac{2V}{c^2} = 1 - \frac16 + \frac{4}{36} - \frac{4}{216} = \frac{25}{27}$; то је орбита за $\ell = 2$ на првој слици странице 11.
 
 > 💡 **Савет**: Lean овде проверава анализу и алгебру које остају када се геометрија сведе на функције једне променљиве. Да две метрике решавају Ајнштајнову једначину није проверено: Mathlib нема ни Лоренцову метрику ни тензор кривине (§4.А), па скрипта слика странице 11 њихове Ричијеве тензоре поново рачуна нумерички, а страница наводи Биркхофову теорему и теореме јединствености.
+
+### Ћ. Два момента импулса, једна формула: спин–орбитна спрега и фина структура (страница 13)
+
+[Страница 13](13_spin_orbit_coupling.html) изводи цепање нивоа водоника спином електрона. Њена алгебра је у датотеци [`FineStructure.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/FineStructure.lean). На стањима укупног момента импулса $j$ производ $\mathbf{L}\cdot\mathbf{S}$ има вредност `ls`, у јединицама $\hbar^2$, а три поправке реда $\alpha^4m_ec^2$ сабирају се у формулу по $n$ и $j$:
+
+$$\frac{\mathbf{L}\cdot\mathbf{S}}{\hbar^2} = \frac12\Big[j(j+1) - l(l+1) - \frac34\Big], \qquad \Delta E_{nj} = -\frac{\alpha^4m_ec^2}{2n^4}\Big(\frac{n}{j + \frac12} - \frac34\Big)$$
+
+```lean
+noncomputable def ls (j l : ℝ) : ℝ := (j * (j + 1) - l * (l + 1) - 3 / 4) / 2
+
+theorem ls_plus (l : ℝ) : ls (l + 1 / 2) l = l / 2
+
+theorem ls_minus (l : ℝ) : ls (l - 1 / 2) l = -(l + 1) / 2
+
+theorem centre_of_gravity (l : ℝ) :
+    (2 * (l + 1 / 2) + 1) * ls (l + 1 / 2) l + (2 * (l - 1 / 2) + 1) * ls (l - 1 / 2) l = 0
+
+theorem fine_plus {n l : ℝ} (hn : n ≠ 0) (hl : 0 < l) :
+    kinetic n l + spinOrbit n l (l + 1 / 2) = fine n (l + 1 / 2)
+
+theorem fine_minus {n l : ℝ} (hn : n ≠ 0) (hl : 0 < l) :
+    kinetic n l + spinOrbit n l (l - 1 / 2) = fine n (l - 1 / 2)
+
+theorem fine_s_state {n : ℝ} (hn : n ≠ 0) : kinetic n 0 + darwin n = fine n (1 / 2)
+
+theorem interval_2p {α : ℝ} (h1 : 1 / 137.036 < α) (h2 : α < 1 / 137.035) :
+    45.28 < α ^ 4 * 510998.95 * 1000000 / 32 ∧ α ^ 4 * 510998.95 * 1000000 / 32 < 45.29
+
+theorem thomas_rate {β γ : ℝ} (hγ : 0 < γ) (h : γ ^ 2 * (1 - β ^ 2) = 1) :
+    γ ^ 2 * β ^ 2 / (γ + 1) = γ - 1
+
+theorem thomas_half {β γ : ℝ} (hγ : 1 ≤ γ) (h : γ ^ 2 * (1 - β ^ 2) = 1) :
+    β ^ 2 / 2 ≤ γ - 1 ∧ γ - 1 ≤ γ ^ 2 * β ^ 2 / 2
+
+theorem oscillator_closure (M : ℕ) :
+    3 * ∑ N ∈ Finset.range (M + 1), (N + 1) * (N + 2) = (M + 1) * (M + 2) * (M + 3)
+```
+
+`ls_plus` и `ls_minus` су две вредности $\frac{l}{2}$ и $-\frac{l+1}{2}$, а `centre_of_gravity` каже да $2j + 1$ стања два нивоа, помножена својим помацима, дају у збиру нулу. `kinetic`, `spinOrbit` и `darwin` су три поправке у јединицама $\alpha^4m_ec^2$; `fine_plus`, `fine_minus` и `fine_s_state` доказују да је њихов збир `fine`, који зависи само од $n$ и $j$. `interval_2p` ограничава интервал нивоа $2p$ водоника између $45.28$ и $45.29$ μeV. `thomas_rate` и `thomas_half` су тачна стопа Томасовог заокрета на кружници и њена половина; сама ротација је [`RP_55_1`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean). `oscillator_closure` броји стања осцилатора у простору, из којих страница 13 чита магичне бројеве језгара. Lean проверава алгебру; Диракова једначина и средње вредности од $r^{-3}$ у водонику нису формализоване, јер Mathlib нема атом водоника.
+
+> 💡 **Решен пример**: за $l = 1$ `ls_plus` даје $\frac12$, а `ls_minus` даје $-1$; ниво $j = \frac32$ има $4$ стања, а $j = \frac12$ има $2$, и $4\cdot\frac12 + 2\cdot(-1) = 0$. У јединицама $\alpha^4m_ec^2$ ниво $2p_{3/2}$ добија $-\frac{7}{384} + \frac{1}{96} = -\frac{1}{128}$, а $2p_{1/2}$ добија $-\frac{7}{384} - \frac{1}{48} = -\frac{5}{128}$ (`level_two`). Провера: разлика је $\frac{1}{32}$, а $\frac{1449.0}{32} = 45.28$ μeV.
 
 ---
 
