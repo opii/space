@@ -287,7 +287,7 @@ In words: every zero of ζ other than the trivial zeros $-2, -4, -6, \dots$ has 
 
 ## 🛠️ 3. Small Theorems Proved for This Site
 
-The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds twenty-six short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-27. In the other direction, every lesson of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
+The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds twenty-seven short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-27. In the other direction, every lesson of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
 
 ### A. Twelve Pentagons and the Soccer Ball (pages 44 and 46)
 Besides the theorem of §1, used on [page 44](44_mapping_sphere_s2.html) and [page 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) checks the soccer ball:
@@ -1303,6 +1303,57 @@ theorem oscillator_closure (M : ℕ) :
 
 > 💡 **Worked example**: for $l = 1$, `ls_plus` gives $\frac12$ and `ls_minus` gives $-1$; the level $j = \frac32$ has $4$ states and $j = \frac12$ has $2$, and $4\cdot\frac12 + 2\cdot(-1) = 0$. In units of $\alpha^4m_ec^2$ the level $2p_{3/2}$ gets $-\frac{7}{384} + \frac{1}{96} = -\frac{1}{128}$ and $2p_{1/2}$ gets $-\frac{7}{384} - \frac{1}{48} = -\frac{5}{128}$ (`level_two`). Sanity check: the difference is $\frac{1}{32}$, and $\frac{1449.0}{32} = 45.28$ μeV.
 
+### X. A Molecule in Numbers: Swaps, Two Orbitals and the Fourth Root (page 19)
+
+[Page 19](19_many_particle_born_oppenheimer.html) computes the smallest molecule in the two steps of Born and Oppenheimer. Its algebra is in [`Molecule.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Molecule.lean). The two energies of an electron in the plane of two equal orbitals are the roots of one quadratic equation, and the motion of nuclei of the mass $\frac{1}{\varepsilon^4}$ in a well of the stiffness $k$ has the quantum $\varepsilon^2\sqrt{k}$:
+
+$$(h - E)^2 - (b - ES)^2 = 0 \iff E = \frac{h \pm b}{1 \pm S}, \qquad \sqrt{k\,\varepsilon^4} = \varepsilon^2\sqrt{k}$$
+
+```lean
+theorem slater_swap (a b c d : ℝ) : Matrix.det !![a, b; c, d] = -Matrix.det !![c, d; a, b]
+
+theorem slater_same_orbital (a b : ℝ) : Matrix.det !![a, a; b, b] = 0
+
+def swapCycle : Equiv.Perm (Fin 3) := Equiv.swap 0 1 * Equiv.swap 1 2
+
+theorem two_swaps_cycle :
+    swapCycle 0 = 1 ∧ swapCycle 1 = 2 ∧ swapCycle 2 = 0 ∧ swapCycle ^ 3 = 1 ∧
+    Equiv.Perm.sign swapCycle = 1
+
+theorem count_three (d : ℚ) :
+    d ^ 3 = d * (d + 1) * (d + 2) / 6 + d * (d - 1) * (d - 2) / 6 + 2 * (d * (d ^ 2 - 1) / 3)
+
+theorem exchange_gap (a b m₁ m₂ c : ℝ) :
+    (a + b - 2 * m₁ * m₂ + 2 * c ^ 2) - (a + b - 2 * m₁ * m₂ - 2 * c ^ 2) = 4 * c ^ 2 ∧
+    ((a + b - 2 * m₁ * m₂ + 2 * c ^ 2) + (a + b - 2 * m₁ * m₂ - 2 * c ^ 2)) / 2
+      = a + b - 2 * m₁ * m₂
+
+theorem lcao_roots (h b S E : ℝ) (h1 : 1 + S ≠ 0) (h2 : 1 - S ≠ 0) :
+    (h - E) ^ 2 - (b - E * S) ^ 2 = 0 ↔ E = (h + b) / (1 + S) ∨ E = (h - b) / (1 - S)
+
+theorem vib_quantum (k ε : ℝ) : Real.sqrt (k * ε ^ 4) = ε ^ 2 * Real.sqrt k
+
+theorem rotor_width_speed (ε R s : ℝ) (hε : ε ≠ 0) (hR : R ≠ 0) (hs : s ≠ 0) :
+    1 / (2 * (1 / ε ^ 4) * R ^ 2) = ε ^ 4 / (2 * R ^ 2) ∧
+    1 / (2 * (1 / ε ^ 4) * (ε ^ 2 * s)) = ε ^ 2 / (2 * s) ∧
+    ε ^ 2 * s / (2 * (1 / ε ^ 4)) = ε ^ 6 * s / 2
+
+theorem isotope (k R μ₁ μ₂ : ℝ) (hk : k ≠ 0) (hR : R ≠ 0) (h1 : μ₁ ≠ 0) (h2 : μ₂ ≠ 0) :
+    (k / μ₂) / (k / μ₁) = μ₁ / μ₂ ∧
+    (1 / (2 * μ₂ * R ^ 2)) / (1 / (2 * μ₁ * R ^ 2)) = μ₁ / μ₂
+
+theorem hydrogen_bo (x : ℝ) (hx : 0 < x) :
+    -1 / (2 * (1 + x)) - (-1 / 2 + x / 2) = -x ^ 2 / (2 * (1 + x))
+
+theorem hydrogen_bo_bound (x : ℝ) (hx : 0 < x) :
+    -(x ^ 2 / 2) ≤ -1 / (2 * (1 + x)) - (-1 / 2 + x / 2) ∧
+    -1 / (2 * (1 + x)) - (-1 / 2 + x / 2) ≤ 0
+```
+
+`slater_swap` and `slater_same_orbital` are the two properties of a Slater determinant of two orbitals: a swap of the particles changes its sign, and two equal orbitals give zero. `two_swaps_cycle` says that two swaps with a common particle make a cycle of order three, which is an even permutation; `count_three` counts the states of three particles in $d$ orbitals, and `exchange_gap` is the exchange term that separates the antisymmetric from the symmetric state. `lcao_roots` is the equation of two orbitals, `vib_quantum` and `rotor_width_speed` are the powers of $\varepsilon$ of the vibration, the rotation, the width and the speed, and `isotope` compares two isotopes on one curve. `hydrogen_bo` and `hydrogen_bo_bound` treat the hydrogen atom as a molecule with one nucleus: the value for a nucleus at rest together with the diagonal term misses the exact energy by less than $\frac{x^2}{2}$, $x = \frac{m}{M}$.
+
+> 💡 **Worked example**: for $d = 2$, `count_three` reads $8 = 4 + 0 + 4$: four symmetric states, no antisymmetric one and four of mixed symmetry. For the hydrogen atom $x = \frac{1}{1836.15}$, and `hydrogen_diagonal` puts the diagonal term between $7.40$ and $7.42$ meV. Sanity check: with $h = -\frac12 - J$, $b = -\frac{S}{2} - K$ the roots of `lcao_roots` are $-\frac12 - \frac{J \pm K}{1 \pm S}$ (`lcao_energy`), the two curves of page 19 without the repulsion $\frac1R$ of the protons.
+
 ---
 
 ## 🚧 4. The Frontier: What Is Not Formalized Yet
@@ -1662,7 +1713,7 @@ example : RiemannHypothesis ↔
 
 ## 🛠️ 3. Мале теореме доказане за овај сајт
 
-Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи двадесет шест кратких Lean датотека, а све оне исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 27. децембра 2026. У супротном смеру, свака лекција овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
+Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи двадесет седам кратких Lean датотека, а све оне исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 27. децембра 2026. У супротном смеру, свака лекција овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
 
 ### А. Дванаест петоуглова и фудбалска лопта (странице 44 и 46)
 Поред теореме из §1, коришћене на [страници 44](44_mapping_sphere_s2.html) и [страници 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) проверава фудбалску лопту:
@@ -2677,6 +2728,57 @@ theorem oscillator_closure (M : ℕ) :
 `ls_plus` и `ls_minus` су две вредности $\frac{l}{2}$ и $-\frac{l+1}{2}$, а `centre_of_gravity` каже да $2j + 1$ стања два нивоа, помножена својим помацима, дају у збиру нулу. `kinetic`, `spinOrbit` и `darwin` су три поправке у јединицама $\alpha^4m_ec^2$; `fine_plus`, `fine_minus` и `fine_s_state` доказују да је њихов збир `fine`, који зависи само од $n$ и $j$. `interval_2p` ограничава интервал нивоа $2p$ водоника између $45.28$ и $45.29$ μeV. `thomas_rate` и `thomas_half` су тачна стопа Томасовог заокрета на кружници и њена половина; сама ротација је [`RP_55_1`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean). `oscillator_closure` броји стања осцилатора у простору, из којих страница 13 чита магичне бројеве језгара. Lean проверава алгебру; Диракова једначина и средње вредности од $r^{-3}$ у водонику нису формализоване, јер Mathlib нема атом водоника.
 
 > 💡 **Решен пример**: за $l = 1$ `ls_plus` даје $\frac12$, а `ls_minus` даје $-1$; ниво $j = \frac32$ има $4$ стања, а $j = \frac12$ има $2$, и $4\cdot\frac12 + 2\cdot(-1) = 0$. У јединицама $\alpha^4m_ec^2$ ниво $2p_{3/2}$ добија $-\frac{7}{384} + \frac{1}{96} = -\frac{1}{128}$, а $2p_{1/2}$ добија $-\frac{7}{384} - \frac{1}{48} = -\frac{5}{128}$ (`level_two`). Провера: разлика је $\frac{1}{32}$, а $\frac{1449.0}{32} = 45.28$ μeV.
+
+### У. Молекул у бројевима: замене, две орбитале и четврти корен (страница 19)
+
+[Страница 19](19_many_particle_born_oppenheimer.html) рачуна најмањи молекул у два корака Борна и Опенхајмера. Њена алгебра је у датотеци [`Molecule.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Molecule.lean). Две енергије електрона у равни две једнаке орбитале су корени једне квадратне једначине, а кретање језгара масе $\frac{1}{\varepsilon^4}$ у јами крутости $k$ има квант $\varepsilon^2\sqrt{k}$:
+
+$$(h - E)^2 - (b - ES)^2 = 0 \iff E = \frac{h \pm b}{1 \pm S}, \qquad \sqrt{k\,\varepsilon^4} = \varepsilon^2\sqrt{k}$$
+
+```lean
+theorem slater_swap (a b c d : ℝ) : Matrix.det !![a, b; c, d] = -Matrix.det !![c, d; a, b]
+
+theorem slater_same_orbital (a b : ℝ) : Matrix.det !![a, a; b, b] = 0
+
+def swapCycle : Equiv.Perm (Fin 3) := Equiv.swap 0 1 * Equiv.swap 1 2
+
+theorem two_swaps_cycle :
+    swapCycle 0 = 1 ∧ swapCycle 1 = 2 ∧ swapCycle 2 = 0 ∧ swapCycle ^ 3 = 1 ∧
+    Equiv.Perm.sign swapCycle = 1
+
+theorem count_three (d : ℚ) :
+    d ^ 3 = d * (d + 1) * (d + 2) / 6 + d * (d - 1) * (d - 2) / 6 + 2 * (d * (d ^ 2 - 1) / 3)
+
+theorem exchange_gap (a b m₁ m₂ c : ℝ) :
+    (a + b - 2 * m₁ * m₂ + 2 * c ^ 2) - (a + b - 2 * m₁ * m₂ - 2 * c ^ 2) = 4 * c ^ 2 ∧
+    ((a + b - 2 * m₁ * m₂ + 2 * c ^ 2) + (a + b - 2 * m₁ * m₂ - 2 * c ^ 2)) / 2
+      = a + b - 2 * m₁ * m₂
+
+theorem lcao_roots (h b S E : ℝ) (h1 : 1 + S ≠ 0) (h2 : 1 - S ≠ 0) :
+    (h - E) ^ 2 - (b - E * S) ^ 2 = 0 ↔ E = (h + b) / (1 + S) ∨ E = (h - b) / (1 - S)
+
+theorem vib_quantum (k ε : ℝ) : Real.sqrt (k * ε ^ 4) = ε ^ 2 * Real.sqrt k
+
+theorem rotor_width_speed (ε R s : ℝ) (hε : ε ≠ 0) (hR : R ≠ 0) (hs : s ≠ 0) :
+    1 / (2 * (1 / ε ^ 4) * R ^ 2) = ε ^ 4 / (2 * R ^ 2) ∧
+    1 / (2 * (1 / ε ^ 4) * (ε ^ 2 * s)) = ε ^ 2 / (2 * s) ∧
+    ε ^ 2 * s / (2 * (1 / ε ^ 4)) = ε ^ 6 * s / 2
+
+theorem isotope (k R μ₁ μ₂ : ℝ) (hk : k ≠ 0) (hR : R ≠ 0) (h1 : μ₁ ≠ 0) (h2 : μ₂ ≠ 0) :
+    (k / μ₂) / (k / μ₁) = μ₁ / μ₂ ∧
+    (1 / (2 * μ₂ * R ^ 2)) / (1 / (2 * μ₁ * R ^ 2)) = μ₁ / μ₂
+
+theorem hydrogen_bo (x : ℝ) (hx : 0 < x) :
+    -1 / (2 * (1 + x)) - (-1 / 2 + x / 2) = -x ^ 2 / (2 * (1 + x))
+
+theorem hydrogen_bo_bound (x : ℝ) (hx : 0 < x) :
+    -(x ^ 2 / 2) ≤ -1 / (2 * (1 + x)) - (-1 / 2 + x / 2) ∧
+    -1 / (2 * (1 + x)) - (-1 / 2 + x / 2) ≤ 0
+```
+
+`slater_swap` и `slater_same_orbital` су два својства Слејтерове детерминанте две орбитале: замена честица јој мења знак, а две једнаке орбитале дају нулу. `two_swaps_cycle` каже да две замене са заједничком честицом чине циклус реда три, који је парна пермутација; `count_three` броји стања три честице у $d$ орбитала, а `exchange_gap` је члан измене који раздваја антисиметрично стање од симетричног. `lcao_roots` је једначина две орбитале, `vib_quantum` и `rotor_width_speed` су степени од $\varepsilon$ за вибрацију, ротацију, ширину и брзину, а `isotope` пореди два изотопа на једној кривој. `hydrogen_bo` и `hydrogen_bo_bound` посматрају атом водоника као молекул са једним језгром: вредност за језгро у миру заједно са дијагоналним чланом промашује тачну енергију за мање од $\frac{x^2}{2}$, $x = \frac{m}{M}$.
+
+> 💡 **Решен пример**: за $d = 2$ `count_three` гласи $8 = 4 + 0 + 4$: четири симетрична стања, ниједно антисиметрично и четири мешовите симетрије. За атом водоника је $x = \frac{1}{1836.15}$, и `hydrogen_diagonal` ставља дијагонални члан између $7.40$ и $7.42$ meV. Провера: са $h = -\frac12 - J$, $b = -\frac{S}{2} - K$ корени из `lcao_roots` су $-\frac12 - \frac{J \pm K}{1 \pm S}$ (`lcao_energy`), две криве странице 19 без одбијања $\frac1R$ протона.
 
 ---
 
