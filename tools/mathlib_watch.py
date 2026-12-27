@@ -56,6 +56,9 @@ WATCH = [
     ('Jordan normal form', [], r'JordanNormalForm|JordanCanonical|JordanBlock', r'jordan normal form|jordan canonical'),
     ('Schur triangular form (unitary triangularization)', [], r'SchurTriangul|SchurDecomposition|SchurForm',
      r"schur's triangular form|schur decomposition|schur triangul"),
+    # no pull request is known (2026-12-28); a TODO of Mathlib's MatrixExponential.lean, proved in lean/SpaceLean/MatrixExp.lean
+    ('Determinant of the matrix exponential (det exp A = exp tr A)', [], r'MatrixExponential/(Det|Trace)|ExpDet',
+     r'\\det e\^'),
 ]
 
 

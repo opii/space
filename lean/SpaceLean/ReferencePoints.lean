@@ -14,6 +14,7 @@ import SpaceLean.Lagrange
 import SpaceLean.Hamilton
 import SpaceLean.RicciFlow
 import SpaceLean.NormalForms
+import SpaceLean.MatrixExp
 
 /-!
 # Reference Points: the statements of the spine on which the physics hangs (page 43)
@@ -52,6 +53,7 @@ Mathlib has no absolute plane, no curvature of a metric and no parallel transpor
 | 56.2 Gauss's equation with a sign | 56 | Lean, formula | `RP_56_2` |
 | 08.1 The Ricci flow only rescales an Einstein metric | 08 | Lean, formula | `RP_08_1` |
 | 68.1 A self-adjoint operator has an orthonormal basis of eigenvectors | 68 | Lean | `RP_68_1` |
+| 69.1 The exponential is the one solution of a linear system | 69 | Lean | `RP_69_1` |
 | 59.1 Holonomy is the enclosed curvature | 59 | Lean, formula | `RP_59_1` |
 | 50.1 Torsion is the translation by which a loop fails to close | 50 | Lean, formula | `RP_50_1` |
 -/
@@ -578,6 +580,42 @@ Schur's theorem, which is proved in `NormalForms.lean` in every dimension. -/
 theorem RP_68_1_normal (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ) (hA : A * Aᴴ = Aᴴ * A) :
     ∃ U : Matrix (Fin n) (Fin n) ℂ, star U * U = 1 ∧ ∀ i j, i ≠ j → (star U * A * U) i j = 0 :=
   NormalForms.spectral_normal n A hA
+
+/-! ## 69.1 · The exponential is the one solution of a linear system -/
+
+/-- **Reference Point 69.1** (Lean). In a real Banach algebra (the matrices of any order, the
+bounded operators of a Banach space) the equation `Y' = A Y` with `Y(0) = 1` has the solution
+`Y(t) = e^{tA}`, and no other. -/
+theorem RP_69_1 {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸] (A : 𝔸) :
+    (∀ t : ℝ, HasDerivAt (fun u : ℝ => NormedSpace.exp (u • A)) (A * NormedSpace.exp (t • A)) t) ∧
+    NormedSpace.exp ((0 : ℝ) • A) = 1 ∧
+    ∀ Y : ℝ → 𝔸, (∀ t, HasDerivAt Y (A * Y t) t) → Y 0 = 1 → ∀ t, Y t = NormedSpace.exp (t • A) :=
+  ⟨MatrixExp.exp_solves A, by simp, fun Y hY h0 t => MatrixExp.exp_unique A Y hY h0 t⟩
+
+/-- Companion of 69.1, for vectors: `y' = A y` has the one solution `y(t) = e^{tA} y(0)`. -/
+theorem RP_69_1_vector {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    (A : E →L[ℝ] E) (y0 : E) :
+    (∀ t : ℝ, HasDerivAt (fun u : ℝ => NormedSpace.exp (u • A) y0)
+      (A (NormedSpace.exp (t • A) y0)) t) ∧
+    ∀ y : ℝ → E, (∀ t, HasDerivAt y (A (y t)) t) → y 0 = y0 →
+      ∀ t, y t = NormedSpace.exp (t • A) y0 :=
+  ⟨MatrixExp.exp_solves_vector A y0, fun y hy h0 t => h0 ▸ MatrixExp.exp_unique_vector A y hy t⟩
+
+open scoped Matrix.Norms.Operator in
+/-- Companion of 69.1, Liouville's formula: `det e^{A} = e^{tr A}` for every real square matrix. -/
+theorem RP_69_1_liouville {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) :
+    (NormedSpace.exp A).det = Real.exp A.trace :=
+  MatrixExp.det_exp A
+
+open scoped Matrix.Norms.Operator in
+/-- Companion of 69.1, the plane: for a real `2 × 2` matrix of trace zero,
+`e^{tA} = c(t) 1 + s(t) A` with `s' = c`, `c' = -(det A) s`: rotation, shear or boost by the sign
+of the determinant, the three geometries of constant curvature. -/
+theorem RP_69_1_plane (A : Matrix (Fin 2) (Fin 2) ℝ) (hA : A.trace = 0)
+    (c s : ℝ → ℝ) (hs : ∀ t, HasDerivAt s (c t) t) (hc : ∀ t, HasDerivAt c (-A.det * s t) t)
+    (hs0 : s 0 = 0) (hc0 : c 0 = 1) (t : ℝ) :
+    NormedSpace.exp (t • A) = c t • (1 : Matrix (Fin 2) (Fin 2) ℝ) + s t • A :=
+  MatrixExp.exp_planar A hA c s hs hc hs0 hc0 t
 
 /-! ## 59.1 · Holonomy is the enclosed curvature -/
 

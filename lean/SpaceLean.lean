@@ -27,4 +27,5 @@ import SpaceLean.Molecule
 import SpaceLean.Thurston
 import SpaceLean.RicciFlow
 import SpaceLean.NormalForms
+import SpaceLean.MatrixExp
 import SpaceLean.ReferencePoints
