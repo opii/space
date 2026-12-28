@@ -19,6 +19,7 @@ import SpaceLean.Logarithm
 import SpaceLean.Manifolds
 import SpaceLean.Bundles
 import SpaceLean.Lorentz
+import SpaceLean.Stability
 
 /-!
 # Reference Points: the statements of the spine on which the physics hangs (page 43)
@@ -777,5 +778,28 @@ theorem RP_67_1_four {u v : Fin 4 → ℝ} (hu : 0 < Lorentz.form4 u u) (hu0 : 0
     Lorentz.form4 u u * Lorentz.form4 v v ≤ Lorentz.form4 u v ^ 2 ∧
     Lorentz.tau4 u + Lorentz.tau4 v ≤ Lorentz.tau4 (u + v) :=
   ⟨Lorentz.cauchy_schwarz_reversed4 u v hu hv, Lorentz.triangle_reversed4 hu hu0 hv hv0⟩
+
+/-! ## 72.1 · A function that does not grow along the flow fences the equilibrium -/
+
+/-- **Reference Point 72.1** (Lean). Lyapunov's direct method with an explicit `δ`: if
+`α ‖x‖² ≤ V x ≤ β ‖x‖²` and `V` does not grow along a flow `φ` on a normed space, then what
+starts within `ε √(α/β)` of the origin stays within `ε`; and a function with `v' ≤ -c v` decays
+like `e^{-ct}`. -/
+theorem RP_72_1 {E : Type*} [NormedAddCommGroup E] (φ : ℝ → E → E) (V : E → ℝ) (α β : ℝ)
+    (hα : 0 < α) (hβ : 0 < β) (hlow : ∀ x, α * ‖x‖ ^ 2 ≤ V x) (hup : ∀ x, V x ≤ β * ‖x‖ ^ 2)
+    (hV : ∀ x t, 0 ≤ t → V (φ t x) ≤ V x) :
+    (∀ ε : ℝ, 0 < ε → ∀ x : E, ‖x‖ < ε * Real.sqrt (α / β) → ∀ t : ℝ, 0 ≤ t → ‖φ t x‖ < ε) ∧
+    (∀ (v v' : ℝ → ℝ) (c : ℝ), (∀ t, HasDerivAt v (v' t) t) →
+      (∀ t, 0 ≤ t → v' t ≤ -c * v t) → ∀ t : ℝ, 0 ≤ t → v t ≤ v 0 * Real.exp (-c * t)) :=
+  ⟨fun ε hε x hx t ht => Stability.lyapunov_delta φ V α β hα hβ hlow hup hV ε hε x hx t ht,
+   fun v v' c hv h _ ht => Stability.lyapunov_decay v v' c hv h ht⟩
+
+/-- Companion of 72.1, the energy: along `x'' = -U'(x) - b x'` the energy `v²/2 + U(x)` has the
+derivative `-b v²`. -/
+theorem RP_72_1_energy (U U' : ℝ → ℝ) (hU : ∀ s, HasDerivAt U (U' s) s) (b : ℝ)
+    (x v : ℝ → ℝ) (t : ℝ) (hx : HasDerivAt x (v t) t)
+    (hv : HasDerivAt v (-U' (x t) - b * v t) t) :
+    HasDerivAt (fun u => v u ^ 2 / 2 + U (x u)) (-b * v t ^ 2) t :=
+  Stability.energy_derivative U U' hU b x v t hx hv
 
 end ReferencePoints

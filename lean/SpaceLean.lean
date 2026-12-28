@@ -35,4 +35,5 @@ import SpaceLean.Fields
 import SpaceLean.Manifolds
 import SpaceLean.Bundles
 import SpaceLean.Lorentz
+import SpaceLean.Stability
 import SpaceLean.ReferencePoints

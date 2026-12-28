@@ -71,6 +71,9 @@ WATCH = [
     ('Differential forms on manifolds: integration, Stokes, orientation, de Rham cohomology', [],
      r'Geometry/Manifold/.*(DifferentialForm|DeRham|Orientation|Stokes)|DeRham', r'de rham|integral of a form|orientation of'),
     ('Holonomy of a connection', [], r'Holonomy', r'holonomy'),
+    # no pull request is known (2026-12-28); Mathlib has flows and omega-limit sets
+    ('Lyapunov stability, Lyapunov functions and LaSalle\'s principle', [], r'Dynamics/.*(Lyapunov|Stability|LaSalle)',
+     r'lyapunov stability|lyapunov function|lasalle'),
     ('Kähler and Calabi–Yau manifolds, Chern classes of complex manifolds', [],
      r'Geometry/Manifold/.*(Kahler|Kaehler|CalabiYau|Chern)', r'kähler manifold|kaehler manifold|calabi|chern class'),
 ]
