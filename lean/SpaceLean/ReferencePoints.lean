@@ -20,6 +20,7 @@ import SpaceLean.Manifolds
 import SpaceLean.Bundles
 import SpaceLean.Lorentz
 import SpaceLean.Stability
+import SpaceLean.Transforms
 
 /-!
 # Reference Points: the statements of the spine on which the physics hangs (lesson `bridges_map`, the Bridge)
@@ -63,6 +64,7 @@ Mathlib has no absolute plane, no curvature of a metric and no parallel transpor
 | `spectral-theorem` · A self-adjoint operator has an orthonormal basis of eigenvectors | `normal_forms_jordan_schur` | Lean | `RP_spectral_theorem` |
 | `exponential-solution` · The exponential is the one solution of a linear system | `linear_systems_matrix_exponential` | Lean | `RP_exponential_solution` |
 | `lyapunov-fence` · A function that does not grow along the flow fences the equilibrium | `lyapunov_stability` | Lean | `RP_lyapunov_fence` |
+| `resolvent-laplace` · The resolvent is the Laplace transform of the propagator | `laplace_z_transforms` | Lean, formula | `RP_resolvent_laplace` |
 | `winding-integral` · The integral of dz/z counts windings | `logarithm_inverse_exponential` | Lean | `RP_winding_integral` |
 | `moving-projection` · Two nearby mirrors of a moving projection | `qm_math_toolbox` | Lean | `RP_moving_projection` |
 | `euler-lagrange` · Stationary action is the Euler–Lagrange equation | `qm_math_toolbox` | Lean, formula | `RP_euler_lagrange` |
@@ -800,12 +802,26 @@ theorem RP_lyapunov_fence {E : Type*} [NormedAddCommGroup E] (φ : ℝ → E →
   ⟨fun ε hε x hx t ht => Stability.lyapunov_delta φ V α β hα hβ hlow hup hV ε hε x hx t ht,
    fun v v' c hv h _ ht => Stability.lyapunov_decay v v' c hv h ht⟩
 
-/-- Companion of 72.1, the energy: along `x'' = -U'(x) - b x'` the energy `v²/2 + U(x)` has the
+/-- Companion of `lyapunov-fence`, the energy: along `x'' = -U'(x) - b x'` the energy `v²/2 + U(x)` has the
 derivative `-b v²`. -/
 theorem RP_lyapunov_fence_energy (U U' : ℝ → ℝ) (hU : ∀ s, HasDerivAt U (U' s) s) (b : ℝ)
     (x v : ℝ → ℝ) (t : ℝ) (hx : HasDerivAt x (v t) t)
     (hv : HasDerivAt v (-U' (x t) - b * v t) t) :
     HasDerivAt (fun u => v u ^ 2 / 2 + U (x u)) (-b * v t ^ 2) t :=
   Stability.energy_derivative U U' hU b x v t hx hv
+
+/-! ## `resolvent-laplace` · The resolvent is the Laplace transform of the propagator -/
+
+/-- **Reference Point `resolvent-laplace`** (Lean, formula). Two cases of
+`∫₀^∞ e^{-st} e^{tA} dt = (s - A)⁻¹`: a real number `a < s`, and the rotation `J = !![0, -1; 1, 0]`
+with `s > 0`, where the transforms of the entries of `e^{tJ}` form the inverse of `s - J`. The
+statement for a general matrix or operator is cited on the page. -/
+theorem RP_resolvent_laplace :
+    (∀ (a s : ℝ), a < s → Transforms.laplace (fun t => Real.exp (a * t)) s = (s - a)⁻¹) ∧
+    (∀ s : ℝ, 0 < s →
+      (s • (1 : Matrix (Fin 2) (Fin 2) ℝ) - !![0, -1; 1, 0]) *
+        Matrix.of (fun i j =>
+          Transforms.laplace (fun t => (NormedSpace.exp (t • !![(0:ℝ), -1; 1, 0])) i j) s) = 1) :=
+  ⟨fun a _ hs => Transforms.resolvent_scalar a hs, fun _ hs => Transforms.resolvent_rotation hs⟩
 
 end ReferencePoints

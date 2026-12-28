@@ -76,6 +76,8 @@ WATCH = [
     # no pull request is known (2026-12-28); Mathlib has flows and omega-limit sets
     ('Lyapunov stability, Lyapunov functions and LaSalle\'s principle', [], r'Dynamics/.*(Lyapunov|Stability|LaSalle)',
      r'lyapunov stability|lyapunov function|lasalle'),
+    ('The Laplace transform and the Z-transform, Lerch\'s uniqueness theorem', [], r'(LaplaceTransform|ZTransform)',
+     r'laplace transform|z-transform'),
     ('Kähler and Calabi–Yau manifolds, Chern classes of complex manifolds', [],
      r'Geometry/Manifold/.*(Kahler|Kaehler|CalabiYau|Chern)', r'kähler manifold|kaehler manifold|calabi|chern class'),
 ]

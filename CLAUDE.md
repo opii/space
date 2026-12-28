@@ -69,7 +69,7 @@ Three levels: **part** (the mathematical spine; the physical applications) → *
 | 4 · Connections, torsion and curvature | `manifolds_differential_forms` · `dg_covariant_riemann` · `mirrors_transport_lie_riemann` · `rotating_frames_torsion_crystals` · `bundles_connection` |
 | 5 · The exponential map, the ε-ball and model geometries | `ehg_exponential_map_curvatures` · `local_curvature_quantum_gravity` · `information_geometry` · `thurston_geometries` · `perelman_poincare` · `lorentzian_geometry` |
 | 6 · Projective, complex and spinor geometry | `projective_geometry` · `residues_contours` · `riemann_zeta` · `quaternions_octonions` · `reflections_spin_quantum_jumps` |
-| 7 · The variational and spectral toolkit | `normal_forms_jordan_schur` · `linear_systems_matrix_exponential` · `lyapunov_stability` · `logarithm_inverse_exponential` · `primes_logarithm_congruences` · `qm_math_toolbox` · `energy_landscapes_morse` |
+| 7 · The variational and spectral toolkit | `normal_forms_jordan_schur` · `linear_systems_matrix_exponential` · `lyapunov_stability` · `laplace_z_transforms` · `logarithm_inverse_exponential` · `primes_logarithm_congruences` · `qm_math_toolbox` · `energy_landscapes_morse` |
 | **The Bridge** | `bridges_map` (the map of Reference Points) |
 | **Part Two · Physical applications** | |
 | 8 · Classical mechanics: forces as curvature | `lagrangian_mechanics_inertia` · `hamiltonian_quantum_transition` · `force_fields_curvature_relativity` |
@@ -157,11 +157,11 @@ lessons cite it by number.
   registry; add `RP_<key>` to `ReferencePoints.lean`, or state *not formalized*; cite it at the place of use in every lesson the block names, and in their "Rests on"
   lines; then `lake build`, `python3 tools/refpoints.py --update`, `python3 figures/refpoints_graph.py --update`
   and `python3 figures/bridges_graph.py --update`.
-- The twenty-nine so far, by key, in reading order: `mirror-observable`, `two-mirrors`, `triangle-defect`,
+- The thirty so far, by key, in reading order: `mirror-observable`, `two-mirrors`, `triangle-defect`,
   `epicycle-curvature`, `three-epispheres`, `four-maps`, `determinant-one-motion`, `conformal-curvature`,
   `gauss-bonnet-disc`, `gauss-bonnet-closed`, `euler-gluing`, `holder-dimension`, `hilbert-curve`, `stokes`,
   `holonomy-curvature`, `torsion-loop`, `small-loop`, `jacobi-models`, `gauss-equation-sign`, `ricci-einstein`,
-  `longest-path`, `spectral-theorem`, `exponential-solution`, `lyapunov-fence`, `winding-integral`,
+  `longest-path`, `spectral-theorem`, `exponential-solution`, `lyapunov-fence`, `resolvent-laplace`, `winding-integral`,
   `moving-projection`, `euler-lagrange`, `liouville-symplectic`, `noether-momentum`
   (`python3 tools/refpoints.py` prints them with their readers).
 
@@ -337,6 +337,7 @@ to today's names is in `tools/slug_map.json`.
 | 7c | Lesson 72, Lyapunov stability (asked for by the owner on 2026-12-28): the definition, the test by the linear part, the direct method and Lyapunov's equation, the pendulum with friction, Lyapunov exponents and curvature; RP 72.1; `Stability.lean`; icon 🕰️ | done 2026-12-28 |
 | 8 | New spine lessons 65, 66, 67 | done 2026-12-28: 65 (charts and atlases, tangent vectors, forms and the exterior derivative, Stokes' theorem on a rectangle, closed and exact forms; RP 65.1; `Manifolds.lean`; icon 🪡), 66 (bundles, the Möbius band and Hopf's map, the connection form and gauge transformations, transport as a linear system, curvature as the holonomy of a small loop, Bianchi, flat means integrable; RP 66.1; `Bundles.lean`; icon 🌾) and 67 (the Minkowski form, Sylvester's law, the reversed inequalities and the twins, boosts as exponentials and as two mirrors, the quadrics and the horizon of an accelerated clock, Lorentzian manifolds and what fails on them; RP 67.1; `Lorentz.lean`; icon ⏳) |
 | 9 | Final pass: page 49, `tools/mathlib_watch.py`, the whole network of Reference Points | open; "Rests on" lines for 20, 23, 25, 26, 29 done 2026-12-28 (`refpoints.py --strict` passes: every lesson of Part Two has one) |
+| 7d | Lesson `laplace_z_transforms`, the Laplace and Z transforms (asked for by the owner on 2026-12-28, for differential and difference equations with initial conditions, with popular examples; convolution kept short, no information theory, entropy mentioned once): the two tables, a capacitor, an oscillator and a step, resonance, the transfer function and poles, the resolvent, Fibonacci, a loan, smoothing, $z = e^{sT}$ and Euler's step; RP `resolvent-laplace`; `Transforms.lean`; icon 🎛️ | done 2026-12-28 |
 | 10 | No chronological numbers: slugs as names, lesson and Reference Point numbers computed from the reading order | done 2026-12-28 (pages `NN_slug.html` → `slug.html`, figure scripts and their SVG names without numbers; `[lesson](…)`, `[§](…)`, `[RP](…#rp-key)` numbered by the renderer; keys, anchors `#rp-<key>` and theorems `RP_<key>` for the twenty-nine Reference Points; `tools/migrate_slugs.py`, `tools/slug_map.json`; `registry.py --check` and `render_check.mjs` guard the scheme) |
 
 Decisions of the owner that are easy to forget: the status box of the zeta lesson (`riemann_zeta.html`) stays as it is; the

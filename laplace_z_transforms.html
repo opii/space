@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Laplace and Z Transforms — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="laplace_z_transforms.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🎛️ The Laplace and Z Transforms
+
+> 🧭 **[The Variational and Spectral Toolkit](index.html#ch-toolkit)** — two transforms that turn a linear differential equation, and a linear difference equation, into algebra with the initial values already inside: the tables, the method, a circuit, an oscillator, Fibonacci's numbers and a loan.
+
+A linear equation with constant coefficients and given initial values can be solved without guessing. Multiply by $e^{-st}$ and integrate over $t \ge 0$: the derivative becomes multiplication by $s$, the initial value appears by itself, and what is left is one algebraic equation. For sequences the same is done with the powers $z^{-n}$ and a sum. This page builds both tools from two short tables, solves the examples with numbers, and shows that the two are one picture, joined by $z = e^{sT}$; the solutions themselves are the exponentials of [lesson](linear_systems_matrix_exponential.html), and their fate for large times is the question of [lesson](lyapunov_stability.html).
+
+## 🧰 0. Math You Will Meet Here
+* **Integration by parts** on a half-line: $\int_0^\infty u'v\,dt = \left[uv\right]_0^\infty - \int_0^\infty uv'\,dt$, when the product has a limit at infinity.
+* **The geometric series**: $\sum_{n\ge0} r^n = \frac{1}{1 - r}$ for $\lvert r\rvert < 1$.
+* **Partial fractions**: a quotient of polynomials is a sum of terms $\frac{c}{(s - a)^k}$, one group for each root $a$ of the denominator.
+* **A pole**: a point where a quotient of polynomials becomes infinite, a root of its denominator ([lesson](residues_contours.html), §1).
+* **The exponential of a matrix**: $y' = Ay$, $y(0) = y_0$ has the one solution $e^{tA}y_0$ ([RP](linear_systems_matrix_exponential.html#rp-exponential-solution)).
+
+---
+
+## 🔁 1. One Idea, Twice
+
+### A. The Laplace Transform
+Let $f$ be a function on $[0, \infty)$ of **exponential growth**: $\lvert f(t)\rvert \le M e^{at}$ for some constants $M$ and $a$. Its **Laplace transform** is
+
+$$F(s) = \mathcal{L}[f](s) = \int_0^\infty e^{-st}\,f(t)\,dt, \qquad \operatorname{Re}s > a$$
+
+The integral converges absolutely on the half-plane $\operatorname{Re}s > a$, the **region of convergence**, and $F$ is analytic there. In Lean the transform is `Transforms.laplace`, for a real $s$, and `Transforms.HasLaplace` says that the integral converges absolutely and has a given value.
+
+> 📌 **Parameter Index**:
+> * $t \ge 0$: the time; the values of $f$ before $0$ play no role.
+> * $s$: a complex frequency; its real part is a rate of decay, its imaginary part a frequency of oscillation.
+> * $a$: the rate of growth of $f$; the transform exists to the right of it.
+
+Three rules carry everything. The transform is linear (`Transforms.HasLaplace.add`, `Transforms.HasLaplace.const_mul`). Multiplying by an exponential shifts it (`Transforms.laplace_shift`):
+
+$$\mathcal{L}\left[e^{at}f\right](s) = F(s - a)$$
+
+And **integration by parts** turns the derivative into a multiplication. If $f$ is differentiable, the transforms of $f$ and $f'$ converge at $s$ and $e^{-st}f(t) \to 0$, then
+
+$$\mathcal{L}[f'](s) = s\,F(s) - f(0), \qquad \mathcal{L}[f''](s) = s^2F(s) - s\,f(0) - f'(0)$$
+
+(`Transforms.laplace_deriv`, `Transforms.laplace_deriv2`; the second needs the same hypotheses for $f'$). The proof is one line: the derivative of $e^{-st}f$ is $e^{-st}f' - s\,e^{-st}f$, and its integral over the half-line is $0 - f(0)$.
+
+> 💡 **Intuition**: $e^{-st}$ is an eigenfunction of differentiation, with the eigenvalue $-s$. Integrating against it moves the derivative from $f$ to the exponential, and the boundary term of the integration by parts is where the initial value comes in.
+
+### B. A Small Table
+Each row is one integral, valid on the half-line shown.
+
+| $f(t)$ | $F(s)$ | converges for | Lean |
+| :--- | :--- | :--- | :--- |
+| $1$ | $\frac1s$ | $s > 0$ | `Transforms.hasLaplace_one` |
+| $t^n$ | $\frac{n!}{s^{n+1}}$ | $s > 0$ | `Transforms.hasLaplace_pow` |
+| $e^{at}$ | $\frac{1}{s - a}$ | $s > a$ | `Transforms.hasLaplace_exp` |
+| $t\,e^{at}$ | $\frac{1}{(s - a)^2}$ | $s > a$ | `Transforms.hasLaplace_mul_exp` |
+| $\sin\omega t$ | $\frac{\omega}{s^2 + \omega^2}$ | $s > 0$ | `Transforms.hasLaplace_sin` |
+| $\cos\omega t$ | $\frac{s}{s^2 + \omega^2}$ | $s > 0$ | `Transforms.hasLaplace_cos` |
+| $t\sin\omega t$ | $\frac{2\omega s}{(s^2 + \omega^2)^2}$ | $s > 0$ | `Transforms.hasLaplace_mul_sin` |
+
+The first rows are found from an antiderivative of $e^{-st}f(t)$ that vanishes at infinity (`Transforms.hasLaplace_of_antideriv`); a power loses to a decaying exponential (`Transforms.tendsto_pow_mul_exp`). The last row shows that the table extends itself: $g = t\sin\omega t$ has $g'' = 2\omega\cos\omega t - \omega^2g$ and starts from rest, so the rule for the second derivative gives $s^2G = \frac{2\omega s}{s^2 + \omega^2} - \omega^2G$, one equation for $G$.
+
+> 💡 **Intuition**: read the table by its poles. A simple pole at $a$ is the exponential $e^{at}$; a pole of the order two is $t\,e^{at}$; a pair of poles at $\pm i\omega$ is an oscillation. The position of a pole says how fast, its order says which power of $t$ stands in front.
+
+### C. The Z-Transform
+For a sequence $x_0, x_1, x_2, \dots$ with $\lvert x_n\rvert \le M\rho^n$ the same idea uses the powers of $\frac1z$ and a sum:
+
+$$X(z) = \mathcal{Z}[x](z) = \sum_{n=0}^{\infty}\frac{x_n}{z^n}, \qquad \lvert z\rvert > \rho$$
+
+Here $z$ is a complex number and $\rho$ the growth factor of the sequence. The series converges outside a circle, the region of convergence, and it is the **generating function** of the sequence in the variable $\frac1z$ (`Transforms.ztransform`, for a real $z$). The place of the derivative is taken by the shift $x_n \mapsto x_{n+1}$. If the series converges at $z \ne 0$, then
+
+$$\mathcal{Z}[x_{n+1}](z) = z\,X(z) - z\,x_0, \qquad \mathcal{Z}[x_{n+2}](z) = z^2X(z) - z^2x_0 - z\,x_1$$
+
+(`Transforms.ztransform_shift`, `Transforms.ztransform_shift2`): take the first term out of the sum and multiply the rest by $z$. The table is the geometric series and its derivative:
+
+| $x_n$ | $X(z)$ | converges for | Lean |
+| :--- | :--- | :--- | :--- |
+| $1$ | $\frac{z}{z - 1}$ | $\lvert z\rvert > 1$ | `Transforms.ztransform_one` |
+| $a^n$ | $\frac{z}{z - a}$ | $\lvert z\rvert > \lvert a\rvert$ | `Transforms.ztransform_geometric` |
+| $n\,a^n$ | $\frac{az}{(z - a)^2}$ | $\lvert z\rvert > \lvert a\rvert$ | `Transforms.ztransform_mul_geometric` |
+
+> 💡 **Intuition**: the two tables are one table. The exponential $e^{at}$ has its pole at $s = a$ and the power $a^n$ at $z = a$; a double pole gives the factor $t$ there and the factor $n$ here.
+
+---
+
+## 📝 2. Differential Equations with Initial Conditions
+
+### A. The Method
+Given a linear equation with constant coefficients, a right side from the table and initial values:
+
+1. transform both sides; the rules of §1.A put the initial values into the equation;
+2. solve the algebraic equation for $Y(s)$, a quotient of polynomials;
+3. split $Y$ into **partial fractions**;
+4. read the table from right to left.
+
+Partial fractions always exist: over the complex numbers the denominator is a product of factors $s - a$, and each root contributes its own group of terms; a pair of complex roots of a real equation is kept together as one quadratic, as in §2.C. Why the method works: the transform is linear, so step 1 is legitimate term by term; the derivative rule makes it algebra; and the last step is justified by **Lerch's theorem** (1903): two continuous functions of exponential growth with the same transform are equal. So a function found in the table is the only one. The solution of the equation is unique too ([RP](linear_systems_matrix_exponential.html#rp-exponential-solution)), and every example below is also checked by putting the answer back into the equation.
+
+### B. A Charging Capacitor
+A capacitor charged to $1$ V is connected at $t = 0$ through a resistor to a source of $3$ V; with the time constant $RC = 0.5$ s its voltage obeys
+
+$$y' + 2y = 6, \qquad y(0) = 1$$
+
+> 💡 **Worked example**: transforming, $sY - 1 + 2Y = \frac6s$, so
+>
+> $$Y(s) = \frac{s + 6}{s(s + 2)} = \frac3s - \frac{2}{s + 2}, \qquad y(t) = 3 - 2e^{-2t}$$
+>
+> (`Transforms.rc_partial_fractions`, `Transforms.rc_transform`, `Transforms.rc_solves`). The voltage is $2.264$ at $t = 0.5$ and reaches $2.9$ at $t = \frac{\ln 20}{2} = 1.50$ s. **Sanity check**: $y(0) = 3 - 2 = 1$, and $y' + 2y = 4e^{-2t} + 6 - 4e^{-2t} = 6$; the script integrates the equation numerically and finds the same curve.
+
+The pole at $0$ comes from the source and gives the final value $3$; the pole at $-2$ comes from the circuit and gives the transient, which loses the factor $e$ in every time constant $0.5$ s. Nothing was guessed: no trial solution, no constant fitted afterwards to the initial value. The general case $y' + ay = b$ is `Transforms.first_order_solves`.
+
+### C. An Oscillator Meets a Step
+A mass on a spring with friction, or a circuit with a coil of $1$ H, a resistor of $2$ Ω and a capacitor of $0.2$ F, at rest until a constant force is switched on at $t = 0$:
+
+$$y'' + 2y' + 5y = 5, \qquad y(0) = 0, \quad y'(0) = 0$$
+
+> 💡 **Worked example**: $\left(s^2 + 2s + 5\right)Y = \frac5s$. The denominator $s^2 + 2s + 5 = (s + 1)^2 + 4$ has the roots $-1 \pm 2i$ (`Transforms.oscillator_poles`), so the shift rule and the rows of the sine and the cosine apply:
+>
+> $$\begin{gathered} Y(s) = \frac{5}{s\left(s^2 + 2s + 5\right)} = \frac1s - \frac{s + 2}{(s + 1)^2 + 4}, \\[4pt] y(t) = 1 - e^{-t}\left(\cos 2t + \frac12\sin 2t\right) \end{gathered}$$
+>
+> (`Transforms.step_partial_fractions`, `Transforms.step_transform`, `Transforms.step_solves`, `Transforms.step_initial`). The derivative is $y' = \frac52e^{-t}\sin 2t$, so the first peak is at $t = \frac\pi2$, with the value $1 + e^{-\pi/2} = 1.208$: an overshoot of $20.8\,\%$ (`Transforms.step_peak`). **Sanity check**: the numerical integration of the equation (the dots of the figure) agrees with the formula to nine digits, and after $t = 3.74$ the answer stays within $2\,\%$ of its final value.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="28.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">A unit step into y″ + 2y′ + 5y = 5: formula against integration</text>
+  <path d="M 52.00 262.00 L 508.00 262.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 52.00 262.00 L 52.00 62.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 128.00 262.00 L 128.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="128.0" y="278.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">1</text>
+  <path d="M 204.00 262.00 L 204.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="204.0" y="278.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">2</text>
+  <path d="M 280.00 262.00 L 280.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="280.0" y="278.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">3</text>
+  <path d="M 356.00 262.00 L 356.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="356.0" y="278.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">4</text>
+  <path d="M 432.00 262.00 L 432.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="432.0" y="278.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">5</text>
+  <path d="M 508.00 262.00 L 508.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="508.0" y="278.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">6</text>
+  <path d="M 48.00 190.57 L 52.00 190.57" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="45.0" y="194.6" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">0.5</text>
+  <path d="M 48.00 119.14 L 52.00 119.14" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="45.0" y="123.1" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">1.0</text>
+  <text x="516.0" y="266.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">t</text>
+  <text x="45.0" y="66.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="end">y</text>
+  <rect x="52.00" y="116.29" width="456.00" height="5.71" fill="#fbbf24" fill-opacity="0.16" stroke="none"/>
+  <path d="M 52.00 119.14 L 508.00 119.14" fill="none" stroke="#fbbf24" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <path d="M 130.28 62.12 L 131.04 62.69 L 131.80 63.25 L 132.56 63.81 L 133.32 64.36 L 134.08 64.90 L 134.84 65.44 L 135.60 65.98 L 136.36 66.51 L 137.12 67.03 L 137.88 67.55 L 138.64 68.06 L 139.40 68.57 L 140.16 69.07 L 140.92 69.57 L 141.68 70.06 L 142.44 70.55 L 143.20 71.04 L 143.96 71.52 L 144.72 71.99 L 145.48 72.46 L 146.24 72.92 L 147.00 73.38 L 147.76 73.84 L 148.52 74.29 L 149.28 74.73 L 150.04 75.18 L 150.80 75.61 L 151.56 76.05 L 152.32 76.48 L 153.08 76.90 L 153.84 77.32 L 154.60 77.74 L 155.36 78.15 L 156.12 78.56 L 156.88 78.96 L 157.64 79.36 L 158.40 79.76 L 159.16 80.15 L 159.92 80.54 L 160.68 80.92 L 161.44 81.30 L 162.20 81.68 L 162.96 82.05 L 163.72 82.42 L 164.48 82.78 L 165.24 83.15 L 166.00 83.50 L 166.76 83.86 L 167.52 84.21 L 168.28 84.56 L 169.04 84.90 L 169.80 85.24 L 170.56 85.58 L 171.32 85.91 L 172.08 86.24 L 172.84 86.57 L 173.60 86.90 L 174.36 87.22 L 175.12 87.53 L 175.88 87.85 L 176.64 88.16 L 177.40 88.47 L 178.16 88.77 L 178.92 89.08 L 179.68 89.38 L 180.44 89.67 L 181.20 89.96 L 181.96 90.26 L 182.72 90.54 L 183.48 90.83 L 184.24 91.11 L 185.00 91.39 L 185.76 91.66 L 186.52 91.94 L 187.28 92.21 L 188.04 92.48 L 188.80 92.74 L 189.56 93.00 L 190.32 93.26 L 191.08 93.52 L 191.84 93.78 L 192.60 94.03 L 193.36 94.28 L 194.12 94.53 L 194.88 94.77 L 195.64 95.01 L 196.40 95.25 L 197.16 95.49 L 197.92 95.73 L 198.68 95.96 L 199.44 96.19 L 200.20 96.42 L 200.96 96.65 L 201.72 96.87 L 202.48 97.09 L 203.24 97.31 L 204.00 97.53 L 204.76 97.74 L 205.52 97.96 L 206.28 98.17 L 207.04 98.37 L 207.80 98.58 L 208.56 98.79 L 209.32 98.99 L 210.08 99.19 L 210.84 99.39 L 211.60 99.58 L 212.36 99.78 L 213.12 99.97 L 213.88 100.16 L 214.64 100.35 L 215.40 100.54 L 216.16 100.72 L 216.92 100.91 L 217.68 101.09 L 218.44 101.27 L 219.20 101.45 L 219.96 101.62 L 220.72 101.80 L 221.48 101.97 L 222.24 102.14 L 223.00 102.31 L 223.76 102.48 L 224.52 102.64 L 225.28 102.81 L 226.04 102.97 L 226.80 103.13 L 227.56 103.29 L 228.32 103.45 L 229.08 103.60 L 229.84 103.76 L 230.60 103.91 L 231.36 104.06 L 232.12 104.21 L 232.88 104.36 L 233.64 104.51 L 234.40 104.65 L 235.16 104.80 L 235.92 104.94 L 236.68 105.08 L 237.44 105.22 L 238.20 105.36 L 238.96 105.50 L 239.72 105.63 L 240.48 105.77 L 241.24 105.90 L 242.00 106.03 L 242.76 106.16 L 243.52 106.29 L 244.28 106.42 L 245.04 106.55 L 245.80 106.67 L 246.56 106.80 L 247.32 106.92 L 248.08 107.04 L 248.84 107.16 L 249.60 107.28 L 250.36 107.40 L 251.12 107.51 L 251.88 107.63 L 252.64 107.75 L 253.40 107.86 L 254.16 107.97 L 254.92 108.08 L 255.68 108.19 L 256.44 108.30 L 257.20 108.41 L 257.96 108.52 L 258.72 108.62 L 259.48 108.73 L 260.24 108.83 L 261.00 108.93 L 261.76 109.03 L 262.52 109.13 L 263.28 109.23 L 264.04 109.33 L 264.80 109.43 L 265.56 109.53 L 266.32 109.62 L 267.08 109.72 L 267.84 109.81 L 268.60 109.90 L 269.36 110.00 L 270.12 110.09 L 270.88 110.18 L 271.64 110.27 L 272.40 110.35 L 273.16 110.44 L 273.92 110.53 L 274.68 110.61 L 275.44 110.70 L 276.20 110.78 L 276.96 110.87 L 277.72 110.95 L 278.48 111.03 L 279.24 111.11 L 280.00 111.19 L 280.76 111.27 L 281.52 111.35 L 282.28 111.43 L 283.04 111.50 L 283.80 111.58 L 284.56 111.65 L 285.32 111.73 L 286.08 111.80 L 286.84 111.88 L 287.60 111.95 L 288.36 112.02 L 289.12 112.09 L 289.88 112.16 L 290.64 112.23 L 291.40 112.30 L 292.16 112.37 L 292.92 112.43 L 293.68 112.50 L 294.44 112.57 L 295.20 112.63 L 295.96 112.70 L 296.72 112.76 L 297.48 112.82 L 298.24 112.89 L 299.00 112.95 L 299.76 113.01 L 300.52 113.07 L 301.28 113.13 L 302.04 113.19 L 302.80 113.25 L 303.56 113.31 L 304.32 113.37 L 305.08 113.43 L 305.84 113.48 L 306.60 113.54 L 307.36 113.59 L 308.12 113.65 L 308.88 113.70 L 309.64 113.76 L 310.40 113.81 L 311.16 113.87 L 311.92 113.92 L 312.68 113.97 L 313.44 114.02 L 314.20 114.07 L 314.96 114.12 L 315.72 114.17 L 316.48 114.22 L 317.24 114.27 L 318.00 114.32 L 318.76 114.37 L 319.52 114.42 L 320.28 114.46 L 321.04 114.51 L 321.80 114.55 L 322.56 114.60 L 323.32 114.65 L 324.08 114.69 L 324.84 114.73 L 325.60 114.78 L 326.36 114.82 L 327.12 114.87 L 327.88 114.91 L 328.64 114.95 L 329.40 114.99 L 330.16 115.03 L 330.92 115.07 L 331.68 115.11 L 332.44 115.15 L 333.20 115.19 L 333.96 115.23 L 334.72 115.27 L 335.48 115.31 L 336.24 115.35 L 337.00 115.39 L 337.76 115.42 L 338.52 115.46 L 339.28 115.50 L 340.04 115.53 L 340.80 115.57 L 341.56 115.61 L 342.32 115.64 L 343.08 115.68 L 343.84 115.71 L 344.60 115.74 L 345.36 115.78 L 346.12 115.81 L 346.88 115.84 L 347.64 115.88 L 348.40 115.91 L 349.16 115.94 L 349.92 115.97 L 350.68 116.01 L 351.44 116.04 L 352.20 116.07 L 352.96 116.10 L 353.72 116.13 L 354.48 116.16 L 355.24 116.19 L 356.00 116.22 L 356.76 116.25 L 357.52 116.28 L 358.28 116.30 L 359.04 116.33 L 359.80 116.36 L 360.56 116.39 L 361.32 116.42 L 362.08 116.44 L 362.84 116.47 L 363.60 116.50 L 364.36 116.52 L 365.12 116.55 L 365.88 116.57 L 366.64 116.60 L 367.40 116.62 L 368.16 116.65 L 368.92 116.67 L 369.68 116.70 L 370.44 116.72 L 371.20 116.75 L 371.96 116.77 L 372.72 116.80 L 373.48 116.82 L 374.24 116.84 L 375.00 116.86 L 375.76 116.89 L 376.52 116.91 L 377.28 116.93 L 378.04 116.95 L 378.80 116.98 L 379.56 117.00 L 380.32 117.02 L 381.08 117.04 L 381.84 117.06 L 382.60 117.08 L 383.36 117.10 L 384.12 117.12 L 384.88 117.14 L 385.64 117.16 L 386.40 117.18 L 387.16 117.20 L 387.92 117.22 L 388.68 117.24 L 389.44 117.26 L 390.20 117.28 L 390.96 117.30 L 391.72 117.31 L 392.48 117.33 L 393.24 117.35 L 394.00 117.37 L 394.76 117.39 L 395.52 117.40 L 396.28 117.42 L 397.04 117.44 L 397.80 117.46 L 398.56 117.47 L 399.32 117.49 L 400.08 117.50 L 400.84 117.52 L 401.60 117.54 L 402.36 117.55 L 403.12 117.57 L 403.88 117.58 L 404.64 117.60 L 405.40 117.62 L 406.16 117.63 L 406.92 117.65 L 407.68 117.66 L 408.44 117.68 L 409.20 117.69 L 409.96 117.70 L 410.72 117.72 L 411.48 117.73 L 412.24 117.75 L 413.00 117.76 L 413.76 117.77 L 414.52 117.79 L 415.28 117.80 L 416.04 117.82 L 416.80 117.83 L 417.56 117.84 L 418.32 117.85 L 419.08 117.87 L 419.84 117.88 L 420.60 117.89 L 421.36 117.90 L 422.12 117.92 L 422.88 117.93 L 423.64 117.94 L 424.40 117.95 L 425.16 117.97 L 425.92 117.98 L 426.68 117.99 L 427.44 118.00 L 428.20 118.01 L 428.96 118.02 L 429.72 118.03 L 430.48 118.04 L 431.24 118.06 L 432.00 118.07 L 432.76 118.08 L 433.52 118.09 L 434.28 118.10 L 435.04 118.11 L 435.80 118.12 L 436.56 118.13 L 437.32 118.14 L 438.08 118.15 L 438.84 118.16 L 439.60 118.17 L 440.36 118.18 L 441.12 118.19 L 441.88 118.20 L 442.64 118.21 L 443.40 118.22 L 444.16 118.23 L 444.92 118.23 L 445.68 118.24 L 446.44 118.25 L 447.20 118.26 L 447.96 118.27 L 448.72 118.28 L 449.48 118.29 L 450.24 118.30 L 451.00 118.30 L 451.76 118.31 L 452.52 118.32 L 453.28 118.33 L 454.04 118.34 L 454.80 118.35 L 455.56 118.35 L 456.32 118.36 L 457.08 118.37 L 457.84 118.38 L 458.60 118.38 L 459.36 118.39 L 460.12 118.40 L 460.88 118.41 L 461.64 118.41 L 462.40 118.42 L 463.16 118.43 L 463.92 118.44 L 464.68 118.44 L 465.44 118.45 L 466.20 118.46 L 466.96 118.46 L 467.72 118.47 L 468.48 118.48 L 469.24 118.48 L 470.00 118.49 L 470.76 118.50 L 471.52 118.50 L 472.28 118.51 L 473.04 118.52 L 473.80 118.52 L 474.56 118.53 L 475.32 118.53 L 476.08 118.54 L 476.84 118.55 L 477.60 118.55 L 478.36 118.56 L 479.12 118.56 L 479.88 118.57 L 480.64 118.58 L 481.40 118.58 L 482.16 118.59 L 482.92 118.59 L 483.68 118.60 L 484.44 118.60 L 485.20 118.61 L 485.96 118.61 L 486.72 118.62 L 487.48 118.62 L 488.24 118.63 L 489.00 118.63 L 489.76 118.64 L 490.52 118.64 L 491.28 118.65 L 492.04 118.65 L 492.80 118.66 L 493.56 118.66 L 494.32 118.67 L 495.08 118.67 L 495.84 118.68 L 496.60 118.68 L 497.36 118.69 L 498.12 118.69 L 498.88 118.70 L 499.64 118.70 L 500.40 118.71 L 501.16 118.71 L 501.92 118.71 L 502.68 118.72 L 503.44 118.72 L 504.20 118.73 L 504.96 118.73 L 505.72 118.73 L 506.48 118.74 L 507.24 118.74 L 508.00 118.75" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4" stroke-opacity="0.8"/>
+  <path d="M 61.12 260.80 L 61.88 259.39 L 62.64 258.00 L 63.40 256.61 L 64.16 255.25 L 64.92 253.89 L 65.68 252.55 L 66.44 251.22 L 67.20 249.91 L 67.96 248.61 L 68.72 247.32 L 69.48 246.05 L 70.24 244.78 L 71.00 243.53 L 71.76 242.29 L 72.52 241.07 L 73.28 239.86 L 74.04 238.65 L 74.80 237.47 L 75.56 236.29 L 76.32 235.12 L 77.08 233.97 L 77.84 232.83 L 78.60 231.70 L 79.36 230.58 L 80.12 229.47 L 80.88 228.37 L 81.64 227.28 L 82.40 226.21 L 83.16 225.14 L 83.92 224.09 L 84.68 223.04 L 85.44 222.01 L 86.20 220.98 L 86.96 219.97 L 87.72 218.97 L 88.48 217.97 L 89.24 216.99 L 90.00 216.02 L 90.76 215.05 L 91.52 214.10 L 92.28 213.15 L 93.04 212.22 L 93.80 211.29 L 94.56 210.38 L 95.32 209.47 L 96.08 208.57 L 96.84 207.68 L 97.60 206.80 L 98.36 205.93 L 99.12 205.06 L 99.88 204.21 L 100.64 203.36 L 101.40 202.52 L 102.16 201.69 L 102.92 200.87 L 103.68 200.06 L 104.44 199.25 L 105.20 198.46 L 105.96 197.67 L 106.72 196.89 L 107.48 196.11 L 108.24 195.35 L 109.00 194.59 L 109.76 193.84 L 110.52 193.09 L 111.28 192.36 L 112.04 191.63 L 112.80 190.91 L 113.56 190.20 L 114.32 189.49 L 115.08 188.79 L 115.84 188.10 L 116.60 187.41 L 117.36 186.73 L 118.12 186.06 L 118.88 185.39 L 119.64 184.73 L 120.40 184.08 L 121.16 183.43 L 121.92 182.79 L 122.68 182.16 L 123.44 181.53 L 124.20 180.91 L 124.96 180.30 L 125.72 179.69 L 126.48 179.09 L 127.24 178.49 L 128.00 177.90 L 128.76 177.32 L 129.52 176.74 L 130.28 176.16 L 131.04 175.60 L 131.80 175.03 L 132.56 174.48 L 133.32 173.93 L 134.08 173.38 L 134.84 172.84 L 135.60 172.31 L 136.36 171.78 L 137.12 171.26 L 137.88 170.74 L 138.64 170.22 L 139.40 169.72 L 140.16 169.21 L 140.92 168.71 L 141.68 168.22 L 142.44 167.73 L 143.20 167.25 L 143.96 166.77 L 144.72 166.30 L 145.48 165.83 L 146.24 165.36 L 147.00 164.90 L 147.76 164.45 L 148.52 164.00 L 149.28 163.55 L 150.04 163.11 L 150.80 162.67 L 151.56 162.24 L 152.32 161.81 L 153.08 161.38 L 153.84 160.96 L 154.60 160.55 L 155.36 160.14 L 156.12 159.73 L 156.88 159.32 L 157.64 158.92 L 158.40 158.53 L 159.16 158.14 L 159.92 157.75 L 160.68 157.37 L 161.44 156.98 L 162.20 156.61 L 162.96 156.24 L 163.72 155.87 L 164.48 155.50 L 165.24 155.14 L 166.00 154.78 L 166.76 154.43 L 167.52 154.08 L 168.28 153.73 L 169.04 153.38 L 169.80 153.04 L 170.56 152.71 L 171.32 152.37 L 172.08 152.04 L 172.84 151.71 L 173.60 151.39 L 174.36 151.07 L 175.12 150.75 L 175.88 150.44 L 176.64 150.13 L 177.40 149.82 L 178.16 149.51 L 178.92 149.21 L 179.68 148.91 L 180.44 148.61 L 181.20 148.32 L 181.96 148.03 L 182.72 147.74 L 183.48 147.46 L 184.24 147.18 L 185.00 146.90 L 185.76 146.62 L 186.52 146.35 L 187.28 146.08 L 188.04 145.81 L 188.80 145.54 L 189.56 145.28 L 190.32 145.02 L 191.08 144.76 L 191.84 144.51 L 192.60 144.26 L 193.36 144.01 L 194.12 143.76 L 194.88 143.51 L 195.64 143.27 L 196.40 143.03 L 197.16 142.79 L 197.92 142.56 L 198.68 142.33 L 199.44 142.10 L 200.20 141.87 L 200.96 141.64 L 201.72 141.42 L 202.48 141.20 L 203.24 140.98 L 204.00 140.76 L 204.76 140.54 L 205.52 140.33 L 206.28 140.12 L 207.04 139.91 L 207.80 139.70 L 208.56 139.50 L 209.32 139.30 L 210.08 139.10 L 210.84 138.90 L 211.60 138.70 L 212.36 138.51 L 213.12 138.31 L 213.88 138.12 L 214.64 137.93 L 215.40 137.75 L 216.16 137.56 L 216.92 137.38 L 217.68 137.20 L 218.44 137.02 L 219.20 136.84 L 219.96 136.66 L 220.72 136.49 L 221.48 136.32 L 222.24 136.15 L 223.00 135.98 L 223.76 135.81 L 224.52 135.64 L 225.28 135.48 L 226.04 135.32 L 226.80 135.16 L 227.56 135.00 L 228.32 134.84 L 229.08 134.68 L 229.84 134.53 L 230.60 134.38 L 231.36 134.22 L 232.12 134.07 L 232.88 133.92 L 233.64 133.78 L 234.40 133.63 L 235.16 133.49 L 235.92 133.35 L 236.68 133.20 L 237.44 133.06 L 238.20 132.93 L 238.96 132.79 L 239.72 132.65 L 240.48 132.52 L 241.24 132.39 L 242.00 132.25 L 242.76 132.12 L 243.52 131.99 L 244.28 131.87 L 245.04 131.74 L 245.80 131.61 L 246.56 131.49 L 247.32 131.37 L 248.08 131.25 L 248.84 131.12 L 249.60 131.01 L 250.36 130.89 L 251.12 130.77 L 251.88 130.66 L 252.64 130.54 L 253.40 130.43 L 254.16 130.31 L 254.92 130.20 L 255.68 130.09 L 256.44 129.98 L 257.20 129.88 L 257.96 129.77 L 258.72 129.66 L 259.48 129.56 L 260.24 129.46 L 261.00 129.35 L 261.76 129.25 L 262.52 129.15 L 263.28 129.05 L 264.04 128.95 L 264.80 128.86 L 265.56 128.76 L 266.32 128.66 L 267.08 128.57 L 267.84 128.47 L 268.60 128.38 L 269.36 128.29 L 270.12 128.20 L 270.88 128.11 L 271.64 128.02 L 272.40 127.93 L 273.16 127.84 L 273.92 127.76 L 274.68 127.67 L 275.44 127.59 L 276.20 127.50 L 276.96 127.42 L 277.72 127.34 L 278.48 127.26 L 279.24 127.17 L 280.00 127.09 L 280.76 127.02 L 281.52 126.94 L 282.28 126.86 L 283.04 126.78 L 283.80 126.71 L 284.56 126.63 L 285.32 126.56 L 286.08 126.48 L 286.84 126.41 L 287.60 126.34 L 288.36 126.27 L 289.12 126.20 L 289.88 126.13 L 290.64 126.06 L 291.40 125.99 L 292.16 125.92 L 292.92 125.85 L 293.68 125.78 L 294.44 125.72 L 295.20 125.65 L 295.96 125.59 L 296.72 125.52 L 297.48 125.46 L 298.24 125.40 L 299.00 125.34 L 299.76 125.27 L 300.52 125.21 L 301.28 125.15 L 302.04 125.09 L 302.80 125.03 L 303.56 124.98 L 304.32 124.92 L 305.08 124.86 L 305.84 124.80 L 306.60 124.75 L 307.36 124.69 L 308.12 124.64 L 308.88 124.58 L 309.64 124.53 L 310.40 124.47 L 311.16 124.42 L 311.92 124.37 L 312.68 124.32 L 313.44 124.26 L 314.20 124.21 L 314.96 124.16 L 315.72 124.11 L 316.48 124.06 L 317.24 124.01 L 318.00 123.97 L 318.76 123.92 L 319.52 123.87 L 320.28 123.82 L 321.04 123.78 L 321.80 123.73 L 322.56 123.69 L 323.32 123.64 L 324.08 123.60 L 324.84 123.55 L 325.60 123.51 L 326.36 123.46 L 327.12 123.42 L 327.88 123.38 L 328.64 123.34 L 329.40 123.29 L 330.16 123.25 L 330.92 123.21 L 331.68 123.17 L 332.44 123.13 L 333.20 123.09 L 333.96 123.05 L 334.72 123.01 L 335.48 122.97 L 336.24 122.94 L 337.00 122.90 L 337.76 122.86 L 338.52 122.82 L 339.28 122.79 L 340.04 122.75 L 340.80 122.72 L 341.56 122.68 L 342.32 122.65 L 343.08 122.61 L 343.84 122.58 L 344.60 122.54 L 345.36 122.51 L 346.12 122.47 L 346.88 122.44 L 347.64 122.41 L 348.40 122.38 L 349.16 122.34 L 349.92 122.31 L 350.68 122.28 L 351.44 122.25 L 352.20 122.22 L 352.96 122.19 L 353.72 122.16 L 354.48 122.13 L 355.24 122.10 L 356.00 122.07 L 356.76 122.04 L 357.52 122.01 L 358.28 121.98 L 359.04 121.95 L 359.80 121.93 L 360.56 121.90 L 361.32 121.87 L 362.08 121.84 L 362.84 121.82 L 363.60 121.79 L 364.36 121.76 L 365.12 121.74 L 365.88 121.71 L 366.64 121.69 L 367.40 121.66 L 368.16 121.64 L 368.92 121.61 L 369.68 121.59 L 370.44 121.56 L 371.20 121.54 L 371.96 121.51 L 372.72 121.49 L 373.48 121.47 L 374.24 121.44 L 375.00 121.42 L 375.76 121.40 L 376.52 121.38 L 377.28 121.35 L 378.04 121.33 L 378.80 121.31 L 379.56 121.29 L 380.32 121.27 L 381.08 121.25 L 381.84 121.23 L 382.60 121.20 L 383.36 121.18 L 384.12 121.16 L 384.88 121.14 L 385.64 121.12 L 386.40 121.10 L 387.16 121.08 L 387.92 121.06 L 388.68 121.05 L 389.44 121.03 L 390.20 121.01 L 390.96 120.99 L 391.72 120.97 L 392.48 120.95 L 393.24 120.94 L 394.00 120.92 L 394.76 120.90 L 395.52 120.88 L 396.28 120.86 L 397.04 120.85 L 397.80 120.83 L 398.56 120.81 L 399.32 120.80 L 400.08 120.78 L 400.84 120.76 L 401.60 120.75 L 402.36 120.73 L 403.12 120.72 L 403.88 120.70 L 404.64 120.69 L 405.40 120.67 L 406.16 120.65 L 406.92 120.64 L 407.68 120.62 L 408.44 120.61 L 409.20 120.60 L 409.96 120.58 L 410.72 120.57 L 411.48 120.55 L 412.24 120.54 L 413.00 120.52 L 413.76 120.51 L 414.52 120.50 L 415.28 120.48 L 416.04 120.47 L 416.80 120.46 L 417.56 120.44 L 418.32 120.43 L 419.08 120.42 L 419.84 120.41 L 420.60 120.39 L 421.36 120.38 L 422.12 120.37 L 422.88 120.36 L 423.64 120.34 L 424.40 120.33 L 425.16 120.32 L 425.92 120.31 L 426.68 120.30 L 427.44 120.29 L 428.20 120.27 L 428.96 120.26 L 429.72 120.25 L 430.48 120.24 L 431.24 120.23 L 432.00 120.22 L 432.76 120.21 L 433.52 120.20 L 434.28 120.19 L 435.04 120.18 L 435.80 120.17 L 436.56 120.16 L 437.32 120.15 L 438.08 120.14 L 438.84 120.13 L 439.60 120.12 L 440.36 120.11 L 441.12 120.10 L 441.88 120.09 L 442.64 120.08 L 443.40 120.07 L 444.16 120.06 L 444.92 120.05 L 445.68 120.04 L 446.44 120.03 L 447.20 120.02 L 447.96 120.02 L 448.72 120.01 L 449.48 120.00 L 450.24 119.99 L 451.00 119.98 L 451.76 119.97 L 452.52 119.96 L 453.28 119.96 L 454.04 119.95 L 454.80 119.94 L 455.56 119.93 L 456.32 119.92 L 457.08 119.92 L 457.84 119.91 L 458.60 119.90 L 459.36 119.89 L 460.12 119.89 L 460.88 119.88 L 461.64 119.87 L 462.40 119.86 L 463.16 119.86 L 463.92 119.85 L 464.68 119.84 L 465.44 119.84 L 466.20 119.83 L 466.96 119.82 L 467.72 119.82 L 468.48 119.81 L 469.24 119.80 L 470.00 119.80 L 470.76 119.79 L 471.52 119.78 L 472.28 119.78 L 473.04 119.77 L 473.80 119.76 L 474.56 119.76 L 475.32 119.75 L 476.08 119.75 L 476.84 119.74 L 477.60 119.73 L 478.36 119.73 L 479.12 119.72 L 479.88 119.72 L 480.64 119.71 L 481.40 119.70 L 482.16 119.70 L 482.92 119.69 L 483.68 119.69 L 484.44 119.68 L 485.20 119.68 L 485.96 119.67 L 486.72 119.67 L 487.48 119.66 L 488.24 119.66 L 489.00 119.65 L 489.76 119.65 L 490.52 119.64 L 491.28 119.64 L 492.04 119.63 L 492.80 119.63 L 493.56 119.62 L 494.32 119.62 L 495.08 119.61 L 495.84 119.61 L 496.60 119.60 L 497.36 119.60 L 498.12 119.59 L 498.88 119.59 L 499.64 119.58 L 500.40 119.58 L 501.16 119.58 L 501.92 119.57 L 502.68 119.57 L 503.44 119.56 L 504.20 119.56 L 504.96 119.55 L 505.72 119.55 L 506.48 119.55 L 507.24 119.54 L 508.00 119.54" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4" stroke-opacity="0.8"/>
+  <path d="M 52.00 262.00 L 52.76 261.96 L 53.52 261.86 L 54.28 261.69 L 55.04 261.44 L 55.80 261.14 L 56.56 260.77 L 57.32 260.33 L 58.08 259.84 L 58.84 259.28 L 59.60 258.67 L 60.36 258.00 L 61.12 257.27 L 61.88 256.49 L 62.64 255.66 L 63.40 254.78 L 64.16 253.84 L 64.92 252.86 L 65.68 251.84 L 66.44 250.76 L 67.20 249.65 L 67.96 248.49 L 68.72 247.28 L 69.48 246.04 L 70.24 244.77 L 71.00 243.45 L 71.76 242.10 L 72.52 240.71 L 73.28 239.30 L 74.04 237.85 L 74.80 236.37 L 75.56 234.86 L 76.32 233.32 L 77.08 231.76 L 77.84 230.18 L 78.60 228.57 L 79.36 226.93 L 80.12 225.28 L 80.88 223.61 L 81.64 221.92 L 82.40 220.21 L 83.16 218.48 L 83.92 216.74 L 84.68 214.99 L 85.44 213.22 L 86.20 211.44 L 86.96 209.65 L 87.72 207.85 L 88.48 206.05 L 89.24 204.23 L 90.00 202.41 L 90.76 200.59 L 91.52 198.76 L 92.28 196.93 L 93.04 195.09 L 93.80 193.26 L 94.56 191.42 L 95.32 189.58 L 96.08 187.75 L 96.84 185.92 L 97.60 184.09 L 98.36 182.26 L 99.12 180.44 L 99.88 178.63 L 100.64 176.82 L 101.40 175.02 L 102.16 173.23 L 102.92 171.45 L 103.68 169.67 L 104.44 167.91 L 105.20 166.15 L 105.96 164.41 L 106.72 162.68 L 107.48 160.97 L 108.24 159.26 L 109.00 157.57 L 109.76 155.90 L 110.52 154.24 L 111.28 152.59 L 112.04 150.96 L 112.80 149.35 L 113.56 147.75 L 114.32 146.18 L 115.08 144.62 L 115.84 143.07 L 116.60 141.55 L 117.36 140.05 L 118.12 138.56 L 118.88 137.10 L 119.64 135.65 L 120.40 134.23 L 121.16 132.82 L 121.92 131.44 L 122.68 130.08 L 123.44 128.74 L 124.20 127.42 L 124.96 126.13 L 125.72 124.85 L 126.48 123.60 L 127.24 122.37 L 128.00 121.17 L 128.76 119.98 L 129.52 118.82 L 130.28 117.69 L 131.04 116.57 L 131.80 115.48 L 132.56 114.41 L 133.32 113.37 L 134.08 112.35 L 134.84 111.35 L 135.60 110.38 L 136.36 109.43 L 137.12 108.51 L 137.88 107.60 L 138.64 106.73 L 139.40 105.87 L 140.16 105.04 L 140.92 104.23 L 141.68 103.45 L 142.44 102.68 L 143.20 101.95 L 143.96 101.23 L 144.72 100.54 L 145.48 99.87 L 146.24 99.22 L 147.00 98.60 L 147.76 98.00 L 148.52 97.42 L 149.28 96.86 L 150.04 96.33 L 150.80 95.82 L 151.56 95.33 L 152.32 94.86 L 153.08 94.41 L 153.84 93.98 L 154.60 93.58 L 155.36 93.19 L 156.12 92.82 L 156.88 92.48 L 157.64 92.16 L 158.40 91.85 L 159.16 91.57 L 159.92 91.30 L 160.68 91.05 L 161.44 90.82 L 162.20 90.61 L 162.96 90.42 L 163.72 90.25 L 164.48 90.09 L 165.24 89.96 L 166.00 89.84 L 166.76 89.73 L 167.52 89.64 L 168.28 89.57 L 169.04 89.52 L 169.80 89.48 L 170.56 89.45 L 171.32 89.45 L 172.08 89.45 L 172.84 89.47 L 173.60 89.51 L 174.36 89.56 L 175.12 89.62 L 175.88 89.70 L 176.64 89.78 L 177.40 89.89 L 178.16 90.00 L 178.92 90.13 L 179.68 90.27 L 180.44 90.42 L 181.20 90.58 L 181.96 90.75 L 182.72 90.93 L 183.48 91.13 L 184.24 91.33 L 185.00 91.54 L 185.76 91.76 L 186.52 92.00 L 187.28 92.24 L 188.04 92.48 L 188.80 92.74 L 189.56 93.01 L 190.32 93.28 L 191.08 93.56 L 191.84 93.85 L 192.60 94.14 L 193.36 94.44 L 194.12 94.75 L 194.88 95.06 L 195.64 95.38 L 196.40 95.71 L 197.16 96.03 L 197.92 96.37 L 198.68 96.71 L 199.44 97.05 L 200.20 97.40 L 200.96 97.75 L 201.72 98.11 L 202.48 98.46 L 203.24 98.83 L 204.00 99.19 L 204.76 99.56 L 205.52 99.93 L 206.28 100.30 L 207.04 100.67 L 207.80 101.05 L 208.56 101.42 L 209.32 101.80 L 210.08 102.18 L 210.84 102.56 L 211.60 102.94 L 212.36 103.32 L 213.12 103.71 L 213.88 104.09 L 214.64 104.47 L 215.40 104.85 L 216.16 105.23 L 216.92 105.61 L 217.68 105.99 L 218.44 106.37 L 219.20 106.75 L 219.96 107.12 L 220.72 107.50 L 221.48 107.87 L 222.24 108.24 L 223.00 108.61 L 223.76 108.98 L 224.52 109.34 L 225.28 109.70 L 226.04 110.06 L 226.80 110.42 L 227.56 110.77 L 228.32 111.13 L 229.08 111.47 L 229.84 111.82 L 230.60 112.16 L 231.36 112.50 L 232.12 112.84 L 232.88 113.17 L 233.64 113.50 L 234.40 113.82 L 235.16 114.14 L 235.92 114.46 L 236.68 114.77 L 237.44 115.08 L 238.20 115.39 L 238.96 115.69 L 239.72 115.98 L 240.48 116.28 L 241.24 116.56 L 242.00 116.85 L 242.76 117.13 L 243.52 117.40 L 244.28 117.67 L 245.04 117.93 L 245.80 118.20 L 246.56 118.45 L 247.32 118.70 L 248.08 118.95 L 248.84 119.19 L 249.60 119.43 L 250.36 119.66 L 251.12 119.89 L 251.88 120.11 L 252.64 120.33 L 253.40 120.54 L 254.16 120.75 L 254.92 120.95 L 255.68 121.15 L 256.44 121.34 L 257.20 121.53 L 257.96 121.71 L 258.72 121.89 L 259.48 122.06 L 260.24 122.23 L 261.00 122.39 L 261.76 122.55 L 262.52 122.71 L 263.28 122.85 L 264.04 123.00 L 264.80 123.14 L 265.56 123.27 L 266.32 123.40 L 267.08 123.53 L 267.84 123.65 L 268.60 123.77 L 269.36 123.88 L 270.12 123.98 L 270.88 124.09 L 271.64 124.18 L 272.40 124.28 L 273.16 124.37 L 273.92 124.45 L 274.68 124.53 L 275.44 124.61 L 276.20 124.68 L 276.96 124.75 L 277.72 124.81 L 278.48 124.87 L 279.24 124.93 L 280.00 124.98 L 280.76 125.03 L 281.52 125.07 L 282.28 125.11 L 283.04 125.15 L 283.80 125.18 L 284.56 125.21 L 285.32 125.23 L 286.08 125.26 L 286.84 125.27 L 287.60 125.29 L 288.36 125.30 L 289.12 125.31 L 289.88 125.31 L 290.64 125.32 L 291.40 125.32 L 292.16 125.31 L 292.92 125.30 L 293.68 125.29 L 294.44 125.28 L 295.20 125.27 L 295.96 125.25 L 296.72 125.23 L 297.48 125.20 L 298.24 125.18 L 299.00 125.15 L 299.76 125.12 L 300.52 125.08 L 301.28 125.05 L 302.04 125.01 L 302.80 124.97 L 303.56 124.93 L 304.32 124.88 L 305.08 124.84 L 305.84 124.79 L 306.60 124.74 L 307.36 124.69 L 308.12 124.64 L 308.88 124.58 L 309.64 124.52 L 310.40 124.47 L 311.16 124.41 L 311.92 124.34 L 312.68 124.28 L 313.44 124.22 L 314.20 124.15 L 314.96 124.09 L 315.72 124.02 L 316.48 123.95 L 317.24 123.88 L 318.00 123.81 L 318.76 123.74 L 319.52 123.67 L 320.28 123.60 L 321.04 123.52 L 321.80 123.45 L 322.56 123.37 L 323.32 123.30 L 324.08 123.22 L 324.84 123.14 L 325.60 123.07 L 326.36 122.99 L 327.12 122.91 L 327.88 122.83 L 328.64 122.75 L 329.40 122.68 L 330.16 122.60 L 330.92 122.52 L 331.68 122.44 L 332.44 122.36 L 333.20 122.28 L 333.96 122.20 L 334.72 122.12 L 335.48 122.04 L 336.24 121.96 L 337.00 121.88 L 337.76 121.80 L 338.52 121.73 L 339.28 121.65 L 340.04 121.57 L 340.80 121.49 L 341.56 121.42 L 342.32 121.34 L 343.08 121.26 L 343.84 121.19 L 344.60 121.11 L 345.36 121.04 L 346.12 120.96 L 346.88 120.89 L 347.64 120.82 L 348.40 120.74 L 349.16 120.67 L 349.92 120.60 L 350.68 120.53 L 351.44 120.46 L 352.20 120.39 L 352.96 120.32 L 353.72 120.25 L 354.48 120.19 L 355.24 120.12 L 356.00 120.06 L 356.76 119.99 L 357.52 119.93 L 358.28 119.87 L 359.04 119.80 L 359.80 119.74 L 360.56 119.68 L 361.32 119.62 L 362.08 119.57 L 362.84 119.51 L 363.60 119.45 L 364.36 119.40 L 365.12 119.34 L 365.88 119.29 L 366.64 119.24 L 367.40 119.19 L 368.16 119.14 L 368.92 119.09 L 369.68 119.04 L 370.44 118.99 L 371.20 118.95 L 371.96 118.90 L 372.72 118.86 L 373.48 118.81 L 374.24 118.77 L 375.00 118.73 L 375.76 118.69 L 376.52 118.65 L 377.28 118.61 L 378.04 118.58 L 378.80 118.54 L 379.56 118.50 L 380.32 118.47 L 381.08 118.44 L 381.84 118.40 L 382.60 118.37 L 383.36 118.34 L 384.12 118.31 L 384.88 118.29 L 385.64 118.26 L 386.40 118.23 L 387.16 118.21 L 387.92 118.18 L 388.68 118.16 L 389.44 118.14 L 390.20 118.12 L 390.96 118.10 L 391.72 118.08 L 392.48 118.06 L 393.24 118.04 L 394.00 118.02 L 394.76 118.01 L 395.52 117.99 L 396.28 117.98 L 397.04 117.97 L 397.80 117.95 L 398.56 117.94 L 399.32 117.93 L 400.08 117.92 L 400.84 117.91 L 401.60 117.90 L 402.36 117.90 L 403.12 117.89 L 403.88 117.88 L 404.64 117.88 L 405.40 117.87 L 406.16 117.87 L 406.92 117.87 L 407.68 117.86 L 408.44 117.86 L 409.20 117.86 L 409.96 117.86 L 410.72 117.86 L 411.48 117.86 L 412.24 117.86 L 413.00 117.86 L 413.76 117.87 L 414.52 117.87 L 415.28 117.87 L 416.04 117.88 L 416.80 117.88 L 417.56 117.89 L 418.32 117.89 L 419.08 117.90 L 419.84 117.91 L 420.60 117.91 L 421.36 117.92 L 422.12 117.93 L 422.88 117.94 L 423.64 117.95 L 424.40 117.96 L 425.16 117.97 L 425.92 117.98 L 426.68 117.99 L 427.44 118.00 L 428.20 118.01 L 428.96 118.02 L 429.72 118.04 L 430.48 118.05 L 431.24 118.06 L 432.00 118.07 L 432.76 118.09 L 433.52 118.10 L 434.28 118.11 L 435.04 118.13 L 435.80 118.14 L 436.56 118.16 L 437.32 118.17 L 438.08 118.19 L 438.84 118.20 L 439.60 118.22 L 440.36 118.23 L 441.12 118.25 L 441.88 118.26 L 442.64 118.28 L 443.40 118.29 L 444.16 118.31 L 444.92 118.33 L 445.68 118.34 L 446.44 118.36 L 447.20 118.37 L 447.96 118.39 L 448.72 118.41 L 449.48 118.42 L 450.24 118.44 L 451.00 118.46 L 451.76 118.47 L 452.52 118.49 L 453.28 118.51 L 454.04 118.52 L 454.80 118.54 L 455.56 118.56 L 456.32 118.57 L 457.08 118.59 L 457.84 118.60 L 458.60 118.62 L 459.36 118.64 L 460.12 118.65 L 460.88 118.67 L 461.64 118.69 L 462.40 118.70 L 463.16 118.72 L 463.92 118.73 L 464.68 118.75 L 465.44 118.76 L 466.20 118.78 L 466.96 118.79 L 467.72 118.81 L 468.48 118.82 L 469.24 118.84 L 470.00 118.85 L 470.76 118.87 L 471.52 118.88 L 472.28 118.90 L 473.04 118.91 L 473.80 118.92 L 474.56 118.94 L 475.32 118.95 L 476.08 118.97 L 476.84 118.98 L 477.60 118.99 L 478.36 119.00 L 479.12 119.02 L 479.88 119.03 L 480.64 119.04 L 481.40 119.05 L 482.16 119.07 L 482.92 119.08 L 483.68 119.09 L 484.44 119.10 L 485.20 119.11 L 485.96 119.12 L 486.72 119.13 L 487.48 119.14 L 488.24 119.15 L 489.00 119.16 L 489.76 119.17 L 490.52 119.18 L 491.28 119.19 L 492.04 119.20 L 492.80 119.21 L 493.56 119.22 L 494.32 119.23 L 495.08 119.24 L 495.84 119.24 L 496.60 119.25 L 497.36 119.26 L 498.12 119.27 L 498.88 119.28 L 499.64 119.28 L 500.40 119.29 L 501.16 119.30 L 501.92 119.30 L 502.68 119.31 L 503.44 119.31 L 504.20 119.32 L 504.96 119.33 L 505.72 119.33 L 506.48 119.34 L 507.24 119.34 L 508.00 119.35" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="52.00" cy="262.00" r="2.6" fill="#e2e8f0"/>
+  <circle cx="71.00" cy="243.45" r="2.6" fill="#e2e8f0"/>
+  <circle cx="90.00" cy="202.41" r="2.6" fill="#e2e8f0"/>
+  <circle cx="109.00" cy="157.57" r="2.6" fill="#e2e8f0"/>
+  <circle cx="128.00" cy="121.17" r="2.6" fill="#e2e8f0"/>
+  <circle cx="147.00" cy="98.60" r="2.6" fill="#e2e8f0"/>
+  <circle cx="166.00" cy="89.84" r="2.6" fill="#e2e8f0"/>
+  <circle cx="185.00" cy="91.54" r="2.6" fill="#e2e8f0"/>
+  <circle cx="204.00" cy="99.19" r="2.6" fill="#e2e8f0"/>
+  <circle cx="223.00" cy="108.61" r="2.6" fill="#e2e8f0"/>
+  <circle cx="242.00" cy="116.85" r="2.6" fill="#e2e8f0"/>
+  <circle cx="261.00" cy="122.39" r="2.6" fill="#e2e8f0"/>
+  <circle cx="280.00" cy="124.98" r="2.6" fill="#e2e8f0"/>
+  <circle cx="299.00" cy="125.15" r="2.6" fill="#e2e8f0"/>
+  <circle cx="318.00" cy="123.81" r="2.6" fill="#e2e8f0"/>
+  <circle cx="337.00" cy="121.88" r="2.6" fill="#e2e8f0"/>
+  <circle cx="356.00" cy="120.06" r="2.6" fill="#e2e8f0"/>
+  <circle cx="375.00" cy="118.73" r="2.6" fill="#e2e8f0"/>
+  <circle cx="394.00" cy="118.02" r="2.6" fill="#e2e8f0"/>
+  <circle cx="413.00" cy="117.86" r="2.6" fill="#e2e8f0"/>
+  <circle cx="432.00" cy="118.07" r="2.6" fill="#e2e8f0"/>
+  <circle cx="451.00" cy="118.46" r="2.6" fill="#e2e8f0"/>
+  <circle cx="470.00" cy="118.85" r="2.6" fill="#e2e8f0"/>
+  <circle cx="489.00" cy="119.16" r="2.6" fill="#e2e8f0"/>
+  <circle cx="508.00" cy="119.35" r="2.6" fill="#e2e8f0"/>
+  <path d="M 171.38 262.00 L 171.38 89.45" fill="none" stroke="#f472b6" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <circle cx="171.38" cy="89.45" r="3.6" fill="#f472b6"/>
+  <text x="180.4" y="84.4" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11.5">peak 1.208 at t = π/2</text>
+  <path d="M 335.87 136.29 L 335.87 100.57" fill="none" stroke="#a855f7" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <circle cx="335.87" cy="122.00" r="3.4" fill="#a855f7"/>
+  <text x="337.9" y="95.6" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">within 2 % after t = 3.74</text>
+  <text x="508.0" y="139.1" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">final value 1</text>
+  <text x="245.8" y="173.4" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">envelope 1 ± 1.118 e<tspan dy="-4.6" font-size="7.9">−t</tspan><tspan dy="4.6"></tspan></text>
+  <text x="185.0" y="213.4" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11">curve: 1 − e<tspan dy="-4.6" font-size="7.9">−t</tspan><tspan dy="4.6">(cos 2t + ½ sin 2t), read from the table</tspan></text>
+  <text x="185.0" y="229.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">dots: the equation integrated numerically</text>
+</svg>
+</div>
+
+The answer to a unit step: the formula read from the table (curve) and the equation integrated numerically (dots). The deviation from $1$ stays under the envelope $1.118\,e^{-t}$, where $1.118 = \frac{\sqrt5}{2}$; Lean proves the rounder bound $\frac32e^{-t}$ and the limit $1$ (`Transforms.step_envelope`, `Transforms.step_tendsto`).
+
+> 💡 **Intuition**: the real part $-1$ of the poles is the rate of the envelope, the imaginary part $2$ is the frequency of the swings, and the pole at $0$ is the constant that remains. The final value can be read without inverting anything: $\lim_{s\to0}s\,Y(s) = 1$, the **final value theorem**, valid when every pole of $sY(s)$ lies in the open left half-plane.
+
+### D. Resonance: a Double Pole
+Push an oscillator at its own frequency, from rest: $y'' + 4y = \cos 2t$, $y(0) = y'(0) = 0$.
+
+> 💡 **Worked example**: $\left(s^2 + 4\right)Y = \frac{s}{s^2 + 4}$, so
+>
+> $$Y(s) = \frac{s}{\left(s^2 + 4\right)^2}, \qquad y(t) = \frac{t\sin 2t}{4}$$
+>
+> by the last row of the table with $\omega = 2$ (`Transforms.resonance_transform`, `Transforms.resonance_solves`). The amplitude $\frac t4$ reaches $2.5$ at $t = 10$. **Sanity check**: $y'' = \cos 2t - t\sin 2t$ and $4y = t\sin 2t$, so $y'' + 4y = \cos 2t$.
+
+The force brought the poles $\pm2i$, the oscillator had the same ones, and the product has them twice. This is the Jordan block of [lesson](linear_systems_matrix_exponential.html), §5.C, seen in the plane of $s$: a repeated pole is a repeated eigenvalue with one eigenvector, and the factor $t$ is its mark ([lesson](normal_forms_jordan_schur.html), §1.C).
+
+---
+
+## 🎚️ 3. The Transfer Function
+
+### A. Convolution Becomes a Product
+The **convolution** of two functions on the half-line is $(f * g)(t) = \int_0^t f(t - u)\,g(u)\,du$. If both transforms converge absolutely at $s$, then
+
+$$\mathcal{L}[f * g](s) = F(s)\,G(s)$$
+
+The proof exchanges two integrations (**Fubini's theorem**) and uses $e^{-st} = e^{-s(t - u)}e^{-su}$. For two exponentials everything can be computed: $e^{at} * e^{bt} = \frac{e^{at} - e^{bt}}{a - b}$, with the transform $\frac{1}{(s - a)(s - b)}$ (`Transforms.convolution_exp`, `Transforms.convolution_rule_exp`).
+
+> 💡 **Worked example**: for $a = -1$ and $b = -3$ the convolution is $\frac{e^{-t} - e^{-3t}}{2}$; at $t = 0.7$ it is $\frac{0.4966 - 0.1225}{2} = 0.187$. **Sanity check**: the script computes the integral $\int_0^{0.7}e^{-(0.7 - u)}e^{-3u}\,du$ by the midpoint rule and finds the same number, and $\frac{1}{(s + 1)(s + 3)}$ is the transfer function of $y'' + 4y' + 3y = u$.
+
+Now take an equation $y'' + 2y' + 5y = u(t)$ from rest with any force $u$. Transforming gives $Y = H\,U$ with
+
+$$H(s) = \frac{1}{s^2 + 2s + 5}$$
+
+the **transfer function**. By the rule above $y = h * u$, where $h$ is the function whose transform is $H$, the answer to a sudden unit blow: the **impulse response**. This is Duhamel's formula of [lesson](linear_systems_matrix_exponential.html), §1.E. For the oscillator of §2.C, $5H$ is the transform of $\frac52e^{-t}\sin 2t$ (`Transforms.impulse_transform`), and the step response is its integral.
+
+### B. Poles Decide Stability
+After partial fractions, every pole $a_k$ of $H$, of the order $m_k$, contributes the terms $t^je^{a_kt}$ with $j < m_k$ to the impulse response. Hence, for the poles $a_1, \dots, a_r$ of $H$,
+
+$$h(t) \to 0 \ \ (t \to \infty) \quad\Longleftrightarrow\quad \max_k\operatorname{Re}a_k < 0$$
+
+For one real pole this is `Transforms.exp_tendsto_zero_iff`, and the flow $x \mapsto e^{at}x$ with $a < 0$ is asymptotically stable in the sense of [lesson](lyapunov_stability.html), §1.A (`Transforms.scalar_flow_stable`). For a system $y' = Ay$ the poles are the eigenvalues of $A$, and the condition is the region $\tau < 0$, $\Delta > 0$ of the plane of the trace and the determinant ([lesson](linear_systems_matrix_exponential.html), §3.B), the test by the linear part of [lesson](lyapunov_stability.html), §2.A. The function that falls along such a flow is the one of [RP](lyapunov_stability.html#rp-lyapunov-fence); for a quantum dynamical semigroup that role is played by the relative entropy to a stationary state, which does not grow ([lesson](qm_statistics_open_systems.html), §6.F).
+
+> 💡 **Intuition**: a stable system forgets. The pole nearest to the imaginary axis is the slowest memory, and its distance from the axis is the rate of forgetting.
+
+### C. The Resolvent
+Transform the system $y' = Ay$, $y(0) = y_0$, with a matrix $A$: $sY - y_0 = AY$, so $Y(s) = (s - A)^{-1}y_0$. Since the solution is $e^{tA}y_0$, the transform of the exponential of a matrix is its **resolvent**. Directly: the derivative of $e^{-st}e^{tA}$ is $-(s - A)\,e^{-st}e^{tA}$, and integrating over the half-line gives $(s - A)\int_0^\infty e^{-st}e^{tA}\,dt = \mathbf 1$ as soon as $e^{-st}e^{tA} \to 0$.
+
+> ⚓ **Reference Point {resolvent-laplace} · The resolvent is the Laplace transform of the propagator.** Let $A$ be a complex $n\times n$ matrix, or a bounded operator on a Banach space, with $\lVert e^{tA}\rVert \le Me^{\omega t}$ for $t \ge 0$, and let $s$ be a complex number with $\operatorname{Re}s > \omega$. Then $s$ is not in the spectrum of $A$, and the integral below converges absolutely. For a matrix every $\omega$ larger than the real parts of the eigenvalues will do.
+>
+> $$\int_0^\infty e^{-st}\,e^{tA}\,dt = (s - A)^{-1}$$
+>
+> *Proof*: §3.C of this page; for the generator of a strongly continuous semigroup, Engel & Nagel, *One-Parameter Semigroups for Linear Evolution Equations*, Chapter II, Section 1. *Lean, formula*: [`RP_resolvent_laplace`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) checks two cases, the scalar one, `Transforms.resolvent_scalar`, and the rotation $J = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$, where the transforms of the entries of $e^{tJ}$ form the inverse of $s - J$, `Transforms.resolvent_rotation`; the statement for a general matrix is not formalized. *Physics reads it as*: with $A = -\frac{i}{\hbar}H$ and $s = -\frac{i}{\hbar}z$, $\operatorname{Im}z > 0$, the Green's function $(H - z)^{-1}$ is $\frac{i}{\hbar}$ times the transform in time of the propagator $e^{-itH/\hbar}$, and stationary phase in $t$ gives its semiclassical form ([§](qm_paths_semiclassics.html), §2.F).
+
+> 💡 **Worked example**: for the rotation $J$, $e^{tJ} = \begin{pmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{pmatrix}$, and the table gives the matrix of transforms $\frac{1}{s^2 + 1}\begin{pmatrix} s & -1 \\ 1 & s \end{pmatrix}$. **Sanity check**: multiplied by $s - J = \begin{pmatrix} s & 1 \\ -1 & s \end{pmatrix}$ it gives $\frac{1}{s^2 + 1}\begin{pmatrix} s^2 + 1 & 0 \\ 0 & s^2 + 1 \end{pmatrix} = \mathbf 1$. The poles $\pm i$ are the eigenvalues of $J$.
+
+### D. Back by a Contour
+The table is not the only way back. For $c$ to the right of every singularity of $F$,
+
+$$f(t) = \frac{1}{2\pi i}\int_{c - i\infty}^{c + i\infty} e^{st}\,F(s)\,ds$$
+
+the **Bromwich integral**. When $F$ is a quotient of polynomials whose denominator has the larger degree, the line can be closed by a large arc to the left for $t > 0$, and the **residue theorem** of [lesson](residues_contours.html), §2, turns the integral into a sum over the poles: a simple pole $a$ of $F$ gives the term $e^{at}$ times the residue of $F$ at $a$. That is the method of partial fractions again, with the coefficients computed as residues. The reason behind it is [RP](logarithm_inverse_exponential.html#rp-winding-integral): only the term $\frac{c}{s - a}$ survives an integration around $a$. The same contour, for Dirichlet series in place of integrals, is Perron's formula of [lesson](riemann_zeta.html), §2.B, and for an operator it gives the evolution from the resolvent ([lesson](residues_contours.html), §6.B).
+
+---
+
+## 🔢 4. Difference Equations: the Z-Transform
+
+### A. The Method Again
+For a recurrence with given first values: transform with the rules of §1.C, solve for $X(z)$, split $\frac{X(z)}{z}$ into partial fractions, so that every term of $X$ has the form $\frac{z}{z - a}$, and read the table. The method of **generating functions** is the same computation in the variable $\frac1z$.
+
+> 💡 **Intuition**: multiplying by $z$ means "one step later", as multiplying by $s$ meant "differentiate". A recurrence says how the next term is made from the present ones, so in the variable $z$ it is a polynomial equation, and its roots are the growth factors of the sequence.
+
+### B. Fibonacci and Binet
+$F_{n+2} = F_{n+1} + F_n$ with $F_0 = 0$, $F_1 = 1$ (`Transforms.fib_recurrence`).
+
+> 💡 **Worked example**: the rule for two steps gives $z^2X - z = zX + X$, so
+>
+> $$X(z) = \frac{z}{z^2 - z - 1} = \frac{1}{\sqrt5}\left(\frac{z}{z - \varphi} - \frac{z}{z - \psi}\right), \qquad \varphi, \psi = \frac{1 \pm \sqrt5}{2}$$
+>
+> and the table gives **Binet's formula** $F_n = \frac{\varphi^n - \psi^n}{\sqrt5}$ (`Transforms.ztransform_fib` for $\lvert z\rvert > \varphi$, `Transforms.binet_algebra`, `Transforms.fib_binet`). **Sanity check**: $\frac{\varphi^{10}}{\sqrt5} = 55.004$ and $F_{10} = 55$; since $\lvert\psi\rvert < 1$, $F_n$ is always the integer nearest to $\frac{\varphi^n}{\sqrt5}$ (`Transforms.fib_nearest`).
+
+The poles are the roots of $z^2 - z - 1$: the golden ratio $\varphi = 1.618$ outside the unit circle and $\psi = -0.618$ inside (`Transforms.fib_poles`). The first makes the numbers grow by the factor $\varphi$ a step; the second is a correction that dies out, with alternating signs.
+
+### C. A Loan
+A debt $x_n$ after $n$ months, with the monthly interest $r$ and the payment $p$: $x_{n+1} = (1 + r)\,x_n - p$. With $q = 1 + r$ the transform gives $zX - zx_0 = qX - \frac{pz}{z - 1}$, and the partial fractions $\frac{z}{(z - 1)(z - q)} = \frac{1}{q - 1}\left(\frac{z}{z - q} - \frac{z}{z - 1}\right)$ (`Transforms.loan_partial_fractions`) give
+
+$$x_n = q^n x_0 - p\,\frac{q^n - 1}{r}, \qquad x_N = 0 \iff p = \frac{r\,x_0\,q^N}{q^N - 1}$$
+
+(`Transforms.loan_closed`, `Transforms.loan_payment`).
+
+> 💡 **Worked example**: $100\,000$ units at $0.5\,\%$ a month over $240$ months. Then $r\,x_0 = 500$, $q^{240} = 1.005^{240} = 3.310$, and the formula gives $p = 716.43$. Altogether $240\cdot716.43 = 171\,943.20$ is paid, of which $71\,943.20$ is interest; after ten years $64\,532$ is still owed, more than half. **Sanity check**: running the recurrence $240$ times with $p = 716.43$ in exact fractions leaves a debt of $0.49$, and $716.44$ overpays (`Transforms.loan_numbers`).
+
+> 💡 **Intuition**: the pole $q = 1.005$ lies just outside the unit circle, so the debt left alone grows; the payment brings the pole $1$ of a constant sequence, and $p$ is chosen so that the two terms cancel exactly at $n = N$. The first payment is $500$ of interest and only $216.43$ of debt.
+
+### D. Smoothing
+A noisy sequence $u_n$ is smoothed by $y_n = a\,y_{n-1} + (1 - a)\,u_n$ with $0 < a < 1$, starting from $y_{-1} = 0$: each output keeps the part $a$ of the old one. Its transfer function is $H(z) = \frac{(1 - a)z}{z - a}$, with the one pole $a$ inside the unit circle. For the unit step $u_n = 1$,
+
+$$Y(z) = \frac{(1 - a)z^2}{(z - a)(z - 1)} = \frac{z}{z - 1} - \frac{az}{z - a}, \qquad y_n = 1 - a^{n+1}$$
+
+(`Transforms.smoothing_closed`, `Transforms.smoothing_tendsto`).
+
+> 💡 **Worked example**: for $a = 0.8$ the output is $0.672$ after five samples and $0.914$ after eleven (`Transforms.smoothing_numbers`); the memory is $-\frac{1}{\ln 0.8} = 4.5$ samples long. **Sanity check**: this is the capacitor of §2.B in discrete time; there the pole $-2$ gave $1 - e^{-2t}$ after scaling, here the pole $0.8$ gives $1 - 0.8^{n+1}$.
+
+Software that reads a sensor or closes a control loop computes with such recurrences, one line of code for each sample.
+
+---
+
+## 🌗 5. One Picture for Both
+
+### A. Sampling: $z = e^{sT}$
+Read a function at the times $nT$: $x_n = f(nT)$. An exponential becomes a geometric sequence, $e^{a\,nT} = \left(e^{aT}\right)^n$, so the pole $s = a$ of the first table moves to the pole $z = e^{aT}$ of the second (`Transforms.sampled_exp`, `Transforms.ztransform_sampled_exp`). For a complex $s$ and $T > 0$,
+
+$$\left\lvert e^{sT}\right\rvert = e^{T\operatorname{Re}s} < 1 \quad\Longleftrightarrow\quad \operatorname{Re}s < 0$$
+
+(`Transforms.norm_exp_lt_one_iff`): the left half-plane goes to the unit disc and the imaginary axis to the unit circle. So the condition of §3.B has its twin, $a^n \to 0$ exactly when $\lvert a\rvert < 1$ (`Transforms.pow_tendsto_zero_iff`): a recurrence is stable when its poles lie inside the unit circle.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="28.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Stable poles: the left half-plane of s, the unit disc of z</text>
+  <rect x="15.80" y="58.00" width="112.20" height="204.00" fill="#38bdf8" fill-opacity="0.13" stroke="none"/>
+  <path d="M 15.80 160.00 L 179.00 160.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 128.00 58.00 L 128.00 262.00" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 94.00 262.00 L 94.00 58.00" fill="none" stroke="#fbbf24" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <path d="M 89.80 87.80 L 98.20 96.20" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 89.80 96.20 L 98.20 87.80" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 89.80 223.80 L 98.20 232.20" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 89.80 232.20 L 98.20 223.80" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 55.80 155.80 L 64.20 164.20" fill="none" stroke="#e2e8f0" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 55.80 164.20 L 64.20 155.80" fill="none" stroke="#e2e8f0" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 123.80 87.80 L 132.20 96.20" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 123.80 96.20 L 132.20 87.80" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 123.80 223.80 L 132.20 232.20" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 123.80 232.20 L 132.20 223.80" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 123.80 155.80 L 132.20 164.20" fill="none" stroke="#94a3b8" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 123.80 164.20 L 132.20 155.80" fill="none" stroke="#94a3b8" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="15.8" y="51.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">s-plane</text>
+  <text x="19.8" y="256.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11">stable</text>
+  <text x="133.0" y="256.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">unstable</text>
+  <text x="20.8" y="93.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5">oscillator</text>
+  <text x="20.8" y="107.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5">−1 ± 2i</text>
+  <text x="60.0" y="177.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">capacitor</text>
+  <text x="60.0" y="191.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">−2</text>
+  <text x="135.0" y="85.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5">resonance ±2i</text>
+  <text x="135.0" y="174.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5">step 0</text>
+  <circle cx="406" cy="160" r="62.00" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.8"/>
+  <path d="M 325.40 160.00 L 530.00 160.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 406.00 79.40 L 406.00 240.60" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <circle cx="406.00" cy="160.00" r="37.60" fill="none" stroke="#fbbf24" stroke-width="1.1" stroke-dasharray="4 4"/>
+  <path d="M 422.12 124.16 L 430.52 132.56" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 422.12 132.56 L 430.52 124.16" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 422.12 187.44 L 430.52 195.84" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 422.12 195.84 L 430.52 187.44" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 424.61 155.80 L 433.01 164.20" fill="none" stroke="#e2e8f0" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 424.61 164.20 L 433.01 155.80" fill="none" stroke="#e2e8f0" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 435.30 103.63 L 443.70 112.03" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 435.30 112.03 L 443.70 103.63" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 435.30 207.97 L 443.70 216.37" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 435.30 216.37 L 443.70 207.97" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 463.80 155.80 L 472.20 164.20" fill="none" stroke="#94a3b8" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 463.80 164.20 L 472.20 155.80" fill="none" stroke="#94a3b8" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 451.40 155.80 L 459.80 164.20" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 451.40 164.20 L 459.80 155.80" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 502.12 155.80 L 510.52 164.20" fill="none" stroke="#a855f7" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 502.12 164.20 L 510.52 155.80" fill="none" stroke="#a855f7" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 363.48 155.80 L 371.88 164.20" fill="none" stroke="#a855f7" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 363.48 164.20 L 371.88 155.80" fill="none" stroke="#a855f7" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="325.4" y="51.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">z-plane</text>
+  <text x="412.3" y="123.4" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">oscillator</text>
+  <text x="473.6" y="196.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5">filter 0.8</text>
+  <text x="478.3" y="134.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5">Fibonacci</text>
+  <text x="478.3" y="148.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5">φ = 1.618</text>
+  <text x="361.7" y="179.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5">ψ = −0.618</text>
+  <text x="398.0" y="239.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">stable</text>
+  <path d="M 201.00 129.40 L 317.40 129.40" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 317.40 129.40 L 311.40 132.40 L 311.40 126.40 Z" fill="#e2e8f0" stroke="none"/>
+  <text x="257.2" y="120.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">z = e<tspan dy="-4.6" font-size="7.9">sT</tspan><tspan dy="4.6">,  T = 0.5</tspan></text>
+  <text x="270.0" y="306.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">crosses: poles;  dashed: the line Re s = −1 and its image, the circle of radius e<tspan dy="-4.4" font-size="7.6">−T</tspan><tspan dy="4.4"></tspan></text>
+</svg>
+</div>
+
+The poles of this page. With $T = 0.5$ the pair $-1 \pm 2i$ of the oscillator goes to $0.607$ at the angles $\pm1$ radian, the pole $-2$ of the capacitor to $e^{-1} = 0.368$, and the poles of the resonance stay on the border. The pole of the smoothing filter is inside the disc; Fibonacci's $\varphi$ is outside.
+
+The map is not one-to-one: $s$ and $s + \frac{2\pi i}{T}$ have the same image (`Transforms.exp_alias`). Its inverse $z \mapsto \frac{\ln z}{T}$ has the sheets of the logarithm of [lesson](logarithm_inverse_exponential.html), §2.C: from the samples alone, frequencies that differ by $\frac{2\pi}{T}$ cannot be told apart.
+
+### B. Euler's Step Can Spoil a Stable Equation
+A computer replaces $y' = -\lambda y$, $\lambda > 0$, by a recurrence. **Euler's forward step** $y_{n+1} = y_n + h\left(-\lambda y_n\right)$ gives $y_n = (1 - \lambda h)^n y_0$, so in place of $z = e^{sh}$ it uses $z = 1 + sh$, which sends the left half-plane to the half-plane $\operatorname{Re}z < 1$ and not into the disc:
+
+$$\lvert 1 - \lambda h\rvert < 1 \quad\Longleftrightarrow\quad 0 < h < \frac2\lambda$$
+
+(`Transforms.euler_forward_closed`, `Transforms.euler_forward_stable_iff`). **Euler's backward step** $y_{n+1} = y_n + h\left(-\lambda y_{n+1}\right)$ uses $z = \frac{1}{1 - sh}$, which sends the whole left half-plane into the disc for every $h > 0$ (`Transforms.euler_backward_stable`).
+
+> 💡 **Worked example**: $y' = -10y$, so the border is $h = 0.2$. With $h = 0.25$ the factor is $-1.5$: after ten steps the computed value is $(-1.5)^{10} = 57.7$ times the start, while the true solution has fallen to $e^{-25} = 1.4\cdot10^{-11}$. With $h = 0.15$ the factor is $-0.5$ (`Transforms.euler_forward_numbers`); the backward step with $h = 0.25$ has the factor $\frac{1}{3.5} = 0.286$. **Sanity check**: $\lvert-1.5\rvert > 1 > \lvert-0.5\rvert$, and $0.15 < 0.2 < 0.25$.
+
+> 💡 **Intuition**: the equation was stable; the recurrence that replaced it was not. Stability of a numerical method is a question about where the method sends the left half-plane.
+
+---
+
+## 📜 6. A Short History
+Integrals of this kind were studied by Leonhard Euler from 1744. Pierre-Simon Laplace turned to them in 1782, and in 1785 he transformed a whole difference equation in order to solve the transformed one, the method of this page. Towards the end of the nineteenth century Oliver Heaviside solved the equations of electric circuits by treating differentiation as a number, an operational calculus that worked without a proof. Thomas Bromwich, in a paper printed in 1916, and John Carson, in his book of 1926, explained it through integral transforms; the contour integral of §3.D carries Bromwich's name. Gustav Doetsch's treatise *Theorie und Anwendung der Laplace-Transformation* of 1937 argued for the transform itself as the foundation. The uniqueness theorem is in a paper of Matyáš Lerch of 1903.
+
+The idea of the Z-transform is older than its name: Abraham de Moivre introduced generating functions around 1730, in the theory of probability, and Laplace used them. It was introduced again in 1947 by Witold Hurewicz and others, for the sampled data of radar, and named "the z-transform" by John Ragazzini and Lotfi Zadeh in 1952; Eliahu Jury developed and popularized its modified form.
+
+---
+
+## ✅ 7. What Lean Checks
+The file [`Transforms.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Transforms.lean) contains the two definitions and the statements named above. Three of them:
+
+```lean
+theorem laplace_deriv (f f' : ℝ → ℝ) (s : ℝ) (hf : ∀ t, HasDerivAt f (f' t) t)
+    (hint : IntegrableOn (fun t => Real.exp (-s * t) * f t) (Ioi 0))
+    (hint' : IntegrableOn (fun t => Real.exp (-s * t) * f' t) (Ioi 0))
+    (hlim : Tendsto (fun t => Real.exp (-s * t) * f t) atTop (𝓝 0)) :
+    laplace f' s = s * laplace f s - f 0
+
+theorem ztransform_shift (x : ℕ → ℝ) (z : ℝ) (hz : z ≠ 0) (hx : Summable fun n => x n / z ^ n) :
+    ztransform (fun n => x (n + 1)) z = z * ztransform x z - z * x 0
+
+theorem norm_exp_lt_one_iff (s : ℂ) (T : ℝ) (hT : 0 < T) :
+    ‖Complex.exp (s * T)‖ < 1 ↔ s.re < 0
+```
+
+The first is the derivative rule with its three hypotheses; the second is the advance rule; the third is the map between the two planes. Every worked example is checked twice: the answer satisfies the equation and the initial values, and its transform, computed from the table, is the quotient that the method produced.
+
+Proved only in special cases: both transforms are defined for a real argument, so the complex poles appear only in `Transforms.oscillator_poles`, `Transforms.norm_exp_lt_one_iff`, `Transforms.exp_alias` and `Transforms.euler_backward_stable`; the convolution rule is proved for two exponentials; the resolvent is proved for a number and for the rotation $J$. Lean does not check here: Lerch's theorem, Bromwich's integral, the final value theorem, and the convolution rule in general. Mathlib has neither transform; the definitions are those of this file.
+
+## 📊 8. Summary Table
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Laplace transform | $F(s) = \int_0^\infty e^{-st}f(t)\,dt$ | converges for $\operatorname{Re}s$ beyond the growth of $f$ |
+| Derivative rule | $\mathcal{L}[f'] = sF - f(0)$ | integration by parts; the initial value enters |
+| Shift | $\mathcal{L}\left[e^{at}f\right](s) = F(s - a)$ | an exponential moves the poles |
+| Simple pole | $\frac{1}{s - a} \leftrightarrow e^{at}$ | position is rate and frequency |
+| Double pole | $\frac{1}{(s - a)^2} \leftrightarrow t\,e^{at}$ | a Jordan block; resonance |
+| Convolution | $\mathcal{L}[f * g] = F\,G$ | $Y = H\,U$; the impulse response |
+| Stability | every pole has $\operatorname{Re}a < 0$ | the transient dies out |
+| Resolvent | $\int_0^\infty e^{-st}e^{tA}\,dt = (s - A)^{-1}$ | poles are eigenvalues |
+| Bromwich | $f(t) = \frac{1}{2\pi i}\int_{c - i\infty}^{c + i\infty}e^{st}F(s)\,ds$ | inversion; a sum of residues |
+| Z-transform | $X(z) = \sum_{n\ge0}x_nz^{-n}$ | converges outside a circle |
+| Advance rule | $\mathcal{Z}[x_{n+1}] = zX - zx_0$ | the shift becomes a multiplication |
+| Geometric sequence | $\frac{z}{z - a} \leftrightarrow a^n$ | stable when $\lvert a\rvert < 1$ |
+| Binet | $F_n = \frac{\varphi^n - \psi^n}{\sqrt5}$ | the poles of $\frac{z}{z^2 - z - 1}$ |
+| Sampling | $z = e^{sT}$ | left half-plane to the unit disc |
+| Euler forward | $\lvert1 - \lambda h\rvert < 1 \iff h < \frac2\lambda$ | a stable equation, an unstable recurrence |
+
+## 🧪 9. Check Your Understanding
+* Solve $y'' + 3y' + 2y = 0$, $y(0) = 1$, $y'(0) = 0$. — *$\left(s^2 + 3s + 2\right)Y = s + 3$, so $Y = \frac{s + 3}{(s + 1)(s + 2)} = \frac{2}{s + 1} - \frac{1}{s + 2}$ and $y = 2e^{-t} - e^{-2t}$; indeed $y(0) = 1$ and $y'(0) = -2 + 2 = 0$.*
+* Solve $y' + y = e^{-t}$, $y(0) = 0$, and name what happened. — *$(s + 1)Y = \frac{1}{s + 1}$, so $Y = \frac{1}{(s + 1)^2}$ and $y = t\,e^{-t}$: the force has the pole of the system, a double pole, resonance with decay.*
+* Solve $x_{n+2} = 5x_{n+1} - 6x_n$, $x_0 = 0$, $x_1 = 1$, and find $x_5$. — *$\left(z^2 - 5z + 6\right)X = z$, so $X = \frac{z}{(z - 2)(z - 3)} = \frac{z}{z - 3} - \frac{z}{z - 2}$ and $x_n = 3^n - 2^n$ (`Transforms.two_roots_recurrence`); $x_5 = 243 - 32 = 211$.*
+* You put $100$ units a month into an account with $0.5\,\%$ a month, $x_{n+1} = 1.005\,x_n + 100$, $x_0 = 0$. What is there after $120$ months? — *The loan formula with $p = -100$: $x_n = 100\cdot\frac{1.005^n - 1}{0.005}$, and $1.005^{120} = 1.8194$, so $x_{120} = 16\,387.93$, of which $12\,000$ was paid in.*
+* For the smoothing with $a = 0.5$ and a unit step, find the output at $n = 3$ and the first $n$ at which it is within $1\,\%$ of $1$. — *$y_3 = 1 - 0.5^4 = 0.9375$; $0.5^{n+1} < 0.01$ needs $n + 1 > 6.64$, so $n = 6$.*
+* Up to which step is Euler's forward method stable for $y' = -50y$, and what happens at $h = 0.05$? — *$h < \frac{2}{50} = 0.04$; at $h = 0.05$ the factor is $1 - 2.5 = -1.5$, and the computed values grow with alternating signs.*
+
+> 🔷 **In Lean**: Mathlib has the tools from which both transforms are built here: the integral over a half-line of a derivative with a limit at infinity ([`MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/IntegralEqImproper.html#MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto)), the geometric series ([`tsum_geometric_of_abs_lt_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecificLimits/Normed.html#tsum_geometric_of_abs_lt_one)), Binet's formula ([`Real.coe_fib_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/Real/GoldenRatio.html#Real.coe_fib_eq)), linear recurrences ([`LinearRecurrence`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/LinearRecurrence.html#LinearRecurrence)) and a relative of the Laplace transform, the Mellin transform ([`mellin`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/MellinTransform.html#mellin)). Not yet in Mathlib: the Laplace transform and the Z-transform themselves, Lerch's uniqueness theorem, Bromwich's inversion integral. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Linear Systems and the Exponential of a Matrix](linear_systems_matrix_exponential.html) (the solutions, Duhamel's formula, resonance) · [Lyapunov Stability](lyapunov_stability.html) (what the poles decide) · [Normal Forms: Diagonal, Triangular, Jordan](normal_forms_jordan_schur.html) (a double pole is a Jordan block) · [Residues & Contour Integrals](residues_contours.html) (inversion by residues; the resolvent) · [The Logarithm: Undoing the Exponential](logarithm_inverse_exponential.html) (the sheets behind $z = e^{sT}$) · [Riemann Zeta Function](riemann_zeta.html) (Perron's formula, the same contour) · [Primes, the Logarithm and Congruences](primes_logarithm_congruences.html) (sums over integers turned into functions) · [The Mathematical Toolbox](qm_math_toolbox.html) (the resolvent and the spectrum) · [Path Integrals & Semiclassics](qm_paths_semiclassics.html) (the Green's function as a transform of the propagator) · [Quantum Statistics & Open Systems](qm_statistics_open_systems.html) (relative entropy)
+
+> 📚 **Sources**: G. Doetsch, *Theorie und Anwendung der Laplace-Transformation*, Springer, Berlin, 1937 · M. Lerch, *Sur un point de la théorie des fonctions génératrices d'Abel*, Acta Mathematica 27 (1903), 339–351 · T. J. I'A. Bromwich, *Normal coordinates in dynamical systems*, Proceedings of the London Mathematical Society (2) 15 (1916), 401–448 · J. R. Carson, *Electric Circuit Theory and the Operational Calculus*, New York, 1926 · J. R. Ragazzini, L. A. Zadeh, *The analysis of sampled-data systems*, Transactions of the American Institute of Electrical Engineers, Part II, 71 (1952), 225–234 · E. I. Jury, *Theory and Application of the z-Transform Method*, Wiley, New York, 1964 · K.-J. Engel, R. Nagel, *One-Parameter Semigroups for Linear Evolution Equations*, Springer, 2000 (Chapter II)
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🎛️ Лапласова и Z-трансформација
+
+> 🧭 **[Варијациони и спектрални апарат](index.html#ch-toolkit)** — две трансформације које линеарну диференцијалну једначину, и линеарну диференцну једначину, претварају у алгебру у којој су почетне вредности већ унутра: табеле, метод, једно коло, један осцилатор, Фибоначијеви (Fibonacci) бројеви и један кредит.
+
+Линеарна једначина са константним коефицијентима и задатим почетним вредностима може се решити без погађања. Помножите са $e^{-st}$ и интегралите по $t \ge 0$: извод постаје множење са $s$, почетна вредност се појављује сама, а оно што остаје јесте једна алгебарска једначина. За низове се исто ради са степенима $z^{-n}$ и збиром. Ова страница гради оба алата из две кратке табеле, решава примере бројевима и показује да су та два једна слика, спојена са $z = e^{sT}$; сама решења су експоненти из [лекције](linear_systems_matrix_exponential.html), а њихова судбина за велика времена јесте питање [лекције](lyapunov_stability.html).
+
+## 🧰 0. Математика коју ћете овде срести
+* **Парцијална интеграција** на полуправој: $\int_0^\infty u'v\,dt = \left[uv\right]_0^\infty - \int_0^\infty uv'\,dt$, када производ има граничну вредност у бесконачности.
+* **Геометријски ред**: $\sum_{n\ge0} r^n = \frac{1}{1 - r}$ за $\lvert r\rvert < 1$.
+* **Парцијални разломци**: количник полинома је збир чланова $\frac{c}{(s - a)^k}$, по једна група за сваки корен $a$ имениоца.
+* **Пол**: тачка у којој количник полинома постаје бесконачан, корен његовог имениоца ([лекција](residues_contours.html), §1).
+* **Експонент матрице**: $y' = Ay$, $y(0) = y_0$ има једно решење $e^{tA}y_0$ ([ослонац](linear_systems_matrix_exponential.html#rp-exponential-solution)).
+
+---
+
+## 🔁 1. Једна идеја, двапут
+
+### А. Лапласова трансформација
+Нека је $f$ функција на $[0, \infty)$ **експоненцијалног раста**: $\lvert f(t)\rvert \le M e^{at}$ за неке константе $M$ и $a$. Њена **Лапласова (Laplace) трансформација** је
+
+$$F(s) = \mathcal{L}[f](s) = \int_0^\infty e^{-st}\,f(t)\,dt, \qquad \operatorname{Re}s > a$$
+
+Интеграл апсолутно конвергира на полуравни $\operatorname{Re}s > a$, **области конвергенције**, и $F$ је тамо аналитичка. У Lean-у је трансформација `Transforms.laplace`, за реално $s$, а `Transforms.HasLaplace` каже да интеграл апсолутно конвергира и има дату вредност.
+
+> 📌 **Индекс параметара**:
+> * $t \ge 0$: време; вредности функције $f$ пре $0$ не играју никакву улогу.
+> * $s$: комплексна учестаност; њен реални део је брзина опадања, њен имагинарни део учестаност осциловања.
+> * $a$: брзина раста функције $f$; трансформација постоји десно од ње.
+
+Три правила носе све. Трансформација је линеарна (`Transforms.HasLaplace.add`, `Transforms.HasLaplace.const_mul`). Множење експоненцијалном функцијом је помера (`Transforms.laplace_shift`):
+
+$$\mathcal{L}\left[e^{at}f\right](s) = F(s - a)$$
+
+А **парцијална интеграција** претвара извод у множење. Ако је $f$ диференцијабилна, трансформације функција $f$ и $f'$ конвергирају у $s$ и $e^{-st}f(t) \to 0$, онда је
+
+$$\mathcal{L}[f'](s) = s\,F(s) - f(0), \qquad \mathcal{L}[f''](s) = s^2F(s) - s\,f(0) - f'(0)$$
+
+(`Transforms.laplace_deriv`, `Transforms.laplace_deriv2`; друго тражи исте претпоставке за $f'$). Доказ је један ред: извод функције $e^{-st}f$ је $e^{-st}f' - s\,e^{-st}f$, а његов интеграл по полуправој је $0 - f(0)$.
+
+> 💡 **Интуиција**: $e^{-st}$ је сопствена функција диференцирања, са сопственом вредношћу $-s$. Интеграција против ње пребацује извод са $f$ на експоненцијалну функцију, а гранични члан парцијалне интеграције је место на коме улази почетна вредност.
+
+### Б. Мала табела
+Сваки ред је један интеграл, који важи на назначеној полуправој.
+
+| $f(t)$ | $F(s)$ | конвергира за | Lean |
+| :--- | :--- | :--- | :--- |
+| $1$ | $\frac1s$ | $s > 0$ | `Transforms.hasLaplace_one` |
+| $t^n$ | $\frac{n!}{s^{n+1}}$ | $s > 0$ | `Transforms.hasLaplace_pow` |
+| $e^{at}$ | $\frac{1}{s - a}$ | $s > a$ | `Transforms.hasLaplace_exp` |
+| $t\,e^{at}$ | $\frac{1}{(s - a)^2}$ | $s > a$ | `Transforms.hasLaplace_mul_exp` |
+| $\sin\omega t$ | $\frac{\omega}{s^2 + \omega^2}$ | $s > 0$ | `Transforms.hasLaplace_sin` |
+| $\cos\omega t$ | $\frac{s}{s^2 + \omega^2}$ | $s > 0$ | `Transforms.hasLaplace_cos` |
+| $t\sin\omega t$ | $\frac{2\omega s}{(s^2 + \omega^2)^2}$ | $s > 0$ | `Transforms.hasLaplace_mul_sin` |
+
+Први редови се налазе из примитивне функције за $e^{-st}f(t)$ која ишчезава у бесконачности (`Transforms.hasLaplace_of_antideriv`); степен губи од опадајуће експоненцијалне функције (`Transforms.tendsto_pow_mul_exp`). Последњи ред показује да табела продужава саму себе: $g = t\sin\omega t$ има $g'' = 2\omega\cos\omega t - \omega^2g$ и полази из мировања, па правило за други извод даје $s^2G = \frac{2\omega s}{s^2 + \omega^2} - \omega^2G$, једну једначину за $G$.
+
+> 💡 **Интуиција**: читајте табелу по њеним половима. Прост пол у $a$ је експоненцијална функција $e^{at}$; пол реда два је $t\,e^{at}$; пар полова у $\pm i\omega$ је осциловање. Положај пола каже колико брзо, његов ред каже који степен од $t$ стоји испред.
+
+### В. Z-трансформација
+За низ $x_0, x_1, x_2, \dots$ са $\lvert x_n\rvert \le M\rho^n$ иста идеја користи степене од $\frac1z$ и збир:
+
+$$X(z) = \mathcal{Z}[x](z) = \sum_{n=0}^{\infty}\frac{x_n}{z^n}, \qquad \lvert z\rvert > \rho$$
+
+Овде је $z$ комплексан број, а $\rho$ фактор раста низа. Ред конвергира изван једног круга, области конвергенције, и он је **функција генератриса** низа у променљивој $\frac1z$ (`Transforms.ztransform`, за реално $z$). Место извода заузима померање $x_n \mapsto x_{n+1}$. Ако ред конвергира у $z \ne 0$, онда је
+
+$$\mathcal{Z}[x_{n+1}](z) = z\,X(z) - z\,x_0, \qquad \mathcal{Z}[x_{n+2}](z) = z^2X(z) - z^2x_0 - z\,x_1$$
+
+(`Transforms.ztransform_shift`, `Transforms.ztransform_shift2`): извадите први члан из збира и остатак помножите са $z$. Табела је геометријски ред и његов извод:
+
+| $x_n$ | $X(z)$ | конвергира за | Lean |
+| :--- | :--- | :--- | :--- |
+| $1$ | $\frac{z}{z - 1}$ | $\lvert z\rvert > 1$ | `Transforms.ztransform_one` |
+| $a^n$ | $\frac{z}{z - a}$ | $\lvert z\rvert > \lvert a\rvert$ | `Transforms.ztransform_geometric` |
+| $n\,a^n$ | $\frac{az}{(z - a)^2}$ | $\lvert z\rvert > \lvert a\rvert$ | `Transforms.ztransform_mul_geometric` |
+
+> 💡 **Интуиција**: те две табеле су једна табела. Експоненцијална функција $e^{at}$ има пол у $s = a$, а степен $a^n$ у $z = a$; двоструки пол даје тамо чинилац $t$, а овде чинилац $n$.
+
+---
+
+## 📝 2. Диференцијалне једначине са почетним условима
+
+### А. Метод
+Дата је линеарна једначина са константним коефицијентима, десна страна из табеле и почетне вредности:
+
+1. трансформишите обе стране; правила из §1.А уносе почетне вредности у једначину;
+2. решите алгебарску једначину по $Y(s)$, количнику полинома;
+3. раставите $Y$ на **парцијалне разломке**;
+4. прочитајте табелу здесна налево.
+
+Парцијални разломци увек постоје: над комплексним бројевима именилац је производ чинилаца $s - a$, и сваки корен доноси своју групу чланова; пар комплексних корена реалне једначине остаје заједно као један квадратни чинилац, као у §2.В. Зашто метод ради: трансформација је линеарна, па је корак 1 оправдан члан по члан; правило извода чини од њега алгебру; а последњи корак оправдава **Лерхова (Lerch) теорема** (1903): две непрекидне функције експоненцијалног раста са истом трансформацијом су једнаке. Зато је функција нађена у табели једина. И решење једначине је јединствено ([ослонац](linear_systems_matrix_exponential.html#rp-exponential-solution)), а сваки пример у наставку проверен је и тако што се одговор врати у једначину.
+
+### Б. Кондензатор који се пуни
+Кондензатор напуњен до $1$ V прикључује се у $t = 0$ преко отпорника на извор од $3$ V; са временском константом $RC = 0.5$ s његов напон задовољава
+
+$$y' + 2y = 6, \qquad y(0) = 1$$
+
+> 💡 **Решен пример**: после трансформације, $sY - 1 + 2Y = \frac6s$, па је
+>
+> $$Y(s) = \frac{s + 6}{s(s + 2)} = \frac3s - \frac{2}{s + 2}, \qquad y(t) = 3 - 2e^{-2t}$$
+>
+> (`Transforms.rc_partial_fractions`, `Transforms.rc_transform`, `Transforms.rc_solves`). Напон је $2.264$ у $t = 0.5$ и достиже $2.9$ у $t = \frac{\ln 20}{2} = 1.50$ s. **Провера**: $y(0) = 3 - 2 = 1$, и $y' + 2y = 4e^{-2t} + 6 - 4e^{-2t} = 6$; скрипта интеграли једначину нумерички и налази исту криву.
+
+Пол у $0$ долази од извора и даје крајњу вредност $3$; пол у $-2$ долази од кола и даје прелазни део, који губи чинилац $e$ у свакој временској константи од $0.5$ s. Ништа није погађано: нема пробног решења, нема константе која се накнадно подешава према почетној вредности. Општи случај $y' + ay = b$ је `Transforms.first_order_solves`.
+
+### В. Осцилатор среће јединични скок
+Маса на опрузи са трењем, или коло са калемом од $1$ H, отпорником од $2$ Ω и кондензатором од $0.2$ F, у мировању све док се у $t = 0$ не укључи константна сила:
+
+$$y'' + 2y' + 5y = 5, \qquad y(0) = 0, \quad y'(0) = 0$$
+
+> 💡 **Решен пример**: $\left(s^2 + 2s + 5\right)Y = \frac5s$. Именилац $s^2 + 2s + 5 = (s + 1)^2 + 4$ има корене $-1 \pm 2i$ (`Transforms.oscillator_poles`), па се примењују правило померања и редови синуса и косинуса:
+>
+> $$\begin{gathered} Y(s) = \frac{5}{s\left(s^2 + 2s + 5\right)} = \frac1s - \frac{s + 2}{(s + 1)^2 + 4}, \\[4pt] y(t) = 1 - e^{-t}\left(\cos 2t + \frac12\sin 2t\right) \end{gathered}$$
+>
+> (`Transforms.step_partial_fractions`, `Transforms.step_transform`, `Transforms.step_solves`, `Transforms.step_initial`). Извод је $y' = \frac52e^{-t}\sin 2t$, па је први врх у $t = \frac\pi2$, са вредношћу $1 + e^{-\pi/2} = 1.208$: пребачај од $20.8\,\%$ (`Transforms.step_peak`). **Провера**: нумеричка интеграција једначине (тачке на слици) слаже се са формулом на девет цифара, а после $t = 3.74$ одговор остаје унутар $2\,\%$ од своје крајње вредности.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="28.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Јединични скок у y″ + 2y′ + 5y = 5: формула наспрам интеграције</text>
+  <path d="M 52.00 262.00 L 508.00 262.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 52.00 262.00 L 52.00 62.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 128.00 262.00 L 128.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="128.0" y="278.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">1</text>
+  <path d="M 204.00 262.00 L 204.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="204.0" y="278.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">2</text>
+  <path d="M 280.00 262.00 L 280.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="280.0" y="278.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">3</text>
+  <path d="M 356.00 262.00 L 356.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="356.0" y="278.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">4</text>
+  <path d="M 432.00 262.00 L 432.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="432.0" y="278.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">5</text>
+  <path d="M 508.00 262.00 L 508.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="508.0" y="278.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">6</text>
+  <path d="M 48.00 190.57 L 52.00 190.57" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="45.0" y="194.6" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">0,5</text>
+  <path d="M 48.00 119.14 L 52.00 119.14" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="45.0" y="123.1" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">1,0</text>
+  <text x="516.0" y="266.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">t</text>
+  <text x="45.0" y="66.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="end">y</text>
+  <rect x="52.00" y="116.29" width="456.00" height="5.71" fill="#fbbf24" fill-opacity="0.16" stroke="none"/>
+  <path d="M 52.00 119.14 L 508.00 119.14" fill="none" stroke="#fbbf24" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <path d="M 130.28 62.12 L 131.04 62.69 L 131.80 63.25 L 132.56 63.81 L 133.32 64.36 L 134.08 64.90 L 134.84 65.44 L 135.60 65.98 L 136.36 66.51 L 137.12 67.03 L 137.88 67.55 L 138.64 68.06 L 139.40 68.57 L 140.16 69.07 L 140.92 69.57 L 141.68 70.06 L 142.44 70.55 L 143.20 71.04 L 143.96 71.52 L 144.72 71.99 L 145.48 72.46 L 146.24 72.92 L 147.00 73.38 L 147.76 73.84 L 148.52 74.29 L 149.28 74.73 L 150.04 75.18 L 150.80 75.61 L 151.56 76.05 L 152.32 76.48 L 153.08 76.90 L 153.84 77.32 L 154.60 77.74 L 155.36 78.15 L 156.12 78.56 L 156.88 78.96 L 157.64 79.36 L 158.40 79.76 L 159.16 80.15 L 159.92 80.54 L 160.68 80.92 L 161.44 81.30 L 162.20 81.68 L 162.96 82.05 L 163.72 82.42 L 164.48 82.78 L 165.24 83.15 L 166.00 83.50 L 166.76 83.86 L 167.52 84.21 L 168.28 84.56 L 169.04 84.90 L 169.80 85.24 L 170.56 85.58 L 171.32 85.91 L 172.08 86.24 L 172.84 86.57 L 173.60 86.90 L 174.36 87.22 L 175.12 87.53 L 175.88 87.85 L 176.64 88.16 L 177.40 88.47 L 178.16 88.77 L 178.92 89.08 L 179.68 89.38 L 180.44 89.67 L 181.20 89.96 L 181.96 90.26 L 182.72 90.54 L 183.48 90.83 L 184.24 91.11 L 185.00 91.39 L 185.76 91.66 L 186.52 91.94 L 187.28 92.21 L 188.04 92.48 L 188.80 92.74 L 189.56 93.00 L 190.32 93.26 L 191.08 93.52 L 191.84 93.78 L 192.60 94.03 L 193.36 94.28 L 194.12 94.53 L 194.88 94.77 L 195.64 95.01 L 196.40 95.25 L 197.16 95.49 L 197.92 95.73 L 198.68 95.96 L 199.44 96.19 L 200.20 96.42 L 200.96 96.65 L 201.72 96.87 L 202.48 97.09 L 203.24 97.31 L 204.00 97.53 L 204.76 97.74 L 205.52 97.96 L 206.28 98.17 L 207.04 98.37 L 207.80 98.58 L 208.56 98.79 L 209.32 98.99 L 210.08 99.19 L 210.84 99.39 L 211.60 99.58 L 212.36 99.78 L 213.12 99.97 L 213.88 100.16 L 214.64 100.35 L 215.40 100.54 L 216.16 100.72 L 216.92 100.91 L 217.68 101.09 L 218.44 101.27 L 219.20 101.45 L 219.96 101.62 L 220.72 101.80 L 221.48 101.97 L 222.24 102.14 L 223.00 102.31 L 223.76 102.48 L 224.52 102.64 L 225.28 102.81 L 226.04 102.97 L 226.80 103.13 L 227.56 103.29 L 228.32 103.45 L 229.08 103.60 L 229.84 103.76 L 230.60 103.91 L 231.36 104.06 L 232.12 104.21 L 232.88 104.36 L 233.64 104.51 L 234.40 104.65 L 235.16 104.80 L 235.92 104.94 L 236.68 105.08 L 237.44 105.22 L 238.20 105.36 L 238.96 105.50 L 239.72 105.63 L 240.48 105.77 L 241.24 105.90 L 242.00 106.03 L 242.76 106.16 L 243.52 106.29 L 244.28 106.42 L 245.04 106.55 L 245.80 106.67 L 246.56 106.80 L 247.32 106.92 L 248.08 107.04 L 248.84 107.16 L 249.60 107.28 L 250.36 107.40 L 251.12 107.51 L 251.88 107.63 L 252.64 107.75 L 253.40 107.86 L 254.16 107.97 L 254.92 108.08 L 255.68 108.19 L 256.44 108.30 L 257.20 108.41 L 257.96 108.52 L 258.72 108.62 L 259.48 108.73 L 260.24 108.83 L 261.00 108.93 L 261.76 109.03 L 262.52 109.13 L 263.28 109.23 L 264.04 109.33 L 264.80 109.43 L 265.56 109.53 L 266.32 109.62 L 267.08 109.72 L 267.84 109.81 L 268.60 109.90 L 269.36 110.00 L 270.12 110.09 L 270.88 110.18 L 271.64 110.27 L 272.40 110.35 L 273.16 110.44 L 273.92 110.53 L 274.68 110.61 L 275.44 110.70 L 276.20 110.78 L 276.96 110.87 L 277.72 110.95 L 278.48 111.03 L 279.24 111.11 L 280.00 111.19 L 280.76 111.27 L 281.52 111.35 L 282.28 111.43 L 283.04 111.50 L 283.80 111.58 L 284.56 111.65 L 285.32 111.73 L 286.08 111.80 L 286.84 111.88 L 287.60 111.95 L 288.36 112.02 L 289.12 112.09 L 289.88 112.16 L 290.64 112.23 L 291.40 112.30 L 292.16 112.37 L 292.92 112.43 L 293.68 112.50 L 294.44 112.57 L 295.20 112.63 L 295.96 112.70 L 296.72 112.76 L 297.48 112.82 L 298.24 112.89 L 299.00 112.95 L 299.76 113.01 L 300.52 113.07 L 301.28 113.13 L 302.04 113.19 L 302.80 113.25 L 303.56 113.31 L 304.32 113.37 L 305.08 113.43 L 305.84 113.48 L 306.60 113.54 L 307.36 113.59 L 308.12 113.65 L 308.88 113.70 L 309.64 113.76 L 310.40 113.81 L 311.16 113.87 L 311.92 113.92 L 312.68 113.97 L 313.44 114.02 L 314.20 114.07 L 314.96 114.12 L 315.72 114.17 L 316.48 114.22 L 317.24 114.27 L 318.00 114.32 L 318.76 114.37 L 319.52 114.42 L 320.28 114.46 L 321.04 114.51 L 321.80 114.55 L 322.56 114.60 L 323.32 114.65 L 324.08 114.69 L 324.84 114.73 L 325.60 114.78 L 326.36 114.82 L 327.12 114.87 L 327.88 114.91 L 328.64 114.95 L 329.40 114.99 L 330.16 115.03 L 330.92 115.07 L 331.68 115.11 L 332.44 115.15 L 333.20 115.19 L 333.96 115.23 L 334.72 115.27 L 335.48 115.31 L 336.24 115.35 L 337.00 115.39 L 337.76 115.42 L 338.52 115.46 L 339.28 115.50 L 340.04 115.53 L 340.80 115.57 L 341.56 115.61 L 342.32 115.64 L 343.08 115.68 L 343.84 115.71 L 344.60 115.74 L 345.36 115.78 L 346.12 115.81 L 346.88 115.84 L 347.64 115.88 L 348.40 115.91 L 349.16 115.94 L 349.92 115.97 L 350.68 116.01 L 351.44 116.04 L 352.20 116.07 L 352.96 116.10 L 353.72 116.13 L 354.48 116.16 L 355.24 116.19 L 356.00 116.22 L 356.76 116.25 L 357.52 116.28 L 358.28 116.30 L 359.04 116.33 L 359.80 116.36 L 360.56 116.39 L 361.32 116.42 L 362.08 116.44 L 362.84 116.47 L 363.60 116.50 L 364.36 116.52 L 365.12 116.55 L 365.88 116.57 L 366.64 116.60 L 367.40 116.62 L 368.16 116.65 L 368.92 116.67 L 369.68 116.70 L 370.44 116.72 L 371.20 116.75 L 371.96 116.77 L 372.72 116.80 L 373.48 116.82 L 374.24 116.84 L 375.00 116.86 L 375.76 116.89 L 376.52 116.91 L 377.28 116.93 L 378.04 116.95 L 378.80 116.98 L 379.56 117.00 L 380.32 117.02 L 381.08 117.04 L 381.84 117.06 L 382.60 117.08 L 383.36 117.10 L 384.12 117.12 L 384.88 117.14 L 385.64 117.16 L 386.40 117.18 L 387.16 117.20 L 387.92 117.22 L 388.68 117.24 L 389.44 117.26 L 390.20 117.28 L 390.96 117.30 L 391.72 117.31 L 392.48 117.33 L 393.24 117.35 L 394.00 117.37 L 394.76 117.39 L 395.52 117.40 L 396.28 117.42 L 397.04 117.44 L 397.80 117.46 L 398.56 117.47 L 399.32 117.49 L 400.08 117.50 L 400.84 117.52 L 401.60 117.54 L 402.36 117.55 L 403.12 117.57 L 403.88 117.58 L 404.64 117.60 L 405.40 117.62 L 406.16 117.63 L 406.92 117.65 L 407.68 117.66 L 408.44 117.68 L 409.20 117.69 L 409.96 117.70 L 410.72 117.72 L 411.48 117.73 L 412.24 117.75 L 413.00 117.76 L 413.76 117.77 L 414.52 117.79 L 415.28 117.80 L 416.04 117.82 L 416.80 117.83 L 417.56 117.84 L 418.32 117.85 L 419.08 117.87 L 419.84 117.88 L 420.60 117.89 L 421.36 117.90 L 422.12 117.92 L 422.88 117.93 L 423.64 117.94 L 424.40 117.95 L 425.16 117.97 L 425.92 117.98 L 426.68 117.99 L 427.44 118.00 L 428.20 118.01 L 428.96 118.02 L 429.72 118.03 L 430.48 118.04 L 431.24 118.06 L 432.00 118.07 L 432.76 118.08 L 433.52 118.09 L 434.28 118.10 L 435.04 118.11 L 435.80 118.12 L 436.56 118.13 L 437.32 118.14 L 438.08 118.15 L 438.84 118.16 L 439.60 118.17 L 440.36 118.18 L 441.12 118.19 L 441.88 118.20 L 442.64 118.21 L 443.40 118.22 L 444.16 118.23 L 444.92 118.23 L 445.68 118.24 L 446.44 118.25 L 447.20 118.26 L 447.96 118.27 L 448.72 118.28 L 449.48 118.29 L 450.24 118.30 L 451.00 118.30 L 451.76 118.31 L 452.52 118.32 L 453.28 118.33 L 454.04 118.34 L 454.80 118.35 L 455.56 118.35 L 456.32 118.36 L 457.08 118.37 L 457.84 118.38 L 458.60 118.38 L 459.36 118.39 L 460.12 118.40 L 460.88 118.41 L 461.64 118.41 L 462.40 118.42 L 463.16 118.43 L 463.92 118.44 L 464.68 118.44 L 465.44 118.45 L 466.20 118.46 L 466.96 118.46 L 467.72 118.47 L 468.48 118.48 L 469.24 118.48 L 470.00 118.49 L 470.76 118.50 L 471.52 118.50 L 472.28 118.51 L 473.04 118.52 L 473.80 118.52 L 474.56 118.53 L 475.32 118.53 L 476.08 118.54 L 476.84 118.55 L 477.60 118.55 L 478.36 118.56 L 479.12 118.56 L 479.88 118.57 L 480.64 118.58 L 481.40 118.58 L 482.16 118.59 L 482.92 118.59 L 483.68 118.60 L 484.44 118.60 L 485.20 118.61 L 485.96 118.61 L 486.72 118.62 L 487.48 118.62 L 488.24 118.63 L 489.00 118.63 L 489.76 118.64 L 490.52 118.64 L 491.28 118.65 L 492.04 118.65 L 492.80 118.66 L 493.56 118.66 L 494.32 118.67 L 495.08 118.67 L 495.84 118.68 L 496.60 118.68 L 497.36 118.69 L 498.12 118.69 L 498.88 118.70 L 499.64 118.70 L 500.40 118.71 L 501.16 118.71 L 501.92 118.71 L 502.68 118.72 L 503.44 118.72 L 504.20 118.73 L 504.96 118.73 L 505.72 118.73 L 506.48 118.74 L 507.24 118.74 L 508.00 118.75" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4" stroke-opacity="0.8"/>
+  <path d="M 61.12 260.80 L 61.88 259.39 L 62.64 258.00 L 63.40 256.61 L 64.16 255.25 L 64.92 253.89 L 65.68 252.55 L 66.44 251.22 L 67.20 249.91 L 67.96 248.61 L 68.72 247.32 L 69.48 246.05 L 70.24 244.78 L 71.00 243.53 L 71.76 242.29 L 72.52 241.07 L 73.28 239.86 L 74.04 238.65 L 74.80 237.47 L 75.56 236.29 L 76.32 235.12 L 77.08 233.97 L 77.84 232.83 L 78.60 231.70 L 79.36 230.58 L 80.12 229.47 L 80.88 228.37 L 81.64 227.28 L 82.40 226.21 L 83.16 225.14 L 83.92 224.09 L 84.68 223.04 L 85.44 222.01 L 86.20 220.98 L 86.96 219.97 L 87.72 218.97 L 88.48 217.97 L 89.24 216.99 L 90.00 216.02 L 90.76 215.05 L 91.52 214.10 L 92.28 213.15 L 93.04 212.22 L 93.80 211.29 L 94.56 210.38 L 95.32 209.47 L 96.08 208.57 L 96.84 207.68 L 97.60 206.80 L 98.36 205.93 L 99.12 205.06 L 99.88 204.21 L 100.64 203.36 L 101.40 202.52 L 102.16 201.69 L 102.92 200.87 L 103.68 200.06 L 104.44 199.25 L 105.20 198.46 L 105.96 197.67 L 106.72 196.89 L 107.48 196.11 L 108.24 195.35 L 109.00 194.59 L 109.76 193.84 L 110.52 193.09 L 111.28 192.36 L 112.04 191.63 L 112.80 190.91 L 113.56 190.20 L 114.32 189.49 L 115.08 188.79 L 115.84 188.10 L 116.60 187.41 L 117.36 186.73 L 118.12 186.06 L 118.88 185.39 L 119.64 184.73 L 120.40 184.08 L 121.16 183.43 L 121.92 182.79 L 122.68 182.16 L 123.44 181.53 L 124.20 180.91 L 124.96 180.30 L 125.72 179.69 L 126.48 179.09 L 127.24 178.49 L 128.00 177.90 L 128.76 177.32 L 129.52 176.74 L 130.28 176.16 L 131.04 175.60 L 131.80 175.03 L 132.56 174.48 L 133.32 173.93 L 134.08 173.38 L 134.84 172.84 L 135.60 172.31 L 136.36 171.78 L 137.12 171.26 L 137.88 170.74 L 138.64 170.22 L 139.40 169.72 L 140.16 169.21 L 140.92 168.71 L 141.68 168.22 L 142.44 167.73 L 143.20 167.25 L 143.96 166.77 L 144.72 166.30 L 145.48 165.83 L 146.24 165.36 L 147.00 164.90 L 147.76 164.45 L 148.52 164.00 L 149.28 163.55 L 150.04 163.11 L 150.80 162.67 L 151.56 162.24 L 152.32 161.81 L 153.08 161.38 L 153.84 160.96 L 154.60 160.55 L 155.36 160.14 L 156.12 159.73 L 156.88 159.32 L 157.64 158.92 L 158.40 158.53 L 159.16 158.14 L 159.92 157.75 L 160.68 157.37 L 161.44 156.98 L 162.20 156.61 L 162.96 156.24 L 163.72 155.87 L 164.48 155.50 L 165.24 155.14 L 166.00 154.78 L 166.76 154.43 L 167.52 154.08 L 168.28 153.73 L 169.04 153.38 L 169.80 153.04 L 170.56 152.71 L 171.32 152.37 L 172.08 152.04 L 172.84 151.71 L 173.60 151.39 L 174.36 151.07 L 175.12 150.75 L 175.88 150.44 L 176.64 150.13 L 177.40 149.82 L 178.16 149.51 L 178.92 149.21 L 179.68 148.91 L 180.44 148.61 L 181.20 148.32 L 181.96 148.03 L 182.72 147.74 L 183.48 147.46 L 184.24 147.18 L 185.00 146.90 L 185.76 146.62 L 186.52 146.35 L 187.28 146.08 L 188.04 145.81 L 188.80 145.54 L 189.56 145.28 L 190.32 145.02 L 191.08 144.76 L 191.84 144.51 L 192.60 144.26 L 193.36 144.01 L 194.12 143.76 L 194.88 143.51 L 195.64 143.27 L 196.40 143.03 L 197.16 142.79 L 197.92 142.56 L 198.68 142.33 L 199.44 142.10 L 200.20 141.87 L 200.96 141.64 L 201.72 141.42 L 202.48 141.20 L 203.24 140.98 L 204.00 140.76 L 204.76 140.54 L 205.52 140.33 L 206.28 140.12 L 207.04 139.91 L 207.80 139.70 L 208.56 139.50 L 209.32 139.30 L 210.08 139.10 L 210.84 138.90 L 211.60 138.70 L 212.36 138.51 L 213.12 138.31 L 213.88 138.12 L 214.64 137.93 L 215.40 137.75 L 216.16 137.56 L 216.92 137.38 L 217.68 137.20 L 218.44 137.02 L 219.20 136.84 L 219.96 136.66 L 220.72 136.49 L 221.48 136.32 L 222.24 136.15 L 223.00 135.98 L 223.76 135.81 L 224.52 135.64 L 225.28 135.48 L 226.04 135.32 L 226.80 135.16 L 227.56 135.00 L 228.32 134.84 L 229.08 134.68 L 229.84 134.53 L 230.60 134.38 L 231.36 134.22 L 232.12 134.07 L 232.88 133.92 L 233.64 133.78 L 234.40 133.63 L 235.16 133.49 L 235.92 133.35 L 236.68 133.20 L 237.44 133.06 L 238.20 132.93 L 238.96 132.79 L 239.72 132.65 L 240.48 132.52 L 241.24 132.39 L 242.00 132.25 L 242.76 132.12 L 243.52 131.99 L 244.28 131.87 L 245.04 131.74 L 245.80 131.61 L 246.56 131.49 L 247.32 131.37 L 248.08 131.25 L 248.84 131.12 L 249.60 131.01 L 250.36 130.89 L 251.12 130.77 L 251.88 130.66 L 252.64 130.54 L 253.40 130.43 L 254.16 130.31 L 254.92 130.20 L 255.68 130.09 L 256.44 129.98 L 257.20 129.88 L 257.96 129.77 L 258.72 129.66 L 259.48 129.56 L 260.24 129.46 L 261.00 129.35 L 261.76 129.25 L 262.52 129.15 L 263.28 129.05 L 264.04 128.95 L 264.80 128.86 L 265.56 128.76 L 266.32 128.66 L 267.08 128.57 L 267.84 128.47 L 268.60 128.38 L 269.36 128.29 L 270.12 128.20 L 270.88 128.11 L 271.64 128.02 L 272.40 127.93 L 273.16 127.84 L 273.92 127.76 L 274.68 127.67 L 275.44 127.59 L 276.20 127.50 L 276.96 127.42 L 277.72 127.34 L 278.48 127.26 L 279.24 127.17 L 280.00 127.09 L 280.76 127.02 L 281.52 126.94 L 282.28 126.86 L 283.04 126.78 L 283.80 126.71 L 284.56 126.63 L 285.32 126.56 L 286.08 126.48 L 286.84 126.41 L 287.60 126.34 L 288.36 126.27 L 289.12 126.20 L 289.88 126.13 L 290.64 126.06 L 291.40 125.99 L 292.16 125.92 L 292.92 125.85 L 293.68 125.78 L 294.44 125.72 L 295.20 125.65 L 295.96 125.59 L 296.72 125.52 L 297.48 125.46 L 298.24 125.40 L 299.00 125.34 L 299.76 125.27 L 300.52 125.21 L 301.28 125.15 L 302.04 125.09 L 302.80 125.03 L 303.56 124.98 L 304.32 124.92 L 305.08 124.86 L 305.84 124.80 L 306.60 124.75 L 307.36 124.69 L 308.12 124.64 L 308.88 124.58 L 309.64 124.53 L 310.40 124.47 L 311.16 124.42 L 311.92 124.37 L 312.68 124.32 L 313.44 124.26 L 314.20 124.21 L 314.96 124.16 L 315.72 124.11 L 316.48 124.06 L 317.24 124.01 L 318.00 123.97 L 318.76 123.92 L 319.52 123.87 L 320.28 123.82 L 321.04 123.78 L 321.80 123.73 L 322.56 123.69 L 323.32 123.64 L 324.08 123.60 L 324.84 123.55 L 325.60 123.51 L 326.36 123.46 L 327.12 123.42 L 327.88 123.38 L 328.64 123.34 L 329.40 123.29 L 330.16 123.25 L 330.92 123.21 L 331.68 123.17 L 332.44 123.13 L 333.20 123.09 L 333.96 123.05 L 334.72 123.01 L 335.48 122.97 L 336.24 122.94 L 337.00 122.90 L 337.76 122.86 L 338.52 122.82 L 339.28 122.79 L 340.04 122.75 L 340.80 122.72 L 341.56 122.68 L 342.32 122.65 L 343.08 122.61 L 343.84 122.58 L 344.60 122.54 L 345.36 122.51 L 346.12 122.47 L 346.88 122.44 L 347.64 122.41 L 348.40 122.38 L 349.16 122.34 L 349.92 122.31 L 350.68 122.28 L 351.44 122.25 L 352.20 122.22 L 352.96 122.19 L 353.72 122.16 L 354.48 122.13 L 355.24 122.10 L 356.00 122.07 L 356.76 122.04 L 357.52 122.01 L 358.28 121.98 L 359.04 121.95 L 359.80 121.93 L 360.56 121.90 L 361.32 121.87 L 362.08 121.84 L 362.84 121.82 L 363.60 121.79 L 364.36 121.76 L 365.12 121.74 L 365.88 121.71 L 366.64 121.69 L 367.40 121.66 L 368.16 121.64 L 368.92 121.61 L 369.68 121.59 L 370.44 121.56 L 371.20 121.54 L 371.96 121.51 L 372.72 121.49 L 373.48 121.47 L 374.24 121.44 L 375.00 121.42 L 375.76 121.40 L 376.52 121.38 L 377.28 121.35 L 378.04 121.33 L 378.80 121.31 L 379.56 121.29 L 380.32 121.27 L 381.08 121.25 L 381.84 121.23 L 382.60 121.20 L 383.36 121.18 L 384.12 121.16 L 384.88 121.14 L 385.64 121.12 L 386.40 121.10 L 387.16 121.08 L 387.92 121.06 L 388.68 121.05 L 389.44 121.03 L 390.20 121.01 L 390.96 120.99 L 391.72 120.97 L 392.48 120.95 L 393.24 120.94 L 394.00 120.92 L 394.76 120.90 L 395.52 120.88 L 396.28 120.86 L 397.04 120.85 L 397.80 120.83 L 398.56 120.81 L 399.32 120.80 L 400.08 120.78 L 400.84 120.76 L 401.60 120.75 L 402.36 120.73 L 403.12 120.72 L 403.88 120.70 L 404.64 120.69 L 405.40 120.67 L 406.16 120.65 L 406.92 120.64 L 407.68 120.62 L 408.44 120.61 L 409.20 120.60 L 409.96 120.58 L 410.72 120.57 L 411.48 120.55 L 412.24 120.54 L 413.00 120.52 L 413.76 120.51 L 414.52 120.50 L 415.28 120.48 L 416.04 120.47 L 416.80 120.46 L 417.56 120.44 L 418.32 120.43 L 419.08 120.42 L 419.84 120.41 L 420.60 120.39 L 421.36 120.38 L 422.12 120.37 L 422.88 120.36 L 423.64 120.34 L 424.40 120.33 L 425.16 120.32 L 425.92 120.31 L 426.68 120.30 L 427.44 120.29 L 428.20 120.27 L 428.96 120.26 L 429.72 120.25 L 430.48 120.24 L 431.24 120.23 L 432.00 120.22 L 432.76 120.21 L 433.52 120.20 L 434.28 120.19 L 435.04 120.18 L 435.80 120.17 L 436.56 120.16 L 437.32 120.15 L 438.08 120.14 L 438.84 120.13 L 439.60 120.12 L 440.36 120.11 L 441.12 120.10 L 441.88 120.09 L 442.64 120.08 L 443.40 120.07 L 444.16 120.06 L 444.92 120.05 L 445.68 120.04 L 446.44 120.03 L 447.20 120.02 L 447.96 120.02 L 448.72 120.01 L 449.48 120.00 L 450.24 119.99 L 451.00 119.98 L 451.76 119.97 L 452.52 119.96 L 453.28 119.96 L 454.04 119.95 L 454.80 119.94 L 455.56 119.93 L 456.32 119.92 L 457.08 119.92 L 457.84 119.91 L 458.60 119.90 L 459.36 119.89 L 460.12 119.89 L 460.88 119.88 L 461.64 119.87 L 462.40 119.86 L 463.16 119.86 L 463.92 119.85 L 464.68 119.84 L 465.44 119.84 L 466.20 119.83 L 466.96 119.82 L 467.72 119.82 L 468.48 119.81 L 469.24 119.80 L 470.00 119.80 L 470.76 119.79 L 471.52 119.78 L 472.28 119.78 L 473.04 119.77 L 473.80 119.76 L 474.56 119.76 L 475.32 119.75 L 476.08 119.75 L 476.84 119.74 L 477.60 119.73 L 478.36 119.73 L 479.12 119.72 L 479.88 119.72 L 480.64 119.71 L 481.40 119.70 L 482.16 119.70 L 482.92 119.69 L 483.68 119.69 L 484.44 119.68 L 485.20 119.68 L 485.96 119.67 L 486.72 119.67 L 487.48 119.66 L 488.24 119.66 L 489.00 119.65 L 489.76 119.65 L 490.52 119.64 L 491.28 119.64 L 492.04 119.63 L 492.80 119.63 L 493.56 119.62 L 494.32 119.62 L 495.08 119.61 L 495.84 119.61 L 496.60 119.60 L 497.36 119.60 L 498.12 119.59 L 498.88 119.59 L 499.64 119.58 L 500.40 119.58 L 501.16 119.58 L 501.92 119.57 L 502.68 119.57 L 503.44 119.56 L 504.20 119.56 L 504.96 119.55 L 505.72 119.55 L 506.48 119.55 L 507.24 119.54 L 508.00 119.54" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4" stroke-opacity="0.8"/>
+  <path d="M 52.00 262.00 L 52.76 261.96 L 53.52 261.86 L 54.28 261.69 L 55.04 261.44 L 55.80 261.14 L 56.56 260.77 L 57.32 260.33 L 58.08 259.84 L 58.84 259.28 L 59.60 258.67 L 60.36 258.00 L 61.12 257.27 L 61.88 256.49 L 62.64 255.66 L 63.40 254.78 L 64.16 253.84 L 64.92 252.86 L 65.68 251.84 L 66.44 250.76 L 67.20 249.65 L 67.96 248.49 L 68.72 247.28 L 69.48 246.04 L 70.24 244.77 L 71.00 243.45 L 71.76 242.10 L 72.52 240.71 L 73.28 239.30 L 74.04 237.85 L 74.80 236.37 L 75.56 234.86 L 76.32 233.32 L 77.08 231.76 L 77.84 230.18 L 78.60 228.57 L 79.36 226.93 L 80.12 225.28 L 80.88 223.61 L 81.64 221.92 L 82.40 220.21 L 83.16 218.48 L 83.92 216.74 L 84.68 214.99 L 85.44 213.22 L 86.20 211.44 L 86.96 209.65 L 87.72 207.85 L 88.48 206.05 L 89.24 204.23 L 90.00 202.41 L 90.76 200.59 L 91.52 198.76 L 92.28 196.93 L 93.04 195.09 L 93.80 193.26 L 94.56 191.42 L 95.32 189.58 L 96.08 187.75 L 96.84 185.92 L 97.60 184.09 L 98.36 182.26 L 99.12 180.44 L 99.88 178.63 L 100.64 176.82 L 101.40 175.02 L 102.16 173.23 L 102.92 171.45 L 103.68 169.67 L 104.44 167.91 L 105.20 166.15 L 105.96 164.41 L 106.72 162.68 L 107.48 160.97 L 108.24 159.26 L 109.00 157.57 L 109.76 155.90 L 110.52 154.24 L 111.28 152.59 L 112.04 150.96 L 112.80 149.35 L 113.56 147.75 L 114.32 146.18 L 115.08 144.62 L 115.84 143.07 L 116.60 141.55 L 117.36 140.05 L 118.12 138.56 L 118.88 137.10 L 119.64 135.65 L 120.40 134.23 L 121.16 132.82 L 121.92 131.44 L 122.68 130.08 L 123.44 128.74 L 124.20 127.42 L 124.96 126.13 L 125.72 124.85 L 126.48 123.60 L 127.24 122.37 L 128.00 121.17 L 128.76 119.98 L 129.52 118.82 L 130.28 117.69 L 131.04 116.57 L 131.80 115.48 L 132.56 114.41 L 133.32 113.37 L 134.08 112.35 L 134.84 111.35 L 135.60 110.38 L 136.36 109.43 L 137.12 108.51 L 137.88 107.60 L 138.64 106.73 L 139.40 105.87 L 140.16 105.04 L 140.92 104.23 L 141.68 103.45 L 142.44 102.68 L 143.20 101.95 L 143.96 101.23 L 144.72 100.54 L 145.48 99.87 L 146.24 99.22 L 147.00 98.60 L 147.76 98.00 L 148.52 97.42 L 149.28 96.86 L 150.04 96.33 L 150.80 95.82 L 151.56 95.33 L 152.32 94.86 L 153.08 94.41 L 153.84 93.98 L 154.60 93.58 L 155.36 93.19 L 156.12 92.82 L 156.88 92.48 L 157.64 92.16 L 158.40 91.85 L 159.16 91.57 L 159.92 91.30 L 160.68 91.05 L 161.44 90.82 L 162.20 90.61 L 162.96 90.42 L 163.72 90.25 L 164.48 90.09 L 165.24 89.96 L 166.00 89.84 L 166.76 89.73 L 167.52 89.64 L 168.28 89.57 L 169.04 89.52 L 169.80 89.48 L 170.56 89.45 L 171.32 89.45 L 172.08 89.45 L 172.84 89.47 L 173.60 89.51 L 174.36 89.56 L 175.12 89.62 L 175.88 89.70 L 176.64 89.78 L 177.40 89.89 L 178.16 90.00 L 178.92 90.13 L 179.68 90.27 L 180.44 90.42 L 181.20 90.58 L 181.96 90.75 L 182.72 90.93 L 183.48 91.13 L 184.24 91.33 L 185.00 91.54 L 185.76 91.76 L 186.52 92.00 L 187.28 92.24 L 188.04 92.48 L 188.80 92.74 L 189.56 93.01 L 190.32 93.28 L 191.08 93.56 L 191.84 93.85 L 192.60 94.14 L 193.36 94.44 L 194.12 94.75 L 194.88 95.06 L 195.64 95.38 L 196.40 95.71 L 197.16 96.03 L 197.92 96.37 L 198.68 96.71 L 199.44 97.05 L 200.20 97.40 L 200.96 97.75 L 201.72 98.11 L 202.48 98.46 L 203.24 98.83 L 204.00 99.19 L 204.76 99.56 L 205.52 99.93 L 206.28 100.30 L 207.04 100.67 L 207.80 101.05 L 208.56 101.42 L 209.32 101.80 L 210.08 102.18 L 210.84 102.56 L 211.60 102.94 L 212.36 103.32 L 213.12 103.71 L 213.88 104.09 L 214.64 104.47 L 215.40 104.85 L 216.16 105.23 L 216.92 105.61 L 217.68 105.99 L 218.44 106.37 L 219.20 106.75 L 219.96 107.12 L 220.72 107.50 L 221.48 107.87 L 222.24 108.24 L 223.00 108.61 L 223.76 108.98 L 224.52 109.34 L 225.28 109.70 L 226.04 110.06 L 226.80 110.42 L 227.56 110.77 L 228.32 111.13 L 229.08 111.47 L 229.84 111.82 L 230.60 112.16 L 231.36 112.50 L 232.12 112.84 L 232.88 113.17 L 233.64 113.50 L 234.40 113.82 L 235.16 114.14 L 235.92 114.46 L 236.68 114.77 L 237.44 115.08 L 238.20 115.39 L 238.96 115.69 L 239.72 115.98 L 240.48 116.28 L 241.24 116.56 L 242.00 116.85 L 242.76 117.13 L 243.52 117.40 L 244.28 117.67 L 245.04 117.93 L 245.80 118.20 L 246.56 118.45 L 247.32 118.70 L 248.08 118.95 L 248.84 119.19 L 249.60 119.43 L 250.36 119.66 L 251.12 119.89 L 251.88 120.11 L 252.64 120.33 L 253.40 120.54 L 254.16 120.75 L 254.92 120.95 L 255.68 121.15 L 256.44 121.34 L 257.20 121.53 L 257.96 121.71 L 258.72 121.89 L 259.48 122.06 L 260.24 122.23 L 261.00 122.39 L 261.76 122.55 L 262.52 122.71 L 263.28 122.85 L 264.04 123.00 L 264.80 123.14 L 265.56 123.27 L 266.32 123.40 L 267.08 123.53 L 267.84 123.65 L 268.60 123.77 L 269.36 123.88 L 270.12 123.98 L 270.88 124.09 L 271.64 124.18 L 272.40 124.28 L 273.16 124.37 L 273.92 124.45 L 274.68 124.53 L 275.44 124.61 L 276.20 124.68 L 276.96 124.75 L 277.72 124.81 L 278.48 124.87 L 279.24 124.93 L 280.00 124.98 L 280.76 125.03 L 281.52 125.07 L 282.28 125.11 L 283.04 125.15 L 283.80 125.18 L 284.56 125.21 L 285.32 125.23 L 286.08 125.26 L 286.84 125.27 L 287.60 125.29 L 288.36 125.30 L 289.12 125.31 L 289.88 125.31 L 290.64 125.32 L 291.40 125.32 L 292.16 125.31 L 292.92 125.30 L 293.68 125.29 L 294.44 125.28 L 295.20 125.27 L 295.96 125.25 L 296.72 125.23 L 297.48 125.20 L 298.24 125.18 L 299.00 125.15 L 299.76 125.12 L 300.52 125.08 L 301.28 125.05 L 302.04 125.01 L 302.80 124.97 L 303.56 124.93 L 304.32 124.88 L 305.08 124.84 L 305.84 124.79 L 306.60 124.74 L 307.36 124.69 L 308.12 124.64 L 308.88 124.58 L 309.64 124.52 L 310.40 124.47 L 311.16 124.41 L 311.92 124.34 L 312.68 124.28 L 313.44 124.22 L 314.20 124.15 L 314.96 124.09 L 315.72 124.02 L 316.48 123.95 L 317.24 123.88 L 318.00 123.81 L 318.76 123.74 L 319.52 123.67 L 320.28 123.60 L 321.04 123.52 L 321.80 123.45 L 322.56 123.37 L 323.32 123.30 L 324.08 123.22 L 324.84 123.14 L 325.60 123.07 L 326.36 122.99 L 327.12 122.91 L 327.88 122.83 L 328.64 122.75 L 329.40 122.68 L 330.16 122.60 L 330.92 122.52 L 331.68 122.44 L 332.44 122.36 L 333.20 122.28 L 333.96 122.20 L 334.72 122.12 L 335.48 122.04 L 336.24 121.96 L 337.00 121.88 L 337.76 121.80 L 338.52 121.73 L 339.28 121.65 L 340.04 121.57 L 340.80 121.49 L 341.56 121.42 L 342.32 121.34 L 343.08 121.26 L 343.84 121.19 L 344.60 121.11 L 345.36 121.04 L 346.12 120.96 L 346.88 120.89 L 347.64 120.82 L 348.40 120.74 L 349.16 120.67 L 349.92 120.60 L 350.68 120.53 L 351.44 120.46 L 352.20 120.39 L 352.96 120.32 L 353.72 120.25 L 354.48 120.19 L 355.24 120.12 L 356.00 120.06 L 356.76 119.99 L 357.52 119.93 L 358.28 119.87 L 359.04 119.80 L 359.80 119.74 L 360.56 119.68 L 361.32 119.62 L 362.08 119.57 L 362.84 119.51 L 363.60 119.45 L 364.36 119.40 L 365.12 119.34 L 365.88 119.29 L 366.64 119.24 L 367.40 119.19 L 368.16 119.14 L 368.92 119.09 L 369.68 119.04 L 370.44 118.99 L 371.20 118.95 L 371.96 118.90 L 372.72 118.86 L 373.48 118.81 L 374.24 118.77 L 375.00 118.73 L 375.76 118.69 L 376.52 118.65 L 377.28 118.61 L 378.04 118.58 L 378.80 118.54 L 379.56 118.50 L 380.32 118.47 L 381.08 118.44 L 381.84 118.40 L 382.60 118.37 L 383.36 118.34 L 384.12 118.31 L 384.88 118.29 L 385.64 118.26 L 386.40 118.23 L 387.16 118.21 L 387.92 118.18 L 388.68 118.16 L 389.44 118.14 L 390.20 118.12 L 390.96 118.10 L 391.72 118.08 L 392.48 118.06 L 393.24 118.04 L 394.00 118.02 L 394.76 118.01 L 395.52 117.99 L 396.28 117.98 L 397.04 117.97 L 397.80 117.95 L 398.56 117.94 L 399.32 117.93 L 400.08 117.92 L 400.84 117.91 L 401.60 117.90 L 402.36 117.90 L 403.12 117.89 L 403.88 117.88 L 404.64 117.88 L 405.40 117.87 L 406.16 117.87 L 406.92 117.87 L 407.68 117.86 L 408.44 117.86 L 409.20 117.86 L 409.96 117.86 L 410.72 117.86 L 411.48 117.86 L 412.24 117.86 L 413.00 117.86 L 413.76 117.87 L 414.52 117.87 L 415.28 117.87 L 416.04 117.88 L 416.80 117.88 L 417.56 117.89 L 418.32 117.89 L 419.08 117.90 L 419.84 117.91 L 420.60 117.91 L 421.36 117.92 L 422.12 117.93 L 422.88 117.94 L 423.64 117.95 L 424.40 117.96 L 425.16 117.97 L 425.92 117.98 L 426.68 117.99 L 427.44 118.00 L 428.20 118.01 L 428.96 118.02 L 429.72 118.04 L 430.48 118.05 L 431.24 118.06 L 432.00 118.07 L 432.76 118.09 L 433.52 118.10 L 434.28 118.11 L 435.04 118.13 L 435.80 118.14 L 436.56 118.16 L 437.32 118.17 L 438.08 118.19 L 438.84 118.20 L 439.60 118.22 L 440.36 118.23 L 441.12 118.25 L 441.88 118.26 L 442.64 118.28 L 443.40 118.29 L 444.16 118.31 L 444.92 118.33 L 445.68 118.34 L 446.44 118.36 L 447.20 118.37 L 447.96 118.39 L 448.72 118.41 L 449.48 118.42 L 450.24 118.44 L 451.00 118.46 L 451.76 118.47 L 452.52 118.49 L 453.28 118.51 L 454.04 118.52 L 454.80 118.54 L 455.56 118.56 L 456.32 118.57 L 457.08 118.59 L 457.84 118.60 L 458.60 118.62 L 459.36 118.64 L 460.12 118.65 L 460.88 118.67 L 461.64 118.69 L 462.40 118.70 L 463.16 118.72 L 463.92 118.73 L 464.68 118.75 L 465.44 118.76 L 466.20 118.78 L 466.96 118.79 L 467.72 118.81 L 468.48 118.82 L 469.24 118.84 L 470.00 118.85 L 470.76 118.87 L 471.52 118.88 L 472.28 118.90 L 473.04 118.91 L 473.80 118.92 L 474.56 118.94 L 475.32 118.95 L 476.08 118.97 L 476.84 118.98 L 477.60 118.99 L 478.36 119.00 L 479.12 119.02 L 479.88 119.03 L 480.64 119.04 L 481.40 119.05 L 482.16 119.07 L 482.92 119.08 L 483.68 119.09 L 484.44 119.10 L 485.20 119.11 L 485.96 119.12 L 486.72 119.13 L 487.48 119.14 L 488.24 119.15 L 489.00 119.16 L 489.76 119.17 L 490.52 119.18 L 491.28 119.19 L 492.04 119.20 L 492.80 119.21 L 493.56 119.22 L 494.32 119.23 L 495.08 119.24 L 495.84 119.24 L 496.60 119.25 L 497.36 119.26 L 498.12 119.27 L 498.88 119.28 L 499.64 119.28 L 500.40 119.29 L 501.16 119.30 L 501.92 119.30 L 502.68 119.31 L 503.44 119.31 L 504.20 119.32 L 504.96 119.33 L 505.72 119.33 L 506.48 119.34 L 507.24 119.34 L 508.00 119.35" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="52.00" cy="262.00" r="2.6" fill="#e2e8f0"/>
+  <circle cx="71.00" cy="243.45" r="2.6" fill="#e2e8f0"/>
+  <circle cx="90.00" cy="202.41" r="2.6" fill="#e2e8f0"/>
+  <circle cx="109.00" cy="157.57" r="2.6" fill="#e2e8f0"/>
+  <circle cx="128.00" cy="121.17" r="2.6" fill="#e2e8f0"/>
+  <circle cx="147.00" cy="98.60" r="2.6" fill="#e2e8f0"/>
+  <circle cx="166.00" cy="89.84" r="2.6" fill="#e2e8f0"/>
+  <circle cx="185.00" cy="91.54" r="2.6" fill="#e2e8f0"/>
+  <circle cx="204.00" cy="99.19" r="2.6" fill="#e2e8f0"/>
+  <circle cx="223.00" cy="108.61" r="2.6" fill="#e2e8f0"/>
+  <circle cx="242.00" cy="116.85" r="2.6" fill="#e2e8f0"/>
+  <circle cx="261.00" cy="122.39" r="2.6" fill="#e2e8f0"/>
+  <circle cx="280.00" cy="124.98" r="2.6" fill="#e2e8f0"/>
+  <circle cx="299.00" cy="125.15" r="2.6" fill="#e2e8f0"/>
+  <circle cx="318.00" cy="123.81" r="2.6" fill="#e2e8f0"/>
+  <circle cx="337.00" cy="121.88" r="2.6" fill="#e2e8f0"/>
+  <circle cx="356.00" cy="120.06" r="2.6" fill="#e2e8f0"/>
+  <circle cx="375.00" cy="118.73" r="2.6" fill="#e2e8f0"/>
+  <circle cx="394.00" cy="118.02" r="2.6" fill="#e2e8f0"/>
+  <circle cx="413.00" cy="117.86" r="2.6" fill="#e2e8f0"/>
+  <circle cx="432.00" cy="118.07" r="2.6" fill="#e2e8f0"/>
+  <circle cx="451.00" cy="118.46" r="2.6" fill="#e2e8f0"/>
+  <circle cx="470.00" cy="118.85" r="2.6" fill="#e2e8f0"/>
+  <circle cx="489.00" cy="119.16" r="2.6" fill="#e2e8f0"/>
+  <circle cx="508.00" cy="119.35" r="2.6" fill="#e2e8f0"/>
+  <path d="M 171.38 262.00 L 171.38 89.45" fill="none" stroke="#f472b6" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <circle cx="171.38" cy="89.45" r="3.6" fill="#f472b6"/>
+  <text x="180.4" y="84.4" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11.5">врх 1,208 за t = π/2</text>
+  <path d="M 335.87 136.29 L 335.87 100.57" fill="none" stroke="#a855f7" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <circle cx="335.87" cy="122.00" r="3.4" fill="#a855f7"/>
+  <text x="337.9" y="95.6" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">унутар 2 % после t = 3,74</text>
+  <text x="508.0" y="139.1" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">крајња вредност 1</text>
+  <text x="245.8" y="173.4" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">обвојница 1 ± 1,118 e<tspan dy="-4.6" font-size="7.9">−t</tspan><tspan dy="4.6"></tspan></text>
+  <text x="185.0" y="213.4" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11">крива: 1 − e<tspan dy="-4.6" font-size="7.9">−t</tspan><tspan dy="4.6">(cos 2t + ½ sin 2t), прочитано из таблице</tspan></text>
+  <text x="185.0" y="229.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">тачке: једначина решена нумерички</text>
+</svg>
+</div>
+
+Одзив на јединични скок: формула прочитана из табеле (крива) и једначина интеграљена нумерички (тачке). Одступање од $1$ остаје испод обвојнице $1.118\,e^{-t}$, где је $1.118 = \frac{\sqrt5}{2}$; Lean доказује округлију границу $\frac32e^{-t}$ и граничну вредност $1$ (`Transforms.step_envelope`, `Transforms.step_tendsto`).
+
+> 💡 **Интуиција**: реални део $-1$ полова је брзина обвојнице, имагинарни део $2$ је учестаност њихања, а пол у $0$ је константа која остаје. Крајња вредност се може прочитати а да се ништа не инвертује: $\lim_{s\to0}s\,Y(s) = 1$, **теорема о крајњој вредности**, која важи када сваки пол функције $sY(s)$ лежи у отвореној левој полуравни.
+
+### Г. Резонанца: двоструки пол
+Гурајте осцилатор његовом сопственом учестаношћу, из мировања: $y'' + 4y = \cos 2t$, $y(0) = y'(0) = 0$.
+
+> 💡 **Решен пример**: $\left(s^2 + 4\right)Y = \frac{s}{s^2 + 4}$, па је
+>
+> $$Y(s) = \frac{s}{\left(s^2 + 4\right)^2}, \qquad y(t) = \frac{t\sin 2t}{4}$$
+>
+> по последњем реду табеле са $\omega = 2$ (`Transforms.resonance_transform`, `Transforms.resonance_solves`). Амплитуда $\frac t4$ достиже $2.5$ у $t = 10$. **Провера**: $y'' = \cos 2t - t\sin 2t$ и $4y = t\sin 2t$, па је $y'' + 4y = \cos 2t$.
+
+Сила је донела полове $\pm2i$, осцилатор је имао исте, и производ их има двапут. То је Жорданов блок из [лекције](linear_systems_matrix_exponential.html), §5.В, виђен у равни променљиве $s$: поновљени пол је поновљена сопствена вредност са једним сопственим вектором, а чинилац $t$ је њен знак ([лекција](normal_forms_jordan_schur.html), §1.В).
+
+---
+
+## 🎚️ 3. Преносна функција
+
+### А. Конволуција постаје производ
+**Конволуција** две функције на полуправој је $(f * g)(t) = \int_0^t f(t - u)\,g(u)\,du$. Ако обе трансформације апсолутно конвергирају у $s$, онда је
+
+$$\mathcal{L}[f * g](s) = F(s)\,G(s)$$
+
+Доказ замењује редослед две интеграције (**Фубинијева (Fubini) теорема**) и користи $e^{-st} = e^{-s(t - u)}e^{-su}$. За две експоненцијалне функције све се може израчунати: $e^{at} * e^{bt} = \frac{e^{at} - e^{bt}}{a - b}$, са трансформацијом $\frac{1}{(s - a)(s - b)}$ (`Transforms.convolution_exp`, `Transforms.convolution_rule_exp`).
+
+> 💡 **Решен пример**: за $a = -1$ и $b = -3$ конволуција је $\frac{e^{-t} - e^{-3t}}{2}$; у $t = 0.7$ она је $\frac{0.4966 - 0.1225}{2} = 0.187$. **Провера**: скрипта рачуна интеграл $\int_0^{0.7}e^{-(0.7 - u)}e^{-3u}\,du$ правилом средње тачке и налази исти број, а $\frac{1}{(s + 1)(s + 3)}$ је преносна функција једначине $y'' + 4y' + 3y = u$.
+
+Узмите сада једначину $y'' + 2y' + 5y = u(t)$ из мировања са било којом силом $u$. Трансформација даје $Y = H\,U$ са
+
+$$H(s) = \frac{1}{s^2 + 2s + 5}$$
+
+**преносном функцијом**. По горњем правилу $y = h * u$, где је $h$ функција чија је трансформација $H$, одговор на изненадни јединични удар: **импулсни одзив**. То је Диамелова (Duhamel) формула из [лекције](linear_systems_matrix_exponential.html), §1.Д. За осцилатор из §2.В, $5H$ је трансформација функције $\frac52e^{-t}\sin 2t$ (`Transforms.impulse_transform`), а одзив на јединични скок је њен интеграл.
+
+### Б. Полови одлучују о стабилности
+После парцијалних разломака, сваки пол $a_k$ функције $H$, реда $m_k$, доноси импулсном одзиву чланове $t^je^{a_kt}$ са $j < m_k$. Отуда, за полове $a_1, \dots, a_r$ функције $H$,
+
+$$h(t) \to 0 \ \ (t \to \infty) \quad\Longleftrightarrow\quad \max_k\operatorname{Re}a_k < 0$$
+
+За један реалан пол то је `Transforms.exp_tendsto_zero_iff`, а ток $x \mapsto e^{at}x$ са $a < 0$ је асимптотски стабилан у смислу [лекције](lyapunov_stability.html), §1.А (`Transforms.scalar_flow_stable`). За систем $y' = Ay$ полови су сопствене вредности матрице $A$, а услов је област $\tau < 0$, $\Delta > 0$ равни трага и детерминанте ([лекција](linear_systems_matrix_exponential.html), §3.Б), тест линеарним делом из [лекције](lyapunov_stability.html), §2.А. Функција која опада дуж таквог тока јесте она из [ослонца](lyapunov_stability.html#rp-lyapunov-fence); за квантну динамичку полугрупу ту улогу игра релативна ентропија према стационарном стању, која не расте ([лекција](qm_statistics_open_systems.html), §6.Ђ).
+
+> 💡 **Интуиција**: стабилан систем заборавља. Пол најближи имагинарној оси је најспорије памћење, а његово растојање од осе је брзина заборављања.
+
+### В. Резолвента
+Трансформишите систем $y' = Ay$, $y(0) = y_0$, са матрицом $A$: $sY - y_0 = AY$, па је $Y(s) = (s - A)^{-1}y_0$. Како је решење $e^{tA}y_0$, трансформација експонента матрице је њена **резолвента**. Непосредно: извод од $e^{-st}e^{tA}$ је $-(s - A)\,e^{-st}e^{tA}$, а интеграција по полуправој даје $(s - A)\int_0^\infty e^{-st}e^{tA}\,dt = \mathbf 1$ чим $e^{-st}e^{tA} \to 0$.
+
+> ⚓ **Ослонац {resolvent-laplace} · Резолвента је Лапласова трансформација пропагатора.** Нека је $A$ комплексна матрица $n\times n$, или ограничен оператор на Банаховом (Banach) простору, са $\lVert e^{tA}\rVert \le Me^{\omega t}$ за $t \ge 0$, и нека је $s$ комплексан број са $\operatorname{Re}s > \omega$. Тада $s$ није у спектру оператора $A$, и доњи интеграл апсолутно конвергира. За матрицу одговара свако $\omega$ веће од реалних делова сопствених вредности.
+>
+> $$\int_0^\infty e^{-st}\,e^{tA}\,dt = (s - A)^{-1}$$
+>
+> *Доказ*: §3.В ове странице; за генератор јако непрекидне полугрупе, Engel & Nagel, *One-Parameter Semigroups for Linear Evolution Equations*, глава II, одељак 1. *Lean, формула*: [`RP_resolvent_laplace`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) проверава два случаја, скаларни, `Transforms.resolvent_scalar`, и ротацију $J = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$, где трансформације елемената матрице $e^{tJ}$ чине инверз од $s - J$, `Transforms.resolvent_rotation`; тврђење за општу матрицу није формализовано. *Физика га чита као*: са $A = -\frac{i}{\hbar}H$ и $s = -\frac{i}{\hbar}z$, $\operatorname{Im}z > 0$, Гринова (Green) функција $(H - z)^{-1}$ је $\frac{i}{\hbar}$ пута трансформација по времену пропагатора $e^{-itH/\hbar}$, а стационарна фаза по $t$ даје њен семикласични облик ([§](qm_paths_semiclassics.html), §2.Ђ).
+
+> 💡 **Решен пример**: за ротацију $J$, $e^{tJ} = \begin{pmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{pmatrix}$, и табела даје матрицу трансформација $\frac{1}{s^2 + 1}\begin{pmatrix} s & -1 \\ 1 & s \end{pmatrix}$. **Провера**: помножена са $s - J = \begin{pmatrix} s & 1 \\ -1 & s \end{pmatrix}$ она даје $\frac{1}{s^2 + 1}\begin{pmatrix} s^2 + 1 & 0 \\ 0 & s^2 + 1 \end{pmatrix} = \mathbf 1$. Полови $\pm i$ су сопствене вредности матрице $J$.
+
+### Г. Назад контуром
+Табела није једини пут назад. За $c$ десно од сваког сингуларитета функције $F$,
+
+$$f(t) = \frac{1}{2\pi i}\int_{c - i\infty}^{c + i\infty} e^{st}\,F(s)\,ds$$
+
+**Бромвичов (Bromwich) интеграл**. Када је $F$ количник полинома чији именилац има већи степен, права се за $t > 0$ може затворити великим луком налево, и **теорема о резидуумима** из [лекције](residues_contours.html), §2, претвара интеграл у збир по половима: прост пол $a$ функције $F$ даје члан $e^{at}$ пута резидуум функције $F$ у $a$. То је опет метод парцијалних разломака, са коефицијентима израчунатим као резидууми. Разлог иза тога је [ослонац](logarithm_inverse_exponential.html#rp-winding-integral): само члан $\frac{c}{s - a}$ преживљава интеграцију око $a$. Иста контура, за Дирихлеове (Dirichlet) редове уместо интеграла, јесте Перонова (Perron) формула из [лекције](riemann_zeta.html), §2.Б, а за оператор она даје еволуцију из резолвенте ([лекција](residues_contours.html), §6.Б).
+
+---
+
+## 🔢 4. Диференцне једначине: Z-трансформација
+
+### А. Опет метод
+За рекурентну релацију са задатим првим вредностима: трансформишите правилима из §1.В, решите по $X(z)$, раставите $\frac{X(z)}{z}$ на парцијалне разломке, тако да сваки члан од $X$ има облик $\frac{z}{z - a}$, и прочитајте табелу. Метод **функција генератриса** је исти рачун у променљивој $\frac1z$.
+
+> 💡 **Интуиција**: множење са $z$ значи „један корак касније“, као што је множење са $s$ значило „диференцирај“. Рекурентна релација каже како се следећи члан прави од садашњих, па је у променљивој $z$ она полиномска једначина, а њени корени су фактори раста низа.
+
+### Б. Фибоначи и Бине
+$F_{n+2} = F_{n+1} + F_n$ са $F_0 = 0$, $F_1 = 1$ (`Transforms.fib_recurrence`).
+
+> 💡 **Решен пример**: правило за два корака даје $z^2X - z = zX + X$, па је
+>
+> $$X(z) = \frac{z}{z^2 - z - 1} = \frac{1}{\sqrt5}\left(\frac{z}{z - \varphi} - \frac{z}{z - \psi}\right), \qquad \varphi, \psi = \frac{1 \pm \sqrt5}{2}$$
+>
+> и табела даје **Бинеову (Binet) формулу** $F_n = \frac{\varphi^n - \psi^n}{\sqrt5}$ (`Transforms.ztransform_fib` за $\lvert z\rvert > \varphi$, `Transforms.binet_algebra`, `Transforms.fib_binet`). **Провера**: $\frac{\varphi^{10}}{\sqrt5} = 55.004$ и $F_{10} = 55$; како је $\lvert\psi\rvert < 1$, $F_n$ је увек цео број најближи броју $\frac{\varphi^n}{\sqrt5}$ (`Transforms.fib_nearest`).
+
+Полови су корени полинома $z^2 - z - 1$: златни пресек $\varphi = 1.618$ изван јединичног круга и $\psi = -0.618$ унутар њега (`Transforms.fib_poles`). Први чини да бројеви расту за чинилац $\varphi$ по кораку; други је поправка која одумире, са наизменичним знацима.
+
+### В. Кредит
+Дуг $x_n$ после $n$ месеци, са месечном каматом $r$ и ратом $p$: $x_{n+1} = (1 + r)\,x_n - p$. Са $q = 1 + r$ трансформација даје $zX - zx_0 = qX - \frac{pz}{z - 1}$, а парцијални разломци $\frac{z}{(z - 1)(z - q)} = \frac{1}{q - 1}\left(\frac{z}{z - q} - \frac{z}{z - 1}\right)$ (`Transforms.loan_partial_fractions`) дају
+
+$$x_n = q^n x_0 - p\,\frac{q^n - 1}{r}, \qquad x_N = 0 \iff p = \frac{r\,x_0\,q^N}{q^N - 1}$$
+
+(`Transforms.loan_closed`, `Transforms.loan_payment`).
+
+> 💡 **Решен пример**: $100\,000$ јединица уз $0.5\,\%$ месечно на $240$ месеци. Тада је $r\,x_0 = 500$, $q^{240} = 1.005^{240} = 3.310$, и формула даје $p = 716.43$. Укупно се плаћа $240\cdot716.43 = 171\,943.20$, од чега је $71\,943.20$ камата; после десет година дугује се још $64\,532$, више од половине. **Провера**: ако се рекурентна релација примени $240$ пута са $p = 716.43$ у тачним разломцима, остаје дуг од $0.49$, а $716.44$ преплаћује (`Transforms.loan_numbers`).
+
+> 💡 **Интуиција**: пол $q = 1.005$ лежи тик изван јединичног круга, па дуг препуштен себи расте; рата доноси пол $1$ константног низа, а $p$ се бира тако да се два члана тачно пониште у $n = N$. Прва рата је $500$ камате и само $216.43$ дуга.
+
+### Г. Изглађивање
+Низ са шумом $u_n$ изглађује се са $y_n = a\,y_{n-1} + (1 - a)\,u_n$ уз $0 < a < 1$, полазећи од $y_{-1} = 0$: сваки излаз задржава део $a$ старог. Његова преносна функција је $H(z) = \frac{(1 - a)z}{z - a}$, са једним полом $a$ унутар јединичног круга. За јединични скок $u_n = 1$,
+
+$$Y(z) = \frac{(1 - a)z^2}{(z - a)(z - 1)} = \frac{z}{z - 1} - \frac{az}{z - a}, \qquad y_n = 1 - a^{n+1}$$
+
+(`Transforms.smoothing_closed`, `Transforms.smoothing_tendsto`).
+
+> 💡 **Решен пример**: за $a = 0.8$ излаз је $0.672$ после пет одбирака и $0.914$ после једанаест (`Transforms.smoothing_numbers`); памћење је дуго $-\frac{1}{\ln 0.8} = 4.5$ одбирака. **Провера**: то је кондензатор из §2.Б у дискретном времену; тамо је пол $-2$ дао $1 - e^{-2t}$ после скалирања, овде пол $0.8$ даје $1 - 0.8^{n+1}$.
+
+Софтвер који чита сензор или затвара управљачку петљу рачуна таквим рекурентним релацијама, по један ред кода за сваки одбирак.
+
+---
+
+## 🌗 5. Једна слика за обе
+
+### А. Одабирање: $z = e^{sT}$
+Читајте функцију у временима $nT$: $x_n = f(nT)$. Експоненцијална функција постаје геометријски низ, $e^{a\,nT} = \left(e^{aT}\right)^n$, па се пол $s = a$ прве табеле сели у пол $z = e^{aT}$ друге (`Transforms.sampled_exp`, `Transforms.ztransform_sampled_exp`). За комплексно $s$ и $T > 0$,
+
+$$\left\lvert e^{sT}\right\rvert = e^{T\operatorname{Re}s} < 1 \quad\Longleftrightarrow\quad \operatorname{Re}s < 0$$
+
+(`Transforms.norm_exp_lt_one_iff`): лева полураван иде у јединични диск, а имагинарна оса у јединични круг. Тако услов из §3.Б има свог близанца, $a^n \to 0$ тачно када је $\lvert a\rvert < 1$ (`Transforms.pow_tendsto_zero_iff`): рекурентна релација је стабилна када њени полови леже унутар јединичног круга.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="28.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Стабилни полови: лева полураван за s, јединични круг за z</text>
+  <rect x="15.80" y="58.00" width="112.20" height="204.00" fill="#38bdf8" fill-opacity="0.13" stroke="none"/>
+  <path d="M 15.80 160.00 L 179.00 160.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 128.00 58.00 L 128.00 262.00" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 94.00 262.00 L 94.00 58.00" fill="none" stroke="#fbbf24" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <path d="M 89.80 87.80 L 98.20 96.20" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 89.80 96.20 L 98.20 87.80" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 89.80 223.80 L 98.20 232.20" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 89.80 232.20 L 98.20 223.80" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 55.80 155.80 L 64.20 164.20" fill="none" stroke="#e2e8f0" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 55.80 164.20 L 64.20 155.80" fill="none" stroke="#e2e8f0" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 123.80 87.80 L 132.20 96.20" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 123.80 96.20 L 132.20 87.80" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 123.80 223.80 L 132.20 232.20" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 123.80 232.20 L 132.20 223.80" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 123.80 155.80 L 132.20 164.20" fill="none" stroke="#94a3b8" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 123.80 164.20 L 132.20 155.80" fill="none" stroke="#94a3b8" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="15.8" y="51.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">s-раван</text>
+  <text x="19.8" y="256.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11">стабилно</text>
+  <text x="133.0" y="256.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">нестабилно</text>
+  <text x="20.8" y="93.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5">осцилатор</text>
+  <text x="20.8" y="107.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5">−1 ± 2i</text>
+  <text x="60.0" y="177.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">кондензатор</text>
+  <text x="60.0" y="191.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">−2</text>
+  <text x="135.0" y="85.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5">резонанција ±2i</text>
+  <text x="135.0" y="174.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5">скок 0</text>
+  <circle cx="406" cy="160" r="62.00" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.8"/>
+  <path d="M 325.40 160.00 L 530.00 160.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 406.00 79.40 L 406.00 240.60" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <circle cx="406.00" cy="160.00" r="37.60" fill="none" stroke="#fbbf24" stroke-width="1.1" stroke-dasharray="4 4"/>
+  <path d="M 422.12 124.16 L 430.52 132.56" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 422.12 132.56 L 430.52 124.16" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 422.12 187.44 L 430.52 195.84" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 422.12 195.84 L 430.52 187.44" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 424.61 155.80 L 433.01 164.20" fill="none" stroke="#e2e8f0" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 424.61 164.20 L 433.01 155.80" fill="none" stroke="#e2e8f0" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 435.30 103.63 L 443.70 112.03" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 435.30 112.03 L 443.70 103.63" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 435.30 207.97 L 443.70 216.37" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 435.30 216.37 L 443.70 207.97" fill="none" stroke="#fbbf24" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 463.80 155.80 L 472.20 164.20" fill="none" stroke="#94a3b8" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 463.80 164.20 L 472.20 155.80" fill="none" stroke="#94a3b8" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 451.40 155.80 L 459.80 164.20" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 451.40 164.20 L 459.80 155.80" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 502.12 155.80 L 510.52 164.20" fill="none" stroke="#a855f7" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 502.12 164.20 L 510.52 155.80" fill="none" stroke="#a855f7" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 363.48 155.80 L 371.88 164.20" fill="none" stroke="#a855f7" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 363.48 164.20 L 371.88 155.80" fill="none" stroke="#a855f7" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="325.4" y="51.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">z-раван</text>
+  <text x="412.3" y="123.4" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">осцилатор</text>
+  <text x="473.6" y="196.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5">филтер 0,8</text>
+  <text x="478.3" y="134.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5">Фибоначи</text>
+  <text x="478.3" y="148.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5">φ = 1,618</text>
+  <text x="361.7" y="179.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5">ψ = −0,618</text>
+  <text x="398.0" y="239.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">стабилно</text>
+  <path d="M 201.00 129.40 L 317.40 129.40" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 317.40 129.40 L 311.40 132.40 L 311.40 126.40 Z" fill="#e2e8f0" stroke="none"/>
+  <text x="257.2" y="120.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">z = e<tspan dy="-4.6" font-size="7.9">sT</tspan><tspan dy="4.6">,  T = 0,5</tspan></text>
+  <text x="270.0" y="306.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">крстићи: полови;  испрекидано: права Re s = −1 и њена слика, круг полупречника e<tspan dy="-4.4" font-size="7.6">−T</tspan><tspan dy="4.4"></tspan></text>
+</svg>
+</div>
+
+Полови ове странице. Са $T = 0.5$ пар $-1 \pm 2i$ осцилатора иде у $0.607$ под угловима од $\pm1$ радијана, пол $-2$ кондензатора у $e^{-1} = 0.368$, а полови резонанце остају на рубу. Пол филтра за изглађивање је унутар диска; Фибоначијево $\varphi$ је изван.
+
+Пресликавање није „један на један“: $s$ и $s + \frac{2\pi i}{T}$ имају исту слику (`Transforms.exp_alias`). Његов инверз $z \mapsto \frac{\ln z}{T}$ има листове логаритма из [лекције](logarithm_inverse_exponential.html), §2.В: из самих одбирака, учестаности које се разликују за $\frac{2\pi}{T}$ не могу се разликовати.
+
+### Б. Ојлеров корак може да поквари стабилну једначину
+Рачунар замењује $y' = -\lambda y$, $\lambda > 0$, рекурентном релацијом. **Ојлеров (Euler) корак унапред** $y_{n+1} = y_n + h\left(-\lambda y_n\right)$ даје $y_n = (1 - \lambda h)^n y_0$, па уместо $z = e^{sh}$ користи $z = 1 + sh$, што леву полураван шаље у полураван $\operatorname{Re}z < 1$, а не у диск:
+
+$$\lvert 1 - \lambda h\rvert < 1 \quad\Longleftrightarrow\quad 0 < h < \frac2\lambda$$
+
+(`Transforms.euler_forward_closed`, `Transforms.euler_forward_stable_iff`). **Ојлеров корак уназад** $y_{n+1} = y_n + h\left(-\lambda y_{n+1}\right)$ користи $z = \frac{1}{1 - sh}$, што целу леву полураван шаље у диск за свако $h > 0$ (`Transforms.euler_backward_stable`).
+
+> 💡 **Решен пример**: $y' = -10y$, па је граница $h = 0.2$. Са $h = 0.25$ чинилац је $-1.5$: после десет корака израчуната вредност је $(-1.5)^{10} = 57.7$ пута почетна, док је право решење пало на $e^{-25} = 1.4\cdot10^{-11}$. Са $h = 0.15$ чинилац је $-0.5$ (`Transforms.euler_forward_numbers`); корак уназад са $h = 0.25$ има чинилац $\frac{1}{3.5} = 0.286$. **Провера**: $\lvert-1.5\rvert > 1 > \lvert-0.5\rvert$, и $0.15 < 0.2 < 0.25$.
+
+> 💡 **Интуиција**: једначина је била стабилна; рекурентна релација која ју је заменила није. Стабилност нумеричког метода је питање о томе куда метод шаље леву полураван.
+
+---
+
+## 📜 6. Кратка историја
+Интеграле ове врсте проучавао је Леонард Ојлер од 1744. Пјер-Симон Лаплас окренуо им се 1782, а 1785. трансформисао је целу диференцну једначину да би решио трансформисану, што је метод ове странице. Пред крај деветнаестог века Оливер Хевисајд (Oliver Heaviside) решавао је једначине електричних кола поступајући са диференцирањем као са бројем, операционим рачуном који је радио без доказа. Томас Бромвич, у раду штампаном 1916, и Џон Карсон (John Carson), у својој књизи из 1926, објаснили су га интегралним трансформацијама; контурни интеграл из §3.Г носи Бромвичово име. Расправа Густава Деча (Gustav Doetsch) *Theorie und Anwendung der Laplace-Transformation* из 1937. залагала се за саму трансформацију као темељ. Теорема о јединствености је у раду Матијаша Лерха из 1903.
+
+Идеја Z-трансформације старија је од њеног имена: Абрахам де Моавр (Abraham de Moivre) увео је функције генератрисе око 1730, у теорији вероватноће, а Лаплас их је користио. Поново су је 1947. увели Витолд Хуревич (Witold Hurewicz) и други, за одабране податке радара, а „z-трансформацијом“ су је 1952. назвали Џон Рагацини (John Ragazzini) и Лотфи Заде (Lotfi Zadeh); Елијаху Џури (Eliahu Jury) развио је и популаризовао њен модификовани облик.
+
+---
+
+## ✅ 7. Шта Lean проверава
+Датотека [`Transforms.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Transforms.lean) садржи две дефиниције и горе именована тврђења. Три од њих:
+
+```lean
+theorem laplace_deriv (f f' : ℝ → ℝ) (s : ℝ) (hf : ∀ t, HasDerivAt f (f' t) t)
+    (hint : IntegrableOn (fun t => Real.exp (-s * t) * f t) (Ioi 0))
+    (hint' : IntegrableOn (fun t => Real.exp (-s * t) * f' t) (Ioi 0))
+    (hlim : Tendsto (fun t => Real.exp (-s * t) * f t) atTop (𝓝 0)) :
+    laplace f' s = s * laplace f s - f 0
+
+theorem ztransform_shift (x : ℕ → ℝ) (z : ℝ) (hz : z ≠ 0) (hx : Summable fun n => x n / z ^ n) :
+    ztransform (fun n => x (n + 1)) z = z * ztransform x z - z * x 0
+
+theorem norm_exp_lt_one_iff (s : ℂ) (T : ℝ) (hT : 0 < T) :
+    ‖Complex.exp (s * T)‖ < 1 ↔ s.re < 0
+```
+
+Прво је правило извода са своје три претпоставке; друго је правило помака унапред; треће је пресликавање између две равни. Сваки решен пример проверен је двапут: одговор задовољава једначину и почетне вредности, а његова трансформација, израчуната из табеле, јесте количник који је метод произвео.
+
+Доказано само у посебним случајевима: обе трансформације дефинисане су за реалан аргумент, па се комплексни полови појављују само у `Transforms.oscillator_poles`, `Transforms.norm_exp_lt_one_iff`, `Transforms.exp_alias` и `Transforms.euler_backward_stable`; правило конволуције доказано је за две експоненцијалне функције; резолвента је доказана за број и за ротацију $J$. Lean овде не проверава: Лерхову теорему, Бромвичов интеграл, теорему о крајњој вредности и правило конволуције у општем случају. Mathlib нема ниједну од две трансформације; дефиниције су оне из ове датотеке.
+
+## 📊 8. Збирна табела
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Лапласова трансформација | $F(s) = \int_0^\infty e^{-st}f(t)\,dt$ | конвергира за $\operatorname{Re}s$ изнад раста функције $f$ |
+| Правило извода | $\mathcal{L}[f'] = sF - f(0)$ | парцијална интеграција; улази почетна вредност |
+| Померање | $\mathcal{L}\left[e^{at}f\right](s) = F(s - a)$ | експоненцијална функција помера полове |
+| Прост пол | $\frac{1}{s - a} \leftrightarrow e^{at}$ | положај је брзина и учестаност |
+| Двоструки пол | $\frac{1}{(s - a)^2} \leftrightarrow t\,e^{at}$ | Жорданов блок; резонанца |
+| Конволуција | $\mathcal{L}[f * g] = F\,G$ | $Y = H\,U$; импулсни одзив |
+| Стабилност | сваки пол има $\operatorname{Re}a < 0$ | прелазни део одумире |
+| Резолвента | $\int_0^\infty e^{-st}e^{tA}\,dt = (s - A)^{-1}$ | полови су сопствене вредности |
+| Бромвич | $f(t) = \frac{1}{2\pi i}\int_{c - i\infty}^{c + i\infty}e^{st}F(s)\,ds$ | инверзија; збир резидуума |
+| Z-трансформација | $X(z) = \sum_{n\ge0}x_nz^{-n}$ | конвергира изван једног круга |
+| Правило помака унапред | $\mathcal{Z}[x_{n+1}] = zX - zx_0$ | померање постаје множење |
+| Геометријски низ | $\frac{z}{z - a} \leftrightarrow a^n$ | стабилан када је $\lvert a\rvert < 1$ |
+| Бине | $F_n = \frac{\varphi^n - \psi^n}{\sqrt5}$ | полови функције $\frac{z}{z^2 - z - 1}$ |
+| Одабирање | $z = e^{sT}$ | лева полураван у јединични диск |
+| Ојлер унапред | $\lvert1 - \lambda h\rvert < 1 \iff h < \frac2\lambda$ | стабилна једначина, нестабилна рекурентна релација |
+
+## 🧪 9. Проверите разумевање
+* Решите $y'' + 3y' + 2y = 0$, $y(0) = 1$, $y'(0) = 0$. — *$\left(s^2 + 3s + 2\right)Y = s + 3$, па је $Y = \frac{s + 3}{(s + 1)(s + 2)} = \frac{2}{s + 1} - \frac{1}{s + 2}$ и $y = 2e^{-t} - e^{-2t}$; заиста, $y(0) = 1$ и $y'(0) = -2 + 2 = 0$.*
+* Решите $y' + y = e^{-t}$, $y(0) = 0$, и именујте шта се догодило. — *$(s + 1)Y = \frac{1}{s + 1}$, па је $Y = \frac{1}{(s + 1)^2}$ и $y = t\,e^{-t}$: сила има пол система, двоструки пол, резонанца са опадањем.*
+* Решите $x_{n+2} = 5x_{n+1} - 6x_n$, $x_0 = 0$, $x_1 = 1$, и нађите $x_5$. — *$\left(z^2 - 5z + 6\right)X = z$, па је $X = \frac{z}{(z - 2)(z - 3)} = \frac{z}{z - 3} - \frac{z}{z - 2}$ и $x_n = 3^n - 2^n$ (`Transforms.two_roots_recurrence`); $x_5 = 243 - 32 = 211$.*
+* Улажете $100$ јединица месечно на рачун са $0.5\,\%$ месечно, $x_{n+1} = 1.005\,x_n + 100$, $x_0 = 0$. Колико има после $120$ месеци? — *Формула за кредит са $p = -100$: $x_n = 100\cdot\frac{1.005^n - 1}{0.005}$, и $1.005^{120} = 1.8194$, па је $x_{120} = 16\,387.93$, од чега је $12\,000$ уплаћено.*
+* За изглађивање са $a = 0.5$ и јединични скок нађите излаз у $n = 3$ и прво $n$ за које је он унутар $1\,\%$ од $1$. — *$y_3 = 1 - 0.5^4 = 0.9375$; $0.5^{n+1} < 0.01$ тражи $n + 1 > 6.64$, па је $n = 6$.*
+* До ког корака је Ојлеров метод унапред стабилан за $y' = -50y$, и шта се дешава при $h = 0.05$? — *$h < \frac{2}{50} = 0.04$; при $h = 0.05$ чинилац је $1 - 2.5 = -1.5$, и израчунате вредности расту са наизменичним знацима.*
+
+> 🔷 **У Lean-у**: Mathlib има алате од којих су овде изграђене обе трансформације: интеграл по полуправој извода са граничном вредношћу у бесконачности ([`MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/IntegralEqImproper.html#MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto)), геометријски ред ([`tsum_geometric_of_abs_lt_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecificLimits/Normed.html#tsum_geometric_of_abs_lt_one)), Бинеову формулу ([`Real.coe_fib_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/Real/GoldenRatio.html#Real.coe_fib_eq)), линеарне рекурентне релације ([`LinearRecurrence`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/LinearRecurrence.html#LinearRecurrence)) и рођаку Лапласове трансформације, Мелинову (Mellin) трансформацију ([`mellin`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/MellinTransform.html#mellin)). Још није у Mathlib-у: саме Лапласова трансформација и Z-трансформација, Лерхова теорема о јединствености, Бромвичов интеграл инверзије. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Линеарни системи и експонент матрице](linear_systems_matrix_exponential.html) (решења, Диамелова формула, резонанца) · [Љапуновљева стабилност](lyapunov_stability.html) (о чему полови одлучују) · [Нормалне форме: дијагонална, троугаона, Жорданова](normal_forms_jordan_schur.html) (двоструки пол је Жорданов блок) · [Резидууми и контурни интеграли](residues_contours.html) (инверзија резидуумима; резолвента) · [Логаритам: експонент уназад](logarithm_inverse_exponential.html) (листови иза $z = e^{sT}$) · [Риманова зета функција](riemann_zeta.html) (Перонова формула, иста контура) · [Прости бројеви, логаритам и конгруенције](primes_logarithm_congruences.html) (збирови по целим бројевима претворени у функције) · [Математички алат](qm_math_toolbox.html) (резолвента и спектар) · [Интеграли по путањама и семикласика](qm_paths_semiclassics.html) (Гринова функција као трансформација пропагатора) · [Квантна статистика и отворени системи](qm_statistics_open_systems.html) (релативна ентропија)
+
+> 📚 **Извори**: G. Doetsch, *Theorie und Anwendung der Laplace-Transformation*, Springer, Berlin, 1937 · M. Lerch, *Sur un point de la théorie des fonctions génératrices d'Abel*, Acta Mathematica 27 (1903), 339–351 · T. J. I'A. Bromwich, *Normal coordinates in dynamical systems*, Proceedings of the London Mathematical Society (2) 15 (1916), 401–448 · J. R. Carson, *Electric Circuit Theory and the Operational Calculus*, New York, 1926 · J. R. Ragazzini, L. A. Zadeh, *The analysis of sampled-data systems*, Transactions of the American Institute of Electrical Engineers, Part II, 71 (1952), 225–234 · E. I. Jury, *Theory and Application of the z-Transform Method*, Wiley, New York, 1964 · K.-J. Engel, R. Nagel, *One-Parameter Semigroups for Linear Evolution Equations*, Springer, 2000 (глава II)
+</script>
+
+</body>
+</html>
