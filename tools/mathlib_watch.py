@@ -80,6 +80,12 @@ WATCH = [
      r'laplace transform|z-transform'),
     ('The min-max principle of Courant and Fischer, the eigenvalue problem of a pair of forms', [], r'(CourantFischer|MinMax|GeneralizedEigen)',
      r'courant.fischer|min-max principle|generalized eigenvalue problem'),
+    ('The Heisenberg uncertainty inequality, pointwise convergence of Fourier series (Dirichlet kernel), the Gibbs phenomenon', [],
+     r'(Uncertainty|DirichletKernel|Gibbs)', r'uncertainty principle|dirichlet kernel|gibbs phenomenon'),
+    ('The sampling theorem, the fast Fourier transform as an algorithm, the Donoho–Stark inequality', [],
+     r'(Sampling|Shannon|FFT|FastFourier)', r'sampling theorem|fast fourier|donoho'),
+    ('Wavelets, the Haar basis, multiresolution analysis', [], r'(Wavelet|HaarBasis|Multiresolution)',
+     r'wavelet|haar basis|multiresolution'),
     ('Kähler and Calabi–Yau manifolds, Chern classes of complex manifolds', [],
      r'Geometry/Manifold/.*(Kahler|Kaehler|CalabiYau|Chern)', r'kähler manifold|kaehler manifold|calabi|chern class'),
 ]

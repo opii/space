@@ -22,6 +22,7 @@ import SpaceLean.Lorentz
 import SpaceLean.Stability
 import SpaceLean.Transforms
 import SpaceLean.NormalModes
+import SpaceLean.Fourier
 
 /-!
 # Reference Points: the statements of the spine on which the physics hangs (lesson `bridges_map`, the Bridge)
@@ -66,6 +67,7 @@ Mathlib has no absolute plane, no curvature of a metric and no parallel transpor
 | `exponential-solution` · The exponential is the one solution of a linear system | `linear_systems_matrix_exponential` | Lean | `RP_exponential_solution` |
 | `normal-modes` · A pair of forms has a basis of normal modes | `normal_modes_small_oscillations` | Lean | `RP_normal_modes` |
 | `lyapunov-fence` · A function that does not grow along the flow fences the equilibrium | `lyapunov_stability` | Lean | `RP_lyapunov_fence` |
+| `plancherel` · The Fourier transform is unitary and turns the derivative into a multiplication | `fourier_series_transform` | Lean | `RP_plancherel` |
 | `resolvent-laplace` · The resolvent is the Laplace transform of the propagator | `laplace_z_transforms` | Lean, formula | `RP_resolvent_laplace` |
 | `winding-integral` · The integral of dz/z counts windings | `logarithm_inverse_exponential` | Lean | `RP_winding_integral` |
 | `moving-projection` · Two nearby mirrors of a moving projection | `qm_math_toolbox` | Lean | `RP_moving_projection` |
@@ -832,6 +834,29 @@ theorem RP_lyapunov_fence_energy (U U' : ℝ → ℝ) (hU : ∀ s, HasDerivAt U 
     (hv : HasDerivAt v (-U' (x t) - b * v t) t) :
     HasDerivAt (fun u => v u ^ 2 / 2 + U (x u)) (-b * v t ^ 2) t :=
   Stability.energy_derivative U U' hU b x v t hx hv
+
+/-! ## `plancherel` · The Fourier transform is unitary and turns the derivative into a multiplication -/
+
+open MeasureTheory FourierTransform in
+/-- **Reference Point `plancherel`** (Lean). With `𝓕 f (ξ) = ∫ f(x) e^{-2πixξ} dx`: on `L²(ℝ)` the Fourier transform
+keeps the inner product and is onto (Plancherel), and for an integrable differentiable `f` with an
+integrable derivative `𝓕 (f') (ξ) = 2πiξ 𝓕 f (ξ)`. All three parts are Mathlib's theorems. -/
+theorem RP_plancherel :
+    (∀ f g : Lp ℂ 2 (volume : Measure ℝ), inner ℂ (𝓕 f) (𝓕 g) = inner ℂ f g) ∧
+      (∀ g : Lp ℂ 2 (volume : Measure ℝ), ∃ f : Lp ℂ 2 (volume : Measure ℝ), 𝓕 f = g) ∧
+      ∀ f : ℝ → ℂ, Integrable f → Differentiable ℝ f → Integrable (deriv f) →
+        𝓕 (deriv f) = fun ξ : ℝ => (2 * π * Complex.I * ξ) • 𝓕 f ξ :=
+  FourierAnalysis.plancherel_reference
+
+open MeasureTheory FourierTransform in
+/-- Companion of `plancherel`, every dimension: on `L²(ℝᵈ)` the transform keeps the inner product and
+is onto. -/
+theorem RP_plancherel_euclidean (d : ℕ) :
+    (∀ f g : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d))),
+        inner ℂ (𝓕 f) (𝓕 g) = inner ℂ f g) ∧
+      ∀ g : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d))),
+        ∃ f : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d))), 𝓕 f = g :=
+  FourierAnalysis.plancherel_euclidean d
 
 /-! ## `resolvent-laplace` · The resolvent is the Laplace transform of the propagator -/
 

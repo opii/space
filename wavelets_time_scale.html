@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wavelets: Time and Scale — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="wavelets_time_scale.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 〰️ Wavelets: Time and Scale
+
+> 🧭 **[The Variational and Spectral Toolkit](index.html#ch-toolkit)** — a transform that says both *when* and *at which scale*: Haar's averages and differences, the fast pyramid, Daubechies' four coefficients, the continuous transform on the hyperbolic plane, and the reading of smoothness from the size of the coefficients.
+
+The Fourier transform of [lesson](fourier_series_transform.html) writes a signal as a sum of sines, and a sine has a frequency but no place: it lasts for ever. A wavelet is a short wave, with a place $b$ and a width $a$, and a signal is written as a sum of shifted and stretched copies of one such wave. This page builds the simplest example by hand, shows why its transform is faster than the fast Fourier transform of [lesson](discrete_fourier_fft.html), computes the first smooth example from its defining conditions, and reads the transform as a function on the hyperbolic plane of [lesson](poincare_curves.html).
+
+## 🧰 0. Math You Will Meet Here
+* **The Fourier transform** with the angular frequency: $\hat f(\omega) = \int f(x)\,e^{-i\omega x}\,dx$, Plancherel's equality and the uncertainty relation $\sigma_t\,\sigma_\omega \ge \frac12$ ([lesson](fourier_series_transform.html), §2 and §4; this is the convention without a factor in front, the fourth of §2.B there).
+* **An orthonormal basis** of $L^2(\mathbb{R})$: functions $e_n$ with $\langle e_m, e_n\rangle = \delta_{mn}$ such that every $f$ is $\sum_n \langle f, e_n\rangle\,e_n$; then $\lVert f\rVert^2 = \sum_n \lvert\langle f, e_n\rangle\rvert^2$.
+* **The Z-transform** of a sequence, $X(z) = \sum_n x_n z^{-n}$ ([lesson](laplace_z_transforms.html), §1.C); on the circle $z = e^{i\omega}$ it is the frequency response of a filter ([lesson](discrete_fourier_fft.html)).
+* **A Hölder function** with the exponent $\alpha$: $\lvert f(x) - f(y)\rvert \le C\,\lvert x - y\rvert^{\alpha}$ ([lesson](fractals.html), §4.A).
+* **The half-plane model** of the hyperbolic plane, with the ruler $ds = \frac{\lvert dw\rvert}{\operatorname{Im}w}$ ([lesson](poincare_curves.html), §1.C).
+
+---
+
+## 🎹 1. Why Fourier Is Not Enough
+
+### A. A Sine Has No Place
+A melody is a list of notes with their times. Its Fourier transform contains every note, but the times are hidden in the phases of all the coefficients together: shifting one note changes all of them, and one click at the time $t_0$, the signal $\delta(t - t_0)$, has $\lvert\hat f(\omega)\rvert = 1$ at every frequency. The samples of the signal have the opposite fault: each says exactly when and nothing about the frequency. What is wanted lies between the two.
+
+### B. Gabor's Window and Its Price
+Dennis Gabor (1946) cut the signal with a sliding Gaussian window $g$ before transforming it:
+
+$$G f(b, \omega) = \int f(t)\,g(t - b)\,e^{-i\omega t}\,dt, \qquad g(t) = e^{-t^2/(4\sigma_t^2)}$$
+
+The number $G f(b, \omega)$ says how much of the frequency $\omega$ there is near the time $b$. The price is the uncertainty relation: the window has the width $\sigma_t$ in time and $\sigma_\omega$ in frequency, and
+
+$$\sigma_t\,\sigma_\omega \ge \frac12, \qquad \sigma_f = \frac{\sigma_\omega}{2\pi} \ge \frac{1}{4\pi\,\sigma_t}$$
+
+with equality for the Gaussian. The window is the same for all frequencies, so its two widths are chosen once.
+
+> 💡 **Worked example**: a window of $\sigma_t = 10$ ms has $\sigma_f = \frac{1}{4\pi \cdot 0.010} = 7.96$ Hz. Near the note A of $440$ Hz the next semitone is $440\,(2^{1/12} - 1) = 26.2$ Hz away, so the window tells them apart. Three octaves lower, at $55$ Hz, a semitone is $3.27$ Hz, less than the window's width: the two notes merge. To separate them the window must last $\sigma_t \ge \frac{1}{4\pi \cdot 3.27} = 24.3$ ms, and then it blurs the fast notes above. Sanity check: $7.96 \cdot 2\pi \cdot 0.010 = 0.500$, the bound of the uncertainty relation.
+
+> 💡 **Intuition**: a low note needs a long time to show its pitch, a high note a short one. A window that holds a fixed number of oscillations, long for low frequencies and short for high ones, fits both. That is a wavelet.
+
+### C. Boxes in the Time–Frequency Plane
+Each building block occupies a box in the plane of time and frequency, of the width $\Delta t$ and the height $\Delta\omega$, and by the uncertainty relation no box has an area below a fixed constant. The four choices differ only in the shape of the boxes.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Four ways to tile the time–frequency plane</text>
+  <rect x="36.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="43.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="50.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="57.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="64.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="71.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.550" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="78.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="85.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="92.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="99.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="106.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="113.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="120.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="127.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="134.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="141.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <text x="92.0" y="194.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">samples</text>
+  <text x="92.0" y="211.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">sharp in time</text>
+  <rect x="162.00" y="163.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="156.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="149.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="142.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="135.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="128.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="121.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="114.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="107.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="100.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="93.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="86.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.550" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="79.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="72.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="65.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="58.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <text x="218.0" y="194.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">Fourier</text>
+  <text x="218.0" y="211.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">sharp in frequency</text>
+  <rect x="288.00" y="142.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="288.00" y="114.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="288.00" y="86.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="288.00" y="58.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="316.00" y="142.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="316.00" y="114.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="316.00" y="86.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="316.00" y="58.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="344.00" y="142.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="344.00" y="114.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.550" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="344.00" y="86.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="344.00" y="58.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="372.00" y="142.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="372.00" y="114.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="372.00" y="86.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="372.00" y="58.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <text x="344.0" y="194.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">window (Gabor)</text>
+  <text x="344.0" y="211.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">one shape of box</text>
+  <rect x="414.00" y="163.00" width="112.00" height="7.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="414.00" y="156.00" width="112.00" height="7.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="414.00" y="142.00" width="56.00" height="14.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="470.00" y="142.00" width="56.00" height="14.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="414.00" y="114.00" width="28.00" height="28.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="442.00" y="114.00" width="28.00" height="28.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="470.00" y="114.00" width="28.00" height="28.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="498.00" y="114.00" width="28.00" height="28.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="414.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="428.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="442.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="456.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.550" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="470.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="484.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="498.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="512.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <text x="470.0" y="194.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">wavelets</text>
+  <text x="470.0" y="211.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">short when high</text>
+  <path d="M 26.00 170.00 L 26.00 62.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 23.00 68.00 L 26.00 62.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 29.00 68.00 L 26.00 62.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="22.0" y="60.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">ω</text>
+  <path d="M 36.00 178.00 L 144.00 178.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 138.00 175.00 L 144.00 178.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 138.00 181.00 L 144.00 178.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="150.0" y="182.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">t</text>
+  <text x="270.0" y="262.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">Δt · Δω = const</text>
+  <text x="270.0" y="292.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">sixteen boxes of equal area on every picture; one box is filled</text>
+</svg>
+</div>
+
+Four tilings of the same square by sixteen boxes of equal area. Samples are narrow in time, Fourier's sines are narrow in frequency, Gabor's windows are all of one shape, and the boxes of wavelets become shorter in time as the frequency doubles, so that $\frac{\Delta\omega}{\omega}$ is the same on every band.
+
+---
+
+## 🧱 2. Haar's Wavelet
+
+### A. An Average and a Difference
+Take two numbers $x_0, x_1$ and replace them by their scaled sum and difference:
+
+$$s = \frac{x_0 + x_1}{\sqrt2}, \qquad d = \frac{x_0 - x_1}{\sqrt2}, \qquad s^2 + d^2 = x_0^2 + x_1^2$$
+
+It is a mirror of the plane, in the line at $22.5^\circ$ to the first axis, so it keeps the sum of squares (`Wavelets.haar_pair_energy`) and is undone by the same formulas: $x_0 = \frac{s + d}{\sqrt2}$, $x_1 = \frac{s - d}{\sqrt2}$. For a signal of the length $2n$ do this to every pair: the **Haar step** sends $x$ to $n$ averages $s_k$ and $n$ differences $d_k$,
+
+$$\begin{gathered} s_k = \frac{x_{2k} + x_{2k+1}}{\sqrt2}, \qquad d_k = \frac{x_{2k} - x_{2k+1}}{\sqrt2}, \\[4pt] \sum_{k < n} s_k^2 + \sum_{k < n} d_k^2 = \sum_{i < 2n} x_i^2 \end{gathered}$$
+
+The step keeps the energy and all inner products for every length (`Wavelets.haar_step_energy`, `Wavelets.haar_step_inner`), and it is invertible (`Wavelets.synth_avg_diff`, `Wavelets.avg_synth`, `Wavelets.diff_synth`). The averages are a copy of the signal at half the resolution; the differences are what the copy lost.
+
+### B. The Basis
+The same step, read on functions, uses two functions on the line:
+
+$$\begin{gathered} \varphi(x) = \begin{cases} 1, & x \in [0, 1) \\ 0, & x \notin [0, 1) \end{cases} \qquad \psi(x) = \varphi(2x) - \varphi(2x - 1), \\[4pt] \psi_{j,k}(x) = 2^{j/2}\,\psi\left(2^j x - k\right), \qquad j, k \in \mathbb{Z} \end{gathered}$$
+
+Here $\psi$ is $1$ on the first half of $[0, 1)$ and $-1$ on the second. The function $\psi_{j,k}$ lives on the interval $\left[k\,2^{-j}, (k + 1)\,2^{-j}\right)$ and has the norm one.
+
+> 📌 **Parameter Index**:
+> * $\varphi$: the **scaling function**; its coefficient is an average.
+> * $\psi$: the **mother wavelet**; its coefficient is a difference, and $\int\psi\,dx = 0$.
+> * $j \in \mathbb{Z}$: the level; the scale is $2^{-j}$, and a larger $j$ means finer detail.
+> * $k \in \mathbb{Z}$: the place, in units of the scale.
+
+**Theorem (Haar, 1910).** The functions $\psi_{j,k}$, $j, k \in \mathbb{Z}$, form an orthonormal basis of $L^2(\mathbb{R})$:
+
+$$\int \psi_{j,k}\,\psi_{j',k'}\,dx = \delta_{jj'}\,\delta_{kk'}, \qquad f = \sum_{j,k}\langle f, \psi_{j,k}\rangle\,\psi_{j,k}$$
+
+The first half is `Wavelets.haar_orthonormal`, proved for all integers $j, k, j', k'$. Its proof has two cases. On one level two different functions have disjoint supports (`Wavelets.psi_mul_psi_shift`). On different levels the finer function sits inside an interval on which the coarser one is constant (`Wavelets.psi_mul_psi_dilate`), and its integral is zero (`Wavelets.integral_psi`). The second half, completeness, is cited: a function orthogonal to all $\psi_{j,k}$ has the same mean over a dyadic interval as over the twice longer one that contains it, hence as over arbitrarily long ones, where the mean of a function of $L^2$ tends to zero; so all its dyadic means vanish, and it is zero.
+
+> 💡 **Intuition**: Fourier's basis is one wave at all frequencies. Haar's basis is one bump at all scales and all places. The index $j$ plays the part of the frequency, and $k$ is the new information: where.
+
+### C. Eight Numbers by Hand
+> 💡 **Worked example**: decompose $x = (4, 6, 10, 12, 8, 6, 5, 5)$ to the end.
+>
+> | Step | Averages | Differences |
+> | :--- | :--- | :--- |
+> | 1 | $5\sqrt2,\ 11\sqrt2,\ 7\sqrt2,\ 5\sqrt2$ | $-\sqrt2,\ -\sqrt2,\ \sqrt2,\ 0$ |
+> | 2 | $16,\ 12$ | $-6,\ 2$ |
+> | 3 | $14\sqrt2$ | $2\sqrt2$ |
+>
+> The transform is the last average and all the differences: $\left(14\sqrt2;\ 2\sqrt2;\ -6, 2;\ -\sqrt2, -\sqrt2, \sqrt2, 0\right)$, eight numbers again (`Wavelets.x8_level1`, `Wavelets.x8_level2`, `Wavelets.x8_level3`). The first, $14\sqrt2 = 19.80$, is the mean $7$ times $\sqrt8$; the second says that the first half of the signal is larger than the second; the pair $-6, 2$ compares the quarters. **Sanity check**: the energy of the signal is $16 + 36 + 100 + 144 + 64 + 36 + 25 + 25 = 446$, and that of the coefficients is $392 + 8 + 40 + 6 = 446$ (`Wavelets.x8_energy`, `Wavelets.x8_energy_coefficients`).
+
+The four differences of the first step carry only $6$ of the $446$ units of energy, $1.3\,\%$. Setting them to zero and inverting gives $(5, 5, 11, 11, 7, 7, 5, 5)$: the signal at half the resolution.
+
+---
+
+## ⚡ 3. The Fast Transform
+
+### A. The Pyramid
+For a signal of the length $N = 2^J$ repeat the step on the averages alone: $N/2$ pairs, then $N/4$, down to one. Every level stores its differences and passes its averages on. The energy is kept for every depth (`Wavelets.pyramid_energy`), and the number of pairs is
+
+$$\frac{N}{2} + \frac{N}{4} + \dots + 1 = N - 1$$
+
+(`Wavelets.pyramid_count`). The whole transform costs a multiple of $N$ operations, against a multiple of $N\log_2 N$ for the fast Fourier transform ([lesson](discrete_fourier_fft.html)): for $N = 1024$ that is $1023$ pairs against $10\,240$. The reason is locality. Every Fourier coefficient looks at all the samples; a Haar coefficient of the finest level looks at two.
+
+### B. Two Filters and a Thinning
+The averages are the signal passed through a filter with the coefficients $\left(\frac{1}{\sqrt2}, \frac{1}{\sqrt2}\right)$, of which every second output is kept; the differences use $\left(\frac{1}{\sqrt2}, -\frac{1}{\sqrt2}\right)$. As Z-transforms the two filters are
+
+$$\begin{gathered} H(z) = \frac{1 + z^{-1}}{\sqrt2}, \qquad G(z) = \frac{1 - z^{-1}}{\sqrt2}, \\[4pt] \lvert H(e^{i\omega})\rvert^2 = 1 + \cos\omega, \qquad \lvert G(e^{i\omega})\rvert^2 = 1 - \cos\omega \end{gathered}$$
+
+$H$ passes the low frequencies and vanishes at $\omega = \pi$, the fastest oscillation a sequence can have; $G$ does the opposite. Keeping every second sample folds the spectrum, the aliasing of [lesson](discrete_fourier_fft.html), and each channel alone is spoiled by it. The two together are not, because of two identities:
+
+$$H(z)H(z^{-1}) + G(z)G(z^{-1}) = 2, \qquad H(z)H(-z^{-1}) + G(z)G(-z^{-1}) = 0$$
+
+(`Wavelets.haar_power_complementary`, `Wavelets.haar_perfect_reconstruction`). The first says that the two filters share the power at every frequency, the second that the folded parts of the two channels cancel. Every orthogonal wavelet transform is such a pair of filters; only the coefficients change.
+
+> 💡 **Intuition**: one step splits the band of frequencies in two halves and halves the number of samples in each, so nothing is lost and nothing is stored twice. The pyramid then splits only the lower half again: octaves, as on the last picture of the figure above.
+
+---
+
+## 🪜 4. Multiresolution Analysis
+
+### A. Nested Spaces and the Scaling Equation
+In 1986 Stéphane Mallat and Yves Meyer put the idea of the pyramid into a definition. A **multiresolution analysis** is a chain of closed subspaces of $L^2(\mathbb{R})$,
+
+$$\dots \subset V_{-1} \subset V_0 \subset V_1 \subset \dots, \qquad \overline{\bigcup_j V_j} = L^2(\mathbb{R}), \qquad \bigcap_j V_j = \{0\}$$
+
+such that $f(x) \in V_j$ exactly when $f(2x) \in V_{j+1}$, together with a function $\varphi$ whose integer shifts $\varphi(x - k)$ are an orthonormal basis of $V_0$. For Haar, $V_j$ consists of the functions constant on the intervals of the length $2^{-j}$. Since $\varphi \in V_0 \subset V_1$, it is a combination of its own half-size copies, the **scaling equation**:
+
+$$\varphi(x) = \sqrt2\,\sum_k h_k\,\varphi(2x - k), \qquad \sum_k h_k = \sqrt2, \qquad \sum_k h_k\,h_{k+2m} = \delta_{m0}$$
+
+The second formula follows by integrating the first, the third from the orthonormality of the shifts. Haar's box has $h = \left(\frac{1}{\sqrt2}, \frac{1}{\sqrt2}\right)$: $\varphi(x) = \varphi(2x) + \varphi(2x - 1)$ (`Wavelets.phi_scaling`). The wavelet is built from the same numbers with alternating signs, $\psi(x) = \sqrt2\sum_k (-1)^k h_{1-k}\,\varphi(2x - k)$ or a shift of it (`Wavelets.psi_scaling` for Haar); its shifts span what $V_1$ adds to $V_0$, and the numbers $h_k$ are the filter of the fast transform.
+
+### B. Daubechies' Four Coefficients
+Haar's wavelet is discontinuous. Ingrid Daubechies (1988) found, for every $p$, a wavelet with a filter of $2p$ coefficients that is orthogonal to all polynomials of degree below $p$: it has $p$ **vanishing moments**. For $p = 2$ the conditions determine the filter.
+
+> 💡 **Worked example**: write $c_k = \sqrt2\,h_k$ for $k = 0, 1, 2, 3$. The conditions are the sum, two vanishing moments of the alternating filter, and the energy:
+>
+> $$\begin{gathered} c_0 + c_1 + c_2 + c_3 = 2, \qquad c_0 - c_1 + c_2 - c_3 = 0, \\[4pt] -c_1 + 2c_2 - 3c_3 = 0, \qquad c_0^2 + c_1^2 + c_2^2 + c_3^2 = 2 \end{gathered}$$
+>
+> The three linear ones give $c_0 = \frac12 - c_3$, $c_1 = 1 - c_3$, $c_2 = \frac12 + c_3$, and the last becomes $8c_3^2 - 4c_3 - 1 = 0$, so $c_3 = \frac{1 \mp \sqrt3}{4}$. With the upper sign
+>
+> $$c = \frac{1}{4}\left(1 + \sqrt3,\ 3 + \sqrt3,\ 3 - \sqrt3,\ 1 - \sqrt3\right)$$
+>
+> that is $(0.6830, 1.1830, 0.3170, -0.1830)$, and the lower sign gives the same numbers in the reverse order (`Wavelets.daubechies_unique`). **Sanity check**: orthogonality to the shift by two was not imposed, and it holds: $c_0c_2 + c_1c_3 = \frac{2\sqrt3 - 2\sqrt3}{16} = 0$ (`Wavelets.daubechies_shift_of_conditions`). The filter is $h = \frac{c}{\sqrt2} = (0.4830, 0.8365, 0.2241, -0.1294)$, with all its properties in `Wavelets.daubechies_sum`, `Wavelets.daubechies_energy`, `Wavelets.daubechies_shift_orthogonal`, `Wavelets.daubechies_moment_zero` and `Wavelets.daubechies_moment_one`.
+
+The differences are now taken with $(h_3, -h_2, h_1, -h_0)$, and they vanish on every straight line: for $p + qm$, $m = 0, \dots, 3$, the result is zero (`Wavelets.daubechies_kills_lines`). The samples $3, 5, 7, 9$ give the Daubechies difference $0$, while Haar gives $-\sqrt2$ for each pair. On the unit circle the filter has
+
+$$\lvert H(e^{i\omega})\rvert^2 = 1 + \frac98\cos\omega - \frac18\cos 3\omega = 2\,(1 - y)^2\,(1 + 2y), \qquad y = \sin^2\frac{\omega}{2}$$
+
+(`Wavelets.daubechies_autocorr`, `Wavelets.daubechies_power`): a double zero at $\omega = \pi$ in place of Haar's simple one, and the sharing of the power is the identity $P(y) + P(1 - y) = 1$ for $P(y) = (1 - y)^2(1 + 2y)$ (`Wavelets.daubechies_bezout`).
+
+### C. A Function Without a Formula
+The scaling function of these four numbers lives on $[0, 3]$ and has no closed formula, but the scaling equation computes it. At the integers it reads $\varphi(1) = c_1\varphi(1) + c_0\varphi(2)$, $\varphi(2) = c_3\varphi(1) + c_2\varphi(2)$, and with $\varphi(1) + \varphi(2) = 1$ the solution is
+
+$$\varphi(1) = \frac{1 + \sqrt3}{2} = 1.366, \qquad \varphi(2) = \frac{1 - \sqrt3}{2} = -0.366$$
+
+(`Wavelets.daubechies_integer_values`). One more use of the equation gives the half-integers, $\varphi\left(\frac12\right) = \frac{2 + \sqrt3}{4}$, $\varphi\left(\frac32\right) = 0$, $\varphi\left(\frac52\right) = \frac{2 - \sqrt3}{4}$ (`Wavelets.daubechies_half_values`), then the quarters, and so on: the **cascade algorithm**. The result is the left half of the second figure, in §6.B. The function is continuous and nowhere smooth: Daubechies and Lagarias computed its Hölder exponent, about $0.55$. By the scaling equation the function is a sum of four copies of itself, each half as wide and weighted by $c_k$: a self-similarity of the kind met in [lesson](fractals.html).
+
+---
+
+## 🔭 5. The Continuous Transform
+
+### A. The Group $ax + b$ and the Hyperbolic Plane
+Let $\psi$ be a real function of $L^2(\mathbb{R})$. Its copies, for $a > 0$ and $b \in \mathbb{R}$, and the **continuous wavelet transform** of $f$ are
+
+$$\psi_{a,b}(x) = \frac{1}{\sqrt a}\,\psi\left(\frac{x - b}{a}\right), \qquad W f(a, b) = \int f(x)\,\psi_{a,b}(x)\,dx$$
+
+> 📌 **Parameter Index**:
+> * $a$: the scale (the width of the copy); $b$: its place.
+> * $\frac{1}{\sqrt a}$: keeps the norm, $\lVert\psi_{a,b}\rVert = \lVert\psi\rVert$.
+> * Haar's $\psi_{j,k}$ is the copy with $a = 2^{-j}$, $b = k\,2^{-j}$.
+
+The pairs $(a, b)$ are the maps $x \mapsto ax + b$ of the line, stretchings and shifts, and they form a group: $(a, b)\cdot(a', b') = (aa', ab' + b)$ (`Wavelets.affine_comp`). Put the pair at the point $w = b + ia$ of the upper half-plane. Then the group acts on itself by $w \mapsto sw + t$, and these maps are motions of the hyperbolic plane in Poincaré's half-plane model: the shift $w \mapsto w + t$ is a parabolic motion, which slides along horocycles, and the stretching $w \mapsto sw$ is a translation along the imaginary axis ([lesson](poincare_curves.html), §1.C and §4.B). So the ruler $\frac{da^2 + db^2}{a^2}$ and the area
+
+$$d\mu = \frac{da\,db}{a^2}$$
+
+are invariant (`Wavelets.affine_metric_invariant`, `Wavelets.affine_measure_invariant`). The transform $W f$ is a function on the hyperbolic plane; the fine scales lie near its edge $a = 0$.
+
+> 💡 **Intuition**: Haar's grid $\left(2^{-j}, k\,2^{-j}\right)$ is evenly spread in the hyperbolic plane. The cell $2^{-j-1} \le a \le 2^{-j}$ over one step of $b$ has the area $2^{-j}\left(2^{j+1} - 2^{j}\right) = 1$ at every level (`Wavelets.dyadic_cell_area`). The boxes of the wavelet tiling in the figure of §1.C are such cells, drawn with the frequency $\frac1a$ upward.
+
+### B. Admissibility and Reconstruction
+**Theorem (Calderón; Grossmann and Morlet, 1984).** Let $\psi \in L^2(\mathbb{R})$ be real and **admissible**:
+
+$$C_\psi = \int_0^\infty \frac{\lvert\hat\psi(\omega)\rvert^2}{\omega}\,d\omega < \infty$$
+
+Then for every $f \in L^2(\mathbb{R})$
+
+$$\begin{gathered} f(x) = \frac{1}{C_\psi}\int_0^\infty\!\!\int_{-\infty}^{\infty} W f(a, b)\,\psi_{a,b}(x)\,\frac{db\,da}{a^2}, \\[4pt] \int_0^\infty\!\!\int_{-\infty}^{\infty} \lvert W f(a, b)\rvert^2\,\frac{db\,da}{a^2} = C_\psi\,\lVert f\rVert^2 \end{gathered}$$
+
+Admissibility forces $\hat\psi(0) = \int\psi\,dx = 0$: a wavelet must oscillate. The proof is Plancherel's equality. For a fixed $a$ the integral over $b$ is a convolution, which multiplies $\hat f(\omega)$ by $a\,\lvert\hat\psi(a\omega)\rvert^2$; the integral over $a$ then gives $\int_0^\infty \lvert\hat\psi(a\omega)\rvert^2\,\frac{da}{a} = C_\psi$, the same for every $\omega$, because $\frac{da}{a}$ does not change under $a \mapsto a\omega$. The invariant measure of §5.A is what makes all frequencies count equally.
+
+### C. The Mexican Hat
+The standard smooth example is minus the second derivative of the Gaussian:
+
+$$\psi(x) = \left(1 - x^2\right)e^{-x^2/2} = -\frac{d^2}{dx^2}\,e^{-x^2/2}, \qquad \hat\psi(\omega) = \sqrt{2\pi}\,\omega^2 e^{-\omega^2/2}$$
+
+(`Wavelets.mexicanHat_eq_neg_deriv2`). Its integral is zero, because $\psi$ is the derivative of $x\,e^{-x^2/2}$, which vanishes at both ends (`Wavelets.integral_mexicanHat`). Its transform is a band around $\omega = \sqrt2$, and $C_\psi = 2\pi\int_0^\infty \omega^3 e^{-\omega^2}\,d\omega = \pi$.
+
+> 💡 **Worked example**: the transform of the Gaussian $f(x) = e^{-x^2/2}$. Since $\psi\left(\frac{x - b}{a}\right) = -a^2\,\partial_b^2\,e^{-(x - b)^2/(2a^2)}$ and the integral of a product of two Gaussians is a Gaussian in $b$ of the variance $1 + a^2$,
+>
+> $$W f(a, b) = \sqrt{2\pi}\,\frac{a^{5/2}}{\left(1 + a^2\right)^{3/2}}\left(1 - \frac{b^2}{1 + a^2}\right)e^{-b^2/(2(1 + a^2))}$$
+>
+> Above the middle of the bump, $W f(0.1, 0) = 0.0078$, $W f(1, 0) = \frac{\sqrt\pi}{2} = 0.886$, and the largest value is $1.275$ at $a = \sqrt5$, the scale at which the hat fits the bump. For small $a$ the transform falls as $a^{5/2}$: halving the scale divides it by $2^{5/2} = 5.66$. **Sanity check**: the reconstruction formula with $C_\psi = \pi$, integrated numerically over $10^{-3} < a < 4000$, returns $1.00$ at $x = 0$ and $0.61$ at $x = 1$, and $f(1) = e^{-1/2} = 0.6065$.
+
+---
+
+## 🔬 6. Scale, Smoothness and Fractals
+
+### A. Small Coefficients Mean a Smooth Function
+A wavelet has zero integral, so it does not see constants, and its coefficient measures how much $f$ varies across its width. If $f$ is Hölder with the exponent $\alpha$, pairing every point of the first half of a Haar cell with the point half a cell further gives
+
+$$\lvert\langle f, \psi_{j,k}\rangle\rvert \le \frac{C}{2^{\alpha + 1}}\,2^{-j\left(\alpha + \frac12\right)}$$
+
+(`Wavelets.haar_coeff_holder`). The same one-line argument for the continuous transform gives $\lvert W f(a, b)\rvert \le C'\,a^{\alpha + \frac12}$. The remarkable fact is the converse, for $0 < \alpha < 1$, a bounded continuous $f$ and a wavelet with compact support: if the transform is that small at all scales and places, then $f$ is Hölder with the exponent $\alpha$, and a version of the statement holds at a single point (Daubechies, *Ten Lectures*, Chapter 2; Mallat, Chapter 6). It is cited here, not proved. A Fourier coefficient cannot do this, since one corner anywhere slows the decay of all of them.
+
+> 💡 **Worked example**: two functions on a Haar cell of the level $j$. The ramp $f(x) = x$ has the coefficient $-\frac14\,2^{-3j/2}$ (`Wavelets.haar_coeff_linear`), and a unit step in the middle of the cell has $-\frac12\,2^{-j/2}$ (`Wavelets.haar_coeff_jump`). For $j = 2, 4, 6$ the sizes are $\frac{1}{32}, \frac{1}{256}, \frac{1}{2048}$ against $\frac14, \frac18, \frac{1}{16}$. **Sanity check**: the exponents are $\alpha + \frac12$ with $\alpha = 1$ for the ramp and $\alpha = 0$ for the step, and the ratio of two levels apart is $2^{-3} = \frac18$ and $2^{-1} = \frac12$.
+
+This is the exponent of [RP](fractals.html#rp-holder-dimension), by which a Hölder map raises the dimension at most $\frac{1}{\alpha}$ times. A curve that fills a square has $\alpha \le \frac12$ there; so by the converse the wavelet coefficients of its two coordinates cannot all be bounded by $C\,a^{\alpha + \frac12}$ with an $\alpha > \frac12$. Roughness that the dimension detects in the image is visible in the coefficients of the map.
+
+### B. A Jump and a Corner
+A coefficient sees only the samples under its own wavelet. A signal made of straight pieces therefore has Daubechies coefficients equal to zero everywhere except where a wavelet straddles a break.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="28.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Four coefficients: two functions, and what they see</text>
+  <path d="M 28.00 128.00 L 178.00 128.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 28.00 128.00 L 28.00 131.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <text x="28.0" y="142.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9.5" text-anchor="middle">0</text>
+  <path d="M 78.00 128.00 L 78.00 131.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <text x="78.0" y="142.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9.5" text-anchor="middle">1</text>
+  <path d="M 128.00 128.00 L 128.00 131.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <text x="128.0" y="142.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9.5" text-anchor="middle">2</text>
+  <path d="M 178.00 128.00 L 178.00 131.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <text x="178.0" y="142.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9.5" text-anchor="middle">3</text>
+  <path d="M 28.00 128.00 L 28.00 82.00 L 78.00 82.00 L 78.00 128.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+  <path d="M 28.00 128.00 L 28.39 123.64 L 28.78 121.62 L 29.17 120.45 L 29.56 118.66 L 29.95 118.12 L 30.34 116.95 L 30.73 115.55 L 31.12 114.32 L 31.52 114.24 L 31.91 113.53 L 32.30 112.59 L 32.69 111.82 L 33.08 110.72 L 33.47 109.78 L 33.86 108.90 L 34.25 107.98 L 34.64 108.23 L 35.03 107.86 L 35.42 107.25 L 35.81 106.82 L 36.20 106.05 L 36.59 105.44 L 36.98 104.90 L 37.38 104.31 L 37.77 103.42 L 38.16 102.69 L 38.55 102.03 L 38.94 101.32 L 39.33 100.70 L 39.72 100.04 L 40.11 99.36 L 40.50 98.69 L 40.89 99.18 L 41.28 99.05 L 41.67 98.70 L 42.06 98.51 L 42.45 97.98 L 42.84 97.62 L 43.23 97.33 L 43.62 96.99 L 44.02 96.34 L 44.41 95.86 L 44.80 95.44 L 45.19 94.97 L 45.58 94.60 L 45.97 94.18 L 46.36 93.74 L 46.75 93.32 L 47.14 92.58 L 47.53 92.01 L 47.92 91.50 L 48.31 90.95 L 48.70 90.49 L 49.09 89.98 L 49.48 89.45 L 49.88 88.94 L 50.27 88.51 L 50.66 88.03 L 51.05 87.54 L 51.44 87.06 L 51.83 86.55 L 52.22 86.06 L 52.61 85.57 L 53.00 85.08 L 53.39 85.76 L 53.78 85.81 L 54.17 85.63 L 54.56 85.62 L 54.95 85.27 L 55.34 85.10 L 55.73 84.98 L 56.12 84.82 L 56.52 84.35 L 56.91 84.05 L 57.30 83.81 L 57.69 83.53 L 58.08 83.33 L 58.47 83.09 L 58.86 82.84 L 59.25 82.59 L 59.64 82.03 L 60.03 81.64 L 60.42 81.31 L 60.81 80.94 L 61.20 80.65 L 61.59 80.33 L 61.98 79.98 L 62.38 79.65 L 62.77 79.39 L 63.16 79.10 L 63.55 78.79 L 63.94 78.48 L 64.33 78.16 L 64.72 77.85 L 65.11 77.54 L 65.50 77.23 L 65.89 76.60 L 66.28 76.15 L 66.67 75.75 L 67.06 75.31 L 67.45 74.96 L 67.84 74.57 L 68.23 74.15 L 68.62 73.76 L 69.02 73.44 L 69.41 73.08 L 69.80 72.70 L 70.19 72.33 L 70.58 71.94 L 70.97 71.56 L 71.36 71.19 L 71.75 70.81 L 72.14 70.52 L 72.53 70.18 L 72.92 69.82 L 73.31 69.48 L 73.70 69.11 L 74.09 68.76 L 74.48 68.41 L 74.88 68.06 L 75.27 67.68 L 75.66 67.32 L 76.05 66.96 L 76.44 66.60 L 76.83 66.24 L 77.22 65.88 L 77.61 65.52 L 78.00 65.16 L 78.39 73.52 L 78.78 77.20 L 79.17 79.18 L 79.56 82.41 L 79.95 83.13 L 80.34 85.11 L 80.73 87.54 L 81.12 89.64 L 81.52 89.45 L 81.91 90.51 L 82.30 92.02 L 82.69 93.21 L 83.08 95.06 L 83.47 96.58 L 83.86 97.97 L 84.25 99.46 L 84.64 98.59 L 85.03 98.98 L 85.42 99.83 L 85.81 100.34 L 86.20 101.52 L 86.59 102.37 L 86.98 103.10 L 87.38 103.91 L 87.77 105.34 L 88.16 106.43 L 88.55 107.40 L 88.94 108.46 L 89.33 109.34 L 89.72 110.31 L 90.11 111.31 L 90.50 112.29 L 90.89 110.94 L 91.28 110.84 L 91.67 111.19 L 92.06 111.21 L 92.45 111.90 L 92.84 112.26 L 93.23 112.49 L 93.62 112.82 L 94.02 113.75 L 94.41 114.36 L 94.80 114.83 L 95.19 115.40 L 95.58 115.79 L 95.97 116.27 L 96.36 116.78 L 96.75 117.27 L 97.14 118.39 L 97.53 119.17 L 97.92 119.83 L 98.31 120.58 L 98.70 121.14 L 99.09 121.80 L 99.48 122.49 L 99.88 123.16 L 100.27 123.66 L 100.66 124.26 L 101.05 124.88 L 101.44 125.48 L 101.83 126.13 L 102.22 126.76 L 102.61 127.38 L 103.00 128.00 L 103.39 126.29 L 103.78 125.83 L 104.17 125.82 L 104.56 125.48 L 104.95 125.82 L 105.34 125.81 L 105.73 125.69 L 106.12 125.65 L 106.52 126.23 L 106.91 126.47 L 107.30 126.59 L 107.69 126.80 L 108.08 126.83 L 108.47 126.95 L 108.86 127.10 L 109.25 127.23 L 109.64 127.99 L 110.03 128.41 L 110.42 128.71 L 110.81 129.10 L 111.20 129.31 L 111.59 129.61 L 111.98 129.94 L 112.38 130.25 L 112.77 130.39 L 113.16 130.62 L 113.55 130.89 L 113.94 131.13 L 114.33 131.42 L 114.72 131.69 L 115.11 131.95 L 115.50 132.21 L 115.89 133.10 L 116.28 133.65 L 116.67 134.08 L 117.06 134.60 L 117.45 134.94 L 117.84 135.37 L 118.23 135.84 L 118.62 136.28 L 119.02 136.55 L 119.41 136.92 L 119.80 137.32 L 120.19 137.69 L 120.58 138.11 L 120.97 138.51 L 121.36 138.90 L 121.75 139.29 L 122.14 139.52 L 122.53 139.84 L 122.92 140.19 L 123.31 140.51 L 123.70 140.89 L 124.09 141.24 L 124.48 141.58 L 124.88 141.92 L 125.27 142.32 L 125.66 142.68 L 126.05 143.04 L 126.44 143.41 L 126.83 143.76 L 127.22 144.12 L 127.61 144.48 L 128.00 144.84 L 128.39 140.84 L 128.78 139.18 L 129.17 138.37 L 129.56 136.93 L 129.95 136.75 L 130.34 135.94 L 130.73 134.91 L 131.12 134.04 L 131.52 134.31 L 131.91 133.96 L 132.30 133.38 L 132.69 132.97 L 133.08 132.23 L 133.47 131.65 L 133.86 131.13 L 134.25 130.57 L 134.64 131.18 L 135.03 131.16 L 135.42 130.92 L 135.81 130.84 L 136.20 130.43 L 136.59 130.19 L 136.98 130.00 L 137.38 129.78 L 137.77 129.24 L 138.16 128.88 L 138.55 128.57 L 138.94 128.22 L 139.33 127.96 L 139.72 127.65 L 140.11 127.33 L 140.50 127.02 L 140.89 127.88 L 141.28 128.11 L 141.67 128.11 L 142.06 128.28 L 142.45 128.12 L 142.84 128.12 L 143.23 128.18 L 143.62 128.20 L 144.02 127.91 L 144.41 127.79 L 144.80 127.73 L 145.19 127.62 L 145.58 127.61 L 145.97 127.55 L 146.36 127.47 L 146.75 127.41 L 147.14 127.03 L 147.53 126.82 L 147.92 126.67 L 148.31 126.47 L 148.70 126.37 L 149.09 126.22 L 149.48 126.05 L 149.88 125.90 L 150.27 125.83 L 150.66 125.71 L 151.05 125.58 L 151.44 125.46 L 151.83 125.31 L 152.22 125.18 L 152.61 125.05 L 153.00 124.92 L 153.39 125.95 L 153.78 126.36 L 154.17 126.55 L 154.56 126.90 L 154.95 126.91 L 155.34 127.09 L 155.73 127.33 L 156.12 127.53 L 156.52 127.42 L 156.91 127.48 L 157.30 127.60 L 157.69 127.67 L 158.08 127.84 L 158.47 127.96 L 158.86 128.06 L 159.25 128.18 L 159.64 127.98 L 160.03 127.95 L 160.42 127.98 L 160.81 127.96 L 161.20 128.04 L 161.59 128.07 L 161.98 128.08 L 162.38 128.11 L 162.77 128.22 L 163.16 128.28 L 163.55 128.33 L 163.94 128.38 L 164.33 128.42 L 164.72 128.47 L 165.11 128.52 L 165.50 128.56 L 165.89 128.30 L 166.28 128.20 L 166.67 128.17 L 167.06 128.09 L 167.45 128.10 L 167.84 128.06 L 168.23 128.01 L 168.62 127.97 L 169.02 128.01 L 169.41 128.01 L 169.80 127.99 L 170.19 127.98 L 170.58 127.95 L 170.97 127.93 L 171.36 127.91 L 171.75 127.90 L 172.14 127.96 L 172.53 127.98 L 172.92 127.99 L 173.31 128.01 L 173.70 128.00 L 174.09 128.00 L 174.48 128.01 L 174.88 128.02 L 175.27 128.00 L 175.66 128.00 L 176.05 128.00 L 176.44 128.00 L 176.83 128.00 L 177.22 128.00 L 177.61 128.00 L 178.00 128.00" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78.00" cy="65.16" r="2.6" fill="#e2e8f0"/>
+  <circle cx="128.00" cy="144.84" r="2.6" fill="#e2e8f0"/>
+  <text x="28.0" y="50.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">scaling function φ</text>
+  <text x="84.0" y="66.2" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="9.5">φ(1) = 1.366</text>
+  <text x="133.0" y="164.8" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="9.5">φ(2) = −0.366</text>
+  <text x="49.0" y="114.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9.5">Haar</text>
+  <path d="M 28.00 232.00 L 178.00 232.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 28.00 232.00 L 28.00 235.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M 78.00 232.00 L 78.00 235.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M 128.00 232.00 L 128.00 235.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M 178.00 232.00 L 178.00 235.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M 28.00 232.00 L 28.39 232.66 L 28.78 232.97 L 29.17 233.14 L 29.56 233.41 L 29.95 233.50 L 30.34 233.67 L 30.73 233.88 L 31.12 234.07 L 31.52 234.08 L 31.91 234.19 L 32.30 234.33 L 32.69 234.45 L 33.08 234.62 L 33.47 234.76 L 33.86 234.89 L 34.25 235.03 L 34.64 234.99 L 35.03 235.05 L 35.42 235.14 L 35.81 235.21 L 36.20 235.32 L 36.59 235.42 L 36.98 235.50 L 37.38 235.59 L 37.77 235.72 L 38.16 235.83 L 38.55 235.93 L 38.94 236.04 L 39.33 236.13 L 39.72 236.24 L 40.11 236.34 L 40.50 236.44 L 40.89 236.36 L 41.28 236.38 L 41.67 236.44 L 42.06 236.47 L 42.45 236.55 L 42.84 236.60 L 43.23 236.65 L 43.62 236.70 L 44.02 236.80 L 44.41 236.87 L 44.80 236.93 L 45.19 237.00 L 45.58 237.06 L 45.97 237.12 L 46.36 237.19 L 46.75 237.25 L 47.14 237.36 L 47.53 237.45 L 47.92 237.53 L 48.31 237.61 L 48.70 237.68 L 49.09 237.76 L 49.48 237.84 L 49.88 237.92 L 50.27 237.98 L 50.66 238.05 L 51.05 238.13 L 51.44 238.20 L 51.83 238.28 L 52.22 238.35 L 52.61 238.43 L 53.00 238.50 L 53.39 238.40 L 53.78 238.39 L 54.17 238.42 L 54.56 238.42 L 54.95 238.47 L 55.34 238.50 L 55.73 238.52 L 56.12 238.54 L 56.52 238.61 L 56.91 238.66 L 57.30 238.69 L 57.69 238.74 L 58.08 238.77 L 58.47 238.80 L 58.86 238.84 L 59.25 238.88 L 59.64 238.96 L 60.03 239.02 L 60.42 239.07 L 60.81 239.13 L 61.20 239.17 L 61.59 239.22 L 61.98 239.27 L 62.38 239.32 L 62.77 239.36 L 63.16 239.41 L 63.55 239.45 L 63.94 239.50 L 64.33 239.55 L 64.72 239.60 L 65.11 239.64 L 65.50 239.69 L 65.89 239.78 L 66.28 239.85 L 66.67 239.91 L 67.06 239.98 L 67.45 240.03 L 67.84 240.09 L 68.23 240.15 L 68.62 240.22 L 69.02 240.26 L 69.41 240.32 L 69.80 240.38 L 70.19 240.43 L 70.58 240.49 L 70.97 240.55 L 71.36 240.60 L 71.75 240.66 L 72.14 240.71 L 72.53 240.76 L 72.92 240.81 L 73.31 240.86 L 73.70 240.92 L 74.09 240.97 L 74.48 241.02 L 74.88 241.08 L 75.27 241.14 L 75.66 241.19 L 76.05 241.24 L 76.44 241.30 L 76.83 241.35 L 77.22 241.41 L 77.61 241.46 L 78.00 241.52 L 78.39 235.68 L 78.78 233.00 L 79.17 231.47 L 79.56 229.10 L 79.95 228.43 L 80.34 226.90 L 80.73 225.07 L 81.12 223.46 L 81.52 223.40 L 81.91 222.50 L 82.30 221.28 L 82.69 220.29 L 83.08 218.85 L 83.47 217.64 L 83.86 216.51 L 84.25 215.31 L 84.64 215.71 L 85.03 215.26 L 85.42 214.50 L 85.81 213.96 L 86.20 212.97 L 86.59 212.21 L 86.98 211.53 L 87.38 210.80 L 87.77 209.64 L 88.16 208.71 L 88.55 207.87 L 88.94 206.97 L 89.33 206.18 L 89.72 205.34 L 90.11 204.47 L 90.50 203.62 L 90.89 204.35 L 91.28 204.23 L 91.67 203.80 L 92.06 203.60 L 92.45 202.94 L 92.84 202.51 L 93.23 202.16 L 93.62 201.76 L 94.02 200.93 L 94.41 200.34 L 94.80 199.83 L 95.19 199.25 L 95.58 198.80 L 95.97 198.29 L 96.36 197.76 L 96.75 197.24 L 97.14 196.29 L 97.53 195.58 L 97.92 194.94 L 98.31 194.25 L 98.70 193.68 L 99.09 193.04 L 99.48 192.39 L 99.88 191.75 L 100.27 191.22 L 100.66 190.63 L 101.05 190.02 L 101.44 189.42 L 101.83 188.79 L 102.22 188.18 L 102.61 187.58 L 103.00 186.97 L 103.39 198.49 L 103.78 203.52 L 104.17 206.16 L 104.56 210.55 L 104.95 211.45 L 105.34 214.09 L 105.73 217.37 L 106.12 220.18 L 106.52 219.81 L 106.91 221.17 L 107.30 223.18 L 107.69 224.72 L 108.08 227.19 L 108.47 229.19 L 108.86 231.03 L 109.25 232.99 L 109.64 231.68 L 110.03 232.11 L 110.42 233.18 L 110.81 233.79 L 111.20 235.32 L 111.59 236.39 L 111.98 237.29 L 112.38 238.32 L 112.77 240.20 L 113.16 241.61 L 113.55 242.85 L 113.94 244.22 L 114.33 245.34 L 114.72 246.58 L 115.11 247.87 L 115.50 249.12 L 115.89 247.13 L 116.28 246.88 L 116.67 247.26 L 117.06 247.18 L 117.45 248.04 L 117.84 248.43 L 118.23 248.64 L 118.62 248.98 L 119.02 250.18 L 119.41 250.91 L 119.80 251.47 L 120.19 252.15 L 120.58 252.58 L 120.97 253.14 L 121.36 253.74 L 121.75 254.31 L 122.14 255.76 L 122.53 256.74 L 122.92 257.55 L 123.31 258.48 L 123.70 259.17 L 124.09 259.97 L 124.48 260.83 L 124.88 261.65 L 125.27 262.24 L 125.66 262.96 L 126.05 263.72 L 126.44 264.45 L 126.83 265.24 L 127.22 266.01 L 127.61 266.76 L 128.00 267.52 L 128.39 259.08 L 128.78 255.58 L 129.17 253.87 L 129.56 250.85 L 129.95 250.46 L 130.34 248.76 L 130.73 246.57 L 131.12 244.73 L 131.52 245.32 L 131.91 244.58 L 132.30 243.36 L 132.69 242.49 L 133.08 240.91 L 133.47 239.69 L 133.86 238.60 L 134.25 237.41 L 134.64 238.70 L 135.03 238.67 L 135.42 238.15 L 135.81 237.99 L 136.20 237.13 L 136.59 236.61 L 136.98 236.23 L 137.38 235.75 L 137.77 234.62 L 138.16 233.85 L 138.55 233.20 L 138.94 232.46 L 139.33 231.92 L 139.72 231.27 L 140.11 230.59 L 140.50 229.94 L 140.89 231.75 L 141.28 232.23 L 141.67 232.24 L 142.06 232.59 L 142.45 232.24 L 142.84 232.25 L 143.23 232.38 L 143.62 232.42 L 144.02 231.81 L 144.41 231.55 L 144.80 231.43 L 145.19 231.21 L 145.58 231.17 L 145.97 231.05 L 146.36 230.89 L 146.75 230.75 L 147.14 229.95 L 147.53 229.51 L 147.92 229.19 L 148.31 228.78 L 148.70 228.56 L 149.09 228.25 L 149.48 227.90 L 149.88 227.57 L 150.27 227.42 L 150.66 227.17 L 151.05 226.89 L 151.44 226.64 L 151.83 226.33 L 152.22 226.05 L 152.61 225.78 L 153.00 225.50 L 153.39 227.69 L 153.78 228.55 L 154.17 228.93 L 154.56 229.67 L 154.95 229.70 L 155.34 230.08 L 155.73 230.59 L 156.12 231.01 L 156.52 230.78 L 156.91 230.90 L 157.30 231.16 L 157.69 231.31 L 158.08 231.66 L 158.47 231.92 L 158.86 232.13 L 159.25 232.38 L 159.64 231.96 L 160.03 231.89 L 160.42 231.95 L 160.81 231.92 L 161.20 232.08 L 161.59 232.15 L 161.98 232.17 L 162.38 232.23 L 162.77 232.46 L 163.16 232.59 L 163.55 232.69 L 163.94 232.81 L 164.33 232.88 L 164.72 232.98 L 165.11 233.09 L 165.50 233.19 L 165.89 232.63 L 166.28 232.43 L 166.67 232.35 L 167.06 232.18 L 167.45 232.20 L 167.84 232.13 L 168.23 232.02 L 168.62 231.93 L 169.02 232.02 L 169.41 232.01 L 169.80 231.97 L 170.19 231.96 L 170.58 231.89 L 170.97 231.85 L 171.36 231.82 L 171.75 231.78 L 172.14 231.92 L 172.53 231.97 L 172.92 231.98 L 173.31 232.01 L 173.70 232.00 L 174.09 232.01 L 174.48 232.03 L 174.88 232.04 L 175.27 232.01 L 175.66 232.00 L 176.05 232.00 L 176.44 231.99 L 176.83 232.00 L 177.22 232.00 L 177.61 232.00 L 178.00 232.00" fill="none" stroke="#a855f7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="28.0" y="180.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">wavelet ψ</text>
+  <path d="M 232.00 86.00 L 520.00 86.00" fill="none" stroke="#94a3b8" stroke-width="0.7" stroke-linecap="round" stroke-opacity="0.5"/>
+  <path d="M 232.56 86.00 L 233.69 85.67 L 234.81 85.34 L 235.94 85.02 L 237.06 84.69 L 238.19 84.36 L 239.31 84.03 L 240.44 83.70 L 241.56 83.38 L 242.69 83.05 L 243.81 82.72 L 244.94 82.39 L 246.06 82.06 L 247.19 81.73 L 248.31 81.41 L 249.44 81.08 L 250.56 80.75 L 251.69 80.42 L 252.81 80.09 L 253.94 79.77 L 255.06 79.44 L 256.19 79.11 L 257.31 78.78 L 258.44 78.45 L 259.56 78.12 L 260.69 77.80 L 261.81 77.47 L 262.94 77.14 L 264.06 76.81 L 265.19 76.48 L 266.31 76.16 L 267.44 75.83 L 268.56 75.50 L 269.69 75.17 L 270.81 74.84 L 271.94 74.52 L 273.06 74.19 L 274.19 73.86 L 275.31 73.53 L 276.44 73.20 L 277.56 72.88 L 278.69 72.55 L 279.81 72.22 L 280.94 71.89 L 282.06 71.56 L 283.19 71.23 L 284.31 70.91 L 285.44 70.58 L 286.56 70.25 L 287.69 69.92 L 288.81 69.59 L 289.94 69.27 L 291.06 68.94 L 292.19 68.61 L 293.31 68.28 L 294.44 67.95 L 295.56 67.62 L 296.69 67.30 L 297.81 66.97 L 298.94 66.64 L 300.06 66.31 L 301.19 65.98 L 302.31 65.66 L 303.44 65.33 L 304.56 65.00 L 305.69 64.67 L 306.81 64.34 L 307.94 64.02 L 309.06 63.69 L 310.19 63.36 L 311.31 63.03 L 312.44 62.70 L 313.56 62.38 L 314.69 62.05 L 315.81 61.72 L 316.94 61.39 L 318.06 61.06" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 319.19 94.53 L 320.31 94.70 L 321.44 94.86 L 322.56 95.02 L 323.69 95.19 L 324.81 95.35 L 325.94 95.52 L 327.06 95.68 L 328.19 95.84 L 329.31 96.01 L 330.44 96.17 L 331.56 96.34 L 332.69 96.50 L 333.81 96.66 L 334.94 96.83 L 336.06 96.99 L 337.19 97.16 L 338.31 97.32 L 339.44 97.48 L 340.56 97.65 L 341.69 97.81 L 342.81 97.98 L 343.94 98.14 L 345.06 98.30 L 346.19 98.47 L 347.31 98.63 L 348.44 98.80 L 349.56 98.96 L 350.69 99.12 L 351.81 99.29 L 352.94 99.45 L 354.06 99.62 L 355.19 99.78 L 356.31 99.95 L 357.44 100.11 L 358.56 100.27 L 359.69 100.44 L 360.81 100.60 L 361.94 100.77 L 363.06 100.93 L 364.19 101.09 L 365.31 101.26 L 366.44 101.42 L 367.56 101.59 L 368.69 101.75 L 369.81 101.91 L 370.94 102.08 L 372.06 102.24 L 373.19 102.41 L 374.31 102.57 L 375.44 102.73 L 376.56 102.90 L 377.69 103.06 L 378.81 103.23 L 379.94 103.39 L 381.06 103.55 L 382.19 103.72 L 383.31 103.88 L 384.44 104.05 L 385.56 104.21 L 386.69 104.38 L 387.81 104.54 L 388.94 104.70 L 390.06 104.87 L 391.19 105.03 L 392.31 105.20 L 393.44 105.36 L 394.56 105.52 L 395.69 105.69 L 396.81 105.85 L 397.94 106.02 L 399.06 106.18 L 400.19 106.34 L 401.31 106.51 L 402.44 106.67 L 403.56 106.84 L 404.69 107.00 L 405.81 107.16 L 406.94 107.33 L 408.06 107.49 L 409.19 107.66 L 410.31 107.82 L 411.44 107.98 L 412.56 108.15 L 413.69 108.31 L 414.81 108.48 L 415.94 108.64 L 417.06 108.80 L 418.19 108.97 L 419.31 109.13 L 420.44 109.30 L 421.56 109.46 L 422.69 109.62 L 423.81 109.79 L 424.94 109.95 L 426.06 110.12 L 427.19 110.28 L 428.31 110.45 L 429.44 110.61 L 430.56 110.77 L 431.69 110.94 L 432.81 111.10 L 433.94 111.27 L 435.06 110.94 L 436.19 110.61 L 437.31 110.28 L 438.44 109.95 L 439.56 109.62 L 440.69 109.30 L 441.81 108.97 L 442.94 108.64 L 444.06 108.31 L 445.19 107.98 L 446.31 107.66 L 447.44 107.33 L 448.56 107.00 L 449.69 106.67 L 450.81 106.34 L 451.94 106.02 L 453.06 105.69 L 454.19 105.36 L 455.31 105.03 L 456.44 104.70 L 457.56 104.38 L 458.69 104.05 L 459.81 103.72 L 460.94 103.39 L 462.06 103.06 L 463.19 102.73 L 464.31 102.41 L 465.44 102.08 L 466.56 101.75 L 467.69 101.42 L 468.81 101.09 L 469.94 100.77 L 471.06 100.44 L 472.19 100.11 L 473.31 99.78 L 474.44 99.45 L 475.56 99.12 L 476.69 98.80 L 477.81 98.47 L 478.94 98.14 L 480.06 97.81 L 481.19 97.48 L 482.31 97.16 L 483.44 96.83 L 484.56 96.50 L 485.69 96.17 L 486.81 95.84 L 487.94 95.52 L 489.06 95.19 L 490.19 94.86 L 491.31 94.53 L 492.44 94.20 L 493.56 93.88 L 494.69 93.55 L 495.81 93.22 L 496.94 92.89 L 498.06 92.56 L 499.19 92.23 L 500.31 91.91 L 501.44 91.58 L 502.56 91.25 L 503.69 90.92 L 504.81 90.59 L 505.94 90.27 L 507.06 89.94 L 508.19 89.61 L 509.31 89.28 L 510.44 88.95 L 511.56 88.62 L 512.69 88.30 L 513.81 87.97 L 514.94 87.64 L 516.06 87.31 L 517.19 86.98 L 518.31 86.66 L 519.44 86.33" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="232.0" y="50.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">256 samples: straight pieces</text>
+  <path d="M 318.62 61.06 L 318.62 260.00" fill="none" stroke="#f472b6" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <path d="M 433.38 111.27 L 433.38 260.00" fill="none" stroke="#fbbf24" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <text x="323.6" y="65.1" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5">jump</text>
+  <text x="428.4" y="124.3" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">corner</text>
+  <text x="226.0" y="147.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">2</text>
+  <rect x="232.00" y="130.00" width="288.00" height="22.00" fill="none" stroke="#94a3b8" stroke-width="0.6" stroke-opacity="0.5"/>
+  <rect x="316.38" y="131.00" width="2.25" height="20.00" fill="#f472b6" fill-opacity="0.749" stroke="none"/>
+  <rect x="318.62" y="131.00" width="2.25" height="20.00" fill="#f472b6" fill-opacity="0.440" stroke="none"/>
+  <rect x="433.38" y="131.00" width="2.25" height="20.00" fill="#fbbf24" fill-opacity="0.081" stroke="none"/>
+  <text x="226.0" y="173.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">4</text>
+  <rect x="232.00" y="156.00" width="288.00" height="22.00" fill="none" stroke="#94a3b8" stroke-width="0.6" stroke-opacity="0.5"/>
+  <rect x="311.88" y="157.00" width="4.50" height="20.00" fill="#f472b6" fill-opacity="0.331" stroke="none"/>
+  <rect x="316.38" y="157.00" width="4.50" height="20.00" fill="#f472b6" fill-opacity="0.412" stroke="none"/>
+  <rect x="320.88" y="157.00" width="4.50" height="20.00" fill="#f472b6" fill-opacity="0.329" stroke="none"/>
+  <rect x="428.88" y="157.00" width="4.50" height="20.00" fill="#fbbf24" fill-opacity="0.036" stroke="none"/>
+  <rect x="433.38" y="157.00" width="4.50" height="20.00" fill="#fbbf24" fill-opacity="0.144" stroke="none"/>
+  <text x="226.0" y="199.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">8</text>
+  <rect x="232.00" y="182.00" width="288.00" height="22.00" fill="none" stroke="#94a3b8" stroke-width="0.6" stroke-opacity="0.5"/>
+  <rect x="302.88" y="183.00" width="9.00" height="20.00" fill="#f472b6" fill-opacity="0.146" stroke="none"/>
+  <rect x="311.88" y="183.00" width="9.00" height="20.00" fill="#f472b6" fill-opacity="0.979" stroke="none"/>
+  <rect x="320.88" y="183.00" width="9.00" height="20.00" fill="#f472b6" fill-opacity="0.627" stroke="none"/>
+  <rect x="419.88" y="183.00" width="9.00" height="20.00" fill="#fbbf24" fill-opacity="0.016" stroke="none"/>
+  <rect x="428.88" y="183.00" width="9.00" height="20.00" fill="#fbbf24" fill-opacity="0.285" stroke="none"/>
+  <rect x="437.88" y="183.00" width="9.00" height="20.00" fill="#fbbf24" fill-opacity="0.108" stroke="none"/>
+  <text x="226.0" y="225.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">16</text>
+  <rect x="232.00" y="208.00" width="288.00" height="22.00" fill="none" stroke="#94a3b8" stroke-width="0.6" stroke-opacity="0.5"/>
+  <rect x="284.88" y="209.00" width="18.00" height="20.00" fill="#f472b6" fill-opacity="0.064" stroke="none"/>
+  <rect x="302.88" y="209.00" width="18.00" height="20.00" fill="#f472b6" fill-opacity="1.000" stroke="none"/>
+  <rect x="320.88" y="209.00" width="18.00" height="20.00" fill="#f472b6" fill-opacity="0.823" stroke="none"/>
+  <rect x="410.88" y="209.00" width="18.00" height="20.00" fill="#fbbf24" fill-opacity="0.125" stroke="none"/>
+  <rect x="428.88" y="209.00" width="18.00" height="20.00" fill="#fbbf24" fill-opacity="0.434" stroke="none"/>
+  <rect x="446.88" y="209.00" width="18.00" height="20.00" fill="#fbbf24" fill-opacity="0.081" stroke="none"/>
+  <text x="226.0" y="251.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">32</text>
+  <rect x="232.00" y="234.00" width="288.00" height="22.00" fill="none" stroke="#94a3b8" stroke-width="0.6" stroke-opacity="0.5"/>
+  <rect x="266.88" y="235.00" width="36.00" height="20.00" fill="#f472b6" fill-opacity="0.443" stroke="none"/>
+  <rect x="302.88" y="235.00" width="36.00" height="20.00" fill="#f472b6" fill-opacity="0.983" stroke="none"/>
+  <rect x="338.88" y="235.00" width="36.00" height="20.00" fill="#f472b6" fill-opacity="0.615" stroke="none"/>
+  <rect x="374.88" y="235.00" width="36.00" height="20.00" fill="#fbbf24" fill-opacity="0.055" stroke="none"/>
+  <rect x="410.88" y="235.00" width="36.00" height="20.00" fill="#fbbf24" fill-opacity="0.550" stroke="none"/>
+  <rect x="446.88" y="235.00" width="36.00" height="20.00" fill="#fbbf24" fill-opacity="0.341" stroke="none"/>
+  <text x="226.0" y="124.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">scale</text>
+  <text x="270.0" y="302.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">coefficients: 222 of 248 are zero; the rest stand above the jump and the corner</text>
+</svg>
+</div>
+
+Left: Daubechies' scaling function $\varphi$ and wavelet $\psi$ with four coefficients, computed at the points $\frac{i}{128}$ by the cascade algorithm, and Haar's box dashed. Right: a signal of $256$ samples with a jump and a corner, and its coefficients on five scales, brighter when larger. Of the $248$ coefficients $222$ vanish; the others stand in two cones above the jump and above the corner, which widen with the scale because the wavelets do. Haar's differences of the first step of the same signal are all different from zero, since Haar's wavelet sees the slope.
+
+For the Mexican hat the cone can be computed. The transform of a unit step at $0$ is $W f(a, b) = \sqrt a\,\frac{b}{a}\,e^{-b^2/(2a^2)}$: it is largest at $b = \pm a$, where it equals $\sqrt{a}\,e^{-1/2}$, that is $0.607$, $0.303$, $0.152$ for $a = 1, \frac14, \frac{1}{16}$, the law $a^{\alpha + 1/2}$ with $\alpha = 0$. At the distance $b = 5a$ it is only $5e^{-12.5}\sqrt a = 1.9 \cdot 10^{-5}\sqrt a$.
+
+> 💡 **Intuition**: follow the large coefficients down the scales and they point at the singularity, as a microscope that is focused by turning one knob. The rate at which they shrink on the way is the Hölder exponent at that point.
+
+### C. Random Paths
+Integrate Haar's functions and they become tents, the Schauder functions. Lévy's construction of Brownian motion is a series in these tents with independent Gaussian coefficients; the tent of the level $j$ has the height $2^{-j/2 - 1}$, and from that size the Hölder exponents below $\frac12$ of the paths follow. These are the paths of dimension two of [lesson](fractals.html), §5.B, which carry the path integral in imaginary time ([lesson](qm_paths_semiclassics.html), §1.B).
+
+---
+
+## 🌌 7. Parallels in Physics
+
+* **The renormalization group.** Wilson's idea is to remove the degrees of freedom of one band of scales at a time and to rescale what is left. In [lesson](qm_photons_qed_rg.html), §4.E, the map $R_\rho$ removes the photons with energies in $[\rho, 1]$ and stretches $[0, \rho]$ back to $[0, 1]$, and $R_{\rho_1}R_{\rho_2} = R_{\rho_1\rho_2}$. The pyramid of §3.A has the same shape: split off one octave of detail, halve the number of samples, repeat. It is a parallel of structure, not one theorem: the pyramid is linear and loses nothing, while the renormalization map is nonlinear and is studied by its fixed points.
+* **Coherent states.** Gabor's building blocks $g(t - b)\,e^{i\omega t}$ are the coherent states of [lesson](qm_foundations.html), §5.B: Gaussians shifted in position and in momentum, with equality in Heisenberg's relation. They are the orbit of one function under the group of shifts in time and frequency. Wavelets are the orbit of one function under the group $ax + b$, and Grossmann and Morlet's paper is about exactly this representation of that group.
+* **Wave packets.** A particle is described by a packet, a wave with a place; the free packet of [lesson](fourier_series_transform.html) spreads because its frequencies travel at different speeds. Jean Morlet, a geophysicist at the oil company Elf Aquitaine, met the same objects as echoes: a short pulse sent into the ground returns as a train of shifted and stretched copies of itself, and the transform of §5 sorts them by depth and scale.
+
+In software the same pyramid, with filters related to those of §4.B, is the transform inside the image standard JPEG 2000; the theory of coding that follows it is not treated in this book.
+
+## 📜 8. A Short History
+Alfréd Haar's system is from his thesis under Hilbert, printed in 1910. Dennis Gabor proposed Gaussian windows in 1946. Jean Morlet introduced wavelets of constant shape for seismic signals, and with the physicist Alex Grossmann gave the transform and its inversion a mathematical form in 1984. In 1985 Yves Meyer recognized in their formula an identity found earlier by Alberto Calderón, and by 1986 he had constructed a smooth orthonormal basis of wavelets. In the autumn of 1986 Stéphane Mallat and Meyer found the multiresolution analysis behind such bases; Mallat's papers with it and with the pyramid algorithm were printed in 1989, Ingrid Daubechies' wavelets with compact support in 1988. Meyer received the Abel Prize of 2017 for his part in this theory.
+
+## ✅ 9. What Lean Checks
+The file [`Wavelets.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Wavelets.lean) contains the definitions of this page and the statements named above. Three of them:
+
+```lean
+theorem haar_step_energy (x : ℕ → ℝ) (n : ℕ) :
+    ∑ k ∈ range n, avg x k ^ 2 + ∑ k ∈ range n, diff x k ^ 2 = ∑ i ∈ range (2 * n), x i ^ 2
+
+theorem haar_orthonormal (j k j' k' : ℤ) :
+    ∫ x, haar j k x * haar j' k' x = if j = j' ∧ k = k' then 1 else 0
+
+theorem daubechies_unique (c0 c1 c2 c3 : ℝ)
+    (hsum : c0 + c1 + c2 + c3 = 2) (hm0 : c0 - c1 + c2 - c3 = 0)
+    (hm1 : -c1 + 2 * c2 - 3 * c3 = 0) (hen : c0 ^ 2 + c1 ^ 2 + c2 ^ 2 + c3 ^ 2 = 2) :
+    (c0 = (1 + √3) / 4 ∧ c1 = (3 + √3) / 4 ∧ c2 = (3 - √3) / 4 ∧ c3 = (1 - √3) / 4) ∨
+    (c0 = (1 - √3) / 4 ∧ c1 = (3 - √3) / 4 ∧ c2 = (3 + √3) / 4 ∧ c3 = (1 + √3) / 4)
+```
+
+The first is the Haar step for every length; the second is the orthonormality of all Haar functions, with the integral over the whole line; the third says that the conditions of §4.B have exactly two solutions. The worked example with eight numbers, the two filter identities of §3.B, the values of Daubechies' function at the integers and half-integers, the Hölder bound for Haar coefficients and the zero integral of the Mexican hat are proved as stated.
+
+Proved only in part: Haar's theorem (orthonormality, not completeness); for Daubechies, the properties of the four numbers, not the existence, continuity or orthonormality of the function $\varphi$ that they define; for the hyperbolic plane, the two algebraic identities behind the invariance and the area of a dyadic cell. Lean does not check here: the reconstruction formula of §5.B and the value $C_\psi = \pi$, the transform of the Gaussian in §5.C, the converse theorem of §6.A, the exponent $0.55$, Lévy's construction. These, and every number of the examples, are checked numerically by the script of the figures. Mathlib has no wavelets; the definitions are those of this file.
+
+## 📊 10. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Window (Gabor) | $\sigma_t\,\sigma_\omega \ge \frac12$ | one shape of box for all frequencies |
+| Haar step | $s_k = \frac{x_{2k} + x_{2k+1}}{\sqrt2}$, $d_k = \frac{x_{2k} - x_{2k+1}}{\sqrt2}$ | orthogonal, invertible, local |
+| Haar basis | $\psi_{j,k}(x) = 2^{j/2}\psi(2^jx - k)$ | one bump at all scales and places |
+| Pyramid | $\frac{N}{2} + \frac{N}{4} + \dots + 1 = N - 1$ | cost proportional to $N$ |
+| Two filters | $H(z)H(z^{-1}) + G(z)G(z^{-1}) = 2$ | the two channels share the power |
+| Scaling equation | $\varphi(x) = \sqrt2\sum_k h_k\,\varphi(2x - k)$ | a function made of its own halves |
+| Daubechies, $p = 2$ | $\sqrt2\,h = \frac14\left(1 + \sqrt3, 3 + \sqrt3, 3 - \sqrt3, 1 - \sqrt3\right)$ | blind to straight lines |
+| Continuous transform | $W f(a, b) = \int f\,\psi_{a,b}\,dx$ | a function on the hyperbolic plane |
+| Invariant area | $\frac{da\,db}{a^2}$ | every dyadic cell has the area $1$ |
+| Admissibility | $C_\psi = \int_0^\infty \lvert\hat\psi\rvert^2\,\frac{d\omega}{\omega} < \infty$ | the wavelet oscillates; $f$ is recovered |
+| Mexican hat | $(1 - x^2)e^{-x^2/2}$, $C_\psi = \pi$ | minus the second derivative of a Gaussian |
+| Smoothness | $\lvert W f(a, b)\rvert \le C\,a^{\alpha + 1/2}$ | the decay is the Hölder exponent |
+
+## 🧪 11. Check Your Understanding
+* Apply the Haar pyramid to $(3, 1, 4, 4)$ and check the energy. — *Step 1: averages $2\sqrt2, 4\sqrt2$, differences $\sqrt2, 0$. Step 2: average $6$, difference $-2$. Energy: $9 + 1 + 16 + 16 = 42 = 36 + 4 + 2 + 0$; the mean is $\frac{6}{\sqrt4} = 3$.*
+* Why is $\int\psi_{0,0}\,\psi_{1,1}\,dx = 0$ for Haar's functions? — *$\psi_{1,1} = \sqrt2\,\psi(2x - 1)$ lives on $\left[\frac12, 1\right)$, where $\psi_{0,0} = -1$; the integral is $-\sqrt2\int\psi(2x - 1)\,dx = 0$, because a wavelet has zero integral.*
+* How many pairs does the pyramid process for $N = 2^{20}$ samples, and how does that compare with $N\log_2 N$? — *$N - 1 = 1\,048\,575$ against $20\,971\,520$: twenty times fewer.*
+* Check with three decimals that Daubechies' numbers $c = (0.683, 1.183, 0.317, -0.183)$ have the sum $2$ and are orthogonal to their shift by two. — *$0.683 + 1.183 + 0.317 - 0.183 = 2.000$; $c_0c_2 + c_1c_3 = 0.2165 - 0.2165 = 0$.*
+* Compute the hyperbolic area $\int\!\!\int\frac{da\,db}{a^2}$ of the cell $\frac18 \le a \le \frac14$, $0 \le b \le \frac14$. — *$\frac14\left(8 - 4\right) = 1$, as for every dyadic cell.*
+* A function is Hölder with the exponent $\frac13$. By what factor does the bound on its Haar coefficients shrink from the level $j$ to the level $j + 3$? — *By $2^{-3\left(\frac13 + \frac12\right)} = 2^{-5/2} = 0.177$.*
+
+> 🔷 **In Lean**: Mathlib has the notions on which this page stands: an orthonormal family ([`Orthonormal`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Orthonormal.html#Orthonormal)) and a Hilbert basis ([`HilbertBasis`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/l2Space.html#HilbertBasis)), the change of scale in an integral over the line ([`MeasureTheory.Measure.integral_comp_mul_left`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Measure/Haar/NormedSpace.html#MeasureTheory.Measure.integral_comp_mul_left)), Hölder maps ([`HolderWith`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/MetricSpace/Holder.html#HolderWith)) and the Gaussian integral ([`integral_gaussian`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gaussian/GaussianIntegral.html#integral_gaussian)). Not yet in Mathlib: wavelets, the Haar basis of $L^2(\mathbb{R})$ (Mathlib's "Haar" is the Haar measure of a group), multiresolution analysis, the continuous wavelet transform with its reconstruction formula. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Fourier Series and the Fourier Transform](fourier_series_transform.html) (Plancherel, the uncertainty relation, the Gaussian) · [The Discrete Fourier Transform, the FFT and Sampling](discrete_fourier_fft.html) (filters, aliasing, the cost $N\log_2 N$) · [The Laplace and Z Transforms](laplace_z_transforms.html) (the Z-transform of a filter) · [Fractals and Dimension](fractals.html) (the Hölder exponent, self-similarity) · [Poincaré Models: Four Maps](poincare_curves.html) (the half-plane and its motions) · [Photons, QED & Renormalization](qm_photons_qed_rg.html) (one band of scales at a time) · [Foundations: States & Dynamics](qm_foundations.html) (coherent states) · [Path Integrals & Semiclassics](qm_paths_semiclassics.html) (Brownian paths)
+
+> 📚 **Sources**: A. Haar, *Zur Theorie der orthogonalen Funktionensysteme*, Mathematische Annalen 69 (1910), 331–371 · D. Gabor, *Theory of communication*, Journal of the Institution of Electrical Engineers 93, Part III (1946), 429–457 · A. Grossmann, J. Morlet, *Decomposition of Hardy functions into square integrable wavelets of constant shape*, SIAM Journal on Mathematical Analysis 15 (1984), 723–736 · I. Daubechies, *Orthonormal bases of compactly supported wavelets*, Communications on Pure and Applied Mathematics 41 (1988), 909–996 · S. Mallat, *A theory for multiresolution signal decomposition: the wavelet representation*, IEEE Transactions on Pattern Analysis and Machine Intelligence 11 (1989), 674–693 · S. Mallat, *Multiresolution approximations and wavelet orthonormal bases of* $L^2(\mathbb{R})$, Transactions of the American Mathematical Society 315 (1989), 69–87 · I. Daubechies, *Ten Lectures on Wavelets*, SIAM, Philadelphia, 1992 · S. Mallat, *A Wavelet Tour of Signal Processing*, Academic Press, 1998
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 〰️ Таласићи: време и скала
+
+> 🧭 **[Варијациони и спектрални апарат](index.html#ch-toolkit)** — трансформација која каже и *када* и *на којој скали*: Харови (Haar) просеци и разлике, брза пирамида, четири коефицијента Добеши (Daubechies), непрекидна трансформација на хиперболичкој равни, и читање глаткости из величине коефицијената.
+
+Фуријеова (Fourier) трансформација из [лекције](fourier_series_transform.html) пише сигнал као збир синуса, а синус има фреквенцију али нема место: он траје вечно. Таласић је кратак талас, са местом $b$ и ширином $a$, а сигнал се пише као збир померених и растегнутих копија једног таквог таласа. Ова страница гради најједноставнији пример ручно, показује зашто је његова трансформација бржа од брзе Фуријеове трансформације из [лекције](discrete_fourier_fft.html), израчунава први глатки пример из услова који га одређују, и чита трансформацију као функцију на хиперболичкој равни из [лекције](poincare_curves.html).
+
+## 🧰 0. Математика коју ћете овде срести
+* **Фуријеова трансформација** са кружном фреквенцијом: $\hat f(\omega) = \int f(x)\,e^{-i\omega x}\,dx$, Планшерелова (Plancherel) једнакост и релација неодређености $\sigma_t\,\sigma_\omega \ge \frac12$ ([лекција](fourier_series_transform.html), §2 и §4; то је конвенција без фактора испред, четврта у тамошњем §2.Б).
+* **Ортонормирана база** простора $L^2(\mathbb{R})$: функције $e_n$ са $\langle e_m, e_n\rangle = \delta_{mn}$ такве да је свако $f$ једнако $\sum_n \langle f, e_n\rangle\,e_n$; тада је $\lVert f\rVert^2 = \sum_n \lvert\langle f, e_n\rangle\rvert^2$.
+* **Z-трансформација** низа, $X(z) = \sum_n x_n z^{-n}$ ([лекција](laplace_z_transforms.html), §1.В); на кругу $z = e^{i\omega}$ она је фреквенцијски одзив филтра ([лекција](discrete_fourier_fft.html)).
+* **Хелдерова (Hölder) функција** са експонентом $\alpha$: $\lvert f(x) - f(y)\rvert \le C\,\lvert x - y\rvert^{\alpha}$ ([лекција](fractals.html), §4.А).
+* **Модел полуравни** хиперболичке равни, са лењиром $ds = \frac{\lvert dw\rvert}{\operatorname{Im}w}$ ([лекција](poincare_curves.html), §1.В).
+
+---
+
+## 🎹 1. Зашто Фурије није довољан
+
+### А. Синус нема место
+Мелодија је листа нота са њиховим временима. Њена Фуријеова трансформација садржи сваку ноту, али су времена скривена у фазама свих коефицијената заједно: померање једне ноте мења их све, а један клик у тренутку $t_0$, сигнал $\delta(t - t_0)$, има $\lvert\hat f(\omega)\rvert = 1$ на свакој фреквенцији. Одбирци сигнала имају супротну ману: сваки каже тачно када, а ништа о фреквенцији. Оно што се тражи лежи између то двоје.
+
+### Б. Габоров прозор и његова цена
+Денис Габор (Dennis Gabor) (1946) исекао је сигнал клизећим Гаусовим (Gauss) прозором $g$ пре него што га је трансформисао:
+
+$$G f(b, \omega) = \int f(t)\,g(t - b)\,e^{-i\omega t}\,dt, \qquad g(t) = e^{-t^2/(4\sigma_t^2)}$$
+
+Број $G f(b, \omega)$ каже колико фреквенције $\omega$ има близу тренутка $b$. Цена је релација неодређености: прозор има ширину $\sigma_t$ у времену и $\sigma_\omega$ у фреквенцији, и
+
+$$\sigma_t\,\sigma_\omega \ge \frac12, \qquad \sigma_f = \frac{\sigma_\omega}{2\pi} \ge \frac{1}{4\pi\,\sigma_t}$$
+
+са једнакошћу за Гаусову функцију. Прозор је исти за све фреквенције, па се његове две ширине бирају једном.
+
+> 💡 **Решен пример**: прозор са $\sigma_t = 10$ ms има $\sigma_f = \frac{1}{4\pi \cdot 0.010} = 7.96$ Hz. Близу ноте ла од $440$ Hz следећи полустепен је удаљен $440\,(2^{1/12} - 1) = 26.2$ Hz, па их прозор разликује. Три октаве ниже, на $55$ Hz, полустепен је $3.27$ Hz, мање од ширине прозора: две ноте се стапају. Да би их раздвојио, прозор мора трајати $\sigma_t \ge \frac{1}{4\pi \cdot 3.27} = 24.3$ ms, а тада замућује брзе ноте изнад. Провера: $7.96 \cdot 2\pi \cdot 0.010 = 0.500$, граница релације неодређености.
+
+> 💡 **Интуиција**: ниској ноти треба дуго време да покаже своју висину, високој кратко. Прозор који држи сталан број осцилација, дуг за ниске фреквенције а кратак за високе, одговара обема. То је таласић.
+
+### В. Кутије у равни времена и фреквенције
+Сваки градивни елемент заузима кутију у равни времена и фреквенције, ширине $\Delta t$ и висине $\Delta\omega$, и по релацији неодређености ниједна кутија нема површину испод једне сталне константе. Четири избора разликују се само по облику кутија.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Четири поплочавања равни време–фреквенција</text>
+  <rect x="36.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="43.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="50.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="57.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="64.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="71.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.550" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="78.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="85.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="92.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="99.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="106.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="113.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="120.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="127.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="134.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="141.00" y="58.00" width="7.00" height="112.00" fill="#e2e8f0" fill-opacity="0.060" stroke="#e2e8f0" stroke-width="0.9" stroke-opacity="1.0"/>
+  <text x="92.0" y="194.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">одбирци</text>
+  <text x="92.0" y="211.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">оштро у времену</text>
+  <rect x="162.00" y="163.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="156.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="149.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="142.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="135.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="128.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="121.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="114.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="107.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="100.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="93.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="86.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.550" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="79.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="72.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="65.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="162.00" y="58.00" width="112.00" height="7.00" fill="#38bdf8" fill-opacity="0.060" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="1.0"/>
+  <text x="218.0" y="194.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">Фурије</text>
+  <text x="218.0" y="211.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">оштро у фреквенцији</text>
+  <rect x="288.00" y="142.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="288.00" y="114.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="288.00" y="86.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="288.00" y="58.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="316.00" y="142.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="316.00" y="114.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="316.00" y="86.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="316.00" y="58.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="344.00" y="142.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="344.00" y="114.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.550" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="344.00" y="86.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="344.00" y="58.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="372.00" y="142.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="372.00" y="114.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="372.00" y="86.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="372.00" y="58.00" width="28.00" height="28.00" fill="#fbbf24" fill-opacity="0.060" stroke="#fbbf24" stroke-width="0.9" stroke-opacity="1.0"/>
+  <text x="344.0" y="194.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">прозор (Габор)</text>
+  <text x="344.0" y="211.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">један облик кутије</text>
+  <rect x="414.00" y="163.00" width="112.00" height="7.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="414.00" y="156.00" width="112.00" height="7.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="414.00" y="142.00" width="56.00" height="14.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="470.00" y="142.00" width="56.00" height="14.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="414.00" y="114.00" width="28.00" height="28.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="442.00" y="114.00" width="28.00" height="28.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="470.00" y="114.00" width="28.00" height="28.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="498.00" y="114.00" width="28.00" height="28.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="414.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="428.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="442.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="456.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.550" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="470.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="484.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="498.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <rect x="512.00" y="58.00" width="14.00" height="56.00" fill="#f472b6" fill-opacity="0.060" stroke="#f472b6" stroke-width="0.9" stroke-opacity="1.0"/>
+  <text x="470.0" y="194.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">таласићи</text>
+  <text x="470.0" y="211.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">кратко кад је високо</text>
+  <path d="M 26.00 170.00 L 26.00 62.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 23.00 68.00 L 26.00 62.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 29.00 68.00 L 26.00 62.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="22.0" y="60.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">ω</text>
+  <path d="M 36.00 178.00 L 144.00 178.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 138.00 175.00 L 144.00 178.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 138.00 181.00 L 144.00 178.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="150.0" y="182.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">t</text>
+  <text x="270.0" y="262.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">Δt · Δω = const</text>
+  <text x="270.0" y="292.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">шеснаест кутија једнаке површине на свакој слици; једна је обојена</text>
+</svg>
+</div>
+
+Четири поплочавања истог квадрата са шеснаест кутија једнаке површине. Одбирци су уски у времену, Фуријеови синуси су уски у фреквенцији, Габорови прозори су сви једног облика, а кутије таласића постају краће у времену како се фреквенција удвостручује, тако да је $\frac{\Delta\omega}{\omega}$ исто на сваком опсегу.
+
+---
+
+## 🧱 2. Харов таласић
+
+### А. Просек и разлика
+Узмите два броја $x_0, x_1$ и замените их њиховим скалираним збиром и разликом:
+
+$$s = \frac{x_0 + x_1}{\sqrt2}, \qquad d = \frac{x_0 - x_1}{\sqrt2}, \qquad s^2 + d^2 = x_0^2 + x_1^2$$
+
+То је огледало равни, у правој под $22.5^\circ$ према првој оси, па оно чува збир квадрата (`Wavelets.haar_pair_energy`) и поништава се истим формулама: $x_0 = \frac{s + d}{\sqrt2}$, $x_1 = \frac{s - d}{\sqrt2}$. За сигнал дужине $2n$ урадите то са сваким паром: **Харов корак** шаље $x$ у $n$ просека $s_k$ и $n$ разлика $d_k$,
+
+$$\begin{gathered} s_k = \frac{x_{2k} + x_{2k+1}}{\sqrt2}, \qquad d_k = \frac{x_{2k} - x_{2k+1}}{\sqrt2}, \\[4pt] \sum_{k < n} s_k^2 + \sum_{k < n} d_k^2 = \sum_{i < 2n} x_i^2 \end{gathered}$$
+
+Корак чува енергију и све скаларне производе за сваку дужину (`Wavelets.haar_step_energy`, `Wavelets.haar_step_inner`), и инвертибилан је (`Wavelets.synth_avg_diff`, `Wavelets.avg_synth`, `Wavelets.diff_synth`). Просеци су копија сигнала са упола мањом резолуцијом; разлике су оно што је копија изгубила.
+
+### Б. База
+Исти корак, прочитан на функцијама, користи две функције на правој:
+
+$$\begin{gathered} \varphi(x) = \begin{cases} 1, & x \in [0, 1) \\ 0, & x \notin [0, 1) \end{cases} \qquad \psi(x) = \varphi(2x) - \varphi(2x - 1), \\[4pt] \psi_{j,k}(x) = 2^{j/2}\,\psi\left(2^j x - k\right), \qquad j, k \in \mathbb{Z} \end{gathered}$$
+
+Овде је $\psi$ једнако $1$ на првој половини интервала $[0, 1)$ и $-1$ на другој. Функција $\psi_{j,k}$ живи на интервалу $\left[k\,2^{-j}, (k + 1)\,2^{-j}\right)$ и има норму један.
+
+> 📌 **Индекс параметара**:
+> * $\varphi$: **функција скалирања**; њен коефицијент је просек.
+> * $\psi$: **матични таласић**; његов коефицијент је разлика, и $\int\psi\,dx = 0$.
+> * $j \in \mathbb{Z}$: ниво; скала је $2^{-j}$, а веће $j$ значи финији детаљ.
+> * $k \in \mathbb{Z}$: место, у јединицама скале.
+
+**Теорема (Хар, 1910).** Функције $\psi_{j,k}$, $j, k \in \mathbb{Z}$, чине ортонормирану базу простора $L^2(\mathbb{R})$:
+
+$$\int \psi_{j,k}\,\psi_{j',k'}\,dx = \delta_{jj'}\,\delta_{kk'}, \qquad f = \sum_{j,k}\langle f, \psi_{j,k}\rangle\,\psi_{j,k}$$
+
+Прва половина је `Wavelets.haar_orthonormal`, доказана за све целе бројеве $j, k, j', k'$. Њен доказ има два случаја. На једном нивоу две различите функције имају дисјунктне носаче (`Wavelets.psi_mul_psi_shift`). На различитим нивоима финија функција стоји унутар интервала на коме је грубља константна (`Wavelets.psi_mul_psi_dilate`), а њен интеграл је нула (`Wavelets.integral_psi`). Друга половина, потпуност, наводи се: функција ортогонална на све $\psi_{j,k}$ има исту средњу вредност на дијадском интервалу као на двапут дужем који га садржи, дакле и као на произвољно дугим, где средња вредност функције из $L^2$ тежи нули; зато су све њене дијадске средње вредности нула, и она је нула.
+
+> 💡 **Интуиција**: Фуријеова база је један талас на свим фреквенцијама. Харова база је један брег на свим скалама и свим местима. Индекс $j$ игра улогу фреквенције, а $k$ је нова информација: где.
+
+### В. Осам бројева ручно
+> 💡 **Решен пример**: разложите $x = (4, 6, 10, 12, 8, 6, 5, 5)$ до краја.
+>
+> | Корак | Просеци | Разлике |
+> | :--- | :--- | :--- |
+> | 1 | $5\sqrt2,\ 11\sqrt2,\ 7\sqrt2,\ 5\sqrt2$ | $-\sqrt2,\ -\sqrt2,\ \sqrt2,\ 0$ |
+> | 2 | $16,\ 12$ | $-6,\ 2$ |
+> | 3 | $14\sqrt2$ | $2\sqrt2$ |
+>
+> Трансформација је последњи просек и све разлике: $\left(14\sqrt2;\ 2\sqrt2;\ -6, 2;\ -\sqrt2, -\sqrt2, \sqrt2, 0\right)$, опет осам бројева (`Wavelets.x8_level1`, `Wavelets.x8_level2`, `Wavelets.x8_level3`). Први, $14\sqrt2 = 19.80$, јесте средња вредност $7$ пута $\sqrt8$; други каже да је прва половина сигнала већа од друге; пар $-6, 2$ пореди четвртине. **Провера**: енергија сигнала је $16 + 36 + 100 + 144 + 64 + 36 + 25 + 25 = 446$, а енергија коефицијената је $392 + 8 + 40 + 6 = 446$ (`Wavelets.x8_energy`, `Wavelets.x8_energy_coefficients`).
+
+Четири разлике првог корака носе само $6$ од $446$ јединица енергије, $1.3\,\%$. Њихово постављање на нулу и инвертовање даје $(5, 5, 11, 11, 7, 7, 5, 5)$: сигнал са упола мањом резолуцијом.
+
+---
+
+## ⚡ 3. Брза трансформација
+
+### А. Пирамида
+За сигнал дужине $N = 2^J$ поновите корак само на просецима: $N/2$ парова, затим $N/4$, све до једног. Сваки ниво чува своје разлике и прослеђује своје просеке. Енергија се чува за сваку дубину (`Wavelets.pyramid_energy`), а број парова је
+
+$$\frac{N}{2} + \frac{N}{4} + \dots + 1 = N - 1$$
+
+(`Wavelets.pyramid_count`). Цела трансформација кошта умножак од $N$ операција, наспрам умношка од $N\log_2 N$ за брзу Фуријеову трансформацију ([лекција](discrete_fourier_fft.html)): за $N = 1024$ то су $1023$ пара наспрам $10\,240$. Разлог је локалност. Сваки Фуријеов коефицијент гледа све одбирке; Харов коефицијент најфинијег нивоа гледа два.
+
+### Б. Два филтра и проређивање
+Просеци су сигнал пропуштен кроз филтар са коефицијентима $\left(\frac{1}{\sqrt2}, \frac{1}{\sqrt2}\right)$, од чијих се излаза задржава сваки други; разлике користе $\left(\frac{1}{\sqrt2}, -\frac{1}{\sqrt2}\right)$. Као Z-трансформације, та два филтра су
+
+$$\begin{gathered} H(z) = \frac{1 + z^{-1}}{\sqrt2}, \qquad G(z) = \frac{1 - z^{-1}}{\sqrt2}, \\[4pt] \lvert H(e^{i\omega})\rvert^2 = 1 + \cos\omega, \qquad \lvert G(e^{i\omega})\rvert^2 = 1 - \cos\omega \end{gathered}$$
+
+$H$ пропушта ниске фреквенције и анулира се у $\omega = \pi$, најбржој осцилацији коју низ може имати; $G$ ради супротно. Задржавање сваког другог одбирка пресавија спектар, што је преклапање спектра из [лекције](discrete_fourier_fft.html), и сваки канал сам тиме је покварен. Оба заједно нису, због два идентитета:
+
+$$H(z)H(z^{-1}) + G(z)G(z^{-1}) = 2, \qquad H(z)H(-z^{-1}) + G(z)G(-z^{-1}) = 0$$
+
+(`Wavelets.haar_power_complementary`, `Wavelets.haar_perfect_reconstruction`). Први каже да два филтра деле снагу на свакој фреквенцији, други да се пресавијени делови два канала потиру. Свака ортогонална таласићна трансформација је такав пар филтара; мењају се само коефицијенти.
+
+> 💡 **Интуиција**: један корак дели опсег фреквенција на две половине и преполовљује број одбирака у свакој, па се ништа не губи и ништа се не чува двапут. Пирамида затим поново дели само доњу половину: октаве, као на последњој слици горње фигуре.
+
+---
+
+## 🪜 4. Вишерезолуцијска анализа
+
+### А. Уметнути простори и једначина скалирања
+Године 1986. Стефан Мала (Stéphane Mallat) и Ив Мејер (Yves Meyer) преточили су идеју пирамиде у дефиницију. **Вишерезолуцијска анализа** је ланац затворених потпростора простора $L^2(\mathbb{R})$,
+
+$$\dots \subset V_{-1} \subset V_0 \subset V_1 \subset \dots, \qquad \overline{\bigcup_j V_j} = L^2(\mathbb{R}), \qquad \bigcap_j V_j = \{0\}$$
+
+такав да је $f(x) \in V_j$ тачно када је $f(2x) \in V_{j+1}$, заједно са функцијом $\varphi$ чији су целобројни помераји $\varphi(x - k)$ ортонормирана база простора $V_0$. За Хара, $V_j$ се састоји од функција константних на интервалима дужине $2^{-j}$. Пошто је $\varphi \in V_0 \subset V_1$, она је комбинација сопствених копија упола мање величине, што је **једначина скалирања**:
+
+$$\varphi(x) = \sqrt2\,\sum_k h_k\,\varphi(2x - k), \qquad \sum_k h_k = \sqrt2, \qquad \sum_k h_k\,h_{k+2m} = \delta_{m0}$$
+
+Друга формула следи интеграцијом прве, трећа из ортонормираности помераја. Харова кутија има $h = \left(\frac{1}{\sqrt2}, \frac{1}{\sqrt2}\right)$: $\varphi(x) = \varphi(2x) + \varphi(2x - 1)$ (`Wavelets.phi_scaling`). Таласић се гради од истих бројева са наизменичним знацима, $\psi(x) = \sqrt2\sum_k (-1)^k h_{1-k}\,\varphi(2x - k)$ или његов померај (`Wavelets.psi_scaling` за Хара); његови помераји разапињу оно што $V_1$ додаје простору $V_0$, а бројеви $h_k$ су филтар брзе трансформације.
+
+### Б. Четири коефицијента Добеши
+Харов таласић је прекидан. Ингрид Добеши (Ingrid Daubechies) (1988) нашла је, за свако $p$, таласић са филтром од $2p$ коефицијената који је ортогоналан на све полиноме степена мањег од $p$: он има $p$ **нестајућих момената**. За $p = 2$ услови одређују филтар.
+
+> 💡 **Решен пример**: пишите $c_k = \sqrt2\,h_k$ за $k = 0, 1, 2, 3$. Услови су збир, два нестајућа момента наизменичног филтра, и енергија:
+>
+> $$\begin{gathered} c_0 + c_1 + c_2 + c_3 = 2, \qquad c_0 - c_1 + c_2 - c_3 = 0, \\[4pt] -c_1 + 2c_2 - 3c_3 = 0, \qquad c_0^2 + c_1^2 + c_2^2 + c_3^2 = 2 \end{gathered}$$
+>
+> Три линеарна дају $c_0 = \frac12 - c_3$, $c_1 = 1 - c_3$, $c_2 = \frac12 + c_3$, а последњи постаје $8c_3^2 - 4c_3 - 1 = 0$, па је $c_3 = \frac{1 \mp \sqrt3}{4}$. Са горњим знаком
+>
+> $$c = \frac{1}{4}\left(1 + \sqrt3,\ 3 + \sqrt3,\ 3 - \sqrt3,\ 1 - \sqrt3\right)$$
+>
+> то јест $(0.6830, 1.1830, 0.3170, -0.1830)$, а доњи знак даје исте бројеве обрнутим редом (`Wavelets.daubechies_unique`). **Провера**: ортогоналност на померај за два није била наметнута, а важи: $c_0c_2 + c_1c_3 = \frac{2\sqrt3 - 2\sqrt3}{16} = 0$ (`Wavelets.daubechies_shift_of_conditions`). Филтар је $h = \frac{c}{\sqrt2} = (0.4830, 0.8365, 0.2241, -0.1294)$, са свим својим особинама у `Wavelets.daubechies_sum`, `Wavelets.daubechies_energy`, `Wavelets.daubechies_shift_orthogonal`, `Wavelets.daubechies_moment_zero` и `Wavelets.daubechies_moment_one`.
+
+Разлике се сада узимају са $(h_3, -h_2, h_1, -h_0)$, и оне се анулирају на свакој правој линији: за $p + qm$, $m = 0, \dots, 3$, резултат је нула (`Wavelets.daubechies_kills_lines`). Одбирци $3, 5, 7, 9$ дају разлику Добеши $0$, док Хар даје $-\sqrt2$ за сваки пар. На јединичном кругу филтар има
+
+$$\lvert H(e^{i\omega})\rvert^2 = 1 + \frac98\cos\omega - \frac18\cos 3\omega = 2\,(1 - y)^2\,(1 + 2y), \qquad y = \sin^2\frac{\omega}{2}$$
+
+(`Wavelets.daubechies_autocorr`, `Wavelets.daubechies_power`): двоструку нулу у $\omega = \pi$ уместо Харове просте, а дељење снаге је идентитет $P(y) + P(1 - y) = 1$ за $P(y) = (1 - y)^2(1 + 2y)$ (`Wavelets.daubechies_bezout`).
+
+### В. Функција без формуле
+Функција скалирања ова четири броја живи на $[0, 3]$ и нема затворену формулу, али је једначина скалирања израчунава. У целим бројевима она гласи $\varphi(1) = c_1\varphi(1) + c_0\varphi(2)$, $\varphi(2) = c_3\varphi(1) + c_2\varphi(2)$, и са $\varphi(1) + \varphi(2) = 1$ решење је
+
+$$\varphi(1) = \frac{1 + \sqrt3}{2} = 1.366, \qquad \varphi(2) = \frac{1 - \sqrt3}{2} = -0.366$$
+
+(`Wavelets.daubechies_integer_values`). Још једна употреба једначине даје полуцеле бројеве, $\varphi\left(\frac12\right) = \frac{2 + \sqrt3}{4}$, $\varphi\left(\frac32\right) = 0$, $\varphi\left(\frac52\right) = \frac{2 - \sqrt3}{4}$ (`Wavelets.daubechies_half_values`), затим четвртине, и тако даље: **каскадни алгоритам**. Резултат је лева половина друге фигуре, у §6.Б. Функција је непрекидна и нигде глатка: Добеши и Лагаријас (Lagarias) израчунали су њен Хелдеров експонент, око $0.55$. По једначини скалирања функција је збир четири своје копије, свака упола ужа и са тежином $c_k$: самосличност оне врсте која се среће у [лекцији](fractals.html).
+
+---
+
+## 🔭 5. Непрекидна трансформација
+
+### А. Група $ax + b$ и хиперболичка раван
+Нека је $\psi$ реална функција из $L^2(\mathbb{R})$. Њене копије, за $a > 0$ и $b \in \mathbb{R}$, и **непрекидна таласићна трансформација** функције $f$ јесу
+
+$$\psi_{a,b}(x) = \frac{1}{\sqrt a}\,\psi\left(\frac{x - b}{a}\right), \qquad W f(a, b) = \int f(x)\,\psi_{a,b}(x)\,dx$$
+
+> 📌 **Индекс параметара**:
+> * $a$: скала (ширина копије); $b$: њено место.
+> * $\frac{1}{\sqrt a}$: чува норму, $\lVert\psi_{a,b}\rVert = \lVert\psi\rVert$.
+> * Харово $\psi_{j,k}$ је копија са $a = 2^{-j}$, $b = k\,2^{-j}$.
+
+Парови $(a, b)$ су пресликавања $x \mapsto ax + b$ праве, растезања и помераји, и они чине групу: $(a, b)\cdot(a', b') = (aa', ab' + b)$ (`Wavelets.affine_comp`). Поставите пар у тачку $w = b + ia$ горње полуравни. Тада група дејствује на себи са $w \mapsto sw + t$, а та пресликавања су кретања хиперболичке равни у Поенкареовом (Poincaré) моделу полуравни: померај $w \mapsto w + t$ је параболичко кретање, које клизи дуж орицикала, а растезање $w \mapsto sw$ је транслација дуж имагинарне осе ([лекција](poincare_curves.html), §1.В и §4.Б). Зато су лењир $\frac{da^2 + db^2}{a^2}$ и површина
+
+$$d\mu = \frac{da\,db}{a^2}$$
+
+инваријантни (`Wavelets.affine_metric_invariant`, `Wavelets.affine_measure_invariant`). Трансформација $W f$ је функција на хиперболичкој равни; фине скале леже близу њеног руба $a = 0$.
+
+> 💡 **Интуиција**: Харова мрежа $\left(2^{-j}, k\,2^{-j}\right)$ равномерно је распоређена у хиперболичкој равни. Ћелија $2^{-j-1} \le a \le 2^{-j}$ над једним кораком по $b$ има површину $2^{-j}\left(2^{j+1} - 2^{j}\right) = 1$ на сваком нивоу (`Wavelets.dyadic_cell_area`). Кутије таласићног поплочавања на фигури из §1.В су такве ћелије, нацртане са фреквенцијом $\frac1a$ навише.
+
+### Б. Допустивост и реконструкција
+**Теорема (Калдерон (Calderón); Гросман (Grossmann) и Морле (Morlet), 1984).** Нека је $\psi \in L^2(\mathbb{R})$ реална и **допустива**:
+
+$$C_\psi = \int_0^\infty \frac{\lvert\hat\psi(\omega)\rvert^2}{\omega}\,d\omega < \infty$$
+
+Тада за свако $f \in L^2(\mathbb{R})$
+
+$$\begin{gathered} f(x) = \frac{1}{C_\psi}\int_0^\infty\!\!\int_{-\infty}^{\infty} W f(a, b)\,\psi_{a,b}(x)\,\frac{db\,da}{a^2}, \\[4pt] \int_0^\infty\!\!\int_{-\infty}^{\infty} \lvert W f(a, b)\rvert^2\,\frac{db\,da}{a^2} = C_\psi\,\lVert f\rVert^2 \end{gathered}$$
+
+Допустивост намеће $\hat\psi(0) = \int\psi\,dx = 0$: таласић мора да осцилује. Доказ је Планшерелова једнакост. За утврђено $a$ интеграл по $b$ је конволуција, која множи $\hat f(\omega)$ са $a\,\lvert\hat\psi(a\omega)\rvert^2$; интеграл по $a$ затим даје $\int_0^\infty \lvert\hat\psi(a\omega)\rvert^2\,\frac{da}{a} = C_\psi$, исто за свако $\omega$, јер се $\frac{da}{a}$ не мења при $a \mapsto a\omega$. Инваријантна мера из §5.А јесте оно због чега се све фреквенције рачунају једнако.
+
+### В. Мексички шешир
+Стандардни глатки пример је минус други извод Гаусове функције:
+
+$$\psi(x) = \left(1 - x^2\right)e^{-x^2/2} = -\frac{d^2}{dx^2}\,e^{-x^2/2}, \qquad \hat\psi(\omega) = \sqrt{2\pi}\,\omega^2 e^{-\omega^2/2}$$
+
+(`Wavelets.mexicanHat_eq_neg_deriv2`). Његов интеграл је нула, јер је $\psi$ извод функције $x\,e^{-x^2/2}$, која се анулира на оба краја (`Wavelets.integral_mexicanHat`). Његова трансформација је опсег око $\omega = \sqrt2$, и $C_\psi = 2\pi\int_0^\infty \omega^3 e^{-\omega^2}\,d\omega = \pi$.
+
+> 💡 **Решен пример**: трансформација Гаусове функције $f(x) = e^{-x^2/2}$. Пошто је $\psi\left(\frac{x - b}{a}\right) = -a^2\,\partial_b^2\,e^{-(x - b)^2/(2a^2)}$ и интеграл производа две Гаусове функције је Гаусова функција по $b$ са варијансом $1 + a^2$,
+>
+> $$W f(a, b) = \sqrt{2\pi}\,\frac{a^{5/2}}{\left(1 + a^2\right)^{3/2}}\left(1 - \frac{b^2}{1 + a^2}\right)e^{-b^2/(2(1 + a^2))}$$
+>
+> Изнад средине брега, $W f(0.1, 0) = 0.0078$, $W f(1, 0) = \frac{\sqrt\pi}{2} = 0.886$, а највећа вредност је $1.275$ у $a = \sqrt5$, на скали на којој шешир пристаје брегу. За мало $a$ трансформација опада као $a^{5/2}$: преполовљавање скале дели је са $2^{5/2} = 5.66$. **Провера**: формула реконструкције са $C_\psi = \pi$, интеграљена нумерички по $10^{-3} < a < 4000$, враћа $1.00$ у $x = 0$ и $0.61$ у $x = 1$, а $f(1) = e^{-1/2} = 0.6065$.
+
+---
+
+## 🔬 6. Скала, глаткост и фрактали
+
+### А. Мали коефицијенти значе глатку функцију
+Таласић има интеграл нула, па не види константе, а његов коефицијент мери колико се $f$ мења преко његове ширине. Ако је $f$ Хелдерова са експонентом $\alpha$, спаривање сваке тачке прве половине Харове ћелије са тачком пола ћелије даље даје
+
+$$\lvert\langle f, \psi_{j,k}\rangle\rvert \le \frac{C}{2^{\alpha + 1}}\,2^{-j\left(\alpha + \frac12\right)}$$
+
+(`Wavelets.haar_coeff_holder`). Исти аргумент у једном реду за непрекидну трансформацију даје $\lvert W f(a, b)\rvert \le C'\,a^{\alpha + \frac12}$. Значајна чињеница је обрат, за $0 < \alpha < 1$, ограничену непрекидну $f$ и таласић са компактним носачем: ако је трансформација тако мала на свим скалама и местима, онда је $f$ Хелдерова са експонентом $\alpha$, а једна верзија тврђења важи у појединачној тачки (Добеши, *Ten Lectures*, глава 2; Мала, глава 6). Она се овде наводи, не доказује. Фуријеов коефицијент то не може, јер један угао било где успорава опадање свих њих.
+
+> 💡 **Решен пример**: две функције на Харовој ћелији нивоа $j$. Рампа $f(x) = x$ има коефицијент $-\frac14\,2^{-3j/2}$ (`Wavelets.haar_coeff_linear`), а јединични скок у средини ћелије има $-\frac12\,2^{-j/2}$ (`Wavelets.haar_coeff_jump`). За $j = 2, 4, 6$ величине су $\frac{1}{32}, \frac{1}{256}, \frac{1}{2048}$ наспрам $\frac14, \frac18, \frac{1}{16}$. **Провера**: експоненти су $\alpha + \frac12$ са $\alpha = 1$ за рампу и $\alpha = 0$ за скок, а однос два нивоа размака је $2^{-3} = \frac18$ и $2^{-1} = \frac12$.
+
+То је експонент из [ослонца](fractals.html#rp-holder-dimension), по коме Хелдерово пресликавање повећава димензију највише $\frac{1}{\alpha}$ пута. Крива која испуњава квадрат има тамо $\alpha \le \frac12$; зато по обрату таласићни коефицијенти њене две координате не могу сви бити ограничени са $C\,a^{\alpha + \frac12}$ уз неко $\alpha > \frac12$. Храпавост коју димензија открива у слици видљива је у коефицијентима пресликавања.
+
+### Б. Скок и угао
+Коефицијент види само одбирке испод сопственог таласића. Сигнал састављен од правих комада зато има коефицијенте Добеши једнаке нули свуда осим тамо где таласић опкорачује прелом.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="28.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Четири коефицијента: две функције и шта оне виде</text>
+  <path d="M 28.00 128.00 L 178.00 128.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 28.00 128.00 L 28.00 131.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <text x="28.0" y="142.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9.5" text-anchor="middle">0</text>
+  <path d="M 78.00 128.00 L 78.00 131.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <text x="78.0" y="142.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9.5" text-anchor="middle">1</text>
+  <path d="M 128.00 128.00 L 128.00 131.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <text x="128.0" y="142.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9.5" text-anchor="middle">2</text>
+  <path d="M 178.00 128.00 L 178.00 131.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <text x="178.0" y="142.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9.5" text-anchor="middle">3</text>
+  <path d="M 28.00 128.00 L 28.00 82.00 L 78.00 82.00 L 78.00 128.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+  <path d="M 28.00 128.00 L 28.39 123.64 L 28.78 121.62 L 29.17 120.45 L 29.56 118.66 L 29.95 118.12 L 30.34 116.95 L 30.73 115.55 L 31.12 114.32 L 31.52 114.24 L 31.91 113.53 L 32.30 112.59 L 32.69 111.82 L 33.08 110.72 L 33.47 109.78 L 33.86 108.90 L 34.25 107.98 L 34.64 108.23 L 35.03 107.86 L 35.42 107.25 L 35.81 106.82 L 36.20 106.05 L 36.59 105.44 L 36.98 104.90 L 37.38 104.31 L 37.77 103.42 L 38.16 102.69 L 38.55 102.03 L 38.94 101.32 L 39.33 100.70 L 39.72 100.04 L 40.11 99.36 L 40.50 98.69 L 40.89 99.18 L 41.28 99.05 L 41.67 98.70 L 42.06 98.51 L 42.45 97.98 L 42.84 97.62 L 43.23 97.33 L 43.62 96.99 L 44.02 96.34 L 44.41 95.86 L 44.80 95.44 L 45.19 94.97 L 45.58 94.60 L 45.97 94.18 L 46.36 93.74 L 46.75 93.32 L 47.14 92.58 L 47.53 92.01 L 47.92 91.50 L 48.31 90.95 L 48.70 90.49 L 49.09 89.98 L 49.48 89.45 L 49.88 88.94 L 50.27 88.51 L 50.66 88.03 L 51.05 87.54 L 51.44 87.06 L 51.83 86.55 L 52.22 86.06 L 52.61 85.57 L 53.00 85.08 L 53.39 85.76 L 53.78 85.81 L 54.17 85.63 L 54.56 85.62 L 54.95 85.27 L 55.34 85.10 L 55.73 84.98 L 56.12 84.82 L 56.52 84.35 L 56.91 84.05 L 57.30 83.81 L 57.69 83.53 L 58.08 83.33 L 58.47 83.09 L 58.86 82.84 L 59.25 82.59 L 59.64 82.03 L 60.03 81.64 L 60.42 81.31 L 60.81 80.94 L 61.20 80.65 L 61.59 80.33 L 61.98 79.98 L 62.38 79.65 L 62.77 79.39 L 63.16 79.10 L 63.55 78.79 L 63.94 78.48 L 64.33 78.16 L 64.72 77.85 L 65.11 77.54 L 65.50 77.23 L 65.89 76.60 L 66.28 76.15 L 66.67 75.75 L 67.06 75.31 L 67.45 74.96 L 67.84 74.57 L 68.23 74.15 L 68.62 73.76 L 69.02 73.44 L 69.41 73.08 L 69.80 72.70 L 70.19 72.33 L 70.58 71.94 L 70.97 71.56 L 71.36 71.19 L 71.75 70.81 L 72.14 70.52 L 72.53 70.18 L 72.92 69.82 L 73.31 69.48 L 73.70 69.11 L 74.09 68.76 L 74.48 68.41 L 74.88 68.06 L 75.27 67.68 L 75.66 67.32 L 76.05 66.96 L 76.44 66.60 L 76.83 66.24 L 77.22 65.88 L 77.61 65.52 L 78.00 65.16 L 78.39 73.52 L 78.78 77.20 L 79.17 79.18 L 79.56 82.41 L 79.95 83.13 L 80.34 85.11 L 80.73 87.54 L 81.12 89.64 L 81.52 89.45 L 81.91 90.51 L 82.30 92.02 L 82.69 93.21 L 83.08 95.06 L 83.47 96.58 L 83.86 97.97 L 84.25 99.46 L 84.64 98.59 L 85.03 98.98 L 85.42 99.83 L 85.81 100.34 L 86.20 101.52 L 86.59 102.37 L 86.98 103.10 L 87.38 103.91 L 87.77 105.34 L 88.16 106.43 L 88.55 107.40 L 88.94 108.46 L 89.33 109.34 L 89.72 110.31 L 90.11 111.31 L 90.50 112.29 L 90.89 110.94 L 91.28 110.84 L 91.67 111.19 L 92.06 111.21 L 92.45 111.90 L 92.84 112.26 L 93.23 112.49 L 93.62 112.82 L 94.02 113.75 L 94.41 114.36 L 94.80 114.83 L 95.19 115.40 L 95.58 115.79 L 95.97 116.27 L 96.36 116.78 L 96.75 117.27 L 97.14 118.39 L 97.53 119.17 L 97.92 119.83 L 98.31 120.58 L 98.70 121.14 L 99.09 121.80 L 99.48 122.49 L 99.88 123.16 L 100.27 123.66 L 100.66 124.26 L 101.05 124.88 L 101.44 125.48 L 101.83 126.13 L 102.22 126.76 L 102.61 127.38 L 103.00 128.00 L 103.39 126.29 L 103.78 125.83 L 104.17 125.82 L 104.56 125.48 L 104.95 125.82 L 105.34 125.81 L 105.73 125.69 L 106.12 125.65 L 106.52 126.23 L 106.91 126.47 L 107.30 126.59 L 107.69 126.80 L 108.08 126.83 L 108.47 126.95 L 108.86 127.10 L 109.25 127.23 L 109.64 127.99 L 110.03 128.41 L 110.42 128.71 L 110.81 129.10 L 111.20 129.31 L 111.59 129.61 L 111.98 129.94 L 112.38 130.25 L 112.77 130.39 L 113.16 130.62 L 113.55 130.89 L 113.94 131.13 L 114.33 131.42 L 114.72 131.69 L 115.11 131.95 L 115.50 132.21 L 115.89 133.10 L 116.28 133.65 L 116.67 134.08 L 117.06 134.60 L 117.45 134.94 L 117.84 135.37 L 118.23 135.84 L 118.62 136.28 L 119.02 136.55 L 119.41 136.92 L 119.80 137.32 L 120.19 137.69 L 120.58 138.11 L 120.97 138.51 L 121.36 138.90 L 121.75 139.29 L 122.14 139.52 L 122.53 139.84 L 122.92 140.19 L 123.31 140.51 L 123.70 140.89 L 124.09 141.24 L 124.48 141.58 L 124.88 141.92 L 125.27 142.32 L 125.66 142.68 L 126.05 143.04 L 126.44 143.41 L 126.83 143.76 L 127.22 144.12 L 127.61 144.48 L 128.00 144.84 L 128.39 140.84 L 128.78 139.18 L 129.17 138.37 L 129.56 136.93 L 129.95 136.75 L 130.34 135.94 L 130.73 134.91 L 131.12 134.04 L 131.52 134.31 L 131.91 133.96 L 132.30 133.38 L 132.69 132.97 L 133.08 132.23 L 133.47 131.65 L 133.86 131.13 L 134.25 130.57 L 134.64 131.18 L 135.03 131.16 L 135.42 130.92 L 135.81 130.84 L 136.20 130.43 L 136.59 130.19 L 136.98 130.00 L 137.38 129.78 L 137.77 129.24 L 138.16 128.88 L 138.55 128.57 L 138.94 128.22 L 139.33 127.96 L 139.72 127.65 L 140.11 127.33 L 140.50 127.02 L 140.89 127.88 L 141.28 128.11 L 141.67 128.11 L 142.06 128.28 L 142.45 128.12 L 142.84 128.12 L 143.23 128.18 L 143.62 128.20 L 144.02 127.91 L 144.41 127.79 L 144.80 127.73 L 145.19 127.62 L 145.58 127.61 L 145.97 127.55 L 146.36 127.47 L 146.75 127.41 L 147.14 127.03 L 147.53 126.82 L 147.92 126.67 L 148.31 126.47 L 148.70 126.37 L 149.09 126.22 L 149.48 126.05 L 149.88 125.90 L 150.27 125.83 L 150.66 125.71 L 151.05 125.58 L 151.44 125.46 L 151.83 125.31 L 152.22 125.18 L 152.61 125.05 L 153.00 124.92 L 153.39 125.95 L 153.78 126.36 L 154.17 126.55 L 154.56 126.90 L 154.95 126.91 L 155.34 127.09 L 155.73 127.33 L 156.12 127.53 L 156.52 127.42 L 156.91 127.48 L 157.30 127.60 L 157.69 127.67 L 158.08 127.84 L 158.47 127.96 L 158.86 128.06 L 159.25 128.18 L 159.64 127.98 L 160.03 127.95 L 160.42 127.98 L 160.81 127.96 L 161.20 128.04 L 161.59 128.07 L 161.98 128.08 L 162.38 128.11 L 162.77 128.22 L 163.16 128.28 L 163.55 128.33 L 163.94 128.38 L 164.33 128.42 L 164.72 128.47 L 165.11 128.52 L 165.50 128.56 L 165.89 128.30 L 166.28 128.20 L 166.67 128.17 L 167.06 128.09 L 167.45 128.10 L 167.84 128.06 L 168.23 128.01 L 168.62 127.97 L 169.02 128.01 L 169.41 128.01 L 169.80 127.99 L 170.19 127.98 L 170.58 127.95 L 170.97 127.93 L 171.36 127.91 L 171.75 127.90 L 172.14 127.96 L 172.53 127.98 L 172.92 127.99 L 173.31 128.01 L 173.70 128.00 L 174.09 128.00 L 174.48 128.01 L 174.88 128.02 L 175.27 128.00 L 175.66 128.00 L 176.05 128.00 L 176.44 128.00 L 176.83 128.00 L 177.22 128.00 L 177.61 128.00 L 178.00 128.00" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78.00" cy="65.16" r="2.6" fill="#e2e8f0"/>
+  <circle cx="128.00" cy="144.84" r="2.6" fill="#e2e8f0"/>
+  <text x="28.0" y="50.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">функција скалирања φ</text>
+  <text x="84.0" y="66.2" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="9.5">φ(1) = 1,366</text>
+  <text x="133.0" y="164.8" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="9.5">φ(2) = −0,366</text>
+  <text x="49.0" y="114.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="9.5">Хар</text>
+  <path d="M 28.00 232.00 L 178.00 232.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 28.00 232.00 L 28.00 235.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M 78.00 232.00 L 78.00 235.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M 128.00 232.00 L 128.00 235.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M 178.00 232.00 L 178.00 235.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M 28.00 232.00 L 28.39 232.66 L 28.78 232.97 L 29.17 233.14 L 29.56 233.41 L 29.95 233.50 L 30.34 233.67 L 30.73 233.88 L 31.12 234.07 L 31.52 234.08 L 31.91 234.19 L 32.30 234.33 L 32.69 234.45 L 33.08 234.62 L 33.47 234.76 L 33.86 234.89 L 34.25 235.03 L 34.64 234.99 L 35.03 235.05 L 35.42 235.14 L 35.81 235.21 L 36.20 235.32 L 36.59 235.42 L 36.98 235.50 L 37.38 235.59 L 37.77 235.72 L 38.16 235.83 L 38.55 235.93 L 38.94 236.04 L 39.33 236.13 L 39.72 236.24 L 40.11 236.34 L 40.50 236.44 L 40.89 236.36 L 41.28 236.38 L 41.67 236.44 L 42.06 236.47 L 42.45 236.55 L 42.84 236.60 L 43.23 236.65 L 43.62 236.70 L 44.02 236.80 L 44.41 236.87 L 44.80 236.93 L 45.19 237.00 L 45.58 237.06 L 45.97 237.12 L 46.36 237.19 L 46.75 237.25 L 47.14 237.36 L 47.53 237.45 L 47.92 237.53 L 48.31 237.61 L 48.70 237.68 L 49.09 237.76 L 49.48 237.84 L 49.88 237.92 L 50.27 237.98 L 50.66 238.05 L 51.05 238.13 L 51.44 238.20 L 51.83 238.28 L 52.22 238.35 L 52.61 238.43 L 53.00 238.50 L 53.39 238.40 L 53.78 238.39 L 54.17 238.42 L 54.56 238.42 L 54.95 238.47 L 55.34 238.50 L 55.73 238.52 L 56.12 238.54 L 56.52 238.61 L 56.91 238.66 L 57.30 238.69 L 57.69 238.74 L 58.08 238.77 L 58.47 238.80 L 58.86 238.84 L 59.25 238.88 L 59.64 238.96 L 60.03 239.02 L 60.42 239.07 L 60.81 239.13 L 61.20 239.17 L 61.59 239.22 L 61.98 239.27 L 62.38 239.32 L 62.77 239.36 L 63.16 239.41 L 63.55 239.45 L 63.94 239.50 L 64.33 239.55 L 64.72 239.60 L 65.11 239.64 L 65.50 239.69 L 65.89 239.78 L 66.28 239.85 L 66.67 239.91 L 67.06 239.98 L 67.45 240.03 L 67.84 240.09 L 68.23 240.15 L 68.62 240.22 L 69.02 240.26 L 69.41 240.32 L 69.80 240.38 L 70.19 240.43 L 70.58 240.49 L 70.97 240.55 L 71.36 240.60 L 71.75 240.66 L 72.14 240.71 L 72.53 240.76 L 72.92 240.81 L 73.31 240.86 L 73.70 240.92 L 74.09 240.97 L 74.48 241.02 L 74.88 241.08 L 75.27 241.14 L 75.66 241.19 L 76.05 241.24 L 76.44 241.30 L 76.83 241.35 L 77.22 241.41 L 77.61 241.46 L 78.00 241.52 L 78.39 235.68 L 78.78 233.00 L 79.17 231.47 L 79.56 229.10 L 79.95 228.43 L 80.34 226.90 L 80.73 225.07 L 81.12 223.46 L 81.52 223.40 L 81.91 222.50 L 82.30 221.28 L 82.69 220.29 L 83.08 218.85 L 83.47 217.64 L 83.86 216.51 L 84.25 215.31 L 84.64 215.71 L 85.03 215.26 L 85.42 214.50 L 85.81 213.96 L 86.20 212.97 L 86.59 212.21 L 86.98 211.53 L 87.38 210.80 L 87.77 209.64 L 88.16 208.71 L 88.55 207.87 L 88.94 206.97 L 89.33 206.18 L 89.72 205.34 L 90.11 204.47 L 90.50 203.62 L 90.89 204.35 L 91.28 204.23 L 91.67 203.80 L 92.06 203.60 L 92.45 202.94 L 92.84 202.51 L 93.23 202.16 L 93.62 201.76 L 94.02 200.93 L 94.41 200.34 L 94.80 199.83 L 95.19 199.25 L 95.58 198.80 L 95.97 198.29 L 96.36 197.76 L 96.75 197.24 L 97.14 196.29 L 97.53 195.58 L 97.92 194.94 L 98.31 194.25 L 98.70 193.68 L 99.09 193.04 L 99.48 192.39 L 99.88 191.75 L 100.27 191.22 L 100.66 190.63 L 101.05 190.02 L 101.44 189.42 L 101.83 188.79 L 102.22 188.18 L 102.61 187.58 L 103.00 186.97 L 103.39 198.49 L 103.78 203.52 L 104.17 206.16 L 104.56 210.55 L 104.95 211.45 L 105.34 214.09 L 105.73 217.37 L 106.12 220.18 L 106.52 219.81 L 106.91 221.17 L 107.30 223.18 L 107.69 224.72 L 108.08 227.19 L 108.47 229.19 L 108.86 231.03 L 109.25 232.99 L 109.64 231.68 L 110.03 232.11 L 110.42 233.18 L 110.81 233.79 L 111.20 235.32 L 111.59 236.39 L 111.98 237.29 L 112.38 238.32 L 112.77 240.20 L 113.16 241.61 L 113.55 242.85 L 113.94 244.22 L 114.33 245.34 L 114.72 246.58 L 115.11 247.87 L 115.50 249.12 L 115.89 247.13 L 116.28 246.88 L 116.67 247.26 L 117.06 247.18 L 117.45 248.04 L 117.84 248.43 L 118.23 248.64 L 118.62 248.98 L 119.02 250.18 L 119.41 250.91 L 119.80 251.47 L 120.19 252.15 L 120.58 252.58 L 120.97 253.14 L 121.36 253.74 L 121.75 254.31 L 122.14 255.76 L 122.53 256.74 L 122.92 257.55 L 123.31 258.48 L 123.70 259.17 L 124.09 259.97 L 124.48 260.83 L 124.88 261.65 L 125.27 262.24 L 125.66 262.96 L 126.05 263.72 L 126.44 264.45 L 126.83 265.24 L 127.22 266.01 L 127.61 266.76 L 128.00 267.52 L 128.39 259.08 L 128.78 255.58 L 129.17 253.87 L 129.56 250.85 L 129.95 250.46 L 130.34 248.76 L 130.73 246.57 L 131.12 244.73 L 131.52 245.32 L 131.91 244.58 L 132.30 243.36 L 132.69 242.49 L 133.08 240.91 L 133.47 239.69 L 133.86 238.60 L 134.25 237.41 L 134.64 238.70 L 135.03 238.67 L 135.42 238.15 L 135.81 237.99 L 136.20 237.13 L 136.59 236.61 L 136.98 236.23 L 137.38 235.75 L 137.77 234.62 L 138.16 233.85 L 138.55 233.20 L 138.94 232.46 L 139.33 231.92 L 139.72 231.27 L 140.11 230.59 L 140.50 229.94 L 140.89 231.75 L 141.28 232.23 L 141.67 232.24 L 142.06 232.59 L 142.45 232.24 L 142.84 232.25 L 143.23 232.38 L 143.62 232.42 L 144.02 231.81 L 144.41 231.55 L 144.80 231.43 L 145.19 231.21 L 145.58 231.17 L 145.97 231.05 L 146.36 230.89 L 146.75 230.75 L 147.14 229.95 L 147.53 229.51 L 147.92 229.19 L 148.31 228.78 L 148.70 228.56 L 149.09 228.25 L 149.48 227.90 L 149.88 227.57 L 150.27 227.42 L 150.66 227.17 L 151.05 226.89 L 151.44 226.64 L 151.83 226.33 L 152.22 226.05 L 152.61 225.78 L 153.00 225.50 L 153.39 227.69 L 153.78 228.55 L 154.17 228.93 L 154.56 229.67 L 154.95 229.70 L 155.34 230.08 L 155.73 230.59 L 156.12 231.01 L 156.52 230.78 L 156.91 230.90 L 157.30 231.16 L 157.69 231.31 L 158.08 231.66 L 158.47 231.92 L 158.86 232.13 L 159.25 232.38 L 159.64 231.96 L 160.03 231.89 L 160.42 231.95 L 160.81 231.92 L 161.20 232.08 L 161.59 232.15 L 161.98 232.17 L 162.38 232.23 L 162.77 232.46 L 163.16 232.59 L 163.55 232.69 L 163.94 232.81 L 164.33 232.88 L 164.72 232.98 L 165.11 233.09 L 165.50 233.19 L 165.89 232.63 L 166.28 232.43 L 166.67 232.35 L 167.06 232.18 L 167.45 232.20 L 167.84 232.13 L 168.23 232.02 L 168.62 231.93 L 169.02 232.02 L 169.41 232.01 L 169.80 231.97 L 170.19 231.96 L 170.58 231.89 L 170.97 231.85 L 171.36 231.82 L 171.75 231.78 L 172.14 231.92 L 172.53 231.97 L 172.92 231.98 L 173.31 232.01 L 173.70 232.00 L 174.09 232.01 L 174.48 232.03 L 174.88 232.04 L 175.27 232.01 L 175.66 232.00 L 176.05 232.00 L 176.44 231.99 L 176.83 232.00 L 177.22 232.00 L 177.61 232.00 L 178.00 232.00" fill="none" stroke="#a855f7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="28.0" y="180.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">таласић ψ</text>
+  <path d="M 232.00 86.00 L 520.00 86.00" fill="none" stroke="#94a3b8" stroke-width="0.7" stroke-linecap="round" stroke-opacity="0.5"/>
+  <path d="M 232.56 86.00 L 233.69 85.67 L 234.81 85.34 L 235.94 85.02 L 237.06 84.69 L 238.19 84.36 L 239.31 84.03 L 240.44 83.70 L 241.56 83.38 L 242.69 83.05 L 243.81 82.72 L 244.94 82.39 L 246.06 82.06 L 247.19 81.73 L 248.31 81.41 L 249.44 81.08 L 250.56 80.75 L 251.69 80.42 L 252.81 80.09 L 253.94 79.77 L 255.06 79.44 L 256.19 79.11 L 257.31 78.78 L 258.44 78.45 L 259.56 78.12 L 260.69 77.80 L 261.81 77.47 L 262.94 77.14 L 264.06 76.81 L 265.19 76.48 L 266.31 76.16 L 267.44 75.83 L 268.56 75.50 L 269.69 75.17 L 270.81 74.84 L 271.94 74.52 L 273.06 74.19 L 274.19 73.86 L 275.31 73.53 L 276.44 73.20 L 277.56 72.88 L 278.69 72.55 L 279.81 72.22 L 280.94 71.89 L 282.06 71.56 L 283.19 71.23 L 284.31 70.91 L 285.44 70.58 L 286.56 70.25 L 287.69 69.92 L 288.81 69.59 L 289.94 69.27 L 291.06 68.94 L 292.19 68.61 L 293.31 68.28 L 294.44 67.95 L 295.56 67.62 L 296.69 67.30 L 297.81 66.97 L 298.94 66.64 L 300.06 66.31 L 301.19 65.98 L 302.31 65.66 L 303.44 65.33 L 304.56 65.00 L 305.69 64.67 L 306.81 64.34 L 307.94 64.02 L 309.06 63.69 L 310.19 63.36 L 311.31 63.03 L 312.44 62.70 L 313.56 62.38 L 314.69 62.05 L 315.81 61.72 L 316.94 61.39 L 318.06 61.06" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 319.19 94.53 L 320.31 94.70 L 321.44 94.86 L 322.56 95.02 L 323.69 95.19 L 324.81 95.35 L 325.94 95.52 L 327.06 95.68 L 328.19 95.84 L 329.31 96.01 L 330.44 96.17 L 331.56 96.34 L 332.69 96.50 L 333.81 96.66 L 334.94 96.83 L 336.06 96.99 L 337.19 97.16 L 338.31 97.32 L 339.44 97.48 L 340.56 97.65 L 341.69 97.81 L 342.81 97.98 L 343.94 98.14 L 345.06 98.30 L 346.19 98.47 L 347.31 98.63 L 348.44 98.80 L 349.56 98.96 L 350.69 99.12 L 351.81 99.29 L 352.94 99.45 L 354.06 99.62 L 355.19 99.78 L 356.31 99.95 L 357.44 100.11 L 358.56 100.27 L 359.69 100.44 L 360.81 100.60 L 361.94 100.77 L 363.06 100.93 L 364.19 101.09 L 365.31 101.26 L 366.44 101.42 L 367.56 101.59 L 368.69 101.75 L 369.81 101.91 L 370.94 102.08 L 372.06 102.24 L 373.19 102.41 L 374.31 102.57 L 375.44 102.73 L 376.56 102.90 L 377.69 103.06 L 378.81 103.23 L 379.94 103.39 L 381.06 103.55 L 382.19 103.72 L 383.31 103.88 L 384.44 104.05 L 385.56 104.21 L 386.69 104.38 L 387.81 104.54 L 388.94 104.70 L 390.06 104.87 L 391.19 105.03 L 392.31 105.20 L 393.44 105.36 L 394.56 105.52 L 395.69 105.69 L 396.81 105.85 L 397.94 106.02 L 399.06 106.18 L 400.19 106.34 L 401.31 106.51 L 402.44 106.67 L 403.56 106.84 L 404.69 107.00 L 405.81 107.16 L 406.94 107.33 L 408.06 107.49 L 409.19 107.66 L 410.31 107.82 L 411.44 107.98 L 412.56 108.15 L 413.69 108.31 L 414.81 108.48 L 415.94 108.64 L 417.06 108.80 L 418.19 108.97 L 419.31 109.13 L 420.44 109.30 L 421.56 109.46 L 422.69 109.62 L 423.81 109.79 L 424.94 109.95 L 426.06 110.12 L 427.19 110.28 L 428.31 110.45 L 429.44 110.61 L 430.56 110.77 L 431.69 110.94 L 432.81 111.10 L 433.94 111.27 L 435.06 110.94 L 436.19 110.61 L 437.31 110.28 L 438.44 109.95 L 439.56 109.62 L 440.69 109.30 L 441.81 108.97 L 442.94 108.64 L 444.06 108.31 L 445.19 107.98 L 446.31 107.66 L 447.44 107.33 L 448.56 107.00 L 449.69 106.67 L 450.81 106.34 L 451.94 106.02 L 453.06 105.69 L 454.19 105.36 L 455.31 105.03 L 456.44 104.70 L 457.56 104.38 L 458.69 104.05 L 459.81 103.72 L 460.94 103.39 L 462.06 103.06 L 463.19 102.73 L 464.31 102.41 L 465.44 102.08 L 466.56 101.75 L 467.69 101.42 L 468.81 101.09 L 469.94 100.77 L 471.06 100.44 L 472.19 100.11 L 473.31 99.78 L 474.44 99.45 L 475.56 99.12 L 476.69 98.80 L 477.81 98.47 L 478.94 98.14 L 480.06 97.81 L 481.19 97.48 L 482.31 97.16 L 483.44 96.83 L 484.56 96.50 L 485.69 96.17 L 486.81 95.84 L 487.94 95.52 L 489.06 95.19 L 490.19 94.86 L 491.31 94.53 L 492.44 94.20 L 493.56 93.88 L 494.69 93.55 L 495.81 93.22 L 496.94 92.89 L 498.06 92.56 L 499.19 92.23 L 500.31 91.91 L 501.44 91.58 L 502.56 91.25 L 503.69 90.92 L 504.81 90.59 L 505.94 90.27 L 507.06 89.94 L 508.19 89.61 L 509.31 89.28 L 510.44 88.95 L 511.56 88.62 L 512.69 88.30 L 513.81 87.97 L 514.94 87.64 L 516.06 87.31 L 517.19 86.98 L 518.31 86.66 L 519.44 86.33" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="232.0" y="50.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">256 одбирака: праволинијски делови</text>
+  <path d="M 318.62 61.06 L 318.62 260.00" fill="none" stroke="#f472b6" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <path d="M 433.38 111.27 L 433.38 260.00" fill="none" stroke="#fbbf24" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <text x="323.6" y="65.1" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5">скок</text>
+  <text x="428.4" y="124.3" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">угао</text>
+  <text x="226.0" y="147.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">2</text>
+  <rect x="232.00" y="130.00" width="288.00" height="22.00" fill="none" stroke="#94a3b8" stroke-width="0.6" stroke-opacity="0.5"/>
+  <rect x="316.38" y="131.00" width="2.25" height="20.00" fill="#f472b6" fill-opacity="0.749" stroke="none"/>
+  <rect x="318.62" y="131.00" width="2.25" height="20.00" fill="#f472b6" fill-opacity="0.440" stroke="none"/>
+  <rect x="433.38" y="131.00" width="2.25" height="20.00" fill="#fbbf24" fill-opacity="0.081" stroke="none"/>
+  <text x="226.0" y="173.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">4</text>
+  <rect x="232.00" y="156.00" width="288.00" height="22.00" fill="none" stroke="#94a3b8" stroke-width="0.6" stroke-opacity="0.5"/>
+  <rect x="311.88" y="157.00" width="4.50" height="20.00" fill="#f472b6" fill-opacity="0.331" stroke="none"/>
+  <rect x="316.38" y="157.00" width="4.50" height="20.00" fill="#f472b6" fill-opacity="0.412" stroke="none"/>
+  <rect x="320.88" y="157.00" width="4.50" height="20.00" fill="#f472b6" fill-opacity="0.329" stroke="none"/>
+  <rect x="428.88" y="157.00" width="4.50" height="20.00" fill="#fbbf24" fill-opacity="0.036" stroke="none"/>
+  <rect x="433.38" y="157.00" width="4.50" height="20.00" fill="#fbbf24" fill-opacity="0.144" stroke="none"/>
+  <text x="226.0" y="199.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">8</text>
+  <rect x="232.00" y="182.00" width="288.00" height="22.00" fill="none" stroke="#94a3b8" stroke-width="0.6" stroke-opacity="0.5"/>
+  <rect x="302.88" y="183.00" width="9.00" height="20.00" fill="#f472b6" fill-opacity="0.146" stroke="none"/>
+  <rect x="311.88" y="183.00" width="9.00" height="20.00" fill="#f472b6" fill-opacity="0.979" stroke="none"/>
+  <rect x="320.88" y="183.00" width="9.00" height="20.00" fill="#f472b6" fill-opacity="0.627" stroke="none"/>
+  <rect x="419.88" y="183.00" width="9.00" height="20.00" fill="#fbbf24" fill-opacity="0.016" stroke="none"/>
+  <rect x="428.88" y="183.00" width="9.00" height="20.00" fill="#fbbf24" fill-opacity="0.285" stroke="none"/>
+  <rect x="437.88" y="183.00" width="9.00" height="20.00" fill="#fbbf24" fill-opacity="0.108" stroke="none"/>
+  <text x="226.0" y="225.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">16</text>
+  <rect x="232.00" y="208.00" width="288.00" height="22.00" fill="none" stroke="#94a3b8" stroke-width="0.6" stroke-opacity="0.5"/>
+  <rect x="284.88" y="209.00" width="18.00" height="20.00" fill="#f472b6" fill-opacity="0.064" stroke="none"/>
+  <rect x="302.88" y="209.00" width="18.00" height="20.00" fill="#f472b6" fill-opacity="1.000" stroke="none"/>
+  <rect x="320.88" y="209.00" width="18.00" height="20.00" fill="#f472b6" fill-opacity="0.823" stroke="none"/>
+  <rect x="410.88" y="209.00" width="18.00" height="20.00" fill="#fbbf24" fill-opacity="0.125" stroke="none"/>
+  <rect x="428.88" y="209.00" width="18.00" height="20.00" fill="#fbbf24" fill-opacity="0.434" stroke="none"/>
+  <rect x="446.88" y="209.00" width="18.00" height="20.00" fill="#fbbf24" fill-opacity="0.081" stroke="none"/>
+  <text x="226.0" y="251.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">32</text>
+  <rect x="232.00" y="234.00" width="288.00" height="22.00" fill="none" stroke="#94a3b8" stroke-width="0.6" stroke-opacity="0.5"/>
+  <rect x="266.88" y="235.00" width="36.00" height="20.00" fill="#f472b6" fill-opacity="0.443" stroke="none"/>
+  <rect x="302.88" y="235.00" width="36.00" height="20.00" fill="#f472b6" fill-opacity="0.983" stroke="none"/>
+  <rect x="338.88" y="235.00" width="36.00" height="20.00" fill="#f472b6" fill-opacity="0.615" stroke="none"/>
+  <rect x="374.88" y="235.00" width="36.00" height="20.00" fill="#fbbf24" fill-opacity="0.055" stroke="none"/>
+  <rect x="410.88" y="235.00" width="36.00" height="20.00" fill="#fbbf24" fill-opacity="0.550" stroke="none"/>
+  <rect x="446.88" y="235.00" width="36.00" height="20.00" fill="#fbbf24" fill-opacity="0.341" stroke="none"/>
+  <text x="226.0" y="124.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">скала</text>
+  <text x="270.0" y="302.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">коефицијенти: 222 од 248 су нула; остали стоје изнад скока и угла</text>
+</svg>
+</div>
+
+Лево: функција скалирања $\varphi$ и таласић $\psi$ Добеши са четири коефицијента, израчунати у тачкама $\frac{i}{128}$ каскадним алгоритмом, и Харова кутија испрекидано. Десно: сигнал од $256$ одбирака са скоком и углом, и његови коефицијенти на пет скала, светлији када су већи. Од $248$ коефицијената $222$ се анулирају; остали стоје у два конуса изнад скока и изнад угла, који се шире са скалом јер се шире и таласићи. Харове разлике првог корака истог сигнала све су различите од нуле, јер Харов таласић види нагиб.
+
+За мексички шешир конус се може израчунати. Трансформација јединичног скока у $0$ је $W f(a, b) = \sqrt a\,\frac{b}{a}\,e^{-b^2/(2a^2)}$: она је највећа у $b = \pm a$, где је једнака $\sqrt{a}\,e^{-1/2}$, то јест $0.607$, $0.303$, $0.152$ за $a = 1, \frac14, \frac{1}{16}$, закон $a^{\alpha + 1/2}$ са $\alpha = 0$. На растојању $b = 5a$ она је само $5e^{-12.5}\sqrt a = 1.9 \cdot 10^{-5}\sqrt a$.
+
+> 💡 **Интуиција**: пратите велике коефицијенте низ скале и они показују на сингуларитет, као микроскоп који се изоштрава окретањем једног дугмета. Брзина којом се успут смањују је Хелдеров експонент у тој тачки.
+
+### В. Случајне путање
+Интегралите Харове функције и оне постају шатори, Шаудерове (Schauder) функције. Левијева (Lévy) конструкција Брауновог (Brown) кретања је ред по тим шаторима са независним Гаусовим коефицијентима; шатор нивоа $j$ има висину $2^{-j/2 - 1}$, и из те величине следе Хелдерови експоненти путања мањи од $\frac12$. То су путање димензије два из [лекције](fractals.html), §5.Б, које носе интеграл по путањама у имагинарном времену ([лекција](qm_paths_semiclassics.html), §1.Б).
+
+---
+
+## 🌌 7. Паралеле у физици
+
+* **Ренормализациона група.** Вилсонова (Wilson) идеја је да се уклањају степени слободе једног по једног опсега скала и да се оно што остане поново скалира. У [лекцији](qm_photons_qed_rg.html), §4.Д, пресликавање $R_\rho$ уклања фотоне са енергијама у $[\rho, 1]$ и растеже $[0, \rho]$ назад на $[0, 1]$, и $R_{\rho_1}R_{\rho_2} = R_{\rho_1\rho_2}$. Пирамида из §3.А има исти облик: одвојите једну октаву детаља, преполовите број одбирака, поновите. То је паралела структуре, а не једна теорема: пирамида је линеарна и не губи ништа, док је ренормализационо пресликавање нелинеарно и проучава се преко својих непокретних тачака.
+* **Кохерентна стања.** Габорови градивни елементи $g(t - b)\,e^{i\omega t}$ су кохерентна стања из [лекције](qm_foundations.html), §5.Б: Гаусове функције померене у положају и у импулсу, са једнакошћу у Хајзенберговој (Heisenberg) релацији. Они су орбита једне функције под групом помераја у времену и фреквенцији. Таласићи су орбита једне функције под групом $ax + b$, а рад Гросмана и Морлеа говори управо о тој репрезентацији те групе.
+* **Таласни пакети.** Честица се описује пакетом, таласом са местом; слободни пакет из [лекције](fourier_series_transform.html) шири се јер његове фреквенције путују различитим брзинама. Жан Морле (Jean Morlet), геофизичар у нафтној компанији Elf Aquitaine, срео је исте објекте као одјеке: кратак импулс послат у тло враћа се као поворка померених и растегнутих копија самог себе, а трансформација из §5 разврстава их по дубини и скали.
+
+У софтверу је иста пирамида, са филтрима сродним онима из §4.Б, трансформација унутар стандарда за слике JPEG 2000; теорија кодирања која следи после ње не обрађује се у овој књизи.
+
+## 📜 8. Кратка историја
+Систем Алфреда Хара (Alfréd Haar) потиче из његове тезе код Хилберта (Hilbert), штампане 1910. Денис Габор је предложио Гаусове прозоре 1946. Жан Морле је увео таласиће сталног облика за сеизмичке сигнале, и са физичарем Алексом Гросманом (Alex Grossmann) дао је трансформацији и њеној инверзији математички облик 1984. Године 1985. Ив Мејер је у њиховој формули препознао идентитет који је раније нашао Алберто Калдерон (Alberto Calderón), и до 1986. конструисао је глатку ортонормирану базу таласића. У јесен 1986. Стефан Мала и Мејер нашли су вишерезолуцијску анализу иза таквих база; Малаови радови са њом и са пирамидалним алгоритмом штампани су 1989, а таласићи Ингрид Добеши са компактним носачем 1988. Мејер је добио Абелову награду за 2017. за свој удео у овој теорији.
+
+## ✅ 9. Шта Lean проверава
+Датотека [`Wavelets.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Wavelets.lean) садржи дефиниције ове странице и горе именована тврђења. Три од њих:
+
+```lean
+theorem haar_step_energy (x : ℕ → ℝ) (n : ℕ) :
+    ∑ k ∈ range n, avg x k ^ 2 + ∑ k ∈ range n, diff x k ^ 2 = ∑ i ∈ range (2 * n), x i ^ 2
+
+theorem haar_orthonormal (j k j' k' : ℤ) :
+    ∫ x, haar j k x * haar j' k' x = if j = j' ∧ k = k' then 1 else 0
+
+theorem daubechies_unique (c0 c1 c2 c3 : ℝ)
+    (hsum : c0 + c1 + c2 + c3 = 2) (hm0 : c0 - c1 + c2 - c3 = 0)
+    (hm1 : -c1 + 2 * c2 - 3 * c3 = 0) (hen : c0 ^ 2 + c1 ^ 2 + c2 ^ 2 + c3 ^ 2 = 2) :
+    (c0 = (1 + √3) / 4 ∧ c1 = (3 + √3) / 4 ∧ c2 = (3 - √3) / 4 ∧ c3 = (1 - √3) / 4) ∨
+    (c0 = (1 - √3) / 4 ∧ c1 = (3 - √3) / 4 ∧ c2 = (3 + √3) / 4 ∧ c3 = (1 + √3) / 4)
+```
+
+Прво је Харов корак за сваку дужину; друго је ортонормираност свих Харових функција, са интегралом по целој правој; треће каже да услови из §4.Б имају тачно два решења. Решен пример са осам бројева, два идентитета филтара из §3.Б, вредности функције Добеши у целим и полуцелим бројевима, Хелдерова граница за Харове коефицијенте и интеграл нула мексичког шешира доказани су како су исказани.
+
+Доказано само делимично: Харова теорема (ортонормираност, не потпуност); за Добеши, особине четири броја, не постојање, непрекидност ни ортонормираност функције $\varphi$ коју они одређују; за хиперболичку раван, два алгебарска идентитета иза инваријантности и површина дијадске ћелије. Lean овде не проверава: формулу реконструкције из §5.Б и вредност $C_\psi = \pi$, трансформацију Гаусове функције у §5.В, обратну теорему из §6.А, експонент $0.55$, Левијеву конструкцију. Њих, и сваки број из примера, нумерички проверава скрипта фигура. Mathlib нема таласиће; дефиниције су оне из ове датотеке.
+
+## 📊 10. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Прозор (Габор) | $\sigma_t\,\sigma_\omega \ge \frac12$ | један облик кутије за све фреквенције |
+| Харов корак | $s_k = \frac{x_{2k} + x_{2k+1}}{\sqrt2}$, $d_k = \frac{x_{2k} - x_{2k+1}}{\sqrt2}$ | ортогоналан, инвертибилан, локалан |
+| Харова база | $\psi_{j,k}(x) = 2^{j/2}\psi(2^jx - k)$ | један брег на свим скалама и местима |
+| Пирамида | $\frac{N}{2} + \frac{N}{4} + \dots + 1 = N - 1$ | цена сразмерна $N$ |
+| Два филтра | $H(z)H(z^{-1}) + G(z)G(z^{-1}) = 2$ | два канала деле снагу |
+| Једначина скалирања | $\varphi(x) = \sqrt2\sum_k h_k\,\varphi(2x - k)$ | функција састављена од сопствених половина |
+| Добеши, $p = 2$ | $\sqrt2\,h = \frac14\left(1 + \sqrt3, 3 + \sqrt3, 3 - \sqrt3, 1 - \sqrt3\right)$ | слеп за праве линије |
+| Непрекидна трансформација | $W f(a, b) = \int f\,\psi_{a,b}\,dx$ | функција на хиперболичкој равни |
+| Инваријантна површина | $\frac{da\,db}{a^2}$ | свака дијадска ћелија има површину $1$ |
+| Допустивост | $C_\psi = \int_0^\infty \lvert\hat\psi\rvert^2\,\frac{d\omega}{\omega} < \infty$ | таласић осцилује; $f$ се реконструише |
+| Мексички шешир | $(1 - x^2)e^{-x^2/2}$, $C_\psi = \pi$ | минус други извод Гаусове функције |
+| Глаткост | $\lvert W f(a, b)\rvert \le C\,a^{\alpha + 1/2}$ | опадање је Хелдеров експонент |
+
+## 🧪 11. Проверите разумевање
+* Примените Харову пирамиду на $(3, 1, 4, 4)$ и проверите енергију. — *Корак 1: просеци $2\sqrt2, 4\sqrt2$, разлике $\sqrt2, 0$. Корак 2: просек $6$, разлика $-2$. Енергија: $9 + 1 + 16 + 16 = 42 = 36 + 4 + 2 + 0$; средња вредност је $\frac{6}{\sqrt4} = 3$.*
+* Зашто је $\int\psi_{0,0}\,\psi_{1,1}\,dx = 0$ за Харове функције? — *$\psi_{1,1} = \sqrt2\,\psi(2x - 1)$ живи на $\left[\frac12, 1\right)$, где је $\psi_{0,0} = -1$; интеграл је $-\sqrt2\int\psi(2x - 1)\,dx = 0$, јер таласић има интеграл нула.*
+* Колико парова пирамида обради за $N = 2^{20}$ одбирака, и како се то пореди са $N\log_2 N$? — *$N - 1 = 1\,048\,575$ наспрам $20\,971\,520$: двадесет пута мање.*
+* Проверите са три децимале да бројеви Добеши $c = (0.683, 1.183, 0.317, -0.183)$ имају збир $2$ и да су ортогонални на свој померај за два. — *$0.683 + 1.183 + 0.317 - 0.183 = 2.000$; $c_0c_2 + c_1c_3 = 0.2165 - 0.2165 = 0$.*
+* Израчунајте хиперболичку површину $\int\!\!\int\frac{da\,db}{a^2}$ ћелије $\frac18 \le a \le \frac14$, $0 \le b \le \frac14$. — *$\frac14\left(8 - 4\right) = 1$, као за сваку дијадску ћелију.*
+* Функција је Хелдерова са експонентом $\frac13$. За који фактор се граница њених Харових коефицијената смањује од нивоа $j$ до нивоа $j + 3$? — *За $2^{-3\left(\frac13 + \frac12\right)} = 2^{-5/2} = 0.177$.*
+
+> 🔷 **У Lean-у**: Mathlib има појмове на којима ова страница стоји: ортонормирану фамилију ([`Orthonormal`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Orthonormal.html#Orthonormal)) и Хилбертову базу ([`HilbertBasis`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/l2Space.html#HilbertBasis)), промену скале у интегралу по правој ([`MeasureTheory.Measure.integral_comp_mul_left`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Measure/Haar/NormedSpace.html#MeasureTheory.Measure.integral_comp_mul_left)), Хелдерова пресликавања ([`HolderWith`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/MetricSpace/Holder.html#HolderWith)) и Гаусов интеграл ([`integral_gaussian`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gaussian/GaussianIntegral.html#integral_gaussian)). Још није у Mathlib-у: таласићи, Харова база простора $L^2(\mathbb{R})$ („Haar“ у Mathlib-у је Харова мера групе), вишерезолуцијска анализа, непрекидна таласићна трансформација са својом формулом реконструкције. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Фуријеови редови и Фуријеова трансформација](fourier_series_transform.html) (Планшерел, релација неодређености, Гаусова функција) · [Дискретна Фуријеова трансформација, FFT и одабирање](discrete_fourier_fft.html) (филтри, преклапање спектра, цена $N\log_2 N$) · [Лапласова и Z-трансформација](laplace_z_transforms.html) (Z-трансформација филтра) · [Фрактали и димензија](fractals.html) (Хелдеров експонент, самосличност) · [Поенкареови модели: четири карте](poincare_curves.html) (полураван и њена кретања) · [Фотони, QED и ренормализација](qm_photons_qed_rg.html) (један по један опсег скала) · [Основе: стања и динамика](qm_foundations.html) (кохерентна стања) · [Интеграли по путањама и семикласика](qm_paths_semiclassics.html) (Браунове путање)
+
+> 📚 **Извори**: A. Haar, *Zur Theorie der orthogonalen Funktionensysteme*, Mathematische Annalen 69 (1910), 331–371 · D. Gabor, *Theory of communication*, Journal of the Institution of Electrical Engineers 93, Part III (1946), 429–457 · A. Grossmann, J. Morlet, *Decomposition of Hardy functions into square integrable wavelets of constant shape*, SIAM Journal on Mathematical Analysis 15 (1984), 723–736 · I. Daubechies, *Orthonormal bases of compactly supported wavelets*, Communications on Pure and Applied Mathematics 41 (1988), 909–996 · S. Mallat, *A theory for multiresolution signal decomposition: the wavelet representation*, IEEE Transactions on Pattern Analysis and Machine Intelligence 11 (1989), 674–693 · S. Mallat, *Multiresolution approximations and wavelet orthonormal bases of* $L^2(\mathbb{R})$, Transactions of the American Mathematical Society 315 (1989), 69–87 · I. Daubechies, *Ten Lectures on Wavelets*, SIAM, Philadelphia, 1992 · S. Mallat, *A Wavelet Tour of Signal Processing*, Academic Press, 1998
+</script>
+
+</body>
+</html>

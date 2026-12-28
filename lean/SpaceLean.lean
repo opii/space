@@ -39,3 +39,6 @@ import SpaceLean.Stability
 import SpaceLean.Transforms
 import SpaceLean.NormalModes
 import SpaceLean.ReferencePoints
+import SpaceLean.Fourier
+import SpaceLean.DiscreteFourier
+import SpaceLean.Wavelets
