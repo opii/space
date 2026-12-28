@@ -21,6 +21,7 @@ import SpaceLean.Bundles
 import SpaceLean.Lorentz
 import SpaceLean.Stability
 import SpaceLean.Transforms
+import SpaceLean.NormalModes
 
 /-!
 # Reference Points: the statements of the spine on which the physics hangs (lesson `bridges_map`, the Bridge)
@@ -63,6 +64,7 @@ Mathlib has no absolute plane, no curvature of a metric and no parallel transpor
 | `longest-path` · The straight timelike path is the longest | `lorentzian_geometry` | Lean, formula | `RP_longest_path` |
 | `spectral-theorem` · A self-adjoint operator has an orthonormal basis of eigenvectors | `normal_forms_jordan_schur` | Lean | `RP_spectral_theorem` |
 | `exponential-solution` · The exponential is the one solution of a linear system | `linear_systems_matrix_exponential` | Lean | `RP_exponential_solution` |
+| `normal-modes` · A pair of forms has a basis of normal modes | `normal_modes_small_oscillations` | Lean | `RP_normal_modes` |
 | `lyapunov-fence` · A function that does not grow along the flow fences the equilibrium | `lyapunov_stability` | Lean | `RP_lyapunov_fence` |
 | `resolvent-laplace` · The resolvent is the Laplace transform of the propagator | `laplace_z_transforms` | Lean, formula | `RP_resolvent_laplace` |
 | `winding-integral` · The integral of dz/z counts windings | `logarithm_inverse_exponential` | Lean | `RP_winding_integral` |
@@ -412,7 +414,7 @@ theorem RP_gauss_bonnet_disc :
   ⟨fun _ _ hα hβ h => GaussBonnet.area_one_ideal hα hβ h, GaussBonnet.triangle_from_ideal,
     fun _ _ _ _ _ h => GaussBonnet.girard h⟩
 
-/-- Companion of 06.1: the discs of the radius `r` in the three geometries of the constant
+/-- Companion of `gauss-bonnet-disc`: the discs of the radius `r` in the three geometries of the constant
 curvature `1`, `0`, `-1`. The curvature inside, `K` times the area, and the turning of the rim,
 its geodesic curvature `cot r`, `1/r`, `coth r` times its length, add up to `2π`. -/
 theorem RP_gauss_bonnet_disc_discs (r : ℝ) :
@@ -421,7 +423,7 @@ theorem RP_gauss_bonnet_disc_discs (r : ℝ) :
     (sinh r ≠ 0 → -1 * (2 * π * (cosh r - 1)) + cosh r / sinh r * (2 * π * sinh r) = 2 * π) :=
   ⟨GaussBonnet.disc_sphere r, GaussBonnet.disc_plane r, GaussBonnet.disc_hyperbolic r⟩
 
-/-- Companion of 06.1: Gauss's proof for a geodesic triangle with a vertex at the pole of geodesic
+/-- Companion of `gauss-bonnet-disc`: Gauss's proof for a geodesic triangle with a vertex at the pole of geodesic
 polar coordinates `ds² = dr² + f² dθ²`. Given Jacobi's equation `f_rr = -K f` with `f_r = 1` at
 the pole along every ray, and the equation `dφ/dθ = -f_r` of the geodesic side `r = ρ(θ)`, the
 curvature inside is the excess `α + β + γ - π` of the angles. -/
@@ -473,7 +475,7 @@ theorem RP_euler_gluing :
     Surfaces.cover_chi⟩
 
 open Surfaces in
-/-- Companion of 10.1: the count on the words of the lesson, evaluated by Lean's kernel. The torus
+/-- Companion of `euler-gluing`: the count on the words of the lesson, evaluated by Lean's kernel. The torus
 `a b a⁻¹ b⁻¹` and the Klein bottle `a b a b⁻¹` have one vertex and `χ = 0`, the projective plane
 `a b a b` has two vertices and `χ = 1`, and only the torus is orientable. The two sides of Dyck's
 relation, `a a b b c c` and `a b a⁻¹ b⁻¹ c c`, have `χ = -1` and are not orientable. -/
@@ -499,7 +501,7 @@ theorem RP_holder_dimension {X Y : Type*} [EMetricSpace X] [EMetricSpace Y] {C r
     {s : Set X} (h : HolderOnWith C r f s) (hr : 0 < r) : dimH (f '' s) ≤ dimH s / r :=
   Dimension.holder_dim_le h hr
 
-/-- Companion of 05.1 for curves: a map of the segment `[0, 1]` to the plane that is Hölder with
+/-- Companion of `holder-dimension` for curves: a map of the segment `[0, 1]` to the plane that is Hölder with
 the exponent `r` and whose image has an interior point has `r ≤ 1/2`. No curve fills a piece of
 the plane with a larger exponent. -/
 theorem RP_holder_dimension_curve {C r : ℝ≥0} {f : ℝ → ℝ × ℝ} (h : HolderOnWith C r f (Set.Icc 0 1))
@@ -579,7 +581,7 @@ theorem RP_ricci_einstein (lam t : ℝ) :
     (lam ≠ 0 → 1 - 2 * lam * (1 / (2 * lam)) = 0) :=
   ⟨RicciFlow.einstein_scale lam t, RicciFlow.einstein_life lam⟩
 
-/-- Companion of 08.1: the round sphere `Sⁿ` of the radius `r₀`, where `λ = (n - 1)/r₀²`. Its
+/-- Companion of `ricci-einstein`: the round sphere `Sⁿ` of the radius `r₀`, where `λ = (n - 1)/r₀²`. Its
 squared radius is `r₀² - 2(n - 1)t`, and it is gone at `r₀²/(2(n - 1))`. -/
 theorem RP_ricci_einstein_sphere (n r0 t : ℝ) :
     HasDerivAt (fun s : ℝ => r0 ^ 2 - 2 * (n - 1) * s) (-2 * (n - 1)) t ∧
@@ -596,13 +598,13 @@ theorem RP_spectral_theorem {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix 
       A = U * diagonal (fun i => (d i : ℂ)) * star U :=
   NormalForms.spectral_hermitian A hA
 
-/-- Companion of 68.1, the real case: a symmetric real matrix is `U D Uᵀ` with `U` orthogonal
+/-- Companion of `spectral-theorem`, the real case: a symmetric real matrix is `U D Uᵀ` with `U` orthogonal
 (principal axes, normal modes). -/
 theorem RP_spectral_theorem_real {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) (hA : A.IsSymm) :
     ∃ U : Matrix n n ℝ, U ∈ Matrix.orthogonalGroup n ℝ ∧ ∃ d : n → ℝ, A = U * diagonal d * Uᵀ :=
   NormalForms.spectral_symmetric A hA
 
-/-- Companion of 68.1, the widest case: a normal matrix (`A A* = A* A`) is unitarily diagonal, by
+/-- Companion of `spectral-theorem`, the widest case: a normal matrix (`A A* = A* A`) is unitarily diagonal, by
 Schur's theorem, which is proved in `NormalForms.lean` in every dimension. -/
 theorem RP_spectral_theorem_normal (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ) (hA : A * Aᴴ = Aᴴ * A) :
     ∃ U : Matrix (Fin n) (Fin n) ℂ, star U * U = 1 ∧ ∀ i j, i ≠ j → (star U * A * U) i j = 0 :=
@@ -619,7 +621,7 @@ theorem RP_exponential_solution {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra 
     ∀ Y : ℝ → 𝔸, (∀ t, HasDerivAt Y (A * Y t) t) → Y 0 = 1 → ∀ t, Y t = NormedSpace.exp (t • A) :=
   ⟨MatrixExp.exp_solves A, by simp, fun Y hY h0 t => MatrixExp.exp_unique A Y hY h0 t⟩
 
-/-- Companion of 69.1, for vectors: `y' = A y` has the one solution `y(t) = e^{tA} y(0)`. -/
+/-- Companion of `exponential-solution`, for vectors: `y' = A y` has the one solution `y(t) = e^{tA} y(0)`. -/
 theorem RP_exponential_solution_vector {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     (A : E →L[ℝ] E) (y0 : E) :
     (∀ t : ℝ, HasDerivAt (fun u : ℝ => NormedSpace.exp (u • A) y0)
@@ -629,13 +631,13 @@ theorem RP_exponential_solution_vector {E : Type*} [NormedAddCommGroup E] [Norme
   ⟨MatrixExp.exp_solves_vector A y0, fun y hy h0 t => h0 ▸ MatrixExp.exp_unique_vector A y hy t⟩
 
 open scoped Matrix.Norms.Operator in
-/-- Companion of 69.1, Liouville's formula: `det e^{A} = e^{tr A}` for every real square matrix. -/
+/-- Companion of `exponential-solution`, Liouville's formula: `det e^{A} = e^{tr A}` for every real square matrix. -/
 theorem RP_exponential_solution_liouville {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) :
     (NormedSpace.exp A).det = Real.exp A.trace :=
   MatrixExp.det_exp A
 
 open scoped Matrix.Norms.Operator in
-/-- Companion of 69.1, the plane: for a real `2 × 2` matrix of trace zero,
+/-- Companion of `exponential-solution`, the plane: for a real `2 × 2` matrix of trace zero,
 `e^{tA} = c(t) 1 + s(t) A` with `s' = c`, `c' = -(det A) s`: rotation, shear or boost by the sign
 of the determinant, the three geometries of constant curvature. -/
 theorem RP_exponential_solution_plane (A : Matrix (Fin 2) (Fin 2) ℝ) (hA : A.trace = 0)
@@ -657,7 +659,7 @@ theorem RP_winding_integral (γ γ' : ℝ → ℂ) (hγ : ∀ t, HasDerivAt γ (
   ⟨fun t => Logarithm.lift_log γ γ' hγ hc h0 a t,
     fun hab => Logarithm.winding_integer γ γ' hγ hc h0 a b hab⟩
 
-/-- Companion of 70.1: the circle about `c` run `n` times gives exactly `n`, and one turn of a
+/-- Companion of `winding-integral`: the circle about `c` run `n` times gives exactly `n`, and one turn of a
 circle sees a pole inside it and not one outside. -/
 theorem RP_winding_integral_circle (c w : ℂ) {R : ℝ} (hR : 0 < R) (n : ℤ) :
     (∫ θ in (0:ℝ)..2 * Real.pi * n, (R * Complex.exp (θ * Complex.I) * Complex.I) /
@@ -667,7 +669,7 @@ theorem RP_winding_integral_circle (c w : ℂ) {R : ℝ} (hR : 0 < R) (n : ℤ) 
   ⟨Logarithm.winding_circle c hR.ne' n, fun hw => Logarithm.circle_inside hw,
     fun hw => Logarithm.circle_outside hR.le hw⟩
 
-/-- Companion of 70.1: every logarithm of `z ≠ 0` differs from the principal one by a multiple
+/-- Companion of `winding-integral`: every logarithm of `z ≠ 0` differs from the principal one by a multiple
 of `2πi`. -/
 theorem RP_winding_integral_values {z : ℂ} (hz : z ≠ 0) (w : ℂ) :
     Complex.exp w = z ↔ ∃ n : ℤ, w = Complex.log z + n * (2 * Real.pi * Complex.I) :=
@@ -718,14 +720,14 @@ theorem RP_stokes (P Q : ℝ × ℝ → ℝ) (P' Q' : ℝ × ℝ → ℝ × ℝ 
   Manifolds.green P Q P' Q' a₁ a₂ b₁ b₂ hP hQ hi
 
 open scoped ContDiff in
-/-- Companion of 65.1: `d ∘ d = 0` for a smooth form on `ℝⁿ`, the reason why the boundary of a
+/-- Companion of `stokes`: `d ∘ d = 0` for a smooth form on `ℝⁿ`, the reason why the boundary of a
 boundary carries nothing. -/
 theorem RP_stokes_closed {n k : ℕ}
     (η : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) [⋀^Fin k]→L[ℝ] ℝ)
     (h : ContDiff ℝ ∞ η) : extDeriv (extDeriv η) = 0 :=
   Manifolds.d_squared_zero η h
 
-/-- Companion of 65.1, the example: for `ω = -y dx + x dy` on `[0, a] × [0, b]` both sides are
+/-- Companion of `stokes`, the example: for `ω = -y dx + x dy` on `[0, a] × [0, b]` both sides are
 twice the area. -/
 theorem RP_stokes_rotation (a b : ℝ) :
     (∫ _x in (0 : ℝ)..a, -(0 : ℝ)) + (∫ _y in (0 : ℝ)..b, a) - (∫ _x in (0 : ℝ)..a, -b)
@@ -752,13 +754,13 @@ theorem RP_small_loop :
       fderiv ℝ (fderiv ℝ χ) p (1, 0) (0, 1) - fderiv ℝ (fderiv ℝ χ) p (0, 1) (1, 0) = 0) :=
   ⟨Bundles.rectangle_holonomy, Bundles.rectangle_flux, Bundles.gauge_invariance⟩
 
-/-- Companion of 66.1: two steps in two orders differ, to the second order, by the commutator. -/
+/-- Companion of `small-loop`: two steps in two orders differ, to the second order, by the commutator. -/
 theorem RP_small_loop_commutator {R : Type*} [Ring R] (A B : R) :
     (1 + A) * (1 + B) - (1 + B) * (1 + A) = A * B - B * A :=
   Bundles.steps_commutator A B
 
 open scoped Matrix.Norms.Operator in
-/-- Companion of 66.1, the sphere: one lap around the parallel of colatitude `θ` is the rotation
+/-- Companion of `small-loop`, the sphere: one lap around the parallel of colatitude `θ` is the rotation
 by `2π (1 - cos θ)`, the area of the cap. -/
 theorem RP_small_loop_latitude (θ : ℝ) :
     NormedSpace.exp ((2 * π) • (cos θ • !![(0:ℝ), 1; -1, 0])) =
@@ -780,12 +782,33 @@ theorem RP_longest_path {u v : Fin 2 → ℝ} (hu : Lorentz.Future u) (hv : Lore
     Lorentz.tau u + Lorentz.tau v ≤ Lorentz.tau (u + v) :=
   ⟨Lorentz.future_add hu hv, Lorentz.cauchy_schwarz_reversed u v, Lorentz.triangle_reversed hu hv⟩
 
-/-- Companion of 67.1: the same two inequalities in `ℝ^{1,3}`. -/
+/-- Companion of `longest-path`: the same two inequalities in `ℝ^{1,3}`. -/
 theorem RP_longest_path_four {u v : Fin 4 → ℝ} (hu : 0 < Lorentz.form4 u u) (hu0 : 0 < u 0)
     (hv : 0 < Lorentz.form4 v v) (hv0 : 0 < v 0) :
     Lorentz.form4 u u * Lorentz.form4 v v ≤ Lorentz.form4 u v ^ 2 ∧
     Lorentz.tau4 u + Lorentz.tau4 v ≤ Lorentz.tau4 (u + v) :=
   ⟨Lorentz.cauchy_schwarz_reversed4 u v hu hv, Lorentz.triangle_reversed4 hu hu0 hv hv0⟩
+
+/-! ## `normal-modes` · A pair of forms has a basis of normal modes -/
+
+/-- **Reference Point `normal-modes`** (Lean). Let `M` and `K` be real symmetric matrices of any order, `M`
+positive definite. Then there are a matrix `A`, whose columns are the modes, and numbers `d`, the
+squares of the frequencies, with `Aᵀ M A = 1` (the modes are orthonormal for `M`),
+`Aᵀ K A = diag d` and `K A = M A diag d` (every column solves `K a = d M a`). -/
+theorem RP_normal_modes {n : Type*} [Fintype n] [DecidableEq n] (M K : Matrix n n ℝ) (hM : M.IsSymm)
+    (hK : K.IsSymm) (hpos : ∀ x : n → ℝ, x ≠ 0 → 0 < x ⬝ᵥ M *ᵥ x) :
+    ∃ A : Matrix n n ℝ, ∃ d : n → ℝ,
+      Aᵀ * M * A = 1 ∧ Aᵀ * K * A = diagonal d ∧ K * A = M * A * diagonal d :=
+  NormalModes.pair_of_forms M K hM hK hpos
+
+/-- Companion of `normal-modes`, the motion: a mode `K a = ω² M a` gives the solution `cos(ω t) a` of
+`M q'' + K q = 0`. -/
+theorem RP_normal_modes_solution {n : Type*} [Fintype n] (M K : Matrix n n ℝ) (a : n → ℝ) (ω : ℝ)
+    (h : K *ᵥ a = (ω ^ 2) • (M *ᵥ a)) (t : ℝ) :
+    HasDerivAt (fun s : ℝ => Real.cos (ω * s) • a) ((-(ω * Real.sin (ω * t))) • a) t ∧
+    HasDerivAt (fun s : ℝ => (-(ω * Real.sin (ω * s))) • a) ((-(ω ^ 2 * Real.cos (ω * t))) • a) t ∧
+    M *ᵥ ((-(ω ^ 2 * Real.cos (ω * t))) • a) + K *ᵥ (Real.cos (ω * t) • a) = 0 :=
+  NormalModes.mode_solves M K a ω h t
 
 /-! ## `lyapunov-fence` · A function that does not grow along the flow fences the equilibrium -/
 

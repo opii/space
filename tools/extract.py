@@ -14,6 +14,8 @@ SR = re.compile(r'<script type="text/markdown" data-lang="sr">\n(.*?)</script>',
 for lang in ('en', 'sr'):
     (WORK / lang).mkdir(parents=True, exist_ok=True)
 for f in sorted(ROOT.glob('*.html')):
+    if '<meta name="space-redirect"' in f.read_text(encoding='utf-8'):   # a stub of tools/redirects.py
+        continue
     text = f.read_text(encoding='utf-8')
     en = EN.search(text)
     assert en, f'{f.name}: no English Markdown block'

@@ -4,7 +4,8 @@ Small oscillations and normal modes (lesson `normal_modes_small_oscillations`).
 * **The pair of forms.** A mode `K a = ω² M a` gives the solution `cos(ω t) a` of `M q'' + K q = 0`
   (`mode_solves`); modes of different eigenvalues are `M`-orthogonal (`modes_orthogonal`); the
   mass-weighted matrix `D = M^{-1/2} K M^{-1/2}` is symmetric, has the same modes and is orthogonally
-  diagonal (`massWeighted_symm`, `massWeighted_mode`, `massWeighted_spectral`).
+  diagonal (`massWeighted_symm`, `massWeighted_mode`, `massWeighted_spectral`); for any positive
+  definite `M` the basis of modes exists (`pair_of_forms`).
 * **Rayleigh's quotient.** Its value at a mode (`rayleigh_mode`), no term of the first order at a
   mode (`rayleigh_stationary`), the bounds in modal coordinates (`rayleigh_lower`, `rayleigh_upper`),
   monotonicity in the stiffness and in the mass (`rayleigh_stiffness`, `rayleigh_mass`), a trial vector
@@ -191,6 +192,78 @@ theorem massWeighted_spectral [DecidableEq n] (m : n → ℝ) (K : Matrix n n �
     ∃ U : Matrix n n ℝ, U ∈ Matrix.orthogonalGroup n ℝ ∧ ∃ d : n → ℝ,
       massWeighted m K = U * Matrix.diagonal d * Uᵀ :=
   NormalForms.spectral_symmetric _ (massWeighted_symm m K hK)
+
+/-- **A pair of forms has a basis of modes.** Let `M` and `K` be real symmetric matrices and let `M`
+be positive definite (`0 < xᵀ M x` for `x ≠ 0`). Then there is a matrix `A` (its columns are the
+modes) and numbers `d` (the squares of the frequencies) with `Aᵀ M A = 1`, `Aᵀ K A = diag d` and
+`K A = M A diag d`. The proof uses the spectral theorem twice: once to take the square root of `M`
+away, once for the symmetric matrix that is left. No assumption that `M` is diagonal. -/
+theorem pair_of_forms [DecidableEq n] (M K : Matrix n n ℝ) (hM : M.IsSymm) (hK : K.IsSymm)
+    (hpos : ∀ x : n → ℝ, x ≠ 0 → 0 < x ⬝ᵥ M *ᵥ x) :
+    ∃ A : Matrix n n ℝ, ∃ d : n → ℝ,
+      Aᵀ * M * A = 1 ∧ Aᵀ * K * A = Matrix.diagonal d ∧ K * A = M * A * Matrix.diagonal d := by
+  obtain ⟨U, hU, e, hMe⟩ := NormalForms.spectral_symmetric M hM
+  have hUtU : Uᵀ * U = 1 := by
+    have := (Matrix.mem_orthogonalGroup_iff' (n := n) (R := ℝ) (A := U)).mp hU
+    simpa [Matrix.star_eq_conjTranspose] using this
+  have hdiag : Uᵀ * M * U = Matrix.diagonal e := by
+    rw [hMe]
+    calc Uᵀ * (U * Matrix.diagonal e * Uᵀ) * U
+        = (Uᵀ * U) * Matrix.diagonal e * (Uᵀ * U) := by simp only [Matrix.mul_assoc]
+      _ = Matrix.diagonal e := by rw [hUtU]; simp
+  have he : ∀ i, 0 < e i := by
+    intro i
+    have hx : U *ᵥ Pi.single i 1 ≠ 0 := by
+      intro h0
+      have : (Uᵀ * U) *ᵥ (Pi.single i (1 : ℝ)) = 0 := by
+        rw [← Matrix.mulVec_mulVec, h0, Matrix.mulVec_zero]
+      rw [hUtU, Matrix.one_mulVec] at this
+      have := congrFun this i
+      simp at this
+    have h := hpos _ hx
+    have h2 : (U *ᵥ Pi.single i 1) ⬝ᵥ M *ᵥ (U *ᵥ Pi.single i 1)
+        = Pi.single i 1 ⬝ᵥ (Uᵀ * M * U) *ᵥ Pi.single i 1 := by
+      rw [Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_mulVec,
+        ← Matrix.dotProduct_mulVec]
+      simp [Matrix.mul_assoc]
+    rw [h2, hdiag] at h
+    simpa using h
+  set r : n → ℝ := fun i => 1 / Real.sqrt (e i) with hr
+  set W : Matrix n n ℝ := U * Matrix.diagonal r with hW
+  have hWM : Wᵀ * M * W = 1 := by
+    have : Wᵀ * M * W = Matrix.diagonal r * (Uᵀ * M * U) * Matrix.diagonal r := by
+      simp only [hW, Matrix.transpose_mul, Matrix.diagonal_transpose, Matrix.mul_assoc]
+    rw [this, hdiag, Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal,
+      ← Matrix.diagonal_one]
+    congr 1
+    funext i
+    have := he i
+    have hs : Real.sqrt (e i) ≠ 0 := (Real.sqrt_pos.mpr this).ne'
+    simp only [hr]
+    field_simp
+    exact (Real.sq_sqrt this.le).symm
+  have hKs : (Wᵀ * K * W).IsSymm := by
+    unfold Matrix.IsSymm
+    simp only [Matrix.transpose_mul, Matrix.transpose_transpose, hK.eq, Matrix.mul_assoc]
+  obtain ⟨V, hV, d, hKd⟩ := NormalForms.spectral_symmetric _ hKs
+  have hVtV : Vᵀ * V = 1 := by
+    have := (Matrix.mem_orthogonalGroup_iff' (n := n) (R := ℝ) (A := V)).mp hV
+    simpa [Matrix.star_eq_conjTranspose] using this
+  have h1 : (W * V)ᵀ * M * (W * V) = 1 := by
+    calc (W * V)ᵀ * M * (W * V) = Vᵀ * (Wᵀ * M * W) * V := by
+          simp only [Matrix.transpose_mul, Matrix.mul_assoc]
+      _ = 1 := by rw [hWM]; simp [hVtV]
+  have h2 : (W * V)ᵀ * K * (W * V) = Matrix.diagonal d := by
+    calc (W * V)ᵀ * K * (W * V) = Vᵀ * (Wᵀ * K * W) * V := by
+          simp only [Matrix.transpose_mul, Matrix.mul_assoc]
+      _ = (Vᵀ * V) * Matrix.diagonal d * (Vᵀ * V) := by rw [hKd]; simp only [Matrix.mul_assoc]
+      _ = Matrix.diagonal d := by rw [hVtV]; simp
+  refine ⟨W * V, d, h1, h2, ?_⟩
+  have h3 : (M * (W * V)) * (W * V)ᵀ = 1 := by
+    rw [mul_eq_one_comm, ← Matrix.mul_assoc]; exact h1
+  calc K * (W * V) = ((M * (W * V)) * (W * V)ᵀ) * (K * (W * V)) := by rw [h3, Matrix.one_mul]
+    _ = M * (W * V) * ((W * V)ᵀ * K * (W * V)) := by simp only [Matrix.mul_assoc]
+    _ = M * (W * V) * Matrix.diagonal d := by rw [h2]
 
 end General
 

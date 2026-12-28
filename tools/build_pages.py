@@ -12,7 +12,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from registry import load   # noqa: E402
+from registry import load, is_redirect   # noqa: E402
 
 registry = load()
 repo = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT
@@ -61,6 +61,8 @@ SR_BLOCK = """<!-- ======================= СРПСКИ (ћирилица) =====
 """
 
 for f in sorted(repo.glob('*.html')):
+    if is_redirect(f):                          # a stub of tools/redirects.py, not a lesson
+        continue
     t = f.read_text(encoding='utf-8')
     en = (sp / 'en' / (f.stem + '.md')).read_text(encoding='utf-8')
     registered = registry.title_of(f.stem)

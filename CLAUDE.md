@@ -157,11 +157,12 @@ lessons cite it by number.
   registry; add `RP_<key>` to `ReferencePoints.lean`, or state *not formalized*; cite it at the place of use in every lesson the block names, and in their "Rests on"
   lines; then `lake build`, `python3 tools/refpoints.py --update`, `python3 figures/refpoints_graph.py --update`
   and `python3 figures/bridges_graph.py --update`.
-- The thirty so far, by key, in reading order: `mirror-observable`, `two-mirrors`, `triangle-defect`,
+- The thirty-one so far, by key, in reading order: `mirror-observable`, `two-mirrors`, `triangle-defect`,
   `epicycle-curvature`, `three-epispheres`, `four-maps`, `determinant-one-motion`, `conformal-curvature`,
   `gauss-bonnet-disc`, `gauss-bonnet-closed`, `euler-gluing`, `holder-dimension`, `hilbert-curve`, `stokes`,
   `holonomy-curvature`, `torsion-loop`, `small-loop`, `jacobi-models`, `gauss-equation-sign`, `ricci-einstein`,
-  `longest-path`, `spectral-theorem`, `exponential-solution`, `lyapunov-fence`, `resolvent-laplace`, `winding-integral`,
+  `longest-path`, `spectral-theorem`, `exponential-solution`, `normal-modes`,
+  `lyapunov-fence`, `resolvent-laplace`, `winding-integral`,
   `moving-projection`, `euler-lagrange`, `liouville-symplectic`, `noether-momentum`
   (`python3 tools/refpoints.py` prints them with their readers).
 
@@ -284,6 +285,11 @@ One-time setup: `cd tools && npm install` (katex, playwright-core; Chrome expect
 - `python3 -m http.server 47321 --bind 127.0.0.1` (repo root) and `node tools/render_check.mjs` — headless Chrome over
   all pages × both languages: console and KaTeX errors, raw `$`, SVG labels inside the viewBox, mobile overflow at 390 px, and
   that every citation got its number (no bare "§", "lesson", "RP", „лекција“, „ослонац“, no `{key}` left visible).
+- `python3 tools/redirects.py` — write the redirect stubs `NN_slug.html` of the old addresses (asked for by the owner on
+  2026-12-28): each sends the browser to `slug.html`, keeps `?lang=…` and the fragment, and maps an old anchor
+  `#rp-53-2` to `#rp-two-mirrors`. A stub carries `<meta name="space-redirect">`; `registry.py --check`,
+  `build_pages.py` and `extract.py` skip such files. `--check` fails on a missing or stale stub. The stubs are the only
+  files with a number in the name; never link to them.
 - `tools/slug_map.json` and `tools/migrate_slugs.py` — the record of the migration of 2026-12-28 from `NN_slug.html`
   (old name → new name for pages and figure scripts, old number → key for Reference Points). Not to be run again.
 `work/` and `tools/node_modules/` are git-ignored.
@@ -338,7 +344,7 @@ to today's names is in `tools/slug_map.json`.
 | 8 | New spine lessons 65, 66, 67 | done 2026-12-28: 65 (charts and atlases, tangent vectors, forms and the exterior derivative, Stokes' theorem on a rectangle, closed and exact forms; RP 65.1; `Manifolds.lean`; icon 🪡), 66 (bundles, the Möbius band and Hopf's map, the connection form and gauge transformations, transport as a linear system, curvature as the holonomy of a small loop, Bianchi, flat means integrable; RP 66.1; `Bundles.lean`; icon 🌾) and 67 (the Minkowski form, Sylvester's law, the reversed inequalities and the twins, boosts as exponentials and as two mirrors, the quadrics and the horizon of an accelerated clock, Lorentzian manifolds and what fails on them; RP 67.1; `Lorentz.lean`; icon ⏳) |
 | 9 | Final pass: page 49, `tools/mathlib_watch.py`, the whole network of Reference Points | done 2026-12-28: "Rests on" lines for 20, 23, 25, 26, 29 (`refpoints.py --strict` passes: every lesson of Part Two has one); the Lean map counts forty-one files and thirty Reference Points and lists the gaps of the three newest lessons in §4.A; `tools/mathlib_watch.py` run on 2026-12-28 found nothing we wait for merged into master (recheck the 🔷 boxes after the next `lake update`) |
 | 7d | Lesson `laplace_z_transforms`, the Laplace and Z transforms (asked for by the owner on 2026-12-28, for differential and difference equations with initial conditions, with popular examples; convolution kept short, no information theory, entropy mentioned once): the two tables, a capacitor, an oscillator and a step, resonance, the transfer function and poles, the resolvent, Fibonacci, a loan, smoothing, $z = e^{sT}$ and Euler's step; RP `resolvent-laplace`; `Transforms.lean`; icon 🎛️ | done 2026-12-28 |
-| 7e | Lesson `normal_modes_small_oscillations`, small oscillations and normal modes (asked for by the owner on 2026-12-28, with examples in relation to Born–Oppenheimer): two quadratic forms and the mass-weighted matrix, Rayleigh's quotient and min-max, coupled pendulums and beats, a chain of atoms with its two branches and the gap, zero modes from symmetry and mirrors, carbon dioxide, water, isotopes and zero-point energy against measured lines; no Reference Point of its own; `NormalModes.lean`; icon 🎸 | done 2026-12-28 |
+| 7e | Lesson `normal_modes_small_oscillations`, small oscillations and normal modes (asked for by the owner on 2026-12-28, with examples in relation to Born–Oppenheimer): two quadratic forms and the mass-weighted matrix, Rayleigh's quotient and min-max, coupled pendulums and beats, a chain of atoms with its two branches and the gap, zero modes from symmetry and mirrors, carbon dioxide, water, isotopes and zero-point energy against measured lines; RP `normal-modes` (a pair of forms has a basis of normal modes, proved for every positive definite matrix of masses as `NormalModes.pair_of_forms`; added on 2026-12-28 at the owner's word); `NormalModes.lean`; icon 🎸 | done 2026-12-28 |
 | 10 | No chronological numbers: slugs as names, lesson and Reference Point numbers computed from the reading order | done 2026-12-28 (pages `NN_slug.html` → `slug.html`, figure scripts and their SVG names without numbers; `[lesson](…)`, `[§](…)`, `[RP](…#rp-key)` numbered by the renderer; keys, anchors `#rp-<key>` and theorems `RP_<key>` for the twenty-nine Reference Points; `tools/migrate_slugs.py`, `tools/slug_map.json`; `registry.py --check` and `render_check.mjs` guard the scheme) |
 
 Decisions of the owner that are easy to forget: the status box of the zeta lesson (`riemann_zeta.html`) stays as it is; the

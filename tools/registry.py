@@ -135,6 +135,11 @@ BARE = {'en': re.compile(r'\b[Ll]essons? (?:\d+|[AB])\.\d'), 'sr': re.compile(r'
 SKIP = re.compile(r'\[[^\]\[]*\]\([^)]*\)|`[^`]*`')
 
 
+def is_redirect(path):
+    """A redirect stub of tools/redirects.py: an old address NN_slug.html that sends the browser to slug.html."""
+    return bool(re.match(r'^\d\d_', path.name)) and '<meta name="space-redirect"' in path.read_text(encoding='utf-8')
+
+
 def _old_names(reg):
     """Files and links of the form NN_….html: the tracked pages, and everything in assets, tools, figures, lean."""
     problems = []
@@ -143,6 +148,8 @@ def _old_names(reg):
     for name in tracked:
         if not name or not (ROOT / name).exists():
             continue
+        if '/' not in name and name.endswith('.html') and is_redirect(ROOT / name):
+            continue                                       # the stubs of tools/redirects.py keep the old addresses alive
         if re.match(r'^(?:figures/|figures/data/)?\d\d_', name):
             problems.append(f'{name}: a file name with a chronological number')
         if name.split('/')[0] in ('assets', 'tools', 'figures', 'lean') and name.rsplit('.', 1)[-1] in ('js', 'css', 'py', 'mjs', 'lean', 'md', 'toml'):
@@ -209,7 +216,7 @@ def _citations(reg):
 
 def check(reg):
     problems = _old_names(reg) + _citations(reg)
-    on_disk = sorted(p.stem for p in ROOT.glob('*.html') if p.stem != 'index')
+    on_disk = sorted(p.stem for p in ROOT.glob('*.html') if p.stem != 'index' and not is_redirect(p))
     registered = sorted(l.stem for l in reg.lessons)
     problems += [f'{s}.html is not in the registry' for s in on_disk if s not in registered]
     problems += [f'{s}.html is registered but does not exist' for s in registered if s not in on_disk]
