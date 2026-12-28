@@ -695,4 +695,42 @@ theorem escher_kappa : √((3 * √2 - 4) / 8) = sinh (log 2 / 4) := by
   rw [← escher_sinh]
   exact Real.sqrt_sq (sinh_nonneg_iff.mpr (div_nonneg (log_nonneg (by norm_num)) (by norm_num)))
 
+/-! ## The cross-ratio (page 41) -/
+
+/-- The cross-ratio of four numbers on a line. -/
+noncomputable def crossRatio (a b c d : ℝ) : ℝ := (c - a) * (d - b) / ((c - b) * (d - a))
+
+/-- A projective map `x ↦ (αx + β)/(γx + δ)` of the line keeps the cross-ratio. -/
+theorem cross_ratio_invariant (α β γ δ a b c d : ℝ) (hdet : α * δ - β * γ ≠ 0)
+    (ha : γ * a + δ ≠ 0) (hb : γ * b + δ ≠ 0) (hc : γ * c + δ ≠ 0) (hd : γ * d + δ ≠ 0)
+    (hcb : c - b ≠ 0) (hda : d - a ≠ 0) :
+    crossRatio ((α * a + β) / (γ * a + δ)) ((α * b + β) / (γ * b + δ))
+        ((α * c + β) / (γ * c + δ)) ((α * d + β) / (γ * d + δ)) = crossRatio a b c d := by
+  unfold crossRatio
+  have e : ∀ x y : ℝ, γ * x + δ ≠ 0 → γ * y + δ ≠ 0 →
+      (α * x + β) / (γ * x + δ) - (α * y + β) / (γ * y + δ)
+        = (α * δ - β * γ) * (x - y) / ((γ * x + δ) * (γ * y + δ)) := by
+    intro x y hx hy
+    rw [div_sub_div _ _ hx hy]
+    congr 1
+    ring
+  rw [e c a hc ha, e d b hd hb, e c b hc hb, e d a hd ha]
+  field_simp
+
+/-- Four equally spaced poles have the cross-ratio `4/3`, and so have their images
+`1/3, 3/4, 1, 7/6` under `x ↦ (2x + 1)/(x + 3)`. -/
+theorem cross_ratio_poles :
+    crossRatio 0 1 2 3 = 4 / 3 ∧ crossRatio (1 / 3) (3 / 4) 1 (7 / 6) = 4 / 3 := by
+  unfold crossRatio
+  constructor <;> norm_num
+
+/-- Klein's distance from the centre of the disc to the point `1/2` of a diameter with the ends
+`-1` and `1`: the cross-ratio is `1/3`, the distance `(ln 3)/2`. -/
+theorem klein_half :
+    crossRatio (-1) 1 0 (1 / 2) = 1 / 3 ∧ 1 / 2 * |Real.log (1 / 3)| = Real.log 3 / 2 := by
+  refine ⟨by unfold crossRatio; norm_num, ?_⟩
+  have h : Real.log (1 / 3) = -Real.log 3 := by rw [one_div, Real.log_inv]
+  rw [h, abs_neg, abs_of_pos (Real.log_pos (by norm_num))]
+  ring
+
 end Models
