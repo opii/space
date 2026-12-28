@@ -26,6 +26,12 @@ import SpaceLean.Surfaces
   (`sphere_total`) and `0` of the torus of revolution, with `+4π` on its outer half and `-4π` on
   its inner half (`torus_total`, `torus_outer`, `torus_inner`).
 
+* **Gauss's proof** in geodesic polar coordinates (page 56): Jacobi's equation turns the curvature
+  inside a radius into the slope at the rim (`disc_by_jacobi`), the angle of a geodesic with the
+  rays turns at the rate `-f_r` (`sector_angle_sum`), and together they give the angle sum of a
+  triangle with a vertex at the pole (`polar_triangle`); the bigon (`bigon`, `bigon_sphere`) and
+  the cap of a paraboloid (`paraboloid_cap_curvature`, `paraboloid_cap`).
+
 The Gauss–Bonnet theorem itself is cited on the page: Mathlib has neither the curvature of a
 surface nor the geodesic curvature of a curve yet.
 -/
@@ -232,6 +238,89 @@ theorem disc_hyperbolic (r : ℝ) (hr : sinh r ≠ 0) :
     -1 * (2 * π * (cosh r - 1)) + cosh r / sinh r * (2 * π * sinh r) = 2 * π := by
   field_simp
   ring
+
+/-! ## Gauss's proof in geodesic polar coordinates (page 56) -/
+
+/-- In geodesic polar coordinates `ds² = dr² + f² dθ²` Jacobi's equation `f'' = -K f` with
+`f'(0) = 1` turns the curvature inside the radius `R` into the slope at the rim:
+`∫₀ᴿ K f dr = 1 - f'(R)`. -/
+theorem disc_by_jacobi (K f f' : ℝ → ℝ) (R : ℝ)
+    (hf' : ∀ r, HasDerivAt f' (-(K r * f r)) r) (h0 : f' 0 = 1)
+    (hint : IntervalIntegrable (fun r => K r * f r) volume 0 R) :
+    ∫ r in (0:ℝ)..R, K r * f r = 1 - f' R := by
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun r => -f' r)
+    (f' := fun r => K r * f r) (a := 0) (b := R)
+    (fun r _ => ((hf' r).neg).congr_deriv (neg_neg _)) hint
+  rw [h, h0]; ring
+
+/-- Along a geodesic the angle `φ` with the radial direction obeys `dφ/dθ = -F`, where `F` is the
+slope `f_r` on the geodesic; so `∫ (1 - F) dθ` is the opening at the pole plus the change of `φ`. -/
+theorem sector_angle_sum (F φ : ℝ → ℝ) (θ₁ θ₂ : ℝ)
+    (hφ : ∀ θ, HasDerivAt φ (-F θ) θ)
+    (hint : IntervalIntegrable F volume θ₁ θ₂) :
+    ∫ θ in θ₁..θ₂, (1 - F θ) = (θ₂ - θ₁) + (φ θ₂ - φ θ₁) := by
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun θ => -φ θ)
+    (f' := F) (a := θ₁) (b := θ₂)
+    (fun θ _ => ((hφ θ).neg).congr_deriv (neg_neg _)) hint
+  rw [intervalIntegral.integral_sub (by simp) hint, h]
+  simp; ring
+
+/-- **Gauss's proof for a triangle with a vertex at the pole.** The sides are the rays `θ₁`, `θ₂`
+and a geodesic `r = ρ(θ)`. If `f` solves Jacobi's equation along every ray and the angle `φ` of
+the geodesic with the rays obeys `dφ/dθ = -f_r`, then the curvature inside, integrated first along
+the rays and then across them, is `α + β + γ - π` for the angles `α = θ₂ - θ₁` at the pole,
+`β = π - φ(θ₁)` and `γ = φ(θ₂)`. -/
+theorem polar_triangle (K f fr : ℝ → ℝ → ℝ) (ρ φ : ℝ → ℝ) (θ₁ θ₂ α β γ : ℝ)
+    (hJ : ∀ θ r, HasDerivAt (fr θ) (-(K θ r * f θ r)) r) (h0 : ∀ θ, fr θ 0 = 1)
+    (hr : ∀ θ, IntervalIntegrable (fun r => K θ r * f θ r) volume 0 (ρ θ))
+    (hφ : ∀ θ, HasDerivAt φ (-fr θ (ρ θ)) θ)
+    (hθ : IntervalIntegrable (fun θ => fr θ (ρ θ)) volume θ₁ θ₂)
+    (hα : α = θ₂ - θ₁) (hβ : β = π - φ θ₁) (hγ : γ = φ θ₂) :
+    ∫ θ in θ₁..θ₂, ∫ r in (0:ℝ)..(ρ θ), K θ r * f θ r = α + β + γ - π := by
+  have inner : ∀ θ, ∫ r in (0:ℝ)..(ρ θ), K θ r * f θ r = 1 - fr θ (ρ θ) := fun θ =>
+    disc_by_jacobi (K θ) (f θ) (fr θ) (ρ θ) (hJ θ) (h0 θ) (hr θ)
+  simp_rw [inner]
+  rw [sector_angle_sum (fun θ => fr θ (ρ θ)) φ θ₁ θ₂ hφ hθ, hα, hβ, hγ]
+  ring
+
+/-- A bigon is a triangle whose third angle is straight: its total curvature is the sum of its two
+angles, so it is positive. Where `K ≤ 0` two geodesics that part never meet again. -/
+theorem bigon {C α β : ℝ} (h : C = α + β + π - π) (hα : 0 < α) (hβ : 0 < β) : 0 < C := by
+  rw [h]; linarith
+
+/-- On the sphere of the radius `R` the bigon is the lune: its total curvature, `1/R²` times the
+area `2αR²`, is `α + α`. -/
+theorem bigon_sphere (R α : ℝ) (hR : R ≠ 0) : 1 / R ^ 2 * (2 * α * R ^ 2) = α + α := by
+  field_simp; ring
+
+/-- The cap of the paraboloid `z = r²/2` over the unit disc: the curvature `K = (1 + r²)⁻²` against
+the area element `r √(1 + r²) dr dθ` integrates along a meridian to `1 - 1/√2`. -/
+theorem paraboloid_cap_curvature :
+    ∫ r in (0:ℝ)..1, r / ((1 + r ^ 2) * √(1 + r ^ 2)) = 1 - 1 / √2 := by
+  have hpos : ∀ r : ℝ, 0 < 1 + r ^ 2 := fun r => by positivity
+  have hd : ∀ r : ℝ, HasDerivAt (fun r : ℝ => -(1 / √(1 + r ^ 2)))
+      (r / ((1 + r ^ 2) * √(1 + r ^ 2))) r := by
+    intro r
+    have h1 : HasDerivAt (fun r : ℝ => 1 + r ^ 2) (2 * r) r := by
+      simpa using (hasDerivAt_pow 2 r).const_add 1
+    have h2 := h1.sqrt (hpos r).ne'
+    have hs : √(1 + r ^ 2) ≠ 0 := (Real.sqrt_pos.2 (hpos r)).ne'
+    have h3 := ((hasDerivAt_const r (1:ℝ)).div h2 hs).neg
+    refine h3.congr_deriv ?_
+    have hsq : √(1 + r ^ 2) ^ 2 = 1 + r ^ 2 := Real.sq_sqrt (hpos r).le
+    field_simp
+    rw [hsq]; ring
+  have hc : Continuous fun r : ℝ => r / ((1 + r ^ 2) * √(1 + r ^ 2)) := by
+    refine continuous_id.div ((continuous_const.add (continuous_pow 2)).mul
+      (Real.continuous_sqrt.comp (continuous_const.add (continuous_pow 2)))) fun r => ?_
+    exact mul_ne_zero (hpos r).ne' (Real.sqrt_pos.2 (hpos r)).ne'
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r _ => hd r) (hc.intervalIntegrable _ _)]
+  norm_num
+  ring
+
+/-- The same cap by the whole theorem: curvature inside `2π (1 - 1/√2)` plus the turning of the
+rim `2π/√2` is one full turn. -/
+theorem paraboloid_cap : 2 * π * (1 - 1 / √2) + 2 * π * (1 / √2) = 2 * π := by ring
 
 /-! ## Closed surfaces -/
 

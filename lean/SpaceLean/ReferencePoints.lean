@@ -409,6 +409,19 @@ theorem RP_06_1_discs (r : ℝ) :
     (sinh r ≠ 0 → -1 * (2 * π * (cosh r - 1)) + cosh r / sinh r * (2 * π * sinh r) = 2 * π) :=
   ⟨GaussBonnet.disc_sphere r, GaussBonnet.disc_plane r, GaussBonnet.disc_hyperbolic r⟩
 
+/-- Companion of 06.1: Gauss's proof for a geodesic triangle with a vertex at the pole of geodesic
+polar coordinates `ds² = dr² + f² dθ²`. Given Jacobi's equation `f_rr = -K f` with `f_r = 1` at
+the pole along every ray, and the equation `dφ/dθ = -f_r` of the geodesic side `r = ρ(θ)`, the
+curvature inside is the excess `α + β + γ - π` of the angles. -/
+theorem RP_06_1_polar (K f fr : ℝ → ℝ → ℝ) (ρ φ : ℝ → ℝ) (θ₁ θ₂ α β γ : ℝ)
+    (hJ : ∀ θ r, HasDerivAt (fr θ) (-(K θ r * f θ r)) r) (h0 : ∀ θ, fr θ 0 = 1)
+    (hr : ∀ θ, IntervalIntegrable (fun r => K θ r * f θ r) MeasureTheory.volume 0 (ρ θ))
+    (hφ : ∀ θ, HasDerivAt φ (-fr θ (ρ θ)) θ)
+    (hθ : IntervalIntegrable (fun θ => fr θ (ρ θ)) MeasureTheory.volume θ₁ θ₂)
+    (hα : α = θ₂ - θ₁) (hβ : β = π - φ θ₁) (hγ : γ = φ θ₂) :
+    ∫ θ in θ₁..θ₂, ∫ r in (0:ℝ)..(ρ θ), K θ r * f θ r = α + β + γ - π :=
+  GaussBonnet.polar_triangle K f fr ρ φ θ₁ θ₂ α β γ hJ h0 hr hφ hθ hα hβ hγ
+
 /-! ## 06.2 · The total curvature of a closed surface is fixed by its topology -/
 
 /-- **Reference Point 06.2** (Lean, formula). The count that turns the formulas of the faces into
