@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Lagrangian mechanics: action, symmetry, the double pendulum and the top (page 17)
+# Lagrangian mechanics: action, symmetry, the double pendulum and the top (lesson `lagrangian_mechanics_inertia`)
 
 * **The action.** The first variation of the action of `L = m v² / 2 - V(q)` is, after one
   integration by parts, the integral of `-(m q'' + V'(q)) η` (`first_variation`); so a solution of
@@ -26,7 +26,7 @@ import Mathlib
   three principal axes (`tennis_racket`).
 
 The theorem that a path is stationary exactly when it solves the Euler–Lagrange equation is cited
-on page 30 (RP 30.3); its last step is Mathlib's `ae_eq_zero_of_integral_contDiff_smul_eq_zero`.
+in lesson `qm_math_toolbox` (RP `euler-lagrange`); its last step is Mathlib's `ae_eq_zero_of_integral_contDiff_smul_eq_zero`.
 -/
 
 open Real intervalIntegral

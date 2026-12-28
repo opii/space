@@ -1,5 +1,5 @@
 /-
-Linear systems and the exponential of a matrix (page 69).
+Linear systems and the exponential of a matrix (lesson `linear_systems_matrix_exponential`).
 
 * `exp_solves`, `exp_unique`: in a real Banach algebra `Y' = A Y`, `Y(0) = 1` has the solution
   `e^{tA}` and no other; `exp_solves_vector`, `exp_unique_vector` say the same for `y' = A y`.
@@ -11,7 +11,7 @@ Linear systems and the exponential of a matrix (page 69).
 * Bridges to the other files: Jacobi fields (`Comparison`), transport along a parallel and a
   horocycle and the rotation about an axis (`Transport`), Nil and the cat map (`Thurston`), the
   boost (`HyperbolicQuantum`), linear Hamiltonian flows (`Hamilton`), the exceptional point
-  (`Reflections`), the worked matrix of page 68 (`NormalForms`).
+  (`Reflections`), the worked matrix of lesson `normal_forms_jordan_schur` (`NormalForms`).
 -/
 import Mathlib
 import SpaceLean.Comparison
@@ -570,7 +570,7 @@ section Bridges
 open Matrix
 open scoped Matrix.Norms.Operator
 
-/-- **Bridge to page 56.** Jacobi's equation `J'' + K J = 0` is the system with the matrix
+/-- **Bridge to lesson `ehg_exponential_map_curvatures`.** Jacobi's equation `J'' + K J = 0` is the system with the matrix
 `!![0, 1; -K, 0]`, and the corner entry of its exponential is the Jacobi field with `J(0) = 0`,
 `J'(0) = 1`: `sin t`, `t`, `sinh t` for `K = 1, 0, -1`, the three functions of `jacobi_sphere`,
 `jacobi_plane` and `jacobi_hyperbolic`. -/
@@ -586,7 +586,7 @@ theorem jacobi_entry (t : ℝ) :
   · rw [exp_shear]; simp
   · rw [exp_boost]; simp
 
-/-- **Bridge to page 59.** Parallel transport along the parallel of the sphere at the angle `θ`
+/-- **Bridge to lesson `mirrors_transport_lie_riemann`.** Parallel transport along the parallel of the sphere at the angle `θ`
 from the pole is the system `a' = cos θ · b`, `b' = -cos θ · a` of `Transport.latitude_transport`.
 Its matrix is `cos θ` times the generator of rotations, and its flow is the rotation by the
 angle `s cos θ`. -/
@@ -619,7 +619,7 @@ theorem horocycle_exp (s : ℝ) :
   have h := latitude_exp 0 s
   simpa using h
 
-/-- **Bridge to pages 07 and 59.** The exponential of the infinitesimal rotation `Thurston.Lz`
+/-- **Bridge to lessons `thurston_geometries` and `mirrors_transport_lie_riemann`.** The exponential of the infinitesimal rotation `Thurston.Lz`
 is the rotation `Transport.rotZ` about the third axis. -/
 theorem exp_Lz (t : ℝ) : exp (t • Thurston.Lz) = Transport.rotZ t := by
   have h := exp_of_cube Thurston.Lz 1 one_ne_zero (by
@@ -629,14 +629,14 @@ theorem exp_Lz (t : ℝ) : exp (t • Thurston.Lz) = Transport.rotZ t := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [Thurston.Lz, Transport.rotZ]
 
-/-- **Bridge to page 07.** The group Nil is the group of the exponentials of strictly upper
+/-- **Bridge to lesson `thurston_geometries`.** The group Nil is the group of the exponentials of strictly upper
 triangular matrices: the product of two of them is the product of `Thurston.heis_matrix`. -/
 theorem heis_exp (a b c a' b' c' : ℝ) :
     exp (!![(0:ℝ), a, c; 0, 0, b; 0, 0, 0]) * exp (!![(0:ℝ), a', c'; 0, 0, b'; 0, 0, 0]) =
       !![1, a + a', (c + a * b / 2) + (c' + a' * b' / 2) + a * b'; 0, 1, b + b'; 0, 0, 1] := by
   rw [exp_heisenberg, exp_heisenberg, Thurston.heis_matrix]
 
-/-- **Bridge to page 07.** For two shears that do not commute, `e^X e^Y` is the cat map of
+/-- **Bridge to lesson `thurston_geometries`.** For two shears that do not commute, `e^X e^Y` is the cat map of
 `Thurston.cat_map`, and it is not `e^{X+Y}`: the law `e^{X+Y} = e^X e^Y` needs `XY = YX`. -/
 theorem cat_map_exp :
     exp (!![(0:ℝ), 1; 0, 0]) * exp (!![(0:ℝ), 0; 1, 0]) = !![2, 1; 1, 1] ∧
@@ -659,7 +659,7 @@ theorem cat_map_exp :
     have := Real.self_lt_sinh_iff.mpr (zero_lt_one)
     linarith
 
-/-- **Bridge to page 61.** The boost `HyperbolicQuantum.boostX` of the hyperboloid model is the
+/-- **Bridge to lesson `hyperbolic_reflections_born_oppenheimer`.** The boost `HyperbolicQuantum.boostX` of the hyperboloid model is the
 exponential of its generator. -/
 theorem exp_boostX (η : ℝ) :
     exp (η • !![(0:ℝ), 1, 0; 1, 0, 0; 0, 0, 0]) = HyperbolicQuantum.boostX η := by
@@ -670,7 +670,7 @@ theorem exp_boostX (η : ℝ) :
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [HyperbolicQuantum.boostX]
 
-/-- **Bridge to page 18.** Liouville's theorem for every linear Hamiltonian flow: the matrix `J S`
+/-- **Bridge to lesson `hamiltonian_quantum_transition`.** Liouville's theorem for every linear Hamiltonian flow: the matrix `J S`
 with `S` symmetric has trace zero (`Hamilton.hamiltonian_trace_zero`), so `det e^{tJS} = 1`. -/
 theorem liouville_linear {l : Type*} [DecidableEq l] [Fintype l]
     (S : Matrix (l ⊕ l) (l ⊕ l) ℝ) (hS : Sᵀ = S) (t : ℝ) :
@@ -678,7 +678,7 @@ theorem liouville_linear {l : Type*} [DecidableEq l] [Fintype l]
   rw [det_exp, Matrix.trace_smul, Hamilton.hamiltonian_trace_zero S hS]
   simp
 
-/-- **Bridge to page 68.** The matrix `NormalForms.exA` has the double root `2` with one
+/-- **Bridge to lesson `normal_forms_jordan_schur`.** The matrix `NormalForms.exA` has the double root `2` with one
 eigenvector and the simple root `1`; its exponential is `e^{2t}(E₂ + tN) + e^{t} E₁` with the
 nilpotent part `N = NormalForms.exN`. -/
 theorem example_exp (t : ℝ) :
@@ -696,7 +696,7 @@ section ComplexBridges
 open Matrix
 open scoped Matrix.Norms.Operator
 
-/-- **Bridge to page 21.** If `H² = 1` (a mirror, a Pauli matrix), then
+/-- **Bridge to lesson `qm_foundations`.** If `H² = 1` (a mirror, a Pauli matrix), then
 `e^{-itH} = cos t - i sin t · H`. -/
 theorem exp_involution {n : Type*} [Fintype n] [DecidableEq n] (H : Matrix n n ℂ)
     (hH : H * H = 1) (t : ℝ) :
@@ -707,7 +707,7 @@ theorem exp_involution {n : Type*} [Fintype n] [DecidableEq n] (H : Matrix n n �
   ext i j
   simp [Matrix.one_apply]
 
-/-- **Bridge to page 57.** The matrix of the exceptional point squares to zero
+/-- **Bridge to lesson `reflections_spin_quantum_jumps`.** The matrix of the exceptional point squares to zero
 (`Reflections.exceptionalPoint_sq`), so its exponential stops after two terms: `e^{tH} = 1 + tH`,
 a polynomial in `t` and not an oscillation. -/
 theorem exceptional_point (t : ℝ) :
@@ -724,7 +724,7 @@ theorem exceptional_point (t : ℝ) :
 
 end ComplexBridges
 
-/-- **Bridge to pages 39 and 42.** Euler's formula in the quaternions: for a quaternion with
+/-- **Bridge to lessons `residues_contours` and `quaternions_octonions`.** Euler's formula in the quaternions: for a quaternion with
 `q² = -1` (a unit imaginary one), `e^{tq} = cos t + sin t · q`. The same lemma `exp_of_sq` gives
 Euler's formula in `ℂ` (`euler`) and the rotation of the plane (`exp_rotation`). -/
 theorem quaternion_exp (q : Quaternion ℝ) (hq : q * q = -1) (t : ℝ) :

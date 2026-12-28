@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Exactly twelve pentagons (pages 44 and 46)
+# Exactly twelve pentagons (lessons `mapping_sphere_s2` and `discrete_geometry`)
 
 A closed polyhedron of Euler characteristic `2` whose faces are `p` pentagons and `h` hexagons, with
 three faces at every corner, has exactly `12` pentagons, however many hexagons it has. This is why

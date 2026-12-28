@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Many particles and Born–Oppenheimer: a molecule in numbers (page 19)
+# Many particles and Born–Oppenheimer: a molecule in numbers (lesson `many_particle_born_oppenheimer`)
 
 * **A swap is a mirror.** Slater's determinant of two orbitals changes sign when the two particles
   are swapped (`slater_swap`), vanishes where the particles meet (`slater_same_point`) and

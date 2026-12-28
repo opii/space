@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Torsion: crystal defects, spacetime and strong sources (page 60)
+# Torsion: crystal defects, spacetime and strong sources (lesson `torsion_defects_strong_sources`)
 
 Volterra (1907) made every line defect of an elastic body in the same way: cut the body, move one
 lip of the cut by a rigid motion and glue it back. The rotational part of that motion is a
@@ -17,7 +17,7 @@ plane as complex numbers:
 * `dipole_burgers_norm`: `‖b‖ = 2 |sin (Ω / 2)| ‖c₂ - c₁‖`, and `dipole_burgers_sixty`: for the
   `60°` pentagon–heptagon pair of graphene, `‖b‖ = ‖c₂ - c₁‖`.
 * `screw_burgers`: `(b / 2πi) ∮ dz / (z - w) = b` on every circle around the line `w`: the displacement
-  `b φ / 2π` of a screw dislocation jumps by `b` once around the line (Cauchy's integral, page 39).
+  `b φ / 2π` of a screw dislocation jumps by `b` once around the line (Cauchy's integral, lesson `residues_contours`).
 -/
 
 open Complex ComplexConjugate

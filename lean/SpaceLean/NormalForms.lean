@@ -1,5 +1,5 @@
 /-
-Normal forms of a matrix (page 68): what can be made diagonal, what only triangular, and what
+Normal forms of a matrix (lesson `normal_forms_jordan_schur`): what can be made diagonal, what only triangular, and what
 neither.
 
 * `Diagonalizable`: `A = P D P⁻¹`. A nonzero nilpotent matrix is not (`nilpotent_not_diagonalizable`),
@@ -12,7 +12,7 @@ neither.
 * One `3 × 3` example in the three forms: Jordan, Schur, and the splitting `A = S + N`.
 * Forms are not operators: a pair of forms with a definite one has real roots (`definite_pair`), a pair
   without one can give a Jordan block (`indefinite_pair`).
-* The counts and the Petrov types used on pages 68 and 50.
+* The counts and the Petrov types used in lessons `normal_forms_jordan_schur` and `rotating_frames_torsion_crystals`.
 
 Mathlib has no Jordan normal form and no Schur decomposition yet (the second is proved here); it has
 the Jordan–Chevalley decomposition (`Module.End.exists_isNilpotent_isSemisimple`).
@@ -82,7 +82,7 @@ theorem not_diagonalizable_of_sq_zero (A : Matrix n n K) (a b : K)
 
 end Diagonalizable
 
-/-- The curvature operator of a plane gravitational wave (page 50, §2.C) is nilpotent, hence not
+/-- The curvature operator of a plane gravitational wave (lesson `rotating_frames_torsion_crystals`, §2.C) is nilpotent, hence not
 diagonalizable: no change of frame makes it diagonal. -/
 theorem ppwave_not_diagonalizable :
     ¬ Diagonalizable (!![(1 : ℝ), -1; 1, -1] : Matrix (Fin 2) (Fin 2) ℝ) := by
@@ -346,7 +346,7 @@ end Schur
 
 /-! ## One matrix in three forms -/
 
-/-- The example of page 68: eigenvalues `2, 2, 1`, and only one eigenvector for `2`. -/
+/-- The example of lesson `normal_forms_jordan_schur`: eigenvalues `2, 2, 1`, and only one eigenvector for `2`. -/
 def exA : Matrix (Fin 3) (Fin 3) ℝ := !![2, 1, -1; 2, 2, -1; 2, 0, 1]
 /-- A Jordan basis: an eigenvector for `2`, a generalized one, an eigenvector for `1`. -/
 def exP : Matrix (Fin 3) (Fin 3) ℝ := !![1, 1, 0; 2, 1, 1; 2, 0, 1]

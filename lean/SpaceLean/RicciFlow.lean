@@ -1,5 +1,5 @@
 /-
-The Ricci flow in numbers (page 08).
+The Ricci flow in numbers (lesson `perelman_poincare`).
 
 Mathlib has neither the Ricci tensor of a Riemannian metric nor the Ricci flow, so this file
 checks the computations of the page, not the theorems of Hamilton and Perelman:

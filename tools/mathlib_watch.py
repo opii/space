@@ -15,6 +15,8 @@ then rewrite the affected boxes.
 import json, os, pathlib, re, sys, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from registry import load   # noqa: E402
 API = 'https://api.github.com/repos/leanprover-community/mathlib4'
 LOCAL = ROOT / 'lean' / '.lake' / 'packages' / 'mathlib' / 'Mathlib'
 
@@ -100,13 +102,16 @@ def pr_state(number):
 
 
 def box_claims():
-    """page number -> the text after 'Not yet in Mathlib:' in its English 🔷 box."""
+    """lesson ("4.2 dg_covariant_riemann": its number in the reading order and its file) -> the text after
+    'Not yet in Mathlib:' in its English 🔷 box."""
     claims = {}
-    for page in sorted(ROOT.glob('[0-9][0-9]_*.html')):
+    reg = load()
+    for lesson in reg.lessons:
+        page = ROOT / f'{lesson.stem}.html'
         block = re.search(r'data-lang="en">\n?(.*?)</script>', page.read_text(encoding='utf-8'), re.S)
         for line in (block.group(1) if block else '').split('\n'):
             if line.startswith('> 🔷') and 'Not yet in Mathlib:' in line:
-                claims[page.name[:2]] = line.split('Not yet in Mathlib:', 1)[1].split('See the [Lean map]')[0].strip()
+                claims[f'{reg.lesson_no(lesson.stem)} {lesson.stem}'] = line.split('Not yet in Mathlib:', 1)[1].split('See the [Lean map]')[0].strip()
     return claims
 
 
@@ -134,7 +139,7 @@ def main():
             else:
                 print(f'  NEW on master, not in your lean/: {p}  → run lake update')
                 actions += 1
-        pages = sorted(k for k, v in claims.items() if re.search(claim_pat, v, re.I))
+        pages = [k for k, v in claims.items() if re.search(claim_pat, v, re.I)]
         print(f"  boxes saying 'not yet': {', '.join(pages) if pages else 'none'}")
         if on_master and pages:
             actions += 1

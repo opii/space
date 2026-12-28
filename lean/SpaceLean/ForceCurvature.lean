@@ -1,13 +1,13 @@
 import Mathlib
 
 /-!
-# Force fields as curvature (page 63)
+# Force fields as curvature (lesson `force_fields_curvature_relativity`)
 
 At a fixed energy `E` the paths of a particle in a potential `V` are the geodesics of Jacobi's
 metric `2m (E - V) |dx|²` (Maupertuis, Jacobi), the same kind of metric as Fermat's `n² |dx|²` for
 light.
 So a force field has a curvature, and its sign says whether neighbouring paths of the same energy
-approach or separate. This file checks the formulas of page 63.
+approach or separate. This file checks the formulas of lesson `force_fields_curvature_relativity`.
 
 * **Jacobi–Maupertuis.** In the plane `K = ((E - V) ΔV + |∇V|²) / (2 (E - V)³)` for `2m = 1`. For
   Hooke's `V = k r²/2` it is `E k / (E - k r²/2)³`, for Kepler's `V = -α/r` it is
@@ -1038,7 +1038,7 @@ theorem spread_shell_jacobi {R : ℝ} (hR : R ≠ 0) (s : ℝ) :
     convert h1 using 1
     field_simp
 
-/-! ### The rotating disk (page 50) -/
+/-! ### The rotating disk (lesson `rotating_frames_torsion_crystals`) -/
 
 /-- On a disk that rotates with `a = Ω²/c²` the circle of radius `r` has the length `2π f(r)`,
 `f = r/√(1 - a r²)`: the rulers along the rim are contracted. -/

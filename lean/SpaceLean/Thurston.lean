@@ -2,7 +2,7 @@ import Mathlib
 import SpaceLean.Transport
 
 /-!
-# Thurston's eight geometries: the algebra of page 07
+# Thurston's eight geometries: the algebra of lesson `thurston_geometries`
 
 * the rotation generators and their brackets (`so3_bracket`);
 * the frame method: in Milnor's frame the connection of a left-invariant metric is
@@ -118,7 +118,7 @@ theorem heis_dilation (t : ℝ) (g h : ℝ × ℝ × ℝ) : heis (dil t g) (dil 
 /-- The symmetric height `s = z - x y / 2`, with the point of the plane in front. -/
 def toMag (p : ℝ × ℝ × ℝ) : (ℝ × ℝ) × ℝ := ((p.1, p.2.1), p.2.2 - p.1 * p.2.1 / 2)
 
-/-- In the symmetric height the law of Nil is the law of the magnetic translations of page 59 in
+/-- In the symmetric height the law of Nil is the law of the magnetic translations of lesson `mirrors_transport_lie_riemann` in
 the field `B = 1`. -/
 theorem heis_magnetic (g h : ℝ × ℝ × ℝ) :
     toMag (heis g h) = Transport.hmul 1 (toMag g) (toMag h) := by

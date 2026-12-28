@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Integrals around a circle (pages 33 and 39)
+# Integrals around a circle (lessons `dg_plane_curves` and `residues_contours`)
 
 The integral of `1 / (z - w)` once around a circle that contains `w` is `2πi`. This single fact is
 the seed of winding numbers, of the Cauchy integral formula and of residues.
@@ -19,7 +19,7 @@ example (f : ℂ → ℂ) (c w : ℂ) (R : ℝ) (hf : DiffContOnCl ℂ f (ball c
     (∮ z in C(c, R), (z - w)⁻¹ • f z) = (2 * Real.pi * I) • f w :=
   hf.circleIntegral_sub_inv_smul hw
 
-/-! ## Computed examples of page 39 -/
+/-! ## Computed examples of lesson `residues_contours` -/
 
 /-- Partial fractions of `1 / (1 + z²)`: the two coefficients are the residues at `i` and `-i`. -/
 theorem partial_fractions_one_add_sq {z : ℂ} (h1 : z - I ≠ 0) (h2 : z + I ≠ 0) :

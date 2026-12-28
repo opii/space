@@ -1,20 +1,20 @@
 import Mathlib
 
 /-!
-# The Kerr black hole: the innermost stable orbit, the horizons and the dragging of frames (pages 12 and 11)
+# The Kerr black hole: the innermost stable orbit, the horizons and the dragging of frames (lessons `pulsars_kerr_observables` and `schwarzschild_kerr_relativity`)
 
 Bardeen, Press and Teukolsky (1972) give the radius of the innermost stable circular orbit in the equatorial
 plane of a Kerr black hole with spin `a` (`-1 ≤ a ≤ 1`), in units of `GM/c²`. We check the three values every
 textbook quotes: `6` without spin, and `1` (prograde) and `9` (retrograde) at maximal spin.
 
-The second part, for page 11, is the algebra of the metric in the coordinates of Boyer and Lindquist, with
+The second part, for lesson `schwarzschild_kerr_relativity`, is the algebra of the metric in the coordinates of Boyer and Lindquist, with
 `r_s = 2GM/c²` and the spin `a = J/(Mc)` as a length: the function `Δ = r² - r_s r + a²` factors at the two
 horizons (`horizons`); the surface `g_tt = 0` lies outside the outer horizon and touches it at the poles
 (`ergosurface`); on a horizon the rate at which frames are dragged is the same at every latitude
 (`horizon_rigid`); and the real and the imaginary part of `1/(r - i u)³` are the two parts of the Weyl scalar
 `Ψ₂ = -(r_s/2)/(r - i a cos θ)³` (`psi2_parts`).
 
-The third part, for page 12, is about the circular orbits of the equatorial plane, in units `G = M = c = 1` and
+The third part, for lesson `pulsars_kerr_observables`, is about the circular orbits of the equatorial plane, in units `G = M = c = 1` and
 with `x = √r`: the angular velocity `1/(x³ + a)` solves their equation (`circular_orbit`); the clock of the
 orbiting matter gives the ratio of energies seen along the axis (`clock_rate`); on the last stable orbit the
 energy satisfies `E² = 1 - 2/(3r)` (`isco_energy`), which gives the shares 5.7 %, 42.3 % and 3.8 % of the rest
@@ -76,7 +76,7 @@ theorem isco_extremal : iscoPro 1 = 1 ∧ iscoRetro 1 = 9 := by
   · rw [iscoPro, h, Z₂_one]; norm_num
   · rw [iscoRetro, h, Z₂_one]; norm_num
 
-/-! ## The metric of Boyer and Lindquist: horizons, the ergosurface, the dragging of frames (page 11) -/
+/-! ## The metric of Boyer and Lindquist: horizons, the ergosurface, the dragging of frames (lesson `schwarzschild_kerr_relativity`) -/
 
 /-- **The horizons.** For `2 |a| ≤ r_s` the function `Δ = r² - r_s r + a²` vanishes at
 `r± = (r_s ± √(r_s² - 4a²)) / 2`. -/
@@ -157,7 +157,7 @@ theorem psi2_parts {r u : ℝ} (h : r ≠ 0 ∨ u ≠ 0) :
       exact hne hprod.symm)))]
   ring
 
-/-! ## Circular orbits of the equatorial plane: the frequency, the clock, the energy, the gyroscope (page 12)
+/-! ## Circular orbits of the equatorial plane: the frequency, the clock, the energy, the gyroscope (lesson `pulsars_kerr_observables`)
 
 Units `G = M = c = 1`; `x = √r`, and the spin `a` is positive when the orbit turns with the hole. -/
 

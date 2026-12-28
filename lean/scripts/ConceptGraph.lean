@@ -10,9 +10,9 @@ statement, never its proof), and stop at the first other concept met on each pat
 * `A -> B`: the definition of `A` uses `B`;
 * `T :: A, B, …`: the statement of the bridge theorem `T` mentions the concepts `A`, `B`, ….
 
-`figures/49_concept_graph.py` removes the edges implied by longer paths and draws the figures.
+`figures/concept_graph.py` removes the edges implied by longer paths and draws the figures.
 
-Run from `lean/`:  lake env lean scripts/ConceptGraph.lean > ../figures/data/49_concept_edges.txt
+Run from `lean/`:  lake env lean scripts/ConceptGraph.lean > ../figures/data/concept_edges.txt
 -/
 
 open Lean

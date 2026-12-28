@@ -1,5 +1,5 @@
 /-
-Manifolds and differential forms (page 65).
+Manifolds and differential forms (lesson `manifolds_differential_forms`).
 
 * Charts of the sphere: the two stereographic projections of the circle and of the sphere, their
   inverses (`circle_chart_inverse`, `sphere_chart_inverse`), the transition map as the inversion
@@ -265,7 +265,7 @@ theorem angle_form_circle :
   rw [integral_congr (fun θ _ => h θ)]
   simp
 
-/-- The same count, from the integral of `dz / z` of page 70: one turn gives `2πi`. -/
+/-- The same count, from the integral of `dz / z` of lesson `logarithm_inverse_exponential`: one turn gives `2πi`. -/
 theorem angle_form_from_winding :
     ∫ θ in (0 : ℝ)..2 * Real.pi * (1 : ℤ),
       ((1 : ℝ) * Complex.exp (θ * Complex.I) * Complex.I)
@@ -419,7 +419,7 @@ theorem jacobian_sign_multiplicative (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     Matrix.det (A * B) = Matrix.det A * Matrix.det B :=
   Matrix.det_mul A B
 
-/-! ## The worked examples of page 65 -/
+/-! ## The worked examples of lesson `manifolds_differential_forms` -/
 
 /-- The point of the first figure: `(4/5, 3/5)` lies on the circle; from the north pole it has the
 coordinate `2`, from the south pole `1/2`. -/

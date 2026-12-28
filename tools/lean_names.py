@@ -6,7 +6,7 @@
     python3 tools/lean_names.py --unused   also the theorems that no page quotes
 
 A name counts when it is written with its namespace (`Thurston.heis_matrix`) or, for the files without a
-namespace and for the theorems `RP_NN_k`, bare. A token `Namespace.x` whose namespace is one of ours but whose
+namespace and for the theorems `RP_<key>` of the Reference Points, bare. A token `Namespace.x` whose namespace is one of ours but whose
 name is not declared is an error: the page promises a theorem that Lean does not have.
 """
 import pathlib
@@ -42,7 +42,7 @@ def main():
     last = {}
     for n in names:
         last.setdefault(n.rsplit('.', 1)[-1], []).append(n)
-    for short, full in last.items():      # a bare name that only one declaration has (page 49 writes them so)
+    for short, full in last.items():      # a bare name that only one declaration has (the Lean map writes them so)
         if len(full) == 1 and len(short) > 3:
             bare.setdefault(short, full[0])
     problems, used, rows = [], set(), []

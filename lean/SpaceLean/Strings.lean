@@ -1,5 +1,5 @@
 /-
-Strings and dimensions (page 14).
+Strings and dimensions (lesson `string_theory_dimensions`).
 
 * The string: its modes (`string_mode`, `mode_fixed_ends`).
 * The count of dimensions: `ζ(-1) = -1/12` (`zeta_neg_one`, from Mathlib), the regulated sum
@@ -8,7 +8,7 @@ Strings and dimensions (page 14).
   `central_bosonic`, `central_super`), the states of the first level (`closed_level_one`).
 * A circle: the masses with momentum and winding, the duality `R ↔ α'/R` (`t_duality`), the
   self-dual radius and its massless states (`self_dual`, `enhanced_massless`, `mass_floor`), the
-  winding as the integer of RP 70.1 (`winding_number`).
+  winding as the integer of RP `winding-integral` (`winding_number`).
 * The vacuum: a Ricci-flat metric is a fixed point of the Ricci flow (`ricci_flat_fixed`); the
   Euler characteristics of the quartic surface and of the quintic threefold (`quartic_chern`,
   `quintic_chern`, `quintic_euler`).
@@ -161,7 +161,7 @@ theorem duality_example {α : ℝ} (hα : 0 < α) :
     field_simp
     ring
 
-/-- The winding of a closed string around the circle is the integer of RP 70.1: the string that
+/-- The winding of a closed string around the circle is the integer of RP `winding-integral`: the string that
 goes `w` times around gives the integral `2πi·w`. -/
 theorem winding_number {R : ℝ} (hR : R ≠ 0) (w : ℤ) :
     ∫ θ in (0:ℝ)..2 * π * w,

@@ -11,14 +11,20 @@ material: the owner had it removed on 2026-12-27; do not add any. The owner writ
 informal); answer in Serbian. The owner likes light, modern UI and dislikes dark "neon" designs.
 
 ## Site architecture
-- One HTML file per page, `NN_slug.html`. The content is Markdown inside
-  `<script type="text/markdown" data-lang="en">` and `<script type="text/markdown" data-lang="sr">`.
+- One HTML file per page, `slug.html` (`dg_covariant_riemann.html`): the name says what the lesson is about and
+  carries no number. The prefixes `ehg_`, `dg_`, `qm_` mark the lessons of the three guided readings. The content is
+  Markdown inside `<script type="text/markdown" data-lang="en">` and `<script type="text/markdown" data-lang="sr">`.
   **English is the source of truth; Serbian is a line-for-line translation.** A page without an `sr` block falls back to
   English with a notice.
+- **No number is ever typed**, neither in Markdown nor in `assets/site.js`: the number of a chapter, of a lesson
+  (chapter.lesson, "4.2"; the Bridge is "B" / „М“, the appendices "A.1", "A.2" / „Д.1“, „Д.2“; the course plan has
+  none) and of a Reference Point are computed from the reading order of the registry, and the renderer writes them
+  into the citations (section "Citing a lesson" below). Moving a lesson in the registry renumbers everything.
 - `assets/site.js` holds the registry: `TIERS` (Part One, the Bridge, Part Two, the appendices), `CHAPTERS` (id, tier,
   title in both languages) and `LESSONS` (one entry per page: file, chapter, emoji, hue, labels and search keywords in
-  both languages). The reading order is the order of `CHAPTERS`, then the order of `LESSONS` inside a chapter; chapter
-  numbers are computed from it, never typed. The same file holds all UI strings and the renderer; `assets/site.css`
+  both languages, and `rps`: the keys of the Reference Points the lesson states, in the order of the page). The reading
+  order is the order of `CHAPTERS`, then the order of `LESSONS` inside a chapter; every number is computed from it
+  (`lessonNo(lesson, lang)` in `site.js`, `reg.lesson_no(stem, lang)` and `reg.rp_no[key]` in `tools/registry.py`). The same file holds all UI strings and the renderer; `assets/site.css`
   holds the design. `tools/registry.py` reads the registry for the Python tools.
 - Renderer: marked **15.0.12** (pinned) + KaTeX **0.16.8**. `$…$` / `$$…$$` math and whole `<svg>…</svg>` blocks are
   parked before marked runs, so Markdown never touches them. Put every `$$` block on its own line(s) with a blank line
@@ -27,9 +33,9 @@ informal); answer in Serbian. The owner likes light, modern UI and dislikes dark
   chapter under the anchor `#ch-<id>` (`index.html#ch-connections`); the 🧭 line of a lesson links there, and so does
   the chapter label above its title. The old parts I–VI are gone: nothing in the text says "Part IV" any more.
 - Three chapters are guided readings of books: Zoran Lučić, *Euklidska i hiperbolička geometrija*, 2nd ed., Total Design
-  & Matematički fakultet, Beograd 1997 (hub `51_ehg_map.html`); Pinkall & Gross, *Differential Geometry: From Elastic
-  Curves to Willmore Surfaces* (Open Access, CC BY 4.0; hub `31_dg_map.html`); Gustafson & Sigal, *Mathematical Concepts
-  of Quantum Mechanics* (hub `20_qm_map.html`). In English text use English terms; give a Serbian term of the book once,
+  & Matematički fakultet, Beograd 1997 (hub `ehg_map.html`); Pinkall & Gross, *Differential Geometry: From Elastic
+  Curves to Willmore Surfaces* (Open Access, CC BY 4.0; hub `dg_map.html`); Gustafson & Sigal, *Mathematical Concepts
+  of Quantum Mechanics* (hub `qm_map.html`). In English text use English terms; give a Serbian term of the book once,
   in italics (*orisfera*), never as code.
 - Do not commit copyrighted books or PDFs (a `books/` folder was removed from history on purpose). The owner keeps
   reference books locally in `books /` (the folder name ends in a space); `.gitignore` excludes it and every `*.pdf`.
@@ -39,89 +45,124 @@ informal); answer in Serbian. The owner likes light, modern UI and dislikes dark
 
 ## Textbook architecture (approved by the owner on 2026-12-27)
 Three levels: **part** (the mathematical spine; the physical applications) → **chapter** → **lesson** (one page).
-- File names never change. The number `NN` of `NN_slug.html` is the lesson's permanent name ("page 61" in the text) and
-  says nothing about the reading order. Numbers 04 and 16 are retired (the AI pages); new lessons get 64 and up (72 is the last one used).
+- A lesson is named by its file (`hyperbolic_reflections_born_oppenheimer.html`) and numbered by its place: lesson
+  9.1 is the first lesson of chapter 9. The file name is fixed once the lesson exists (other pages link to it); the
+  number changes whenever the order changes, which is why it is never typed. Until 2026-12-28 the files were
+  `NN_slug.html`, with `NN` the order in which the pages happened to be written; the owner had those numbers removed
+  ("what matters is what there is, not when it was introduced"). `tools/slug_map.json` maps the old names to the new
+  ones (pages, figure scripts, Reference Points), and `tools/migrate_slugs.py` is the record of the migration.
 - Reading order and grouping live only in the registry (`assets/site.js`). Markdown never contains a chapter number:
   name a chapter by its title, with a link.
-- Words: a **lesson** is a page of the site and is cited as "page 61" („страница 61“); a **chapter** of the course is
+- Words: a **lesson** is a page of the site and is cited as "lesson 9.1" („лекција 9.1“), written
+  `[lesson](slug.html)`; "this page" („ова страница“) may still be said of the lesson one is reading; a **chapter** of
+  the course is
   „глава“; a chapter of one of the three source books is "book chapter" in English and „поглавље“ in Serbian.
 - No page is split. A page with both mathematics and physics sits where its centre of gravity is; in the spine its
   physics sections are short previews of the applications, and its Reference Points (below) stand at the seam.
 
-| Chapter | Lessons in reading order |
+| Chapter | Lessons in reading order (file names without `.html`) |
 | :--- | :--- |
 | **Part One · The mathematical spine** | |
-| 1 · Foundations: absolute geometry from mirrors (Lučić) | 51 map · 52 · 53 · 54 · 55 · 64 · 02 |
-| 2 · Curves and surfaces (Pinkall & Gross) | 31 map · 32 · 33 · 34 · 48 · 35 · 03 · 36 · 06 · 37 · 46 |
-| 3 · Topology, dimension and space-filling curves | 10 · 09 · 05 · 44 |
-| 4 · Connections, torsion and curvature | 65 · 38 · 59 · 50 · 66 |
-| 5 · The exponential map, the ε-ball and model geometries | 56 · 58 · 47 · 07 · 08 · 67 |
-| 6 · Projective, complex and spinor geometry | 41 · 39 · 40 · 42 · 57 |
-| 7 · The variational and spectral toolkit | 68 · 69 · 72 · 70 · 71 · 30 · 45 |
-| **The Bridge** | 43 (the map of Reference Points) |
+| 1 · Foundations: absolute geometry from mirrors (Lučić) | `ehg_map` · `ehg_order_topology` · `ehg_congruence_pencils_bundles` · `ehg_continuity_legendre_parallel` · `ehg_hyperbolic_horosphere` · `ehg_epicycles_epispheres` · `poincare_curves` |
+| 2 · Curves and surfaces (Pinkall & Gross) | `dg_map` · `dg_curves_elastica` · `dg_plane_curves` · `dg_space_curves` · `dna_ribbons_linking` · `dg_surfaces_curvature` · `pursuit_geometry` · `dg_gauss_bonnet_closed` · `gauss_bonnet` · `dg_variations_willmore` · `discrete_geometry` |
+| 3 · Topology, dimension and space-filling curves | `topological_gluing` · `map_coloring` · `fractals` · `mapping_sphere_s2` |
+| 4 · Connections, torsion and curvature | `manifolds_differential_forms` · `dg_covariant_riemann` · `mirrors_transport_lie_riemann` · `rotating_frames_torsion_crystals` · `bundles_connection` |
+| 5 · The exponential map, the ε-ball and model geometries | `ehg_exponential_map_curvatures` · `local_curvature_quantum_gravity` · `information_geometry` · `thurston_geometries` · `perelman_poincare` · `lorentzian_geometry` |
+| 6 · Projective, complex and spinor geometry | `projective_geometry` · `residues_contours` · `riemann_zeta` · `quaternions_octonions` · `reflections_spin_quantum_jumps` |
+| 7 · The variational and spectral toolkit | `normal_forms_jordan_schur` · `linear_systems_matrix_exponential` · `lyapunov_stability` · `logarithm_inverse_exponential` · `primes_logarithm_congruences` · `qm_math_toolbox` · `energy_landscapes_morse` |
+| **The Bridge** | `bridges_map` (the map of Reference Points) |
 | **Part Two · Physical applications** | |
-| 8 · Classical mechanics: forces as curvature | 17 · 18 · 63 |
-| 9 · Special and general relativity | 61 · 11 · 12 |
-| 10 · Quantum mechanics (Gustafson & Sigal) | 20 map · 21 · 22 · 23 · 13 · 19 · 24 · 25 · 26 · 27 · 28 |
-| 11 · Fields, gauge forces and quantum gravity | 29 · 60 · 62 · 14 |
-| **Appendices** | 49 (Lean map) · 15 (Fields Medal) |
+| 8 · Classical mechanics: forces as curvature | `lagrangian_mechanics_inertia` · `hamiltonian_quantum_transition` · `force_fields_curvature_relativity` |
+| 9 · Special and general relativity | `hyperbolic_reflections_born_oppenheimer` · `schwarzschild_kerr_relativity` · `pulsars_kerr_observables` |
+| 10 · Quantum mechanics (Gustafson & Sigal) | `qm_map` · `qm_foundations` · `qm_spectrum_scattering` · `qm_atoms_perturbation` · `spin_orbit_coupling` · `many_particle_born_oppenheimer` · `qm_born_oppenheimer_berry` · `qm_many_body_hvz` · `qm_mean_field_fock` · `qm_paths_semiclassics` · `qm_statistics_open_systems` |
+| 11 · Fields, gauge forces and quantum gravity | `qm_photons_qed_rg` · `torsion_defects_strong_sources` · `quantum_first_mirrors_fields_gravity` · `string_theory_dimensions` |
+| **Appendices** | `lean_concept_map` · `fields_medal_laureates` |
 
-Lessons **65** (manifolds and forms), **66** (bundles with a connection) and **67** (Lorentzian geometry) were written on 2026-12-28.
-Lessons 70 and 71 (the logarithm; primes and congruences) were asked for by the owner on 2026-12-28; the plan is in
-`work/p7/plan_books_lean.md`.
-Lesson **64**, curves and surfaces from mirrors (pencils give epicycles, bundles give epispheres; Lučić §17, §19, §21,
-§25, §32), is one the owner cares about in particular. Chapter 3 (topology, dimension, Sierpiński, the Hilbert curve
-behind S2) is mathematics the owner wants kept, connected and improved.
+`python3 tools/registry.py` prints this table from the registry, with the number of every lesson and Reference Point.
+The lesson `ehg_epicycles_epispheres`, curves and surfaces from mirrors (pencils give epicycles, bundles give
+epispheres; Lučić §17, §19, §21, §25, §32), is one the owner cares about in particular. Chapter 3 (topology, dimension,
+Sierpiński, the Hilbert curve behind S2) is mathematics the owner wants kept, connected and improved.
+
+## Citing a lesson
+The source contains no number; the renderer (`numberCitation` in `assets/site.js`) appends it.
+- `[lesson](slug.html)` → "lesson 4.2". Also `[Lesson](…)` at the start of a sentence, and in Serbian the case the
+  sentence needs: `[лекција](…)`, `[лекције](…)`, `[лекцији](…)`, `[лекцију](…)`, `[лекцијом](…)`, with a capital too
+  → „лекције 4.2“. A fragment may follow the file (`slug.html#some-anchor`).
+- `[§](slug.html)` → the bare number "4.2", for lists and tables: "lessons [§](a.html) and [§](b.html)", the rows of
+  the course plan, the readers of a Reference Point "([§](x.html), §2.B)", the tables of the Bridge and of the hubs.
+- A section of a lesson keeps its form after the citation: `[lesson](slug.html), §3.B` → "lesson 4.2, §3.B"
+  („лекција 4.2, §3.Б“).
+- A link with any other text is an ordinary link and gets no number (`[Gauss–Bonnet](gauss_bonnet.html)`); so is a
+  link to anything that is not a registered lesson. The course plan (`index.html`) has no number.
+- In a heading of level `##` do not put a link (the table of contents would nest it): name the lesson by its title.
+- Text inside `<svg>` figures and inside code blocks is not rendered as Markdown: a figure that must show a number
+  computes it in its script from `tools/registry.py`, as `figures/refpoints_graph.py` does.
+- `python3 tools/registry.py --check` fails on anything of the old scheme ("page 61", „страница 61“, a number typed
+  after "RP" or „ослонац“, a file or link `NN_….html`); `node tools/render_check.mjs` fails if a rendered citation is
+  left without its number.
 
 ## Reference Points (⚓)
 A **Reference Point** (Serbian: „Ослонац“) is a named mathematical statement of the spine, with its hypotheses, on
 which one physical law hangs directly. It lives in the mathematical lesson, at the seam to physics; the application
 lessons cite it by number.
-- **Number** `NN.k`: the permanent number of its home page, then its order on that page. Numbers are only added, never
-  reused or renumbered. **Anchor**: `#rp-NN-k`.
-- **In the home lesson**, one blockquote (Serbian line for line, math identical): the head with the statement and its
-  hypotheses, display math on its own `> $$…$$` line between `>` lines, and a last line with the proof, the Lean status
-  and the readers. Every paragraph of the block is one line of the source:
+- **Key**: a short name in kebab-case, fixed for ever (`two-mirrors`). The **anchor** is `#rp-<key>`, the Lean
+  theorem is `RP_<key>` with underscores (`RP_two_mirrors`), and the registry lists the keys of a lesson in the field
+  `rps` of its `LESSONS` entry, in the order of the page.
+- **Number**: the number of its chapter, a dot, and its order among the Reference Points of that chapter in reading
+  order (the order of the lessons, then the order on the page): the first of chapter 1 is 1.1. It is computed, never
+  typed, and it changes when a lesson moves or a Reference Point is added before it.
+- **In the home lesson**, one blockquote (Serbian line for line, math identical): the head with the key in braces,
+  the statement and its hypotheses, display math on its own `> $$…$$` line between `>` lines, and a last line with the
+  proof, the Lean status and the readers. Every paragraph of the block is one line of the source. The renderer puts
+  the number in place of `{key}`:
   ```
-  > ⚓ **Reference Point 53.2 · Two mirrors make a motion.** Let $a$, $b$ be lines of an absolute plane. … If $a$ and $b$ meet at $O$ under the oriented angle $\varphi$ from $a$ to $b$, it is the rotation about $O$ by $2\varphi$; …
+  > ⚓ **Reference Point {two-mirrors} · Two mirrors make a motion.** Let $a$, $b$ be lines of an absolute plane. … If $a$ and $b$ meet at $O$ under the oriented angle $\varphi$ from $a$ to $b$, it is the rotation about $O$ by $2\varphi$; …
   >
   > $$\mathcal{S}_b\,\mathcal{S}_a = \mathcal{R}_{O,\,2\varphi}, \qquad \mathcal{S}_b\,\mathcal{S}_a = \mathcal{T}_{\overrightarrow{AC}}, \quad AC = 2\,AB$$
   >
-  > *Proof*: Lučić, §15 (pp. 116–117), §16 and §31. *Lean, formula*: [`RP_53_2`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) checks the computation in three models: `Reflections.reflMat_mul` (…), … *Physics reads it as*: a spinor turns by half the angle of the rotation ([57](57_….html), §2); … a Lorentz boost is a pair of mirrors in the space of velocities ([61](61_….html), §1).
+  > *Proof*: Lučić, §15 (pp. 116–117), §16 and §31. *Lean, formula*: [`RP_two_mirrors`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) checks the computation in three models: `Reflections.reflMat_mul` (…), … *Physics reads it as*: a spinor turns by half the angle of the rotation ([§](reflections_spin_quantum_jumps.html), §2); … a Lorentz boost is a pair of mirrors in the space of velocities ([§](hyperbolic_reflections_born_oppenheimer.html), §1).
   ```
-  Serbian: `> ⚓ **Ослонац 53.2 · Два огледала чине кретање.** … *Доказ*: … *Lean, формула*: … *Физика га чита као*: …`
+  Serbian: `> ⚓ **Ослонац {two-mirrors} · Два огледала чине кретање.** … *Доказ*: … *Lean, формула*: … *Физика га чита као*: …`
 - **In an application lesson**: under the nav line, after one blank line,
-  `> ⚓ **Rests on**: [RP 53.2 · Two mirrors make a motion](53_….html#rp-53-2) · …`
-  (Serbian `> ⚓ **Ослања се на**: [ослонац 53.2 · Два огледала чине кретање](53_….html#rp-53-2) · …`), and at the place
-  of use `… by [RP 55.1](55_….html#rp-55-1) the rotation is the defect …` (Serbian `… по [ослонцу 55.1](…) …`; the
-  cases ослонац, ослонца, ослонцу, ослонцем are recognized).
+  `> ⚓ **Rests on**: [RP · Two mirrors make a motion](ehg_congruence_pencils_bundles.html#rp-two-mirrors) · …`
+  (Serbian `> ⚓ **Ослања се на**: [ослонац · Два огледала чине кретање](….html#rp-two-mirrors) · …`), rendered
+  "RP 1.2 · Two mirrors make a motion"; and at the place of use
+  `… by [RP](ehg_hyperbolic_horosphere.html#rp-triangle-defect) the rotation is the defect …` → "by RP 1.3" (Serbian
+  `… по [ослонцу](…) …`; the cases ослонац, ослонца, ослонцу, ослонцем are recognized, with a capital too, and so is
+  `[Reference Point](…)`). In a list, `[§](….html#rp-key)` gives the bare number: "ослонци [§](…) и [§](…)".
+  A Reference Point is never mentioned by a typed number.
 - **Lean status**, stated in every block without embellishment: *Lean* (the statement is proved in
   `SpaceLean/<File>.lean`), *Lean, formula* (Lean checks the computation; the geometric theorem behind it is cited from
   a book), or *not formalized* (a precise lemma with its source and what Mathlib lacks; add the topic to
   `tools/mathlib_watch.py`). Serbian: *Lean*, *Lean, формула*, *није формализовано*. A block with one of the first two
-  links its theorem as ``[`RP_NN_k`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean)``;
+  links its theorem as ``[`RP_<key>`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean)``;
   other names of `lean/SpaceLean` stand in backticks with their namespace (`Transport.latitude_transport`), bare for
   the files without a namespace (`jacobi_sphere` of `Comparison.lean`; also Information, Exp, Cauchy, Zeta, Pentagons,
   SoapFilms, Definitions). Cite a book only as far as it was checked (a chapter, if the item number is not confirmed).
 - **Machinery**:
-  - the renderer (`enhance` in `assets/site.js`) gives a block the class `refpoint` and the id `rp-NN-k`, and every
-    other `> ⚓` line the class `rests-on`; the styles are in `assets/site.css`;
-  - `lean/SpaceLean/ReferencePoints.lean` has one theorem `RP_NN_k` for every Lean-backed Reference Point, proved from
-    the lemmas of the other files (a companion is named `RP_NN_k_<what>`), so `lake build` checks the list in one place;
-  - `python3 tools/refpoints.py` checks the network: numbers, EN/SR parity, one status per block, the Lean names,
+  - the renderer (`enhance` in `assets/site.js`) puts the number in place of `{key}`, gives the block the class
+    `refpoint` and the id `rp-<key>`, and every other `> ⚓` line the class `rests-on`; the styles are in
+    `assets/site.css`;
+  - `lean/SpaceLean/ReferencePoints.lean` has one theorem `RP_<key>` for every Lean-backed Reference Point, proved from
+    the lemmas of the other files (a companion is named `RP_<key>_<what>`), so `lake build` checks the list in one place;
+  - `python3 tools/refpoints.py` checks the network: the keys against the field `rps` of the registry, EN/SR parity, one status per block, the Lean names,
     anchors and citation texts, and that every lesson a block names under "Physics reads it as" cites the block back.
     `--strict` also demands a "Rests on" line in every lesson of Part Two (the goal of phase 9). `--update` rewrites
-    the two generated tables: the Reference Points with their readers on page 43 and with their theorems on page 49
+    the two generated tables: the Reference Points with their readers on the Bridge and with their theorems on the Lean map
     (§3.M; the lemmas are read from the proofs in `ReferencePoints.lean`);
-  - `python3 figures/43_refpoints_graph.py --update` redraws the figure of page 43 (Reference Points on the left, the
+  - `python3 figures/refpoints_graph.py --update` redraws the figure of the Bridge (Reference Points on the left, the
     chapters of Part Two that cite them on the right). The Bridge and the appendices are maps of the Reference Points:
     their citations are checked but not counted as readers.
-- **Adding a Reference Point**: write the block in the home lesson (EN and SR); add `RP_NN_k` to `ReferencePoints.lean`,
-  or state *not formalized*; cite it at the place of use in every lesson the block names, and in their "Rests on"
-  lines; then `lake build`, `python3 tools/refpoints.py --update`, `python3 figures/43_refpoints_graph.py --update`
-  and `python3 figures/43_bridges_graph.py --update`.
-- The twenty-nine so far, in reading order: 53.1, 53.2, 55.1, 64.1, 64.2, 02.1, 02.2, 35.1, 06.1, 06.2, 10.1, 05.1,
-  44.1, 65.1, 59.1, 50.1, 66.1, 56.1, 56.2, 08.1, 67.1, 68.1, 69.1, 72.1, 70.1, 30.1, 30.3, 30.4, 30.2
+- **Adding a Reference Point**: write the block in the home lesson (EN and SR); add its key to `rps` in the
+  registry; add `RP_<key>` to `ReferencePoints.lean`, or state *not formalized*; cite it at the place of use in every lesson the block names, and in their "Rests on"
+  lines; then `lake build`, `python3 tools/refpoints.py --update`, `python3 figures/refpoints_graph.py --update`
+  and `python3 figures/bridges_graph.py --update`.
+- The twenty-nine so far, by key, in reading order: `mirror-observable`, `two-mirrors`, `triangle-defect`,
+  `epicycle-curvature`, `three-epispheres`, `four-maps`, `determinant-one-motion`, `conformal-curvature`,
+  `gauss-bonnet-disc`, `gauss-bonnet-closed`, `euler-gluing`, `holder-dimension`, `hilbert-curve`, `stokes`,
+  `holonomy-curvature`, `torsion-loop`, `small-loop`, `jacobi-models`, `gauss-equation-sign`, `ricci-einstein`,
+  `longest-path`, `spectral-theorem`, `exponential-solution`, `lyapunov-fence`, `winding-integral`,
+  `moving-projection`, `euler-lagrange`, `liouville-symplectic`, `noether-momentum`
   (`python3 tools/refpoints.py` prints them with their readers).
 
 ## Writing style — the owner's explicit wishes
@@ -180,7 +221,9 @@ lessons cite it by number.
 ## Figures
 - **Computed SVG** (no hand-guessed shapes): a short Python script computes all coordinates and writes the SVG (English
   and Serbian labels). Keep every figure script in `figures/` (`python3 figures/<script>.py <out_dir>`), so figures can be
-  regenerated later. Style, exactly:
+  regenerated later. A script is named after its subject, without a number (`figures/gauss_bonnet.py`,
+  `figures/sphere_s2_figs.py`, `figures/ehg_figs.py` for the six figures of the Lučić lessons), and so are the SVG
+  files it writes (`<name>_en.svg`, `<name>_sr.svg`). Style, exactly:
   `<div style="text-align: center; margin: 2rem 0;">` + `<svg viewBox="0 0 540 320" width="480" height="285"
   xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid
   rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">` … `</svg>` + `</div>`. Text: `font-family="'Inter',
@@ -198,40 +241,51 @@ script; decimal comma in prose, never inside math. Do not add or drop sentences 
 existing line.
 
 ## Adding a page — checklist
-1. Write `work/en/NN_slug.md` and `work/sr/NN_slug.md` (see Tools), plus the figure script in `figures/`.
-2. Register it in `assets/site.js` → `LESSONS` (file, chapter, emoji, hue, en/sr label, en/sr keys) at the right place
-   in the reading order of its chapter; the emoji must not repeat one that another lesson has.
-3. Create the HTML page: a stub `NN_slug.html` (`<html><head><title>x</title></head><body></body></html>` is enough),
+1. Choose the slug: lower case, words joined by `_`, no number, unique, not `index` (a lesson of a guided reading
+   keeps the prefix `ehg_`, `dg_` or `qm_`). Write `work/en/<slug>.md` and `work/sr/<slug>.md` (see Tools), plus the
+   figure script `figures/<name>.py`. Cite other lessons as `[lesson](slug.html)` or `[§](slug.html)`, never by a number.
+2. Register it in `assets/site.js` → `LESSONS` (file, chapter, `rps` if it states Reference Points, emoji, hue, en/sr
+   label, en/sr keys) at the right place in the reading order of its chapter: that place is its number, and the
+   lessons after it are renumbered by themselves; the emoji must not repeat one that another lesson has.
+3. Create the HTML page: a stub `<slug>.html` (`<html><head><title>x</title></head><body></body></html>` is enough),
    then `python3 tools/build_pages.py` wraps the Markdown into the shared template and takes the `<title>` from the
    registry.
-4. Add its number to its chapter's row in the course plan (`index`, EN and SR) and to its chapter's hub page, if the
+4. Add it as `[§](<slug>.html)` to its chapter's row in the course plan (`index`, EN and SR) and to its chapter's hub page, if the
    chapter has one. A lesson that crosses chapters also gets a row in the table of crossing lessons on
-   `43_bridges_map.html`, under its chapter. The figure and the table of link counts on that page are computed: run
-   `python3 figures/43_bridges_graph.py --update` after the links between the two parts change.
-   `python3 tools/registry.py --check` compares the plan, the 🧭 lines and page 43 with the registry.
+   `bridges_map.html`, under its chapter. The figure and the table of link counts on that page are computed: run
+   `python3 figures/bridges_graph.py --update` after the links between the two parts change.
+   `python3 tools/registry.py --check` compares the plan, the 🧭 lines and the Bridge with the registry,
+   and fails on any typed number or old file name.
    A lesson of Part Two gets its `> ⚓ **Rests on**` line and cites its Reference Points at the place of use; a lesson
    of the spine states its own (section "Reference Points"). Then `python3 tools/refpoints.py --update` and
-   `python3 figures/43_refpoints_graph.py --update`.
+   `python3 figures/refpoints_graph.py --update`.
 5. Add back-links from related pages (EN and SR).
 6. Add the page's 🔷 In-Lean box (section "Lean and Mathlib" below) and run `python3 tools/lean_links.py`.
 7. Validate (below) and look at every new figure.
 
 ## Tools (`tools/`)
 One-time setup: `cd tools && npm install` (katex, playwright-core; Chrome expected at `/usr/bin/google-chrome`).
-- `python3 tools/extract.py` — copy the EN/SR Markdown of every page into `work/en/*.md` and `work/sr/*.md`.
+- `python3 tools/extract.py` — copy the EN/SR Markdown of every page into `work/en/*.md` and `work/sr/*.md` (it
+  overwrites the working copies: run it only on a fresh clone, never over edits in `work/`).
 - `python3 tools/build_pages.py` — rebuild every HTML page from `work/` (the `<title>` comes from the registry).
 - `python3 tools/registry.py` — print the table of contents from the registry; with `--check`, compare the pages with
-  it (every page registered once, the course plan, the 🧭 lines, the table on page 43).
+  it (every page registered once, the course plan, the 🧭 lines, the table on the Bridge; nothing of the old scheme:
+  no `NN_….html` file or link, no "page NN", no typed number of a Reference Point; every `[lesson]`, `[§]`, `[RP]`
+  link points to a registered lesson or key).
 - `python3 tools/refpoints.py` — the Reference Points and who cites them, then every problem found; `--strict`,
   `--update` (section "Reference Points").
 - `python3 tools/lean_names.py` — every name of `lean/SpaceLean` that a page quotes in backticks with its namespace
   exists, and EN and SR quote the same names; `--pages` counts them per page, `--unused` lists the theorems that no
   page quotes. New parts name their Lean theorems in the running text, right after the statement they check.
-- `node tools/check_sr.mjs --all` (or page stems) — EN/SR structure parity, identical math, KaTeX rendering.
+- `node tools/check_sr.mjs --all` (or page stems) — EN/SR structure parity, identical math, KaTeX rendering, and the
+  same link targets on the same line (so that the computed numbers agree).
 - `node tools/katex_en.mjs work/en/<stem>.md` — KaTeX check of one Markdown file.
 - `python3 tools/boxcheck.py work/en/*.md work/sr/*.md` — ASCII box alignment.
 - `python3 -m http.server 47321 --bind 127.0.0.1` (repo root) and `node tools/render_check.mjs` — headless Chrome over
-  all pages × both languages: console and KaTeX errors, raw `$`, SVG labels inside the viewBox, mobile overflow at 390 px.
+  all pages × both languages: console and KaTeX errors, raw `$`, SVG labels inside the viewBox, mobile overflow at 390 px, and
+  that every citation got its number (no bare "§", "lesson", "RP", „лекција“, „ослонац“, no `{key}` left visible).
+- `tools/slug_map.json` and `tools/migrate_slugs.py` — the record of the migration of 2026-12-28 from `NN_slug.html`
+  (old name → new name for pages and figure scripts, old number → key for Reference Points). Not to be run again.
 `work/` and `tools/node_modules/` are git-ignored.
 
 ## Lean and Mathlib (`lean/`)
@@ -243,17 +297,17 @@ theorem that a computer checks. Where Mathlib stops, say so plainly; abstraction
 - **`lean/SpaceLean/*.lean`**: small verified statements used on the pages (`twelve_pentagons`, `steiner_shorter`,
   `coinFisher_eq`, …). `lake build` must pass. Link them as
   `https://github.com/opii/space/blob/main/lean/SpaceLean/<File>.lean`. `ReferencePoints.lean` restates the Reference
-  Points (one theorem `RP_NN_k` each). A new file is imported in `lean/SpaceLean.lean` and gets its section on page 49
-  (§3), where the number of files and the date of the last check are stated.
+  Points (one theorem `RP_<key>` each). A new file is imported in `lean/SpaceLean.lean` and gets its section on the
+  Lean map (`lean_concept_map.html`, §3), where the number of files and the date of the last check are stated.
 - **`lean/scripts/ConceptGraph.lean`**: walks Mathlib's definitions and prints which concept is built on which (stored in
-  `figures/data/49_concept_edges.txt`; `python3 figures/49_concept_graph.py <out> --refresh` reruns it).
+  `figures/data/concept_edges.txt`; `python3 figures/concept_graph.py <out> --refresh` reruns it).
 - **`python3 tools/lean_links.py --url Name …`**: prints the Mathlib documentation link of each name. Never type such a
   link by hand. `python3 tools/lean_links.py` without arguments checks every Mathlib link in `work/` against the
   installed Mathlib (the name exists, the module is right); `--live` checks the same links against the online
   documentation, which follows Mathlib master and is what readers open.
 - **🔷 box**: every chapter page (not the hubs) ends, just above its `> 🔗`/`> ➕` lines, with one line per language:
-  `> 🔷 **In Lean**: <1–3 Mathlib links with plain glosses>. Not yet in Mathlib: <…>. See the [Lean map](49_lean_concept_map.html).`
-  The Serbian version is `> 🔷 **У Lean-у**: … Још није у Mathlib-у: … Погледајте [мапу Lean-а](49_lean_concept_map.html).`
+  `> 🔷 **In Lean**: <1–3 Mathlib links with plain glosses>. Not yet in Mathlib: <…>. See the [Lean map](lean_concept_map.html).`
+  The Serbian version is `> 🔷 **У Lean-у**: … Још није у Mathlib-у: … Погледајте [мапу Lean-а](lean_concept_map.html).`
   Write "not yet in Mathlib" only after grepping `lean/.lake/packages/mathlib/Mathlib`. Mathlib grows fast, so recheck
   the boxes when you update Mathlib (`lake update`, then `lake exe cache get`).
 - **`python3 tools/mathlib_watch.py`**: the state of the Mathlib pull requests the site is waiting for (curvature
@@ -261,11 +315,13 @@ theorem that a computer checks. Where Mathlib stops, say so plainly; abstraction
   connection, Lorentzian metrics, Frenet–Serret, the models of the hyperbolic plane, planar graphs, the box-counting
   dimension, the Euler–Lagrange equations and Noether's theorem, the Legendre transform, Poisson brackets and
   symplectic manifolds, left-invariant metrics on Lie groups, the Ricci tensor and the Ricci flow, the Jordan normal form and Schur's triangular form, the determinant of the exponential of a matrix, the winding number and the residue theorem, the logarithm of a matrix, Mertens' theorems and the logarithmic integral, Kähler and Calabi–Yau manifolds with their Chern classes, differential forms on manifolds with Stokes' theorem and de Rham cohomology, holonomy, Lyapunov stability), whether master already has them, and which pages' 🔷 boxes still say "not yet". Add a topic
-  to `WATCH` in the script when a new gap appears. Also recheck section 4 of page 49, which lists the gaps in prose.
+  to `WATCH` in the script when a new gap appears. Also recheck section 4 of the Lean map, which lists the gaps in prose.
 
 ## Roadmap of the reorganization
 The owner approved the plan on 2026-12-27. Every phase ends with the full validation (Tools, above); update this table
-at the end of each phase, and commit or push only when the owner asks.
+at the end of each phase, and commit or push only when the owner asks. The numbers in this history (lesson 64, page
+47, RP 53.2, `44_make_figs.py`) are the old chronological page numbers, which left the site in phase 10; the mapping
+to today's names is in `tools/slug_map.json`.
 
 | Phase | What | Status |
 | :--- | :--- | :--- |
@@ -281,9 +337,10 @@ at the end of each phase, and commit or push only when the owner asks.
 | 7c | Lesson 72, Lyapunov stability (asked for by the owner on 2026-12-28): the definition, the test by the linear part, the direct method and Lyapunov's equation, the pendulum with friction, Lyapunov exponents and curvature; RP 72.1; `Stability.lean`; icon 🕰️ | done 2026-12-28 |
 | 8 | New spine lessons 65, 66, 67 | done 2026-12-28: 65 (charts and atlases, tangent vectors, forms and the exterior derivative, Stokes' theorem on a rectangle, closed and exact forms; RP 65.1; `Manifolds.lean`; icon 🪡), 66 (bundles, the Möbius band and Hopf's map, the connection form and gauge transformations, transport as a linear system, curvature as the holonomy of a small loop, Bianchi, flat means integrable; RP 66.1; `Bundles.lean`; icon 🌾) and 67 (the Minkowski form, Sylvester's law, the reversed inequalities and the twins, boosts as exponentials and as two mirrors, the quadrics and the horizon of an accelerated clock, Lorentzian manifolds and what fails on them; RP 67.1; `Lorentz.lean`; icon ⏳) |
 | 9 | Final pass: page 49, `tools/mathlib_watch.py`, the whole network of Reference Points | open; "Rests on" lines for 20, 23, 25, 26, 29 done 2026-12-28 (`refpoints.py --strict` passes: every lesson of Part Two has one) |
+| 10 | No chronological numbers: slugs as names, lesson and Reference Point numbers computed from the reading order | done 2026-12-28 (pages `NN_slug.html` → `slug.html`, figure scripts and their SVG names without numbers; `[lesson](…)`, `[§](…)`, `[RP](…#rp-key)` numbered by the renderer; keys, anchors `#rp-<key>` and theorems `RP_<key>` for the twenty-nine Reference Points; `tools/migrate_slugs.py`, `tools/slug_map.json`; `registry.py --check` and `render_check.mjs` guard the scheme) |
 
-Decisions of the owner that are easy to forget: the status box on page 40 stays as it is; page 15 stays, as an
-appendix; a rewritten old page gets an icon that no other page uses; the footer text "Generated by Antigravity" is not
+Decisions of the owner that are easy to forget: the status box of the zeta lesson (`riemann_zeta.html`) stays as it is; the
+Fields Medal lesson (`fields_medal_laureates.html`) stays, as an appendix; a rewritten old page gets an icon that no other page uses; the footer text "Generated by Antigravity" is not
 to be changed without the owner's word.
 
 ## Git

@@ -3,7 +3,7 @@ import SpaceLean.Pentagons
 import SpaceLean.Information
 
 /-!
-# Behind the definitions, and Lean's conventions (page 49)
+# Behind the definitions, and Lean's conventions (lesson `lean_concept_map`)
 -/
 
 /-- Squares and hexagons, three at every corner: exactly six squares (the truncated octahedron). -/

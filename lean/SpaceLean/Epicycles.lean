@@ -1,7 +1,7 @@
 import SpaceLean.HyperbolicQuantum
 
 /-!
-# Epicycles and epispheres: the curves and surfaces that mirrors draw (page 64)
+# Epicycles and epispheres: the curves and surfaces that mirrors draw (lesson `ehg_epicycles_epispheres`)
 
 Lučić (§17, §19) draws a curve with a pencil of lines and a surface with a bundle: the *epicycle*
 `ℰ(𝒳, X)` is the set of the mirror images of a point `X` in the lines of a pencil `𝒳`, and the

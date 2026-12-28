@@ -1,5 +1,5 @@
 /-
-Lorentzian geometry in numbers (page 67): the Minkowski plane `ℝ^{1,1}` with the form
+Lorentzian geometry in numbers (lesson `lorentzian_geometry`): the Minkowski plane `ℝ^{1,1}` with the form
 `⟨u, v⟩ = u₀ v₀ - u₁ v₁`, computed.
 
 * The form and the three kinds of vectors; the light cone `u₀ = ± u₁`.
@@ -7,7 +7,7 @@ Lorentzian geometry in numbers (page 67): the Minkowski plane `ℝ^{1,1}` with t
   for timelike vectors in `1 + 3`), `triangle_reversed`, the twin paradox `twin_paradox`.
 * Boosts: `boost_form`, `boost_mul` (rapidities add), `tanh_add` (velocities do not), `gamma`,
   time dilation and length contraction, `boost_eq_exp` (bridge to `MatrixExp.exp_boost`).
-* Mirrors: `mirror_mul`, two mirrors make a boost (Reference Point 53.2 in the Minkowski plane).
+* Mirrors: `mirror_mul`, two mirrors make a boost (Reference Point `two-mirrors` in the Minkowski plane).
 * Signature: `det_eta`, `indefinite`, Sylvester's law of inertia (Mathlib's) and the signature
   `(1, 3)` of the weights `(1, -1, -1, -1)`.
 * Quadrics: the hyperbola `t² - x² = 1` has spacelike tangents (the hyperbolic line), the
@@ -15,7 +15,7 @@ Lorentzian geometry in numbers (page 67): the Minkowski plane `ℝ^{1,1}` with t
   worldline and its proper time.
 * Null coordinates: `⟨u, u⟩ = (u₀ - u₁)(u₀ + u₁)`, and a boost multiplies them by `e^{∓η}`
   (Doppler's factor; `2` and `1/2` at the velocity `3/5`).
-* Numbers of page 67: `rapidity_angle`, `twin_angle`, `three_legs`, `signal_meets` (the horizon
+* Numbers of lesson `lorentzian_geometry`: `rapidity_angle`, `twin_angle`, `three_legs`, `signal_meets` (the horizon
   of the accelerated observer), and the reversed triangle inequality in `1 + 3` dimensions,
   `triangle_reversed4`.
 
@@ -392,7 +392,7 @@ theorem mirror_sq_det (a : ℝ) : mirror a * mirror a = 1 ∧ (mirror a).det = -
     linear_combination -(cosh_sq (2 * a))
 
 /-- Two mirrors make a motion: the mirrors in the timelike lines of rapidities `a` and `b`
-compose to the boost of rapidity `2(b - a)` (Reference Point 53.2 in the Minkowski plane). -/
+compose to the boost of rapidity `2(b - a)` (Reference Point `two-mirrors` in the Minkowski plane). -/
 theorem mirror_mul (a b : ℝ) : mirror b * mirror a = boost (2 * (b - a)) := by
   have e : 2 * (b - a) = 2 * b + -(2 * a) := by ring
   rw [e]
@@ -417,7 +417,7 @@ theorem coordinate_mirrors :
   · rw [mul_neg, (mirror_sq_det 0).1]
 
 /-- The boost of the Minkowski plane is the upper left block of the boost
-`HyperbolicQuantum.boostX` of `ℝ^{1,2}` (the one of Reference Point 53.2). -/
+`HyperbolicQuantum.boostX` of `ℝ^{1,2}` (the one of Reference Point `two-mirrors`). -/
 theorem boost_eq_boostX (η : ℝ) (i j : Fin 2) :
     HyperbolicQuantum.boostX η (Fin.castSucc i) (Fin.castSucc j) = boost η i j := by
   fin_cases i <;> fin_cases j <;> simp [HyperbolicQuantum.boostX, boost]
@@ -620,7 +620,7 @@ theorem doppler_three_fifths :
   · rw [show (1 - (3 : ℝ) / 5) / (1 + 3 / 5) = (1 / 2) ^ 2 by norm_num,
       Real.sqrt_sq (by norm_num)]
 
-/-! ## Numbers of page 67: the hyperbolic angle and the horizon -/
+/-! ## Numbers of lesson `lorentzian_geometry`: the hyperbolic angle and the horizon -/
 
 /-- The square of a sum, the law of cosines of the Minkowski plane:
 `⟨u + v, u + v⟩ = ⟨u, u⟩ + 2⟨u, v⟩ + ⟨v, v⟩`. -/

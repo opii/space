@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Spin–orbit coupling and the fine structure of hydrogen (page 13)
+# Spin–orbit coupling and the fine structure of hydrogen (lesson `spin_orbit_coupling`)
 
 * **The values of `L · S`.** On the states of total angular momentum `j` the product `L · S`, in
   units of `ħ²`, is `(j(j+1) - l(l+1) - 3/4)/2` (`ls`): `l/2` for `j = l + 1/2` (`ls_plus`) and
@@ -21,7 +21,7 @@ import Mathlib
   (`oscillator_closure`): 2, 8, 20, 40, 70, 112; the levels that the spin–orbit term pulls down
   turn the last four into the magic numbers 28, 50, 82, 126 (`magic_numbers`).
 
-The geometric theorem behind the half, the rotation left by three boosts, is `RP_55_1` of
+The geometric theorem behind the half, the rotation left by three boosts, is `RP_triangle_defect` of
 `ReferencePoints.lean` (from `HyperbolicQuantum.wigner_decomposition`).
 -/
 

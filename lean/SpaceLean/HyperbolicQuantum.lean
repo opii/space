@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Hyperbolic mirrors: angle shifts, pair creation and Born–Oppenheimer (page 61)
+# Hyperbolic mirrors: angle shifts, pair creation and Born–Oppenheimer (lesson `hyperbolic_reflections_born_oppenheimer`)
 
 One mirror is an involution, `S² = 1`: an observable with the values `±1`. In Minkowski space
 `ℝ^{1,2}` with `⟪x, y⟫ = -x₀y₀ + x₁y₁ + x₂y₂` the mirrors of the hyperbolic plane are the line

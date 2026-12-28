@@ -1,5 +1,5 @@
 /-
-The arithmetic of page 15 (Fields Medal laureates): the count of the medals, the theorem of
+The arithmetic of lesson `fields_medal_laureates` (Fields Medal laureates): the count of the medals, the theorem of
 Archimedes on the reverse of the medal, and one small computation for each of the laureates'
 theorems that the page meets.
 -/
@@ -91,7 +91,7 @@ theorem mirzakhani_torus : ((0 : ℝ) ^ 2 + 4 * π ^ 2) / 48 = π ^ 2 / 12 := by
 sphere and `0` on the torus, the Euler characteristics. -/
 theorem index_examples : (1 + 1 - 0 : ℤ) = 2 - 2 * 0 ∧ (1 + 1 - 2 : ℤ) = 2 - 2 * 1 := by norm_num
 
-/-- The Euler characteristic `-200` of the quintic, the Calabi–Yau space of page 14. -/
+/-- The Euler characteristic `-200` of the quintic, the Calabi–Yau space of lesson `string_theory_dimensions`. -/
 theorem yau_quintic : (-40 * 5 : ℤ) = -200 := Strings.quintic_euler.1
 
 end Fields

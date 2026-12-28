@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Hamiltonian mechanics: Legendre, the symplectic form, brackets and quantization (page 18)
+# Hamiltonian mechanics: Legendre, the symplectic form, brackets and quantization (lesson `hamiltonian_quantum_transition`)
 
 * **Legendre.** The Legendre transform of the kinetic energy `m v² / 2` is `p² / (2 m)`
   (`legendre_kinetic`); for the relativistic Lagrangian `-m c² √(1 - v²/c²)` it gives the energy
@@ -30,7 +30,7 @@ import Mathlib
   quadratic polynomials commutators copy brackets exactly (`quadratic_exact`); on cubic ones they
   cannot: two ways to quantize `q² p²` differ by `c² / 3` (`groenewold`).
 
-Liouville's theorem for a general Hamiltonian flow is cited on page 30 (RP 30.4); Mathlib proves
+Liouville's theorem for a general Hamiltonian flow is cited in lesson `qm_math_toolbox` (RP `liouville-symplectic`); Mathlib proves
 that a symplectic matrix has the determinant one (`SymplecticGroup.det_eq_one`).
 -/
 

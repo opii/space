@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Reflections, spin and quantum jumps (page 57)
+# Reflections, spin and quantum jumps (lesson `reflections_spin_quantum_jumps`)
 
 Two mirrors make a motion: reflections in two lines through `0` compose to a rotation, reflections
 in two parallel lines to a translation, and inversions in two concentric circles to a dilation.

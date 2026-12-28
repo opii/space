@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Comparison geometry in the model case (page 58)
+# Comparison geometry in the model case (lesson `local_curvature_quantum_gravity`)
 
 In a space of constant curvature `K` the distance between neighbouring geodesics from a point is the
 model function `s_K`: `sin r` for `K = 1`, `r` for `K = 0` and `sinh r` for `K = -1`. Each solves

@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Quantum-first geometry: mirrors, the ε-ball, colour and the Planck length (page 62)
+# Quantum-first geometry: mirrors, the ε-ball, colour and the Planck length (lesson `quantum_first_mirrors_fields_gravity`)
 
 Geometry can be founded on mirrors instead of points (Hjelmslev, Bachmann; Lučić's book follows this
 road). A mirror is an involution, `S² = 1`, which is also the simplest quantum observable.

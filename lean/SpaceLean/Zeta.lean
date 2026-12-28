@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# The Riemann zeta function (page 40)
+# The Riemann zeta function (lesson `riemann_zeta`)
 
 Mathlib defines `riemannZeta` on the whole complex plane (with the value at `s = 1` fixed by a
 convention) and proves its classical values and its functional equation. The Riemann hypothesis is
@@ -16,7 +16,7 @@ example : RiemannHypothesis ↔
     ∀ s : ℂ, riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 → s.re = 1 / 2 :=
   Iff.rfl
 
-/-! ## Computed examples of page 40 -/
+/-! ## Computed examples of lesson `riemann_zeta` -/
 
 /-- Euler's product at `s = 2` over the primes `2, 3, 5, 7`. -/
 theorem euler_product_seven :

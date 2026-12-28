@@ -23,7 +23,8 @@
     ];
 
     // Chapters in reading order. The chapters of the two parts are numbered in this order (1, 2, …);
-    // the bridge and the appendices carry no number. The home page gives each chapter the anchor #ch-<id>.
+    // the bridge and the appendices carry a letter instead, which numbers their lessons (B; A.1, A.2).
+    // The home page gives each chapter the anchor #ch-<id>.
     const CHAPTERS = [
         { id: 'foundations', tier: 'spine', en: 'Foundations: Absolute Geometry from Mirrors', sr: 'Заснивање: апсолутна геометрија из огледала' },
         { id: 'curves-surfaces', tier: 'spine', en: 'Curves and Surfaces', sr: 'Криве и површи' },
@@ -32,250 +33,270 @@
         { id: 'models', tier: 'spine', en: 'The Exponential Map, the ε-Ball and Model Geometries', sr: 'Експоненцијално пресликавање, ε-лопта и моделске геометрије' },
         { id: 'projective-spinor', tier: 'spine', en: 'Projective, Complex and Spinor Geometry', sr: 'Пројективна, комплексна и спинорска геометрија' },
         { id: 'toolkit', tier: 'spine', en: 'The Variational and Spectral Toolkit', sr: 'Варијациони и спектрални апарат' },
-        { id: 'bridge', tier: 'bridge', en: 'The Bridge', sr: 'Мост' },
+        { id: 'bridge', tier: 'bridge', letter: { en: 'B', sr: 'М' }, en: 'The Bridge', sr: 'Мост' },
         { id: 'mechanics', tier: 'applications', en: 'Classical Mechanics: Forces as Curvature', sr: 'Класична механика: силе као кривина' },
         { id: 'relativity', tier: 'applications', en: 'Special and General Relativity', sr: 'Специјална и општа релативност' },
         { id: 'quantum', tier: 'applications', en: 'Quantum Mechanics', sr: 'Квантна механика' },
         { id: 'fields', tier: 'applications', en: 'Fields, Gauge Forces and Quantum Gravity', sr: 'Поља, калибрационе силе и квантна гравитација' },
-        { id: 'appendices', tier: 'appendices', en: 'Appendices', sr: 'Додаци' }
+        { id: 'appendices', tier: 'appendices', letter: { en: 'A', sr: 'Д' }, en: 'Appendices', sr: 'Додаци' }
     ];
 
-    // Lessons (one page each). A file name never changes: its number is the lesson's permanent name
-    // ("page 61" in the text) and says nothing about the order. The reading order (previous / next)
-    // is the order of CHAPTERS and, inside a chapter, the order of this list.
+    // Lessons (one page each). The file name is the lesson's name; it carries no number. The reading
+    // order (previous / next) is the order of CHAPTERS and, inside a chapter, the order of this list,
+    // and every number a reader sees is computed from it: the lesson "4.2" is the second lesson of
+    // chapter 4. `rps` lists the keys of the Reference Points a lesson states, in the order of the page
+    // (tools/refpoints.py checks it against the pages); a Reference Point gets the number of its chapter
+    // and its order among the Reference Points of that chapter. Markdown never contains such a number:
+    //   [lesson](file.html)  →  "lesson 4.2"      [§](file.html)  →  "4.2"
+    //   [RP](file.html#rp-key)  →  "RP 1.2"       "Reference Point {key} · Name" at the head of its block
     const LESSONS = [
         { file: 'index.html', chapter: null, emoji: '📖', hue: 265,
           en: 'Course Plan', sr: 'План курса',
           keys: { en: 'Who it is for · how to read · chapters', sr: 'Коме је намењен · како се чита · главе' } },
         // foundations
-        { file: '51_ehg_map.html', chapter: 'foundations', emoji: '🏛️', hue: 215,
+        { file: 'ehg_map.html', chapter: 'foundations', emoji: '🏛️', hue: 215,
           en: 'Map of the Foundations (Lučić)', sr: 'Мапа заснивања (Лучић)',
           keys: { en: 'Zoran Lučić · 5 axiom groups · 35 sections', sr: 'Зоран Лучић · 5 група аксиома · 35 одељака' } },
-        { file: '52_ehg_order_topology.html', chapter: 'foundations', emoji: '📐', hue: 190,
+        { file: 'ehg_order_topology.html', chapter: 'foundations', emoji: '📐', hue: 190,
           en: 'Incidence, Order & Polyhedral Topology', sr: 'Инциденција, распоред и топологија полиедара',
           keys: { en: 'Pasch · Euler genus · S² & RP² order breakdown', sr: 'Паш · Ојлеров род · пад распореда на S² и RP²' } },
-        { file: '53_ehg_congruence_pencils_bundles.html', chapter: 'foundations', emoji: '🪞', hue: 270,
+        { file: 'ehg_congruence_pencils_bundles.html', chapter: 'foundations', rps: ['mirror-observable', 'two-mirrors'], emoji: '🪞', hue: 270,
           en: 'Congruence, Pencils & Bundles', sr: 'Подударност, праменови и снопови',
           keys: { en: 'Reflections · pencils & bundles · epicycles · higher dimensions', sr: 'Рефлексије · праменови и снопови · епицикли · више димензије' } },
-        { file: '54_ehg_continuity_legendre_parallel.html', chapter: 'foundations', emoji: '⚖️', hue: 40,
+        { file: 'ehg_continuity_legendre_parallel.html', chapter: 'foundations', emoji: '⚖️', hue: 40,
           en: 'Continuity, Legendre & 10 Parallel Postulates', sr: 'Непрекидност, Лежандр и 10 аксиома паралелности',
           keys: { en: 'Dedekind cuts · Saccheri · Playfair 10 equivalents · inversion', sr: 'Дедекиндови пресеци · Сакери · 10 лица Плејфера · инверзија' } },
-        { file: '55_ehg_hyperbolic_horosphere.html', chapter: 'foundations', emoji: '🌌', hue: 245,
+        { file: 'ehg_hyperbolic_horosphere.html', chapter: 'foundations', rps: ['triangle-defect'], emoji: '🌌', hue: 245,
           en: 'Hyperbolic Space, Horosphere & Lobachevsky', sr: 'Хиперболички простор, орисфера и Лобачевски',
           keys: { en: 'Defect area · Euclidean horosphere · Π(x) · Poincaré models', sr: 'Површина из дефекта · еуклидска орисфера · Π(x) · Поенкареови модели' } },
-        { file: '64_ehg_epicycles_epispheres.html', chapter: 'foundations', emoji: '🪩', hue: 320,
+        { file: 'ehg_epicycles_epispheres.html', chapter: 'foundations', rps: ['epicycle-curvature', 'three-epispheres'], emoji: '🪩', hue: 320,
           en: 'Curves & Surfaces from Mirrors', sr: 'Криве и површи из огледала',
           keys: { en: 'Epicycles · epispheres · constant curvature · tangent–chord law', sr: 'Епицикли · еписфере · константна кривина · закон тангенте и тетиве' } },
-        { file: '02_poincare_curves.html', chapter: 'foundations', emoji: '🔮', hue: 235,
+        { file: 'poincare_curves.html', chapter: 'foundations', rps: ['four-maps', 'determinant-one-motion'], emoji: '🔮', hue: 235,
           en: 'Poincaré Models: Four Maps', sr: 'Поенкареови модели: четири карте',
           keys: { en: 'Disc · half-plane · Klein · hyperboloid · SL(2, ℝ) · Escher', sr: 'Диск · полураван · Клајн · хиперболоид · SL(2, ℝ) · Ешер' } },
         // curves-surfaces
-        { file: '31_dg_map.html', chapter: 'curves-surfaces', emoji: '🗺️', hue: 170,
+        { file: 'dg_map.html', chapter: 'curves-surfaces', emoji: '🗺️', hue: 170,
           en: 'Map of Curves & Surfaces (Pinkall & Gross)', sr: 'Мапа кривих и површи (Пинкал и Грос)',
           keys: { en: 'Pinkall & Gross · curves ↔ surfaces', sr: 'Пинкал и Грос · криве ↔ површи' } },
-        { file: '32_dg_curves_elastica.html', chapter: 'curves-surfaces', emoji: '🪢', hue: 25,
+        { file: 'dg_curves_elastica.html', chapter: 'curves-surfaces', emoji: '🪢', hue: 25,
           en: 'Curves & Euler\'s Elastica', sr: 'Криве и Ојлерова еластика',
           keys: { en: 'Arclength · bending energy · pendulum equation', sr: 'Дужина лука · енергија савијања · једначина клатна' } },
-        { file: '33_dg_plane_curves.html', chapter: 'curves-surfaces', emoji: '🌀', hue: 210,
+        { file: 'dg_plane_curves.html', chapter: 'curves-surfaces', emoji: '🌀', hue: 210,
           en: 'Plane Curves & Winding Numbers', sr: 'Равне криве и број намотаја',
           keys: { en: 'Signed curvature · Whitney–Graustein', sr: 'Означена кривина · Витни–Граустајн' } },
-        { file: '34_dg_space_curves.html', chapter: 'curves-surfaces', emoji: '🧬', hue: 140,
+        { file: 'dg_space_curves.html', chapter: 'curves-surfaces', emoji: '🧬', hue: 140,
           en: 'Space Curves & Vortex Filaments', sr: 'Просторне криве и вртложне нити',
           keys: { en: 'Parallel frames · torsion · filament flow', sr: 'Паралелни репери · торзија · ток вртложне нити' } },
-        { file: '48_dna_ribbons_linking.html', chapter: 'curves-surfaces', emoji: '🎀', hue: 95,
+        { file: 'dna_ribbons_linking.html', chapter: 'curves-surfaces', emoji: '🎀', hue: 95,
           en: 'DNA, Ribbons & Linking', sr: 'ДНК, траке и уланчавање',
           keys: { en: 'Linking number · twist · writhe · supercoiling', sr: 'Број уланчавања · увијање · завојитост · суперувијање' } },
-        { file: '35_dg_surfaces_curvature.html', chapter: 'curves-surfaces', emoji: '🌐', hue: 245,
+        { file: 'dg_surfaces_curvature.html', chapter: 'curves-surfaces', rps: ['conformal-curvature'], emoji: '🌐', hue: 245,
           en: 'Surfaces & Curvature', sr: 'Површи и кривина',
           keys: { en: 'Metric · shape operator · Theorema Egregium', sr: 'Метрика · оператор облика · Theorema Egregium' } },
-        { file: '03_pursuit_geometry.html', chapter: 'curves-surfaces', emoji: '🐺', hue: 30,
+        { file: 'pursuit_geometry.html', chapter: 'curves-surfaces', emoji: '🐺', hue: 30,
           en: 'Tractrix, Pseudosphere & Pursuit', sr: 'Трактриса, псеудосфера и потера',
           keys: { en: 'Tractrix · pseudosphere · pursuit curves · horocycles · Clairaut · Jacobi fields', sr: 'Трактриса · псеудосфера · криве потере · орицикли · Клеро · Јакобијева поља' } },
-        { file: '36_dg_gauss_bonnet_closed.html', chapter: 'curves-surfaces', emoji: '🍩', hue: 330,
+        { file: 'dg_gauss_bonnet_closed.html', chapter: 'curves-surfaces', emoji: '🍩', hue: 330,
           en: 'Gauss–Bonnet & Closed Surfaces', sr: 'Гаус–Боне и затворене површи',
           keys: { en: 'Holonomy · genus · Boy\'s theorem', sr: 'Холономија · род · Бојева теорема' } },
-        { file: '06_gauss_bonnet.html', chapter: 'curves-surfaces', emoji: '🌶️', hue: 18,
+        { file: 'gauss_bonnet.html', chapter: 'curves-surfaces', rps: ['gauss-bonnet-disc', 'gauss-bonnet-closed'], emoji: '🌶️', hue: 18,
           en: 'Gauss–Bonnet at Work: Area Is Defect', sr: 'Гаус–Боне на делу: површина је дефект',
           keys: { en: 'Area defect · spherical excess · ideal triangles · hyperbolic polygons · total curvature · Euler characteristic', sr: 'Дефект површине · сферни ексцес · идеални троуглови · хиперболички многоуглови · укупна кривина · Ојлерова карактеристика' } },
-        { file: '37_dg_variations_willmore.html', chapter: 'curves-surfaces', emoji: '🫧', hue: 285,
+        { file: 'dg_variations_willmore.html', chapter: 'curves-surfaces', emoji: '🫧', hue: 285,
           en: 'Soap Films & Willmore Surfaces', sr: 'Опне од сапунице и Вилморове површи',
           keys: { en: 'Minimal surfaces · CMC · Willmore conjecture', sr: 'Минималне површи · CMC · Вилморова хипотеза' } },
-        { file: '46_discrete_geometry.html', chapter: 'curves-surfaces', emoji: '🔺', hue: 140,
+        { file: 'discrete_geometry.html', chapter: 'curves-surfaces', emoji: '🔺', hue: 140,
           en: 'Discrete Differential Geometry', sr: 'Дискретна диференцијална геометрија',
           keys: { en: 'Angle defect · cotan Laplacian · circle packings', sr: 'Угаони дефект · котангенсни лапласијан · паковања кругова' } },
         // topology
-        { file: '10_topological_gluing.html', chapter: 'topology', emoji: '🧵', hue: 55,
+        { file: 'topological_gluing.html', chapter: 'topology', rps: ['euler-gluing'], emoji: '🧵', hue: 55,
           en: 'Gluing & the Classification of Surfaces', sr: 'Лепљење и класификација површи',
           keys: { en: 'Quotients · connected sums · Euler characteristic · orientability · embeddings and immersions', sr: 'Количници · повезане суме · Ојлерова карактеристика · оријентабилност · утапања и имерзије' } },
-        { file: '09_map_coloring.html', chapter: 'topology', emoji: '🎨', hue: 340,
+        { file: 'map_coloring.html', chapter: 'topology', emoji: '🎨', hue: 340,
           en: 'Map Colouring & Heawood\'s Bound', sr: 'Бојење мапа и Хивудова граница',
           keys: { en: 'Euler\'s formula · five colours · Kempe chains · four-colour theorem · Heawood · seven colours on the torus', sr: 'Ојлерова формула · пет боја · Кемпеови ланци · теорема о четири боје · Хивуд · седам боја на торусу' } },
-        { file: '05_fractals.html', chapter: 'topology', emoji: '❄️', hue: 150,
+        { file: 'fractals.html', chapter: 'topology', rps: ['holder-dimension'], emoji: '❄️', hue: 150,
           en: 'Fractals & Dimension', sr: 'Фрактали и димензија',
           keys: { en: 'Cantor · Koch · Sierpiński · Hausdorff dimension · Moran\'s equation · Hölder maps · coastlines', sr: 'Кантор · Кох · Сјерпињски · Хаусдорфова димензија · Моранова једначина · Хелдерова пресликавања · обале' } },
-        { file: '44_mapping_sphere_s2.html', chapter: 'topology', emoji: '🌍', hue: 200,
+        { file: 'mapping_sphere_s2.html', chapter: 'topology', rps: ['hilbert-curve'], emoji: '🌍', hue: 200,
           en: 'Mapping the Sphere & S2', sr: 'Мапирање сфере и S2',
           keys: { en: 'Mercator · Hilbert curve · Google S2 · H3', sr: 'Меркатор · Хилбертова крива · Google S2 · H3' } },
         // connections
-        { file: '65_manifolds_differential_forms.html', chapter: 'connections', emoji: '🪡', hue: 210,
+        { file: 'manifolds_differential_forms.html', chapter: 'connections', rps: ['stokes'], emoji: '🪡', hue: 210,
           en: 'Manifolds and Differential Forms', sr: 'Многострукости и диференцијалне форме',
           keys: { en: 'Charts and atlases · tangent vectors · exterior derivative · Stokes · de Rham', sr: 'Карте и атласи · тангентни вектори · спољашњи извод · Стокс · де Рам' } },
-        { file: '38_dg_covariant_riemann.html', chapter: 'connections', emoji: '🔄', hue: 195,
+        { file: 'dg_covariant_riemann.html', chapter: 'connections', emoji: '🔄', hue: 195,
           en: 'Covariant Derivative & Riemann Tensor', sr: 'Коваријантни извод и Риманов тензор',
           keys: { en: 'Christoffel symbols · torsion · parallel transport · Coriolis', sr: 'Кристофелови симболи · торзија · паралелни пренос · Кориолис' } },
-        { file: '59_mirrors_transport_lie_riemann.html', chapter: 'connections', emoji: '🔁', hue: 155,
+        { file: 'mirrors_transport_lie_riemann.html', chapter: 'connections', rps: ['holonomy-curvature'], emoji: '🔁', hue: 155,
           en: 'Count the Mirrors: Transport & Curvature', sr: 'Пребројте огледала: пренос и кривина',
           keys: { en: 'One mirror · parity & momentum · transvections · holonomy · Foucault · magnetic translations · Lie dragging · Killing fields', sr: 'Једно огледало · парност и импулс · трансвекције · холономија · Фуко · магнетске транслације · Лијево превлачење · Килингова поља' } },
-        { file: '50_rotating_frames_torsion_crystals.html', chapter: 'connections', emoji: '🌀', hue: 175,
+        { file: 'rotating_frames_torsion_crystals.html', chapter: 'connections', rps: ['torsion-loop'], emoji: '🌀', hue: 175,
           en: 'Rotating Frames, Torsion & Crystals', sr: 'Ротирајуће координате, торзија и кристали',
           keys: { en: 'Born disk · off-diagonal Riemann · Burgers circuit · disclinations', sr: 'Борнов диск · недијагонални Риман · Бургерсов циклус · дисклинације' } },
-        { file: '66_bundles_connection.html', chapter: 'connections', emoji: '🌾', hue: 95,
+        { file: 'bundles_connection.html', chapter: 'connections', rps: ['small-loop'], emoji: '🌾', hue: 95,
           en: 'Bundles with a Connection', sr: 'Раслојења са конексијом',
           keys: { en: 'Fibre bundles · Möbius band · Hopf fibration · parallel transport · holonomy · curvature · gauge', sr: 'Раслојења · Мебијусова трака · Хопфово раслојење · паралелни пренос · холономија · кривина · калибрација' } },
         // models
-        { file: '56_ehg_exponential_map_curvatures.html', chapter: 'models', emoji: '🧭', hue: 165,
+        { file: 'ehg_exponential_map_curvatures.html', chapter: 'models', rps: ['jacobi-models', 'gauss-equation-sign'], emoji: '🧭', hue: 165,
           en: 'Exponential Map & Curvatures K ∈ {0, −1, +1}', sr: 'Експоненцијално пресликавање и K ∈ {0, −1, +1}',
           keys: { en: 'exp_p · Jacobi ODE · S² order vs hemisphere · Busemann', sr: 'exp_p · Јакобијева ЈДЈ · распоред на S² и хемисфери · Буземан' } },
-        { file: '58_local_curvature_quantum_gravity.html', chapter: 'models', emoji: '🔬', hue: 60,
+        { file: 'local_curvature_quantum_gravity.html', chapter: 'models', emoji: '🔬', hue: 60,
           en: 'The ε-Ball: Local Curvature, Quantum & Gravity', sr: 'ε-лопта: локална кривина, кванти и гравитација',
           keys: { en: 'Normal coordinates · Bertrand–Puiseux · comparison theorems · equivalence principle · heat kernel · Hawking & Unruh', sr: 'Нормалне координате · Бертран–Пизе · теореме поређења · принцип еквиваленције · топлотно језгро · Хокинг и Унру' } },
-        { file: '47_information_geometry.html', chapter: 'models', emoji: '🎲', hue: 300,
+        { file: 'information_geometry.html', chapter: 'models', emoji: '🎲', hue: 300,
           en: 'Information Geometry: Fisher Metric & Limits of Measurement', sr: 'Информациона геометрија: Фишерова метрика и границе мерења',
           keys: { en: 'Fisher–Rao metric · hyperbolic Gaussians · Cramér–Rao · quantum Fisher information', sr: 'Фишер–Раова метрика · хиперболичке Гаусове расподеле · Крамер–Рао · квантна Фишерова информација' } },
-        { file: '07_thurston_geometries.html', chapter: 'models', emoji: '🎱', hue: 290,
+        { file: 'thurston_geometries.html', chapter: 'models', emoji: '🎱', hue: 290,
           en: 'Thurston\'s Eight Geometries', sr: 'Терстонових осам геометрија',
           keys: { en: 'model geometry · stabilizer · Lie groups · Heisenberg group · Nil · Sol · frame method · torus bundles · hyperbolic dodecahedron · geometrization', sr: 'моделска геометрија · стабилизатор · Лијеве групе · Хајзенбергова група · Nil · Sol · метод репера · раслојења торуса · хиперболички додекаедар · геометризација' } },
-        { file: '08_perelman_poincare.html', chapter: 'models', emoji: '🔥', hue: 255,
+        { file: 'perelman_poincare.html', chapter: 'models', rps: ['ricci-einstein'], emoji: '🔥', hue: 255,
           en: 'The Ricci Flow & the Poincaré Conjecture', sr: 'Ричијев ток и Поенкареова хипотеза',
           keys: { en: 'Ricci flow · Hamilton · Perelman · solitons · neck pinch · entropy · surgery · geometrization', sr: 'Ричијев ток · Хамилтон · Перелман · солитони · стезање врата · ентропија · хирургија · геометризација' } },
-        { file: '67_lorentzian_geometry.html', chapter: 'models', emoji: '⏳', hue: 20,
+        { file: 'lorentzian_geometry.html', chapter: 'models', rps: ['longest-path'], emoji: '⏳', hue: 20,
           en: 'Lorentzian Geometry', sr: 'Лоренцова геометрија',
           keys: { en: 'Minkowski plane · light cone · reversed triangle inequality · boosts · de Sitter · Sylvester', sr: 'Раван Минковског · светлосни конус · обрнута неједнакост троугла · бустови · де Ситер · Силвестер' } },
         // projective-spinor
-        { file: '41_projective_geometry.html', chapter: 'projective-spinor', emoji: '🔭', hue: 35,
+        { file: 'projective_geometry.html', chapter: 'projective-spinor', emoji: '🔭', hue: 35,
           en: 'Projective Geometry', sr: 'Пројективна геометрија',
           keys: { en: 'Desargues · cross-ratio · Klein model · quantum rays', sr: 'Дезарг · дворазмера · Клајнов модел · квантни зраци' } },
-        { file: '39_residues_contours.html', chapter: 'projective-spinor', emoji: '⭕', hue: 320,
+        { file: 'residues_contours.html', chapter: 'projective-spinor', emoji: '⭕', hue: 320,
           en: 'Residues & Contour Integrals', sr: 'Резидууми и контурни интеграли',
           keys: { en: 'Winding numbers · hyperbolic plane · poles in QM', sr: 'Бројеви намотаја · хиперболичка раван · полови у КМ' } },
-        { file: '40_riemann_zeta.html', chapter: 'projective-spinor', emoji: '🎼', hue: 265,
+        { file: 'riemann_zeta.html', chapter: 'projective-spinor', emoji: '🎼', hue: 265,
           en: 'Riemann Zeta Function', sr: 'Риманова зета функција',
           keys: { en: 'Primes · explicit formula · Selberg · Riemann hypothesis', sr: 'Прости бројеви · експлицитна формула · Селберг · Риманова хипотеза' } },
-        { file: '42_quaternions_octonions.html', chapter: 'projective-spinor', emoji: '🧊', hue: 185,
+        { file: 'quaternions_octonions.html', chapter: 'projective-spinor', emoji: '🧊', hue: 185,
           en: 'Quaternions & Octonions', sr: 'Кватерниони и октониони',
           keys: { en: 'Rotations · spin · Hurwitz · Hopf · E8', sr: 'Ротације · спин · Хурвиц · Хопф · E8' } },
-        { file: '57_reflections_spin_quantum_jumps.html', chapter: 'projective-spinor', emoji: '🪞', hue: 285,
+        { file: 'reflections_spin_quantum_jumps.html', chapter: 'projective-spinor', emoji: '🪞', hue: 285,
           en: 'Reflections, Spin & Quantum Jumps', sr: 'Рефлексије, спин и квантни скокови',
           keys: { en: 'Two mirrors · Pauli matrices · pencils of cycles · Grover · quantum trajectories', sr: 'Два огледала · Паулијеве матрице · праменови циклова · Гровер · квантне трајекторије' } },
         // toolkit
-        { file: '68_normal_forms_jordan_schur.html', chapter: 'toolkit', emoji: '🪜', hue: 215,
+        { file: 'normal_forms_jordan_schur.html', chapter: 'toolkit', rps: ['spectral-theorem'], emoji: '🪜', hue: 215,
           en: 'Normal Forms: Diagonal, Triangular, Jordan', sr: 'Нормалне форме: дијагонална, троугаона, Жорданова',
           keys: { en: 'Schur · Jordan · spectral theorem · Petrov types', sr: 'Шур · Жордан · спектрална теорема · Петровљеви типови' } },
-        { file: '69_linear_systems_matrix_exponential.html', chapter: 'toolkit', emoji: '🌪️', hue: 190,
+        { file: 'linear_systems_matrix_exponential.html', chapter: 'toolkit', rps: ['exponential-solution'], emoji: '🌪️', hue: 190,
           en: 'Linear Systems and the Exponential of a Matrix', sr: 'Линеарни системи и експонент матрице',
           keys: { en: 'Matrix exponential · phase portraits · Liouville · Duhamel · stability', sr: 'Експонент матрице · фазни портрети · Лиувил · Дијамел · стабилност' } },
-        { file: '72_lyapunov_stability.html', chapter: 'toolkit', emoji: '🕰️', hue: 265,
+        { file: 'lyapunov_stability.html', chapter: 'toolkit', rps: ['lyapunov-fence'], emoji: '🕰️', hue: 265,
           en: 'Lyapunov Stability', sr: 'Љапуновљева стабилност',
           keys: { en: 'Equilibrium · linearization · Lyapunov function · LaSalle · pendulum with friction · Lyapunov exponents', sr: 'Равнотежа · линеаризација · Љапуновљева функција · Ласал · клатно са трењем · Љапуновљеви експоненти' } },
-        { file: '70_logarithm_inverse_exponential.html', chapter: 'toolkit', emoji: '🐚', hue: 35,
+        { file: 'logarithm_inverse_exponential.html', chapter: 'toolkit', rps: ['winding-integral'], emoji: '🐚', hue: 35,
           en: 'The Logarithm: Undoing the Exponential', sr: 'Логаритам: експонент уназад',
           keys: { en: 'Natural logarithm · complex logarithm · winding number · residues · matrix logarithm', sr: 'Природни логаритам · комплексни логаритам · број намотаја · резидууми · логаритам матрице' } },
-        { file: '71_primes_logarithm_congruences.html', chapter: 'toolkit', emoji: '🔢', hue: 150,
+        { file: 'primes_logarithm_congruences.html', chapter: 'toolkit', emoji: '🔢', hue: 150,
           en: 'Primes, the Logarithm and Congruences', sr: 'Прости бројеви, логаритам и конгруенције',
           keys: { en: 'Prime number theorem · Chebyshev · congruences · discrete logarithm · Dirichlet', sr: 'Теорема о простим бројевима · Чебишов · конгруенције · дискретни логаритам · Дирихле' } },
-        { file: '30_qm_math_toolbox.html', chapter: 'toolkit', emoji: '🧮', hue: 300,
+        { file: 'qm_math_toolbox.html', chapter: 'toolkit', rps: ['moving-projection', 'euler-lagrange', 'liouville-symplectic', 'noether-momentum'], emoji: '🧮', hue: 300,
           en: 'The Mathematical Toolbox', sr: 'Математички алат',
           keys: { en: 'Operator theory · calculus of variations', sr: 'Теорија оператора · варијациони рачун' } },
-        { file: '45_energy_landscapes_morse.html', chapter: 'toolkit', emoji: '⛰️', hue: 25,
+        { file: 'energy_landscapes_morse.html', chapter: 'toolkit', emoji: '⛰️', hue: 25,
           en: 'Energy Landscapes & Morse Theory', sr: 'Енергетски пејзажи и Морсова теорија',
           keys: { en: 'Saddles · catenoid jump · Landau–Zener', sr: 'Седла · скок катеноида · Ландау–Зинер' } },
         // bridge
-        { file: '43_bridges_map.html', chapter: 'bridge', emoji: '🌉', hue: 210,
+        { file: 'bridges_map.html', chapter: 'bridge', emoji: '🌉', hue: 210,
           en: 'The Bridge: From Mathematics to Physics', sr: 'Мост: од математике ка физици',
           keys: { en: 'How the two parts connect · recurring ideas · reading paths', sr: 'Како се два дела повезују · идеје које се понављају · путеви читања' } },
         // mechanics
-        { file: '17_lagrangian_mechanics_inertia.html', chapter: 'mechanics', emoji: '⚙️', hue: 65,
+        { file: 'lagrangian_mechanics_inertia.html', chapter: 'mechanics', emoji: '⚙️', hue: 65,
           en: 'Lagrangian Mechanics: Least Action, Symmetry & the Top', sr: 'Лагранжева механика: најмање дејство, симетрија и чигра',
           keys: { en: 'Action · Euler–Lagrange equations · stationary, not least · conjugate point · Noether\'s theorem · cyclic coordinate · double pendulum · normal modes · chaos · tensor of inertia · tennis racket · heavy top · precession · nutation · sleeping top', sr: 'Дејство · Ојлер–Лагранжеве једначине · стационарно, не најмање · конјугована тачка · теорема Еми Нетер · циклична координата · двоструко клатно · нормални модови · хаос · тензор инерције · тениски рекет · тешка чигра · прецесија · нутација · чигра која спава' } },
-        { file: '18_hamiltonian_quantum_transition.html', chapter: 'mechanics', emoji: '🌊', hue: 205,
+        { file: 'hamiltonian_quantum_transition.html', chapter: 'mechanics', emoji: '🌊', hue: 205,
           en: 'Hamiltonian Mechanics: Phase Space, Brackets & the Step to Quantum Mechanics', sr: 'Хамилтонова механика: фазни простор, заграде и корак ка квантној механици',
           keys: { en: 'Legendre transformation · Hamilton\'s equations · phase space · symplectic form · Liouville\'s theorem · non-squeezing · recurrence · Poisson brackets · Poisson\'s theorem · action and angle · Dirac\'s rule · canonical commutation relations · uncertainty relation · Stone–von Neumann · Groenewold · quantization', sr: 'Лежандрова трансформација · Хамилтонове једначине · фазни простор · симплектичка форма · Лиувилова теорема · теорема о нестискању · повратак · Пуасонове заграде · Пуасонова теорема · дејство и угао · Дираково правило · канонске комутационе релације · релација неодређености · Стоун–фон Нојман · Груневолд · квантизација' } },
-        { file: '63_force_fields_curvature_relativity.html', chapter: 'mechanics', emoji: '🪐', hue: 45,
+        { file: 'force_fields_curvature_relativity.html', chapter: 'mechanics', emoji: '🪐', hue: 45,
           en: 'Force Fields as Curvature: Orbits, Focusing & Kaluza–Klein', sr: 'Поља сила као кривина: орбите, фокусирање и Калуца–Клајн',
           keys: { en: 'Jacobi–Maupertuis metric · Kepler\'s three signs · Levi-Civita squaring · fly-by deflection · Raychaudhuri focusing · Schwarzschild interior · optical metric · Gibbons–Werner · velocity space · rotating disk · Kaluza–Klein · Lorentz force', sr: 'Јакоби–Мопертуијева метрика · три Кеплерова знака · Леви-Чивитино квадрирање · скретање при пролету · Рајчаудуријево фокусирање · Шварцшилдово унутрашње решење · оптичка метрика · Гибонс–Вернер · простор брзина · ротирајући диск · Калуца–Клајн · Лоренцова сила' } },
         // relativity
-        { file: '61_hyperbolic_reflections_born_oppenheimer.html', chapter: 'relativity', emoji: '🌠', hue: 230,
+        { file: 'hyperbolic_reflections_born_oppenheimer.html', chapter: 'relativity', emoji: '🌠', hue: 230,
           en: 'Hyperbolic Mirrors: Boosts, Quanta & Born–Oppenheimer', sr: 'Хиперболичка огледала: бустови, кванти и Борн–Опенхајмер',
           keys: { en: 'Lorentz boosts · Lobachevsky\'s angle · aberration · Wigner–Thomas rotation · fine structure · Bogoliubov · squeezing · Unruh · Kato\'s transport · conical intersections', sr: 'Лоренцови бустови · угао Лобачевског · аберација · Вигнер–Томасова ротација · фина структура · Богољубов · стискање · Унру · Катов пренос · конусни пресеци' } },
-        { file: '11_schwarzschild_kerr_relativity.html', chapter: 'relativity', emoji: '🕳️', hue: 275,
+        { file: 'schwarzschild_kerr_relativity.html', chapter: 'relativity', emoji: '🕳️', hue: 275,
           en: 'Schwarzschild & Kerr: Einstein\'s Equation, Orbits & Light', sr: 'Шварцшилд и Кер: Ајнштајнова једначина, орбите и светлост',
           keys: { en: 'Einstein\'s equation · Schwarzschild\'s solution · Birkhoff\'s theorem · horizon · Eddington–Finkelstein · effective potential · innermost stable orbit · perihelion of Mercury · Lindstedt–Poincaré · photon sphere · shadow · bending of light · tides · Kretschmann · Kerr\'s metric · ergosurface · frame dragging · Weyl scalar', sr: 'Ајнштајнова једначина · Шварцшилдово решење · Биркхофова теорема · хоризонт · Едингтон–Финкелстајн · ефективни потенцијал · последња стабилна орбита · Меркуров перихел · Линдстет–Поенкаре · фотонска сфера · сенка · скретање светлости · плима · Кречман · Керова метрика · ергоповрш · повлачење референтног система · Вејлов скалар' } },
-        { file: '12_pulsars_kerr_observables.html', chapter: 'relativity', emoji: '⚡', hue: 205,
+        { file: 'pulsars_kerr_observables.html', chapter: 'relativity', emoji: '⚡', hue: 205,
           en: 'Pulsars & Kerr Observables', sr: 'Пулсари и Керове опсервабле',
           keys: { en: 'last stable orbit · energy given up · iron line · Liouville\'s theorem · pulsar timing · Shapiro delay · Hulse–Taylor pulsar · double pulsar · geodetic precession · Lense–Thirring · shadow of M87*', sr: 'последња стабилна орбита · предата енергија · линија гвожђа · Лиувилова теорема · тајминг пулсара · Шапирово кашњење · пулсар Халса и Тејлора · двоструки пулсар · геодетска прецесија · Ленсе–Тиринг · сенка M87*' } },
         // quantum
-        { file: '20_qm_map.html', chapter: 'quantum', emoji: '🗺️', hue: 200,
+        { file: 'qm_map.html', chapter: 'quantum', emoji: '🗺️', hue: 200,
           en: 'Map of Quantum Mechanics (Gustafson & Sigal)', sr: 'Мапа квантне механике (Густафсон и Сигал)',
           keys: { en: 'Gustafson & Sigal · 27 chapters at a glance', sr: 'Густафсон и Сигал · 27 поглавља укратко' } },
-        { file: '21_qm_foundations.html', chapter: 'quantum', emoji: '⚛️', hue: 220,
+        { file: 'qm_foundations.html', chapter: 'quantum', emoji: '⚛️', hue: 220,
           en: 'Foundations: States & Dynamics', sr: 'Основе: стања и динамика',
           keys: { en: 'Hilbert space · self-adjointness · quantization', sr: 'Хилбертов простор · самоадјунгованост · квантизација' } },
-        { file: '22_qm_spectrum_scattering.html', chapter: 'quantum', emoji: '🎼', hue: 250,
+        { file: 'qm_spectrum_scattering.html', chapter: 'quantum', emoji: '🎼', hue: 250,
           en: 'Spectrum, Bound States & Scattering', sr: 'Спектар, везана стања и расејање',
           keys: { en: 'Resolvent · min-max · wave operators', sr: 'Резолвента · минимакс · таласни оператори' } },
-        { file: '23_qm_atoms_perturbation.html', chapter: 'quantum', emoji: '🔬', hue: 280,
+        { file: 'qm_atoms_perturbation.html', chapter: 'quantum', emoji: '🔬', hue: 280,
           en: 'Atoms, Molecules & Feshbach–Schur', sr: 'Атоми, молекули и Фешбах–Шур',
           keys: { en: 'Essential spectrum · Schur complement · Zeeman effect', sr: 'Есенцијални спектар · Шуров комплемент · Земанов ефекат' } },
-        { file: '13_spin_orbit_coupling.html', chapter: 'quantum', emoji: '🧲', hue: 185,
+        { file: 'spin_orbit_coupling.html', chapter: 'quantum', emoji: '🧲', hue: 185,
           en: 'Spin–Orbit Coupling', sr: 'Спин–орбитна спрега',
           keys: { en: 'L·S · Thomas precession · Wigner rotation · fine structure of hydrogen · Dirac\'s formula · Darwin term · Lamb shift · sodium D lines · magic numbers', sr: 'L·S · Томасова прецесија · Вигнерова ротација · фина структура водоника · Диракова формула · Дарвинов члан · Лембов помак · D линије натријума · магични бројеви' } },
-        { file: '19_many_particle_born_oppenheimer.html', chapter: 'quantum', emoji: '⚗️', hue: 160,
+        { file: 'many_particle_born_oppenheimer.html', chapter: 'quantum', emoji: '⚗️', hue: 160,
           en: 'Many Particles & Born–Oppenheimer', sr: 'Више честица и Борн–Опенхајмер',
           keys: { en: 'identical particles · swaps as mirrors · Slater determinants · Pauli principle · molecular Hamiltonian · potential energy surface · hydrogen molecular ion · Ritz method · vibration and rotation · isotopes', sr: 'идентичне честице · замене као огледала · Слејтерове детерминанте · Паулијев принцип · хамилтонијан молекула · површ потенцијалне енергије · молекулски јон водоника · Рицов метод · вибрација и ротација · изотопи' } },
-        { file: '24_qm_born_oppenheimer_berry.html', chapter: 'quantum', emoji: '🧭', hue: 160,
+        { file: 'qm_born_oppenheimer_berry.html', chapter: 'quantum', emoji: '🧭', hue: 160,
           en: 'Born–Oppenheimer & Berry Phase', sr: 'Борн–Опенхајмер и Беријева фаза',
           keys: { en: 'Adiabatic theorem · gauge fields · Chern numbers', sr: 'Адијабатска теорема · калибрациона поља · Чернови бројеви' } },
-        { file: '25_qm_many_body_hvz.html', chapter: 'quantum', emoji: '🧩', hue: 130,
+        { file: 'qm_many_body_hvz.html', chapter: 'quantum', emoji: '🧩', hue: 130,
           en: 'Many-Body Systems & HVZ', sr: 'Системи више честица и HVZ',
           keys: { en: 'Clusters · thresholds · asymptotic completeness', sr: 'Кластери · прагови · асимптотска потпуност' } },
-        { file: '26_qm_mean_field_fock.html', chapter: 'quantum', emoji: '🫧', hue: 190,
+        { file: 'qm_mean_field_fock.html', chapter: 'quantum', emoji: '🫧', hue: 190,
           en: 'Mean Fields & Fock Space', sr: 'Средња поља и Фоков простор',
           keys: { en: 'Hartree–Fock · Gross–Pitaevskii · second quantization', sr: 'Хартри–Фок · Грос–Питаевски · друга квантизација' } },
-        { file: '27_qm_paths_semiclassics.html', chapter: 'quantum', emoji: '🛤️', hue: 40,
+        { file: 'qm_paths_semiclassics.html', chapter: 'quantum', emoji: '🛤️', hue: 40,
           en: 'Path Integrals & Semiclassics', sr: 'Интеграли по путањама и семикласика',
           keys: { en: 'Trotter formula · stationary phase · resonances', sr: 'Тротерова формула · стационарна фаза · резонанције' } },
-        { file: '28_qm_statistics_open_systems.html', chapter: 'quantum', emoji: '🌡️', hue: 10,
+        { file: 'qm_statistics_open_systems.html', chapter: 'quantum', emoji: '🌡️', hue: 10,
           en: 'Quantum Statistics & Open Systems', sr: 'Квантна статистика и отворени системи',
           keys: { en: 'Density matrices · Gibbs states · Lindblad', sr: 'Матрице густине · Гибсова стања · Линдблад' } },
         // fields
-        { file: '29_qm_photons_qed_rg.html', chapter: 'fields', emoji: '💡', hue: 55,
+        { file: 'qm_photons_qed_rg.html', chapter: 'fields', emoji: '💡', hue: 55,
           en: 'Photons, QED & Renormalization', sr: 'Фотони, QED и ренормализација',
           keys: { en: 'Field quantization · Pauli–Fierz · renormalization group', sr: 'Квантизација поља · Паули–Фирц · ренормализациона група' } },
-        { file: '60_torsion_defects_strong_sources.html', chapter: 'fields', emoji: '🔩', hue: 5,
+        { file: 'torsion_defects_strong_sources.html', chapter: 'fields', emoji: '🔩', hue: 5,
           en: 'Torsion: Defects, Spacetime & Strong Sources', sr: 'Торзија: дефекти, простор-време и јаки извори',
           keys: { en: 'Volterra defects · Burgers vector · disclination dipoles · teleparallel gravity · Einstein–Cartan · cosmic strings · Wilson loops · confinement', sr: 'Волтерини дефекти · Бургерсов вектор · диполи дисклинација · телепаралелна гравитација · Ајнштајн–Картан · космичке струне · Вилсонове петље · заточење' } },
-        { file: '62_quantum_first_mirrors_fields_gravity.html', chapter: 'fields', emoji: '💎', hue: 180,
+        { file: 'quantum_first_mirrors_fields_gravity.html', chapter: 'fields', emoji: '💎', hue: 180,
           en: 'Quantum-First Geometry: Mirrors, Fields & Gravity', sr: 'Квантно заснована геометрија: огледала, поља и гравитација',
           keys: { en: 'commuting mirrors · codimension ladder · hinges · Regge calculus · ε-ball · normal coordinates · vacuum tides · Bisognano–Wichmann · Weyl group · Wilson loops · Planck length · Connes\'s distance', sr: 'огледала која комутирају · лествица кодимензија · шарке · Ређеов рачун · ε-лопта · нормалне координате · вакуумске плиме · Бизоњано–Вихман · Вејлова група · Вилсонове петље · Планкова дужина · Коново растојање' } },
-        { file: '14_string_theory_dimensions.html', chapter: 'fields', emoji: '🎻', hue: 305,
+        { file: 'string_theory_dimensions.html', chapter: 'fields', emoji: '🎻', hue: 305,
           en: 'String Theory & Dimensions', sr: 'Теорија струна и димензије',
           keys: { en: '26D & 10D · zero-point energy · graviton · T-duality · winding · Calabi–Yau · quintic · mirror symmetry · M-theory', sr: '26D и 10D · енергија нулте тачке · гравитон · Т-дуалност · намотаји · Калаби–Јау · квинтика · огледалска симетрија · М-теорија' } },
         // appendices
-        { file: '49_lean_concept_map.html', chapter: 'appendices', emoji: '🔷', hue: 250,
+        { file: 'lean_concept_map.html', chapter: 'appendices', emoji: '🔷', hue: 250,
           en: 'Lean: A Map of Concepts', sr: 'Lean: мапа појмова',
           keys: { en: 'Proof assistant · Mathlib · concept graph', sr: 'Доказивач теорема · Mathlib · граф појмова' } },
-        { file: '15_fields_medal_laureates.html', chapter: 'appendices', emoji: '🏅', hue: 75,
+        { file: 'fields_medal_laureates.html', chapter: 'appendices', emoji: '🏅', hue: 75,
           en: 'Fields Medal Laureates', sr: 'Добитници Филдсове медаље',
           keys: { en: 'the rule · Archimedes · all laureates 1936–2026 · Plateau · exotic spheres · Jones polynomial · moduli · sphere packing · Kakeya · index theorem', sr: 'правило · Архимед · сви добитници 1936–2026 · Плато · егзотичне сфере · Џоунсов полином · модули · паковање сфера · Какеја · теорема о индексу' } }
     ];
 
-    // Derived from the registry: chapter numbers, the lessons of a chapter, the reading order, page numbers.
+    // Derived from the registry: chapter numbers, the lessons of a chapter, the reading order, the numbers
+    // of the lessons and of the Reference Points.
     const NUMBERED_TIERS = { spine: true, applications: true };
     let chapterCount = 0;
     CHAPTERS.forEach((ch) => { ch.n = NUMBERED_TIERS[ch.tier] ? ++chapterCount : null; });
     const lessonsOf = (ch) => LESSONS.filter((l) => l.chapter === ch.id);
     const ORDER = [LESSONS[0]].concat(...CHAPTERS.map(lessonsOf));
-    const pageNo = (l) => { const m = /^(\d\d)_/.exec(l.file); return m ? m[1] : ''; };
+    const BY_FILE = {};       // file → lesson
+    const LESSON_NO = {};     // file → { en, sr }: "4.2"; for a chapter with a letter "A.1" / "Д.1", or the bare letter if it has one lesson
+    const RP = {};            // key of a Reference Point → { no: "1.2", file }
+    LESSONS.forEach((l) => { BY_FILE[l.file] = l; });
+    CHAPTERS.forEach((ch) => {
+        const mine = lessonsOf(ch);
+        let k = 0;
+        mine.forEach((l, i) => {
+            const no = (prefix) => (ch.n || mine.length > 1 ? `${prefix}.${i + 1}` : prefix);
+            LESSON_NO[l.file] = ch.n ? { en: no(ch.n), sr: no(ch.n) } : { en: no(ch.letter.en), sr: no(ch.letter.sr) };
+            (l.rps || []).forEach((key) => { RP[key] = { no: `${ch.n}.${++k}`, file: l.file }; });
+        });
+    });
+    /** The number of a lesson in the language `lg`: '' for the course plan, which has none. */
+    const lessonNo = (l, lg) => (LESSON_NO[l.file] ? LESSON_NO[l.file][lg] : '');
 
     /* ------------------------------------------------------------------ UI strings */
 
@@ -302,7 +323,7 @@
             statLangs: '<b>English</b> · <b lang="sr-Cyrl">Српски</b>',
             lessonCount: (n) => (n === 1 ? '1 lesson' : `${n} lessons`),
             chapterLabel: (n) => `Chapter ${n}`,
-            pageNo: (nn) => `page ${nn}`,
+            lessonNo: (no) => `lesson ${no}`,
             missing: 'This lesson has not been translated into Serbian yet — showing the English original.',
             copied: 'Link copied',
             copyLink: 'Copy link to this section',
@@ -332,7 +353,7 @@
             statLangs: '<b lang="en">English</b> · <b>српски</b>',
             lessonCount: (n) => `${n} ${plural(n, 'лекција', 'лекције', 'лекција')}`,
             chapterLabel: (n) => `Глава ${n}`,
-            pageNo: (nn) => `страница ${nn}`,
+            lessonNo: (no) => `лекција ${no}`,
             missing: 'Ова лекција још није преведена на српски — приказује се оригинал на енглеском.',
             copied: 'Линк је копиран',
             copyLink: 'Копирај линк до овог одељка',
@@ -571,12 +592,16 @@
             if (lead && /^\s*[“"„]/.test(lead) && bq.children.length === 1) {
                 bq.classList.add('quote');
             }
-            // Reference Points: "⚓ Reference Point 53.2 · …" (Serbian "⚓ Ослонац 53.2 · …") gets the anchor
-            // #rp-53-2, which the lessons of Part Two link to; any other ⚓ line is a "Rests on" list.
-            const rp = /^\s*⚓\s*(?:Reference Point|Ослонац)\s+(\d\d)\.(\d+)(?!\d)/.exec(lead);
+            // Reference Points: "⚓ Reference Point {two-mirrors} · …" (Serbian "⚓ Ослонац {two-mirrors} · …")
+            // gets its number in place of the key and the anchor #rp-two-mirrors, which other lessons link to;
+            // any other ⚓ line is a "Rests on" list.
+            const rp = /^\s*⚓\s*(?:Reference Point|Ослонац)\s+\{([a-z0-9-]+)\}/.exec(lead);
             if (rp) {
                 bq.classList.add('refpoint');
-                bq.id = `rp-${rp[1]}-${rp[2]}`;
+                bq.id = `rp-${rp[1]}`;
+                const head = first.querySelector('strong') || first;
+                const node = Array.from(head.childNodes).find((n) => n.nodeType === 3 && n.nodeValue.includes(`{${rp[1]}}`));
+                if (node && RP[rp[1]]) node.nodeValue = node.nodeValue.replace(`{${rp[1]}}`, RP[rp[1]].no);
             } else if (/^\s*⚓/.test(lead)) {
                 bq.classList.add('rests-on');
             }
@@ -584,8 +609,42 @@
 
         root.querySelectorAll('a[href]').forEach((a) => {
             const href = a.getAttribute('href');
-            if (/^https?:\/\//.test(href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+            if (/^https?:\/\//.test(href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; return; }
+            numberCitation(a, href);
         });
+    }
+
+    /**
+     * Citations carry no number in the source; the number is computed from the registry and written here.
+     *   [lesson](file.html) → "lesson 4.2" (also Lesson, and the Serbian cases лекција, лекције, лекцији, лекцију,
+     *                         лекцијом, with or without a capital); a fragment may follow the file
+     *   [§](file.html)      → "4.2"
+     *   [RP](file.html#rp-key) → "RP 1.2"; [RP · Name](…) → "RP 1.2 · Name" (also "Reference Point", and the
+     *                         Serbian ослонац, ослонца, ослонцу, ослонцем); [§](file.html#rp-key) → "1.2"
+     * A link to anything that is not a registered lesson, or with any other text, is left as it is.
+     */
+    const CITE_LESSON = /^(?:[Ll]esson|[Лл]екциј(?:а|е|и|у|ом))$/;
+    const CITE_RP = /^(RP|Reference Point|[Оо]слон(?:ац|ца|цу|цем))(?= · |$)/;
+    function numberCitation(a, href) {
+        const m = /^([a-z0-9_]+\.html)(?:#([a-z0-9-]+))?$/.exec(href);
+        if (!m || !LESSON_NO[m[1]]) return;
+        const node = a.firstChild;
+        if (!node || node.nodeType !== 3) return;
+        const text = node.nodeValue;
+        const key = m[2] && /^rp-/.test(m[2]) ? m[2].slice(3) : null;
+        if (key) {
+            if (!RP[key] || RP[key].file !== m[1]) return;
+            if (text === '§' && a.childNodes.length === 1) node.nodeValue = RP[key].no;
+            else if (CITE_RP.test(text)) node.nodeValue = text.replace(CITE_RP, (word) => `${word}\u00a0${RP[key].no}`);
+            else return;
+        } else {
+            if (a.childNodes.length !== 1) return;
+            const no = LESSON_NO[m[1]][lang];
+            if (text === '§') node.nodeValue = no;
+            else if (CITE_LESSON.test(text)) node.nodeValue = `${text}\u00a0${no}`;
+            else return;
+        }
+        a.classList.add('cite');
     }
 
     /* ------------------------------------------------------------------ Shell */
@@ -684,11 +743,11 @@
         const link = (c, extra) => {
             const current = c.file === lesson.file ? ' aria-current="page"' : '';
             const ch = CHAPTERS.find((x) => x.id === c.chapter);
-            const no = pageNo(c);
+            const no = lessonNo(c, lang);
             const haystack = `${no} ${c.en} ${c.sr} ${c.keys.en} ${c.keys.sr} ${ch ? `${ch.en} ${ch.sr}` : ''}`.toLowerCase();
             return `<li data-search="${escapeHtml(haystack)}"><a class="side-link${extra || ''}" href="${hrefFor(c)}"${current} style="--hue:${c.hue}">` +
                 `<span class="side-emoji" aria-hidden="true">${c.emoji}</span><span class="side-label">${escapeHtml(label(c))}</span>` +
-                (no ? `<span class="side-no" title="${escapeHtml(s.pageNo(no))}">${no}</span>` : '') + `</a></li>`;
+                (no ? `<span class="side-no" title="${escapeHtml(s.lessonNo(no))}">${escapeHtml(no)}</span>` : '') + `</a></li>`;
         };
 
         let html = `<div class="side-search">${ICON.search}<input type="search" placeholder="${escapeHtml(s.filter)}" aria-label="${escapeHtml(s.filter)}" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">/</kbd></div>`;
@@ -785,7 +844,7 @@
             const sections = article.querySelectorAll('h2').length;
             meta.innerHTML = `<span>${ICON.clock}${escapeHtml(s.readTime(readingMinutes(md)))}</span>` +
                 (sections ? `<span>${ICON.list}${escapeHtml(s.sections(sections))}</span>` : '') +
-                `<span>${ICON.page}${escapeHtml(s.pageNo(pageNo(lesson)))}</span>`;
+                `<span>${ICON.page}${escapeHtml(s.lessonNo(lessonNo(lesson, lang)))}</span>`;
             hero.appendChild(meta);
             frag.appendChild(hero);
         }
@@ -839,7 +898,7 @@
             `<li><a class="plan-row" href="${hrefFor(c)}" style="--hue:${c.hue}">` +
             `<span class="plan-emoji" aria-hidden="true">${c.emoji}</span>` +
             `<span class="plan-title">${escapeHtml(label(c))}</span>` +
-            `<span class="plan-no" title="${escapeHtml(s.pageNo(pageNo(c)))}">${pageNo(c)}</span></a></li>`;
+            `<span class="plan-no" title="${escapeHtml(s.lessonNo(lessonNo(c, lang)))}">${escapeHtml(lessonNo(c, lang))}</span></a></li>`;
         let html = '';
         TIERS.forEach((tier) => {
             const tr = tier[lang];

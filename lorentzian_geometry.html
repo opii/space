@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lorentzian Geometry — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="lorentzian_geometry.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# ⏳ Lorentzian Geometry
+
+> 🧭 **[The Exponential Map, the ε-Ball and Model Geometries](index.html#ch-models)** — geometry with one minus sign in the scalar product: the light cone, the reversed inequalities, boosts as hyperbolic rotations, the quadrics of constant curvature, and what survives on a manifold.
+
+Change one sign in Pythagoras' theorem, from $t^2 + x^2$ to $t^2 - x^2$, and almost every statement of Euclidean geometry has a twin with the inequality turned around: the straight path becomes the longest, rotations become boosts, circles become hyperbolas. This page is that geometry as mathematics. It is the last model of the chapter, and the lessons on [relativity](hyperbolic_reflections_born_oppenheimer.html) and [gravity](schwarzschild_kerr_relativity.html) rest on it.
+
+## 🧰 0. Math You Will Meet Here
+* **A symmetric bilinear form** and its matrix in a basis; a change of basis $P$ turns the matrix $G$ into $P^{\mathsf T}GP$ ([lesson](normal_forms_jordan_schur.html), §4).
+* **Hyperbolic functions**: $\cosh^2\eta - \sinh^2\eta = 1$, the addition formulas, $\tanh$ and its inverse.
+* **Mirrors**: the reflection in a hyperplane, and the rule that two mirrors make a motion ([lesson](ehg_congruence_pencils_bundles.html)).
+* **The exponential of a matrix** ([lesson](linear_systems_matrix_exponential.html)).
+* **Quadrics** $\langle x, x\rangle = \pm1$ and the hyperboloid model ([lesson](poincare_curves.html), [lesson](ehg_exponential_map_curvatures.html)).
+* **The Levi-Civita connection and geodesics** ([lesson](dg_covariant_riemann.html)).
+
+---
+
+## ➖ 1. A Form That Is Not Positive
+
+### A. The Minkowski Form
+On $\mathbb{R}^n$, with the coordinates $u = (u_0, u_1, \dots, u_{n-1})$, put
+
+$$\langle u, v\rangle = u_0v_0 - u_1v_1 - \dots - u_{n-1}v_{n-1}$$
+
+The space with this form is written $\mathbb{R}^{1,n-1}$; for $n = 2$ it is the **Minkowski plane**, with $u = (t, x)$. The form is symmetric and nondegenerate, but $\langle u, u\rangle$ takes both signs, and a vector is of exactly one of three kinds (`Lorentz.trichotomy`):
+
+$$\langle u, u\rangle > 0, \qquad \langle u, u\rangle = 0, \qquad \langle u, u\rangle < 0$$
+
+**timelike**, **null** (or lightlike) and **spacelike**. Hermann Minkowski introduced this geometry in his lecture *Raum und Zeit* of 1908.
+
+> 📌 **Sign convention**: here timelike vectors have a positive square, so that proper time is a square root of a positive number. Lessons [§](poincare_curves.html), [§](hyperbolic_reflections_born_oppenheimer.html) and [§](schwarzschild_kerr_relativity.html) use the opposite form, $-u_0v_0 + u_1v_1 + \dots$; every statement translates by changing the sign of the form (`Lorentz.form_eq_neg_mink`).
+
+### B. The Light Cone
+The null vectors form the **light cone** $u_0^2 = u_1^2 + \dots + u_{n-1}^2$. In the plane it is the pair of lines $t = \pm x$, and a vector is timelike exactly when $\lvert u_1\rvert < \lvert u_0\rvert$ (`Lorentz.null_iff`, `Lorentz.timelike_iff`). The cone cuts the timelike vectors into two convex pieces, the future, $u_0 > 0$, and the past; the spacelike vectors lie outside.
+
+A null vector is orthogonal to itself, and it is not zero (`Lorentz.indefinite`). So "orthogonal" no longer means "independent": the orthogonal complement of a null line contains the line.
+
+> 💡 **Intuition**: in Euclidean geometry only the zero vector has length zero. Here a whole cone has, and that cone, not a ball, is the shape that every motion of the geometry must keep.
+
+### C. Sylvester's Law of Inertia
+Which properties of the form do not depend on the basis? The determinant of its matrix changes by a square, so only its sign is kept. The full answer is **Sylvester's law of inertia** (James Joseph Sylvester, 1852). Let $q$ be a real quadratic form on a space of dimension $n$. Then there is a basis in which
+
+$$q(x) = x_1^2 + \dots + x_p^2 - x_{p+1}^2 - \dots - x_{p+r}^2, \qquad p + r \le n$$
+
+and the numbers $p$ and $r$ are the same for every such basis (`Lorentz.sylvester`, `Lorentz.sylvester_unique`, both from Mathlib). The pair $(p, r)$ is the **signature**. A form is nondegenerate when $p + r = n$, Euclidean when $r = 0$, and **Lorentzian** when it has exactly one square of the sign opposite to all the others; for the form of §1.A the signature is $(1, n-1)$ (`Lorentz.signature_minkowski`, `Lorentz.det_eta` for $n = 4$).
+
+The reason for the uniqueness: $p$ is the largest dimension of a subspace on which $q$ is positive, and that number is defined without a basis. [Lesson](normal_forms_jordan_schur.html), §4, tells the same story from the side of matrices: a form changes by congruence, not by similarity, and congruence keeps only the signs of the eigenvalues.
+
+> 💡 **Worked example**: $q(x, y) = x^2 + 4xy + y^2$. Completing the square, $q = (x + 2y)^2 - 3y^2$: one plus, one minus, the signature $(1, 1)$, so the plane with this form is a Minkowski plane. Its null lines are $x + 2y = \pm\sqrt3\,y$. **Sanity check**: the matrix $\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$ has the determinant $-3 < 0$ and the eigenvalues $3$ and $-1$; the eigenvalues differ from the coefficients $1$ and $-3$, the signs agree.
+
+> 💡 **Intuition**: a change of basis can stretch a form and can make every coefficient $\pm1$, but it cannot turn a minus into a plus. No coordinates make a Lorentzian metric Euclidean.
+
+---
+
+## 🔀 2. Everything Reversed
+
+### A. The Reversed Cauchy–Schwarz Inequality
+Let $u$ be timelike and $v$ any vector of $\mathbb{R}^{1,n-1}$. Then
+
+$$\langle u, v\rangle^2 \ge \langle u, u\rangle\,\langle v, v\rangle$$
+
+with equality exactly when $v$ is a multiple of $u$.
+
+*Proof in the plane.* An identity does it (`Lorentz.cauchy_schwarz_identity`, `Lorentz.cauchy_schwarz_reversed`, `Lorentz.cauchy_schwarz_eq_iff`):
+
+$$\langle u, v\rangle^2 - \langle u, u\rangle\,\langle v, v\rangle = (u_0v_1 - u_1v_0)^2$$
+
+*Proof in every dimension*, by the **method of orthogonal splitting**. Write $v = \lambda u + w$ with $\lambda = \frac{\langle u, v\rangle}{\langle u, u\rangle}$ and $\langle u, w\rangle = 0$. The space is the line of $u$ plus its orthogonal complement, and the signatures add: $(1, n-1) = (1, 0) + (0, n-1)$. So the form is negative on the complement, $\langle w, w\rangle < 0$ unless $w = 0$, and
+
+$$\langle v, v\rangle = \lambda^2\langle u, u\rangle + \langle w, w\rangle \le \lambda^2\langle u, u\rangle = \frac{\langle u, v\rangle^2}{\langle u, u\rangle}$$
+
+Lean has the case of two timelike vectors of $\mathbb{R}^{1,3}$ (`Lorentz.cauchy_schwarz_reversed4`).
+
+> 💡 **Intuition**: everything orthogonal to a timelike vector is spacelike. Splitting off the orthogonal part therefore takes away from the square of a vector where in Euclidean geometry it adds, and the inequality turns around.
+
+### B. The Hyperbolic Angle
+For a timelike $u$ put $\tau(u) = \sqrt{\langle u, u\rangle}$. If $u$ and $v$ are future-directed timelike, then $\langle u, v\rangle > 0$ (`Lorentz.form_pos_of_future`), and by §2.A the quotient below is at least $1$. So there is exactly one number $\eta \ge 0$, the **hyperbolic angle** or **relative rapidity**, with
+
+$$\cosh\eta = \frac{\langle u, v\rangle}{\tau(u)\,\tau(v)}, \qquad \tau(u + v)^2 = \tau(u)^2 + \tau(v)^2 + 2\,\tau(u)\,\tau(v)\cosh\eta$$
+
+The second formula is the law of cosines (`Lorentz.form_add_self`). In the plane the unit future-directed vectors are $(\cosh a, \sinh a)$, and the angle between two of them is the difference of their parameters (`Lorentz.rapidity_angle`). The Euclidean angle lives on a circle and comes back after $2\pi$; this one lives on a line and never comes back.
+
+### C. The Reversed Triangle Inequality
+Let $u$ and $v$ be future-directed timelike. Then so is $u + v$ (`Lorentz.future_add`), and
+
+$$\tau(u) + \tau(v) \le \tau(u + v)$$
+
+with equality exactly when $u$ and $v$ are parallel (`Lorentz.triangle_reversed` in the plane, `Lorentz.triangle_reversed4` in $\mathbb{R}^{1,3}$). *Proof.* In the law of cosines $\cosh\eta \ge 1$, so $\tau(u + v)^2 \ge \big(\tau(u) + \tau(v)\big)^2$.
+
+> 💡 **Worked example**: the twins. One stays, from the event $(0, 0)$ to $(10, 0)$; the other goes out along $u = (5, 3)$ and back along $v = (5, -3)$. Then $\tau(u) = \tau(v) = \sqrt{25 - 9} = 4$, and $4 + 4 = 8 < 10 = \tau(u + v)$ (`Lorentz.twin_paradox`). The angle at the turn: $\cosh\eta = \frac{25 + 9}{4\cdot4} = \frac{17}{8}$, so $\eta = \ln4$, and the law of cosines gives $16 + 16 + 2\cdot16\cdot\frac{17}{8} = 100$ (`Lorentz.twin_angle`). **Sanity check**: each leg has the slope $\frac35$ and the rapidity $\operatorname{artanh}\frac35 = \ln2$; the two legs lean to opposite sides, so the angle between them is $2\ln2 = \ln4$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="172.0" y="28.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">The Minkowski plane</text>
+  <path d="M 47.80 172.00 L 296.20 172.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 172.00 296.20 L 172.00 47.80" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="179.0" y="53.8" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">t</text>
+  <text x="301.2" y="176.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">x</text>
+  <path d="M 47.80 296.20 L 296.20 47.80" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <path d="M 296.20 296.20 L 47.80 47.80" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <path d="M 60.2 47.8 L 63.2 50.6 L 66.2 53.2 L 69.2 55.9 L 72.0 58.4 L 74.8 60.9 L 77.6 63.2 L 80.3 65.6 L 82.9 67.8 L 85.5 70.0 L 88.0 72.2 L 90.5 74.2 L 92.9 76.2 L 95.3 78.2 L 97.6 80.1 L 99.9 81.9 L 102.1 83.7 L 104.3 85.4 L 106.4 87.1 L 108.5 88.7 L 110.6 90.2 L 112.6 91.7 L 114.6 93.2 L 116.6 94.6 L 118.5 96.0 L 120.4 97.3 L 122.2 98.6 L 124.0 99.8 L 125.8 101.0 L 127.6 102.1 L 129.3 103.2 L 131.0 104.2 L 132.7 105.2 L 134.4 106.2 L 136.0 107.1 L 137.6 108.0 L 139.2 108.8 L 140.8 109.6 L 142.3 110.4 L 143.9 111.1 L 145.4 111.8 L 146.9 112.4 L 148.4 113.0 L 149.8 113.6 L 151.3 114.2 L 152.7 114.7 L 154.1 115.1 L 155.6 115.6 L 157.0 115.9 L 158.4 116.3 L 159.7 116.6 L 161.1 116.9 L 162.5 117.2 L 163.9 117.4 L 165.2 117.6 L 166.6 117.7 L 167.9 117.8 L 169.3 117.9 L 170.6 118.0 L 172.0 118.0 L 173.4 118.0 L 174.7 117.9 L 176.1 117.8 L 177.4 117.7 L 178.8 117.6 L 180.1 117.4 L 181.5 117.2 L 182.9 116.9 L 184.3 116.6 L 185.6 116.3 L 187.0 115.9 L 188.4 115.6 L 189.9 115.1 L 191.3 114.7 L 192.7 114.2 L 194.2 113.6 L 195.6 113.0 L 197.1 112.4 L 198.6 111.8 L 200.1 111.1 L 201.7 110.4 L 203.2 109.6 L 204.8 108.8 L 206.4 108.0 L 208.0 107.1 L 209.6 106.2 L 211.3 105.2 L 213.0 104.2 L 214.7 103.2 L 216.4 102.1 L 218.2 101.0 L 220.0 99.8 L 221.8 98.6 L 223.6 97.3 L 225.5 96.0 L 227.4 94.6 L 229.4 93.2 L 231.4 91.7 L 233.4 90.2 L 235.5 88.7 L 237.6 87.1 L 239.7 85.4 L 241.9 83.7 L 244.1 81.9 L 246.4 80.1 L 248.7 78.2 L 251.1 76.2 L 253.5 74.2 L 256.0 72.2 L 258.5 70.0 L 261.1 67.8 L 263.7 65.6 L 266.4 63.2 L 269.2 60.9 L 272.0 58.4 L 274.8 55.9 L 277.8 53.2 L 280.8 50.6 L 283.8 47.8" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 296.2 283.8 L 293.4 280.8 L 290.8 277.8 L 288.1 274.8 L 285.6 272.0 L 283.1 269.2 L 280.8 266.4 L 278.4 263.7 L 276.2 261.1 L 274.0 258.5 L 271.8 256.0 L 269.8 253.5 L 267.8 251.1 L 265.8 248.7 L 263.9 246.4 L 262.1 244.1 L 260.3 241.9 L 258.6 239.7 L 256.9 237.6 L 255.3 235.5 L 253.8 233.4 L 252.3 231.4 L 250.8 229.4 L 249.4 227.4 L 248.0 225.5 L 246.7 223.6 L 245.4 221.8 L 244.2 220.0 L 243.0 218.2 L 241.9 216.4 L 240.8 214.7 L 239.8 213.0 L 238.8 211.3 L 237.8 209.6 L 236.9 208.0 L 236.0 206.4 L 235.2 204.8 L 234.4 203.2 L 233.6 201.7 L 232.9 200.1 L 232.2 198.6 L 231.6 197.1 L 231.0 195.6 L 230.4 194.2 L 229.8 192.7 L 229.3 191.3 L 228.9 189.9 L 228.4 188.4 L 228.1 187.0 L 227.7 185.6 L 227.4 184.3 L 227.1 182.9 L 226.8 181.5 L 226.6 180.1 L 226.4 178.8 L 226.3 177.4 L 226.2 176.1 L 226.1 174.7 L 226.0 173.4 L 226.0 172.0 L 226.0 170.6 L 226.1 169.3 L 226.2 167.9 L 226.3 166.6 L 226.4 165.2 L 226.6 163.9 L 226.8 162.5 L 227.1 161.1 L 227.4 159.7 L 227.7 158.4 L 228.1 157.0 L 228.4 155.6 L 228.9 154.1 L 229.3 152.7 L 229.8 151.3 L 230.4 149.8 L 231.0 148.4 L 231.6 146.9 L 232.2 145.4 L 232.9 143.9 L 233.6 142.3 L 234.4 140.8 L 235.2 139.2 L 236.0 137.6 L 236.9 136.0 L 237.8 134.4 L 238.8 132.7 L 239.8 131.0 L 240.8 129.3 L 241.9 127.6 L 243.0 125.8 L 244.2 124.0 L 245.4 122.2 L 246.7 120.4 L 248.0 118.5 L 249.4 116.6 L 250.8 114.6 L 252.3 112.6 L 253.8 110.6 L 255.3 108.5 L 256.9 106.4 L 258.6 104.3 L 260.3 102.1 L 262.1 99.9 L 263.9 97.6 L 265.8 95.3 L 267.8 92.9 L 269.8 90.5 L 271.8 88.0 L 274.0 85.5 L 276.2 82.9 L 278.4 80.3 L 280.8 77.6 L 283.1 74.8 L 285.6 72.0 L 288.1 69.2 L 290.8 66.2 L 293.4 63.2 L 296.2 60.2" fill="none" stroke="#f472b6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 60.2 296.2 L 63.2 293.4 L 66.2 290.8 L 69.2 288.1 L 72.0 285.6 L 74.8 283.1 L 77.6 280.8 L 80.3 278.4 L 82.9 276.2 L 85.5 274.0 L 88.0 271.8 L 90.5 269.8 L 92.9 267.8 L 95.3 265.8 L 97.6 263.9 L 99.9 262.1 L 102.1 260.3 L 104.3 258.6 L 106.4 256.9 L 108.5 255.3 L 110.6 253.8 L 112.6 252.3 L 114.6 250.8 L 116.6 249.4 L 118.5 248.0 L 120.4 246.7 L 122.2 245.4 L 124.0 244.2 L 125.8 243.0 L 127.6 241.9 L 129.3 240.8 L 131.0 239.8 L 132.7 238.8 L 134.4 237.8 L 136.0 236.9 L 137.6 236.0 L 139.2 235.2 L 140.8 234.4 L 142.3 233.6 L 143.9 232.9 L 145.4 232.2 L 146.9 231.6 L 148.4 231.0 L 149.8 230.4 L 151.3 229.8 L 152.7 229.3 L 154.1 228.9 L 155.6 228.4 L 157.0 228.1 L 158.4 227.7 L 159.7 227.4 L 161.1 227.1 L 162.5 226.8 L 163.9 226.6 L 165.2 226.4 L 166.6 226.3 L 167.9 226.2 L 169.3 226.1 L 170.6 226.0 L 172.0 226.0 L 173.4 226.0 L 174.7 226.1 L 176.1 226.2 L 177.4 226.3 L 178.8 226.4 L 180.1 226.6 L 181.5 226.8 L 182.9 227.1 L 184.3 227.4 L 185.6 227.7 L 187.0 228.1 L 188.4 228.4 L 189.9 228.9 L 191.3 229.3 L 192.7 229.8 L 194.2 230.4 L 195.6 231.0 L 197.1 231.6 L 198.6 232.2 L 200.1 232.9 L 201.7 233.6 L 203.2 234.4 L 204.8 235.2 L 206.4 236.0 L 208.0 236.9 L 209.6 237.8 L 211.3 238.8 L 213.0 239.8 L 214.7 240.8 L 216.4 241.9 L 218.2 243.0 L 220.0 244.2 L 221.8 245.4 L 223.6 246.7 L 225.5 248.0 L 227.4 249.4 L 229.4 250.8 L 231.4 252.3 L 233.4 253.8 L 235.5 255.3 L 237.6 256.9 L 239.7 258.6 L 241.9 260.3 L 244.1 262.1 L 246.4 263.9 L 248.7 265.8 L 251.1 267.8 L 253.5 269.8 L 256.0 271.8 L 258.5 274.0 L 261.1 276.2 L 263.7 278.4 L 266.4 280.8 L 269.2 283.1 L 272.0 285.6 L 274.8 288.1 L 277.8 290.8 L 280.8 293.4 L 283.8 296.2" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 47.8 283.8 L 50.6 280.8 L 53.2 277.8 L 55.9 274.8 L 58.4 272.0 L 60.9 269.2 L 63.2 266.4 L 65.6 263.7 L 67.8 261.1 L 70.0 258.5 L 72.2 256.0 L 74.2 253.5 L 76.2 251.1 L 78.2 248.7 L 80.1 246.4 L 81.9 244.1 L 83.7 241.9 L 85.4 239.7 L 87.1 237.6 L 88.7 235.5 L 90.2 233.4 L 91.7 231.4 L 93.2 229.4 L 94.6 227.4 L 96.0 225.5 L 97.3 223.6 L 98.6 221.8 L 99.8 220.0 L 101.0 218.2 L 102.1 216.4 L 103.2 214.7 L 104.2 213.0 L 105.2 211.3 L 106.2 209.6 L 107.1 208.0 L 108.0 206.4 L 108.8 204.8 L 109.6 203.2 L 110.4 201.7 L 111.1 200.1 L 111.8 198.6 L 112.4 197.1 L 113.0 195.6 L 113.6 194.2 L 114.2 192.7 L 114.7 191.3 L 115.1 189.9 L 115.6 188.4 L 115.9 187.0 L 116.3 185.6 L 116.6 184.3 L 116.9 182.9 L 117.2 181.5 L 117.4 180.1 L 117.6 178.8 L 117.7 177.4 L 117.8 176.1 L 117.9 174.7 L 118.0 173.4 L 118.0 172.0 L 118.0 170.6 L 117.9 169.3 L 117.8 167.9 L 117.7 166.6 L 117.6 165.2 L 117.4 163.9 L 117.2 162.5 L 116.9 161.1 L 116.6 159.7 L 116.3 158.4 L 115.9 157.0 L 115.6 155.6 L 115.1 154.1 L 114.7 152.7 L 114.2 151.3 L 113.6 149.8 L 113.0 148.4 L 112.4 146.9 L 111.8 145.4 L 111.1 143.9 L 110.4 142.3 L 109.6 140.8 L 108.8 139.2 L 108.0 137.6 L 107.1 136.0 L 106.2 134.4 L 105.2 132.7 L 104.2 131.0 L 103.2 129.3 L 102.1 127.6 L 101.0 125.8 L 99.8 124.0 L 98.6 122.2 L 97.3 120.4 L 96.0 118.5 L 94.6 116.6 L 93.2 114.6 L 91.7 112.6 L 90.2 110.6 L 88.7 108.5 L 87.1 106.4 L 85.4 104.3 L 83.7 102.1 L 81.9 99.9 L 80.1 97.6 L 78.2 95.3 L 76.2 92.9 L 74.2 90.5 L 72.2 88.0 L 70.0 85.5 L 67.8 82.9 L 65.6 80.3 L 63.2 77.6 L 60.9 74.8 L 58.4 72.0 L 55.9 69.2 L 53.2 66.2 L 50.6 63.2 L 47.8 60.2" fill="none" stroke="#f472b6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 172.00 172.00 L 172.00 118.00" fill="none" stroke="#38bdf8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.55"/>
+  <circle cx="172.00" cy="118.00" r="3.6" fill="#e2e8f0"/>
+  <circle cx="226.00" cy="172.00" r="3.6" fill="#e2e8f0"/>
+  <text x="180.0" y="135.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5">η = 0</text>
+  <path d="M 172.00 172.00 L 212.50 104.50" fill="none" stroke="#38bdf8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.55"/>
+  <circle cx="212.50" cy="104.50" r="3.6" fill="#38bdf8"/>
+  <circle cx="239.50" cy="131.50" r="3.6" fill="#f472b6"/>
+  <text x="205.5" y="97.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">ln 2</text>
+  <path d="M 172.00 172.00 L 273.25 57.25" fill="none" stroke="#38bdf8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.55"/>
+  <circle cx="273.25" cy="57.25" r="3.6" fill="#38bdf8"/>
+  <circle cx="286.75" cy="70.75" r="3.6" fill="#f472b6"/>
+  <text x="266.2" y="50.2" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">ln 4</text>
+  <text x="124.0" y="67.8" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">t<tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> − x</tspan><tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> = 1</tspan></text>
+  <text x="237.9" y="200.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">x<tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> − t</tspan><tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> = 1</tspan></text>
+  <text x="43.8" y="312.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11">light</text>
+  <text x="178.0" y="277.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">timelike</text>
+  <text x="50.5" y="164.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">spacelike</text>
+  <text x="455.0" y="28.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">The twins</text>
+  <path d="M 418.00 288.00 L 494.50 211.50" fill="none" stroke="#fbbf24" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 4" stroke-opacity="0.7"/>
+  <path d="M 418.00 63.00 L 494.50 139.50" fill="none" stroke="#fbbf24" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 4" stroke-opacity="0.7"/>
+  <path d="M 418.00 288.00 L 418.00 63.00" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 418.0 288.0 L 485.5 175.5 L 418.0 63.0" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="418.00" cy="288.00" r="3.4" fill="#e2e8f0"/>
+  <circle cx="485.50" cy="175.50" r="3.4" fill="#e2e8f0"/>
+  <circle cx="418.00" cy="63.00" r="3.4" fill="#e2e8f0"/>
+  <text x="409.0" y="180.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="end">10</text>
+  <text x="460.8" y="240.8" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">4</text>
+  <text x="460.8" y="120.2" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">4</text>
+  <text x="492.5" y="179.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">(5, 3)</text>
+  <text x="409.0" y="292.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">(0, 0)</text>
+  <text x="409.0" y="67.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">(10, 0)</text>
+  <text x="455.0" y="306.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">4 + 4 &lt; 10</text>
+</svg>
+</div>
+
+### D. Proper Time: the Straight Path Is the Longest
+A curve $\gamma$ of $\mathbb{R}^{1,n-1}$ is **timelike** if its velocity is timelike at every point. Its length, the **proper time**, is
+
+$$\tau(\gamma) = \int_a^b\sqrt{\langle\gamma'(s), \gamma'(s)\rangle}\;ds$$
+
+and it does not depend on the parameter. A timelike polygon from $p$ to $q$ with future-directed sides is shorter than the segment $pq$, by §2.C applied side after side; a smooth curve is a limit of polygons. So the segment is the longest timelike curve between its ends. There is no shortest one: a zigzag of sides that are almost null joins the same two points with a proper time as close to zero as one likes.
+
+> 💡 **Worked example**: soften the turn of the twin. Go along $(2, 1)$, then $(6, 0)$, then $(2, -1)$: the same ends $(0, 0)$ and $(10, 0)$, and the proper time $2\sqrt3 + 6 = 9.46$ (`Lorentz.three_legs`). **Sanity check**: $8 < 9.46 < 10$; the polygon lies between the sharp turn and the segment, and so does its length.
+
+> ⚓ **Reference Point {longest-path} · The straight timelike path is the longest.** Let $u$, $v$ be future-directed timelike vectors of $\mathbb{R}^{1,n-1}$, $n \ge 2$, with the form $\langle u, v\rangle = u_0v_0 - u_1v_1 - \dots - u_{n-1}v_{n-1}$, and $\tau(u) = \sqrt{\langle u, u\rangle}$. Then $u + v$ is future-directed timelike and the two inequalities below hold, with equality in either exactly when $u$ and $v$ are parallel. Hence among the future-directed timelike curves from an event $p$ to an event $q$ the straight segment, and only it, has the largest proper time $\tau(q - p)$.
+>
+> $$\langle u, v\rangle \ge \tau(u)\,\tau(v), \qquad \tau(u) + \tau(v) \le \tau(u + v)$$
+>
+> *Proof*: §2.A–§2.D of this page; B. O'Neill, *Semi-Riemannian Geometry*, 1983, Chapter 5. *Lean, formula*: [`RP_longest_path`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) checks the statement for two vectors of the Minkowski plane (`Lorentz.future_add`, `Lorentz.cauchy_schwarz_reversed`, `Lorentz.triangle_reversed`), and its companion checks it in $\mathbb{R}^{1,3}$ (`Lorentz.cauchy_schwarz_reversed4`, `Lorentz.triangle_reversed4`). The statement for every $n$ and the passage from polygons to curves are proved in the text only. *Physics reads it as*: a body in free fall follows the world line of the longest proper time between two nearby events, and that is the equation of a geodesic ([§](schwarzschild_kerr_relativity.html), §1.A); a clock that moves runs slow against the clocks it passes, the first factor in the colour of the iron line ([§](pulsars_kerr_observables.html), §3.A).
+
+---
+
+## 🔁 3. The Group
+
+### A. Boosts
+The linear maps of the Minkowski plane that keep the form and both halves of the cone, with determinant one, are the **boosts**
+
+$$\begin{gathered} B(\eta) = \begin{pmatrix} \cosh\eta & \sinh\eta \\ \sinh\eta & \cosh\eta \end{pmatrix}, \\[4pt] \langle B(\eta)u, B(\eta)v\rangle = \langle u, v\rangle, \qquad B(a)\,B(b) = B(a + b) \end{gathered}$$
+
+(`Lorentz.boost_form`, `Lorentz.boost_gram`, `Lorentz.boost_mul`, `Lorentz.boost_det`). The number $\eta$ is the **rapidity**. A boost moves every point along its hyperbola $t^2 - x^2 = c$, as a rotation moves a point along its circle (`Lorentz.hyperbola_boost`; figure of §2, left).
+
+### B. Rapidities Add, Slopes Do Not
+The boost carries the axis of time to the line of slope $v = \tanh\eta$ (`Lorentz.boost_velocity`). Rapidities add; slopes, which physics calls velocities, follow the addition formula of the hyperbolic tangent (`Lorentz.tanh_add`, `Lorentz.velocity_addition_lt_one`, `Lorentz.gamma`):
+
+$$v_1 \oplus v_2 = \frac{v_1 + v_2}{1 + v_1v_2}, \qquad \lvert v_1 \oplus v_2\rvert < 1, \qquad \cosh\eta = \frac{1}{\sqrt{1 - v^2}}$$
+
+> 💡 **Worked example**: $v = \frac35$ has $\eta = \ln2$, $\cosh\eta = \frac54$ and $\sinh\eta = \frac34$ (`Lorentz.three_fifths`). Two such boosts: $\frac35 \oplus \frac35 = \frac{6/5}{34/25} = \frac{15}{17}$ (`Lorentz.velocity_addition_example`). **Sanity check**: the rapidities add to $\ln4$, and $\tanh\ln4 = \frac{4 - 1/4}{4 + 1/4} = \frac{15}{17}$.
+
+The entry $\cosh\eta$ of the matrix is the factor by which a boost lengthens the time component of a clock at rest, and $\frac{1}{\cosh\eta}$ the factor by which a rod is shortened (`Lorentz.time_dilation`, `Lorentz.length_contraction`); [lesson](hyperbolic_reflections_born_oppenheimer.html) reads these as physics.
+
+### C. A Boost Is an Exponential
+The boosts are a one-parameter group, so by [RP](linear_systems_matrix_exponential.html#rp-exponential-solution) they are the exponential of their derivative at zero (`Lorentz.boost_eq_exp`, from `MatrixExp.exp_boost`):
+
+$$B(\eta) = e^{\eta X}, \qquad X = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad X^{\mathsf T}G + GX = 0, \qquad G = \operatorname{diag}(1, -1)$$
+
+The third formula is the condition on a generator of any group that keeps a form with the matrix $G$. For the Euclidean form it says that $X$ is skew-symmetric, a rotation; here the block that mixes time with space is symmetric.
+
+> 💡 **Intuition**: a rotation is $e^{\eta X}$ with $X^2 = -\mathbf 1$, a boost is $e^{\eta X}$ with $X^2 = +\mathbf 1$. The sign of $X^2$ is the sign in front of $x^2$ in the form, and it turns $\cos$ and $\sin$ into $\cosh$ and $\sinh$.
+
+### D. Two Mirrors Make a Boost
+For a vector $n$ with $\langle n, n\rangle \ne 0$ the **mirror** in the hyperplane orthogonal to $n$ is
+
+$$S_n(x) = x - 2\,\frac{\langle n, x\rangle}{\langle n, n\rangle}\,n, \qquad S_n^2 = \mathbf 1, \qquad \det S_n = -1$$
+
+It keeps the form (`Lorentz.mirror_form`, `Lorentz.mirror_sq_det`, `Lorentz.mirror_eq_reflection`). In the plane let $S_a$ be the mirror that fixes the timelike line through $(\cosh a, \sinh a)$ (`Lorentz.mirror_fixes`). Then (`Lorentz.mirror_mul`)
+
+$$S_b\,S_a = B\big(2(b - a)\big)$$
+
+This is [RP](ehg_congruence_pencils_bundles.html#rp-two-mirrors) in the Minkowski plane: two mirrors whose lines make the hyperbolic angle $b - a$ compose to the boost by twice that angle, as two mirrors at the angle $\varphi$ compose to the rotation by $2\varphi$. The mirrors in the spacelike lines give the same boost (`Lorentz.mirror_neg_mul`).
+
+### E. Null Coordinates
+The form of the plane is a product, $\langle u, u\rangle = (u_0 - u_1)(u_0 + u_1)$ (`Lorentz.form_null`, `Lorentz.form_null_polar`). In the coordinates $u_\pm = u_0 \pm u_1$ along the two null lines a boost is diagonal (`Lorentz.boost_null`, `Lorentz.doppler`):
+
+$$u_+ \mapsto e^{\eta}\,u_+, \qquad u_- \mapsto e^{-\eta}\,u_-, \qquad e^{\eta} = \sqrt{\frac{1 + v}{1 - v}}$$
+
+The null lines are the eigenlines of every boost, and the eigenvalue $e^{\eta}$ is **Doppler's factor**: for $v = \frac35$ it is $2$ (`Lorentz.doppler_three_fifths`).
+
+> 💡 **Intuition**: a rotation has no real eigenvector, a boost has two, the two directions of light. That is why the cone stays in place while everything inside it moves.
+
+### F. The Whole Group
+The **Lorentz group** is the group of all linear maps that keep the form:
+
+$$\mathrm{O}(1, n-1) = \left\{\Lambda : \Lambda^{\mathsf T}G\,\Lambda = G\right\}, \qquad \dim\mathrm{O}(1, n-1) = \frac{n(n-1)}{2}$$
+
+For $n = 4$ the dimension is $6$: three rotations of space and three boosts. The group has four connected pieces, told apart by two signs, $\det\Lambda = \pm1$ and whether $\Lambda$ keeps or swaps the two halves of the cone. In the plane the four pieces are $B(\eta)$, $-B(\eta)$, $S_a$ and $-S_a$; the mirror of space $\operatorname{diag}(1, -1)$ and the mirror of time $\operatorname{diag}(-1, 1)$ are $S_0$ and $-S_0$ (`Lorentz.coordinate_mirrors`). By the theorem of Cartan and Dieudonné every element of $\mathrm{O}(1, n-1)$ is a product of at most $n$ mirrors.
+
+---
+
+## 🥚 4. Quadrics as Model Spaces
+
+### A. Two Hyperbolas
+The "circles" of the Minkowski plane about the origin are the two hyperbolas of the figure of §2. On $t^2 - x^2 = 1$ the point $(\cosh s, \sinh s)$ has the velocity $(\sinh s, \cosh s)$, spacelike of square $-1$ and orthogonal to the point (`Lorentz.hyperbola`). On $x^2 - t^2 = 1$ the point $(\sinh s, \cosh s)$ has the velocity $(\cosh s, \sinh s)$, timelike of square $+1$ (`Lorentz.deSitter`). One hyperbola is a line of space, the other the path of a clock.
+
+### B. The Clock on a Hyperbola and Its Horizon
+The curve of the second kind with the radius $\frac1a$ is (`Lorentz.accel_worldline`, `Lorentz.accel_proper_time`)
+
+$$\gamma(\tau) = \left(\frac{\sinh a\tau}{a}, \frac{\cosh a\tau}{a}\right), \qquad \langle\gamma', \gamma'\rangle = 1, \qquad \langle\gamma'', \gamma''\rangle = -a^2$$
+
+Its parameter is the proper time, and its acceleration has the constant size $a$: it is the orbit of a point under the boosts, as a circle of radius $\frac1a$ and curvature $a$ is an orbit under rotations. The curve stays on one side of the null line $t = x$, and that has a consequence which no circle has. Take $a = 1$ and send light from $x = 0$ at the time $t_0$, along $x = t - t_0$. It meets the hyperbola where (`Lorentz.signal_meets`)
+
+$$t = \frac{t_0^2 - 1}{2t_0}, \qquad t + x = -\frac{1}{t_0}, \qquad \tau = -\ln(-t_0) \quad (t_0 < 0)$$
+
+For $t_0 \ge 0$ there is no meeting on the branch $x > 0$. The line $t = x$ is a **horizon**: nothing sent from behind it ever reaches the curve.
+
+> 💡 **Worked example**: signals sent at $t_0 = -1$, $-\frac12$, $-\frac14$ arrive at $\tau = 0$, $\ln2$, $\ln4$, at the points $(0, 1)$, $\left(\frac34, \frac54\right)$, $\left(\frac{15}{8}, \frac{17}{8}\right)$; each halving of $\lvert t_0\rvert$ costs the same wait $\ln2$, and $t_0 = 0$ is never received. In units of years and light years the acceleration of free fall on the Earth, $9.81$ m/s², is $a = 1.03$, so the horizon stands $\frac1a = 0.97$ light years behind. **Sanity check**: $\left(\frac{17}{8}\right)^2 - \left(\frac{15}{8}\right)^2 = \frac{289 - 225}{64} = 1$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="142.0" y="28.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Acceleration and its horizon</text>
+  <path d="M 38.00 298.40 L 38.00 52.00" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 38.00 178.00 L 256.40 178.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="26.0" y="61.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">t</text>
+  <text x="260.4" y="182.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">x</text>
+  <path d="M 38.00 178.00 L 164.00 52.00" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <path d="M 38.00 178.00 L 158.40 298.40" fill="none" stroke="#fbbf24" stroke-width="1" stroke-linecap="round" stroke-dasharray="5 4" stroke-opacity="0.6"/>
+  <path d="M 160.6 287.1 L 157.5 283.6 L 154.5 280.1 L 151.6 276.8 L 148.8 273.6 L 146.0 270.4 L 143.4 267.3 L 140.8 264.3 L 138.4 261.3 L 136.0 258.4 L 133.7 255.6 L 131.5 252.9 L 129.4 250.2 L 127.3 247.6 L 125.3 245.0 L 123.4 242.5 L 121.6 240.1 L 119.8 237.7 L 118.1 235.3 L 116.5 233.0 L 114.9 230.8 L 113.4 228.6 L 112.0 226.4 L 110.6 224.3 L 109.3 222.2 L 108.1 220.1 L 106.9 218.1 L 105.8 216.1 L 104.7 214.2 L 103.7 212.3 L 102.7 210.4 L 101.8 208.5 L 100.9 206.7 L 100.1 204.9 L 99.4 203.1 L 98.7 201.3 L 98.0 199.6 L 97.4 197.8 L 96.9 196.1 L 96.4 194.4 L 95.9 192.7 L 95.5 191.1 L 95.1 189.4 L 94.8 187.7 L 94.6 186.1 L 94.4 184.5 L 94.2 182.8 L 94.1 181.2 L 94.0 179.6 L 94.0 177.9 L 94.0 176.3 L 94.1 174.7 L 94.2 173.1 L 94.4 171.4 L 94.6 169.8 L 94.9 168.1 L 95.2 166.5 L 95.5 164.8 L 95.9 163.2 L 96.4 161.5 L 96.9 159.8 L 97.4 158.1 L 98.0 156.3 L 98.7 154.6 L 99.4 152.8 L 100.2 151.0 L 101.0 149.2 L 101.8 147.4 L 102.8 145.5 L 103.7 143.6 L 104.7 141.7 L 105.8 139.7 L 107.0 137.7 L 108.2 135.7 L 109.4 133.7 L 110.7 131.6 L 112.1 129.5 L 113.5 127.3 L 115.1 125.1 L 116.6 122.8 L 118.3 120.5 L 120.0 118.2 L 121.7 115.8 L 123.6 113.3 L 125.5 110.8 L 127.5 108.2 L 129.5 105.6 L 131.7 102.9 L 133.9 100.2 L 136.2 97.4 L 138.6 94.5 L 141.0 91.5 L 143.6 88.5 L 146.2 85.4 L 148.9 82.2 L 151.8 79.0 L 154.7 75.6 L 157.7 72.2 L 160.8 68.7 L 164.0 65.1 L 167.4 61.4" fill="none" stroke="#f472b6" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 38.00 234.00 L 94.00 178.00" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="38.00" cy="234.00" r="2.6" fill="#38bdf8"/>
+  <circle cx="94.00" cy="178.00" r="3.6" fill="#e2e8f0"/>
+  <text x="103.0" y="171.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">τ = 0</text>
+  <path d="M 38.00 206.00 L 108.00 136.00" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="38.00" cy="206.00" r="2.6" fill="#38bdf8"/>
+  <circle cx="108.00" cy="136.00" r="3.6" fill="#e2e8f0"/>
+  <text x="117.0" y="141.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">ln 2</text>
+  <path d="M 38.00 192.00 L 157.00 73.00" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="38.00" cy="192.00" r="2.6" fill="#38bdf8"/>
+  <circle cx="157.00" cy="73.00" r="3.6" fill="#e2e8f0"/>
+  <text x="166.0" y="85.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">ln 4</text>
+  <path d="M 38.00 152.80 L 138.80 52.00" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <circle cx="38.00" cy="152.80" r="2.6" fill="#94a3b8"/>
+  <text x="122.0" y="64.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">never arrives</text>
+  <text x="184.0" y="60.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11">horizon t = x</text>
+  <text x="166.8" y="248.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">x<tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> − t</tspan><tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> = 1</tspan></text>
+  <text x="408.0" y="28.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">de Sitter: straight light rays</text>
+  <path d="M 458.00 257.36 L 458.00 94.64" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 458.00 210.54 L 458.00 141.46" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 470.65 252.61 L 442.84 91.06" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 442.84 206.96 L 470.65 136.71" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 480.17 246.92 L 425.93 88.83" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 425.93 204.73 L 480.17 131.02" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 486.06 240.58 L 408.12 88.07" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 408.12 203.97 L 486.06 124.68" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 488.04 233.90 L 390.31 88.81" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 390.31 204.71 L 488.04 118.00" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 486.00 227.23 L 373.38 91.02" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 373.38 206.92 L 486.00 111.33" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 480.06 220.90 L 358.19 94.58" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 358.19 210.48 L 480.06 105.00" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 470.50 215.22 L 345.50 99.32" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 345.50 215.22 L 470.50 99.32" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 457.81 210.48 L 335.94 105.00" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 335.94 220.90 L 457.81 94.58" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 442.62 206.92 L 330.00 111.33" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 330.00 227.23 L 442.62 91.02" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 425.69 204.71 L 327.96 118.00" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 327.96 233.90 L 425.69 88.81" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 407.88 203.97 L 329.94 124.68" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 329.94 240.58 L 407.88 88.07" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 390.07 204.73 L 335.83 131.02" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 335.83 246.92 L 390.07 88.83" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 373.16 206.96 L 345.35 136.71" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 345.35 252.61 L 373.16 91.06" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 358.00 210.54 L 358.00 141.46" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 358.00 257.36 L 358.00 94.64" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 345.35 215.29 L 373.16 145.04" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 373.16 260.94 L 345.35 99.39" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 335.83 220.98 L 390.07 147.27" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 390.07 263.17 L 335.83 105.08" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 329.94 227.32 L 407.88 148.03" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 407.88 263.93 L 329.94 111.42" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 327.96 234.00 L 425.69 147.29" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 425.69 263.19 L 327.96 118.10" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 330.00 240.67 L 442.62 145.08" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 442.62 260.98 L 330.00 124.77" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 335.94 247.00 L 457.81 141.52" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 457.81 257.42 L 335.94 131.10" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 345.50 252.68 L 470.50 136.78" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 470.50 252.68 L 345.50 136.78" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 358.19 257.42 L 480.06 131.10" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 480.06 247.00 L 358.19 141.52" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 373.38 260.98 L 486.00 124.77" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 486.00 240.67 L 373.38 145.08" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 390.31 263.19 L 488.04 118.10" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 488.04 234.00 L 390.31 147.29" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 408.12 263.93 L 486.06 111.42" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 486.06 227.32 L 408.12 148.03" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 425.93 263.17 L 480.17 105.08" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 480.17 220.98 L 425.93 147.27" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 442.84 260.94 L 470.65 99.39" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 470.65 215.29 L 442.84 145.04" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 458.0 176.0 L 457.9 174.7 L 457.5 173.4 L 456.9 172.1 L 456.1 170.8 L 455.0 169.6 L 453.7 168.4 L 452.1 167.2 L 450.4 166.1 L 448.5 165.0 L 446.3 164.0 L 444.0 163.0 L 441.5 162.1 L 438.8 161.2 L 436.0 160.5 L 433.0 159.8 L 429.9 159.2 L 426.7 158.6 L 423.5 158.2 L 420.1 157.8 L 416.7 157.6 L 413.2 157.4 L 409.7 157.3 L 406.3 157.3 L 402.8 157.4 L 399.3 157.6 L 395.9 157.8 L 392.5 158.2 L 389.3 158.6 L 386.1 159.2 L 383.0 159.8 L 380.0 160.5 L 377.2 161.2 L 374.5 162.1 L 372.0 163.0 L 369.7 164.0 L 367.5 165.0 L 365.6 166.1 L 363.9 167.2 L 362.3 168.4 L 361.0 169.6 L 359.9 170.8 L 359.1 172.1 L 358.5 173.4 L 358.1 174.7 L 358.0 176.0 L 358.1 177.3 L 358.5 178.6 L 359.1 179.9 L 359.9 181.2 L 361.0 182.4 L 362.3 183.6 L 363.9 184.8 L 365.6 185.9 L 367.5 187.0 L 369.7 188.0 L 372.0 189.0 L 374.5 189.9 L 377.2 190.8 L 380.0 191.5 L 383.0 192.2 L 386.1 192.8 L 389.3 193.4 L 392.5 193.8 L 395.9 194.2 L 399.3 194.4 L 402.8 194.6 L 406.3 194.7 L 409.7 194.7 L 413.2 194.6 L 416.7 194.4 L 420.1 194.2 L 423.5 193.8 L 426.7 193.4 L 429.9 192.8 L 433.0 192.2 L 436.0 191.5 L 438.8 190.8 L 441.5 189.9 L 444.0 189.0 L 446.3 188.0 L 448.5 187.0 L 450.4 185.9 L 452.1 184.8 L 453.7 183.6 L 455.0 182.4 L 456.1 181.2 L 456.9 179.9 L 457.5 178.6 L 457.9 177.3 L 458.0 176.0" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 457.8 257.4 L 456.4 254.3 L 455.2 251.2 L 453.9 248.2 L 452.8 245.3 L 451.7 242.4 L 450.6 239.7 L 449.7 237.0 L 448.7 234.4 L 447.8 231.9 L 447.0 229.5 L 446.2 227.1 L 445.4 224.8 L 444.7 222.5 L 444.1 220.3 L 443.4 218.1 L 442.9 216.0 L 442.3 214.0 L 441.8 212.0 L 441.4 210.0 L 441.0 208.1 L 440.6 206.2 L 440.3 204.4 L 440.0 202.6 L 439.8 200.8 L 439.6 199.0 L 439.4 197.3 L 439.3 195.6 L 439.2 193.9 L 439.1 192.3 L 439.1 190.7 L 439.1 189.1 L 439.2 187.5 L 439.3 185.9 L 439.4 184.3 L 439.6 182.8 L 439.8 181.2 L 440.0 179.7 L 440.3 178.1 L 440.6 176.6 L 441.0 175.1 L 441.4 173.5 L 441.8 172.0 L 442.3 170.4 L 442.9 168.9 L 443.4 167.3 L 444.1 165.8 L 444.7 164.2 L 445.4 162.6 L 446.2 161.0 L 447.0 159.3 L 447.8 157.7 L 448.7 156.0 L 449.7 154.3 L 450.6 152.6 L 451.7 150.8 L 452.8 149.0 L 453.9 147.2 L 455.2 145.4 L 456.4 143.5 L 457.8 141.5" fill="none" stroke="#f472b6" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="408.0" y="292.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">x<tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> + y</tspan><tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> − t</tspan><tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> = 1</tspan></text>
+  <text x="408.0" y="309.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">gold: closed, 2π · pink: a clock</text>
+</svg>
+</div>
+
+### C. One Dimension Up: the Hyperbolic Plane and de Sitter's Surface
+In $\mathbb{R}^{1,2}$, with $x = (t, x_1, x_2)$, the two quadrics are surfaces:
+
+$$\mathbb{H}^2 = \{\langle x, x\rangle = 1,\ t > 0\}, \qquad \mathrm{dS}_2 = \{\langle x, x\rangle = -1\}$$
+
+The tangent plane at $x$ is the orthogonal complement of $x$. On $\mathbb{H}^2$ the point is timelike, so by the splitting of §2.A the tangent plane is spacelike: $-\langle\cdot, \cdot\rangle$ is a Riemannian metric there. It is the hyperbolic plane of [lesson](poincare_curves.html), of curvature $-1$, with the distance $\cosh d(p, q) = \langle p, q\rangle$, the hyperbolic angle of §2.B ([RP](poincare_curves.html#rp-four-maps)). On $\mathrm{dS}_2$, the hyperboloid of one sheet, the point is spacelike and the tangent plane has the signature $(1, 1)$: the surface carries a Lorentzian metric. By [RP](ehg_exponential_map_curvatures.html#rp-gauss-equation-sign), read with the form $-\langle\cdot, \cdot\rangle$ of that page, its curvature is constant, $+1$. This is the surface of Willem de Sitter (1917), in the smallest dimension.
+
+On both quadrics the geodesics are the sections by planes through the origin. On $\mathrm{dS}_2$ there are three kinds, from a point $p$ in a direction orthogonal to $p$:
+
+$$x(s) = \cosh s\;p + \sinh s\;v, \qquad x(s) = \cos s\;p + \sin s\;w, \qquad x(s) = p + s\,n$$
+
+with $\langle v, v\rangle = 1$, $\langle w, w\rangle = -1$, $\langle n, n\rangle = 0$. The timelike ones are hyperbolas and spread like $\sinh s$; the spacelike ones are closed, of length $2\pi$; the null ones are straight lines of the ambient space, the two families of lines that rule the hyperboloid (figure above, right).
+
+> 💡 **Intuition**: one surface, two behaviours of [RP](ehg_exponential_map_curvatures.html#rp-jacobi-models). Along space de Sitter's surface is a sphere: geodesics close up. Along time it is a hyperbolic plane: clocks that start together fly apart exponentially.
+
+> 💡 **Worked example**: along the three kinds of geodesics from $p$ the product $\langle p, x(s)\rangle$ is $-\cosh s$, $-\cos s$ and $-1$, so it never exceeds $1$. Take $p = (0, 1, 0)$ and $q = (\sqrt3, -2, 0)$. Then $\langle q, q\rangle = 3 - 4 = -1$, so $q$ is on the surface, and $\langle p, q\rangle = 2 > 1$: no geodesic joins $p$ to $q$, although every geodesic of $\mathrm{dS}_2$ runs for all values of its parameter. **Sanity check**: the plane through the origin, $p$ and $q$ is $x_2 = 0$, and it cuts the surface in the hyperbola $x_1^2 - t^2 = 1$, whose two branches hold $p$ and $q$ apart.
+
+With two minus signs and two plus signs, the quadric $\langle x, x\rangle = 1$ of $\mathbb{R}^{2,2}$ is **anti-de Sitter** space, Lorentzian of curvature $-1$; its timelike geodesics $\cos s\;p + \sin s\;v$ are closed, and all of them from $p$ meet again at $-p$ ([lesson](local_curvature_quantum_gravity.html), §4.D).
+
+---
+
+## 🌐 5. Lorentzian Manifolds
+
+### A. The Definition
+A **Lorentzian manifold** is a smooth manifold $M$ of dimension $n \ge 2$ with a smooth field $g$ of symmetric bilinear forms on its tangent spaces, each nondegenerate of the signature $(1, n-1)$. At every point there is a basis $e_0, \dots, e_{n-1}$ of the tangent space with
+
+$$g(e_i, e_j) = \operatorname{diag}(1, -1, \dots, -1)$$
+
+so every tangent space is a copy of $\mathbb{R}^{1,n-1}$, with its cone, its three kinds of vectors and the inequalities of §2. A curve is timelike, null or spacelike if its velocity is so at every point, and a timelike curve has the proper time $\int\sqrt{g(\gamma', \gamma')}\,ds$. By Sylvester's law the signature cannot change from point to point while $g$ stays nondegenerate.
+
+### B. The Connection Does Not Notice the Sign
+The Levi-Civita connection of [lesson](dg_covariant_riemann.html), §3.B, is defined by **Koszul's formula**:
+
+$$\begin{gathered} 2\,g(\nabla_XY, Z) = X\,g(Y, Z) + Y\,g(X, Z) - Z\,g(X, Y) \\ {} + g([X, Y], Z) - g([X, Z], Y) - g([Y, Z], X) \end{gathered}$$
+
+The right-hand side is a linear function of $Z$, and a nondegenerate form turns such a function into exactly one vector. Positivity is never used. So a Lorentzian manifold has its Levi-Civita connection, Christoffel symbols, parallel transport, geodesics, the exponential map and the Riemann tensor, by the same formulas. Parallel transport keeps $g$, so $g(\gamma', \gamma')$ is constant along a geodesic: a geodesic is timelike, null or spacelike once and for all.
+
+> 💡 **Intuition**: the connection is built by solving a linear equation, and for that the form has to be invertible, not positive. What needs positivity comes later: lengths, distances and everything proved by "the shortest path".
+
+### C. Timelike Geodesics Are Locally the Longest
+Let $U$ be a convex normal neighbourhood of $p$, and $q = \exp_p v \in U$ with $v$ future-directed timelike. Then for every timelike curve $\gamma$ from $p$ to $q$ inside $U$
+
+$$\tau(\gamma) \le \sqrt{g(v, v)}$$
+
+with equality only for the geodesic $s \mapsto \exp_p(sv)$ (O'Neill, Chapter 5). The proof repeats Gauss's lemma of [lesson](ehg_exponential_map_curvatures.html), §1, with [RP](lorentzian_geometry.html#rp-longest-path) in the place of the triangle inequality. The statement is local for the same reason as on a sphere: beyond a conjugate point a geodesic stops being extremal, and in anti-de Sitter space that happens after the proper time $\pi$.
+
+### D. What Fails
+* **There is no distance.** Proper time is defined only between points joined by a timelike curve, and it obeys the reversed triangle inequality; along light it is zero. The topology of $M$ does not come from $g$.
+* **Compact does not imply complete.** The theorem of Hopf and Rinow ([lesson](ehg_exponential_map_curvatures.html), §1) has no Lorentzian twin; the example below is a torus with a geodesic that ends after a finite parameter. Complete does not imply that every two points are joined by a geodesic, either: §4.C.
+* **Not every manifold admits such a metric.** Compare $g$ with any Riemannian metric $h$: by [RP](normal_forms_jordan_schur.html#rp-spectral-theorem) the operator of $g$ with respect to $h$ has an orthonormal basis of eigenvectors, and exactly one eigenvalue is positive. Its eigenline is timelike, so $M$ carries a continuous field of lines $\ell$; conversely, a field of lines with the unit vectors $\pm e$ gives the Lorentzian metric $g$ below. A compact manifold $M$ has a continuous field of lines, and so a Lorentzian metric, exactly when its Euler characteristic ([lesson](topological_gluing.html)) vanishes:
+
+$$g(u, v) = 2\,h(e, u)\,h(e, v) - h(u, v), \qquad \chi(M) = 0$$
+
+So the torus, $\chi = 0$, carries Lorentzian metrics, and the sphere $S^2$, $\chi = 2$, carries none: it has no continuous field of lines, for the same reason that it cannot be combed. A manifold that is not compact always carries one (O'Neill, Chapter 5).
+
+> 💡 **Worked example**: the torus of Clifton and Pohl. On the plane without the origin take $g = \frac{2\,du\,dv}{u^2 + v^2}$. The map $(u, v) \mapsto (2u, 2v)$ keeps $g$, and the quotient by it is a torus. Along $v = 0$ the geodesic equation is $u'' = \frac{2}{u}\,u'^2$, and $u(s) = \frac{1}{1 - s}$ solves it: this null geodesic leaves every bounded region as $s \to 1$. On the torus it winds around for ever, about ten times before $s = 0.999$, and still cannot be continued to $s = 1$. **Sanity check**: $u' = \frac{1}{(1 - s)^2}$ and $u'' = \frac{2}{(1 - s)^3} = 2(1 - s)\cdot\frac{1}{(1 - s)^4}$.
+
+---
+
+## 🔭 6. A Preview of the Physics
+* **Special relativity** is the geometry of $\mathbb{R}^{1,3}$: an event is a point, a clock a timelike curve, light a null line. The velocities, the unit future-directed timelike vectors, form the hyperbolic space of §4.C, and adding them is hyperbolic trigonometry ([lesson](hyperbolic_reflections_born_oppenheimer.html); [lesson](spin_orbit_coupling.html)).
+* **Gravity** is the curvature of a Lorentzian metric of dimension four: free fall is a timelike geodesic, the longest path of §5.C, and Einstein's equation ties the Ricci tensor to matter ([lesson](schwarzschild_kerr_relativity.html), [lesson](pulsars_kerr_observables.html)). The horizon of §4.B returns there as the horizon of a black hole.
+* **Curvature that cannot be made diagonal.** With an indefinite form a self-adjoint operator need not have a basis of eigenvectors; the hypothesis of [RP](normal_forms_jordan_schur.html#rp-spectral-theorem) fails. The Jordan forms of the curvature operator are the Petrov types ([lesson](normal_forms_jordan_schur.html), §6; [lesson](rotating_frames_torsion_crystals.html)).
+
+---
+
+## ✅ 7. What Lean Checks
+The file [`Lorentz.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Lorentz.lean) checks the algebra of this page in the Minkowski plane, and the two inequalities also in $\mathbb{R}^{1,3}$. Three of its statements:
+
+```lean
+theorem cauchy_schwarz_reversed4 (u v : Fin 4 → ℝ) (hu : 0 < form4 u u) (hv : 0 < form4 v v) :
+    form4 u u * form4 v v ≤ form4 u v ^ 2
+
+theorem triangle_reversed {u v : Fin 2 → ℝ} (hu : Future u) (hv : Future v) :
+    tau u + tau v ≤ tau (u + v)
+
+theorem mirror_mul (a b : ℝ) : mirror b * mirror a = boost (2 * (b - a))
+```
+
+The first is §2.A for two timelike vectors, proved by the splitting of the text with the three space components written out. The second is the Reference Point in the plane. The third is §3.D. The file also ties this page to its neighbours: `Lorentz.boost_eq_exp` to the exponential of [lesson](linear_systems_matrix_exponential.html), `Lorentz.boost_eq_boostX` to the boost of the hyperboloid model of lessons [§](poincare_curves.html) and [§](hyperbolic_reflections_born_oppenheimer.html), and `Lorentz.sylvester` to Mathlib's law of inertia. Lean does not check here anything on a manifold: Mathlib has no Lorentzian metric yet, so §5 is cited from books, and the quadrics of §4.C are checked only in the plane.
+
+## 📊 8. Summary Table
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Minkowski form | $\langle u, v\rangle = u_0v_0 - u_1v_1 - \dots$ | timelike, null, spacelike |
+| Signature | $(p, r)$, here $(1, n-1)$ | the same in every basis (Sylvester) |
+| Reversed Cauchy–Schwarz | $\langle u, v\rangle^2 \ge \langle u, u\rangle\langle v, v\rangle$ | $u$ timelike |
+| Hyperbolic angle | $\cosh\eta = \frac{\langle u, v\rangle}{\tau(u)\tau(v)}$ | the relative rapidity |
+| Reversed triangle inequality | $\tau(u) + \tau(v) \le \tau(u + v)$ | the straight path is the longest |
+| Boost | $B(\eta) = e^{\eta X}$, $B(a)B(b) = B(a + b)$ | a hyperbolic rotation |
+| Slopes | $v_1 \oplus v_2 = \frac{v_1 + v_2}{1 + v_1v_2}$ | $v = \tanh\eta$ |
+| Two mirrors | $S_bS_a = B(2(b - a))$ | a boost by twice the angle |
+| Null coordinates | $u_\pm \mapsto e^{\pm\eta}u_\pm$ | Doppler's factor |
+| Lorentz group | $\Lambda^{\mathsf T}G\Lambda = G$ | dimension $\frac{n(n-1)}{2}$, four pieces |
+| Quadrics | $\langle x, x\rangle = 1$, $\langle x, x\rangle = -1$ | hyperbolic plane, de Sitter's surface |
+| Accelerated clock | $x^2 - t^2 = \frac{1}{a^2}$ | horizon $t = x$ |
+| Existence | $\chi(M) = 0$ | for a compact manifold |
+
+## 🧪 9. Check Your Understanding
+* Of what kind are the vectors $(3, 1, 2, 2)$, $(3, 2, 2, 1)$ and $(1, 1, 1, 0)$ of $\mathbb{R}^{1,3}$? — *The squares are $9 - 9 = 0$, $9 - 9 = 0$ and $1 - 2 = -1$: null, null, spacelike. The sum of the first two, $(6, 3, 4, 3)$, has the square $36 - 34 = 2$: two null vectors that are not parallel add up to a timelike one.*
+* Find the signature of $q(x, y) = 2xy$ and its null lines. — *$2xy = \frac12(x + y)^2 - \frac12(x - y)^2$: the signature $(1, 1)$. The null lines are the axes $x = 0$ and $y = 0$; these are the null coordinates of §3.E.*
+* A traveller goes out along $(13, 5)$ and back along $(13, -5)$. How much do the two twins age, and what is the angle at the turn? — *$\tau = \sqrt{169 - 25} = 12$ each way, so $24$ against $26$. $\cosh\eta = \frac{169 + 25}{144} = \frac{97}{72}$, and $\eta = 2\operatorname{artanh}\frac{5}{13} = 2\ln\frac32 = 0.811$. Check: $\cosh\ln\frac94 = \frac12\left(\frac94 + \frac49\right) = \frac{97}{72}$.*
+* Compose the slopes $\frac12$ and $\frac12$, and then $\frac45$ and $\frac45$. — *$\frac{1}{1 + 1/4} = \frac45$ and $\frac{8/5}{1 + 16/25} = \frac{40}{41}$. In rapidities: $\operatorname{artanh}\frac12 = \frac12\ln3$, so the results have $\ln3$ and $2\ln3$, and $\tanh\ln9 = \frac{81 - 1}{81 + 1} = \frac{40}{41}$.*
+* Which boost is the product of the mirrors $S_a$ with $a = 0$ and then $a = \frac12\ln3$, and what does it do to the null coordinates? — *$B\big(2\cdot\frac12\ln3\big) = B(\ln3)$, with $\cosh = \frac53$, $\sinh = \frac43$ and the slope $\frac45$. It multiplies $u_+$ by $3$ and $u_-$ by $\frac13$.*
+* The clock of §4.B with $a = 1$ receives a signal at its proper time $\tau = \ln10$. When was it sent from $x = 0$, and where is the clock then? — *$t_0 = -e^{-\tau} = -\frac{1}{10}$. The clock is at $t = \sinh\ln10 = \frac{99}{20}$, $x = \cosh\ln10 = \frac{101}{20}$; check: $x - t = \frac{1}{10} = -t_0$.*
+
+> 🔷 **In Lean**: Mathlib proves Sylvester's law of inertia, the existence of a basis of squares with the weights $1$, $0$, $-1$ ([`QuadraticForm.equivalent_one_zero_neg_one_weighted_sum_squared`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/QuadraticForm/Real.html#QuadraticForm.equivalent_one_zero_neg_one_weighted_sum_squared)) and the invariance of the signature ([`QuadraticMap.Equivalent.sigPos_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/QuadraticForm/Signature.html#QuadraticMap.Equivalent.sigPos_eq)), and it has the Lie algebra of the matrices that keep an indefinite form ([`LieAlgebra.Orthogonal.so'`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Lie/Classical.html#LieAlgebra.Orthogonal.so')) and the addition formula behind the boosts ([`Real.cosh_add`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Trigonometric.html#Real.cosh_add)). Not yet in Mathlib: Lorentzian and pseudo-Riemannian metrics on a manifold, the Lorentz group and the groups $\mathrm{O}(p, q)$ as groups, Minkowski space with its reversed inequalities (proved in our `Lorentz.lean` for the dimensions two and four), causal structure. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Exponential Map & Curvatures K ∈ {0, −1, +1}](ehg_exponential_map_curvatures.html) (quadrics, Gauss's lemma) · [Poincaré Models: Four Maps](poincare_curves.html) (the hyperboloid model) · [Congruence, Pencils & Bundles](ehg_congruence_pencils_bundles.html) (two mirrors make a motion) · [Normal Forms: Diagonal, Triangular, Jordan](normal_forms_jordan_schur.html) (forms against operators, Petrov types) · [Linear Systems and the Exponential of a Matrix](linear_systems_matrix_exponential.html) (the boost as an exponential) · [Covariant Derivative & Riemann Tensor](dg_covariant_riemann.html) (the Levi-Civita connection) · [The ε-Ball: Local Curvature, Quantum & Gravity](local_curvature_quantum_gravity.html) (de Sitter and anti-de Sitter space) · [Hyperbolic Mirrors: Boosts, Quanta & Born–Oppenheimer](hyperbolic_reflections_born_oppenheimer.html) (special relativity) · [Schwarzschild & Kerr: Einstein's Equation, Orbits & Light](schwarzschild_kerr_relativity.html) (gravity) · [Pulsars & Kerr Observables](pulsars_kerr_observables.html) (clocks in orbit)
+
+> 📚 **Sources**: B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press, 1983 (Chapters 4, 5 and 7) · G. L. Naber, *The Geometry of Minkowski Spacetime*, Springer, 1992 · H. Minkowski, *Raum und Zeit*, lecture at the 80th assembly of German natural scientists and physicians, Cologne, 21 September 1908 (printed in 1909) · J. J. Sylvester, *A demonstration of the theorem that every homogeneous quadratic polynomial is reducible by real orthogonal substitutions to the form of a sum of positive and negative squares*, Philosophical Magazine, 1852 · W. de Sitter, *On Einstein's theory of gravitation, and its astronomical consequences. Third paper*, Monthly Notices of the Royal Astronomical Society 78 (1917), 3–28
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# ⏳ Лоренцова геометрија
+
+> 🧭 **[Експоненцијално пресликавање, ε-лопта и моделске геометрије](index.html#ch-models)** — геометрија са једним знаком минус у скаларном производу: светлосни конус, обрнуте неједнакости, бустови као хиперболичке ротације, квадрике константне кривине и оно што опстаје на многострукости.
+
+Промените један знак у Питагориној теореми, из $t^2 + x^2$ у $t^2 - x^2$, и скоро свако тврђење еуклидске геометрије добија близанца са окренутом неједнакошћу: прав пут постаје најдужи, ротације постају бустови, кругови постају хиперболе. Ова страница је та геометрија као математика. То је последњи модел ове главе, и на њега се ослањају лекције о [релативности](hyperbolic_reflections_born_oppenheimer.html) и [гравитацији](schwarzschild_kerr_relativity.html).
+
+## 🧰 0. Математика коју ћете овде срести
+* **Симетрична билинеарна форма** и њена матрица у бази; промена базе $P$ преводи матрицу $G$ у $P^{\mathsf T}GP$ ([лекција](normal_forms_jordan_schur.html), §4).
+* **Хиперболичке функције**: $\cosh^2\eta - \sinh^2\eta = 1$, адиционе формуле, $\tanh$ и његова инверзна функција.
+* **Огледала**: рефлексија у односу на хиперраван и правило да два огледала чине кретање ([лекција](ehg_congruence_pencils_bundles.html)).
+* **Експонент матрице** ([лекција](linear_systems_matrix_exponential.html)).
+* **Квадрике** $\langle x, x\rangle = \pm1$ и модел хиперболоида ([лекција](poincare_curves.html), [лекција](ehg_exponential_map_curvatures.html)).
+* **Леви-Чивитина конексија и геодезијске линије** ([лекција](dg_covariant_riemann.html)).
+
+---
+
+## ➖ 1. Форма која није позитивна
+
+### А. Форма Минковског
+На $\mathbb{R}^n$, са координатама $u = (u_0, u_1, \dots, u_{n-1})$, ставимо
+
+$$\langle u, v\rangle = u_0v_0 - u_1v_1 - \dots - u_{n-1}v_{n-1}$$
+
+Простор са овом формом означава се $\mathbb{R}^{1,n-1}$; за $n = 2$ то је **раван Минковског**, са $u = (t, x)$. Форма је симетрична и недегенерисана, али $\langle u, u\rangle$ узима оба знака, и вектор је тачно једне од три врсте (`Lorentz.trichotomy`):
+
+$$\langle u, u\rangle > 0, \qquad \langle u, u\rangle = 0, \qquad \langle u, u\rangle < 0$$
+
+**временски**, **светлосни** (или нулти) и **просторни**. Херман Минковски (Hermann Minkowski) увео је ову геометрију у свом предавању *Raum und Zeit* из 1908. године.
+
+> 📌 **Договор о знаку**: овде временски вектори имају позитиван квадрат, тако да је сопствено време квадратни корен позитивног броја. Лекције [§](poincare_curves.html), [§](hyperbolic_reflections_born_oppenheimer.html) и [§](schwarzschild_kerr_relativity.html) користе супротну форму, $-u_0v_0 + u_1v_1 + \dots$; свако тврђење се преводи променом знака форме (`Lorentz.form_eq_neg_mink`).
+
+### Б. Светлосни конус
+Светлосни вектори чине **светлосни конус** $u_0^2 = u_1^2 + \dots + u_{n-1}^2$. У равни је то пар правих $t = \pm x$, а вектор је временски тачно онда када је $\lvert u_1\rvert < \lvert u_0\rvert$ (`Lorentz.null_iff`, `Lorentz.timelike_iff`). Конус дели временске векторе на два конвексна дела, будућност, $u_0 > 0$, и прошлост; просторни вектори леже споља.
+
+Светлосни вектор је ортогоналан на самог себе, а није нула (`Lorentz.indefinite`). Зато „ортогоналан“ више не значи „независан“: ортогонални комплемент светлосне праве садржи ту праву.
+
+> 💡 **Интуиција**: у еуклидској геометрији само нула-вектор има дужину нула. Овде је има цео конус, и тај конус, а не лопта, јесте облик који свако кретање ове геометрије мора да сачува.
+
+### В. Силвестеров закон инерције
+Која својства форме не зависе од базе? Детерминанта њене матрице мења се за квадрат, па се чува само њен знак. Потпун одговор је **Силвестеров закон инерције** (Џејмс Џозеф Силвестер (James Joseph Sylvester), 1852). Нека је $q$ реална квадратна форма на простору димензије $n$. Тада постоји база у којој је
+
+$$q(x) = x_1^2 + \dots + x_p^2 - x_{p+1}^2 - \dots - x_{p+r}^2, \qquad p + r \le n$$
+
+а бројеви $p$ и $r$ исти су за сваку такву базу (`Lorentz.sylvester`, `Lorentz.sylvester_unique`, оба из Mathlib-а). Пар $(p, r)$ је **сигнатура**. Форма је недегенерисана када је $p + r = n$, еуклидска када је $r = 0$, а **Лоренцова** када има тачно један квадрат знака супротног свим осталима; за форму из §1.А сигнатура је $(1, n-1)$ (`Lorentz.signature_minkowski`, `Lorentz.det_eta` за $n = 4$).
+
+Разлог јединствености: $p$ је највећа димензија потпростора на коме је $q$ позитивна, а тај број је дефинисан без базе. [Лекција](normal_forms_jordan_schur.html), §4, прича исту причу са стране матрица: форма се мења конгруенцијом, а не сличношћу, а конгруенција чува само знаке сопствених вредности.
+
+> 💡 **Решен пример**: $q(x, y) = x^2 + 4xy + y^2$. Допуном до квадрата, $q = (x + 2y)^2 - 3y^2$: један плус, један минус, сигнатура $(1, 1)$, па је раван са овом формом раван Минковског. Њене светлосне праве су $x + 2y = \pm\sqrt3\,y$. **Провера**: матрица $\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$ има детерминанту $-3 < 0$ и сопствене вредности $3$ и $-1$; сопствене вредности се разликују од коефицијената $1$ и $-3$, знаци се слажу.
+
+> 💡 **Интуиција**: промена базе може да развуче форму и да сваки коефицијент учини једнаким $\pm1$, али не може да претвори минус у плус. Никакве координате не чине Лоренцову метрику еуклидском.
+
+---
+
+## 🔀 2. Све је обрнуто
+
+### А. Обрнута Коши–Шварцова неједнакост
+Нека је $u$ временски, а $v$ било који вектор простора $\mathbb{R}^{1,n-1}$. Тада је
+
+$$\langle u, v\rangle^2 \ge \langle u, u\rangle\,\langle v, v\rangle$$
+
+при чему једнакост важи тачно онда када је $v$ умножак вектора $u$.
+
+*Доказ у равни.* Довољан је један идентитет (`Lorentz.cauchy_schwarz_identity`, `Lorentz.cauchy_schwarz_reversed`, `Lorentz.cauchy_schwarz_eq_iff`):
+
+$$\langle u, v\rangle^2 - \langle u, u\rangle\,\langle v, v\rangle = (u_0v_1 - u_1v_0)^2$$
+
+*Доказ у свакој димензији*, **методом ортогоналног разлагања**. Запишимо $v = \lambda u + w$ са $\lambda = \frac{\langle u, v\rangle}{\langle u, u\rangle}$ и $\langle u, w\rangle = 0$. Простор је права вектора $u$ плус њен ортогонални комплемент, а сигнатуре се сабирају: $(1, n-1) = (1, 0) + (0, n-1)$. Зато је форма негативна на комплементу, $\langle w, w\rangle < 0$ осим ако је $w = 0$, и
+
+$$\langle v, v\rangle = \lambda^2\langle u, u\rangle + \langle w, w\rangle \le \lambda^2\langle u, u\rangle = \frac{\langle u, v\rangle^2}{\langle u, u\rangle}$$
+
+Lean има случај два временска вектора простора $\mathbb{R}^{1,3}$ (`Lorentz.cauchy_schwarz_reversed4`).
+
+> 💡 **Интуиција**: све што је ортогонално на временски вектор јесте просторно. Одвајање ортогоналног дела зато одузима од квадрата вектора тамо где у еуклидској геометрији додаје, и неједнакост се окреће.
+
+### Б. Хиперболички угао
+За временски $u$ ставимо $\tau(u) = \sqrt{\langle u, u\rangle}$. Ако су $u$ и $v$ временски и усмерени ка будућности, онда је $\langle u, v\rangle > 0$ (`Lorentz.form_pos_of_future`), а по §2.А количник испод је најмање $1$. Зато постоји тачно један број $\eta \ge 0$, **хиперболички угао** или **релативни рапидитет**, такав да је
+
+$$\cosh\eta = \frac{\langle u, v\rangle}{\tau(u)\,\tau(v)}, \qquad \tau(u + v)^2 = \tau(u)^2 + \tau(v)^2 + 2\,\tau(u)\,\tau(v)\cosh\eta$$
+
+Друга формула је косинусна теорема (`Lorentz.form_add_self`). У равни су јединични вектори усмерени ка будућности $(\cosh a, \sinh a)$, а угао између два таква вектора је разлика њихових параметара (`Lorentz.rapidity_angle`). Еуклидски угао живи на кругу и враћа се после $2\pi$; овај живи на правој и не враћа се никада.
+
+### В. Обрнута неједнакост троугла
+Нека су $u$ и $v$ временски и усмерени ка будућности. Тада је такав и $u + v$ (`Lorentz.future_add`), и важи
+
+$$\tau(u) + \tau(v) \le \tau(u + v)$$
+
+при чему једнакост важи тачно онда када су $u$ и $v$ паралелни (`Lorentz.triangle_reversed` у равни, `Lorentz.triangle_reversed4` у $\mathbb{R}^{1,3}$). *Доказ.* У косинусној теореми је $\cosh\eta \ge 1$, па је $\tau(u + v)^2 \ge \big(\tau(u) + \tau(v)\big)^2$.
+
+> 💡 **Решен пример**: близанци. Један остаје, од догађаја $(0, 0)$ до $(10, 0)$; други одлази дуж $u = (5, 3)$ и враћа се дуж $v = (5, -3)$. Тада је $\tau(u) = \tau(v) = \sqrt{25 - 9} = 4$, и $4 + 4 = 8 < 10 = \tau(u + v)$ (`Lorentz.twin_paradox`). Угао на заокрету: $\cosh\eta = \frac{25 + 9}{4\cdot4} = \frac{17}{8}$, па је $\eta = \ln4$, а косинусна теорема даје $16 + 16 + 2\cdot16\cdot\frac{17}{8} = 100$ (`Lorentz.twin_angle`). **Провера**: сваки крак има нагиб $\frac35$ и рапидитет $\operatorname{artanh}\frac35 = \ln2$; два крака нагињу на супротне стране, па је угао између њих $2\ln2 = \ln4$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="172.0" y="28.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">Раван Минковског</text>
+  <path d="M 47.80 172.00 L 296.20 172.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 172.00 296.20 L 172.00 47.80" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="179.0" y="53.8" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">t</text>
+  <text x="301.2" y="176.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">x</text>
+  <path d="M 47.80 296.20 L 296.20 47.80" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <path d="M 296.20 296.20 L 47.80 47.80" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <path d="M 60.2 47.8 L 63.2 50.6 L 66.2 53.2 L 69.2 55.9 L 72.0 58.4 L 74.8 60.9 L 77.6 63.2 L 80.3 65.6 L 82.9 67.8 L 85.5 70.0 L 88.0 72.2 L 90.5 74.2 L 92.9 76.2 L 95.3 78.2 L 97.6 80.1 L 99.9 81.9 L 102.1 83.7 L 104.3 85.4 L 106.4 87.1 L 108.5 88.7 L 110.6 90.2 L 112.6 91.7 L 114.6 93.2 L 116.6 94.6 L 118.5 96.0 L 120.4 97.3 L 122.2 98.6 L 124.0 99.8 L 125.8 101.0 L 127.6 102.1 L 129.3 103.2 L 131.0 104.2 L 132.7 105.2 L 134.4 106.2 L 136.0 107.1 L 137.6 108.0 L 139.2 108.8 L 140.8 109.6 L 142.3 110.4 L 143.9 111.1 L 145.4 111.8 L 146.9 112.4 L 148.4 113.0 L 149.8 113.6 L 151.3 114.2 L 152.7 114.7 L 154.1 115.1 L 155.6 115.6 L 157.0 115.9 L 158.4 116.3 L 159.7 116.6 L 161.1 116.9 L 162.5 117.2 L 163.9 117.4 L 165.2 117.6 L 166.6 117.7 L 167.9 117.8 L 169.3 117.9 L 170.6 118.0 L 172.0 118.0 L 173.4 118.0 L 174.7 117.9 L 176.1 117.8 L 177.4 117.7 L 178.8 117.6 L 180.1 117.4 L 181.5 117.2 L 182.9 116.9 L 184.3 116.6 L 185.6 116.3 L 187.0 115.9 L 188.4 115.6 L 189.9 115.1 L 191.3 114.7 L 192.7 114.2 L 194.2 113.6 L 195.6 113.0 L 197.1 112.4 L 198.6 111.8 L 200.1 111.1 L 201.7 110.4 L 203.2 109.6 L 204.8 108.8 L 206.4 108.0 L 208.0 107.1 L 209.6 106.2 L 211.3 105.2 L 213.0 104.2 L 214.7 103.2 L 216.4 102.1 L 218.2 101.0 L 220.0 99.8 L 221.8 98.6 L 223.6 97.3 L 225.5 96.0 L 227.4 94.6 L 229.4 93.2 L 231.4 91.7 L 233.4 90.2 L 235.5 88.7 L 237.6 87.1 L 239.7 85.4 L 241.9 83.7 L 244.1 81.9 L 246.4 80.1 L 248.7 78.2 L 251.1 76.2 L 253.5 74.2 L 256.0 72.2 L 258.5 70.0 L 261.1 67.8 L 263.7 65.6 L 266.4 63.2 L 269.2 60.9 L 272.0 58.4 L 274.8 55.9 L 277.8 53.2 L 280.8 50.6 L 283.8 47.8" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 296.2 283.8 L 293.4 280.8 L 290.8 277.8 L 288.1 274.8 L 285.6 272.0 L 283.1 269.2 L 280.8 266.4 L 278.4 263.7 L 276.2 261.1 L 274.0 258.5 L 271.8 256.0 L 269.8 253.5 L 267.8 251.1 L 265.8 248.7 L 263.9 246.4 L 262.1 244.1 L 260.3 241.9 L 258.6 239.7 L 256.9 237.6 L 255.3 235.5 L 253.8 233.4 L 252.3 231.4 L 250.8 229.4 L 249.4 227.4 L 248.0 225.5 L 246.7 223.6 L 245.4 221.8 L 244.2 220.0 L 243.0 218.2 L 241.9 216.4 L 240.8 214.7 L 239.8 213.0 L 238.8 211.3 L 237.8 209.6 L 236.9 208.0 L 236.0 206.4 L 235.2 204.8 L 234.4 203.2 L 233.6 201.7 L 232.9 200.1 L 232.2 198.6 L 231.6 197.1 L 231.0 195.6 L 230.4 194.2 L 229.8 192.7 L 229.3 191.3 L 228.9 189.9 L 228.4 188.4 L 228.1 187.0 L 227.7 185.6 L 227.4 184.3 L 227.1 182.9 L 226.8 181.5 L 226.6 180.1 L 226.4 178.8 L 226.3 177.4 L 226.2 176.1 L 226.1 174.7 L 226.0 173.4 L 226.0 172.0 L 226.0 170.6 L 226.1 169.3 L 226.2 167.9 L 226.3 166.6 L 226.4 165.2 L 226.6 163.9 L 226.8 162.5 L 227.1 161.1 L 227.4 159.7 L 227.7 158.4 L 228.1 157.0 L 228.4 155.6 L 228.9 154.1 L 229.3 152.7 L 229.8 151.3 L 230.4 149.8 L 231.0 148.4 L 231.6 146.9 L 232.2 145.4 L 232.9 143.9 L 233.6 142.3 L 234.4 140.8 L 235.2 139.2 L 236.0 137.6 L 236.9 136.0 L 237.8 134.4 L 238.8 132.7 L 239.8 131.0 L 240.8 129.3 L 241.9 127.6 L 243.0 125.8 L 244.2 124.0 L 245.4 122.2 L 246.7 120.4 L 248.0 118.5 L 249.4 116.6 L 250.8 114.6 L 252.3 112.6 L 253.8 110.6 L 255.3 108.5 L 256.9 106.4 L 258.6 104.3 L 260.3 102.1 L 262.1 99.9 L 263.9 97.6 L 265.8 95.3 L 267.8 92.9 L 269.8 90.5 L 271.8 88.0 L 274.0 85.5 L 276.2 82.9 L 278.4 80.3 L 280.8 77.6 L 283.1 74.8 L 285.6 72.0 L 288.1 69.2 L 290.8 66.2 L 293.4 63.2 L 296.2 60.2" fill="none" stroke="#f472b6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 60.2 296.2 L 63.2 293.4 L 66.2 290.8 L 69.2 288.1 L 72.0 285.6 L 74.8 283.1 L 77.6 280.8 L 80.3 278.4 L 82.9 276.2 L 85.5 274.0 L 88.0 271.8 L 90.5 269.8 L 92.9 267.8 L 95.3 265.8 L 97.6 263.9 L 99.9 262.1 L 102.1 260.3 L 104.3 258.6 L 106.4 256.9 L 108.5 255.3 L 110.6 253.8 L 112.6 252.3 L 114.6 250.8 L 116.6 249.4 L 118.5 248.0 L 120.4 246.7 L 122.2 245.4 L 124.0 244.2 L 125.8 243.0 L 127.6 241.9 L 129.3 240.8 L 131.0 239.8 L 132.7 238.8 L 134.4 237.8 L 136.0 236.9 L 137.6 236.0 L 139.2 235.2 L 140.8 234.4 L 142.3 233.6 L 143.9 232.9 L 145.4 232.2 L 146.9 231.6 L 148.4 231.0 L 149.8 230.4 L 151.3 229.8 L 152.7 229.3 L 154.1 228.9 L 155.6 228.4 L 157.0 228.1 L 158.4 227.7 L 159.7 227.4 L 161.1 227.1 L 162.5 226.8 L 163.9 226.6 L 165.2 226.4 L 166.6 226.3 L 167.9 226.2 L 169.3 226.1 L 170.6 226.0 L 172.0 226.0 L 173.4 226.0 L 174.7 226.1 L 176.1 226.2 L 177.4 226.3 L 178.8 226.4 L 180.1 226.6 L 181.5 226.8 L 182.9 227.1 L 184.3 227.4 L 185.6 227.7 L 187.0 228.1 L 188.4 228.4 L 189.9 228.9 L 191.3 229.3 L 192.7 229.8 L 194.2 230.4 L 195.6 231.0 L 197.1 231.6 L 198.6 232.2 L 200.1 232.9 L 201.7 233.6 L 203.2 234.4 L 204.8 235.2 L 206.4 236.0 L 208.0 236.9 L 209.6 237.8 L 211.3 238.8 L 213.0 239.8 L 214.7 240.8 L 216.4 241.9 L 218.2 243.0 L 220.0 244.2 L 221.8 245.4 L 223.6 246.7 L 225.5 248.0 L 227.4 249.4 L 229.4 250.8 L 231.4 252.3 L 233.4 253.8 L 235.5 255.3 L 237.6 256.9 L 239.7 258.6 L 241.9 260.3 L 244.1 262.1 L 246.4 263.9 L 248.7 265.8 L 251.1 267.8 L 253.5 269.8 L 256.0 271.8 L 258.5 274.0 L 261.1 276.2 L 263.7 278.4 L 266.4 280.8 L 269.2 283.1 L 272.0 285.6 L 274.8 288.1 L 277.8 290.8 L 280.8 293.4 L 283.8 296.2" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 47.8 283.8 L 50.6 280.8 L 53.2 277.8 L 55.9 274.8 L 58.4 272.0 L 60.9 269.2 L 63.2 266.4 L 65.6 263.7 L 67.8 261.1 L 70.0 258.5 L 72.2 256.0 L 74.2 253.5 L 76.2 251.1 L 78.2 248.7 L 80.1 246.4 L 81.9 244.1 L 83.7 241.9 L 85.4 239.7 L 87.1 237.6 L 88.7 235.5 L 90.2 233.4 L 91.7 231.4 L 93.2 229.4 L 94.6 227.4 L 96.0 225.5 L 97.3 223.6 L 98.6 221.8 L 99.8 220.0 L 101.0 218.2 L 102.1 216.4 L 103.2 214.7 L 104.2 213.0 L 105.2 211.3 L 106.2 209.6 L 107.1 208.0 L 108.0 206.4 L 108.8 204.8 L 109.6 203.2 L 110.4 201.7 L 111.1 200.1 L 111.8 198.6 L 112.4 197.1 L 113.0 195.6 L 113.6 194.2 L 114.2 192.7 L 114.7 191.3 L 115.1 189.9 L 115.6 188.4 L 115.9 187.0 L 116.3 185.6 L 116.6 184.3 L 116.9 182.9 L 117.2 181.5 L 117.4 180.1 L 117.6 178.8 L 117.7 177.4 L 117.8 176.1 L 117.9 174.7 L 118.0 173.4 L 118.0 172.0 L 118.0 170.6 L 117.9 169.3 L 117.8 167.9 L 117.7 166.6 L 117.6 165.2 L 117.4 163.9 L 117.2 162.5 L 116.9 161.1 L 116.6 159.7 L 116.3 158.4 L 115.9 157.0 L 115.6 155.6 L 115.1 154.1 L 114.7 152.7 L 114.2 151.3 L 113.6 149.8 L 113.0 148.4 L 112.4 146.9 L 111.8 145.4 L 111.1 143.9 L 110.4 142.3 L 109.6 140.8 L 108.8 139.2 L 108.0 137.6 L 107.1 136.0 L 106.2 134.4 L 105.2 132.7 L 104.2 131.0 L 103.2 129.3 L 102.1 127.6 L 101.0 125.8 L 99.8 124.0 L 98.6 122.2 L 97.3 120.4 L 96.0 118.5 L 94.6 116.6 L 93.2 114.6 L 91.7 112.6 L 90.2 110.6 L 88.7 108.5 L 87.1 106.4 L 85.4 104.3 L 83.7 102.1 L 81.9 99.9 L 80.1 97.6 L 78.2 95.3 L 76.2 92.9 L 74.2 90.5 L 72.2 88.0 L 70.0 85.5 L 67.8 82.9 L 65.6 80.3 L 63.2 77.6 L 60.9 74.8 L 58.4 72.0 L 55.9 69.2 L 53.2 66.2 L 50.6 63.2 L 47.8 60.2" fill="none" stroke="#f472b6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 172.00 172.00 L 172.00 118.00" fill="none" stroke="#38bdf8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.55"/>
+  <circle cx="172.00" cy="118.00" r="3.6" fill="#e2e8f0"/>
+  <circle cx="226.00" cy="172.00" r="3.6" fill="#e2e8f0"/>
+  <text x="180.0" y="135.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5">η = 0</text>
+  <path d="M 172.00 172.00 L 212.50 104.50" fill="none" stroke="#38bdf8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.55"/>
+  <circle cx="212.50" cy="104.50" r="3.6" fill="#38bdf8"/>
+  <circle cx="239.50" cy="131.50" r="3.6" fill="#f472b6"/>
+  <text x="205.5" y="97.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">ln 2</text>
+  <path d="M 172.00 172.00 L 273.25 57.25" fill="none" stroke="#38bdf8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.55"/>
+  <circle cx="273.25" cy="57.25" r="3.6" fill="#38bdf8"/>
+  <circle cx="286.75" cy="70.75" r="3.6" fill="#f472b6"/>
+  <text x="266.2" y="50.2" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">ln 4</text>
+  <text x="124.0" y="67.8" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">t<tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> − x</tspan><tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> = 1</tspan></text>
+  <text x="237.9" y="200.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">x<tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> − t</tspan><tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> = 1</tspan></text>
+  <text x="43.8" y="312.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11">светлост</text>
+  <text x="178.0" y="277.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">временски</text>
+  <text x="50.5" y="164.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">просторни</text>
+  <text x="455.0" y="28.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">Близанци</text>
+  <path d="M 418.00 288.00 L 494.50 211.50" fill="none" stroke="#fbbf24" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 4" stroke-opacity="0.7"/>
+  <path d="M 418.00 63.00 L 494.50 139.50" fill="none" stroke="#fbbf24" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 4" stroke-opacity="0.7"/>
+  <path d="M 418.00 288.00 L 418.00 63.00" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 418.0 288.0 L 485.5 175.5 L 418.0 63.0" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="418.00" cy="288.00" r="3.4" fill="#e2e8f0"/>
+  <circle cx="485.50" cy="175.50" r="3.4" fill="#e2e8f0"/>
+  <circle cx="418.00" cy="63.00" r="3.4" fill="#e2e8f0"/>
+  <text x="409.0" y="180.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="end">10</text>
+  <text x="460.8" y="240.8" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">4</text>
+  <text x="460.8" y="120.2" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">4</text>
+  <text x="492.5" y="179.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">(5, 3)</text>
+  <text x="409.0" y="292.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">(0, 0)</text>
+  <text x="409.0" y="67.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">(10, 0)</text>
+  <text x="455.0" y="306.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">4 + 4 &lt; 10</text>
+</svg>
+</div>
+
+### Г. Сопствено време: прав пут је најдужи
+Крива $\gamma$ у $\mathbb{R}^{1,n-1}$ је **временска** ако јој је брзина временска у свакој тачки. Њена дужина, **сопствено време**, јесте
+
+$$\tau(\gamma) = \int_a^b\sqrt{\langle\gamma'(s), \gamma'(s)\rangle}\;ds$$
+
+и не зависи од параметра. Временска изломљена линија од $p$ до $q$ са страницама усмереним ка будућности краћа је од дужи $pq$, по §2.В примењеном страницу по страницу; глатка крива је лимес изломљених линија. Зато је дуж најдужа временска крива између својих крајева. Најкраће нема: цик-цак линија од страница које су скоро светлосне спаја исте две тачке са сопственим временом произвољно блиским нули.
+
+> 💡 **Решен пример**: ублажимо заокрет близанца. Идимо дуж $(2, 1)$, затим $(6, 0)$, затим $(2, -1)$: исти крајеви $(0, 0)$ и $(10, 0)$, а сопствено време је $2\sqrt3 + 6 = 9.46$ (`Lorentz.three_legs`). **Провера**: $8 < 9.46 < 10$; изломљена линија лежи између оштрог заокрета и дужи, а тако и њена дужина.
+
+> ⚓ **Ослонац {longest-path} · Прав временски пут је најдужи.** Нека су $u$, $v$ временски вектори простора $\mathbb{R}^{1,n-1}$ усмерени ка будућности, $n \ge 2$, са формом $\langle u, v\rangle = u_0v_0 - u_1v_1 - \dots - u_{n-1}v_{n-1}$, и $\tau(u) = \sqrt{\langle u, u\rangle}$. Тада је $u + v$ временски и усмерен ка будућности и важе две неједнакости испод, при чему једнакост у свакој од њих важи тачно онда када су $u$ и $v$ паралелни. Зато међу временским кривама усмереним ка будућности од догађаја $p$ до догађаја $q$ права дуж, и само она, има највеће сопствено време $\tau(q - p)$.
+>
+> $$\langle u, v\rangle \ge \tau(u)\,\tau(v), \qquad \tau(u) + \tau(v) \le \tau(u + v)$$
+>
+> *Доказ*: §2.А–§2.Г ове странице; B. O'Neill, *Semi-Riemannian Geometry*, 1983, поглавље 5. *Lean, формула*: [`RP_longest_path`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) проверава тврђење за два вектора равни Минковског (`Lorentz.future_add`, `Lorentz.cauchy_schwarz_reversed`, `Lorentz.triangle_reversed`), а његов пратилац га проверава у $\mathbb{R}^{1,3}$ (`Lorentz.cauchy_schwarz_reversed4`, `Lorentz.triangle_reversed4`). Тврђење за свако $n$ и прелаз са изломљених линија на криве доказани су само у тексту. *Физика га чита као*: тело у слободном паду прати светску линију најдужег сопственог времена између два блиска догађаја, и то је једначина геодезијске линије ([§](schwarzschild_kerr_relativity.html), §1.А); сат који се креће касни у односу на сатове поред којих пролази, што је први чинилац у боји линије гвожђа ([§](pulsars_kerr_observables.html), §3.А).
+
+---
+
+## 🔁 3. Група
+
+### А. Бустови
+Линеарна пресликавања равни Минковског која чувају форму и обе половине конуса, са детерминантом један, јесу **бустови**
+
+$$\begin{gathered} B(\eta) = \begin{pmatrix} \cosh\eta & \sinh\eta \\ \sinh\eta & \cosh\eta \end{pmatrix}, \\[4pt] \langle B(\eta)u, B(\eta)v\rangle = \langle u, v\rangle, \qquad B(a)\,B(b) = B(a + b) \end{gathered}$$
+
+(`Lorentz.boost_form`, `Lorentz.boost_gram`, `Lorentz.boost_mul`, `Lorentz.boost_det`). Број $\eta$ је **рапидитет**. Буст помера сваку тачку дуж њене хиперболе $t^2 - x^2 = c$, као што ротација помера тачку дуж њеног круга (`Lorentz.hyperbola_boost`; слика из §2, лево).
+
+### Б. Рапидитети се сабирају, нагиби не
+Буст преводи временску осу у праву нагиба $v = \tanh\eta$ (`Lorentz.boost_velocity`). Рапидитети се сабирају; нагиби, које физика зове брзинама, прате адициону формулу хиперболичког тангенса (`Lorentz.tanh_add`, `Lorentz.velocity_addition_lt_one`, `Lorentz.gamma`):
+
+$$v_1 \oplus v_2 = \frac{v_1 + v_2}{1 + v_1v_2}, \qquad \lvert v_1 \oplus v_2\rvert < 1, \qquad \cosh\eta = \frac{1}{\sqrt{1 - v^2}}$$
+
+> 💡 **Решен пример**: $v = \frac35$ има $\eta = \ln2$, $\cosh\eta = \frac54$ и $\sinh\eta = \frac34$ (`Lorentz.three_fifths`). Два таква буста: $\frac35 \oplus \frac35 = \frac{6/5}{34/25} = \frac{15}{17}$ (`Lorentz.velocity_addition_example`). **Провера**: рапидитети се сабирају у $\ln4$, а $\tanh\ln4 = \frac{4 - 1/4}{4 + 1/4} = \frac{15}{17}$.
+
+Елемент $\cosh\eta$ матрице је чинилац којим буст продужава временску компоненту сата у миру, а $\frac{1}{\cosh\eta}$ чинилац којим се штап скраћује (`Lorentz.time_dilation`, `Lorentz.length_contraction`); [лекција](hyperbolic_reflections_born_oppenheimer.html) чита ово као физику.
+
+### В. Буст је експонент
+Бустови су једнопараметарска група, па су по [ослонцу](linear_systems_matrix_exponential.html#rp-exponential-solution) експонент свог извода у нули (`Lorentz.boost_eq_exp`, из `MatrixExp.exp_boost`):
+
+$$B(\eta) = e^{\eta X}, \qquad X = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad X^{\mathsf T}G + GX = 0, \qquad G = \operatorname{diag}(1, -1)$$
+
+Трећа формула је услов за генератор сваке групе која чува форму са матрицом $G$. За еуклидску форму она каже да је $X$ антисиметрична, ротација; овде је блок који меша време са простором симетричан.
+
+> 💡 **Интуиција**: ротација је $e^{\eta X}$ са $X^2 = -\mathbf 1$, буст је $e^{\eta X}$ са $X^2 = +\mathbf 1$. Знак од $X^2$ је знак испред $x^2$ у форми, и он претвара $\cos$ и $\sin$ у $\cosh$ и $\sinh$.
+
+### Г. Два огледала чине буст
+За вектор $n$ са $\langle n, n\rangle \ne 0$ **огледало** у хиперравни ортогоналној на $n$ јесте
+
+$$S_n(x) = x - 2\,\frac{\langle n, x\rangle}{\langle n, n\rangle}\,n, \qquad S_n^2 = \mathbf 1, \qquad \det S_n = -1$$
+
+Оно чува форму (`Lorentz.mirror_form`, `Lorentz.mirror_sq_det`, `Lorentz.mirror_eq_reflection`). У равни нека је $S_a$ огледало које фиксира временску праву кроз $(\cosh a, \sinh a)$ (`Lorentz.mirror_fixes`). Тада је (`Lorentz.mirror_mul`)
+
+$$S_b\,S_a = B\big(2(b - a)\big)$$
+
+То је [ослонац](ehg_congruence_pencils_bundles.html#rp-two-mirrors) у равни Минковског: два огледала чије праве граде хиперболички угао $b - a$ слажу се у буст за двоструки тај угао, као што се два огледала под углом $\varphi$ слажу у ротацију за $2\varphi$. Огледала у просторним правама дају исти буст (`Lorentz.mirror_neg_mul`).
+
+### Д. Светлосне координате
+Форма равни је производ, $\langle u, u\rangle = (u_0 - u_1)(u_0 + u_1)$ (`Lorentz.form_null`, `Lorentz.form_null_polar`). У координатама $u_\pm = u_0 \pm u_1$ дуж двеју светлосних правих буст је дијагоналан (`Lorentz.boost_null`, `Lorentz.doppler`):
+
+$$u_+ \mapsto e^{\eta}\,u_+, \qquad u_- \mapsto e^{-\eta}\,u_-, \qquad e^{\eta} = \sqrt{\frac{1 + v}{1 - v}}$$
+
+Светлосне праве су сопствени правци сваког буста, а сопствена вредност $e^{\eta}$ је **Доплеров чинилац**: за $v = \frac35$ он износи $2$ (`Lorentz.doppler_three_fifths`).
+
+> 💡 **Интуиција**: ротација нема реалан сопствени вектор, буст их има два, два правца светлости. Зато конус остаје на месту док се све унутар њега помера.
+
+### Ђ. Цела група
+**Лоренцова група** је група свих линеарних пресликавања која чувају форму:
+
+$$\mathrm{O}(1, n-1) = \left\{\Lambda : \Lambda^{\mathsf T}G\,\Lambda = G\right\}, \qquad \dim\mathrm{O}(1, n-1) = \frac{n(n-1)}{2}$$
+
+За $n = 4$ димензија је $6$: три ротације простора и три буста. Група има четири повезана дела, која се разликују по два знака, $\det\Lambda = \pm1$ и томе да ли $\Lambda$ чува или замењује две половине конуса. У равни су та четири дела $B(\eta)$, $-B(\eta)$, $S_a$ и $-S_a$; огледало простора $\operatorname{diag}(1, -1)$ и огледало времена $\operatorname{diag}(-1, 1)$ јесу $S_0$ и $-S_0$ (`Lorentz.coordinate_mirrors`). По теореми Картана и Диједонеа (Dieudonné) сваки елемент групе $\mathrm{O}(1, n-1)$ је производ највише $n$ огледала.
+
+---
+
+## 🥚 4. Квадрике као моделски простори
+
+### А. Две хиперболе
+„Кругови“ равни Минковског око координатног почетка јесу две хиперболе са слике из §2. На $t^2 - x^2 = 1$ тачка $(\cosh s, \sinh s)$ има брзину $(\sinh s, \cosh s)$, просторну, квадрата $-1$ и ортогоналну на тачку (`Lorentz.hyperbola`). На $x^2 - t^2 = 1$ тачка $(\sinh s, \cosh s)$ има брзину $(\cosh s, \sinh s)$, временску, квадрата $+1$ (`Lorentz.deSitter`). Једна хипербола је права простора, друга путања сата.
+
+### Б. Сат на хиперболи и његов хоризонт
+Крива друге врсте полупречника $\frac1a$ јесте (`Lorentz.accel_worldline`, `Lorentz.accel_proper_time`)
+
+$$\gamma(\tau) = \left(\frac{\sinh a\tau}{a}, \frac{\cosh a\tau}{a}\right), \qquad \langle\gamma', \gamma'\rangle = 1, \qquad \langle\gamma'', \gamma''\rangle = -a^2$$
+
+Њен параметар је сопствено време, а њено убрзање има константну величину $a$: она је орбита тачке под бустовима, као што је круг полупречника $\frac1a$ и кривине $a$ орбита под ротацијама. Крива остаје са једне стране светлосне праве $t = x$, и то има последицу какву ниједан круг нема. Узмимо $a = 1$ и пошаљимо светлост из $x = 0$ у тренутку $t_0$, дуж $x = t - t_0$. Она среће хиперболу тамо где је (`Lorentz.signal_meets`)
+
+$$t = \frac{t_0^2 - 1}{2t_0}, \qquad t + x = -\frac{1}{t_0}, \qquad \tau = -\ln(-t_0) \quad (t_0 < 0)$$
+
+За $t_0 \ge 0$ нема сусрета на грани $x > 0$. Права $t = x$ је **хоризонт**: ништа што је послато иза ње никада не стиже до криве.
+
+> 💡 **Решен пример**: сигнали послати у $t_0 = -1$, $-\frac12$, $-\frac14$ стижу у $\tau = 0$, $\ln2$, $\ln4$, у тачкама $(0, 1)$, $\left(\frac34, \frac54\right)$, $\left(\frac{15}{8}, \frac{17}{8}\right)$; свако преполовљавање $\lvert t_0\rvert$ кошта исто чекање $\ln2$, а $t_0 = 0$ се никада не прими. У јединицама година и светлосних година убрзање слободног пада на Земљи, $9.81$ m/s², износи $a = 1.03$, па хоризонт стоји $\frac1a = 0.97$ светлосне године иза. **Провера**: $\left(\frac{17}{8}\right)^2 - \left(\frac{15}{8}\right)^2 = \frac{289 - 225}{64} = 1$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="142.0" y="28.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Убрзање и његов хоризонт</text>
+  <path d="M 38.00 298.40 L 38.00 52.00" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 38.00 178.00 L 256.40 178.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="26.0" y="61.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">t</text>
+  <text x="260.4" y="182.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">x</text>
+  <path d="M 38.00 178.00 L 164.00 52.00" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <path d="M 38.00 178.00 L 158.40 298.40" fill="none" stroke="#fbbf24" stroke-width="1" stroke-linecap="round" stroke-dasharray="5 4" stroke-opacity="0.6"/>
+  <path d="M 160.6 287.1 L 157.5 283.6 L 154.5 280.1 L 151.6 276.8 L 148.8 273.6 L 146.0 270.4 L 143.4 267.3 L 140.8 264.3 L 138.4 261.3 L 136.0 258.4 L 133.7 255.6 L 131.5 252.9 L 129.4 250.2 L 127.3 247.6 L 125.3 245.0 L 123.4 242.5 L 121.6 240.1 L 119.8 237.7 L 118.1 235.3 L 116.5 233.0 L 114.9 230.8 L 113.4 228.6 L 112.0 226.4 L 110.6 224.3 L 109.3 222.2 L 108.1 220.1 L 106.9 218.1 L 105.8 216.1 L 104.7 214.2 L 103.7 212.3 L 102.7 210.4 L 101.8 208.5 L 100.9 206.7 L 100.1 204.9 L 99.4 203.1 L 98.7 201.3 L 98.0 199.6 L 97.4 197.8 L 96.9 196.1 L 96.4 194.4 L 95.9 192.7 L 95.5 191.1 L 95.1 189.4 L 94.8 187.7 L 94.6 186.1 L 94.4 184.5 L 94.2 182.8 L 94.1 181.2 L 94.0 179.6 L 94.0 177.9 L 94.0 176.3 L 94.1 174.7 L 94.2 173.1 L 94.4 171.4 L 94.6 169.8 L 94.9 168.1 L 95.2 166.5 L 95.5 164.8 L 95.9 163.2 L 96.4 161.5 L 96.9 159.8 L 97.4 158.1 L 98.0 156.3 L 98.7 154.6 L 99.4 152.8 L 100.2 151.0 L 101.0 149.2 L 101.8 147.4 L 102.8 145.5 L 103.7 143.6 L 104.7 141.7 L 105.8 139.7 L 107.0 137.7 L 108.2 135.7 L 109.4 133.7 L 110.7 131.6 L 112.1 129.5 L 113.5 127.3 L 115.1 125.1 L 116.6 122.8 L 118.3 120.5 L 120.0 118.2 L 121.7 115.8 L 123.6 113.3 L 125.5 110.8 L 127.5 108.2 L 129.5 105.6 L 131.7 102.9 L 133.9 100.2 L 136.2 97.4 L 138.6 94.5 L 141.0 91.5 L 143.6 88.5 L 146.2 85.4 L 148.9 82.2 L 151.8 79.0 L 154.7 75.6 L 157.7 72.2 L 160.8 68.7 L 164.0 65.1 L 167.4 61.4" fill="none" stroke="#f472b6" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 38.00 234.00 L 94.00 178.00" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="38.00" cy="234.00" r="2.6" fill="#38bdf8"/>
+  <circle cx="94.00" cy="178.00" r="3.6" fill="#e2e8f0"/>
+  <text x="103.0" y="171.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">τ = 0</text>
+  <path d="M 38.00 206.00 L 108.00 136.00" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="38.00" cy="206.00" r="2.6" fill="#38bdf8"/>
+  <circle cx="108.00" cy="136.00" r="3.6" fill="#e2e8f0"/>
+  <text x="117.0" y="141.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">ln 2</text>
+  <path d="M 38.00 192.00 L 157.00 73.00" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="38.00" cy="192.00" r="2.6" fill="#38bdf8"/>
+  <circle cx="157.00" cy="73.00" r="3.6" fill="#e2e8f0"/>
+  <text x="166.0" y="85.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">ln 4</text>
+  <path d="M 38.00 152.80 L 138.80 52.00" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <circle cx="38.00" cy="152.80" r="2.6" fill="#94a3b8"/>
+  <text x="122.0" y="64.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">никад не стиже</text>
+  <text x="184.0" y="60.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11">хоризонт t = x</text>
+  <text x="166.8" y="248.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">x<tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> − t</tspan><tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> = 1</tspan></text>
+  <text x="408.0" y="28.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Де Ситер: зраци су праве</text>
+  <path d="M 458.00 257.36 L 458.00 94.64" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 458.00 210.54 L 458.00 141.46" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 470.65 252.61 L 442.84 91.06" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 442.84 206.96 L 470.65 136.71" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 480.17 246.92 L 425.93 88.83" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 425.93 204.73 L 480.17 131.02" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 486.06 240.58 L 408.12 88.07" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 408.12 203.97 L 486.06 124.68" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 488.04 233.90 L 390.31 88.81" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 390.31 204.71 L 488.04 118.00" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 486.00 227.23 L 373.38 91.02" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 373.38 206.92 L 486.00 111.33" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 480.06 220.90 L 358.19 94.58" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 358.19 210.48 L 480.06 105.00" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 470.50 215.22 L 345.50 99.32" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 345.50 215.22 L 470.50 99.32" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 457.81 210.48 L 335.94 105.00" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 335.94 220.90 L 457.81 94.58" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 442.62 206.92 L 330.00 111.33" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 330.00 227.23 L 442.62 91.02" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 425.69 204.71 L 327.96 118.00" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 327.96 233.90 L 425.69 88.81" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 407.88 203.97 L 329.94 124.68" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 329.94 240.58 L 407.88 88.07" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 390.07 204.73 L 335.83 131.02" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 335.83 246.92 L 390.07 88.83" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 373.16 206.96 L 345.35 136.71" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 345.35 252.61 L 373.16 91.06" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 358.00 210.54 L 358.00 141.46" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 358.00 257.36 L 358.00 94.64" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 345.35 215.29 L 373.16 145.04" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 373.16 260.94 L 345.35 99.39" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 335.83 220.98 L 390.07 147.27" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 390.07 263.17 L 335.83 105.08" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 329.94 227.32 L 407.88 148.03" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 407.88 263.93 L 329.94 111.42" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 327.96 234.00 L 425.69 147.29" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 425.69 263.19 L 327.96 118.10" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 330.00 240.67 L 442.62 145.08" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 442.62 260.98 L 330.00 124.77" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 335.94 247.00 L 457.81 141.52" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 457.81 257.42 L 335.94 131.10" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 345.50 252.68 L 470.50 136.78" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 470.50 252.68 L 345.50 136.78" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 358.19 257.42 L 480.06 131.10" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 480.06 247.00 L 358.19 141.52" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 373.38 260.98 L 486.00 124.77" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 486.00 240.67 L 373.38 145.08" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 390.31 263.19 L 488.04 118.10" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 488.04 234.00 L 390.31 147.29" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 408.12 263.93 L 486.06 111.42" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 486.06 227.32 L 408.12 148.03" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 425.93 263.17 L 480.17 105.08" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 480.17 220.98 L 425.93 147.27" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 442.84 260.94 L 470.65 99.39" fill="none" stroke="#38bdf8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 470.65 215.29 L 442.84 145.04" fill="none" stroke="#a855f7" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 458.0 176.0 L 457.9 174.7 L 457.5 173.4 L 456.9 172.1 L 456.1 170.8 L 455.0 169.6 L 453.7 168.4 L 452.1 167.2 L 450.4 166.1 L 448.5 165.0 L 446.3 164.0 L 444.0 163.0 L 441.5 162.1 L 438.8 161.2 L 436.0 160.5 L 433.0 159.8 L 429.9 159.2 L 426.7 158.6 L 423.5 158.2 L 420.1 157.8 L 416.7 157.6 L 413.2 157.4 L 409.7 157.3 L 406.3 157.3 L 402.8 157.4 L 399.3 157.6 L 395.9 157.8 L 392.5 158.2 L 389.3 158.6 L 386.1 159.2 L 383.0 159.8 L 380.0 160.5 L 377.2 161.2 L 374.5 162.1 L 372.0 163.0 L 369.7 164.0 L 367.5 165.0 L 365.6 166.1 L 363.9 167.2 L 362.3 168.4 L 361.0 169.6 L 359.9 170.8 L 359.1 172.1 L 358.5 173.4 L 358.1 174.7 L 358.0 176.0 L 358.1 177.3 L 358.5 178.6 L 359.1 179.9 L 359.9 181.2 L 361.0 182.4 L 362.3 183.6 L 363.9 184.8 L 365.6 185.9 L 367.5 187.0 L 369.7 188.0 L 372.0 189.0 L 374.5 189.9 L 377.2 190.8 L 380.0 191.5 L 383.0 192.2 L 386.1 192.8 L 389.3 193.4 L 392.5 193.8 L 395.9 194.2 L 399.3 194.4 L 402.8 194.6 L 406.3 194.7 L 409.7 194.7 L 413.2 194.6 L 416.7 194.4 L 420.1 194.2 L 423.5 193.8 L 426.7 193.4 L 429.9 192.8 L 433.0 192.2 L 436.0 191.5 L 438.8 190.8 L 441.5 189.9 L 444.0 189.0 L 446.3 188.0 L 448.5 187.0 L 450.4 185.9 L 452.1 184.8 L 453.7 183.6 L 455.0 182.4 L 456.1 181.2 L 456.9 179.9 L 457.5 178.6 L 457.9 177.3 L 458.0 176.0" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 457.8 257.4 L 456.4 254.3 L 455.2 251.2 L 453.9 248.2 L 452.8 245.3 L 451.7 242.4 L 450.6 239.7 L 449.7 237.0 L 448.7 234.4 L 447.8 231.9 L 447.0 229.5 L 446.2 227.1 L 445.4 224.8 L 444.7 222.5 L 444.1 220.3 L 443.4 218.1 L 442.9 216.0 L 442.3 214.0 L 441.8 212.0 L 441.4 210.0 L 441.0 208.1 L 440.6 206.2 L 440.3 204.4 L 440.0 202.6 L 439.8 200.8 L 439.6 199.0 L 439.4 197.3 L 439.3 195.6 L 439.2 193.9 L 439.1 192.3 L 439.1 190.7 L 439.1 189.1 L 439.2 187.5 L 439.3 185.9 L 439.4 184.3 L 439.6 182.8 L 439.8 181.2 L 440.0 179.7 L 440.3 178.1 L 440.6 176.6 L 441.0 175.1 L 441.4 173.5 L 441.8 172.0 L 442.3 170.4 L 442.9 168.9 L 443.4 167.3 L 444.1 165.8 L 444.7 164.2 L 445.4 162.6 L 446.2 161.0 L 447.0 159.3 L 447.8 157.7 L 448.7 156.0 L 449.7 154.3 L 450.6 152.6 L 451.7 150.8 L 452.8 149.0 L 453.9 147.2 L 455.2 145.4 L 456.4 143.5 L 457.8 141.5" fill="none" stroke="#f472b6" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="408.0" y="292.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">x<tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> + y</tspan><tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> − t</tspan><tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0"> = 1</tspan></text>
+  <text x="408.0" y="309.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">жуто: затворена, 2π · ружичасто: сат</text>
+</svg>
+</div>
+
+### В. Једна димензија више: хиперболичка раван и де Ситерова површ
+У $\mathbb{R}^{1,2}$, са $x = (t, x_1, x_2)$, две квадрике су површи:
+
+$$\mathbb{H}^2 = \{\langle x, x\rangle = 1,\ t > 0\}, \qquad \mathrm{dS}_2 = \{\langle x, x\rangle = -1\}$$
+
+Тангентна раван у $x$ је ортогонални комплемент од $x$. На $\mathbb{H}^2$ тачка је временска, па је по разлагању из §2.А тангентна раван просторна: $-\langle\cdot, \cdot\rangle$ је тамо Риманова метрика. То је хиперболичка раван из [лекције](poincare_curves.html), кривине $-1$, са растојањем $\cosh d(p, q) = \langle p, q\rangle$, хиперболичким углом из §2.Б ([ослонац](poincare_curves.html#rp-four-maps)). На $\mathrm{dS}_2$, једнокрилном хиперболоиду, тачка је просторна, а тангентна раван има сигнатуру $(1, 1)$: површ носи Лоренцову метрику. По [ослонцу](ehg_exponential_map_curvatures.html#rp-gauss-equation-sign), читаном са формом $-\langle\cdot, \cdot\rangle$ те странице, њена кривина је константна, $+1$. То је површ Вилема де Ситера (Willem de Sitter) (1917), у најмањој димензији.
+
+На обе квадрике геодезијске линије су пресеци равнима кроз координатни почетак. На $\mathrm{dS}_2$ постоје три врсте, из тачке $p$ у правцу ортогоналном на $p$:
+
+$$x(s) = \cosh s\;p + \sinh s\;v, \qquad x(s) = \cos s\;p + \sin s\;w, \qquad x(s) = p + s\,n$$
+
+где је $\langle v, v\rangle = 1$, $\langle w, w\rangle = -1$, $\langle n, n\rangle = 0$. Временске су хиперболе и разилазе се као $\sinh s$; просторне су затворене, дужине $2\pi$; светлосне су праве амбијентног простора, две фамилије изводница хиперболоида (слика горе, десно).
+
+> 💡 **Интуиција**: једна површ, два понашања [ослонца](ehg_exponential_map_curvatures.html#rp-jacobi-models). Дуж простора де Ситерова површ је сфера: геодезијске линије се затварају. Дуж времена она је хиперболичка раван: сатови који крену заједно разлећу се експоненцијално.
+
+> 💡 **Решен пример**: дуж три врсте геодезијских линија из $p$ производ $\langle p, x(s)\rangle$ је $-\cosh s$, $-\cos s$ и $-1$, па никада не прелази $1$. Узмимо $p = (0, 1, 0)$ и $q = (\sqrt3, -2, 0)$. Тада је $\langle q, q\rangle = 3 - 4 = -1$, па је $q$ на површи, и $\langle p, q\rangle = 2 > 1$: ниједна геодезијска линија не спаја $p$ са $q$, иако свака геодезијска линија површи $\mathrm{dS}_2$ тече за све вредности свог параметра. **Провера**: раван кроз координатни почетак, $p$ и $q$ је $x_2 = 0$, и она сече површ по хиперболи $x_1^2 - t^2 = 1$, чије две гране држе $p$ и $q$ раздвојене.
+
+Са два знака минус и два знака плус, квадрика $\langle x, x\rangle = 1$ у $\mathbb{R}^{2,2}$ је **анти-де Ситеров** простор, Лоренцов, кривине $-1$; његове временске геодезијске линије $\cos s\;p + \sin s\;v$ су затворене, и све оне из $p$ поново се срећу у $-p$ ([лекција](local_curvature_quantum_gravity.html), §4.Г).
+
+---
+
+## 🌐 5. Лоренцове многострукости
+
+### А. Дефиниција
+**Лоренцова многострукост** је глатка многострукост $M$ димензије $n \ge 2$ са глатким пољем $g$ симетричних билинеарних форми на њеним тангентним просторима, од којих је свака недегенерисана и сигнатуре $(1, n-1)$. У свакој тачки постоји база $e_0, \dots, e_{n-1}$ тангентног простора за коју је
+
+$$g(e_i, e_j) = \operatorname{diag}(1, -1, \dots, -1)$$
+
+па је сваки тангентни простор копија простора $\mathbb{R}^{1,n-1}$, са својим конусом, своје три врсте вектора и неједнакостима из §2. Крива је временска, светлосна или просторна ако јој је брзина таква у свакој тачки, а временска крива има сопствено време $\int\sqrt{g(\gamma', \gamma')}\,ds$. По Силвестеровом закону сигнатура не може да се мења од тачке до тачке док $g$ остаје недегенерисана.
+
+### Б. Конексија не примећује знак
+Леви-Чивитина конексија из [лекције](dg_covariant_riemann.html), §3.Б, дефинисана је **Кошуловом (Koszul) формулом**:
+
+$$\begin{gathered} 2\,g(\nabla_XY, Z) = X\,g(Y, Z) + Y\,g(X, Z) - Z\,g(X, Y) \\ {} + g([X, Y], Z) - g([X, Z], Y) - g([Y, Z], X) \end{gathered}$$
+
+Десна страна је линеарна функција од $Z$, а недегенерисана форма претвара такву функцију у тачно један вектор. Позитивност се нигде не користи. Зато Лоренцова многострукост има своју Леви-Чивитину конексију, Кристофелове симболе, паралелни пренос, геодезијске линије, експоненцијално пресликавање и Риманов тензор, по истим формулама. Паралелни пренос чува $g$, па је $g(\gamma', \gamma')$ константно дуж геодезијске линије: геодезијска линија је временска, светлосна или просторна једном заувек.
+
+> 💡 **Интуиција**: конексија се гради решавањем линеарне једначине, а за то форма мора да буде инвертибилна, не позитивна. Оно чему је потребна позитивност долази касније: дужине, растојања и све што се доказује „најкраћим путем“.
+
+### В. Временске геодезијске линије су локално најдуже
+Нека је $U$ конвексна нормална околина тачке $p$, и $q = \exp_p v \in U$ где је $v$ временски и усмерен ка будућности. Тада за сваку временску криву $\gamma$ од $p$ до $q$ унутар $U$ важи
+
+$$\tau(\gamma) \le \sqrt{g(v, v)}$$
+
+при чему једнакост важи само за геодезијску линију $s \mapsto \exp_p(sv)$ (О'Нил (O'Neill), поглавље 5). Доказ понавља Гаусову лему из [лекције](ehg_exponential_map_curvatures.html), §1, са [ослонцем](lorentzian_geometry.html#rp-longest-path) на месту неједнакости троугла. Тврђење је локално из истог разлога као на сфери: иза конјуговане тачке геодезијска линија престаје да буде екстремална, а у анти-де Ситеровом простору то се дешава после сопственог времена $\pi$.
+
+### Г. Шта не важи
+* **Нема растојања.** Сопствено време је дефинисано само између тачака спојених временском кривом, и задовољава обрнуту неједнакост троугла; дуж светлости је нула. Топологија многострукости $M$ не потиче од $g$.
+* **Компактна не значи комплетна.** Хопф–Риновљева (Hopf–Rinow) теорема ([лекција](ehg_exponential_map_curvatures.html), §1) нема Лоренцовог близанца; пример испод је торус са геодезијском линијом која се завршава после коначног параметра. Ни комплетна не значи да су сваке две тачке спојене геодезијском линијом: §4.В.
+* **Не допушта свака многострукост такву метрику.** Упоредимо $g$ са било којом Римановом метриком $h$: по [ослонцу](normal_forms_jordan_schur.html#rp-spectral-theorem) оператор форме $g$ у односу на $h$ има ортонормирану базу сопствених вектора, и тачно једна сопствена вредност је позитивна. Њена сопствена права је временска, па $M$ носи непрекидно поље правих $\ell$; обрнуто, поље правих са јединичним векторима $\pm e$ даје Лоренцову метрику $g$ испод. Компактна многострукост $M$ има непрекидно поље правих, а тиме и Лоренцову метрику, тачно онда када се њена Ојлерова карактеристика ([лекција](topological_gluing.html)) анулира:
+
+$$g(u, v) = 2\,h(e, u)\,h(e, v) - h(u, v), \qquad \chi(M) = 0$$
+
+Зато торус, $\chi = 0$, носи Лоренцове метрике, а сфера $S^2$, $\chi = 2$, ниједну: она нема непрекидно поље правих, из истог разлога из ког се не може очешљати. Многострукост која није компактна увек носи бар једну (О'Нил, поглавље 5).
+
+> 💡 **Решен пример**: торус Клифтона (Clifton) и Пола (Pohl). На равни без координатног почетка узмимо $g = \frac{2\,du\,dv}{u^2 + v^2}$. Пресликавање $(u, v) \mapsto (2u, 2v)$ чува $g$, а количник по њему је торус. Дуж $v = 0$ једначина геодезијске линије је $u'' = \frac{2}{u}\,u'^2$, а $u(s) = \frac{1}{1 - s}$ је решава: ова светлосна геодезијска линија напушта сваку ограничену област када $s \to 1$. На торусу она се намотава заувек, око десет пута пре $s = 0.999$, а ипак се не може продужити до $s = 1$. **Провера**: $u' = \frac{1}{(1 - s)^2}$ и $u'' = \frac{2}{(1 - s)^3} = 2(1 - s)\cdot\frac{1}{(1 - s)^4}$.
+
+---
+
+## 🔭 6. Најава физике
+* **Специјална релативност** је геометрија простора $\mathbb{R}^{1,3}$: догађај је тачка, сат временска крива, светлост светлосна права. Брзине, јединични временски вектори усмерени ка будућности, чине хиперболички простор из §4.В, а њихово сабирање је хиперболичка тригонометрија ([лекција](hyperbolic_reflections_born_oppenheimer.html); [лекција](spin_orbit_coupling.html)).
+* **Гравитација** је кривина Лоренцове метрике димензије четири: слободан пад је временска геодезијска линија, најдужи пут из §5.В, а Ајнштајнова једначина везује Ричијев тензор за материју ([лекција](schwarzschild_kerr_relativity.html), [лекција](pulsars_kerr_observables.html)). Хоризонт из §4.Б враћа се тамо као хоризонт црне рупе.
+* **Кривина која се не може дијагонализовати.** Са индефинитном формом самоадјунгован оператор не мора имати базу сопствених вектора; претпоставка [ослонца](normal_forms_jordan_schur.html#rp-spectral-theorem) не важи. Жорданове форме оператора кривине су Петровљеви типови ([лекција](normal_forms_jordan_schur.html), §6; [лекција](rotating_frames_torsion_crystals.html)).
+
+---
+
+## ✅ 7. Шта Lean проверава
+Датотека [`Lorentz.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Lorentz.lean) проверава алгебру ове странице у равни Минковског, а две неједнакости и у $\mathbb{R}^{1,3}$. Три њена тврђења:
+
+```lean
+theorem cauchy_schwarz_reversed4 (u v : Fin 4 → ℝ) (hu : 0 < form4 u u) (hv : 0 < form4 v v) :
+    form4 u u * form4 v v ≤ form4 u v ^ 2
+
+theorem triangle_reversed {u v : Fin 2 → ℝ} (hu : Future u) (hv : Future v) :
+    tau u + tau v ≤ tau (u + v)
+
+theorem mirror_mul (a b : ℝ) : mirror b * mirror a = boost (2 * (b - a))
+```
+
+Прво је §2.А за два временска вектора, доказано разлагањем из текста са исписане три просторне компоненте. Друго је ослонац у равни. Треће је §3.Г. Датотека такође везује ову страницу за њене суседе: `Lorentz.boost_eq_exp` за експонент из [лекције](linear_systems_matrix_exponential.html), `Lorentz.boost_eq_boostX` за буст модела хиперболоида из лекција [§](poincare_curves.html) и [§](hyperbolic_reflections_born_oppenheimer.html), а `Lorentz.sylvester` за закон инерције из Mathlib-а. Lean овде не проверава ништа на многострукости: Mathlib још нема Лоренцову метрику, па је §5 наведен према књигама, а квадрике из §4.В проверене су само у равни.
+
+## 📊 8. Збирна табела
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Форма Минковског | $\langle u, v\rangle = u_0v_0 - u_1v_1 - \dots$ | временски, светлосни, просторни |
+| Сигнатура | $(p, r)$, овде $(1, n-1)$ | иста у свакој бази (Силвестер) |
+| Обрнута Коши–Шварцова неједнакост | $\langle u, v\rangle^2 \ge \langle u, u\rangle\langle v, v\rangle$ | $u$ временски |
+| Хиперболички угао | $\cosh\eta = \frac{\langle u, v\rangle}{\tau(u)\tau(v)}$ | релативни рапидитет |
+| Обрнута неједнакост троугла | $\tau(u) + \tau(v) \le \tau(u + v)$ | прав пут је најдужи |
+| Буст | $B(\eta) = e^{\eta X}$, $B(a)B(b) = B(a + b)$ | хиперболичка ротација |
+| Нагиби | $v_1 \oplus v_2 = \frac{v_1 + v_2}{1 + v_1v_2}$ | $v = \tanh\eta$ |
+| Два огледала | $S_bS_a = B(2(b - a))$ | буст за двоструки угао |
+| Светлосне координате | $u_\pm \mapsto e^{\pm\eta}u_\pm$ | Доплеров чинилац |
+| Лоренцова група | $\Lambda^{\mathsf T}G\Lambda = G$ | димензија $\frac{n(n-1)}{2}$, четири дела |
+| Квадрике | $\langle x, x\rangle = 1$, $\langle x, x\rangle = -1$ | хиперболичка раван, де Ситерова површ |
+| Убрзани сат | $x^2 - t^2 = \frac{1}{a^2}$ | хоризонт $t = x$ |
+| Постојање | $\chi(M) = 0$ | за компактну многострукост |
+
+## 🧪 9. Проверите разумевање
+* Које су врсте вектори $(3, 1, 2, 2)$, $(3, 2, 2, 1)$ и $(1, 1, 1, 0)$ простора $\mathbb{R}^{1,3}$? — *Квадрати су $9 - 9 = 0$, $9 - 9 = 0$ и $1 - 2 = -1$: светлосни, светлосни, просторни. Збир прва два, $(6, 3, 4, 3)$, има квадрат $36 - 34 = 2$: два светлосна вектора која нису паралелна дају у збиру временски вектор.*
+* Нађите сигнатуру форме $q(x, y) = 2xy$ и њене светлосне праве. — *$2xy = \frac12(x + y)^2 - \frac12(x - y)^2$: сигнатура $(1, 1)$. Светлосне праве су осе $x = 0$ и $y = 0$; то су светлосне координате из §3.Д.*
+* Путник одлази дуж $(13, 5)$ и враћа се дуж $(13, -5)$. Колико остаре два близанца и колики је угао на заокрету? — *$\tau = \sqrt{169 - 25} = 12$ у сваком смеру, дакле $24$ према $26$. $\cosh\eta = \frac{169 + 25}{144} = \frac{97}{72}$, и $\eta = 2\operatorname{artanh}\frac{5}{13} = 2\ln\frac32 = 0.811$. Провера: $\cosh\ln\frac94 = \frac12\left(\frac94 + \frac49\right) = \frac{97}{72}$.*
+* Сложите нагибе $\frac12$ и $\frac12$, а затим $\frac45$ и $\frac45$. — *$\frac{1}{1 + 1/4} = \frac45$ и $\frac{8/5}{1 + 16/25} = \frac{40}{41}$. У рапидитетима: $\operatorname{artanh}\frac12 = \frac12\ln3$, па резултати имају $\ln3$ и $2\ln3$, и $\tanh\ln9 = \frac{81 - 1}{81 + 1} = \frac{40}{41}$.*
+* Који буст је производ огледала $S_a$ са $a = 0$ и затим $a = \frac12\ln3$, и шта он ради светлосним координатама? — *$B\big(2\cdot\frac12\ln3\big) = B(\ln3)$, са $\cosh = \frac53$, $\sinh = \frac43$ и нагибом $\frac45$. Он множи $u_+$ са $3$ и $u_-$ са $\frac13$.*
+* Сат из §4.Б са $a = 1$ прима сигнал у свом сопственом времену $\tau = \ln10$. Када је он послат из $x = 0$ и где је сат тада? — *$t_0 = -e^{-\tau} = -\frac{1}{10}$. Сат је у $t = \sinh\ln10 = \frac{99}{20}$, $x = \cosh\ln10 = \frac{101}{20}$; провера: $x - t = \frac{1}{10} = -t_0$.*
+
+> 🔷 **У Lean-у**: Mathlib доказује Силвестеров закон инерције, постојање базе квадрата са тежинама $1$, $0$, $-1$ ([`QuadraticForm.equivalent_one_zero_neg_one_weighted_sum_squared`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/QuadraticForm/Real.html#QuadraticForm.equivalent_one_zero_neg_one_weighted_sum_squared)) и инваријантност сигнатуре ([`QuadraticMap.Equivalent.sigPos_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/QuadraticForm/Signature.html#QuadraticMap.Equivalent.sigPos_eq)), а има и Лијеву алгебру матрица које чувају индефинитну форму ([`LieAlgebra.Orthogonal.so'`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Lie/Classical.html#LieAlgebra.Orthogonal.so')) и адициону формулу која стоји иза бустова ([`Real.cosh_add`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Trigonometric.html#Real.cosh_add)). Још није у Mathlib-у: Лоренцове и псеудо-Риманове метрике на многострукости, Лоренцова група и групе $\mathrm{O}(p, q)$ као групе, простор Минковског са својим обрнутим неједнакостима (доказаним у нашем `Lorentz.lean` за димензије два и четири), каузална структура. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Експоненцијално пресликавање и K ∈ {0, −1, +1}](ehg_exponential_map_curvatures.html) (квадрике, Гаусова лема) · [Поенкареови модели: четири карте](poincare_curves.html) (модел хиперболоида) · [Подударност, праменови и снопови](ehg_congruence_pencils_bundles.html) (два огледала чине кретање) · [Нормалне форме: дијагонална, троугаона, Жорданова](normal_forms_jordan_schur.html) (форме наспрам оператора, Петровљеви типови) · [Линеарни системи и експонент матрице](linear_systems_matrix_exponential.html) (буст као експонент) · [Коваријантни извод и Риманов тензор](dg_covariant_riemann.html) (Леви-Чивитина конексија) · [ε-лопта: локална кривина, кванти и гравитација](local_curvature_quantum_gravity.html) (де Ситеров и анти-де Ситеров простор) · [Хиперболичка огледала: бустови, кванти и Борн–Опенхајмер](hyperbolic_reflections_born_oppenheimer.html) (специјална релативност) · [Шварцшилд и Кер: Ајнштајнова једначина, орбите и светлост](schwarzschild_kerr_relativity.html) (гравитација) · [Пулсари и Керове опсервабле](pulsars_kerr_observables.html) (сатови у орбити)
+
+> 📚 **Извори**: B. O'Neill, *Semi-Riemannian Geometry with Applications to Relativity*, Academic Press, 1983 (поглавља 4, 5 и 7) · G. L. Naber, *The Geometry of Minkowski Spacetime*, Springer, 1992 · H. Minkowski, *Raum und Zeit*, предавање на 80. скупу немачких природњака и лекара, Келн, 21. септембра 1908 (штампано 1909) · J. J. Sylvester, *A demonstration of the theorem that every homogeneous quadratic polynomial is reducible by real orthogonal substitutions to the form of a sum of positive and negative squares*, Philosophical Magazine, 1852 · W. de Sitter, *On Einstein's theory of gravitation, and its astronomical consequences. Third paper*, Monthly Notices of the Royal Astronomical Society 78 (1917), 3–28
+</script>
+
+</body>
+</html>

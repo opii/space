@@ -2,7 +2,7 @@ import Mathlib
 import SpaceLean.ForceCurvature
 
 /-!
-# Information geometry (pages 02 and 47)
+# Information geometry (lessons `poincare_curves` and `information_geometry`)
 
 The Fisher information of one coin flip, the curvature `-1/2` of the family of normal
 distributions, and a distance in Poincaré's half-plane `ℍ`.
@@ -26,7 +26,7 @@ example : coinFisher (1 / 2) = 4 := by
 
 /-! ## The normal distributions form a hyperbolic plane of curvature `-1/2`
 
-Page 47 computes the Fisher metric of the normal distributions `N(μ, σ²)`:
+Lesson `information_geometry` computes the Fisher metric of the normal distributions `N(μ, σ²)`:
 `ds² = (dμ² + 2 dσ²)/σ²`. With `μ = √2 u` it reads `F (du² + dσ²)` with `F = 2/σ²`, a conformal
 metric of the half-plane `σ > 0`, and Liouville's formula `K = -(1/(2F)) Δ ln F`
 (`ForceCurvature.gaussCurvConformal`) gives its curvature. Mathlib has no Fisher metric and no
@@ -61,7 +61,7 @@ theorem gaussFisherFactor_deriv2 {σ : ℝ} (hσ : σ ≠ 0) :
   rw [e] at h
   exact h
 
-/-- **The bell curves form a hyperbolic plane of curvature `-1/2`** (page 47, §2): Liouville's
+/-- **The bell curves form a hyperbolic plane of curvature `-1/2`** (lesson `information_geometry`, §2): Liouville's
 formula for `F = 2/σ²`, which does not depend on `u`. -/
 theorem gaussFisher_curvature {σ : ℝ} (hσ : σ ≠ 0) :
     ForceCurvature.gaussCurvConformal (gaussFisherFactor σ) 0 (-4 / σ ^ 3) 0 (12 / σ ^ 4)

@@ -5,7 +5,7 @@ import SpaceLean.Thurston
 import SpaceLean.MatrixExp
 
 /-!
-# Bundles with a connection (page 66)
+# Bundles with a connection (lesson `bundles_connection`)
 
 A connection is a rule for carrying the fibre of a bundle along a curve. This file checks the
 computations of the lesson in the smallest models where everything is explicit.
@@ -93,7 +93,7 @@ theorem plane_curvature (r : ℝ) (h0 : r ≠ 0) :
     (hasDerivAt_const r 1) h0).2
   simpa using h
 
-/-- **Bridge to page 56.** `K = -f''/f` is Jacobi's equation `f'' + K f = 0`: the three functions
+/-- **Bridge to lesson `ehg_exponential_map_curvatures`.** `K = -f''/f` is Jacobi's equation `f'' + K f = 0`: the three functions
 of `jacobi_sphere`, `jacobi_plane` and `jacobi_hyperbolic` give `K = 1, 0, -1`. -/
 theorem curvature_by_jacobi (r : ℝ) :
     (sin r ≠ 0 → -deriv (deriv sin) r / sin r = 1) ∧
@@ -181,8 +181,8 @@ theorem latitude_holonomy (θ : ℝ) :
   have e : 2 * π * (1 - cos θ) = 2 * π - cos θ * (2 * π) := by ring
   rw [e, cos_two_pi_sub, sin_two_pi_sub, neg_neg]
 
-/-- **Bridge to page 59.** The second column of the flow is the pair of functions of
-`Transport.latitude_transport`, and the angle of one lap is that of `RP_59_1`. -/
+/-- **Bridge to lesson `mirrors_transport_lie_riemann`.** The second column of the flow is the pair of functions of
+`Transport.latitude_transport`, and the angle of one lap is that of `RP_holonomy_curvature`. -/
 theorem latitude_bridge (θ s : ℝ) :
     exp (s • (cos θ • !![(0:ℝ), 1; -1, 0])) *ᵥ ![0, 1] = ![sin (cos θ * s), cos (cos θ * s)] ∧
     HasDerivAt (fun s => sin (cos θ * s)) (cos θ * cos (cos θ * s)) s ∧
@@ -296,7 +296,7 @@ theorem rectangle_flux (B a b : ℝ) :
   · simp; ring
   · simp; ring
 
-/-- **Bridge to page 59.** The loop of four magnetic translations along the sides of the rectangle
+/-- **Bridge to lesson `mirrors_transport_lie_riemann`.** The loop of four magnetic translations along the sides of the rectangle
 leaves exactly this phase (`Transport.magnetic_commutator`). -/
 theorem rectangle_commutator (B a b : ℝ) :
     Transport.hmul B (Transport.hmul B (Transport.hmul B ((a, 0), 0) ((0, b), 0))

@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Count the mirrors: spin, parallel transport, Lie dragging and the Riemann tensor (page 59)
+# Count the mirrors: spin, parallel transport, Lie dragging and the Riemann tensor (lesson `mirrors_transport_lie_riemann`)
 
 One mirror reverses, two mirrors move. Two point reflections of a line compose to a translation
 by twice their distance, and on wave functions the pair is the operator `ψ(x) ↦ ψ(x - d)`, whose

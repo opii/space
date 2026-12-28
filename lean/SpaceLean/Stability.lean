@@ -1,12 +1,12 @@
 /-
-Lyapunov stability (page 72).
+Lyapunov stability (lesson `lyapunov_stability`).
 
 * Definitions for a flow `φ : ℝ → E → E` on a normed space with the equilibrium `0`: `IsStable`,
   `IsAttracting`, `IsAsymptoticallyStable`, `IsUnstable`.
 * The direct method: `lyapunov_nonincreasing`, `lyapunov_decay` (a function along a solution),
   `stable_of_lyapunov` with the explicit `δ = ε √(α/β)`, `asymptoticallyStable_of_lyapunov`.
 * Linear systems: `lyapunov_derivative` (`Aᵀ P + P A = -Q` gives `(yᵀ P y)' = -yᵀ Q y`, every
-  dimension), `linear_decay`, and the matrix `P` for the matrix `!![-1, 10; 0, -2]` of page 69.
+  dimension), `linear_decay`, and the matrix `P` for the matrix `!![-1, 10; 0, -2]` of lesson `linear_systems_matrix_exponential`.
 * Examples by the definitions: the centre, the spiral, the transient matrix, the shear and the
   saddle (flows of `MatrixExp`), and the scalar equations `x' = -x³`, `x' = x³`.
 * Energy as a Lyapunov function: `energy_derivative`, the pendulum with and without friction.
@@ -214,9 +214,9 @@ theorem linear_decay (A P Q : Matrix n n ℝ) (hPQ : Aᵀ * P + P * A = -Q) (c :
     (fun u => lyapunov_derivative A P Q hPQ y u (hy u))
     (fun u _ => by have := hQ (y u); linarith) ht
 
-/-- The matrix `!![-1, 10; 0, -2]` of page 69: `P = !![1/2, 5/3; 5/3, 103/12]` solves
+/-- The matrix `!![-1, 10; 0, -2]` of lesson `linear_systems_matrix_exponential`: `P = !![1/2, 5/3; 5/3, 103/12]` solves
 Lyapunov's equation with `Q = 1`. -/
-theorem lyapunov_page69 :
+theorem lyapunov_grows_first :
     (!![(-1:ℝ), 10; 0, -2])ᵀ * !![(1/2:ℝ), 5/3; 5/3, 103/12]
       + !![(1/2:ℝ), 5/3; 5/3, 103/12] * !![(-1:ℝ), 10; 0, -2] = -1 := by
   ext i j
@@ -224,7 +224,7 @@ theorem lyapunov_page69 :
     norm_num [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
 
 /-- The quadratic form of that `P`, written out. -/
-theorem page69_form (x y : ℝ) :
+theorem grows_first_form (x y : ℝ) :
     ![x, y] ⬝ᵥ !![(1/2:ℝ), 5/3; 5/3, 103/12] *ᵥ ![x, y]
       = x ^ 2 / 2 + 10 / 3 * x * y + 103 / 12 * y ^ 2 := by
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
@@ -232,7 +232,7 @@ theorem page69_form (x y : ℝ) :
 
 /-- That `P` is positive definite: its form lies between `(x² + y²)/6` and `9 (x² + y²)`;
 its determinant is `109/72`. -/
-theorem page69_positive (x y : ℝ) :
+theorem grows_first_positive (x y : ℝ) :
     (x ^ 2 + y ^ 2) / 6 ≤ x ^ 2 / 2 + 10 / 3 * x * y + 103 / 12 * y ^ 2 ∧
     x ^ 2 / 2 + 10 / 3 * x * y + 103 / 12 * y ^ 2 ≤ 9 * (x ^ 2 + y ^ 2) ∧
     (!![(1/2:ℝ), 5/3; 5/3, 103/12]).det = 109 / 72 := by
@@ -243,7 +243,7 @@ theorem page69_positive (x y : ℝ) :
 
 /-- The eigenvalues of that `P` are the roots of `λ² - (109/12) λ + 109/72`; they lie in
 `(0.169, 0.170)` and `(8.913, 8.914)`, so `√(α/β)` is about `1/7.24`. -/
-theorem page69_eigenvalues :
+theorem grows_first_eigenvalues :
     (0.169 : ℝ) ^ 2 - 109 / 12 * 0.169 + 109 / 72 > 0 ∧
     (0.170 : ℝ) ^ 2 - 109 / 12 * 0.170 + 109 / 72 < 0 ∧
     (8.913 : ℝ) ^ 2 - 109 / 12 * 8.913 + 109 / 72 < 0 ∧
@@ -357,7 +357,7 @@ theorem spiral_asymptotically_stable : IsAsymptoticallyStable (linFlow !![(-1:�
         mul_le_of_le_one_right hp.le]) x
   simpa [linFlow] using h
 
-/-- The matrix `!![-1, 10; 0, -2]` of page 69, which grows first, is asymptotically stable. -/
+/-- The matrix `!![-1, 10; 0, -2]` of lesson `linear_systems_matrix_exponential`, which grows first, is asymptotically stable. -/
 theorem transient_asymptotically_stable :
     IsAsymptoticallyStable (linFlow !![(-1:ℝ), 10; 0, -2]) := by
   refine asymptoticallyStable_of_decay _ 20 1 (by norm_num) one_pos (fun x t ht => ?_)
@@ -438,7 +438,7 @@ theorem trace_zero_not_contracting {n : Type*} [Fintype n] [DecidableEq n] [None
   rw [Matrix.det_zero] at hdet
   exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds hdet)
 
-/-- **Bridge to page 18.** A linear Hamiltonian flow `e^{tJS}`, `S` symmetric, is never
+/-- **Bridge to lesson `hamiltonian_quantum_transition`.** A linear Hamiltonian flow `e^{tJS}`, `S` symmetric, is never
 attracting: by Liouville it keeps the volume. -/
 theorem hamiltonian_not_contracting {l : Type*} [DecidableEq l] [Fintype l] [Nonempty l]
     (S : Matrix (l ⊕ l) (l ⊕ l) ℝ) (hS : Sᵀ = S) :
@@ -653,7 +653,7 @@ theorem exponent_of_growth (lam t d : ℝ) (ht : t ≠ 0) (hd : d ≠ 0) :
   rw [mul_div_assoc, div_self hd, mul_one, Real.log_exp]
   field_simp
 
-/-- **Bridge to page 56, `K = -1`.** The Jacobi field `sinh` (`jacobi_hyperbolic`) has the
+/-- **Bridge to lesson `ehg_exponential_map_curvatures`, `K = -1`.** The Jacobi field `sinh` (`jacobi_hyperbolic`) has the
 Lyapunov exponent `1`: `ln(sinh t)/t → 1`. Neighbouring geodesics of the hyperbolic plane
 separate like `e^{t}`. -/
 theorem jacobi_hyperbolic_exponent :
@@ -688,7 +688,7 @@ theorem jacobi_hyperbolic_exponent :
       rwa [Real.log_exp] at this
     rw [div_le_one hpos]; exact hl
 
-/-- **Bridge to page 56, `K = 1`.** The Jacobi field `sin` (`jacobi_sphere`) stays bounded:
+/-- **Bridge to lesson `ehg_exponential_map_curvatures`, `K = 1`.** The Jacobi field `sin` (`jacobi_sphere`) stays bounded:
 neighbouring geodesics of the sphere do not separate. -/
 theorem jacobi_sphere_bounded (t : ℝ) :
     deriv (deriv Real.sin) t + Real.sin t = 0 ∧ |Real.sin t| ≤ 1 :=
@@ -708,7 +708,7 @@ theorem jacobi_negative (k : ℝ) (hk : k ≠ 0) (t : ℝ) :
 
 end Exponents
 
-/-! ## The numbers of page 72 -/
+/-! ## The numbers of lesson `lyapunov_stability` -/
 
 section Numbers
 

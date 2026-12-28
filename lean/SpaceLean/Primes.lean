@@ -1,5 +1,5 @@
 /-
-Primes, the logarithm and congruences (page 71).
+Primes, the logarithm and congruences (lesson `primes_logarithm_congruences`).
 
 * Counting: `prime_count` (`π(10) = 4`, `π(100) = 25`), the primes do not stop
   (`primes_unbounded`), the sum of their reciprocals diverges (Mathlib).
@@ -50,7 +50,7 @@ theorem theta_is_log (x : ℝ) : θ x = Real.log (primorial ⌊x⌋₊) := theta
 theorem psi_is_log (n : ℕ) : ψ n = Real.log (lcmUpto n) := psi_eq_log_lcmUpto n
 
 /-- The least common multiple of `1, …, 10` is `2520`, the denominator of the harmonic sum
-`H₁₀` of page 70. -/
+`H₁₀` of lesson `logarithm_inverse_exponential`. -/
 theorem lcm_ten : lcmUpto 10 = 2520 := by decide +kernel
 
 /-- Chebyshev's bound: `θ(x) ≤ x ln 4`. -/

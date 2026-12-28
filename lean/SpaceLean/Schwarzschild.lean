@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Schwarzschild's solution: the vacuum equation, orbits, the perihelion and the bending of light (page 11)
+# Schwarzschild's solution: the vacuum equation, orbits, the perihelion and the bending of light (lesson `schwarzschild_kerr_relativity`)
 
 * **The vacuum equation.** For the static metric `-A c² dt² + dr²/A + r² dΩ²` Einstein's vacuum
   equation reduces to `(r A)' = 1`. The function `A = 1 - rs / r` solves it (`vacuum_solves`), and

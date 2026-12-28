@@ -4,7 +4,7 @@ import SpaceLean.HyperbolicQuantum
 import SpaceLean.Epicycles
 
 /-!
-# The tractrix, the pseudosphere and pursuit (page 03)
+# The tractrix, the pseudosphere and pursuit (lesson `pursuit_geometry`)
 
 * **The tractrix.** A watch dragged on a leash of the length `a` by a hand that moves along the
   `x`-axis runs along `(a (t - tanh t), a / cosh t)`, with the hand at `(a t, 0)`. The file checks
@@ -208,7 +208,7 @@ theorem halfplane_coordinates (a s : ℝ) :
     ring
 
 /-- The metric `a² (du² + dv²) / v²` has the curvature `-1/a²`, by the formula of a conformal
-metric of RP 35.1. -/
+metric of RP `conformal-curvature`. -/
 theorem halfplane_curvature (a v : ℝ) (ha : a ≠ 0) (hv : v ≠ 0) :
     ForceCurvature.gaussCurvConformal (a ^ 2 / v ^ 2) 0 (-2 * a ^ 2 / v ^ 3) 0 (6 * a ^ 2 / v ^ 4)
       = -1 / a ^ 2 := by

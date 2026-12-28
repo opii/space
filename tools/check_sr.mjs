@@ -1,5 +1,5 @@
 // Validates a Serbian (Cyrillic) translation against the English markdown source.
-// Usage: node check_sr.mjs <name> [<name> ...]   (name = file stem, e.g. 02_poincare_curves)
+// Usage: node check_sr.mjs <name> [<name> ...]   (name = file stem, e.g. poincare_curves)
 //        node check_sr.mjs --all
 import fs from 'node:fs';
 import path from 'node:path';
@@ -166,6 +166,16 @@ function check(name) {
   es.fences.forEach((f, idx) => {
     if (ss.fences[idx] !== f) warnings.push(`code block #${idx + 1} differs from EN (code should normally stay unchanged)`);
   });
+
+  // Citations carry no number in the source ([lesson](x.html), [§](x.html), [RP](x.html#rp-key)): the same line of
+  // the two languages must point to the same lessons and Reference Points, or the rendered numbers would differ.
+  const targets = (line) => [...line.matchAll(/\]\(([a-z0-9_]+\.html(?:#[a-z0-9-]+)?)\)/g)].map((m) => m[1]).sort().join(' ');
+  const el = en.split('\n'), sl = sr.split('\n');
+  let differ = 0;
+  for (let i = 0; i < Math.min(el.length, sl.length); i++) {
+    if (targets(el[i]) !== targets(sl[i]) && differ++ < 3) errors.push(`line ${i + 1}: EN and SR link to different lessons or Reference Points`);
+  }
+  if (differ > 3) errors.push(`… and ${differ - 3} more line(s) with different link targets`);
 
   const ea = svgSkeleton(en), sa = svgSkeleton(sr);
   if (ea.length !== sa.length) errors.push(`svg count EN=${ea.length} SR=${sa.length}`);

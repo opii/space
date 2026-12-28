@@ -3,7 +3,7 @@ import SpaceLean.ForceCurvature
 import SpaceLean.Surfaces
 
 /-!
-# Gauss–Bonnet at work: area is defect (page 06)
+# Gauss–Bonnet at work: area is defect (lesson `gauss_bonnet`)
 
 * **The half-plane.** The metric `(dx² + dy²) / y²` has the curvature `-1`
   (`halfplane_curvature`), a vertical strip above the height `c` has the area `dx / c`
@@ -26,7 +26,7 @@ import SpaceLean.Surfaces
   (`sphere_total`) and `0` of the torus of revolution, with `+4π` on its outer half and `-4π` on
   its inner half (`torus_total`, `torus_outer`, `torus_inner`).
 
-* **Gauss's proof** in geodesic polar coordinates (page 56): Jacobi's equation turns the curvature
+* **Gauss's proof** in geodesic polar coordinates (lesson `ehg_exponential_map_curvatures`): Jacobi's equation turns the curvature
   inside a radius into the slope at the rim (`disc_by_jacobi`), the angle of a geodesic with the
   rays turns at the rate `-f_r` (`sector_angle_sum`), and together they give the angle sum of a
   triangle with a vertex at the pole (`polar_triangle`); the bigon (`bigon`, `bigon_sphere`) and
@@ -43,7 +43,7 @@ namespace GaussBonnet
 /-! ## The half-plane: area is defect -/
 
 /-- The metric `(dx² + dy²) / y²` of the half-plane has the curvature `-1`, by the formula of a
-conformal metric of RP 35.1. -/
+conformal metric of RP `conformal-curvature`. -/
 theorem halfplane_curvature (y : ℝ) (hy : y ≠ 0) :
     ForceCurvature.gaussCurvConformal (1 / y ^ 2) 0 (-2 / y ^ 3) 0 (6 / y ^ 4) = -1 := by
   unfold ForceCurvature.gaussCurvConformal
@@ -239,7 +239,7 @@ theorem disc_hyperbolic (r : ℝ) (hr : sinh r ≠ 0) :
   field_simp
   ring
 
-/-! ## Gauss's proof in geodesic polar coordinates (page 56) -/
+/-! ## Gauss's proof in geodesic polar coordinates (lesson `ehg_exponential_map_curvatures`) -/
 
 /-- In geodesic polar coordinates `ds² = dr² + f² dθ²` Jacobi's equation `f'' = -K f` with
 `f'(0) = 1` turns the curvature inside the radius `R` into the slope at the rim:

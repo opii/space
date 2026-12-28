@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Gluing surfaces and colouring maps (pages 10 and 09)
+# Gluing surfaces and colouring maps (lessons `topological_gluing` and `map_coloring`)
 
 A closed surface is a polygon whose sides are glued in pairs. The gluing is written as a word: one
 letter for each pair of sides, read around the polygon, with a mark that says whether the side runs

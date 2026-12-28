@@ -1,5 +1,5 @@
 /-
-The logarithm: undoing the exponential (page 70).
+The logarithm: undoing the exponential (lesson `logarithm_inverse_exponential`).
 
 * The real logarithm as the area under `1/t`: `log_eq_integral`, `integral_scale`,
   `log_mul_by_area`; no power has `1/x` as its derivative (`power_primitive`); the harmonic sum.
@@ -131,7 +131,7 @@ theorem log_on_cut {x : ℝ} (hx : x < 0) : (log (x : ℂ)).im = Real.pi := by
   rw [log_im, arg_ofReal_of_neg hx]
 
 open Complex in
-/-- **Bridge to page 69.** On the unit circle the principal logarithm undoes Euler's formula for
+/-- **Bridge to lesson `linear_systems_matrix_exponential`.** On the unit circle the principal logarithm undoes Euler's formula for
 the angles between `-π` and `π`. -/
 theorem log_unit_circle {θ : ℝ} (h1 : -Real.pi < θ) (h2 : θ ≤ Real.pi) :
     log (Real.cos θ • (1:ℂ) + Real.sin θ • I) = θ * I := by
@@ -280,7 +280,7 @@ theorem no_real_log (B : Matrix n n ℝ) (hB : B.det ≤ 0) : ¬ ∃ A : Matrix 
 theorem mirror_no_log : ¬ ∃ A : Matrix (Fin 2) (Fin 2) ℝ, exp A = !![1, 0; 0, -1] :=
   no_real_log _ (by simp [Matrix.det_fin_two])
 
-/-- **Bridge to page 69.** A rotation has many logarithms: the angles `θ` and `θ + 2π` give the
+/-- **Bridge to lesson `linear_systems_matrix_exponential`.** A rotation has many logarithms: the angles `θ` and `θ + 2π` give the
 same matrix. -/
 theorem log_rotation_not_unique (θ : ℝ) :
     exp ((θ + 2 * Real.pi) • !![(0:ℝ), -1; 1, 0]) = exp (θ • !![(0:ℝ), -1; 1, 0]) := by
@@ -304,7 +304,7 @@ theorem neg_one_has_log :
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
-/-- **Bridge to page 69.** In Nil the formula of Baker, Campbell and Hausdorff stops after the
+/-- **Bridge to lesson `linear_systems_matrix_exponential`.** In Nil the formula of Baker, Campbell and Hausdorff stops after the
 first bracket: `e^X e^Y = e^{X + Y + [X, Y]/2}`. -/
 theorem bch_nil (a b c a' b' c' : ℝ) :
     exp (!![(0:ℝ), a, c; 0, 0, b; 0, 0, 0]) * exp (!![(0:ℝ), a', c'; 0, 0, b'; 0, 0, 0]) =

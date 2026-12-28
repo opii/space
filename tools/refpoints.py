@@ -1,26 +1,29 @@
-"""Reference Points (⚓): check them and build their tables for page 43 (the Bridge) and page 49 (the Lean map).
+"""Reference Points (⚓): check them and build their tables for the Bridge and for the Lean map.
 
-A Reference Point is a blockquote in its home lesson (work/en, work/sr):
+A Reference Point is a blockquote in its home lesson (work/en, work/sr). It has a key, fixed for ever, and no number
+in the source: the renderer writes the number (the chapter, then the order among the Reference Points of the chapter)
+in place of {key}.
 
-    > ⚓ **Reference Point 53.2 · Two mirrors make a motion.** <statement with hypotheses> …
+    > ⚓ **Reference Point {two-mirrors} · Two mirrors make a motion.** <statement with hypotheses> …
     >
-    > *Proof*: … *Lean, formula*: [`RP_53_2`](…/ReferencePoints.lean) (…). *Physics reads it as*: … ([57](57_….html)) …
+    > *Proof*: … *Lean, formula*: [`RP_two_mirrors`](…/ReferencePoints.lean) (…). *Physics reads it as*: … ([§](reflections_….html), §2) …
 
-(Serbian: «Ослонац 53.2 · …», «Доказ», «Lean, формула» / «није формализовано», «Физика га чита као».)
-Other lessons cite it as [RP 53.2](53_….html#rp-53-2) (Serbian [ослонцу 53.2](…)), and an application lesson
-lists what it stands on under its 🧭 line:  > ⚓ **Rests on**: [RP 53.2 · Two mirrors make a motion](…#rp-53-2) · …
+(Serbian: «Ослонац {two-mirrors} · …», «Доказ», «Lean, формула» / «није формализовано», «Физика га чита као».)
+Other lessons cite it as [RP](ehg_….html#rp-two-mirrors) (Serbian [ослонцу](…)), and an application lesson lists what
+it stands on under its 🧭 line:  > ⚓ **Rests on**: [RP · Two mirrors make a motion](…#rp-two-mirrors) · …
 
     python3 tools/refpoints.py            the list, then every problem found (exit code 1 if there is one)
     python3 tools/refpoints.py --strict   also require a "Rests on" line in every lesson of Part Two
     python3 tools/refpoints.py --update   rewrite the two generated tables (EN and SR): the Reference Points with
-                                          their readers on page 43, and with their Lean theorems on page 49
+                                          their readers on the Bridge, and with their Lean theorems on the Lean map
 
-What is checked: the number NN.k belongs to the page and is used once; English and Serbian carry the same Reference
-Points and the same citations on the same lines; every block has its proof, one Lean status and its readers; a
-Lean-backed block links the theorem RP_NN_k of lean/SpaceLean/ReferencePoints.lean and every Lean name it mentions
-exists in lean/SpaceLean; every citation #rp-NN-k has a target and the right number and name; every lesson that a
-block names as its reader cites the block back. The Bridge (page 43) and the appendices (page 49) are maps of the
-Reference Points, not readers: their citations are checked but not counted.
+What is checked: the keys of a page are the ones the registry lists for it (the field `rps` of assets/site.js), in the
+same order, and no key is used twice; English and Serbian carry the same Reference Points and the same citations on
+the same lines; every block has its proof, one Lean status and its readers; a Lean-backed block links the theorem
+RP_<key> of lean/SpaceLean/ReferencePoints.lean and every Lean name it mentions exists in lean/SpaceLean; every
+citation #rp-<key> has a target, the right file and the right name; every lesson that a block names as its reader
+cites the block back. The Bridge and the appendices are maps of the Reference Points, not readers: their citations
+are checked but not counted.
 """
 import pathlib
 import re
@@ -35,8 +38,8 @@ LEAN = ROOT / 'lean' / 'SpaceLean'
 RP_FILE_URL = 'https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean'
 MATHLIB_DOCS = 'https://leanprover-community.github.io/mathlib4_docs/'
 
-HEAD = {'en': re.compile(r'^> ⚓ \*\*Reference Point (\d\d)\.(\d+) · (.+?)\.\*\* '),
-        'sr': re.compile(r'^> ⚓ \*\*Ослонац (\d\d)\.(\d+) · (.+?)\.\*\* ')}
+HEAD = {'en': re.compile(r'^> ⚓ \*\*Reference Point \{([a-z0-9-]+)\} · (.+?)\.\*\* '),
+        'sr': re.compile(r'^> ⚓ \*\*Ослонац \{([a-z0-9-]+)\} · (.+?)\.\*\* ')}
 RESTS = {'en': re.compile(r'^> ⚓ \*\*Rests on\*\*: (.+)$'),
          'sr': re.compile(r'^> ⚓ \*\*Ослања се на\*\*: (.+)$')}
 PROOF = {'en': '> *Proof*:', 'sr': '> *Доказ*:'}
@@ -47,10 +50,12 @@ STATUS = OrderedDict([('lean', {'en': '*Lean*:', 'sr': '*Lean*:'}),
 STATUS_LABEL = {'lean': {'en': 'Lean', 'sr': 'Lean'},
                 'formula': {'en': 'Lean, formula', 'sr': 'Lean, формула'},
                 'none': {'en': 'not formalized', 'sr': 'није формализовано'}}
-CITE = re.compile(r'\[([^\]]+)\]\((\d\d)_([a-z0-9_]+)\.html#rp-(\d\d)-(\d+)\)')
-CITE_TEXT = {'en': re.compile(r'^RP (\d\d)\.(\d+)(?: · (.+))?$'),
-             'sr': re.compile(r'^[Оо]слон(?:ац|ца|цу|цем) (\d\d)\.(\d+)(?: · (.+))?$')}
-PAGE_LINK = re.compile(r'\]\((\d\d)_[a-z0-9_]+\.html(?:#[a-z0-9-]+)?\)')
+CITE = re.compile(r'\[([^\]]+)\]\(([a-z0-9_]+)\.html#rp-([a-z0-9-]+)\)')
+# the text of a citation: a word that the renderer follows by the number, then perhaps " · Name"; or a bare §
+CITE_TEXT = {'en': re.compile(r'^(?:RP|Reference Point)(?: · (.+))?$'),
+             'sr': re.compile(r'^[Оо]слон(?:ац|ца|цу|цем)(?: · (.+))?$')}
+PAGE_LINK = re.compile(r'\]\(([a-z0-9_]+)\.html(?:#[a-z0-9-]+)?\)')
+WORD = {'en': 'RP', 'sr': 'Ослонац'}
 TABLE_HEAD = {'en': '| Reference Point | Home lesson | Lean | Read by |',
               'sr': '| Ослонац | Матична лекција | Lean | Читају га |'}
 LEAN_TABLE_HEAD = {'en': '| Reference Point | Theorem | Lean | Lemmas it uses |',
@@ -58,7 +63,7 @@ LEAN_TABLE_HEAD = {'en': '| Reference Point | Theorem | Lean | Lemmas it uses |'
 LEAN_URL = 'https://github.com/opii/space/blob/main/lean/SpaceLean/'
 MAPS = ('bridge', 'appendices')   # tiers whose pages list the Reference Points without resting on them
 
-RefPoint = namedtuple('RefPoint', 'num k key stem line name status lean_names readers')
+RefPoint = namedtuple('RefPoint', 'key stem line name status lean_names readers')
 Citation = namedtuple('Citation', 'stem line key')
 
 
@@ -84,27 +89,40 @@ def lean_names():
     return names
 
 
-def rp_theorems(declared):
-    """{key: (theorems, lemmas)} from ReferencePoints.lean: the theorems RP_NN_k… of a Reference Point and the names
+def theorem_of(key):
+    return 'RP_' + key.replace('-', '_')
+
+
+def key_of(theorem, keys):
+    """The key of the Reference Point that a theorem RP_<key> or its companion RP_<key>_<what> belongs to."""
+    hits = [k for k in keys if theorem == theorem_of(k) or theorem.startswith(theorem_of(k) + '_')]
+    return max(hits, key=len) if hits else None
+
+
+def rp_theorems(declared, keys):
+    """{key: (theorems, lemmas)} from ReferencePoints.lean: the theorems RP_<key>… of a Reference Point and the names
     of lean/SpaceLean that their proofs use, in the order of first use."""
     out = OrderedDict()
     text = (LEAN / 'ReferencePoints.lean').read_text(encoding='utf-8')
     for para in re.split(r'\n\s*\n', text):
         lines = para.split('\n')
-        start = next((i for i, l in enumerate(lines) if re.match(r'^theorem RP_\d\d_\d+', l)), None)
+        start = next((i for i, l in enumerate(lines) if re.match(r'^theorem RP_\w+', l)), None)
         if start is None:
             continue
-        m = re.match(r'^theorem (RP_(\d\d)_(\d+)\w*)', lines[start])
+        name = re.match(r'^theorem (RP_\w+)', lines[start]).group(1)
         end = next((i for i in range(start, len(lines)) if re.search(r':=(\s+by)?\s*$', lines[i])), None)
         if end is None:
-            sys.exit(f'ReferencePoints.lean: cannot find where the statement of {m.group(1)} ends')
+            sys.exit(f'ReferencePoints.lean: cannot find where the statement of {name} ends')
         proof = '\n'.join(lines[end + 1:])
-        theorems, lemmas = out.setdefault(f'{m.group(2)}.{m.group(3)}', ([], []))
-        theorems.append(m.group(1))
-        for name in re.findall(r"[A-Za-z_][\w'.]*", proof):
-            name = name.rstrip('.')
-            if name in declared and not name.startswith('ReferencePoints.') and name not in lemmas:
-                lemmas.append(name)
+        key = key_of(name, keys)
+        if key is None:
+            continue
+        theorems, lemmas = out.setdefault(key, ([], []))
+        theorems.append(name)
+        for used in re.findall(r"[A-Za-z_][\w'.]*", proof):
+            used = used.rstrip('.')
+            if used in declared and not used.startswith('ReferencePoints.') and used not in lemmas:
+                lemmas.append(used)
     return out
 
 
@@ -126,15 +144,15 @@ def parse_page(lang, stem, problems):
             meta = lines[j]
             status, names, readers = None, [], []
             if not meta.startswith(PROOF[lang]):
-                problems.append(f'{where}: the block of {m.group(1)}.{m.group(2)} does not end with a line "{PROOF[lang][2:]} …"')
+                problems.append(f'{where}: the block of {m.group(1)} does not end with a line "{PROOF[lang][2:]} …"')
             else:
                 found = [s for s, mark in STATUS.items() if mark[lang] in meta]
                 if len(found) != 1:
-                    problems.append(f'{where}: {m.group(1)}.{m.group(2)} needs exactly one Lean status ({", ".join(v[lang] for v in STATUS.values())})')
+                    problems.append(f'{where}: {m.group(1)} needs exactly one Lean status ({", ".join(v[lang] for v in STATUS.values())})')
                 else:
                     status = found[0]
                 if READS[lang] not in meta:
-                    problems.append(f'{where}: {m.group(1)}.{m.group(2)} has no "{READS[lang]}"')
+                    problems.append(f'{where}: {m.group(1)} has no "{READS[lang]}"')
                 else:
                     readers = sorted(set(PAGE_LINK.findall(meta.split(READS[lang], 1)[1])))
                 if status:
@@ -143,10 +161,9 @@ def parse_page(lang, stem, problems):
                     part = re.sub(r'\[`[^`]+`\]\(' + re.escape(MATHLIB_DOCS) + r'[^)]*\)', '', part)
                     names = re.findall(r'`([A-Za-z_][\w\'.]*)`', part)
                     names = [n for n in names if not n.endswith('.lean')]
-                    if status != 'none' and f'[`RP_{m.group(1)}_{m.group(2)}`]({RP_FILE_URL})' not in part:
-                        problems.append(f'{where}: {m.group(1)}.{m.group(2)} must link [`RP_{m.group(1)}_{m.group(2)}`]({RP_FILE_URL})')
-            points.append(RefPoint(m.group(1), int(m.group(2)), f'{m.group(1)}.{m.group(2)}', stem, i, m.group(3),
-                                   status, names, readers))
+                    if status != 'none' and f'[`{theorem_of(m.group(1))}`]({RP_FILE_URL})' not in part:
+                        problems.append(f'{where}: {m.group(1)} must link [`{theorem_of(m.group(1))}`]({RP_FILE_URL})')
+            points.append(RefPoint(m.group(1), stem, i, m.group(2), status, names, readers))
         elif line.startswith('> ⚓'):
             m = RESTS[lang].match(line)
             if not m:
@@ -158,11 +175,11 @@ def parse_page(lang, stem, problems):
                 if not (i >= 2 and lines[i - 1] == '' and lines[i - 2].startswith('> 🧭')):
                     problems.append(f'{where}: the "Rests on" line must stand right under the 🧭 line')
                 for item in m.group(1).split(' · '):
-                    # an item is one link whose text is "RP NN.k · Name"
+                    # an item is one link whose text is "RP · Name"
                     pass
         for c in CITE.finditer(line):
-            text, fnum, fslug, num, k = c.groups()
-            cites.append((i, text, f'{fnum}_{fslug}', f'{num}.{k}'))
+            text, target, key = c.groups()
+            cites.append((i, text, target, key))
     return points, cites, rests, lines
 
 
@@ -183,7 +200,7 @@ def collect():
         per_page[stem] = (en, sr)
         # the same Reference Points on the same lines
         if [(p.key, p.line, p.status) for p in en[0]] != [(p.key, p.line, p.status) for p in sr[0]]:
-            problems.append(f'{stem}: English and Serbian differ in their Reference Points (numbers, lines or Lean status)')
+            problems.append(f'{stem}: English and Serbian differ in their Reference Points (keys, lines or Lean status)')
         if sorted(p.readers for p in en[0]) != sorted(p.readers for p in sr[0]):
             problems.append(f'{stem}: English and Serbian name different readers in "Physics reads it as"')
         if [(i, t, k) for i, _, t, k in en[1]] != [(i, t, k) for i, _, t, k in sr[1]]:
@@ -192,13 +209,12 @@ def collect():
             problems.append(f'{stem}: the "Rests on" line is not on the same line in English and Serbian')
         if en[2] is not None:
             rests[stem] = en[2]
-        seen = set()
+        if tuple(p.key for p in en[0]) != lesson.rps:
+            problems.append(f'{stem}: the page states the Reference Points [{", ".join(p.key for p in en[0])}], '
+                            f'the registry (rps in assets/site.js) lists [{", ".join(lesson.rps)}]')
         for pe, ps in zip(en[0], sr[0]):
-            if pe.num != lesson.num:
-                problems.append(f'en/{stem}.md:{pe.line + 1}: Reference Point {pe.key} is not numbered after its page {lesson.num}')
-            if pe.k in seen:
-                problems.append(f'en/{stem}.md:{pe.line + 1}: the number {pe.key} is used twice')
-            seen.add(pe.k)
+            if not re.match(r'^[a-z0-9]+(?:-[a-z0-9]+)*$', pe.key):
+                problems.append(f'en/{stem}.md:{pe.line + 1}: the key {pe.key} is not kebab-case')
             if pe.key in points:
                 problems.append(f'en/{stem}.md:{pe.line + 1}: {pe.key} already stands on another page')
             points[pe.key] = {'en': pe, 'sr': ps}
@@ -206,15 +222,18 @@ def collect():
                 for name in p.lean_names:
                     if name not in declared and f'ReferencePoints.{name}' not in declared:
                         problems.append(f'{lang}/{stem}.md:{p.line + 1}: {p.key} names `{name}`, which lean/SpaceLean does not declare')
-            if pe.status in ('lean', 'formula') and f'ReferencePoints.RP_{pe.num}_{pe.k}' not in declared:
-                problems.append(f'{stem}: {pe.key} has the status "{STATUS_LABEL[pe.status]["en"]}" but ReferencePoints.lean has no theorem RP_{pe.num}_{pe.k}')
-    # every theorem RP_NN_k of the Lean file belongs to a block
+            if pe.status in ('lean', 'formula') and f'ReferencePoints.{theorem_of(pe.key)}' not in declared:
+                problems.append(f'{stem}: {pe.key} has the status "{STATUS_LABEL[pe.status]["en"]}" but ReferencePoints.lean has no theorem {theorem_of(pe.key)}')
+    # every theorem RP_… of the Lean file belongs to a block
     for name in sorted(declared):
-        m = re.match(r'^ReferencePoints\.RP_(\d\d)_(\d+)$', name)
-        if m and f'{m.group(1)}.{m.group(2)}' not in points:
-            problems.append(f'ReferencePoints.lean: theorem RP_{m.group(1)}_{m.group(2)} has no Reference Point {m.group(1)}.{m.group(2)} on a page')
-        if m and f'{m.group(1)}.{m.group(2)}' in points and points[f'{m.group(1)}.{m.group(2)}']['en'].status == 'none':
-            problems.append(f'ReferencePoints.lean: RP_{m.group(1)}_{m.group(2)} exists, but the page says "not formalized"')
+        m = re.match(r'^ReferencePoints\.(RP_\w+)$', name)
+        if not m:
+            continue
+        key = key_of(m.group(1), points)
+        if key is None:
+            problems.append(f'ReferencePoints.lean: theorem {m.group(1)} belongs to no Reference Point of a page')
+        elif points[key]['en'].status == 'none':
+            problems.append(f'ReferencePoints.lean: {m.group(1)} exists, but the page says "not formalized"')
     # citations
     order = [l.stem for l in reg.lessons]
     for stem in order:
@@ -231,16 +250,14 @@ def collect():
                 m = CITE_TEXT[lang].match(text)
                 in_rests = page[2] == i
                 if not m:
-                    if in_rests or re.search(r'RP \d|слон', text):
-                        problems.append(f'{where}: write the citation as {"[RP NN.k](…)" if lang == "en" else "[ослонцу NN.k](…)"}, found "[{text}]"')
-                    continue
-                if f'{m.group(1)}.{m.group(2)}' != key:
-                    problems.append(f'{where}: the text says {m.group(1)}.{m.group(2)} but the link goes to {key}')
-                if m.group(3) is not None and m.group(3) != p.name:
-                    problems.append(f'{where}: the name of {key} is "{p.name}", found "{m.group(3)}"')
-                if in_rests and m.group(3) is None:
-                    problems.append(f'{where}: a "Rests on" item gives the number and the name: [RP {key} · {p.name}]')
-                if lang == 'en' and stem != p.stem and reg.tier_of(stem[:2]) not in MAPS:
+                    if text != '§' or in_rests:
+                        problems.append(f'{where}: write the citation as {"[RP](…)" if lang == "en" else "[ослонцу](…)"} or [§](…), '
+                                        f'so that the renderer can number it; found "[{text}]"')
+                elif m.group(1) is not None and m.group(1) != p.name:
+                    problems.append(f'{where}: the name of {key} is "{p.name}", found "{m.group(1)}"')
+                elif in_rests and m.group(1) is None:
+                    problems.append(f'{where}: a "Rests on" item gives the name: [{WORD[lang] if lang == "en" else "ослонац"} · {p.name}]')
+                if lang == 'en' and stem != p.stem and reg.tier_of(stem) not in MAPS:
                     cited_by.setdefault(key, [])
                     if stem not in cited_by[key]:
                         cited_by[key].append(stem)
@@ -248,30 +265,29 @@ def collect():
         readers = cited_by.get(key, [])
         if not readers:
             warnings.append(f'{key} · {p["en"].name}: no other lesson cites it yet')
-        for num in p['en'].readers:
-            if num not in reg.by_num:
-                problems.append(f'{p["en"].stem}: {key} names page {num}, which is not registered')
-            elif reg.by_num[num].stem not in readers and num != p['en'].num:
-                problems.append(f'{key} names page {num} as a reader, but page {num} does not cite [RP {key}]({p["en"].stem}.html#rp-{p["en"].num}-{p["en"].k})')
+        for s in p['en'].readers:
+            if s not in reg.by_stem:
+                problems.append(f'{p["en"].stem}: {key} names {s}.html, which is not registered')
+            elif s not in readers and s != p['en'].stem:
+                problems.append(f'{key} names {s}.html as a reader, but that lesson does not cite [RP]({p["en"].stem}.html#rp-{key})')
     return reg, points, cited_by, rests, problems, warnings
 
 
 def table(lang, reg, points, cited_by):
-    """The Markdown table of page 43."""
+    """The Markdown table of the Bridge. Its numbers are written by the renderer: the source has none."""
     rows = [TABLE_HEAD[lang], '| :--- | :--- | :--- | :--- |']
     for key, pair in points.items():
         p = pair[lang]
-        home = reg.by_num[p.num]
-        chapter = reg.by_id[home.chapter]
-        readers = ' · '.join(f'[{reg.by_num[s[:2]].num}]({s}.html)' for s in cited_by.get(key, [])) or '—'
-        rows.append(f'| ⚓ [{key} · {p.name}]({p.stem}.html#rp-{p.num}-{p.k}) | [{p.num}]({p.stem}.html) · '
+        chapter = reg.chapter_of(p.stem)
+        readers = ' · '.join(f'[§]({s}.html)' for s in cited_by.get(key, [])) or '—'
+        rows.append(f'| ⚓ [{WORD[lang]} · {p.name}]({p.stem}.html#rp-{key}) | [§]({p.stem}.html) · '
                     f'{getattr(chapter, lang)} | {STATUS_LABEL[p.status or "none"][lang]} | {readers} |')
     return rows
 
 
 def lean_table(lang, points, declared):
-    """The Markdown table of page 49: every Reference Point with its theorems and the lemmas their proofs use."""
-    theorems = rp_theorems(declared)
+    """The Markdown table of the Lean map: every Reference Point with its theorems and the lemmas their proofs use."""
+    theorems = rp_theorems(declared, list(points))
     rows = [LEAN_TABLE_HEAD[lang], '| :--- | :--- | :--- | :--- |']
     for key, pair in points.items():
         p = pair[lang]
@@ -280,7 +296,7 @@ def lean_table(lang, points, declared):
         for name in lemmas:
             by_file.setdefault(declared[name], []).append(name.rsplit('.', 1)[-1])
         used = '; '.join(f'[`{f}`]({LEAN_URL}{f}): ' + ', '.join(f'`{n}`' for n in ns) for f, ns in by_file.items())
-        rows.append(f'| ⚓ [{key} · {p.name}]({p.stem}.html#rp-{p.num}-{p.k}) | '
+        rows.append(f'| ⚓ [{WORD[lang]} · {p.name}]({p.stem}.html#rp-{key}) | '
                     f'{", ".join(f"`{n}`" for n in names) or "—"} | {STATUS_LABEL[p.status or "none"][lang]} | '
                     f'{used or "—"} |')
     return rows
@@ -304,8 +320,8 @@ def write_table(stem, head, rows_of):
 
 def update_pages(reg, points, cited_by):
     declared = lean_names()
-    write_table('43_bridges_map', TABLE_HEAD, lambda lang: table(lang, reg, points, cited_by))
-    write_table('49_lean_concept_map', LEAN_TABLE_HEAD, lambda lang: lean_table(lang, points, declared))
+    write_table('bridges_map', TABLE_HEAD, lambda lang: table(lang, reg, points, cited_by))
+    write_table('lean_concept_map', LEAN_TABLE_HEAD, lambda lang: lean_table(lang, points, declared))
 
 
 def main():
@@ -316,9 +332,9 @@ def main():
     else:
         for key, pair in points.items():
             p = pair['en']
-            readers = ', '.join(s[:2] for s in cited_by.get(key, [])) or '—'
-            print(f'⚓ {key:5} {STATUS_LABEL[p.status or "none"]["en"]:14} {p.name}   ← {readers}')
-    missing = [l.num for l in reg.lessons if reg.tier_of(l.num) == 'applications' and l.stem not in rests]
+            readers = ', '.join(reg.lesson_no(s) for s in cited_by.get(key, [])) or '—'
+            print(f'⚓ {reg.rp_no.get(key, "?"):4} {key:24} {STATUS_LABEL[p.status or "none"]["en"]:14} {p.name}   ← {readers}')
+    missing = [l.stem for l in reg.lessons if reg.tier_of(l.stem) == 'applications' and l.stem not in rests]
     if missing:
         (problems if strict else warnings).append('lessons of Part Two without a "Rests on" line: ' + ', '.join(missing))
     for w in warnings:

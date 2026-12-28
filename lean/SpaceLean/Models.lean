@@ -2,7 +2,7 @@ import SpaceLean.Epicycles
 import SpaceLean.ForceCurvature
 
 /-!
-# Four maps of the hyperbolic plane (page 02)
+# Four maps of the hyperbolic plane (lesson `poincare_curves`)
 
 The hyperbolic plane of the earlier files is the upper sheet of the hyperboloid `⟪x, x⟫ = -1` of
 `ℝ^{1,2}` (the Minkowski product `HyperbolicQuantum.mink`). This file draws it on three flat
@@ -359,7 +359,7 @@ theorem det_symMat (x : Fin 3 → ℝ) : (symMat x).det = -mink x x := by
   simp only [symMat, Matrix.det_fin_two_of, mink]
   ring
 
-/-- It is the matrix of page 61, with the Bloch vector `(x₂, x₁)`. -/
+/-- It is the matrix of lesson `hyperbolic_reflections_born_oppenheimer`, with the Bloch vector `(x₂, x₁)`. -/
 theorem symMat_eq_blochMat (x : Fin 3 → ℝ) : symMat x = blochMat ![x 0, x 2, x 1] := by
   simp [symMat, blochMat]
 
@@ -695,7 +695,7 @@ theorem escher_kappa : √((3 * √2 - 4) / 8) = sinh (log 2 / 4) := by
   rw [← escher_sinh]
   exact Real.sqrt_sq (sinh_nonneg_iff.mpr (div_nonneg (log_nonneg (by norm_num)) (by norm_num)))
 
-/-! ## The cross-ratio (page 41) -/
+/-! ## The cross-ratio (lesson `projective_geometry`) -/
 
 /-- The cross-ratio of four numbers on a line. -/
 noncomputable def crossRatio (a b c d : ℝ) : ℝ := (c - a) * (d - b) / ((c - b) * (d - a))

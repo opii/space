@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Soap films: Steiner networks and Plateau's angle (page 37)
+# Soap films: Steiner networks and Plateau's angle (lesson `dg_variations_willmore`)
 -/
 
 /-- A soap film joining the four corners of a unit square (the Steiner network, length `1 + √3`)

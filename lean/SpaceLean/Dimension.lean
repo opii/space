@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Dimension, and a curve that fills a square (pages 05 and 44)
+# Dimension, and a curve that fills a square (lessons `fractals` and `mapping_sphere_s2`)
 
 * **Similarity dimension.** A figure made of `N` copies of itself, each scaled by `r`, has the
   dimension `s` that solves Moran's equation `N r^s = 1`: `simDim N r = log N / log (1/r)`.
@@ -15,11 +15,11 @@ import Mathlib
   open piece of the plane cannot be Hölder with an exponent above `1/2`
   (`holder_exponent_le_half`).
 * **The Hilbert curve on a grid.** `hilbert n d` is the cell with the index `d` on the curve of
-  order `n`, by the routine of page 44. The kernel checks, for the orders up to three, that
+  order `n`, by the routine of lesson `mapping_sphere_s2`. The kernel checks, for the orders up to three, that
   consecutive cells share a side, that no cell is visited twice, and that
   `|cell i - cell j|² ≤ 6 |i - j|`.
 
-The limit curve, its continuity and the best constant `√6` are cited on page 44, not formalized.
+The limit curve, its continuity and the best constant `√6` are cited in lesson `mapping_sphere_s2`, not formalized.
 -/
 
 open Real Set Filter
@@ -186,7 +186,7 @@ theorem holder_exponent_le_half {C r : ℝ≥0} {f : ℝ → ℝ × ℝ} (h : Ho
 
 /-! ## The Hilbert curve on a grid -/
 
-/-- One pass of the routine of page 44: the two lowest bits of `d` choose a quarter `(rx, ry)`;
+/-- One pass of the routine of lesson `mapping_sphere_s2`: the two lowest bits of `d` choose a quarter `(rx, ry)`;
 the block of side `s` built so far is reflected in the diagonal (quarter `(0, 0)`) or in the
 anti-diagonal (quarter `(1, 0)`) and shifted into its quarter. -/
 def step (s d : ℕ) (p : ℕ × ℕ) : ℕ × ℕ :=
@@ -208,7 +208,7 @@ def hilbert (n d : ℕ) : ℕ × ℕ := passes n 1 d (0, 0)
 def sqDist (p q : ℕ × ℕ) : ℕ :=
   (max p.1 q.1 - min p.1 q.1) ^ 2 + (max p.2 q.2 - min p.2 q.2) ^ 2
 
-/-- The curve of order two visits the sixteen cells in the order of the table of page 44. -/
+/-- The curve of order two visits the sixteen cells in the order of the table of lesson `mapping_sphere_s2`. -/
 theorem hilbert_order_two :
     (List.range 16).map (hilbert 2)
       = [(0, 0), (1, 0), (1, 1), (0, 1), (0, 2), (0, 3), (1, 3), (1, 2),

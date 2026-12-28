@@ -22,46 +22,52 @@ import SpaceLean.Lorentz
 import SpaceLean.Stability
 
 /-!
-# Reference Points: the statements of the spine on which the physics hangs (page 43)
+# Reference Points: the statements of the spine on which the physics hangs (lesson `bridges_map`, the Bridge)
 
 A *Reference Point* of the textbook is a named mathematical statement, with its hypotheses, on
-which one physical law hangs directly. It has the number `NN.k`: the page that states it and its
-order on that page. This file has one theorem `RP_NN_k` for every Reference Point that Lean
+which one physical law hangs directly. It has a key that never changes (`two-mirrors`), and on
+the pages a number that follows the reading order (the chapter, then the order among the Reference
+Points of the chapter); the number is computed from the registry and is not used here. This file
+has one theorem `RP_<key>` (hyphens become underscores) for every Reference Point that Lean
 supports, proved from the lemmas of the other files, so that `lake build` checks the whole list
-in one place.
+in one place. A companion is named `RP_<key>_<what>`.
 
 What a theorem here covers is said in its comment and, in the same words, in the box on the
 page. *Lean* means that the statement itself is proved. *Lean, formula* means that Lean checks
 the computation in a model, while the geometric theorem behind it is cited from a book, because
 Mathlib has no absolute plane, no curvature of a metric and no parallel transport yet.
 
-| Reference Point | Page | Status | Theorem |
+| Reference Point | Lesson | Status | Theorem |
 | :--- | :--- | :--- | :--- |
-| 53.1 A mirror is an observable with two values | 53 | Lean | `RP_53_1` |
-| 53.2 Two mirrors make a motion | 53 | Lean, formula | `RP_53_2` |
-| 55.1 The defect of a triangle is its area and its angle of rotation | 55 | Lean, formula | `RP_55_1` |
-| 64.1 An epicycle is a curve of constant curvature | 64 | Lean, formula | `RP_64_1` |
-| 64.2 The three epispheres carry the three geometries of constant curvature | 64 | Lean, formula | `RP_64_2` |
-| 02.1 Four maps, one distance | 02 | Lean, formula | `RP_02_1` |
-| 02.2 Poincaré's observation: a matrix of determinant one is a motion | 02 | Lean, formula | `RP_02_2` |
-| 30.1 Two nearby mirrors of a moving projection | 30 | Lean | `RP_30_1` |
-| 30.2 A symmetry conserves its momentum; on a circle it is an integer | 30 | Lean, formula | `RP_30_2` |
-| 30.3 Stationary action is the Euler–Lagrange equation | 30 | Lean, formula | `RP_30_3` |
-| 30.4 A Hamiltonian flow keeps the symplectic form, and with it the volume | 30 | Lean, formula | `RP_30_4` |
-| 35.1 Curvature of a conformal metric | 35 | Lean, formula | `RP_35_1` |
-| 06.1 Curvature inside and turning along the edge make one full turn | 06 | Lean, formula | `RP_06_1` |
-| 06.2 The total curvature of a closed surface is fixed by its topology | 06 | Lean, formula | `RP_06_2` |
-| 10.1 The Euler characteristic adds under gluing | 10 | Lean, formula | `RP_10_1` |
-| 05.1 A Hölder map raises the dimension at most 1/α times | 05 | Lean | `RP_05_1` |
-| 44.1 The Hilbert curve is continuous, onto and Hölder with the exponent ½ | 44 | Lean, formula | `RP_44_1` |
-| 56.1 Jacobi's equation and the three models | 56 | Lean, formula | `RP_56_1` |
-| 56.2 Gauss's equation with a sign | 56 | Lean, formula | `RP_56_2` |
-| 08.1 The Ricci flow only rescales an Einstein metric | 08 | Lean, formula | `RP_08_1` |
-| 68.1 A self-adjoint operator has an orthonormal basis of eigenvectors | 68 | Lean | `RP_68_1` |
-| 69.1 The exponential is the one solution of a linear system | 69 | Lean | `RP_69_1` |
-| 70.1 The integral of dz/z counts windings | 70 | Lean | `RP_70_1` |
-| 59.1 Holonomy is the enclosed curvature | 59 | Lean, formula | `RP_59_1` |
-| 50.1 Torsion is the translation by which a loop fails to close | 50 | Lean, formula | `RP_50_1` |
+| `mirror-observable` · A mirror is an observable with two values | `ehg_congruence_pencils_bundles` | Lean | `RP_mirror_observable` |
+| `two-mirrors` · Two mirrors make a motion | `ehg_congruence_pencils_bundles` | Lean, formula | `RP_two_mirrors` |
+| `triangle-defect` · The defect of a triangle is its area and its angle of rotation | `ehg_hyperbolic_horosphere` | Lean, formula | `RP_triangle_defect` |
+| `epicycle-curvature` · An epicycle is a curve of constant curvature | `ehg_epicycles_epispheres` | Lean, formula | `RP_epicycle_curvature` |
+| `three-epispheres` · The three epispheres carry the three geometries of constant curvature | `ehg_epicycles_epispheres` | Lean, formula | `RP_three_epispheres` |
+| `four-maps` · Four maps, one distance | `poincare_curves` | Lean, formula | `RP_four_maps` |
+| `determinant-one-motion` · Poincaré's observation: a matrix of determinant one is a motion | `poincare_curves` | Lean, formula | `RP_determinant_one_motion` |
+| `conformal-curvature` · Curvature of a conformal metric | `dg_surfaces_curvature` | Lean, formula | `RP_conformal_curvature` |
+| `gauss-bonnet-disc` · Curvature inside and turning along the edge make one full turn | `gauss_bonnet` | Lean, formula | `RP_gauss_bonnet_disc` |
+| `gauss-bonnet-closed` · The total curvature of a closed surface is fixed by its topology | `gauss_bonnet` | Lean, formula | `RP_gauss_bonnet_closed` |
+| `euler-gluing` · The Euler characteristic adds under gluing | `topological_gluing` | Lean, formula | `RP_euler_gluing` |
+| `holder-dimension` · A Hölder map raises the dimension at most 1/α times | `fractals` | Lean | `RP_holder_dimension` |
+| `hilbert-curve` · The Hilbert curve is continuous, onto and Hölder with the exponent ½ | `mapping_sphere_s2` | Lean, formula | `RP_hilbert_curve` |
+| `stokes` · Stokes' theorem: the integral of a derivative is an integral over the boundary | `manifolds_differential_forms` | Lean, formula | `RP_stokes` |
+| `holonomy-curvature` · Holonomy is the enclosed curvature | `mirrors_transport_lie_riemann` | Lean, formula | `RP_holonomy_curvature` |
+| `torsion-loop` · Torsion is the translation by which a loop fails to close | `rotating_frames_torsion_crystals` | Lean, formula | `RP_torsion_loop` |
+| `small-loop` · Curvature is the holonomy of a small loop | `bundles_connection` | Lean, formula | `RP_small_loop` |
+| `jacobi-models` · Jacobi's equation and the three models | `ehg_exponential_map_curvatures` | Lean, formula | `RP_jacobi_models` |
+| `gauss-equation-sign` · Gauss's equation with a sign | `ehg_exponential_map_curvatures` | Lean, formula | `RP_gauss_equation_sign` |
+| `ricci-einstein` · The Ricci flow only rescales an Einstein metric | `perelman_poincare` | Lean, formula | `RP_ricci_einstein` |
+| `longest-path` · The straight timelike path is the longest | `lorentzian_geometry` | Lean, formula | `RP_longest_path` |
+| `spectral-theorem` · A self-adjoint operator has an orthonormal basis of eigenvectors | `normal_forms_jordan_schur` | Lean | `RP_spectral_theorem` |
+| `exponential-solution` · The exponential is the one solution of a linear system | `linear_systems_matrix_exponential` | Lean | `RP_exponential_solution` |
+| `lyapunov-fence` · A function that does not grow along the flow fences the equilibrium | `lyapunov_stability` | Lean | `RP_lyapunov_fence` |
+| `winding-integral` · The integral of dz/z counts windings | `logarithm_inverse_exponential` | Lean | `RP_winding_integral` |
+| `moving-projection` · Two nearby mirrors of a moving projection | `qm_math_toolbox` | Lean | `RP_moving_projection` |
+| `euler-lagrange` · Stationary action is the Euler–Lagrange equation | `qm_math_toolbox` | Lean, formula | `RP_euler_lagrange` |
+| `liouville-symplectic` · A Hamiltonian flow keeps the symplectic form, and with it the volume | `qm_math_toolbox` | Lean, formula | `RP_liouville_symplectic` |
+| `noether-momentum` · A symmetry conserves its momentum; on a circle the momentum is an integer | `qm_math_toolbox` | Lean, formula | `RP_noether_momentum` |
 -/
 
 open Real Matrix
@@ -69,17 +75,17 @@ open scoped NNReal
 
 namespace ReferencePoints
 
-/-! ## 53.1 · A mirror is an observable with two values -/
+/-! ## `mirror-observable` · A mirror is an observable with two values -/
 
 section Mirror
 
 variable {A : Type*} [Ring A] [Algebra ℝ A]
 
-/-- **Reference Point 53.1** (Lean). An involution `S` of an algebra over `ℝ` (`S² = 1`) splits
+/-- **Reference Point `mirror-observable`** (Lean). An involution `S` of an algebra over `ℝ` (`S² = 1`) splits
 into the two projections `P = (1 + S)/2` and `Q = (1 - S)/2`: they are idempotent, annihilate each
 other, add up to `1`, and `S = P - Q` acts as `+1` on `P` and as `-1` on `Q`. Conversely every
 projection `P` gives the involution `2P - 1`. -/
-theorem RP_53_1 (S : A) (hS : S * S = 1) :
+theorem RP_mirror_observable (S : A) (hS : S * S = 1) :
     ((1 / 2 : ℝ) • (1 + S)) * ((1 / 2 : ℝ) • (1 + S)) = (1 / 2 : ℝ) • (1 + S) ∧
     ((1 / 2 : ℝ) • (1 - S)) * ((1 / 2 : ℝ) • (1 - S)) = (1 / 2 : ℝ) • (1 - S) ∧
     ((1 / 2 : ℝ) • (1 + S)) * ((1 / 2 : ℝ) • (1 - S)) = 0 ∧
@@ -107,21 +113,21 @@ theorem RP_53_1 (S : A) (hS : S * S = 1) :
 
 /-- If the involution is self-adjoint, so are its two projections: the two subspaces are
 orthogonal, and `S` is an observable with the values `+1` and `-1`. -/
-theorem RP_53_1_selfAdjoint [StarRing A] [StarModule ℝ A] (S : A) (hS : star S = S) :
+theorem RP_mirror_observable_selfAdjoint [StarRing A] [StarModule ℝ A] (S : A) (hS : star S = S) :
     star ((1 / 2 : ℝ) • (1 + S)) = (1 / 2 : ℝ) • (1 + S) ∧
     star ((1 / 2 : ℝ) • (1 - S)) = (1 / 2 : ℝ) • (1 - S) := by
   constructor <;> simp [star_smul, hS]
 
 end Mirror
 
-/-! ## 53.2 · Two mirrors make a motion -/
+/-! ## `two-mirrors` · Two mirrors make a motion -/
 
-/-- **Reference Point 53.2** (Lean, formula). Two mirrors in three models: in the Euclidean plane
+/-- **Reference Point `two-mirrors`** (Lean, formula). Two mirrors in three models: in the Euclidean plane
 the mirrors at the angles `α`, `β` give the rotation by `2(β - α)`; two point mirrors at `a`, `b`
 give the translation by `2(b - a)`; in the hyperbolic plane (the hyperboloid model) two line
 mirrors with a common perpendicular, at the distance `d`, give the boost of rapidity `2d`. The
 synthetic theorem for an absolute plane is Lučić, §15–§16. -/
-theorem RP_53_2 {G : Type*} [AddCommGroup G] :
+theorem RP_two_mirrors {G : Type*} [AddCommGroup G] :
     (∀ α β : ℝ, Reflections.reflMat β * Reflections.reflMat α = Reflections.rotMat (2 * (β - α))) ∧
     (∀ a b x : G, Equiv.pointReflection b (Equiv.pointReflection a x) = x + 2 • (b - a)) ∧
     (∀ (d : ℝ) (x : Fin 3 → ℝ),
@@ -129,14 +135,14 @@ theorem RP_53_2 {G : Type*} [AddCommGroup G] :
         = (HyperbolicQuantum.boostX (2 * d)).mulVec x) :=
   ⟨Reflections.reflMat_mul, Transport.pointRefl_comp, HyperbolicQuantum.lineMirror_lineMirror⟩
 
-/-! ## 55.1 · The defect of a triangle is its area and its angle of rotation -/
+/-! ## `triangle-defect` · The defect of a triangle is its area and its angle of rotation -/
 
-/-- **Reference Point 55.1** (Lean, formula). Two perpendicular boosts of rapidities `a`, `b`
+/-- **Reference Point `triangle-defect`** (Lean, formula). Two perpendicular boosts of rapidities `a`, `b`
 (translations of the hyperbolic plane along the legs of a right triangle) equal one boost along
 the hypotenuse times a rotation, and the angle of that rotation is the defect
 `π - (π/2 + A + B)` of the triangle. The general statement for a triangle of the hyperbolic plane
 is Lučić, Theorem 30.11 and Exercise 3 of §31. -/
-theorem RP_55_1 (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+theorem RP_triangle_defect (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     HyperbolicQuantum.boostY b * HyperbolicQuantum.boostX a
         = HyperbolicQuantum.pureBoost (cosh a * cosh b) (sinh a) (cosh a * sinh b)
             * HyperbolicQuantum.rotS (HyperbolicQuantum.wignerAngle a b) ∧
@@ -144,16 +150,16 @@ theorem RP_55_1 (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
         = π / 2 - arctan (tanh a / sinh b) - arctan (tanh b / sinh a) :=
   ⟨HyperbolicQuantum.wigner_decomposition a b, HyperbolicQuantum.wignerAngle_eq_defect a b ha hb⟩
 
-/-! ## 64.1 · An epicycle is a curve of constant curvature -/
+/-! ## `epicycle-curvature` · An epicycle is a curve of constant curvature -/
 
-/-- **Reference Point 64.1** (Lean, formula). In the hyperboloid model of the hyperbolic plane a
+/-- **Reference Point `epicycle-curvature`** (Lean, formula). In the hyperboloid model of the hyperbolic plane a
 chord of length `c > 0` of an epicycle meets the tangent at its end under the angle `β` with
 `sin β = κ tanh (c/2)`, where `κ = coth r` on a circle of radius `r`, `κ = 1` on a horocycle and
 `κ = tanh d` on an equidistant of height `d`. Here `cosh c = -⟪P, Q⟫` is the distance of the
 ends `P`, `Q` and `cos β = ⟪T, Q⟫ / sinh c` the angle of the chord with the unit tangent `T` at
 `P`. That every epicycle of the hyperbolic plane is a line or one of these three curves is
 Lučić, §17 and §32. -/
-theorem RP_64_1 :
+theorem RP_epicycle_curvature :
     (∀ r φ c β : ℝ, 0 < r → 0 < c → 0 ≤ β → β ≤ π →
       -HyperbolicQuantum.mink (Epicycles.circlePt r 0) (Epicycles.circlePt r φ) = cosh c →
       cos β = HyperbolicQuantum.mink (Epicycles.circleTan 0) (Epicycles.circlePt r φ) / sinh c →
@@ -174,7 +180,7 @@ theorem RP_64_1 :
 group that slides the curve (the arc length is `sinh r · φ`, `u`, `cosh d · a`) the frame
 equations are `P' = f T`, `T' = f P - f' N`, `N' = f' T` with `f = sinh r`, `1`, `cosh d`; in
 the arc length `T' = P - κ N`, `N' = κ T` with `κ = f'/f = coth r`, `1`, `tanh d`. -/
-theorem RP_64_1_frame (r d φ u a : ℝ) :
+theorem RP_epicycle_curvature_frame (r d φ u a : ℝ) :
     (HasDerivAt (fun t => Epicycles.circlePt r t) (sinh r • Epicycles.circleTan φ) φ ∧
       HasDerivAt Epicycles.circleTan
         (sinh r • Epicycles.circlePt r φ - cosh r • Epicycles.circleNor r φ) φ ∧
@@ -191,7 +197,7 @@ theorem RP_64_1_frame (r d φ u a : ℝ) :
 /-- An epicycle is a plane section of the hyperboloid: a mirror of the pencil with the pole `w`
 keeps the level `⟪x, w⟫`, and two different points of the hyperbolic plane on one level are
 mirror images of each other in a line of the pencil. -/
-theorem RP_64_1_section (w x y : Fin 3 → ℝ) :
+theorem RP_epicycle_curvature_section (w x y : Fin 3 → ℝ) :
     (∀ u : Fin 3 → ℝ, HyperbolicQuantum.mink u w = 0 →
       HyperbolicQuantum.mink (HyperbolicQuantum.lineMirror u x) w = HyperbolicQuantum.mink x w) ∧
     (HyperbolicQuantum.mink x x = -1 → HyperbolicQuantum.mink y y = -1 → 0 < x 0 → 0 < y 0 →
@@ -203,16 +209,16 @@ theorem RP_64_1_section (w x y : Fin 3 → ℝ) :
   ⟨fun u hu => Epicycles.lineMirror_level u w x hu,
     fun hx hy ex ey hne h => Epicycles.level_mirror w x y hx hy ex ey hne h⟩
 
-/-! ## 64.2 · The three epispheres carry the three geometries of constant curvature -/
+/-! ## `three-epispheres` · The three epispheres carry the three geometries of constant curvature -/
 
-/-- **Reference Point 64.2** (Lean, formula). In the hyperboloid model of hyperbolic space the
+/-- **Reference Point `three-epispheres`** (Lean, formula). In the hyperboloid model of hyperbolic space the
 Minkowski chords of the three epispheres are: on the sphere of radius `r`, `sinh r` times the
 chords of the unit sphere of Euclidean space; on the horosphere, the chords of the Euclidean
 plane; on the equidistant surface of height `d`, `cosh d` times the chords of the hyperbolic
 plane. Gauss's equation `K = -1 + κ²` with the normal curvatures `coth r`, `1`, `tanh d` gives
 the curvatures `1/sinh² r`, `0`, `-1/cosh² d` of the same three geometries. The synthetic
 theorems are Lučić, Theorems 19.1, 19.3, 32.12 and 32.14. -/
-theorem RP_64_2 :
+theorem RP_three_epispheres :
     (∀ (r : ℝ) (n n' : Fin 3 → ℝ),
       HyperbolicQuantum.mink4 (Epicycles.spherePt r n - Epicycles.spherePt r n')
           (Epicycles.spherePt r n - Epicycles.spherePt r n')
@@ -233,22 +239,22 @@ theorem RP_64_2 :
 
 /-- The section of each episphere by a plane through a line of its bundle is the epicycle of the
 same kind and size (the model of Lučić, Theorem 19.1). -/
-theorem RP_64_2_sections (r d φ a u : ℝ) :
+theorem RP_three_epispheres_sections (r d φ a u : ℝ) :
     Epicycles.spherePt r ![cos φ, 0, sin φ] = Epicycles.slice (Epicycles.circlePt r φ) ∧
       HyperbolicQuantum.horo u 0 = Epicycles.slice (Epicycles.horoPt u) ∧
       Epicycles.equiSurfPt d ![cosh a, sinh a, 0] = Epicycles.slice (Epicycles.equiPt d a) :=
   Epicycles.episphere_sections r d φ a u
 
-/-! ## 02.1 · Four maps, one distance -/
+/-! ## `four-maps` · Four maps, one distance -/
 
-/-- **Reference Point 02.1** (Lean, formula). Let `x`, `y` be points of the upper sheet of the
+/-- **Reference Point `four-maps`** (Lean, formula). Let `x`, `y` be points of the upper sheet of the
 hyperboloid `⟪x, x⟫ = -1`, and `z = (x₁ + i x₂)/(1 + x₀)`, `k = (x₁, x₂)/x₀`,
 `w = (x₁ + i)/(x₀ - x₂)` their places on Poincaré's disc, on Klein's disc and on the half-plane.
 Then `-⟪x, y⟫` equals `1 + 2|z - z'|²/((1 - |z|²)(1 - |z'|²))`,
 `(1 - k·k')/√((1 - |k|²)(1 - |k'|²))` and `1 + |w - w'|²/(2 Im w Im w')`, and it is the hyperbolic
 cosine of the distance of Mathlib's `UpperHalfPlane`. That the disc with its mirrors is a model
 of the hyperbolic plane is Lučić, Theorem 34.5. -/
-theorem RP_02_1 (x y : Fin 3 → ℝ) (hx : Models.OnSheet x) (hy : Models.OnSheet y) :
+theorem RP_four_maps (x y : Fin 3 → ℝ) (hx : Models.OnSheet x) (hy : Models.OnSheet y) :
     1 + 2 * Complex.normSq (Models.disc x - Models.disc y)
           / ((1 - Complex.normSq (Models.disc x)) * (1 - Complex.normSq (Models.disc y)))
         = -HyperbolicQuantum.mink x y ∧
@@ -265,21 +271,21 @@ theorem RP_02_1 (x y : Fin 3 → ℝ) (hx : Models.OnSheet x) (hy : Models.OnShe
 /-- The same point on the three maps: `k = 2z/(1 + |z|²)` and `w = (z + i)/(iz + 1)`; a point at
 the distance `d` from the centre sits at the radius `tanh (d/2)` of Poincaré's disc and at the
 radius `tanh d` of Klein's. -/
-theorem RP_02_1_maps (x : Fin 3 → ℝ) (hx : Models.OnSheet x) (d φ : ℝ) :
+theorem RP_four_maps_maps (x : Fin 3 → ℝ) (hx : Models.OnSheet x) (d φ : ℝ) :
     Models.klein x = ((2 / (1 + Complex.normSq (Models.disc x)) : ℝ) : ℂ) * Models.disc x ∧
     Models.half x = (Models.disc x + Complex.I) / (Complex.I * Models.disc x + 1) ∧
     Complex.normSq (Models.disc (Epicycles.circlePt d φ)) = tanh (d / 2) ^ 2 ∧
     Complex.normSq (Models.klein (Epicycles.circlePt d φ)) = tanh d ^ 2 :=
   ⟨Models.klein_disc hx, Models.half_disc hx, Models.disc_radius d φ, Models.klein_radius d φ⟩
 
-/-! ## 02.2 · Poincaré's observation: a matrix of determinant one is a motion -/
+/-! ## `determinant-one-motion` · Poincaré's observation: a matrix of determinant one is a motion -/
 
-/-- **Reference Point 02.2** (Lean, formula). Write a vector of `ℝ^{1,2}` as the symmetric matrix
+/-- **Reference Point `determinant-one-motion`** (Lean, formula). Write a vector of `ℝ^{1,2}` as the symmetric matrix
 `X = !![x₀ + x₂, x₁; x₁, x₀ - x₂]`, with `det X = -⟪x, x⟫`. For a real matrix `A` of determinant
 one the map `X ↦ A X Aᵀ` keeps the product `⟪·, ·⟫` and the upper sheet, on the half-plane it is
 the Möbius map `w ↦ (a w + b)/(c w + d)`, and `-A` gives the same map. That the motions of the
 hyperbolic plane are the products of mirrors is Lučić, §34. -/
-theorem RP_02_2 (A : Matrix (Fin 2) (Fin 2) ℝ) (hA : A.det = 1) :
+theorem RP_determinant_one_motion (A : Matrix (Fin 2) (Fin 2) ℝ) (hA : A.det = 1) :
     (∀ x : Fin 3 → ℝ, (Models.symMat x).det = -HyperbolicQuantum.mink x x) ∧
     (∀ x : Fin 3 → ℝ, Models.symMat (Models.sl2Act A x) = A * Models.symMat x * Aᵀ) ∧
     (∀ x y : Fin 3 → ℝ,
@@ -296,7 +302,7 @@ theorem RP_02_2 (A : Matrix (Fin 2) (Fin 2) ℝ) (hA : A.det = 1) :
 /-- **Half parameters.** The matrix `diag (e^{η/2}, e^{-η/2})` is the boost of rapidity `η` (the
 translation of the hyperbolic plane by `η`), and the rotation matrix of the angle `θ/2` is the
 rotation by `θ`. -/
-theorem RP_02_2_half (η θ : ℝ) (x : Fin 3 → ℝ) :
+theorem RP_determinant_one_motion_half (η θ : ℝ) (x : Fin 3 → ℝ) :
     Models.sl2Act (HyperbolicQuantum.filterMat η) x = (HyperbolicQuantum.boostY η).mulVec x ∧
     Models.sl2Act !![cos (θ / 2), sin (θ / 2); -sin (θ / 2), cos (θ / 2)] x
       = (HyperbolicQuantum.rotS θ).mulVec x :=
@@ -304,18 +310,18 @@ theorem RP_02_2_half (η θ : ℝ) (x : Fin 3 → ℝ) :
 
 /-- **Mathlib's action.** The map to `UpperHalfPlane` carries `X ↦ A X Aᵀ` to the action of
 `SL(2, ℝ)` on the upper half-plane, which Mathlib proves to be isometric. -/
-theorem RP_02_2_mathlib (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) (x : Fin 3 → ℝ)
+theorem RP_determinant_one_motion_mathlib (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) (x : Fin 3 → ℝ)
     (hx : Models.OnSheet x) :
     g • Models.toHalf x hx
       = Models.toHalf (Models.sl2Act g x) (Models.sl2Act_sheet g.det_coe hx) :=
   Models.toHalf_smul g hx
 
-/-! ## 30.1 · Two nearby mirrors of a moving projection -/
+/-! ## `moving-projection` · Two nearby mirrors of a moving projection -/
 
-/-- **Reference Point 30.1** (Lean). For a differentiable family of projections `P(s)` in a normed
+/-- **Reference Point `moving-projection`** (Lean). For a differentiable family of projections `P(s)` in a normed
 algebra, with the mirrors `S(s) = 2P(s) - 1`: `P' P + P P' = P'`, `P P' P = 0`, the derivative of
 `S(s) S(t)` at `s = t` is `2 [P', P]`, and `[[P', P], P] = P'`. -/
-theorem RP_30_1 {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] (P : ℝ → A) (P' : A) (t : ℝ)
+theorem RP_moving_projection {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] (P : ℝ → A) (P' : A) (t : ℝ)
     (hP : ∀ s, P s * P s = P s) (hd : HasDerivAt P P' t) :
     P' * P t + P t * P' = P' ∧ P t * P' * P t = 0 ∧
       HasDerivAt (fun s => (2 * P s - 1) * (2 * P t - 1)) (2 * (P' * P t - P t * P')) t ∧
@@ -325,27 +331,27 @@ theorem RP_30_1 {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] (P : ℝ → A)
     HyperbolicQuantum.kato_generator P P' t hP hd,
     HyperbolicQuantum.kato_intertwine (P t) P' (hP t) h⟩
 
-/-! ## 30.2 · A symmetry conserves its momentum; on a circle the momentum is an integer -/
+/-! ## `noether-momentum` · A symmetry conserves its momentum; on a circle the momentum is an integer -/
 
-/-- **Reference Point 30.2** (Lean, formula). A momentum whose derivative vanishes along the motion
+/-- **Reference Point `noether-momentum`** (Lean, formula). A momentum whose derivative vanishes along the motion
 keeps its value (the Euler–Lagrange equation of a cyclic coordinate says exactly that the
 derivative vanishes), and the wave `e^{ikχ}` on a circle is single-valued exactly when `k` is an
 integer. Noether's theorem itself is cited from Gustafson & Sigal, §26.8. -/
-theorem RP_30_2 :
+theorem RP_noether_momentum :
     (∀ p : ℝ → ℝ, (∀ t, HasDerivAt p 0 t) → ∀ t, p t = p 0) ∧
     (∀ k : ℝ, Complex.exp (k * (2 * π) * Complex.I) = 1 ↔ ∃ n : ℤ, k = n) :=
   ⟨fun _ h t => ForceCurvature.kk_momentum_conserved h t, ForceCurvature.charge_quantized⟩
 
-/-! ## 30.3 · Stationary action is the Euler–Lagrange equation -/
+/-! ## `euler-lagrange` · Stationary action is the Euler–Lagrange equation -/
 
-/-- **Reference Point 30.3** (Lean, formula). For one coordinate and `L = m v² / 2 - V(q)`: the
+/-- **Reference Point `euler-lagrange`** (Lean, formula). For one coordinate and `L = m v² / 2 - V(q)`: the
 derivative of the action along a variation `η` that vanishes at both ends,
 `∫ (m q' η' - V'(q) η)`, equals `-∫ (m q'' + V'(q)) η` after one integration by parts; so it
 vanishes along every such `η` when `q` solves Newton's equation, the Euler–Lagrange equation of
 this `L`. The converse is the fundamental lemma of the calculus of variations, Mathlib's
 `ae_eq_zero_of_integral_contDiff_smul_eq_zero`; the theorem for a general Lagrangian is cited on
 the page (Gustafson & Sigal, Example 26.8 and Problem 26.9; Gelfand & Fomin, §4). -/
-theorem RP_30_3 {m a b : ℝ} {q q' q'' η η' V' : ℝ → ℝ}
+theorem RP_euler_lagrange {m a b : ℝ} {q q' q'' η η' V' : ℝ → ℝ}
     (hq' : ∀ t ∈ Set.uIcc a b, HasDerivAt q' (q'' t) t)
     (hη : ∀ t ∈ Set.uIcc a b, HasDerivAt η (η' t) t)
     (hq'' : ContinuousOn q'' (Set.uIcc a b)) (hη' : ContinuousOn η' (Set.uIcc a b))
@@ -357,16 +363,16 @@ theorem RP_30_3 {m a b : ℝ} {q q' q'' η η' V' : ℝ → ℝ}
   ⟨Lagrange.first_variation hq' hη hq'' hη' hV ha hb,
     fun newton => Lagrange.stationary_of_newton hq' hη hq'' hη' hV ha hb newton⟩
 
-/-! ## 30.4 · A Hamiltonian flow keeps the symplectic form, and with it the volume -/
+/-! ## `liouville-symplectic` · A Hamiltonian flow keeps the symplectic form, and with it the volume -/
 
-/-- **Reference Point 30.4** (Lean, formula). The algebra of Liouville's theorem. Along the
+/-- **Reference Point `liouville-symplectic`** (Lean, formula). The algebra of Liouville's theorem. Along the
 linearized flow `M' = J S M` of a Hamiltonian system, with `S` the symmetric matrix of the second
 derivatives of `H`, the derivative `M'ᵀ J M + Mᵀ J M'` of `Mᵀ J M` is zero; the divergence
 `trace (J S)` of the field is zero; and a matrix with `Mᵀ J M = J` has the determinant one
 (Mathlib's `SymplecticGroup.det_eq_one`). Here `Matrix.J` is Mathlib's matrix, the negative of
 the `J` of the page; the three statements are the same for `J` and for `-J`. That the derivative
 of a flow solves `M' = J S M` is cited on the page (Arnold, §16). -/
-theorem RP_30_4 {l : Type*} [DecidableEq l] [Fintype l] (M S : Matrix (l ⊕ l) (l ⊕ l) ℝ)
+theorem RP_liouville_symplectic {l : Type*} [DecidableEq l] [Fintype l] (M S : Matrix (l ⊕ l) (l ⊕ l) ℝ)
     (hS : Sᵀ = S) :
     (Matrix.J l ℝ * S * M)ᵀ * Matrix.J l ℝ * M + Mᵀ * Matrix.J l ℝ * (Matrix.J l ℝ * S * M) = 0
       ∧ Matrix.trace (Matrix.J l ℝ * S) = 0
@@ -374,27 +380,27 @@ theorem RP_30_4 {l : Type*} [DecidableEq l] [Fintype l] (M S : Matrix (l ⊕ l) 
   ⟨Hamilton.symplectic_derivative M S hS, Hamilton.hamiltonian_trace_zero S hS,
     fun h => SymplecticGroup.det_eq_one (SymplecticGroup.mem_iff'.mpr h)⟩
 
-/-! ## 35.1 · Curvature of a conformal metric -/
+/-! ## `conformal-curvature` · Curvature of a conformal metric -/
 
-/-- **Reference Point 35.1** (Lean, formula). With the curvature of `F (dx² + dy²)` taken as
+/-- **Reference Point `conformal-curvature`** (Lean, formula). With the curvature of `F (dx² + dy²)` taken as
 `K = -(1/2F) Δ ln F` (the definition `ForceCurvature.gaussCurvConformal`; Mathlib has no curvature
 of a metric yet), Jacobi's metric `F = E - V` has
 `K = ((E - V) ΔV + |∇V|²) / (2 (E - V)³)`. -/
-theorem RP_35_1 (E V Vx Vy Vxx Vyy : ℝ) (h : E - V ≠ 0) :
+theorem RP_conformal_curvature (E V Vx Vy Vxx Vyy : ℝ) (h : E - V ≠ 0) :
     ForceCurvature.gaussCurvConformal (E - V) (-Vx) (-Vy) (-Vxx) (-Vyy)
       = ((E - V) * (Vxx + Vyy) + (Vx ^ 2 + Vy ^ 2)) / (2 * (E - V) ^ 3) :=
   ForceCurvature.jacobi_curvature E V Vx Vy Vxx Vyy h
 
-/-! ## 06.1 · Curvature inside and turning along the edge make one full turn -/
+/-! ## `gauss-bonnet-disc` · Curvature inside and turning along the edge make one full turn -/
 
-/-- **Reference Point 06.1** (Lean, formula). The formula of a geodesic triangle on the model
+/-- **Reference Point `gauss-bonnet-disc`** (Lean, formula). The formula of a geodesic triangle on the model
 surfaces. In the half-plane (`K = -1`) the triangle above the unit half-circle between
 `x = -cos α` and `x = cos β`, with a vertex at infinity, has the area `π - α - β`: its defect.
 Every other triangle is a difference of two such, with the defect `π - α - β - γ`. On the sphere
 of the radius `R` the count of the three pairs of lunes gives the area `R² (α + β + γ - π)`: its
 excess. The theorem for a disc in any surface is Pinkall & Gross, Theorem 10.6 (smooth boundary),
 and do Carmo, §4-5 (corners); Mathlib has no Gaussian curvature and no geodesic curvature yet. -/
-theorem RP_06_1 :
+theorem RP_gauss_bonnet_disc :
     (∀ α β : ℝ, 0 ≤ α → 0 ≤ β → α + β ≤ π →
       ∫ x in (-cos α)..(cos β), 1 / √(1 - x ^ 2) = π - α - β) ∧
     (∀ α β γ φ : ℝ, (π - α - (γ + φ)) - (π - (π - β) - φ) = π - α - β - γ) ∧
@@ -407,7 +413,7 @@ theorem RP_06_1 :
 /-- Companion of 06.1: the discs of the radius `r` in the three geometries of the constant
 curvature `1`, `0`, `-1`. The curvature inside, `K` times the area, and the turning of the rim,
 its geodesic curvature `cot r`, `1/r`, `coth r` times its length, add up to `2π`. -/
-theorem RP_06_1_discs (r : ℝ) :
+theorem RP_gauss_bonnet_disc_discs (r : ℝ) :
     (sin r ≠ 0 → 1 * (2 * π * (1 - cos r)) + cos r / sin r * (2 * π * sin r) = 2 * π) ∧
     (r ≠ 0 → 0 * (π * r ^ 2) + 1 / r * (2 * π * r) = 2 * π) ∧
     (sinh r ≠ 0 → -1 * (2 * π * (cosh r - 1)) + cosh r / sinh r * (2 * π * sinh r) = 2 * π) :=
@@ -417,7 +423,7 @@ theorem RP_06_1_discs (r : ℝ) :
 polar coordinates `ds² = dr² + f² dθ²`. Given Jacobi's equation `f_rr = -K f` with `f_r = 1` at
 the pole along every ray, and the equation `dφ/dθ = -f_r` of the geodesic side `r = ρ(θ)`, the
 curvature inside is the excess `α + β + γ - π` of the angles. -/
-theorem RP_06_1_polar (K f fr : ℝ → ℝ → ℝ) (ρ φ : ℝ → ℝ) (θ₁ θ₂ α β γ : ℝ)
+theorem RP_gauss_bonnet_disc_polar (K f fr : ℝ → ℝ → ℝ) (ρ φ : ℝ → ℝ) (θ₁ θ₂ α β γ : ℝ)
     (hJ : ∀ θ r, HasDerivAt (fr θ) (-(K θ r * f θ r)) r) (h0 : ∀ θ, fr θ 0 = 1)
     (hr : ∀ θ, IntervalIntegrable (fun r => K θ r * f θ r) MeasureTheory.volume 0 (ρ θ))
     (hφ : ∀ θ, HasDerivAt φ (-fr θ (ρ θ)) θ)
@@ -426,9 +432,9 @@ theorem RP_06_1_polar (K f fr : ℝ → ℝ → ℝ) (ρ φ : ℝ → ℝ) (θ�
     ∫ θ in θ₁..θ₂, ∫ r in (0:ℝ)..(ρ θ), K θ r * f θ r = α + β + γ - π :=
   GaussBonnet.polar_triangle K f fr ρ φ θ₁ θ₂ α β γ hJ h0 hr hφ hθ hα hβ hγ
 
-/-! ## 06.2 · The total curvature of a closed surface is fixed by its topology -/
+/-! ## `gauss-bonnet-closed` · The total curvature of a closed surface is fixed by its topology -/
 
-/-- **Reference Point 06.2** (Lean, formula). The count that turns the formulas of the faces into
+/-- **Reference Point `gauss-bonnet-closed`** (Lean, formula). The count that turns the formulas of the faces into
 the formula of the surface: if the total curvature `C`, the `2E` corners of the faces and the sum
 `S` of all the angles satisfy `C + (π · 2E - S) = 2π F`, and the angles around every vertex add up
 to `2π`, so that `S = 2π V`, then `C = 2π (V - E + F)`. Two surfaces: the round sphere of the
@@ -436,7 +442,7 @@ radius `R` has the total curvature `4π`, and the torus of revolution, where `K 
 has `0`. That the curvatures of the edges cancel, and the theorem itself, are on the page; Mathlib
 has no Gaussian curvature of a surface and no Euler characteristic of a surface cut into
 polygons. -/
-theorem RP_06_2 :
+theorem RP_gauss_bonnet_closed :
     (∀ V E F S C : ℝ, C + (π * (2 * E) - S) = 2 * π * F → S = 2 * π * V →
       C = 2 * π * (V - E + F)) ∧
     (∀ R : ℝ, R ≠ 0 →
@@ -445,16 +451,16 @@ theorem RP_06_2 :
   ⟨fun _ _ _ _ _ faces vertices => GaussBonnet.triangulation_count faces vertices,
     fun R hR => GaussBonnet.sphere_total R hR, GaussBonnet.torus_total⟩
 
-/-! ## 10.1 · The Euler characteristic adds under gluing -/
+/-! ## `euler-gluing` · The Euler characteristic adds under gluing -/
 
-/-- **Reference Point 10.1** (Lean, formula). The four counts of the statement. The cells of
+/-- **Reference Point `euler-gluing`** (Lean, formula). The four counts of the statement. The cells of
 `A ∪ B` are those of `A` and of `B`, with the cells of `A ∩ B` counted once, so the alternating
 sums add. The connected sum of the orientable surfaces of genus `g₁` and `g₂` has the genus
 `g₁ + g₂`, and the sum of `k₁` and of `k₂` projective planes is the sum of `k₁ + k₂` of them: each
 hole costs one, the circle of the seam nothing. A cover with `d` sheets multiplies the count by
 `d`. That the Euler characteristic does not depend on the way a space is cut into cells, and the
 classification of closed surfaces, are cited on the page. -/
-theorem RP_10_1 :
+theorem RP_euler_gluing :
     (∀ V₁ E₁ F₁ V₂ E₂ F₂ V₀ E₀ F₀ : ℤ,
         (V₁ + V₂ - V₀) - (E₁ + E₂ - E₀) + (F₁ + F₂ - F₀)
           = (V₁ - E₁ + F₁) + (V₂ - E₂ + F₂) - (V₀ - E₀ + F₀))
@@ -469,7 +475,7 @@ open Surfaces in
 `a b a⁻¹ b⁻¹` and the Klein bottle `a b a b⁻¹` have one vertex and `χ = 0`, the projective plane
 `a b a b` has two vertices and `χ = 1`, and only the torus is orientable. The two sides of Dyck's
 relation, `a a b b c c` and `a b a⁻¹ b⁻¹ c c`, have `χ = -1` and are not orientable. -/
-theorem RP_10_1_words :
+theorem RP_euler_gluing_words :
     (vertices [s 0, s 1, s' 0, s' 1] = 1 ∧ chi [s 0, s 1, s' 0, s' 1] = 0
         ∧ orientable [s 0, s 1, s' 0, s' 1] = true)
       ∧ (vertices [s 0, s 1, s 0, s' 1] = 1 ∧ chi [s 0, s 1, s 0, s' 1] = 0
@@ -481,32 +487,32 @@ theorem RP_10_1_words :
         ∧ orientable [s 0, s 1, s' 0, s' 1, s 2, s 2] = false) :=
   ⟨Surfaces.chi_torus, Surfaces.chi_klein, Surfaces.chi_projective, Surfaces.dyck⟩
 
-/-! ## 05.1 · A Hölder map raises the dimension at most 1/α times -/
+/-! ## `holder-dimension` · A Hölder map raises the dimension at most 1/α times -/
 
-/-- **Reference Point 05.1** (Lean). If `f` is Hölder with the exponent `r > 0` and the constant
+/-- **Reference Point `holder-dimension`** (Lean). If `f` is Hölder with the exponent `r > 0` and the constant
 `C` on a set `s` of a metric space, the Hausdorff dimension of the image `f '' s` is at most
 `dimH s / r`. This is Mathlib's `HolderOnWith.dimH_image_le`, in its generality: distances may be
 infinite, and the exponent is any positive number. -/
-theorem RP_05_1 {X Y : Type*} [EMetricSpace X] [EMetricSpace Y] {C r : ℝ≥0} {f : X → Y}
+theorem RP_holder_dimension {X Y : Type*} [EMetricSpace X] [EMetricSpace Y] {C r : ℝ≥0} {f : X → Y}
     {s : Set X} (h : HolderOnWith C r f s) (hr : 0 < r) : dimH (f '' s) ≤ dimH s / r :=
   Dimension.holder_dim_le h hr
 
 /-- Companion of 05.1 for curves: a map of the segment `[0, 1]` to the plane that is Hölder with
 the exponent `r` and whose image has an interior point has `r ≤ 1/2`. No curve fills a piece of
 the plane with a larger exponent. -/
-theorem RP_05_1_curve {C r : ℝ≥0} {f : ℝ → ℝ × ℝ} (h : HolderOnWith C r f (Set.Icc 0 1))
+theorem RP_holder_dimension_curve {C r : ℝ≥0} {f : ℝ → ℝ × ℝ} (h : HolderOnWith C r f (Set.Icc 0 1))
     (hr : 0 < r) (hfill : (interior (f '' Set.Icc 0 1)).Nonempty) : (r : ℝ) ≤ 1 / 2 :=
   Dimension.holder_exponent_le_half h hr hfill
 
-/-! ## 44.1 · The Hilbert curve is continuous, onto and Hölder with the exponent ½ -/
+/-! ## `hilbert-curve` · The Hilbert curve is continuous, onto and Hölder with the exponent ½ -/
 
-/-- **Reference Point 44.1** (Lean, formula). The Hilbert polygon of order three on the grid of
+/-- **Reference Point `hilbert-curve`** (Lean, formula). The Hilbert polygon of order three on the grid of
 `8 × 8` cells: consecutive cells share a side, no cell is visited twice and all of them lie in
 the grid, so each of the `64` cells is visited exactly once; and cells whose indices differ by
 `k` lie at the squared distance at most `6 k`. With the time `d / 64` and the side `1 / 8` the
 last statement reads `|H(s) - H(t)|² ≤ 6 |s - t|`. The limit curve, its continuity and the
 constant `√6` for every order are cited on the page. -/
-theorem RP_44_1 :
+theorem RP_hilbert_curve :
     (∀ d < 63, Dimension.sqDist (Dimension.hilbert 3 d) (Dimension.hilbert 3 (d + 1)) = 1)
       ∧ ((List.range 64).map (Dimension.hilbert 3)).Nodup
       ∧ (∀ d < 64, (Dimension.hilbert 3 d).1 < 8 ∧ (Dimension.hilbert 3 d).2 < 8)
@@ -516,28 +522,28 @@ theorem RP_44_1 :
   ⟨Dimension.hilbert_adjacent.2.2, Dimension.hilbert_bijective.1, Dimension.hilbert_bijective.2,
     Dimension.hilbert_local⟩
 
-/-! ## 56.1 · Jacobi's equation and the three models -/
+/-! ## `jacobi-models` · Jacobi's equation and the three models -/
 
-/-- **Reference Point 56.1** (Lean, formula). The functions `sin r`, `r`, `sinh r` solve Jacobi's
+/-- **Reference Point `jacobi-models`** (Lean, formula). The functions `sin r`, `r`, `sinh r` solve Jacobi's
 equation `J'' + K J = 0` for `K = 1, 0, -1`, and the circles of radius `r ≥ 0` in the three model
 planes compare as `2π sin r ≤ 2π r ≤ 2π sinh r`. That these functions are the Jacobi fields of a
 space of constant curvature is cited (do Carmo, *Riemannian Geometry*, Chapter 5). -/
-theorem RP_56_1 :
+theorem RP_jacobi_models :
     (∀ r : ℝ, deriv (deriv sin) r + sin r = 0) ∧
     (∀ r : ℝ, deriv (deriv fun t : ℝ => t) r = 0) ∧
     (∀ r : ℝ, deriv (deriv sinh) r - sinh r = 0) ∧
     (∀ r : ℝ, 0 ≤ r → 2 * π * sin r ≤ 2 * π * r ∧ 2 * π * r ≤ 2 * π * sinh r) :=
   ⟨jacobi_sphere, jacobi_plane, jacobi_hyperbolic, fun _ hr => circle_comparison hr⟩
 
-/-! ## 56.2 · Gauss's equation with a sign -/
+/-! ## `gauss-equation-sign` · Gauss's equation with a sign -/
 
-/-- **Reference Point 56.2** (Lean, formula). For a bilinear form `B`, a point `p` and a unit
+/-- **Reference Point `gauss-equation-sign`** (Lean, formula). For a bilinear form `B`, a point `p` and a unit
 direction `v ⊥ p`: the curve `cos u · p + R sin u · v` stays on the quadric `B(x, x) = R²` and
 `cosh u · p + R sinh u · v` on `B(x, x) = -R²`; two such curves from `p` are `R sin u |v - v'|` and
 `R sinh u |v - v'|` apart; and these spreads, as functions of the arc length `s = R u`, solve
 `J'' + J/R² = 0` and `J'' - J/R² = 0`. That the curves are the geodesics and that the curvature
 is `±1/R²` is cited (O'Neill, *Semi-Riemannian Geometry*, Chapter 4). -/
-theorem RP_56_2 {V : Type*} [AddCommGroup V] [Module ℝ V] (B : LinearMap.BilinForm ℝ V)
+theorem RP_gauss_equation_sign {V : Type*} [AddCommGroup V] [Module ℝ V] (B : LinearMap.BilinForm ℝ V)
     {p v v' : V} {R : ℝ} (hR : R ≠ 0) (hpv : B p v = 0) (hvp : B v p = 0) (hv : B v v = 1)
     (u : ℝ) :
     (B p p = R ^ 2 →
@@ -560,59 +566,59 @@ theorem RP_56_2 {V : Type*} [AddCommGroup V] [Module ℝ V] (B : LinearMap.Bilin
     fun s => ForceCurvature.spread_sphere_jacobi hR s,
     fun s => ForceCurvature.spread_shell_jacobi hR s⟩
 
-/-! ## 08.1 · The Ricci flow only rescales an Einstein metric -/
+/-! ## `ricci-einstein` · The Ricci flow only rescales an Einstein metric -/
 
-/-- **Reference Point 08.1** (Lean, formula). The factor of an Einstein metric under the Ricci
+/-- **Reference Point `ricci-einstein`** (Lean, formula). The factor of an Einstein metric under the Ricci
 flow: `1 - 2λt` has the derivative `-2λ`, which is `∂g/∂t = -2 Ric` when `Ric(g₀) = λ g₀`, and
 for `λ ≠ 0` it vanishes at `t = 1/(2λ)`. That the Ricci tensor does not change when the metric is
-multiplied by a constant is cited (page 38, §5); Mathlib has no Ricci tensor of a metric yet. -/
-theorem RP_08_1 (lam t : ℝ) :
+multiplied by a constant is cited (lesson `dg_covariant_riemann`, §5); Mathlib has no Ricci tensor of a metric yet. -/
+theorem RP_ricci_einstein (lam t : ℝ) :
     HasDerivAt (fun s : ℝ => 1 - 2 * lam * s) (-2 * lam) t ∧
     (lam ≠ 0 → 1 - 2 * lam * (1 / (2 * lam)) = 0) :=
   ⟨RicciFlow.einstein_scale lam t, RicciFlow.einstein_life lam⟩
 
 /-- Companion of 08.1: the round sphere `Sⁿ` of the radius `r₀`, where `λ = (n - 1)/r₀²`. Its
 squared radius is `r₀² - 2(n - 1)t`, and it is gone at `r₀²/(2(n - 1))`. -/
-theorem RP_08_1_sphere (n r0 t : ℝ) :
+theorem RP_ricci_einstein_sphere (n r0 t : ℝ) :
     HasDerivAt (fun s : ℝ => r0 ^ 2 - 2 * (n - 1) * s) (-2 * (n - 1)) t ∧
     (n - 1 ≠ 0 → r0 ^ 2 - 2 * (n - 1) * (r0 ^ 2 / (2 * (n - 1))) = 0) :=
   ⟨RicciFlow.sphere_radius n r0 t, RicciFlow.sphere_life n r0⟩
 
-/-! ## 68.1 · A self-adjoint operator has an orthonormal basis of eigenvectors -/
+/-! ## `spectral-theorem` · A self-adjoint operator has an orthonormal basis of eigenvectors -/
 
-/-- **Reference Point 68.1** (Lean). The spectral theorem: a Hermitian matrix is `U D U*` with `U`
+/-- **Reference Point `spectral-theorem`** (Lean). The spectral theorem: a Hermitian matrix is `U D U*` with `U`
 unitary (its columns are an orthonormal basis of eigenvectors) and `D` real diagonal (the
 eigenvalues). The proof is Mathlib's `Matrix.IsHermitian.spectral_theorem`. -/
-theorem RP_68_1 {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) (hA : A.IsHermitian) :
+theorem RP_spectral_theorem {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) (hA : A.IsHermitian) :
     ∃ U : Matrix n n ℂ, U ∈ Matrix.unitaryGroup n ℂ ∧ ∃ d : n → ℝ,
       A = U * diagonal (fun i => (d i : ℂ)) * star U :=
   NormalForms.spectral_hermitian A hA
 
 /-- Companion of 68.1, the real case: a symmetric real matrix is `U D Uᵀ` with `U` orthogonal
 (principal axes, normal modes). -/
-theorem RP_68_1_real {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) (hA : A.IsSymm) :
+theorem RP_spectral_theorem_real {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) (hA : A.IsSymm) :
     ∃ U : Matrix n n ℝ, U ∈ Matrix.orthogonalGroup n ℝ ∧ ∃ d : n → ℝ, A = U * diagonal d * Uᵀ :=
   NormalForms.spectral_symmetric A hA
 
 /-- Companion of 68.1, the widest case: a normal matrix (`A A* = A* A`) is unitarily diagonal, by
 Schur's theorem, which is proved in `NormalForms.lean` in every dimension. -/
-theorem RP_68_1_normal (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ) (hA : A * Aᴴ = Aᴴ * A) :
+theorem RP_spectral_theorem_normal (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ) (hA : A * Aᴴ = Aᴴ * A) :
     ∃ U : Matrix (Fin n) (Fin n) ℂ, star U * U = 1 ∧ ∀ i j, i ≠ j → (star U * A * U) i j = 0 :=
   NormalForms.spectral_normal n A hA
 
-/-! ## 69.1 · The exponential is the one solution of a linear system -/
+/-! ## `exponential-solution` · The exponential is the one solution of a linear system -/
 
-/-- **Reference Point 69.1** (Lean). In a real Banach algebra (the matrices of any order, the
+/-- **Reference Point `exponential-solution`** (Lean). In a real Banach algebra (the matrices of any order, the
 bounded operators of a Banach space) the equation `Y' = A Y` with `Y(0) = 1` has the solution
 `Y(t) = e^{tA}`, and no other. -/
-theorem RP_69_1 {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸] (A : 𝔸) :
+theorem RP_exponential_solution {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸] (A : 𝔸) :
     (∀ t : ℝ, HasDerivAt (fun u : ℝ => NormedSpace.exp (u • A)) (A * NormedSpace.exp (t • A)) t) ∧
     NormedSpace.exp ((0 : ℝ) • A) = 1 ∧
     ∀ Y : ℝ → 𝔸, (∀ t, HasDerivAt Y (A * Y t) t) → Y 0 = 1 → ∀ t, Y t = NormedSpace.exp (t • A) :=
   ⟨MatrixExp.exp_solves A, by simp, fun Y hY h0 t => MatrixExp.exp_unique A Y hY h0 t⟩
 
 /-- Companion of 69.1, for vectors: `y' = A y` has the one solution `y(t) = e^{tA} y(0)`. -/
-theorem RP_69_1_vector {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+theorem RP_exponential_solution_vector {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     (A : E →L[ℝ] E) (y0 : E) :
     (∀ t : ℝ, HasDerivAt (fun u : ℝ => NormedSpace.exp (u • A) y0)
       (A (NormedSpace.exp (t • A) y0)) t) ∧
@@ -622,7 +628,7 @@ theorem RP_69_1_vector {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [C
 
 open scoped Matrix.Norms.Operator in
 /-- Companion of 69.1, Liouville's formula: `det e^{A} = e^{tr A}` for every real square matrix. -/
-theorem RP_69_1_liouville {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) :
+theorem RP_exponential_solution_liouville {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) :
     (NormedSpace.exp A).det = Real.exp A.trace :=
   MatrixExp.det_exp A
 
@@ -630,19 +636,19 @@ open scoped Matrix.Norms.Operator in
 /-- Companion of 69.1, the plane: for a real `2 × 2` matrix of trace zero,
 `e^{tA} = c(t) 1 + s(t) A` with `s' = c`, `c' = -(det A) s`: rotation, shear or boost by the sign
 of the determinant, the three geometries of constant curvature. -/
-theorem RP_69_1_plane (A : Matrix (Fin 2) (Fin 2) ℝ) (hA : A.trace = 0)
+theorem RP_exponential_solution_plane (A : Matrix (Fin 2) (Fin 2) ℝ) (hA : A.trace = 0)
     (c s : ℝ → ℝ) (hs : ∀ t, HasDerivAt s (c t) t) (hc : ∀ t, HasDerivAt c (-A.det * s t) t)
     (hs0 : s 0 = 0) (hc0 : c 0 = 1) (t : ℝ) :
     NormedSpace.exp (t • A) = c t • (1 : Matrix (Fin 2) (Fin 2) ℝ) + s t • A :=
   MatrixExp.exp_planar A hA c s hs hc hs0 hc0 t
 
-/-! ## 70.1 · The integral of dz/z counts windings -/
+/-! ## `winding-integral` · The integral of dz/z counts windings -/
 
-/-- **Reference Point 70.1** (Lean). Let `γ` be a curve in the plane with a continuous derivative
+/-- **Reference Point `winding-integral`** (Lean). Let `γ` be a curve in the plane with a continuous derivative
 that avoids the origin. Then the integral of `γ'/γ` is a continuous logarithm along the curve,
 `γ t = γ a · exp (∫ₐᵗ γ'/γ)`, and if the curve closes, `γ a = γ b`, the integral from `a` to `b`
 is an integer multiple of `2πi`. -/
-theorem RP_70_1 (γ γ' : ℝ → ℂ) (hγ : ∀ t, HasDerivAt γ (γ' t) t) (hc : Continuous γ')
+theorem RP_winding_integral (γ γ' : ℝ → ℂ) (hγ : ∀ t, HasDerivAt γ (γ' t) t) (hc : Continuous γ')
     (h0 : ∀ t, γ t ≠ 0) (a b : ℝ) :
     (∀ t, γ t = γ a * Complex.exp (∫ s in a..t, γ' s / γ s)) ∧
     (γ a = γ b → ∃ n : ℤ, ∫ t in a..b, γ' t / γ t = n * (2 * Real.pi * Complex.I)) :=
@@ -651,7 +657,7 @@ theorem RP_70_1 (γ γ' : ℝ → ℂ) (hγ : ∀ t, HasDerivAt γ (γ' t) t) (h
 
 /-- Companion of 70.1: the circle about `c` run `n` times gives exactly `n`, and one turn of a
 circle sees a pole inside it and not one outside. -/
-theorem RP_70_1_circle (c w : ℂ) {R : ℝ} (hR : 0 < R) (n : ℤ) :
+theorem RP_winding_integral_circle (c w : ℂ) {R : ℝ} (hR : 0 < R) (n : ℤ) :
     (∫ θ in (0:ℝ)..2 * Real.pi * n, (R * Complex.exp (θ * Complex.I) * Complex.I) /
         (c + R * Complex.exp (θ * Complex.I) - c) = n * (2 * Real.pi * Complex.I)) ∧
     (w ∈ Metric.ball c R → (∮ z in C(c, R), (z - w)⁻¹) = 2 * Real.pi * Complex.I) ∧
@@ -661,46 +667,46 @@ theorem RP_70_1_circle (c w : ℂ) {R : ℝ} (hR : 0 < R) (n : ℤ) :
 
 /-- Companion of 70.1: every logarithm of `z ≠ 0` differs from the principal one by a multiple
 of `2πi`. -/
-theorem RP_70_1_values {z : ℂ} (hz : z ≠ 0) (w : ℂ) :
+theorem RP_winding_integral_values {z : ℂ} (hz : z ≠ 0) (w : ℂ) :
     Complex.exp w = z ↔ ∃ n : ℤ, w = Complex.log z + n * (2 * Real.pi * Complex.I) :=
   Logarithm.all_logarithms hz w
 
-/-! ## 59.1 · Holonomy is the enclosed curvature -/
+/-! ## `holonomy-curvature` · Holonomy is the enclosed curvature -/
 
-/-- **Reference Point 59.1** (Lean, formula). On the unit sphere, along the latitude of colatitude
+/-- **Reference Point `holonomy-curvature`** (Lean, formula). On the unit sphere, along the latitude of colatitude
 `θ`: the transported vector `(sin (s cos θ), cos (s cos θ))` solves the equations of parallel
 transport `a' = cos θ · b`, `b' = -cos θ · a`, and after one lap its angle `2π - 2π cos θ` is the
 area `∫₀^θ 2π sin u du` of the polar cap. The theorem for a disc in any surface is Pinkall &
 Gross, Theorem 10.13. -/
-theorem RP_59_1 (θ : ℝ) :
+theorem RP_holonomy_curvature (θ : ℝ) :
     (∀ s : ℝ, HasDerivAt (fun s => sin (cos θ * s)) (cos θ * cos (cos θ * s)) s ∧
       HasDerivAt (fun s => cos (cos θ * s)) (-cos θ * sin (cos θ * s)) s) ∧
     2 * π - 2 * π * cos θ = ∫ u in (0 : ℝ)..θ, 2 * π * sin u :=
   ⟨fun s => Transport.latitude_transport θ s, Transport.holonomy_eq_cap_area θ⟩
 
-/-! ## 50.1 · Torsion is the translation by which a loop fails to close -/
+/-! ## `torsion-loop` · Torsion is the translation by which a loop fails to close -/
 
-/-- **Reference Point 50.1** (Lean, formula). Two circuits that fail to close by a translation:
+/-- **Reference Point `torsion-loop`** (Lean, formula). Two circuits that fail to close by a translation:
 around a screw dislocation along the line `w` the displacement `b φ / 2π` jumps by `b` on every
 circle that encloses the line, `(b / 2πi) ∮ dz / (z - w) = b`; and two opposite disclinations of
 angle `Ω` at `c₁`, `c₂` leave the translation of length `2 |sin (Ω/2)| |c₂ - c₁|`. The tensor is
 Mathlib's `CovariantDerivative.torsion`; the expansion of the open parallelogram and the integral
-formula `b = ∮ θ = ∬ dθ` are on page 50. -/
-theorem RP_50_1 :
+formula `b = ∮ θ = ∬ dθ` are in lesson `rotating_frames_torsion_crystals`. -/
+theorem RP_torsion_loop :
     (∀ (b c w : ℂ) (R : ℝ), w ∈ Metric.ball c R →
       b / (2 * π * Complex.I) * (∮ z in C(c, R), (z - w)⁻¹) = b) ∧
     (∀ (Ω : ℝ) (c₁ c₂ : ℂ),
       ‖(c₂ - c₁) * (1 - Complex.exp (-Ω * Complex.I))‖ = 2 * |sin (Ω / 2)| * ‖c₂ - c₁‖) :=
   ⟨fun b c w _ hw => Defects.screw_burgers b c w hw, Defects.dipole_burgers_norm⟩
 
-/-! ## 65.1 · Stokes' theorem: the integral of a derivative is an integral over the boundary -/
+/-! ## `stokes` · Stokes' theorem: the integral of a derivative is an integral over the boundary -/
 
-/-- **Reference Point 65.1** (Lean, formula). Green's formula on a rectangle: for `ω = P dx + Q dy`
+/-- **Reference Point `stokes`** (Lean, formula). Green's formula on a rectangle: for `ω = P dx + Q dy`
 with differentiable coefficients and an integrable `∂Q/∂x - ∂P/∂y`, the integral of `dω` over
 `[a₁, b₁] × [a₂, b₂]` is the integral of `ω` around its boundary, run anticlockwise. The theorem
 on an oriented manifold with boundary is Lee, *Introduction to Smooth Manifolds*, chapter 16;
 Mathlib has neither the integral of a form over a manifold nor an orientation of one. -/
-theorem RP_65_1 (P Q : ℝ × ℝ → ℝ) (P' Q' : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ) (a₁ a₂ b₁ b₂ : ℝ)
+theorem RP_stokes (P Q : ℝ × ℝ → ℝ) (P' Q' : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ) (a₁ a₂ b₁ b₂ : ℝ)
     (hP : ∀ p, HasFDerivAt P (P' p) p) (hQ : ∀ p, HasFDerivAt Q (Q' p) p)
     (hi : MeasureTheory.IntegrableOn (fun p => Q' p (1, 0) - P' p (0, 1))
       (Set.uIcc a₁ b₁ ×ˢ Set.uIcc a₂ b₂)) :
@@ -712,28 +718,28 @@ theorem RP_65_1 (P Q : ℝ × ℝ → ℝ) (P' Q' : ℝ × ℝ → ℝ × ℝ �
 open scoped ContDiff in
 /-- Companion of 65.1: `d ∘ d = 0` for a smooth form on `ℝⁿ`, the reason why the boundary of a
 boundary carries nothing. -/
-theorem RP_65_1_closed {n k : ℕ}
+theorem RP_stokes_closed {n k : ℕ}
     (η : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) [⋀^Fin k]→L[ℝ] ℝ)
     (h : ContDiff ℝ ∞ η) : extDeriv (extDeriv η) = 0 :=
   Manifolds.d_squared_zero η h
 
 /-- Companion of 65.1, the example: for `ω = -y dx + x dy` on `[0, a] × [0, b]` both sides are
 twice the area. -/
-theorem RP_65_1_rotation (a b : ℝ) :
+theorem RP_stokes_rotation (a b : ℝ) :
     (∫ _x in (0 : ℝ)..a, -(0 : ℝ)) + (∫ _y in (0 : ℝ)..b, a) - (∫ _x in (0 : ℝ)..a, -b)
         - (∫ _y in (0 : ℝ)..b, (0 : ℝ))
       = ∫ _x in (0 : ℝ)..a, ∫ _y in (0 : ℝ)..b, (2 : ℝ) :=
   Manifolds.green_rotation a b
 
-/-! ## 66.1 · Curvature is the holonomy of a small loop -/
+/-! ## `small-loop` · Curvature is the holonomy of a small loop -/
 
-/-- **Reference Point 66.1** (Lean, formula). The computation in models. For the constant field
+/-- **Reference Point `small-loop`** (Lean, formula). The computation in models. For the constant field
 `B` on the rectangle `[0, a] × [0, b]`, the loop integral of the potential is the flux `B a b`
 in the symmetric gauge and in Landau's gauge; the curvature does not see a change of gauge `dχ`
 (the mixed second derivatives of `χ` agree). The expansion `P = 1 - ε² F(u, v) + O(ε³)` for a
 variable connection is Kobayashi & Nomizu, vol. I, chapters II and III; Mathlib has no parallel
 transport and no curvature of a connection. -/
-theorem RP_66_1 :
+theorem RP_small_loop :
     (∀ B a b : ℝ,
       (∫ _x in (0:ℝ)..a, -(B / 2) * (0:ℝ)) + (∫ _y in (0:ℝ)..b, B / 2 * a)
         - (∫ _x in (0:ℝ)..a, -(B / 2) * b) - (∫ _y in (0:ℝ)..b, B / 2 * (0:ℝ)) = B * a * b) ∧
@@ -745,47 +751,47 @@ theorem RP_66_1 :
   ⟨Bundles.rectangle_holonomy, Bundles.rectangle_flux, Bundles.gauge_invariance⟩
 
 /-- Companion of 66.1: two steps in two orders differ, to the second order, by the commutator. -/
-theorem RP_66_1_commutator {R : Type*} [Ring R] (A B : R) :
+theorem RP_small_loop_commutator {R : Type*} [Ring R] (A B : R) :
     (1 + A) * (1 + B) - (1 + B) * (1 + A) = A * B - B * A :=
   Bundles.steps_commutator A B
 
 open scoped Matrix.Norms.Operator in
 /-- Companion of 66.1, the sphere: one lap around the parallel of colatitude `θ` is the rotation
 by `2π (1 - cos θ)`, the area of the cap. -/
-theorem RP_66_1_latitude (θ : ℝ) :
+theorem RP_small_loop_latitude (θ : ℝ) :
     NormedSpace.exp ((2 * π) • (cos θ • !![(0:ℝ), 1; -1, 0])) =
       !![cos (2 * π * (1 - cos θ)), -sin (2 * π * (1 - cos θ));
          sin (2 * π * (1 - cos θ)), cos (2 * π * (1 - cos θ))] ∧
     2 * π * (1 - cos θ) = ∫ u in (0 : ℝ)..θ, 2 * π * sin u :=
   Bundles.latitude_holonomy θ
 
-/-! ## 67.1 · The straight timelike path is the longest -/
+/-! ## `longest-path` · The straight timelike path is the longest -/
 
-/-- **Reference Point 67.1** (Lean, formula). In the Minkowski plane, with the form
+/-- **Reference Point `longest-path`** (Lean, formula). In the Minkowski plane, with the form
 `t t' - x x'`: the sum of two future-directed timelike vectors is one, the reversed inequality
 of Cauchy and Schwarz holds, and so does the reversed triangle inequality
 `τ(u) + τ(v) ≤ τ(u + v)`. Every dimension and the passage from polygons to curves: O'Neill,
 *Semi-Riemannian Geometry*, chapter 5. -/
-theorem RP_67_1 {u v : Fin 2 → ℝ} (hu : Lorentz.Future u) (hv : Lorentz.Future v) :
+theorem RP_longest_path {u v : Fin 2 → ℝ} (hu : Lorentz.Future u) (hv : Lorentz.Future v) :
     Lorentz.Future (u + v) ∧
     Lorentz.form u u * Lorentz.form v v ≤ Lorentz.form u v ^ 2 ∧
     Lorentz.tau u + Lorentz.tau v ≤ Lorentz.tau (u + v) :=
   ⟨Lorentz.future_add hu hv, Lorentz.cauchy_schwarz_reversed u v, Lorentz.triangle_reversed hu hv⟩
 
 /-- Companion of 67.1: the same two inequalities in `ℝ^{1,3}`. -/
-theorem RP_67_1_four {u v : Fin 4 → ℝ} (hu : 0 < Lorentz.form4 u u) (hu0 : 0 < u 0)
+theorem RP_longest_path_four {u v : Fin 4 → ℝ} (hu : 0 < Lorentz.form4 u u) (hu0 : 0 < u 0)
     (hv : 0 < Lorentz.form4 v v) (hv0 : 0 < v 0) :
     Lorentz.form4 u u * Lorentz.form4 v v ≤ Lorentz.form4 u v ^ 2 ∧
     Lorentz.tau4 u + Lorentz.tau4 v ≤ Lorentz.tau4 (u + v) :=
   ⟨Lorentz.cauchy_schwarz_reversed4 u v hu hv, Lorentz.triangle_reversed4 hu hu0 hv hv0⟩
 
-/-! ## 72.1 · A function that does not grow along the flow fences the equilibrium -/
+/-! ## `lyapunov-fence` · A function that does not grow along the flow fences the equilibrium -/
 
-/-- **Reference Point 72.1** (Lean). Lyapunov's direct method with an explicit `δ`: if
+/-- **Reference Point `lyapunov-fence`** (Lean). Lyapunov's direct method with an explicit `δ`: if
 `α ‖x‖² ≤ V x ≤ β ‖x‖²` and `V` does not grow along a flow `φ` on a normed space, then what
 starts within `ε √(α/β)` of the origin stays within `ε`; and a function with `v' ≤ -c v` decays
 like `e^{-ct}`. -/
-theorem RP_72_1 {E : Type*} [NormedAddCommGroup E] (φ : ℝ → E → E) (V : E → ℝ) (α β : ℝ)
+theorem RP_lyapunov_fence {E : Type*} [NormedAddCommGroup E] (φ : ℝ → E → E) (V : E → ℝ) (α β : ℝ)
     (hα : 0 < α) (hβ : 0 < β) (hlow : ∀ x, α * ‖x‖ ^ 2 ≤ V x) (hup : ∀ x, V x ≤ β * ‖x‖ ^ 2)
     (hV : ∀ x t, 0 ≤ t → V (φ t x) ≤ V x) :
     (∀ ε : ℝ, 0 < ε → ∀ x : E, ‖x‖ < ε * Real.sqrt (α / β) → ∀ t : ℝ, 0 ≤ t → ‖φ t x‖ < ε) ∧
@@ -796,7 +802,7 @@ theorem RP_72_1 {E : Type*} [NormedAddCommGroup E] (φ : ℝ → E → E) (V : E
 
 /-- Companion of 72.1, the energy: along `x'' = -U'(x) - b x'` the energy `v²/2 + U(x)` has the
 derivative `-b v²`. -/
-theorem RP_72_1_energy (U U' : ℝ → ℝ) (hU : ∀ s, HasDerivAt U (U' s) s) (b : ℝ)
+theorem RP_lyapunov_fence_energy (U U' : ℝ → ℝ) (hU : ∀ s, HasDerivAt U (U' s) s) (b : ℝ)
     (x v : ℝ → ℝ) (t : ℝ) (hx : HasDerivAt x (v t) t)
     (hv : HasDerivAt v (-U' (x t) - b * v t) t) :
     HasDerivAt (fun u => v u ^ 2 / 2 + U (x u)) (-b * v t ^ 2) t :=
