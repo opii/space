@@ -287,7 +287,7 @@ In words: every zero of ζ other than the trivial zeros $-2, -4, -6, \dots$ has 
 
 ## 🛠️ 3. Small Theorems Proved for This Site
 
-The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds thirty-two short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-27. In the other direction, every lesson of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
+The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds thirty-three short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-28. In the other direction, every lesson of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
 
 ### A. Twelve Pentagons and the Soccer Ball (pages 44 and 46)
 Besides the theorem of §1, used on [page 44](44_mapping_sphere_s2.html) and [page 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) checks the soccer ball:
@@ -1548,6 +1548,35 @@ theorem bch_nil (a b c a' b' c' : ℝ) :
 
 > 💡 **Worked example**: $H_{10} = \frac{7381}{2520}$ (`harmonic_ten`) lies between $\ln 11$ and $1 + \ln 10$ (`harmonic_between`), and $0.6931 < \ln 2 < 0.6932$ (`log_two_bounds`). Sanity check: $\operatorname{Log}\big((-1)(-1)\big) = 0$ is not $\operatorname{Log}(-1) + \operatorname{Log}(-1) = 2\pi i$ (`log_mul_fails`). Lean does not prove the invariance of the winding number under deformations, the residue theorem for a general function, nor anything about the series of the matrix logarithm (§4).
 
+### AD. Primes, the Logarithm and Congruences (page 71)
+
+[Page 71](71_primes_logarithm_congruences.html) counts the primes with a logarithm and then puts them on a clock. Its file is [`Primes.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Primes.lean). Here Mathlib is ahead of the page: it has the prime number theorem ([`Nat.isEquivalent_primeCounting`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/WeakPNT.html#Nat.isEquivalent_primeCounting)) and Dirichlet's theorem ([`Nat.forall_exists_prime_gt_and_modEq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/PrimesInAP.html#Nat.forall_exists_prime_gt_and_modEq)), so the file restates them and proves the worked examples around them.
+
+$$\pi(x) \sim \frac{x}{\ln x}, \qquad \psi(n) = \ln\operatorname{lcm}(1, \dots, n), \qquad g^{\,i + (p-1)} = g^{\,i} \quad (g \not\equiv 0 \bmod p)$$
+
+```lean
+theorem prime_count : π 10 = 4 ∧ π 100 = 25 ∧ π 1000 = 168 := by decide +kernel
+
+theorem prime_number_theorem :
+    (fun x : ℝ => (π ⌊x⌋₊ : ℝ)) ~[atTop] (fun x => x / Real.log x) :=
+  Nat.isEquivalent_primeCounting
+
+theorem psi_is_log (n : ℕ) : ψ n = Real.log (lcmUpto n) := psi_eq_log_lcmUpto n
+
+theorem index_law {p : ℕ} [Fact p.Prime] {g : ZMod p} (hg : g ≠ 0) (i j : ℕ) :
+    g ^ (i + j) = g ^ i * g ^ j ∧ g ^ (i + (p - 1)) = g ^ i
+
+theorem prime_in_unit_class {p q : ℕ} (hp : p.Prime) (h : ¬ p ∣ q) : (p % q).Coprime q
+
+theorem dirichlet (n : ℕ) {q a : ℕ} (hq : q ≠ 0) (h : a.Coprime q) :
+    ∃ p > n, p.Prime ∧ p ≡ a [MOD q] :=
+  Nat.forall_exists_prime_gt_and_modEq n hq h
+```
+
+`prime_number_theorem`, `pnt_chebyshev`, `dirichlet` and `pnt_progressions` are Mathlib's theorems under the names of the page, and so are `euler`, `fermat`, `wilson`, `chinese`, `primitive_root_exists` and `two_squares`. The file's own proofs are `index_law` (the index is a logarithm known up to multiples of $p - 1$, as the complex logarithm of `Logarithm.all_logarithms` is known up to multiples of $2\pi i$), `prime_in_unit_class` (a prime that does not divide $q$ lies in one of the $\varphi(q)$ unit classes), `not_two_squares`, and every worked example: `euclid_number`, `lcm_ten`, `inverse_by_euclid`, `seven_pow_hundred`, `fermat_converse_fails`, `sunzi`, `machine_inverse`, `powers_of_three`, `decimal_period`, `key_exchange` and `primes_mod_four`.
+
+> 💡 **Worked example**: $\operatorname{lcm}(1, \dots, 10) = 2520$ (`lcm_ten`), so $\psi(10) = \ln 2520$ (`psi_is_log`); the same $2520$ is the denominator of $H_{10}$ in `Logarithm.harmonic_ten`. Sanity check: up to $100$ there are $11$ primes of the form $4k + 1$ and $13$ of the form $4k + 3$ (`primes_mod_four`), and $11 + 13 + 1 = 25$ with the prime $2$ (`prime_count`). Lean does not check the counts beyond $1000$, the logarithmic integral, Mertens' formulas or the race modulo $4$: those numbers come from the sieve of the figure script.
+
 
 ---
 
@@ -1579,6 +1608,7 @@ A search of the installed Mathlib for the central concepts of this site, under s
 * **The Jordan normal form and Schur's triangular form** ([page 68](68_normal_forms_jordan_schur.html)), $A = PJP^{-1}$ and $A = UTU^{*}$: on the generalized eigenspaces ([`Module.End.iSup_maxGenEigenspace_eq_top`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Eigenspace/Triangularizable.html#Module.End.iSup_maxGenEigenspace_eq_top)) and the splitting into a semisimple and a nilpotent part ([`Module.End.exists_isNilpotent_isSemisimple`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/JordanChevalley.html#Module.End.exists_isNilpotent_isSemisimple)); Schur's form is proved in this repository (`NormalForms.schur_matrix`, §3.AA).
 * **The determinant of an exponential** ([page 69](69_linear_systems_matrix_exponential.html)), $\det e^{A} = e^{\operatorname{tr}A}$: Mathlib's file on the exponential of a matrix lists it among the work to be done; it is proved in this repository for real matrices (`MatrixExp.det_exp`, §3.AB).
 * **The winding number and the residue theorem** ([page 70](70_logarithm_inverse_exponential.html), [page 39](39_residues_contours.html)), $\frac{1}{2\pi i}\oint_\gamma\frac{dz}{z - c} = n(\gamma, c)$: Mathlib has the integral around a circle and the exponential as a covering map, but no winding number of a closed plane curve and no residue theorem; the integer is proved in this repository (`Logarithm.winding_integer`, §3.AC). The logarithm of a matrix is missing as well.
+* **Mertens' theorems and the logarithmic integral** ([page 71](71_primes_logarithm_congruences.html)), $\sum_{p \le x} 1/p = \ln\ln x + M + \varepsilon(x)$ and $\operatorname{Li}(x) = \int_2^x dt/\ln t$: Mathlib has the prime number theorem and Dirichlet's theorem, but not Mertens' formulas, not the logarithmic integral with an error term, and nothing on the race between the residue classes.
 
 Mathlib keeps its own record. In the status list of the "1000+ theorems" project that ships with the installed version, the Gauss–Bonnet theorem, the residue theorem, Gauss's Theorema Egregium and Euler's polyhedron formula still have no Mathlib declaration, which is why `twelve_pentagons` takes Euler's formula as a hypothesis. The Mathlib repository also keeps wanted results that are stated but not proved (`proof_wanted`), among them the three-dimensional Poincaré conjecture, proved by Perelman ([page 08](08_perelman_poincare.html)).
 
@@ -1912,7 +1942,7 @@ example : RiemannHypothesis ↔
 
 ## 🛠️ 3. Мале теореме доказане за овај сајт
 
-Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи тридесет две кратке Lean датотеке, а све оне исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 27. децембра 2026. У супротном смеру, свака лекција овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
+Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи тридесет три кратке Lean датотеке, а све оне исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 28. децембра 2026. У супротном смеру, свака лекција овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
 
 ### А. Дванаест петоуглова и фудбалска лопта (странице 44 и 46)
 Поред теореме из §1, коришћене на [страници 44](44_mapping_sphere_s2.html) и [страници 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) проверава фудбалску лопту:
@@ -3173,6 +3203,35 @@ theorem bch_nil (a b c a' b' c' : ℝ) :
 
 > 💡 **Решен пример**: $H_{10} = \frac{7381}{2520}$ (`harmonic_ten`) лежи између $\ln 11$ и $1 + \ln 10$ (`harmonic_between`), а $0.6931 < \ln 2 < 0.6932$ (`log_two_bounds`). Провера: $\operatorname{Log}\big((-1)(-1)\big) = 0$ није $\operatorname{Log}(-1) + \operatorname{Log}(-1) = 2\pi i$ (`log_mul_fails`). Lean не доказује инваријантност броја намотаја при деформацијама, теорему о резидуумима за општу функцију, нити ишта о реду матричног логаритма (§4).
 
+### Ш. Прости бројеви, логаритам и конгруенције (страница 71)
+
+[Страница 71](71_primes_logarithm_congruences.html) броји просте бројеве логаритмом, а затим их ставља на часовник. Њена датотека је [`Primes.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Primes.lean). Овде је Mathlib испред странице: има теорему о простим бројевима ([`Nat.isEquivalent_primeCounting`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/WeakPNT.html#Nat.isEquivalent_primeCounting)) и Дирихлеову теорему ([`Nat.forall_exists_prime_gt_and_modEq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/PrimesInAP.html#Nat.forall_exists_prime_gt_and_modEq)), па их датотека понавља и доказује решене примере око њих.
+
+$$\pi(x) \sim \frac{x}{\ln x}, \qquad \psi(n) = \ln\operatorname{lcm}(1, \dots, n), \qquad g^{\,i + (p-1)} = g^{\,i} \quad (g \not\equiv 0 \bmod p)$$
+
+```lean
+theorem prime_count : π 10 = 4 ∧ π 100 = 25 ∧ π 1000 = 168 := by decide +kernel
+
+theorem prime_number_theorem :
+    (fun x : ℝ => (π ⌊x⌋₊ : ℝ)) ~[atTop] (fun x => x / Real.log x) :=
+  Nat.isEquivalent_primeCounting
+
+theorem psi_is_log (n : ℕ) : ψ n = Real.log (lcmUpto n) := psi_eq_log_lcmUpto n
+
+theorem index_law {p : ℕ} [Fact p.Prime] {g : ZMod p} (hg : g ≠ 0) (i j : ℕ) :
+    g ^ (i + j) = g ^ i * g ^ j ∧ g ^ (i + (p - 1)) = g ^ i
+
+theorem prime_in_unit_class {p q : ℕ} (hp : p.Prime) (h : ¬ p ∣ q) : (p % q).Coprime q
+
+theorem dirichlet (n : ℕ) {q a : ℕ} (hq : q ≠ 0) (h : a.Coprime q) :
+    ∃ p > n, p.Prime ∧ p ≡ a [MOD q] :=
+  Nat.forall_exists_prime_gt_and_modEq n hq h
+```
+
+`prime_number_theorem`, `pnt_chebyshev`, `dirichlet` и `pnt_progressions` су теореме Mathlib-а под именима са странице, а то су и `euler`, `fermat`, `wilson`, `chinese`, `primitive_root_exists` и `two_squares`. Сопствени докази датотеке су `index_law` (индекс је логаритам познат до на умношке од $p - 1$, као што је комплексни логаритам из `Logarithm.all_logarithms` познат до на умношке од $2\pi i$), `prime_in_unit_class` (прост број који не дели $q$ лежи у једној од $\varphi(q)$ класа јединица), `not_two_squares`, и сваки решен пример: `euclid_number`, `lcm_ten`, `inverse_by_euclid`, `seven_pow_hundred`, `fermat_converse_fails`, `sunzi`, `machine_inverse`, `powers_of_three`, `decimal_period`, `key_exchange` и `primes_mod_four`.
+
+> 💡 **Решен пример**: $\operatorname{lcm}(1, \dots, 10) = 2520$ (`lcm_ten`), па је $\psi(10) = \ln 2520$ (`psi_is_log`); исти $2520$ је именилац броја $H_{10}$ у `Logarithm.harmonic_ten`. Провера: до $100$ има $11$ простих бројева облика $4k + 1$ и $13$ облика $4k + 3$ (`primes_mod_four`), а $11 + 13 + 1 = 25$ са простим бројем $2$ (`prime_count`). Lean не проверава бројеве после $1000$, интегрални логаритам, Мертенсове формуле ни трку по модулу $4$: ти бројеви потичу из сита у скрипти за слике.
+
 
 ---
 
@@ -3204,6 +3263,7 @@ theorem bch_nil (a b c a' b' c' : ℝ) :
 * **Жорданова нормална форма и Шурова троугаона форма** ([страница 68](68_normal_forms_jordan_schur.html)), $A = PJP^{-1}$ и $A = UTU^{*}$: на уопштеним сопственим потпросторима ([`Module.End.iSup_maxGenEigenspace_eq_top`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Eigenspace/Triangularizable.html#Module.End.iSup_maxGenEigenspace_eq_top)) и разлагању на полупрост и нилпотентан део ([`Module.End.exists_isNilpotent_isSemisimple`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/JordanChevalley.html#Module.End.exists_isNilpotent_isSemisimple)); Шурова форма је доказана у овом репозиторијуму (`NormalForms.schur_matrix`, §3.Ц).
 * **Детерминанта експонента** ([страница 69](69_linear_systems_matrix_exponential.html)), $\det e^{A} = e^{\operatorname{tr}A}$: Mathlib-ова датотека о експоненту матрице наводи је међу пословима које треба урадити; у овом репозиторијуму је доказана за реалне матрице (`MatrixExp.det_exp`, §3.Ч).
 * **Број намотаја и теорема о резидуумима** ([страница 70](70_logarithm_inverse_exponential.html), [страница 39](39_residues_contours.html)), $\frac{1}{2\pi i}\oint_\gamma\frac{dz}{z - c} = n(\gamma, c)$: Mathlib има интеграл око круга и експонент као наткривање, али нема број намотаја затворене равне криве ни теорему о резидуумима; цео број је доказан у овом репозиторијуму (`Logarithm.winding_integer`, §3.Џ). Недостаје и логаритам матрице.
+* **Мертенсове теореме и интегрални логаритам** ([страница 71](71_primes_logarithm_congruences.html)), $\sum_{p \le x} 1/p = \ln\ln x + M + \varepsilon(x)$ и $\operatorname{Li}(x) = \int_2^x dt/\ln t$: Mathlib има теорему о простим бројевима и Дирихлеову теорему, али нема Мертенсове формуле, интегрални логаритам са оценом грешке, нити ишта о трци између класа остатака.
 
 Mathlib води и сопствену евиденцију. На списку стања пројекта „1000+ теорема“ који долази уз инсталирану верзију, Гаус–Бонеова теорема, теорема о резидуумима, Гаусова Theorema Egregium и Ојлерова формула за полиедре још немају декларацију у Mathlib-у, па зато `twelve_pentagons` узима Ојлерову формулу као хипотезу. Репозиторијум Mathlib-а чува и тражене резултате који су исказани, али нису доказани (`proof_wanted`), међу њима тродимензионалну Поенкареову (Poincaré) хипотезу, коју је доказао Перелман (Perelman) ([страница 08](08_perelman_poincare.html)).
 

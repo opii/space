@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Primes, the Logarithm and Congruences — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="71_primes_logarithm_congruences.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🔢 Primes, the Logarithm and Congruences
+
+> 🧭 **[The Variational and Spectral Toolkit](index.html#ch-toolkit)** — the logarithm as the curve the primes follow, arithmetic on a clock, and the fair division of the primes among the residues.
+
+[Page 70](70_logarithm_inverse_exponential.html) defined the logarithm as the area under $1/t$. This page shows where the same function turns up without being asked: it measures how thin the primes are among the natural numbers. Then the numbers are wound onto a clock of $n$ hours, where the exponential becomes periodic and its inverse, the index, is a logarithm with finitely many values. At the end the two threads meet: the primes fall on the hours of the clock in equal shares.
+
+## 🧰 0. Math You Will Meet Here
+* **The logarithm** $\ln x = \int_1^x dt/t$ and the harmonic sum $H_n \approx \ln n + \gamma$ ([page 70](70_logarithm_inverse_exponential.html)).
+* **Asymptotic equality**: $f(x) \sim g(x)$ means $f(x)/g(x) \to 1$ as $x \to \infty$.
+* **Divisibility**: $d \mid n$ means $n = dk$ for an integer $k$; $\gcd(a, n)$ is the greatest common divisor.
+* **A quotient**: the circle is the line with the points $x$ and $x + 2\pi$ glued ([page 10](10_topological_gluing.html)); a clock is the integers with $k$ and $k + n$ glued.
+* **The zeta function** $\zeta(s) = \sum n^{-s}$ and its product over the primes ([page 40](40_riemann_zeta.html)).
+
+---
+
+## 🧱 1. The Primes
+
+### A. The Atoms of Multiplication
+A natural number $p > 1$ is **prime** if its only divisors are $1$ and $p$. The fundamental theorem of arithmetic says that every natural number $n > 1$ is a product of primes in exactly one way, up to the order of the factors:
+
+$$n = p_1^{a_1}\,p_2^{a_2}\cdots p_k^{a_k}, \qquad p_1 < p_2 < \dots < p_k, \quad a_i \ge 1$$
+
+For example $2520 = 2^3\cdot 3^2\cdot 5\cdot 7$ (`Primes.factor_2520`; the general statement is `Primes.factorization`). Addition builds every number from one atom, the number $1$. Multiplication needs infinitely many atoms, and the question of this page is how they are spread.
+
+### B. They Never Stop
+**Euclid's argument.** Take any finite list of primes $p_1, \dots, p_k$ and form
+
+$$N = p_1\,p_2\cdots p_k + 1$$
+
+Each $p_i$ leaves the remainder $1$ when it divides $N$, so no prime of the list divides $N$. But $N > 1$ has some prime factor, and that factor is new. Hence no finite list holds all the primes (`Primes.primes_unbounded`).
+
+> 💡 **Worked example**: The primes up to $13$ give $N = 2\cdot 3\cdot 5\cdot 7\cdot 11\cdot 13 + 1 = 30031$. This $N$ is not prime: $30031 = 59\cdot 509$ (`Primes.euclid_number`). **Sanity check**: the argument never claimed that $N$ is prime, only that its prime factors, here $59$ and $509$, are missing from the list.
+
+### C. The Sieve
+To list the primes up to $x$, write the numbers $2, \dots, x$ and cross out the multiples of each prime $p \le \sqrt{x}$, starting from $p^2$. What remains is prime, because a composite number $n \le x$ has a prime factor at most $\sqrt{n}$. This is the **sieve of Eratosthenes**. For $x = 100$ the primes $2, 3, 5, 7$ do all the work and $25$ numbers survive. Let $\pi(x)$ be the number of primes $p \le x$. Then
+
+$$\pi(10) = 4, \qquad \pi(100) = 25, \qquad \pi(1000) = 168$$
+
+(`Primes.prime_count`). The script of this page sieves up to $10^8$ in about a second; every count below comes from it.
+
+---
+
+## 📈 2. The Curve the Primes Follow
+
+### A. A Density That Is a Logarithm
+Single primes look irregular; their count does not. In a letter to Encke of 24 December 1849, Gauss wrote that as a boy, in 1792 or 1793, he had counted primes in blocks of a thousand and seen that near $x$ about one number in $\ln x$ is prime. A density of $1/\ln t$ adds up to the **logarithmic integral**
+
+$$\pi(x) \approx \operatorname{Li}(x) = \int_2^x \frac{dt}{\ln t}$$
+
+Legendre published a formula of the form $x/(A\ln x + B)$ in 1798, and in 1808 the version $x/(\ln x - 1.08366)$.
+
+> 💡 **Worked example**: Near a million, $\ln 10^6 = 13.816$, so about one number in $14$ should be prime and the thousand numbers from $10^6$ to $10^6 + 1000$ should hold about $1000/13.816 = 72.4$ primes. **Sanity check**: the sieve finds $75$.
+
+> 💡 **Intuition**: Why a logarithm? A number near $x$ is prime if no prime $p \le \sqrt{x}$ divides it, and a prime $p$ divides one number in $p$. Each new prime removes the fraction $1/p$ of what is left, and by §2.D the surviving fraction shrinks like $1/\ln x$. The shape of this guess is right; its constant is not, as §2.D shows.
+
+### B. The Prime Number Theorem
+**Theorem (Hadamard; de la Vallée Poussin, 1896, independently).** The number of primes up to $x$ satisfies
+
+$$\lim_{x \to \infty} \frac{\pi(x)\,\ln x}{x} = 1 \quad\iff\quad \pi(x) \sim \frac{x}{\ln x} \sim \operatorname{Li}(x)$$
+
+Mathlib has this theorem; our file restates it as `Primes.prime_number_theorem`. The two curves are asymptotically equal because integration by parts gives $\operatorname{Li}(x) = x/\ln x + \int_2^x dt/\ln^2 t$ up to a constant, and the last integral is smaller by a factor of $\ln x$. In numbers they differ a great deal:
+
+| $x$ | $\pi(x)$ | $x/\ln x$ | $\operatorname{Li}(x)$ | $\pi(x)\big/\tfrac{x}{\ln x}$ | $\pi(x)/\operatorname{Li}(x)$ |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| $10^2$ | $25$ | $22$ | $29$ | $1.151$ | $0.860$ |
+| $10^4$ | $1229$ | $1086$ | $1245$ | $1.132$ | $0.987$ |
+| $10^6$ | $78498$ | $72382$ | $78627$ | $1.084$ | $0.9984$ |
+| $10^8$ | $5761455$ | $5428681$ | $5762208$ | $1.061$ | $0.99987$ |
+
+The ratio to $x/\ln x$ creeps towards $1$ at the speed of $1/\ln x$; Gauss's integral is right to four digits at $10^8$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="32.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">The primes up to 100 and the two curves</text>
+  <path d="M 56.00 276.00 L 508.00 276.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 56.00 276.00 L 56.00 54.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 144.80 276.00 L 144.80 280.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="144.8" y="294.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">20</text>
+  <path d="M 233.60 276.00 L 233.60 280.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="233.6" y="294.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">40</text>
+  <path d="M 322.40 276.00 L 322.40 280.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="322.4" y="294.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">60</text>
+  <path d="M 411.20 276.00 L 411.20 280.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="411.2" y="294.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">80</text>
+  <path d="M 500.00 276.00 L 500.00 280.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="500.0" y="294.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">100</text>
+  <path d="M 52.00 240.33 L 56.00 240.33" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 56.00 240.33 L 500.00 240.33" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="244.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">5</text>
+  <path d="M 52.00 204.67 L 56.00 204.67" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 56.00 204.67 L 500.00 204.67" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="208.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">10</text>
+  <path d="M 52.00 169.00 L 56.00 169.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 56.00 169.00 L 500.00 169.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="173.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">15</text>
+  <path d="M 52.00 133.33 L 56.00 133.33" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 56.00 133.33 L 500.00 133.33" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="137.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">20</text>
+  <path d="M 52.00 97.67 L 56.00 97.67" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 56.00 97.67 L 500.00 97.67" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="101.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">25</text>
+  <path d="M 52.00 62.00 L 56.00 62.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 56.00 62.00 L 500.00 62.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="66.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">30</text>
+  <text x="514.0" y="280.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">x</text>
+  <path d="M 75.03 254.99 L 76.48 254.48 L 77.93 253.94 L 79.38 253.39 L 80.83 252.82 L 82.28 252.25 L 83.74 251.68 L 85.19 251.10 L 86.64 250.52 L 88.09 249.94 L 89.54 249.35 L 90.99 248.77 L 92.44 248.19 L 93.89 247.61 L 95.34 247.03 L 96.79 246.45 L 98.24 245.88 L 99.69 245.30 L 101.14 244.73 L 102.59 244.16 L 104.04 243.59 L 105.49 243.02 L 106.94 242.46 L 108.39 241.90 L 109.84 241.33 L 111.29 240.78 L 112.74 240.22 L 114.19 239.67 L 115.64 239.11 L 117.09 238.56 L 118.54 238.01 L 120.00 237.47 L 121.45 236.92 L 122.90 236.38 L 124.35 235.84 L 125.80 235.30 L 127.25 234.76 L 128.70 234.22 L 130.15 233.69 L 131.60 233.15 L 133.05 232.62 L 134.50 232.09 L 135.95 231.57 L 137.40 231.04 L 138.85 230.51 L 140.30 229.99 L 141.75 229.47 L 143.20 228.95 L 144.65 228.43 L 146.10 227.91 L 147.55 227.40 L 149.00 226.88 L 150.45 226.37 L 151.90 225.86 L 153.35 225.34 L 154.80 224.83 L 156.26 224.33 L 157.71 223.82 L 159.16 223.31 L 160.61 222.81 L 162.06 222.30 L 163.51 221.80 L 164.96 221.30 L 166.41 220.80 L 167.86 220.30 L 169.31 219.80 L 170.76 219.31 L 172.21 218.81 L 173.66 218.32 L 175.11 217.82 L 176.56 217.33 L 178.01 216.84 L 179.46 216.35 L 180.91 215.86 L 182.36 215.37 L 183.81 214.88 L 185.26 214.40 L 186.71 213.91 L 188.16 213.43 L 189.61 212.94 L 191.06 212.46 L 192.52 211.98 L 193.97 211.50 L 195.42 211.02 L 196.87 210.54 L 198.32 210.06 L 199.77 209.58 L 201.22 209.10 L 202.67 208.63 L 204.12 208.15 L 205.57 207.68 L 207.02 207.20 L 208.47 206.73 L 209.92 206.26 L 211.37 205.79 L 212.82 205.32 L 214.27 204.85 L 215.72 204.38 L 217.17 203.91 L 218.62 203.44 L 220.07 202.97 L 221.52 202.51 L 222.97 202.04 L 224.42 201.58 L 225.87 201.11 L 227.32 200.65 L 228.78 200.19 L 230.23 199.72 L 231.68 199.26 L 233.13 198.80 L 234.58 198.34 L 236.03 197.88 L 237.48 197.42 L 238.93 196.96 L 240.38 196.51 L 241.83 196.05 L 243.28 195.59 L 244.73 195.14 L 246.18 194.68 L 247.63 194.23 L 249.08 193.77 L 250.53 193.32 L 251.98 192.86 L 253.43 192.41 L 254.88 191.96 L 256.33 191.51 L 257.78 191.06 L 259.23 190.61 L 260.68 190.16 L 262.13 189.71 L 263.58 189.26 L 265.04 188.81 L 266.49 188.36 L 267.94 187.92 L 269.39 187.47 L 270.84 187.02 L 272.29 186.58 L 273.74 186.13 L 275.19 185.69 L 276.64 185.24 L 278.09 184.80 L 279.54 184.36 L 280.99 183.92 L 282.44 183.47 L 283.89 183.03 L 285.34 182.59 L 286.79 182.15 L 288.24 181.71 L 289.69 181.27 L 291.14 180.83 L 292.59 180.39 L 294.04 179.95 L 295.49 179.51 L 296.94 179.08 L 298.39 178.64 L 299.84 178.20 L 301.30 177.77 L 302.75 177.33 L 304.20 176.90 L 305.65 176.46 L 307.10 176.03 L 308.55 175.59 L 310.00 175.16 L 311.45 174.72 L 312.90 174.29 L 314.35 173.86 L 315.80 173.43 L 317.25 173.00 L 318.70 172.56 L 320.15 172.13 L 321.60 171.70 L 323.05 171.27 L 324.50 170.84 L 325.95 170.41 L 327.40 169.98 L 328.85 169.56 L 330.30 169.13 L 331.75 168.70 L 333.20 168.27 L 334.65 167.84 L 336.10 167.42 L 337.56 166.99 L 339.01 166.57 L 340.46 166.14 L 341.91 165.71 L 343.36 165.29 L 344.81 164.87 L 346.26 164.44 L 347.71 164.02 L 349.16 163.59 L 350.61 163.17 L 352.06 162.75 L 353.51 162.32 L 354.96 161.90 L 356.41 161.48 L 357.86 161.06 L 359.31 160.64 L 360.76 160.22 L 362.21 159.80 L 363.66 159.38 L 365.11 158.96 L 366.56 158.54 L 368.01 158.12 L 369.46 157.70 L 370.91 157.28 L 372.36 156.86 L 373.82 156.44 L 375.27 156.03 L 376.72 155.61 L 378.17 155.19 L 379.62 154.77 L 381.07 154.36 L 382.52 153.94 L 383.97 153.53 L 385.42 153.11 L 386.87 152.70 L 388.32 152.28 L 389.77 151.87 L 391.22 151.45 L 392.67 151.04 L 394.12 150.62 L 395.57 150.21 L 397.02 149.80 L 398.47 149.38 L 399.92 148.97 L 401.37 148.56 L 402.82 148.15 L 404.27 147.73 L 405.72 147.32 L 407.17 146.91 L 408.62 146.50 L 410.08 146.09 L 411.53 145.68 L 412.98 145.27 L 414.43 144.86 L 415.88 144.45 L 417.33 144.04 L 418.78 143.63 L 420.23 143.22 L 421.68 142.81 L 423.13 142.40 L 424.58 142.00 L 426.03 141.59 L 427.48 141.18 L 428.93 140.77 L 430.38 140.37 L 431.83 139.96 L 433.28 139.55 L 434.73 139.15 L 436.18 138.74 L 437.63 138.33 L 439.08 137.93 L 440.53 137.52 L 441.98 137.12 L 443.43 136.71 L 444.88 136.31 L 446.34 135.90 L 447.79 135.50 L 449.24 135.10 L 450.69 134.69 L 452.14 134.29 L 453.59 133.89 L 455.04 133.48 L 456.49 133.08 L 457.94 132.68 L 459.39 132.28 L 460.84 131.87 L 462.29 131.47 L 463.74 131.07 L 465.19 130.67 L 466.64 130.27 L 468.09 129.87 L 469.54 129.47 L 470.99 129.07 L 472.44 128.67 L 473.89 128.27 L 475.34 127.87 L 476.79 127.47 L 478.24 127.07 L 479.69 126.67 L 481.14 126.27 L 482.60 125.87 L 484.05 125.47 L 485.50 125.07 L 486.95 124.68 L 488.40 124.28 L 489.85 123.88 L 491.30 123.48 L 492.75 123.08 L 494.20 122.69 L 495.65 122.29 L 497.10 121.89 L 498.55 121.50 L 500.00 121.10" fill="none" stroke="#f472b6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 64.88 276.00 L 66.33 272.97 L 67.78 270.41 L 69.23 268.15 L 70.68 266.12 L 72.13 264.24 L 73.58 262.49 L 75.03 260.85 L 76.48 259.29 L 77.93 257.80 L 79.38 256.37 L 80.83 254.99 L 82.28 253.66 L 83.74 252.37 L 85.19 251.11 L 86.64 249.89 L 88.09 248.70 L 89.54 247.53 L 90.99 246.39 L 92.44 245.27 L 93.89 244.18 L 95.34 243.10 L 96.79 242.04 L 98.24 241.00 L 99.69 239.97 L 101.14 238.96 L 102.59 237.96 L 104.04 236.98 L 105.49 236.00 L 106.94 235.04 L 108.39 234.09 L 109.84 233.16 L 111.29 232.23 L 112.74 231.31 L 114.19 230.40 L 115.64 229.50 L 117.09 228.60 L 118.54 227.72 L 120.00 226.84 L 121.45 225.97 L 122.90 225.11 L 124.35 224.25 L 125.80 223.40 L 127.25 222.56 L 128.70 221.72 L 130.15 220.89 L 131.60 220.07 L 133.05 219.25 L 134.50 218.44 L 135.95 217.63 L 137.40 216.82 L 138.85 216.03 L 140.30 215.23 L 141.75 214.44 L 143.20 213.66 L 144.65 212.88 L 146.10 212.10 L 147.55 211.33 L 149.00 210.56 L 150.45 209.80 L 151.90 209.04 L 153.35 208.28 L 154.80 207.53 L 156.26 206.78 L 157.71 206.03 L 159.16 205.29 L 160.61 204.55 L 162.06 203.81 L 163.51 203.08 L 164.96 202.35 L 166.41 201.63 L 167.86 200.90 L 169.31 200.18 L 170.76 199.46 L 172.21 198.75 L 173.66 198.04 L 175.11 197.33 L 176.56 196.62 L 178.01 195.91 L 179.46 195.21 L 180.91 194.51 L 182.36 193.82 L 183.81 193.12 L 185.26 192.43 L 186.71 191.74 L 188.16 191.05 L 189.61 190.37 L 191.06 189.68 L 192.52 189.00 L 193.97 188.32 L 195.42 187.64 L 196.87 186.97 L 198.32 186.30 L 199.77 185.63 L 201.22 184.96 L 202.67 184.29 L 204.12 183.62 L 205.57 182.96 L 207.02 182.30 L 208.47 181.64 L 209.92 180.98 L 211.37 180.32 L 212.82 179.67 L 214.27 179.02 L 215.72 178.37 L 217.17 177.72 L 218.62 177.07 L 220.07 176.42 L 221.52 175.78 L 222.97 175.13 L 224.42 174.49 L 225.87 173.85 L 227.32 173.21 L 228.78 172.58 L 230.23 171.94 L 231.68 171.31 L 233.13 170.67 L 234.58 170.04 L 236.03 169.41 L 237.48 168.78 L 238.93 168.16 L 240.38 167.53 L 241.83 166.90 L 243.28 166.28 L 244.73 165.66 L 246.18 165.04 L 247.63 164.42 L 249.08 163.80 L 250.53 163.18 L 251.98 162.57 L 253.43 161.95 L 254.88 161.34 L 256.33 160.73 L 257.78 160.12 L 259.23 159.51 L 260.68 158.90 L 262.13 158.29 L 263.58 157.68 L 265.04 157.08 L 266.49 156.47 L 267.94 155.87 L 269.39 155.27 L 270.84 154.67 L 272.29 154.07 L 273.74 153.47 L 275.19 152.87 L 276.64 152.27 L 278.09 151.68 L 279.54 151.08 L 280.99 150.49 L 282.44 149.89 L 283.89 149.30 L 285.34 148.71 L 286.79 148.12 L 288.24 147.53 L 289.69 146.94 L 291.14 146.35 L 292.59 145.77 L 294.04 145.18 L 295.49 144.60 L 296.94 144.01 L 298.39 143.43 L 299.84 142.85 L 301.30 142.27 L 302.75 141.69 L 304.20 141.11 L 305.65 140.53 L 307.10 139.95 L 308.55 139.37 L 310.00 138.80 L 311.45 138.22 L 312.90 137.65 L 314.35 137.07 L 315.80 136.50 L 317.25 135.93 L 318.70 135.36 L 320.15 134.79 L 321.60 134.22 L 323.05 133.65 L 324.50 133.08 L 325.95 132.51 L 327.40 131.94 L 328.85 131.38 L 330.30 130.81 L 331.75 130.25 L 333.20 129.68 L 334.65 129.12 L 336.10 128.56 L 337.56 128.00 L 339.01 127.43 L 340.46 126.87 L 341.91 126.31 L 343.36 125.75 L 344.81 125.20 L 346.26 124.64 L 347.71 124.08 L 349.16 123.53 L 350.61 122.97 L 352.06 122.41 L 353.51 121.86 L 354.96 121.31 L 356.41 120.75 L 357.86 120.20 L 359.31 119.65 L 360.76 119.10 L 362.21 118.55 L 363.66 118.00 L 365.11 117.45 L 366.56 116.90 L 368.01 116.35 L 369.46 115.80 L 370.91 115.25 L 372.36 114.71 L 373.82 114.16 L 375.27 113.62 L 376.72 113.07 L 378.17 112.53 L 379.62 111.98 L 381.07 111.44 L 382.52 110.90 L 383.97 110.36 L 385.42 109.82 L 386.87 109.27 L 388.32 108.73 L 389.77 108.19 L 391.22 107.66 L 392.67 107.12 L 394.12 106.58 L 395.57 106.04 L 397.02 105.50 L 398.47 104.97 L 399.92 104.43 L 401.37 103.90 L 402.82 103.36 L 404.27 102.83 L 405.72 102.29 L 407.17 101.76 L 408.62 101.23 L 410.08 100.69 L 411.53 100.16 L 412.98 99.63 L 414.43 99.10 L 415.88 98.57 L 417.33 98.04 L 418.78 97.51 L 420.23 96.98 L 421.68 96.45 L 423.13 95.92 L 424.58 95.40 L 426.03 94.87 L 427.48 94.34 L 428.93 93.82 L 430.38 93.29 L 431.83 92.77 L 433.28 92.24 L 434.73 91.72 L 436.18 91.19 L 437.63 90.67 L 439.08 90.15 L 440.53 89.62 L 441.98 89.10 L 443.43 88.58 L 444.88 88.06 L 446.34 87.54 L 447.79 87.02 L 449.24 86.50 L 450.69 85.98 L 452.14 85.46 L 453.59 84.94 L 455.04 84.42 L 456.49 83.91 L 457.94 83.39 L 459.39 82.87 L 460.84 82.35 L 462.29 81.84 L 463.74 81.32 L 465.19 80.81 L 466.64 80.29 L 468.09 79.78 L 469.54 79.26 L 470.99 78.75 L 472.44 78.24 L 473.89 77.72 L 475.34 77.21 L 476.79 76.70 L 478.24 76.19 L 479.69 75.68 L 481.14 75.16 L 482.60 74.65 L 484.05 74.14 L 485.50 73.63 L 486.95 73.12 L 488.40 72.62 L 489.85 72.11 L 491.30 71.60 L 492.75 71.09 L 494.20 70.58 L 495.65 70.08 L 497.10 69.57 L 498.55 69.06 L 500.00 68.56" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 56.00 276.00 L 64.88 276.00 L 64.88 268.87 L 69.32 268.87 L 69.32 261.73 L 78.20 261.73 L 78.20 254.60 L 87.08 254.60 L 87.08 247.47 L 104.84 247.47 L 104.84 240.33 L 113.72 240.33 L 113.72 233.20 L 131.48 233.20 L 131.48 226.07 L 140.36 226.07 L 140.36 218.93 L 158.12 218.93 L 158.12 211.80 L 184.76 211.80 L 184.76 204.67 L 193.64 204.67 L 193.64 197.53 L 220.28 197.53 L 220.28 190.40 L 238.04 190.40 L 238.04 183.27 L 246.92 183.27 L 246.92 176.13 L 264.68 176.13 L 264.68 169.00 L 291.32 169.00 L 291.32 161.87 L 317.96 161.87 L 317.96 154.73 L 326.84 154.73 L 326.84 147.60 L 353.48 147.60 L 353.48 140.47 L 371.24 140.47 L 371.24 133.33 L 380.12 133.33 L 380.12 126.20 L 406.76 126.20 L 406.76 119.07 L 424.52 119.07 L 424.52 111.93 L 451.16 111.93 L 451.16 104.80 L 486.68 104.80 L 486.68 97.67 L 500.00 97.67" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="505.0" y="72.6" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11">29.1</text>
+  <text x="505.0" y="101.7" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11">25</text>
+  <text x="505.0" y="125.1" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11">21.7</text>
+  <text x="322.4" y="121.9" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="end">Li(x)</text>
+  <text x="220.3" y="175.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="end">π(x)</text>
+  <text x="366.8" y="180.5" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">x / ln x</text>
+</svg>
+</div>
+
+Read the theorem backwards and it locates the $n$-th prime: $p_n \sim n\ln n$. For $n = 1000$ this gives $6908$ against the true $p_{1000} = 7919$, a ratio of $1.146$: the same slow approach. A second consequence is that the primes have no large gaps on the logarithmic scale: for every $\varepsilon > 0$ and every large $x$ there is a prime between $x$ and $(1 + \varepsilon)x$ (`Primes.prime_in_short_interval`).
+
+### C. Chebyshev's Weights
+The count becomes simpler when each prime is weighed by its logarithm. **Chebyshev's functions** are
+
+$$\theta(x) = \sum_{p \le x} \ln p, \qquad \psi(x) = \sum_{p^k \le x} \ln p$$
+
+where the second sum runs over all prime powers $p^k \le x$ with $k \ge 1$. With them the prime number theorem loses its logarithm:
+
+$$\theta(x) \sim x, \qquad \psi(x) \sim x$$
+
+(`Primes.pnt_chebyshev`). Both functions are logarithms of products: $e^{\theta(x)}$ is the product of the primes up to $x$ (`Primes.theta_is_log`), and $e^{\psi(n)}$ is the least common multiple of $1, 2, \dots, n$ (`Primes.psi_is_log`).
+
+> 💡 **Worked example**: The least common multiple of $1, \dots, 10$ is $2^3\cdot 3^2\cdot 5\cdot 7 = 2520$ (`Primes.lcm_ten`), so $\psi(10) = \ln 2520 = 7.832$, while $\theta(10) = \ln(2\cdot 3\cdot 5\cdot 7) = \ln 210 = 5.347$. **Sanity check**: $2520$ is the denominator of the harmonic sum $H_{10} = 7381/2520$ of [page 70](70_logarithm_inverse_exponential.html), as it must be for a sum of the fractions $1/k$ with $k \le 10$. Further out, $\theta(10^6) = 998484$ and $\psi(10^6) = 999587$: both within $0.2\%$ of $10^6$.
+
+> 💡 **Intuition**: The logarithm is the exchange rate between multiplication and addition. Weigh each prime by $\ln p$ and the primes up to $x$ weigh $x$: on the additive scale the primes have density one.
+
+Chebyshev proved around 1850, by elementary means, that $\pi(x)$ stays between two constant multiples of $x/\ln x$ and that if $\pi(x)\ln x/x$ has a limit, the limit is $1$. One half of his method survives in a line: the binomial coefficient $\binom{2n}{n} < 4^n$ is divisible by every prime between $n$ and $2n$, which leads to $\theta(x) \le x\ln 4$ (`Primes.chebyshev_bound`).
+
+### D. The Sum of the Reciprocals
+Euler showed in 1737 that the sum of $1/p$ over the primes diverges (`Primes.reciprocals_diverge`), so the primes are denser than the squares, whose reciprocals have a finite sum. Mertens found in 1874 how slowly it diverges:
+
+$$\sum_{p \le x} \frac{1}{p} = \ln\ln x + M + \varepsilon(x), \qquad M = 0.2615\ldots, \quad \varepsilon(x) \to 0$$
+
+> 💡 **Worked example**: Up to $x = 10^6$ the sum of $1/p$ is $2.8873$ and $\ln\ln 10^6 = 2.6258$; the difference is $0.2615$. **Sanity check**: compare with [page 70](70_logarithm_inverse_exponential.html), where the sum of $1/n$ over all $n \le x$ is $\ln x + \gamma$. Keeping only the primes costs one more logarithm, as a density of $1/\ln t$ predicts: $\int dt/(t\ln t) = \ln\ln t$.
+
+The same paper of Mertens gives the fraction of numbers that survive the sieve by all the primes up to $x$, with Euler's constant $\gamma = 0.5772\ldots$ of page 70:
+
+$$\prod_{p \le x}\Bigl(1 - \frac{1}{p}\Bigr) \sim \frac{e^{-\gamma}}{\ln x}, \qquad e^{-\gamma} = 0.5615\ldots$$
+
+For $x = 10^6$ the product is $0.040638$ and the formula gives $0.040640$. This corrects the guess of §2.A. To decide whether a number near $x$ is prime it is enough to sieve by the primes up to $\sqrt{x}$, and the product then predicts the density $e^{-\gamma}/\ln\sqrt{x} = 1.123/\ln x$ instead of the true $1/\ln x$. Divisibility by different primes is not quite independent for numbers of a bounded size, and the difference is exactly the factor $2e^{-\gamma} = 1.123$.
+
+### E. Where the Proof Lives
+Unique factorization, written for all $n$ at once, is Euler's product $\zeta(s) = \prod_p (1 - p^{-s})^{-1}$ of [page 40](40_riemann_zeta.html). Taking its logarithm turns the product into a sum over the primes, and its logarithmic derivative is the generating series of Chebyshev's $\psi$:
+
+$$-\frac{\zeta'(s)}{\zeta(s)} = \sum_{p}\sum_{k \ge 1} \frac{\ln p}{p^{ks}}, \qquad \operatorname{Re}s > 1$$
+
+A logarithmic derivative has a simple pole at every zero and every pole of the function, and by [RP 70.1](70_logarithm_inverse_exponential.html#rp-70-1) its integral around a contour counts them. So the pole of $\zeta$ at $s = 1$ produces the main term $x$ of $\psi(x)$, and each zero of $\zeta$ produces a correction. The prime number theorem is equivalent to the statement that $\zeta$ has no zero on the line $\operatorname{Re}s = 1$; that is what Hadamard and de la Vallée Poussin proved. How small the corrections are is the Riemann hypothesis, whose status is on page 40.
+
+---
+
+## 🕰️ 3. Congruences
+
+### A. Arithmetic on a Clock
+Fix a natural number $n > 1$, the **modulus**. Two integers are **congruent modulo** $n$ if they differ by a multiple of $n$:
+
+$$a \equiv b \pmod{n} \iff n \mid a - b$$
+
+Congruent numbers are the same hour on a clock with $n$ hours. Sums and products of congruent numbers are congruent, so the $n$ classes $0, 1, \dots, n-1$ form a ring, written $\mathbb{Z}/n$. It is the quotient of the integers by the shift $k \mapsto k + n$, just as the circle is the quotient of the line by $x \mapsto x + 2\pi$. The notation and the first systematic theory are in Gauss's *Disquisitiones Arithmeticae* of 1801.
+
+### B. Division
+On a clock, division is sometimes possible. The class of $a$ has an inverse modulo $n$ exactly when $\gcd(a, n) = 1$, because **Bézout's identity** then gives integers $x$, $y$ with
+
+$$a\,x + n\,y = 1 \quad\Longrightarrow\quad a\,x \equiv 1 \pmod{n}$$
+
+The numbers $x$, $y$ come from **Euclid's algorithm**: divide with remainder until the remainder is $1$, then substitute back.
+
+> 💡 **Worked example**: The inverse of $17$ modulo $100$. Divide: $100 = 5\cdot 17 + 15$, $17 = 15 + 2$, $15 = 7\cdot 2 + 1$. Substitute back: $1 = 15 - 7\cdot 2 = 8\cdot 15 - 7\cdot 17 = 8\cdot 100 - 47\cdot 17$. So the inverse is $-47 \equiv 53$. **Sanity check**: $17\cdot 53 = 901 \equiv 1 \pmod{100}$ (`Primes.inverse_by_euclid`). A smaller case: $3\cdot 5 = 15 \equiv 1 \pmod 7$ (`Primes.inverse_example`).
+
+If $n = p$ is prime, every non-zero class is invertible and $\mathbb{Z}/p$ is a field.
+
+### C. Euler, Fermat and Wilson
+The invertible classes modulo $n$ form a group under multiplication, the **group of units**. Its size is **Euler's function**
+
+$$\varphi(n) = n\prod_{p \mid n}\Bigl(1 - \frac{1}{p}\Bigr)$$
+
+the number of $a$ in $1, \dots, n$ with $\gcd(a, n) = 1$: $\varphi(7) = 6$, $\varphi(10) = \varphi(12) = 4$, $\varphi(100) = 40$ (`Primes.totient_values`), and $\varphi(p) = p - 1$ for a prime.
+
+**Theorem (Euler; for a prime modulus $p$, Fermat).** If $\gcd(a, n) = 1$, and in particular if $p$ does not divide $a$, then
+
+$$a^{\varphi(n)} \equiv 1 \pmod{n}, \qquad a^{p-1} \equiv 1 \pmod{p}$$
+
+(`Primes.euler`, `Primes.fermat`). The proof is a counting argument: multiplication by $a$ permutes the units, so the product of all units equals the product of all units times $a^{\varphi(n)}$, and the product can be cancelled. On the clock, the powers of $a$ walk around a closed path whose length divides $\varphi(n)$.
+
+> 💡 **Worked example**: The last two digits of $7^{100}$. Since $\varphi(100) = 40$, Euler gives $7^{40} \equiv 1$; in fact already $7^4 = 2401 \equiv 1$. Hence $7^{100} = (7^4)^{25} \equiv 1 \pmod{100}$ and the digits are $01$ (`Primes.seven_pow_hundred`). **Sanity check**: the length of the path of $7$ is $4$, and $4$ divides $\varphi(100) = 40$.
+
+Fermat's congruence is a fast test that a number is not prime, but passing it proves nothing: $2^{340} \equiv 1 \pmod{341}$ although $341 = 11\cdot 31$ (`Primes.fermat_converse_fails`). **Wilson's theorem** is a true criterion, $n$ is prime exactly when $(n-1)! \equiv -1 \pmod n$ (`Primes.wilson`); for example $6! = 720 = 7\cdot 103 - 1$. It is useless for computing, since the factorial costs more than the sieve.
+
+### D. The Chinese Remainder Theorem
+**Theorem.** If $\gcd(m, n) = 1$, a class modulo $mn$ is the same thing as a pair of classes, one modulo $m$ and one modulo $n$:
+
+$$\mathbb{Z}/mn \;\cong\; \mathbb{Z}/m \times \mathbb{Z}/n, \qquad x \mapsto (x \bmod m,\; x \bmod n)$$
+
+and the map respects sums and products (`Primes.chinese`). Counting the units on both sides gives $\varphi(mn) = \varphi(m)\,\varphi(n)$, which is where the product formula for $\varphi$ comes from.
+
+> 💡 **Worked example**: The problem of the *Sunzi Suanjing*: a number leaves the remainders $2$, $3$, $2$ on division by $3$, $5$, $7$. Numbers that are $2$ modulo $3$ and modulo $7$ are $2$ modulo $21$: $2, 23, 44, \dots$; the first with remainder $3$ modulo $5$ is $23$. **Sanity check**: $23 = 7\cdot 3 + 2 = 4\cdot 5 + 3 = 3\cdot 7 + 2$, and it is the only solution below $3\cdot 5\cdot 7 = 105$ (`Primes.sunzi`).
+
+> 💡 **Intuition**: A clock of $105$ hours is three clocks of $3$, $5$ and $7$ hours running together. The three hands return to the start together only after $105$ steps.
+
+### E. The Clock Inside a Computer
+A machine integer of $64$ bits is a class modulo $2^{64}$: when a sum or a product overflows, the processor keeps the remainder, so unsigned arithmetic is arithmetic in $\mathbb{Z}/2^{64}$. The cell identifiers of the S2 library ([page 44](44_mapping_sphere_s2.html)) are such integers. By §3.B the invertible classes are the odd ones, $\varphi(2^{64}) = 2^{63}$ of them, and this is why a compiler can replace an exact division by an odd constant with one multiplication by its inverse. On a clock of $2^8 = 256$ hours, $3\cdot 171 = 513 = 2\cdot 256 + 1$, so dividing a multiple of $3$ by $3$ is multiplying by $171$: $171\cdot 12 = 2052 = 8\cdot 256 + 4$ (`Primes.machine_inverse`).
+
+---
+
+## 🔑 4. The Logarithm Modulo a Prime
+
+### A. Primitive Roots
+Let $p$ be a prime. A **primitive root** modulo $p$ is a class $g$ whose powers reach every non-zero class:
+
+$$\{\,g^1, g^2, \dots, g^{p-1}\,\} = \{\,1, 2, \dots, p-1\,\} \pmod{p}$$
+
+Gauss proved that every prime has one; in the language of groups, the units modulo $p$ form a cyclic group (`Primes.primitive_root_exists`). Modulo $7$ the powers of $3$ are
+
+| $k$ | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| $3^k \bmod 7$ | $3$ | $2$ | $6$ | $4$ | $5$ | $1$ |
+
+so $3$ is a primitive root (`Primes.powers_of_three`, `Primes.primitive_root_seven`). The class $2$ is not: $2^3 = 8 \equiv 1$, and its powers see only $1, 2, 4$ (`Primes.two_not_primitive`).
+
+> 💡 **Worked example**: The table is also the long division of $1$ by $7$. Since $10 \equiv 3 \pmod 7$, the remainders in the division are the powers of $3$: $3, 2, 6, 4, 5, 1$, and after six steps the remainder $1$ returns. So the decimal expansion of $1/7$ has the period $6$: $1/7 = 0.142857\,142857\ldots$ **Sanity check**: $10^6 - 1 = 999999 = 7\cdot 142857$ (`Primes.decimal_period`). The length of the period of $1/p$ is the length of the closed path of $10$ modulo $p$, and it is $p - 1$ exactly when $10$ is a primitive root.
+
+### B. The Index
+Read the table from the bottom row to the top and it is a table of logarithms. The **index** of $a$ to the base $g$, also called the **discrete logarithm**, is the exponent that produces $a$:
+
+$$\operatorname{ind}_g a = k \iff g^k \equiv a \pmod{p}$$
+
+Because $g^{p-1} \equiv 1$, the exponent is determined only modulo $p - 1$, and it obeys the law of the logarithm (`Primes.index_law`):
+
+$$\operatorname{ind}_g(ab) \equiv \operatorname{ind}_g a + \operatorname{ind}_g b \pmod{p-1}$$
+
+> 💡 **Intuition**: On [page 70](70_logarithm_inverse_exponential.html) the exponential $e^z$ has the period $2\pi i$, so the logarithm is defined up to multiples of $2\pi i$. Here the exponential $k \mapsto g^k$ has the period $p - 1$, so the index is defined up to multiples of $p - 1$. It is the same covering, of a circle with $p - 1$ points by the integers.
+
+> 💡 **Worked example**: Modulo $7$ with $g = 3$ the table gives $\operatorname{ind} 6 = 3$ and $\operatorname{ind} 4 = 4$. Then $\operatorname{ind}(6\cdot 4) \equiv 3 + 4 = 7 \equiv 1 \pmod 6$, so $6\cdot 4 \equiv 3^1 = 3$. **Sanity check**: $24 = 3\cdot 7 + 3$. The index also solves equations: $x^2 \equiv 2$ becomes $2\operatorname{ind}x \equiv 2 \pmod 6$, so $\operatorname{ind}x$ is $1$ or $4$ and $x$ is $3$ or $4$; indeed $9 \equiv 16 \equiv 2 \pmod 7$.
+
+### C. Easy One Way, Hard the Other
+Computing $g^k$ modulo $p$ is fast: by repeated squaring it takes about $\log_2 k$ multiplications, so an exponent of a thousand binary digits costs about a thousand steps. For the inverse problem, finding $k$ from $g^k$, no method of comparable speed is known when $p$ is large and well chosen. Software uses this gap. In the key exchange of Diffie and Hellman (1976) two parties agree in public on $p$ and $g$; each keeps a secret exponent and publishes only its power.
+
+> 💡 **Worked example**: Take $p = 23$, $g = 5$ and the secret exponents $4$ and $3$. The public numbers are $5^4 \equiv 4$ and $5^3 \equiv 10$. One side computes $10^4 \equiv 18$, the other $4^3 \equiv 18$ (`Primes.key_exchange`). **Sanity check**: both are $5^{12}$, because $(g^a)^b = (g^b)^a$; an observer who sees $4$ and $10$ must find an index to recover $18$.
+
+---
+
+## 🎯 5. Primes Among the Residues
+
+### A. Only the Units
+Put the primes on a clock with $q$ hours. A prime $p$ that does not divide $q$ can only land on an hour $a$ with $\gcd(a, q) = 1$ (`Primes.prime_in_unit_class`), because a common divisor of $a$ and $q$ would divide $p$. So all the primes, except the finitely many that divide $q$, share $\varphi(q)$ classes. For $q = 10$ this is a familiar fact: a prime larger than $5$ ends in $1$, $3$, $7$ or $9$.
+
+### B. Dirichlet's Theorem and the Fair Share
+**Theorem (Dirichlet, 1837).** If $\gcd(a, q) = 1$, there are infinitely many primes $p \equiv a \pmod q$ (`Primes.dirichlet`).
+
+Let $\pi(x; q, a)$ be the number of primes $p \le x$ with $p \equiv a \pmod q$. The prime number theorem for progressions (de la Vallée Poussin) says that each of the $\varphi(q)$ classes receives the same share:
+
+$$\pi(x; q, a) \sim \frac{1}{\varphi(q)}\,\frac{x}{\ln x}, \qquad \gcd(a, q) = 1$$
+
+(`Primes.pnt_progressions`, Mathlib's theorem). The sieve confirms it for the last digit:
+
+| Primes up to | end in $1$ | end in $3$ | end in $7$ | end in $9$ |
+| :--- | :--- | :--- | :--- | :--- |
+| $10^2$ | $5$ | $7$ | $6$ | $5$ |
+| $10^6$ | $19617$ | $19665$ | $19621$ | $19593$ |
+| $10^8$ | $1440298$ | $1440474$ | $1440495$ | $1440186$ |
+
+At $10^8$ the four shares agree to four digits. **The method**, named after Dirichlet: split the classes modulo $q$ by the **characters** of the group of units, the homomorphisms $\chi$ from the units to the unit circle. This is Fourier analysis on a finite group. Each character has its own series $L(s, \chi) = \sum \chi(n)\,n^{-s}$ with an Euler product, and the theorem follows once $L(1, \chi) \ne 0$ for every character except the trivial one.
+
+### C. The Race Modulo 4
+Equal shares in the limit do not mean a tie along the way. Up to $100$ there are $11$ primes of the form $4k + 1$ and $13$ of the form $4k + 3$ (`Primes.primes_mod_four`); up to $10^8$ the counts are $2880504$ and $2880950$. Chebyshev remarked in a letter to Fuss in 1853 that the class $3$ seems to stay ahead.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="32.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">The race modulo 4: π(x; 4, 3) − π(x; 4, 1)</text>
+  <path d="M 56.00 250.00 L 508.00 250.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 56.00 260.44 L 56.00 54.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 130.00 250.00 L 130.00 254.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="130.0" y="280.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">5000</text>
+  <path d="M 204.00 250.00 L 204.00 254.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="204.0" y="280.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">10000</text>
+  <path d="M 278.00 250.00 L 278.00 254.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="278.0" y="280.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">15000</text>
+  <path d="M 352.00 250.00 L 352.00 254.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="352.0" y="280.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">20000</text>
+  <path d="M 426.00 250.00 L 426.00 254.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="426.0" y="280.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">25000</text>
+  <path d="M 500.00 250.00 L 500.00 254.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="500.0" y="280.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">30000</text>
+  <path d="M 56.00 208.22 L 500.00 208.22" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="212.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">10</text>
+  <path d="M 56.00 166.44 L 500.00 166.44" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="170.4" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">20</text>
+  <path d="M 56.00 124.67 L 500.00 124.67" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="128.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">30</text>
+  <path d="M 56.00 82.89 L 500.00 82.89" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="86.9" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">40</text>
+  <text x="48.0" y="254.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0</text>
+  <text x="514.0" y="254.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">x</text>
+  <path d="M 56.5 250 L 56.5 241.6 L 57.5 241.6 L 57.5 245.8 L 57.5 233.3 L 57.5 237.5 L 58.5 237.5 L 58.5 241.6 L 58.5 233.3 L 58.5 237.5 L 59.5 237.5 L 59.5 224.9 L 59.5 233.3 L 60.5 233.3 L 60.5 237.5 L 60.5 229.1 L 60.5 237.5 L 61.5 237.5 L 61.5 241.6 L 61.5 229.1 L 61.5 241.6 L 62.5 241.6 L 62.5 250 L 62.5 237.5 L 62.5 241.6 L 63.5 241.6 L 63.5 220.8 L 63.5 224.9 L 64.5 224.9 L 64.5 229.1 L 64.5 224.9 L 65.5 224.9 L 65.5 233.3 L 65.5 220.8 L 65.5 229.1 L 66.5 229.1 L 66.5 233.3 L 66.5 220.8 L 67.5 220.8 L 67.5 237.5 L 67.5 216.6 L 67.5 237.5 L 68.5 237.5 L 68.5 229.1 L 68.5 233.3 L 69.5 233.3 L 69.5 237.5 L 69.5 216.6 L 69.5 229.1 L 70.5 229.1 L 70.5 216.6 L 70.5 229.1 L 71.5 229.1 L 71.5 224.9 L 71.5 229.1 L 72.5 229.1 L 72.5 233.3 L 72.5 220.8 L 72.5 233.3 L 73.5 233.3 L 73.5 237.5 L 73.5 224.9 L 73.5 237.5 L 74.5 237.5 L 74.5 245.8 L 74.5 237.5 L 75.5 237.5 L 75.5 245.8 L 75.5 233.3 L 76.5 233.3 L 76.5 241.6 L 76.5 233.3 L 76.5 241.6 L 77.5 241.6 L 77.5 224.9 L 78.5 224.9 L 78.5 229.1 L 78.5 208.2 L 78.5 216.6 L 79.5 216.6 L 79.5 195.7 L 79.5 208.2 L 80.5 208.2 L 80.5 212.4 L 80.5 204 L 80.5 208.2 L 81.5 208.2 L 81.5 224.9 L 81.5 208.2 L 81.5 224.9 L 82.5 224.9 L 82.5 216.6 L 83.5 216.6 L 83.5 204 L 83.5 212.4 L 84.5 212.4 L 84.5 220.8 L 84.5 212.4 L 84.5 216.6 L 85.5 216.6 L 85.5 220.8 L 85.5 208.2 L 86.5 208.2 L 86.5 216.6 L 86.5 208.2 L 86.5 212.4 L 87.5 212.4 L 87.5 220.8 L 87.5 204 L 87.5 220.8 L 88.5 220.8 L 88.5 208.2 L 88.5 216.6 L 89.5 216.6 L 89.5 220.8 L 89.5 204 L 89.5 220.8 L 90.5 220.8 L 90.5 224.9 L 90.5 216.6 L 90.5 220.8 L 91.5 220.8 L 91.5 229.1 L 91.5 216.6 L 91.5 220.8 L 92.5 220.8 L 92.5 229.1 L 92.5 216.6 L 92.5 224.9 L 93.5 224.9 L 93.5 212.4 L 93.5 216.6 L 94.5 216.6 L 94.5 229.1 L 94.5 208.2 L 94.5 229.1 L 95.5 229.1 L 95.5 212.4 L 95.5 216.6 L 96.5 216.6 L 96.5 220.8 L 96.5 208.2 L 96.5 216.6 L 97.5 216.6 L 97.5 229.1 L 97.5 216.6 L 97.5 229.1 L 98.5 229.1 L 98.5 220.8 L 99.5 220.8 L 99.5 229.1 L 99.5 220.8 L 99.5 224.9 L 100.5 224.9 L 100.5 212.4 L 100.5 216.6 L 101.5 216.6 L 101.5 229.1 L 101.5 216.6 L 101.5 220.8 L 102.5 220.8 L 102.5 229.1 L 102.5 220.8 L 102.5 224.9 L 103.5 224.9 L 103.5 233.3 L 103.5 216.6 L 103.5 233.3 L 104.5 233.3 L 104.5 237.5 L 104.5 224.9 L 105.5 224.9 L 105.5 229.1 L 105.5 208.2 L 105.5 212.4 L 106.5 212.4 L 106.5 216.6 L 106.5 208.2 L 106.5 216.6 L 107.5 216.6 L 107.5 229.1 L 107.5 212.4 L 108.5 212.4 L 108.5 220.8 L 108.5 212.4 L 108.5 216.6 L 109.5 216.6 L 109.5 220.8 L 109.5 212.4 L 110.5 212.4 L 110.5 220.8 L 110.5 204 L 110.5 220.8 L 111.5 220.8 L 111.5 212.4 L 112.5 212.4 L 112.5 220.8 L 112.5 212.4 L 113.5 212.4 L 113.5 224.9 L 113.5 212.4 L 113.5 220.8 L 114.5 220.8 L 114.5 199.9 L 115.5 199.9 L 115.5 208.2 L 115.5 199.9 L 116.5 199.9 L 116.5 208.2 L 116.5 195.7 L 117.5 195.7 L 117.5 204 L 117.5 191.5 L 117.5 204 L 118.5 204 L 118.5 208.2 L 118.5 204 L 118.5 208.2 L 119.5 208.2 L 119.5 212.4 L 119.5 204 L 119.5 212.4 L 120.5 212.4 L 120.5 216.6 L 120.5 208.2 L 120.5 212.4 L 121.5 212.4 L 121.5 224.9 L 121.5 212.4 L 121.5 220.8 L 122.5 220.8 L 122.5 224.9 L 122.5 216.6 L 123.5 216.6 L 123.5 220.8 L 123.5 208.2 L 124.5 208.2 L 124.5 216.6 L 124.5 208.2 L 124.5 212.4 L 125.5 212.4 L 125.5 199.9 L 125.5 204 L 126.5 204 L 126.5 208.2 L 126.5 191.5 L 126.5 199.9 L 127.5 199.9 L 127.5 208.2 L 127.5 195.7 L 127.5 208.2 L 128.5 208.2 L 128.5 212.4 L 128.5 204 L 129.5 204 L 129.5 212.4 L 129.5 204 L 129.5 208.2 L 130.5 208.2 L 130.5 191.5 L 131.5 191.5 L 131.5 199.9 L 131.5 191.5 L 132.5 191.5 L 132.5 179 L 132.5 187.3 L 133.5 187.3 L 133.5 195.7 L 133.5 183.2 L 133.5 195.7 L 134.5 195.7 L 134.5 204 L 134.5 195.7 L 134.5 204 L 135.5 204 L 135.5 195.7 L 136.5 195.7 L 136.5 199.9 L 136.5 191.5 L 136.5 195.7 L 137.5 195.7 L 137.5 199.9 L 137.5 179 L 138.5 179 L 138.5 191.5 L 138.5 179 L 138.5 187.3 L 139.5 187.3 L 139.5 174.8 L 139.5 183.2 L 140.5 183.2 L 140.5 199.9 L 140.5 179 L 140.5 195.7 L 141.5 195.7 L 141.5 199.9 L 141.5 187.3 L 142.5 187.3 L 142.5 195.7 L 142.5 183.2 L 142.5 191.5 L 143.5 191.5 L 143.5 195.7 L 143.5 179 L 144.5 179 L 144.5 187.3 L 144.5 174.8 L 145.5 174.8 L 145.5 183.2 L 145.5 174.8 L 146.5 174.8 L 146.5 187.3 L 146.5 174.8 L 146.5 183.2 L 147.5 183.2 L 147.5 170.6 L 148.5 170.6 L 148.5 183.2 L 148.5 170.6 L 148.5 183.2 L 149.5 183.2 L 149.5 174.8 L 149.5 179 L 150.5 179 L 150.5 187.3 L 150.5 179 L 150.5 187.3 L 151.5 187.3 L 151.5 199.9 L 151.5 187.3 L 151.5 199.9 L 152.5 199.9 L 152.5 204 L 152.5 195.7 L 152.5 199.9 L 153.5 199.9 L 153.5 204 L 153.5 191.5 L 154.5 191.5 L 154.5 204 L 154.5 191.5 L 154.5 204 L 155.5 204 L 155.5 208.2 L 155.5 199.9 L 155.5 208.2 L 156.5 208.2 L 156.5 212.4 L 156.5 199.9 L 157.5 199.9 L 157.5 212.4 L 157.5 195.7 L 157.5 204 L 158.5 204 L 158.5 191.5 L 159.5 191.5 L 159.5 195.7 L 159.5 183.2 L 159.5 187.3 L 160.5 187.3 L 160.5 179 L 160.5 183.2 L 161.5 183.2 L 161.5 187.3 L 161.5 179 L 162.5 179 L 162.5 183.2 L 162.5 174.8 L 162.5 179 L 163.5 179 L 163.5 183.2 L 163.5 174.8 L 163.5 179 L 164.5 179 L 164.5 187.3 L 164.5 174.8 L 164.5 183.2 L 165.5 183.2 L 165.5 191.5 L 165.5 183.2 L 165.5 191.5 L 166.5 191.5 L 166.5 199.9 L 166.5 191.5 L 166.5 195.7 L 167.5 195.7 L 167.5 204 L 167.5 191.5 L 167.5 204 L 168.5 204 L 168.5 212.4 L 168.5 199.9 L 168.5 204 L 169.5 204 L 169.5 212.4 L 169.5 195.7 L 169.5 199.9 L 170.5 199.9 L 170.5 204 L 170.5 191.5 L 170.5 199.9 L 171.5 199.9 L 171.5 212.4 L 171.5 199.9 L 171.5 212.4 L 172.5 212.4 L 172.5 224.9 L 172.5 212.4 L 172.5 220.8 L 173.5 220.8 L 173.5 208.2 L 173.5 212.4 L 174.5 212.4 L 174.5 220.8 L 174.5 212.4 L 174.5 216.6 L 175.5 216.6 L 175.5 233.3 L 175.5 216.6 L 175.5 233.3 L 176.5 233.3 L 176.5 220.8 L 177.5 220.8 L 177.5 212.4 L 177.5 216.6 L 178.5 216.6 L 178.5 220.8 L 178.5 212.4 L 178.5 220.8 L 179.5 220.8 L 179.5 233.3 L 179.5 216.6 L 179.5 233.3 L 180.5 233.3 L 180.5 220.8 L 181.5 220.8 L 181.5 224.9 L 181.5 216.6 L 181.5 224.9 L 182.5 224.9 L 182.5 229.1 L 182.5 216.6 L 182.5 224.9 L 183.5 224.9 L 183.5 229.1 L 183.5 220.8 L 183.5 224.9 L 184.5 224.9 L 184.5 241.6 L 184.5 220.8 L 184.5 237.5 L 185.5 237.5 L 185.5 241.6 L 185.5 229.1 L 185.5 233.3 L 186.5 233.3 L 186.5 220.8 L 186.5 224.9 L 187.5 224.9 L 187.5 229.1 L 187.5 216.6 L 187.5 220.8 L 188.5 220.8 L 188.5 229.1 L 188.5 216.6 L 188.5 220.8 L 189.5 220.8 L 189.5 224.9 L 189.5 212.4 L 189.5 224.9 L 190.5 224.9 L 190.5 208.2 L 190.5 212.4 L 191.5 212.4 L 191.5 229.1 L 191.5 208.2 L 191.5 224.9 L 192.5 224.9 L 192.5 216.6 L 192.5 220.8 L 193.5 220.8 L 193.5 233.3 L 193.5 220.8 L 194.5 220.8 L 194.5 229.1 L 194.5 220.8 L 194.5 224.9 L 195.5 224.9 L 195.5 233.3 L 195.5 224.9 L 195.5 229.1 L 196.5 229.1 L 196.5 233.3 L 196.5 220.8 L 196.5 224.9 L 197.5 224.9 L 197.5 229.1 L 197.5 212.4 L 198.5 212.4 L 198.5 220.8 L 198.5 208.2 L 198.5 216.6 L 199.5 216.6 L 199.5 224.9 L 199.5 216.6 L 199.5 224.9 L 200.5 224.9 L 200.5 229.1 L 200.5 220.8 L 201.5 220.8 L 201.5 224.9 L 201.5 212.4 L 201.5 216.6 L 202.5 216.6 L 202.5 199.9 L 203.5 199.9 L 203.5 208.2 L 203.5 199.9 L 203.5 208.2 L 204.5 208.2 L 204.5 212.4 L 204.5 204 L 204.5 208.2 L 205.5 208.2 L 205.5 212.4 L 205.5 195.7 L 205.5 199.9 L 206.5 199.9 L 206.5 204 L 206.5 187.3 L 206.5 204 L 207.5 204 L 207.5 183.2 L 208.5 183.2 L 208.5 199.9 L 208.5 179 L 208.5 199.9 L 209.5 199.9 L 209.5 204 L 209.5 195.7 L 210.5 195.7 L 210.5 208.2 L 210.5 191.5 L 210.5 199.9 L 211.5 199.9 L 211.5 208.2 L 211.5 195.7 L 211.5 204 L 212.5 204 L 212.5 208.2 L 212.5 195.7 L 212.5 204 L 213.5 204 L 213.5 208.2 L 213.5 187.3 L 214.5 187.3 L 214.5 174.8 L 214.5 179 L 215.5 179 L 215.5 187.3 L 215.5 179 L 215.5 183.2 L 216.5 183.2 L 216.5 179 L 217.5 179 L 217.5 170.6 L 217.5 174.8 L 218.5 174.8 L 218.5 187.3 L 218.5 174.8 L 218.5 179 L 219.5 179 L 219.5 170.6 L 220.5 170.6 L 220.5 174.8 L 220.5 162.3 L 220.5 166.4 L 221.5 166.4 L 221.5 183.2 L 221.5 166.4 L 221.5 183.2 L 222.5 183.2 L 222.5 170.6 L 222.5 179 L 223.5 179 L 223.5 166.4 L 223.5 174.8 L 224.5 174.8 L 224.5 183.2 L 224.5 174.8 L 225.5 174.8 L 225.5 153.9 L 226.5 153.9 L 226.5 158.1 L 226.5 145.6 L 227.5 145.6 L 227.5 153.9 L 227.5 137.2 L 227.5 153.9 L 228.5 153.9 L 228.5 174.8 L 228.5 153.9 L 228.5 174.8 L 229.5 174.8 L 229.5 179 L 229.5 166.4 L 230.5 166.4 L 230.5 174.8 L 230.5 162.3 L 230.5 174.8 L 231.5 174.8 L 231.5 153.9 L 232.5 153.9 L 232.5 158.1 L 232.5 149.7 L 232.5 153.9 L 233.5 153.9 L 233.5 158.1 L 233.5 145.6 L 234.5 145.6 L 234.5 153.9 L 234.5 145.6 L 234.5 153.9 L 235.5 153.9 L 235.5 170.6 L 235.5 153.9 L 235.5 170.6 L 236.5 170.6 L 236.5 158.1 L 237.5 158.1 L 237.5 170.6 L 237.5 153.9 L 237.5 170.6 L 238.5 170.6 L 238.5 174.8 L 238.5 166.4 L 239.5 166.4 L 239.5 183.2 L 239.5 166.4 L 239.5 183.2 L 240.5 183.2 L 240.5 195.7 L 240.5 183.2 L 240.5 187.3 L 241.5 187.3 L 241.5 174.8 L 241.5 179 L 242.5 179 L 242.5 191.5 L 242.5 179 L 242.5 187.3 L 243.5 187.3 L 243.5 195.7 L 243.5 187.3 L 243.5 195.7 L 244.5 195.7 L 244.5 199.9 L 244.5 191.5 L 245.5 191.5 L 245.5 195.7 L 245.5 187.3 L 245.5 195.7 L 246.5 195.7 L 246.5 212.4 L 246.5 195.7 L 246.5 208.2 L 247.5 208.2 L 247.5 195.7 L 248.5 195.7 L 248.5 199.9 L 248.5 187.3 L 248.5 199.9 L 249.5 199.9 L 249.5 191.5 L 250.5 191.5 L 250.5 199.9 L 250.5 174.8 L 251.5 174.8 L 251.5 179 L 251.5 170.6 L 251.5 179 L 252.5 179 L 252.5 183.2 L 252.5 170.6 L 252.5 179 L 253.5 179 L 253.5 183.2 L 253.5 170.6 L 254.5 170.6 L 254.5 183.2 L 254.5 170.6 L 254.5 183.2 L 255.5 183.2 L 255.5 187.3 L 255.5 179 L 255.5 183.2 L 256.5 183.2 L 256.5 187.3 L 256.5 179 L 256.5 187.3 L 257.5 187.3 L 257.5 191.5 L 257.5 183.2 L 257.5 187.3 L 258.5 187.3 L 258.5 199.9 L 258.5 187.3 L 258.5 195.7 L 259.5 195.7 L 259.5 199.9 L 259.5 191.5 L 259.5 195.7 L 260.5 195.7 L 260.5 199.9 L 260.5 191.5 L 260.5 195.7 L 261.5 195.7 L 261.5 199.9 L 261.5 187.3 L 261.5 191.5 L 262.5 191.5 L 262.5 195.7 L 262.5 187.3 L 263.5 187.3 L 263.5 195.7 L 263.5 187.3 L 263.5 191.5 L 264.5 191.5 L 264.5 195.7 L 264.5 183.2 L 265.5 183.2 L 265.5 191.5 L 265.5 179 L 265.5 191.5 L 266.5 191.5 L 266.5 195.7 L 266.5 191.5 L 267.5 191.5 L 267.5 199.9 L 267.5 191.5 L 267.5 195.7 L 268.5 195.7 L 268.5 191.5 L 268.5 195.7 L 269.5 195.7 L 269.5 199.9 L 269.5 179 L 269.5 183.2 L 270.5 183.2 L 270.5 187.3 L 270.5 179 L 271.5 179 L 271.5 191.5 L 271.5 179 L 271.5 187.3 L 272.5 187.3 L 272.5 199.9 L 272.5 187.3 L 272.5 199.9 L 273.5 199.9 L 273.5 204 L 273.5 195.7 L 273.5 199.9 L 274.5 199.9 L 274.5 204 L 274.5 183.2 L 274.5 187.3 L 275.5 187.3 L 275.5 195.7 L 275.5 179 L 276.5 179 L 276.5 166.4 L 276.5 170.6 L 277.5 170.6 L 277.5 158.1 L 277.5 162.3 L 278.5 162.3 L 278.5 174.8 L 278.5 162.3 L 278.5 174.8 L 279.5 174.8 L 279.5 183.2 L 279.5 174.8 L 280.5 174.8 L 280.5 187.3 L 280.5 174.8 L 280.5 183.2 L 281.5 183.2 L 281.5 191.5 L 281.5 183.2 L 281.5 187.3 L 282.5 187.3 L 282.5 179 L 283.5 179 L 283.5 191.5 L 283.5 179 L 283.5 187.3 L 284.5 187.3 L 284.5 191.5 L 284.5 174.8 L 285.5 174.8 L 285.5 187.3 L 285.5 174.8 L 285.5 179 L 286.5 179 L 286.5 183.2 L 286.5 174.8 L 286.5 179 L 287.5 179 L 287.5 183.2 L 287.5 174.8 L 288.5 174.8 L 288.5 158.1 L 288.5 162.3 L 289.5 162.3 L 289.5 170.6 L 289.5 162.3 L 289.5 166.4 L 290.5 166.4 L 290.5 170.6 L 290.5 162.3 L 290.5 166.4 L 291.5 166.4 L 291.5 174.8 L 291.5 166.4 L 291.5 170.6 L 292.5 170.6 L 292.5 162.3 L 293.5 162.3 L 293.5 174.8 L 293.5 162.3 L 293.5 174.8 L 294.5 174.8 L 294.5 153.9 L 294.5 158.1 L 295.5 158.1 L 295.5 149.7 L 295.5 158.1 L 296.5 158.1 L 296.5 166.4 L 296.5 158.1 L 296.5 166.4 L 297.5 166.4 L 297.5 170.6 L 297.5 166.4 L 297.5 170.6 L 298.5 170.6 L 298.5 179 L 298.5 170.6 L 298.5 179 L 299.5 179 L 299.5 187.3 L 299.5 174.8 L 299.5 187.3 L 300.5 187.3 L 300.5 183.2 L 300.5 187.3 L 301.5 187.3 L 301.5 191.5 L 301.5 179 L 302.5 179 L 302.5 191.5 L 302.5 174.8 L 302.5 191.5 L 303.5 191.5 L 303.5 183.2 L 303.5 187.3 L 304.5 187.3 L 304.5 166.4 L 305.5 166.4 L 305.5 170.6 L 305.5 149.7 L 305.5 153.9 L 306.5 153.9 L 306.5 158.1 L 306.5 149.7 L 307.5 149.7 L 307.5 141.4 L 308.5 141.4 L 308.5 162.3 L 308.5 141.4 L 308.5 162.3 L 309.5 162.3 L 309.5 153.9 L 310.5 153.9 L 310.5 137.2 L 310.5 141.4 L 311.5 141.4 L 311.5 133 L 311.5 137.2 L 312.5 137.2 L 312.5 145.6 L 312.5 133 L 312.5 137.2 L 313.5 137.2 L 313.5 149.7 L 313.5 133 L 313.5 141.4 L 314.5 141.4 L 314.5 133 L 314.5 137.2 L 315.5 137.2 L 315.5 141.4 L 315.5 128.8 L 316.5 128.8 L 316.5 141.4 L 316.5 128.8 L 316.5 133 L 317.5 133 L 317.5 141.4 L 317.5 133 L 317.5 137.2 L 318.5 137.2 L 318.5 149.7 L 318.5 133 L 318.5 149.7 L 319.5 149.7 L 319.5 137.2 L 319.5 141.4 L 320.5 141.4 L 320.5 124.7 L 321.5 124.7 L 321.5 128.8 L 321.5 120.5 L 322.5 120.5 L 322.5 133 L 322.5 120.5 L 322.5 133 L 323.5 133 L 323.5 145.6 L 323.5 128.8 L 323.5 145.6 L 324.5 145.6 L 324.5 137.2 L 324.5 145.6 L 325.5 145.6 L 325.5 149.7 L 325.5 137.2 L 325.5 145.6 L 326.5 145.6 L 326.5 158.1 L 326.5 141.4 L 326.5 153.9 L 327.5 153.9 L 327.5 166.4 L 327.5 149.7 L 327.5 158.1 L 328.5 158.1 L 328.5 166.4 L 328.5 153.9 L 328.5 158.1 L 329.5 158.1 L 329.5 170.6 L 329.5 153.9 L 329.5 166.4 L 330.5 166.4 L 330.5 174.8 L 330.5 166.4 L 330.5 174.8 L 331.5 174.8 L 331.5 179 L 331.5 166.4 L 331.5 179 L 332.5 179 L 332.5 183.2 L 332.5 170.6 L 332.5 179 L 333.5 179 L 333.5 166.4 L 333.5 179 L 334.5 179 L 334.5 183.2 L 334.5 174.8 L 335.5 174.8 L 335.5 166.4 L 335.5 174.8 L 336.5 174.8 L 336.5 162.3 L 337.5 162.3 L 337.5 174.8 L 337.5 162.3 L 337.5 170.6 L 338.5 170.6 L 338.5 179 L 338.5 170.6 L 338.5 179 L 339.5 179 L 339.5 183.2 L 339.5 174.8 L 339.5 179 L 340.5 179 L 340.5 166.4 L 340.5 174.8 L 341.5 174.8 L 341.5 183.2 L 341.5 166.4 L 341.5 179 L 342.5 179 L 342.5 187.3 L 342.5 179 L 343.5 179 L 343.5 187.3 L 343.5 174.8 L 343.5 187.3 L 344.5 187.3 L 344.5 191.5 L 344.5 183.2 L 344.5 187.3 L 345.5 187.3 L 345.5 179 L 346.5 179 L 346.5 187.3 L 346.5 179 L 346.5 187.3 L 347.5 187.3 L 347.5 195.7 L 347.5 187.3 L 347.5 191.5 L 348.5 191.5 L 348.5 179 L 348.5 187.3 L 349.5 187.3 L 349.5 199.9 L 349.5 187.3 L 349.5 199.9 L 350.5 199.9 L 350.5 191.5 L 351.5 191.5 L 351.5 204 L 351.5 191.5 L 351.5 204 L 352.5 204 L 352.5 191.5 L 353.5 191.5 L 353.5 199.9 L 353.5 187.3 L 353.5 199.9 L 354.5 199.9 L 354.5 208.2 L 354.5 191.5 L 354.5 208.2 L 355.5 208.2 L 355.5 216.6 L 355.5 199.9 L 355.5 216.6 L 356.5 216.6 L 356.5 208.2 L 356.5 212.4 L 357.5 212.4 L 357.5 229.1 L 357.5 212.4 L 357.5 224.9 L 358.5 224.9 L 358.5 212.4 L 359.5 212.4 L 359.5 216.6 L 359.5 204 L 359.5 216.6 L 360.5 216.6 L 360.5 208.2 L 361.5 208.2 L 361.5 195.7 L 362.5 195.7 L 362.5 204 L 362.5 191.5 L 363.5 191.5 L 363.5 195.7 L 363.5 187.3 L 363.5 195.7 L 364.5 195.7 L 364.5 208.2 L 364.5 195.7 L 364.5 208.2 L 365.5 208.2 L 365.5 195.7 L 365.5 199.9 L 366.5 199.9 L 366.5 187.3 L 366.5 191.5 L 367.5 191.5 L 367.5 195.7 L 367.5 179 L 368.5 179 L 368.5 187.3 L 368.5 179 L 369.5 179 L 369.5 187.3 L 369.5 174.8 L 370.5 174.8 L 370.5 179 L 370.5 170.6 L 370.5 174.8 L 371.5 174.8 L 371.5 183.2 L 371.5 174.8 L 372.5 174.8 L 372.5 179 L 372.5 166.4 L 372.5 170.6 L 373.5 170.6 L 373.5 166.4 L 373.5 170.6 L 374.5 170.6 L 374.5 158.1 L 374.5 166.4 L 375.5 166.4 L 375.5 174.8 L 375.5 162.3 L 375.5 174.8 L 376.5 174.8 L 376.5 183.2 L 376.5 170.6 L 376.5 179 L 377.5 179 L 377.5 187.3 L 377.5 179 L 378.5 179 L 378.5 183.2 L 378.5 170.6 L 378.5 179 L 379.5 179 L 379.5 162.3 L 379.5 166.4 L 380.5 166.4 L 380.5 174.8 L 380.5 166.4 L 380.5 170.6 L 381.5 170.6 L 381.5 179 L 381.5 170.6 L 381.5 174.8 L 382.5 174.8 L 382.5 153.9 L 382.5 158.1 L 383.5 158.1 L 383.5 166.4 L 383.5 153.9 L 383.5 162.3 L 384.5 162.3 L 384.5 170.6 L 384.5 158.1 L 384.5 170.6 L 385.5 170.6 L 385.5 153.9 L 386.5 153.9 L 386.5 141.4 L 386.5 145.6 L 387.5 145.6 L 387.5 153.9 L 387.5 141.4 L 387.5 153.9 L 388.5 153.9 L 388.5 170.6 L 388.5 153.9 L 388.5 166.4 L 389.5 166.4 L 389.5 170.6 L 389.5 162.3 L 390.5 162.3 L 390.5 166.4 L 390.5 158.1 L 390.5 166.4 L 391.5 166.4 L 391.5 170.6 L 391.5 153.9 L 392.5 153.9 L 392.5 166.4 L 392.5 153.9 L 392.5 162.3 L 393.5 162.3 L 393.5 166.4 L 393.5 149.7 L 393.5 153.9 L 394.5 153.9 L 394.5 162.3 L 394.5 153.9 L 394.5 162.3 L 395.5 162.3 L 395.5 166.4 L 395.5 158.1 L 395.5 162.3 L 396.5 162.3 L 396.5 170.6 L 396.5 162.3 L 396.5 166.4 L 397.5 166.4 L 397.5 179 L 397.5 162.3 L 398.5 162.3 L 398.5 166.4 L 398.5 149.7 L 398.5 153.9 L 399.5 153.9 L 399.5 166.4 L 399.5 153.9 L 399.5 162.3 L 400.5 162.3 L 400.5 153.9 L 400.5 162.3 L 401.5 162.3 L 401.5 166.4 L 401.5 158.1 L 401.5 162.3 L 402.5 162.3 L 402.5 158.1 L 403.5 158.1 L 403.5 162.3 L 403.5 149.7 L 403.5 162.3 L 404.5 162.3 L 404.5 170.6 L 404.5 158.1 L 404.5 166.4 L 405.5 166.4 L 405.5 170.6 L 405.5 158.1 L 405.5 166.4 L 406.5 166.4 L 406.5 162.3 L 406.5 166.4 L 407.5 166.4 L 407.5 158.1 L 407.5 166.4 L 408.5 166.4 L 408.5 179 L 408.5 166.4 L 408.5 170.6 L 409.5 170.6 L 409.5 183.2 L 409.5 170.6 L 409.5 179 L 410.5 179 L 410.5 191.5 L 410.5 179 L 410.5 191.5 L 411.5 191.5 L 411.5 199.9 L 411.5 187.3 L 411.5 191.5 L 412.5 191.5 L 412.5 195.7 L 412.5 183.2 L 412.5 195.7 L 413.5 195.7 L 413.5 204 L 413.5 195.7 L 413.5 204 L 414.5 204 L 414.5 208.2 L 414.5 191.5 L 415.5 191.5 L 415.5 199.9 L 415.5 191.5 L 415.5 199.9 L 416.5 199.9 L 416.5 208.2 L 416.5 195.7 L 417.5 195.7 L 417.5 187.3 L 418.5 187.3 L 418.5 204 L 418.5 187.3 L 418.5 199.9 L 419.5 199.9 L 419.5 204 L 419.5 191.5 L 419.5 195.7 L 420.5 195.7 L 420.5 179 L 421.5 179 L 421.5 170.6 L 421.5 179 L 422.5 179 L 422.5 187.3 L 422.5 179 L 422.5 187.3 L 423.5 187.3 L 423.5 195.7 L 423.5 183.2 L 424.5 183.2 L 424.5 191.5 L 424.5 183.2 L 425.5 183.2 L 425.5 174.8 L 425.5 179 L 426.5 179 L 426.5 191.5 L 426.5 179 L 426.5 191.5 L 427.5 191.5 L 427.5 199.9 L 427.5 191.5 L 427.5 195.7 L 428.5 195.7 L 428.5 187.3 L 428.5 191.5 L 429.5 191.5 L 429.5 195.7 L 429.5 187.3 L 429.5 195.7 L 430.5 195.7 L 430.5 199.9 L 430.5 191.5 L 430.5 199.9 L 431.5 199.9 L 431.5 191.5 L 431.5 195.7 L 432.5 195.7 L 432.5 199.9 L 432.5 183.2 L 432.5 187.3 L 433.5 187.3 L 433.5 183.2 L 433.5 187.3 L 434.5 187.3 L 434.5 199.9 L 434.5 187.3 L 434.5 195.7 L 435.5 195.7 L 435.5 208.2 L 435.5 195.7 L 435.5 204 L 436.5 204 L 436.5 212.4 L 436.5 199.9 L 436.5 212.4 L 437.5 212.4 L 437.5 195.7 L 437.5 199.9 L 438.5 199.9 L 438.5 195.7 L 438.5 199.9 L 439.5 199.9 L 439.5 204 L 439.5 191.5 L 440.5 191.5 L 440.5 199.9 L 440.5 187.3 L 440.5 191.5 L 441.5 191.5 L 441.5 212.4 L 441.5 191.5 L 441.5 212.4 L 442.5 212.4 L 442.5 195.7 L 442.5 199.9 L 443.5 199.9 L 443.5 208.2 L 443.5 199.9 L 443.5 208.2 L 444.5 208.2 L 444.5 212.4 L 444.5 204 L 445.5 204 L 445.5 224.9 L 445.5 204 L 445.5 216.6 L 446.5 216.6 L 446.5 220.8 L 446.5 208.2 L 446.5 212.4 L 447.5 212.4 L 447.5 204 L 448.5 204 L 448.5 220.8 L 448.5 204 L 448.5 216.6 L 449.5 216.6 L 449.5 229.1 L 449.5 216.6 L 449.5 229.1 L 450.5 229.1 L 450.5 237.5 L 450.5 224.9 L 450.5 229.1 L 451.5 229.1 L 451.5 237.5 L 451.5 229.1 L 451.5 237.5 L 452.5 237.5 L 452.5 245.8 L 452.5 233.3 L 452.5 245.8 L 453.5 245.8 L 453.5 254.2 L 453.5 245.8 L 454.5 245.8 L 454.5 250 L 454.5 237.5 L 455.5 237.5 L 455.5 241.6 L 455.5 237.5 L 455.5 241.6 L 456.5 241.6 L 456.5 229.1 L 456.5 233.3 L 457.5 233.3 L 457.5 220.8 L 458.5 220.8 L 458.5 212.4 L 459.5 212.4 L 459.5 216.6 L 459.5 208.2 L 459.5 212.4 L 460.5 212.4 L 460.5 220.8 L 460.5 208.2 L 460.5 220.8 L 461.5 220.8 L 461.5 212.4 L 462.5 212.4 L 462.5 224.9 L 462.5 212.4 L 462.5 220.8 L 463.5 220.8 L 463.5 224.9 L 463.5 220.8 L 464.5 220.8 L 464.5 224.9 L 464.5 216.6 L 465.5 216.6 L 465.5 229.1 L 465.5 212.4 L 465.5 229.1 L 466.5 229.1 L 466.5 237.5 L 466.5 220.8 L 467.5 220.8 L 467.5 224.9 L 467.5 212.4 L 468.5 212.4 L 468.5 199.9 L 468.5 208.2 L 469.5 208.2 L 469.5 212.4 L 469.5 204 L 469.5 208.2 L 470.5 208.2 L 470.5 212.4 L 470.5 199.9 L 471.5 199.9 L 471.5 208.2 L 471.5 195.7 L 471.5 204 L 472.5 204 L 472.5 208.2 L 472.5 191.5 L 473.5 191.5 L 473.5 195.7 L 473.5 187.3 L 473.5 191.5 L 474.5 191.5 L 474.5 195.7 L 474.5 187.3 L 474.5 195.7 L 475.5 195.7 L 475.5 191.5 L 476.5 191.5 L 476.5 195.7 L 476.5 187.3 L 476.5 191.5 L 477.5 191.5 L 477.5 183.2 L 477.5 191.5 L 478.5 191.5 L 478.5 204 L 478.5 191.5 L 478.5 195.7 L 479.5 195.7 L 479.5 174.8 L 480.5 174.8 L 480.5 187.3 L 480.5 174.8 L 480.5 179 L 481.5 179 L 481.5 170.6 L 482.5 170.6 L 482.5 187.3 L 482.5 170.6 L 482.5 183.2 L 483.5 183.2 L 483.5 166.4 L 483.5 174.8 L 484.5 174.8 L 484.5 187.3 L 484.5 174.8 L 484.5 183.2 L 485.5 183.2 L 485.5 195.7 L 485.5 183.2 L 485.5 191.5 L 486.5 191.5 L 486.5 183.2 L 486.5 191.5 L 487.5 191.5 L 487.5 187.3 L 488.5 187.3 L 488.5 191.5 L 488.5 179 L 489.5 179 L 489.5 183.2 L 489.5 174.8 L 490.5 174.8 L 490.5 153.9 L 490.5 158.1 L 491.5 158.1 L 491.5 149.7 L 491.5 158.1 L 492.5 158.1 L 492.5 162.3 L 492.5 158.1 L 493.5 158.1 L 493.5 166.4 L 493.5 153.9 L 493.5 162.3 L 494.5 162.3 L 494.5 166.4 L 494.5 153.9 L 494.5 166.4 L 495.5 166.4 L 495.5 158.1 L 496.5 158.1 L 496.5 170.6 L 496.5 158.1 L 496.5 170.6 L 497.5 170.6 L 497.5 162.3 L 498.5 162.3 L 498.5 170.6 L 498.5 158.1 L 498.5 166.4 L 499.5 166.4 L 499.5 153.9 L 499.5 158.1" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linejoin="round"/>
+  <circle cx="453.54" cy="254.18" r="6.00" fill="none" stroke="#f472b6" stroke-width="2"/>
+  <path d="M 453.54 246.18 L 453.54 87.07" fill="none" stroke="#f472b6" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 3"/>
+  <text x="483.5" y="81.1" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="end">x = 26861: class 1 leads for the first time</text>
+</svg>
+</div>
+
+The class $1$ takes the lead for the first time at $x = 26861$ (Leech, 1957), and loses it again at the next prime, $26863$. Rubinstein and Sarnak (1994) showed, assuming the generalized Riemann hypothesis and the linear independence of the zeros of the $L$-series, that the class $3$ leads for a set of $x$ of logarithmic density about $0.9959$: almost always, but not always. The reason in one sentence: the weights of §2.C are shared evenly, but $\psi$ also counts the squares of primes, and every odd square is $1$ modulo $4$, so the primes themselves in the class $1$ are fewer by about $\sqrt{x}/\ln x$.
+
+### D. What the Two Classes Mean
+The two classes modulo $4$ differ in geometry. **Fermat's theorem on two squares**: an odd prime $p$ is a sum of two squares exactly when it is $1$ modulo $4$,
+
+$$\exists\, a, b \in \mathbb{Z}\colon\ p = a^2 + b^2 \quad\iff\quad p \equiv 1 \pmod 4$$
+
+(`Primes.two_squares`, `Primes.not_two_squares`). So for $5 = 1 + 4$, $13 = 4 + 9$, $17 = 1 + 16$ the circle of radius $\sqrt{p}$ about the origin passes through points of the square grid, and for $3, 7, 11$ it does not. In the complex plane $a^2 + b^2 = (a + bi)(a - bi)$: a prime of the class $1$ stops being prime among the Gaussian integers, $5 = (2 + i)(2 - i)$, while a prime of the class $3$ stays prime. By §5.B the two kinds are equally common.
+
+---
+
+## ✅ 6. What Lean Checks
+The file [`Primes.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Primes.lean) checks the algebra of this page. Three of its statements:
+
+```lean
+theorem prime_number_theorem :
+    (fun x : ℝ => (π ⌊x⌋₊ : ℝ)) ~[atTop] (fun x => x / Real.log x) :=
+  Nat.isEquivalent_primeCounting
+
+theorem dirichlet (n : ℕ) {q a : ℕ} (hq : q ≠ 0) (h : a.Coprime q) :
+    ∃ p > n, p.Prime ∧ p ≡ a [MOD q] :=
+  Nat.forall_exists_prime_gt_and_modEq n hq h
+
+theorem index_law {p : ℕ} [Fact p.Prime] {g : ZMod p} (hg : g ≠ 0) (i j : ℕ) :
+    g ^ (i + j) = g ^ i * g ^ j ∧ g ^ (i + (p - 1)) = g ^ i
+```
+
+The first two are theorems of Mathlib, proved there through the zeta function and Dirichlet's $L$-series; our file restates them under the names used on this page, together with Chebyshev's forms, the theorem for progressions, Euler's, Fermat's and Wilson's theorems, the Chinese remainder theorem and the theorem on two squares. What the file proves itself are the worked examples (the counts $\pi(10^k)$ for $k \le 3$, $2520$, $30031$, the inverses, $7^{100}$, $341$, Sunzi's $23$, the table of powers modulo $7$, the period of $1/7$, the key exchange, the eleven and thirteen primes), the law of the index and the fact that primes live in the unit classes. Lean does not check the table beyond $1000$, the logarithmic integral, Mertens' formulas or the race modulo $4$; these numbers come from the sieve of the figure script. That the discrete logarithm is hard is not a theorem at all.
+
+## 📊 7. Summary Table
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Unique factorization | $n = p_1^{a_1}\cdots p_k^{a_k}$ | primes are the atoms of multiplication |
+| Prime number theorem | $\pi(x) \sim x/\ln x \sim \operatorname{Li}(x)$ | near $x$ one number in $\ln x$ is prime |
+| Chebyshev's functions | $\theta(x) \sim x$, $\psi(x) \sim x$ | weighed by $\ln p$, the primes have density one |
+| Mertens' formulas | $\sum_{p \le x} 1/p = \ln\ln x + M + \varepsilon(x)$, $\ \prod_{p \le x}(1 - 1/p) \sim e^{-\gamma}/\ln x$ | the reciprocals diverge like a double logarithm; the sieve leaves a fraction $0.5615/\ln x$ |
+| Congruence | $a \equiv b \pmod n \iff n \mid a - b$ | the same hour on a clock of $n$ hours |
+| Euler's theorem | $a^{\varphi(n)} \equiv 1 \pmod n$ | powers of a unit walk a closed path |
+| Chinese remainder theorem | $\mathbb{Z}/mn \cong \mathbb{Z}/m \times \mathbb{Z}/n$ | one large clock is several small ones |
+| Index | $g^k \equiv a \pmod p$, $k$ modulo $p - 1$ | a logarithm with finitely many values |
+| Primes in a class | $\pi(x; q, a) \sim x/(\varphi(q)\ln x)$ | every unit class gets the same share |
+
+## 🧪 8. Check Your Understanding
+* Factor $360$ and compute $\varphi(360)$. — *$360 = 2^3\cdot 3^2\cdot 5$, so $\varphi(360) = 360\cdot\tfrac12\cdot\tfrac23\cdot\tfrac45 = 96$.*
+* About what fraction of the numbers with $100$ digits is prime? And of the odd ones? — *The density is $1/\ln 10^{100} = 1/(100\cdot 2.3026) = 1/230$; among the odd numbers it is twice that, about $1/115$.*
+* Find the inverse of $3$ modulo $11$ and the last digit of $3^{2026}$. — *$3\cdot 4 = 12 \equiv 1$, so the inverse is $4$. Since $\varphi(10) = 4$ and $2026 = 4\cdot 506 + 2$, we get $3^{2026} \equiv 3^2 = 9 \pmod{10}$: the last digit is $9$.*
+* Find the smallest positive $x$ with $x \equiv 1 \pmod 4$, $x \equiv 2 \pmod 5$, $x \equiv 3 \pmod 7$. — *The first two conditions give $x \equiv 17 \pmod{20}$, and $17 = 2\cdot 7 + 3$ already satisfies the third: $x = 17$, unique modulo $140$.*
+* With $g = 3$ modulo $7$, compute $5\cdot 6$ by adding indices. — *$\operatorname{ind}5 = 5$ and $\operatorname{ind}6 = 3$; the sum $8 \equiv 2 \pmod 6$, so $5\cdot 6 \equiv 3^2 = 2$. Check: $30 = 4\cdot 7 + 2$.*
+* Which classes modulo $12$ contain primes larger than $3$, and what share of the primes does each get? — *The classes coprime to $12$: $1$, $5$, $7$, $11$. There are $\varphi(12) = 4$ of them, so each gets a quarter of the primes in the limit.*
+
+> 🔷 **In Lean**: Mathlib counts the primes ([`Nat.primeCounting`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/PrimeCounting.html#Nat.primeCounting)) and proves the prime number theorem ([`Nat.isEquivalent_primeCounting`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/WeakPNT.html#Nat.isEquivalent_primeCounting)) with Chebyshev's functions ([`Chebyshev.psi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/Chebyshev.html#Chebyshev.psi)), Dirichlet's theorem ([`Nat.forall_exists_prime_gt_and_modEq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/PrimesInAP.html#Nat.forall_exists_prime_gt_and_modEq)) and the equal shares of the classes ([`Nat.isEquivalent_card_prime_modEq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/WeakPNT.html#Nat.isEquivalent_card_prime_modEq)); it has Euler's theorem ([`ZMod.pow_totient`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/FieldTheory/Finite/Basic.html#ZMod.pow_totient)), the Chinese remainder theorem ([`ZMod.chineseRemainder`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Data/ZMod/Basic.html#ZMod.chineseRemainder)) and the cyclic group of units modulo a prime ([`ZMod.isCyclic_units_prime`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/ZMod/UnitsCyclic.html#ZMod.isCyclic_units_prime)). Not yet in Mathlib: the logarithmic integral with an error term for the prime number theorem, Mertens' theorems, the bias of Chebyshev. See the [Lean map](49_lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [The Logarithm: Undoing the Exponential](70_logarithm_inverse_exponential.html) (the logarithm and its many values) · [Riemann Zeta Function](40_riemann_zeta.html) (Euler's product and the zeros behind the primes) · [Residues & Contour Integrals](39_residues_contours.html) (the logarithmic derivative) · [Linear Systems and the Exponential of a Matrix](69_linear_systems_matrix_exponential.html) (the exponential) · [Gluing & the Classification of Surfaces](10_topological_gluing.html) (quotients and coverings) · [Mapping the Sphere & S2](44_mapping_sphere_s2.html) (cell identifiers as machine integers)
+
+> 📚 **Sources**: G. H. Hardy, E. M. Wright, *An Introduction to the Theory of Numbers*, 6th ed., Oxford University Press, 2008 · T. M. Apostol, *Introduction to Analytic Number Theory*, Springer, 1976 · H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000 · L. J. Goldstein, *A history of the prime number theorem*, American Mathematical Monthly 80 (1973), 599–615 · F. Mertens, *Ein Beitrag zur analytischen Zahlentheorie*, Journal für die reine und angewandte Mathematik 78 (1874), 46–62 · J. Leech, *Note on the distribution of prime numbers*, Journal of the London Mathematical Society 32 (1957), 56–58 · M. Rubinstein, P. Sarnak, *Chebyshev's bias*, Experimental Mathematics 3 (1994), 173–197 · W. Diffie, M. E. Hellman, *New directions in cryptography*, IEEE Transactions on Information Theory 22 (1976), 644–654
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🔢 Прости бројеви, логаритам и конгруенције
+
+> 🧭 **[Варијациони и спектрални апарат](index.html#ch-toolkit)** — логаритам као крива коју прате прости бројеви, аритметика на часовнику и праведна подела простих бројева међу остацима.
+
+[Страница 70](70_logarithm_inverse_exponential.html) је дефинисала логаритам као површину испод $1/t$. Ова страница показује где се иста функција појављује непозвана: она мери колико су прости бројеви ретки међу природним бројевима. Затим се бројеви намотавају на часовник са $n$ сати, где експонент постаје периодичан, а његов инверз, индекс, јесте логаритам са коначно много вредности. На крају се две нити састају: прости бројеви падају на сате часовника у једнаким уделима.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Логаритам** $\ln x = \int_1^x dt/t$ и хармонијски збир $H_n \approx \ln n + \gamma$ ([страница 70](70_logarithm_inverse_exponential.html)).
+* **Асимптотска једнакост**: $f(x) \sim g(x)$ значи да $f(x)/g(x) \to 1$ кад $x \to \infty$.
+* **Дељивост**: $d \mid n$ значи да је $n = dk$ за неки цео број $k$; $\gcd(a, n)$ је највећи заједнички делилац.
+* **Количник**: круг је права на којој су тачке $x$ и $x + 2\pi$ слепљене ([страница 10](10_topological_gluing.html)); часовник су цели бројеви на којима су $k$ и $k + n$ слепљени.
+* **Зета функција** $\zeta(s) = \sum n^{-s}$ и њен производ по простим бројевима ([страница 40](40_riemann_zeta.html)).
+
+---
+
+## 🧱 1. Прости бројеви
+
+### А. Атоми множења
+Природан број $p > 1$ је **прост** ако су му једини делиоци $1$ и $p$. Основна теорема аритметике каже да је сваки природан број $n > 1$ производ простих бројева на тачно један начин, до на редослед чинилаца:
+
+$$n = p_1^{a_1}\,p_2^{a_2}\cdots p_k^{a_k}, \qquad p_1 < p_2 < \dots < p_k, \quad a_i \ge 1$$
+
+На пример $2520 = 2^3\cdot 3^2\cdot 5\cdot 7$ (`Primes.factor_2520`; општи исказ је `Primes.factorization`). Сабирање гради сваки број од једног атома, броја $1$. Множењу треба бесконачно много атома, а питање ове странице је како су они распоређени.
+
+### Б. Никад не престају
+**Еуклидов аргумент.** Узмимо било који коначан списак простих бројева $p_1, \dots, p_k$ и образујмо
+
+$$N = p_1\,p_2\cdots p_k + 1$$
+
+Сваки $p_i$ оставља остатак $1$ кад се њиме подели $N$, па ниједан прост број са списка не дели $N$. Али $N > 1$ има неки прост чинилац, и тај чинилац је нов. Дакле ниједан коначан списак не садржи све просте бројеве (`Primes.primes_unbounded`).
+
+> 💡 **Решен пример**: Прости бројеви до $13$ дају $N = 2\cdot 3\cdot 5\cdot 7\cdot 11\cdot 13 + 1 = 30031$. Овај $N$ није прост: $30031 = 59\cdot 509$ (`Primes.euclid_number`). **Провера**: аргумент није ни тврдио да је $N$ прост, већ само да његових простих чинилаца, овде $59$ и $509$, нема на списку.
+
+### В. Сито
+Да бисмо пописали просте бројеве до $x$, испишемо бројеве $2, \dots, x$ и прецртамо садржаоце сваког простог броја $p \le \sqrt{x}$, почев од $p^2$. Што остане, просто је, јер сложен број $n \le x$ има прост чинилац који није већи од $\sqrt{n}$. То је **Ератостеново сито**. За $x = 100$ сав посао обаве прости бројеви $2, 3, 5, 7$ и преживи $25$ бројева. Нека је $\pi(x)$ број простих бројева $p \le x$. Тада
+
+$$\pi(10) = 4, \qquad \pi(100) = 25, \qquad \pi(1000) = 168$$
+
+(`Primes.prime_count`). Скрипта ове странице просеје бројеве до $10^8$ за око секунд; сваки број у наставку потиче из ње.
+
+---
+
+## 📈 2. Крива коју прате прости бројеви
+
+### А. Густина која је логаритам
+Појединачни прости бројеви изгледају неправилно; њихов број не. У писму Енкеу (Encke) од 24. децембра 1849. Гаус (Gauss) је написао да је као дечак, 1792. или 1793, бројао просте бројеве у блоковима од по хиљаду и видео да је у близини $x$ прост отприлике један број од $\ln x$. Густина $1/\ln t$ сабира се у **интегрални логаритам**
+
+$$\pi(x) \approx \operatorname{Li}(x) = \int_2^x \frac{dt}{\ln t}$$
+
+Лежандр (Legendre) је 1798. објавио формулу облика $x/(A\ln x + B)$, а 1808. верзију $x/(\ln x - 1.08366)$.
+
+> 💡 **Решен пример**: Близу милиона је $\ln 10^6 = 13.816$, па би прост требало да буде отприлике један број од $14$, а хиљаду бројева од $10^6$ до $10^6 + 1000$ требало би да садржи око $1000/13.816 = 72.4$ простих. **Провера**: сито их налази $75$.
+
+> 💡 **Интуиција**: Зашто логаритам? Број близу $x$ је прост ако га не дели ниједан прост број $p \le \sqrt{x}$, а прост број $p$ дели један број од $p$. Сваки нови прост број уклања удео $1/p$ онога што је остало, и по §2.Г преживели удео опада као $1/\ln x$. Облик ове процене је тачан; њена константа није, како показује §2.Г.
+
+### Б. Теорема о простим бројевима
+**Теорема (Адамар (Hadamard); де ла Вале Пусен (de la Vallée Poussin), 1896, независно).** Број простих бројева до $x$ задовољава
+
+$$\lim_{x \to \infty} \frac{\pi(x)\,\ln x}{x} = 1 \quad\iff\quad \pi(x) \sim \frac{x}{\ln x} \sim \operatorname{Li}(x)$$
+
+Mathlib има ову теорему; наша датотека је понавља под именом `Primes.prime_number_theorem`. Две криве су асимптотски једнаке јер парцијална интеграција даје $\operatorname{Li}(x) = x/\ln x + \int_2^x dt/\ln^2 t$ до на константу, а последњи интеграл је мањи за чинилац $\ln x$. У бројевима се оне веома разликују:
+
+| $x$ | $\pi(x)$ | $x/\ln x$ | $\operatorname{Li}(x)$ | $\pi(x)\big/\tfrac{x}{\ln x}$ | $\pi(x)/\operatorname{Li}(x)$ |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| $10^2$ | $25$ | $22$ | $29$ | $1.151$ | $0.860$ |
+| $10^4$ | $1229$ | $1086$ | $1245$ | $1.132$ | $0.987$ |
+| $10^6$ | $78498$ | $72382$ | $78627$ | $1.084$ | $0.9984$ |
+| $10^8$ | $5761455$ | $5428681$ | $5762208$ | $1.061$ | $0.99987$ |
+
+Количник са $x/\ln x$ пузи ка $1$ брзином $1/\ln x$; Гаусов интеграл је код $10^8$ тачан на четири цифре.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="32.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">Прости бројеви до 100 и две криве</text>
+  <path d="M 56.00 276.00 L 508.00 276.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 56.00 276.00 L 56.00 54.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 144.80 276.00 L 144.80 280.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="144.8" y="294.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">20</text>
+  <path d="M 233.60 276.00 L 233.60 280.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="233.6" y="294.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">40</text>
+  <path d="M 322.40 276.00 L 322.40 280.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="322.4" y="294.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">60</text>
+  <path d="M 411.20 276.00 L 411.20 280.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="411.2" y="294.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">80</text>
+  <path d="M 500.00 276.00 L 500.00 280.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="500.0" y="294.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">100</text>
+  <path d="M 52.00 240.33 L 56.00 240.33" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 56.00 240.33 L 500.00 240.33" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="244.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">5</text>
+  <path d="M 52.00 204.67 L 56.00 204.67" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 56.00 204.67 L 500.00 204.67" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="208.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">10</text>
+  <path d="M 52.00 169.00 L 56.00 169.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 56.00 169.00 L 500.00 169.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="173.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">15</text>
+  <path d="M 52.00 133.33 L 56.00 133.33" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 56.00 133.33 L 500.00 133.33" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="137.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">20</text>
+  <path d="M 52.00 97.67 L 56.00 97.67" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 56.00 97.67 L 500.00 97.67" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="101.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">25</text>
+  <path d="M 52.00 62.00 L 56.00 62.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 56.00 62.00 L 500.00 62.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="66.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">30</text>
+  <text x="514.0" y="280.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">x</text>
+  <path d="M 75.03 254.99 L 76.48 254.48 L 77.93 253.94 L 79.38 253.39 L 80.83 252.82 L 82.28 252.25 L 83.74 251.68 L 85.19 251.10 L 86.64 250.52 L 88.09 249.94 L 89.54 249.35 L 90.99 248.77 L 92.44 248.19 L 93.89 247.61 L 95.34 247.03 L 96.79 246.45 L 98.24 245.88 L 99.69 245.30 L 101.14 244.73 L 102.59 244.16 L 104.04 243.59 L 105.49 243.02 L 106.94 242.46 L 108.39 241.90 L 109.84 241.33 L 111.29 240.78 L 112.74 240.22 L 114.19 239.67 L 115.64 239.11 L 117.09 238.56 L 118.54 238.01 L 120.00 237.47 L 121.45 236.92 L 122.90 236.38 L 124.35 235.84 L 125.80 235.30 L 127.25 234.76 L 128.70 234.22 L 130.15 233.69 L 131.60 233.15 L 133.05 232.62 L 134.50 232.09 L 135.95 231.57 L 137.40 231.04 L 138.85 230.51 L 140.30 229.99 L 141.75 229.47 L 143.20 228.95 L 144.65 228.43 L 146.10 227.91 L 147.55 227.40 L 149.00 226.88 L 150.45 226.37 L 151.90 225.86 L 153.35 225.34 L 154.80 224.83 L 156.26 224.33 L 157.71 223.82 L 159.16 223.31 L 160.61 222.81 L 162.06 222.30 L 163.51 221.80 L 164.96 221.30 L 166.41 220.80 L 167.86 220.30 L 169.31 219.80 L 170.76 219.31 L 172.21 218.81 L 173.66 218.32 L 175.11 217.82 L 176.56 217.33 L 178.01 216.84 L 179.46 216.35 L 180.91 215.86 L 182.36 215.37 L 183.81 214.88 L 185.26 214.40 L 186.71 213.91 L 188.16 213.43 L 189.61 212.94 L 191.06 212.46 L 192.52 211.98 L 193.97 211.50 L 195.42 211.02 L 196.87 210.54 L 198.32 210.06 L 199.77 209.58 L 201.22 209.10 L 202.67 208.63 L 204.12 208.15 L 205.57 207.68 L 207.02 207.20 L 208.47 206.73 L 209.92 206.26 L 211.37 205.79 L 212.82 205.32 L 214.27 204.85 L 215.72 204.38 L 217.17 203.91 L 218.62 203.44 L 220.07 202.97 L 221.52 202.51 L 222.97 202.04 L 224.42 201.58 L 225.87 201.11 L 227.32 200.65 L 228.78 200.19 L 230.23 199.72 L 231.68 199.26 L 233.13 198.80 L 234.58 198.34 L 236.03 197.88 L 237.48 197.42 L 238.93 196.96 L 240.38 196.51 L 241.83 196.05 L 243.28 195.59 L 244.73 195.14 L 246.18 194.68 L 247.63 194.23 L 249.08 193.77 L 250.53 193.32 L 251.98 192.86 L 253.43 192.41 L 254.88 191.96 L 256.33 191.51 L 257.78 191.06 L 259.23 190.61 L 260.68 190.16 L 262.13 189.71 L 263.58 189.26 L 265.04 188.81 L 266.49 188.36 L 267.94 187.92 L 269.39 187.47 L 270.84 187.02 L 272.29 186.58 L 273.74 186.13 L 275.19 185.69 L 276.64 185.24 L 278.09 184.80 L 279.54 184.36 L 280.99 183.92 L 282.44 183.47 L 283.89 183.03 L 285.34 182.59 L 286.79 182.15 L 288.24 181.71 L 289.69 181.27 L 291.14 180.83 L 292.59 180.39 L 294.04 179.95 L 295.49 179.51 L 296.94 179.08 L 298.39 178.64 L 299.84 178.20 L 301.30 177.77 L 302.75 177.33 L 304.20 176.90 L 305.65 176.46 L 307.10 176.03 L 308.55 175.59 L 310.00 175.16 L 311.45 174.72 L 312.90 174.29 L 314.35 173.86 L 315.80 173.43 L 317.25 173.00 L 318.70 172.56 L 320.15 172.13 L 321.60 171.70 L 323.05 171.27 L 324.50 170.84 L 325.95 170.41 L 327.40 169.98 L 328.85 169.56 L 330.30 169.13 L 331.75 168.70 L 333.20 168.27 L 334.65 167.84 L 336.10 167.42 L 337.56 166.99 L 339.01 166.57 L 340.46 166.14 L 341.91 165.71 L 343.36 165.29 L 344.81 164.87 L 346.26 164.44 L 347.71 164.02 L 349.16 163.59 L 350.61 163.17 L 352.06 162.75 L 353.51 162.32 L 354.96 161.90 L 356.41 161.48 L 357.86 161.06 L 359.31 160.64 L 360.76 160.22 L 362.21 159.80 L 363.66 159.38 L 365.11 158.96 L 366.56 158.54 L 368.01 158.12 L 369.46 157.70 L 370.91 157.28 L 372.36 156.86 L 373.82 156.44 L 375.27 156.03 L 376.72 155.61 L 378.17 155.19 L 379.62 154.77 L 381.07 154.36 L 382.52 153.94 L 383.97 153.53 L 385.42 153.11 L 386.87 152.70 L 388.32 152.28 L 389.77 151.87 L 391.22 151.45 L 392.67 151.04 L 394.12 150.62 L 395.57 150.21 L 397.02 149.80 L 398.47 149.38 L 399.92 148.97 L 401.37 148.56 L 402.82 148.15 L 404.27 147.73 L 405.72 147.32 L 407.17 146.91 L 408.62 146.50 L 410.08 146.09 L 411.53 145.68 L 412.98 145.27 L 414.43 144.86 L 415.88 144.45 L 417.33 144.04 L 418.78 143.63 L 420.23 143.22 L 421.68 142.81 L 423.13 142.40 L 424.58 142.00 L 426.03 141.59 L 427.48 141.18 L 428.93 140.77 L 430.38 140.37 L 431.83 139.96 L 433.28 139.55 L 434.73 139.15 L 436.18 138.74 L 437.63 138.33 L 439.08 137.93 L 440.53 137.52 L 441.98 137.12 L 443.43 136.71 L 444.88 136.31 L 446.34 135.90 L 447.79 135.50 L 449.24 135.10 L 450.69 134.69 L 452.14 134.29 L 453.59 133.89 L 455.04 133.48 L 456.49 133.08 L 457.94 132.68 L 459.39 132.28 L 460.84 131.87 L 462.29 131.47 L 463.74 131.07 L 465.19 130.67 L 466.64 130.27 L 468.09 129.87 L 469.54 129.47 L 470.99 129.07 L 472.44 128.67 L 473.89 128.27 L 475.34 127.87 L 476.79 127.47 L 478.24 127.07 L 479.69 126.67 L 481.14 126.27 L 482.60 125.87 L 484.05 125.47 L 485.50 125.07 L 486.95 124.68 L 488.40 124.28 L 489.85 123.88 L 491.30 123.48 L 492.75 123.08 L 494.20 122.69 L 495.65 122.29 L 497.10 121.89 L 498.55 121.50 L 500.00 121.10" fill="none" stroke="#f472b6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 64.88 276.00 L 66.33 272.97 L 67.78 270.41 L 69.23 268.15 L 70.68 266.12 L 72.13 264.24 L 73.58 262.49 L 75.03 260.85 L 76.48 259.29 L 77.93 257.80 L 79.38 256.37 L 80.83 254.99 L 82.28 253.66 L 83.74 252.37 L 85.19 251.11 L 86.64 249.89 L 88.09 248.70 L 89.54 247.53 L 90.99 246.39 L 92.44 245.27 L 93.89 244.18 L 95.34 243.10 L 96.79 242.04 L 98.24 241.00 L 99.69 239.97 L 101.14 238.96 L 102.59 237.96 L 104.04 236.98 L 105.49 236.00 L 106.94 235.04 L 108.39 234.09 L 109.84 233.16 L 111.29 232.23 L 112.74 231.31 L 114.19 230.40 L 115.64 229.50 L 117.09 228.60 L 118.54 227.72 L 120.00 226.84 L 121.45 225.97 L 122.90 225.11 L 124.35 224.25 L 125.80 223.40 L 127.25 222.56 L 128.70 221.72 L 130.15 220.89 L 131.60 220.07 L 133.05 219.25 L 134.50 218.44 L 135.95 217.63 L 137.40 216.82 L 138.85 216.03 L 140.30 215.23 L 141.75 214.44 L 143.20 213.66 L 144.65 212.88 L 146.10 212.10 L 147.55 211.33 L 149.00 210.56 L 150.45 209.80 L 151.90 209.04 L 153.35 208.28 L 154.80 207.53 L 156.26 206.78 L 157.71 206.03 L 159.16 205.29 L 160.61 204.55 L 162.06 203.81 L 163.51 203.08 L 164.96 202.35 L 166.41 201.63 L 167.86 200.90 L 169.31 200.18 L 170.76 199.46 L 172.21 198.75 L 173.66 198.04 L 175.11 197.33 L 176.56 196.62 L 178.01 195.91 L 179.46 195.21 L 180.91 194.51 L 182.36 193.82 L 183.81 193.12 L 185.26 192.43 L 186.71 191.74 L 188.16 191.05 L 189.61 190.37 L 191.06 189.68 L 192.52 189.00 L 193.97 188.32 L 195.42 187.64 L 196.87 186.97 L 198.32 186.30 L 199.77 185.63 L 201.22 184.96 L 202.67 184.29 L 204.12 183.62 L 205.57 182.96 L 207.02 182.30 L 208.47 181.64 L 209.92 180.98 L 211.37 180.32 L 212.82 179.67 L 214.27 179.02 L 215.72 178.37 L 217.17 177.72 L 218.62 177.07 L 220.07 176.42 L 221.52 175.78 L 222.97 175.13 L 224.42 174.49 L 225.87 173.85 L 227.32 173.21 L 228.78 172.58 L 230.23 171.94 L 231.68 171.31 L 233.13 170.67 L 234.58 170.04 L 236.03 169.41 L 237.48 168.78 L 238.93 168.16 L 240.38 167.53 L 241.83 166.90 L 243.28 166.28 L 244.73 165.66 L 246.18 165.04 L 247.63 164.42 L 249.08 163.80 L 250.53 163.18 L 251.98 162.57 L 253.43 161.95 L 254.88 161.34 L 256.33 160.73 L 257.78 160.12 L 259.23 159.51 L 260.68 158.90 L 262.13 158.29 L 263.58 157.68 L 265.04 157.08 L 266.49 156.47 L 267.94 155.87 L 269.39 155.27 L 270.84 154.67 L 272.29 154.07 L 273.74 153.47 L 275.19 152.87 L 276.64 152.27 L 278.09 151.68 L 279.54 151.08 L 280.99 150.49 L 282.44 149.89 L 283.89 149.30 L 285.34 148.71 L 286.79 148.12 L 288.24 147.53 L 289.69 146.94 L 291.14 146.35 L 292.59 145.77 L 294.04 145.18 L 295.49 144.60 L 296.94 144.01 L 298.39 143.43 L 299.84 142.85 L 301.30 142.27 L 302.75 141.69 L 304.20 141.11 L 305.65 140.53 L 307.10 139.95 L 308.55 139.37 L 310.00 138.80 L 311.45 138.22 L 312.90 137.65 L 314.35 137.07 L 315.80 136.50 L 317.25 135.93 L 318.70 135.36 L 320.15 134.79 L 321.60 134.22 L 323.05 133.65 L 324.50 133.08 L 325.95 132.51 L 327.40 131.94 L 328.85 131.38 L 330.30 130.81 L 331.75 130.25 L 333.20 129.68 L 334.65 129.12 L 336.10 128.56 L 337.56 128.00 L 339.01 127.43 L 340.46 126.87 L 341.91 126.31 L 343.36 125.75 L 344.81 125.20 L 346.26 124.64 L 347.71 124.08 L 349.16 123.53 L 350.61 122.97 L 352.06 122.41 L 353.51 121.86 L 354.96 121.31 L 356.41 120.75 L 357.86 120.20 L 359.31 119.65 L 360.76 119.10 L 362.21 118.55 L 363.66 118.00 L 365.11 117.45 L 366.56 116.90 L 368.01 116.35 L 369.46 115.80 L 370.91 115.25 L 372.36 114.71 L 373.82 114.16 L 375.27 113.62 L 376.72 113.07 L 378.17 112.53 L 379.62 111.98 L 381.07 111.44 L 382.52 110.90 L 383.97 110.36 L 385.42 109.82 L 386.87 109.27 L 388.32 108.73 L 389.77 108.19 L 391.22 107.66 L 392.67 107.12 L 394.12 106.58 L 395.57 106.04 L 397.02 105.50 L 398.47 104.97 L 399.92 104.43 L 401.37 103.90 L 402.82 103.36 L 404.27 102.83 L 405.72 102.29 L 407.17 101.76 L 408.62 101.23 L 410.08 100.69 L 411.53 100.16 L 412.98 99.63 L 414.43 99.10 L 415.88 98.57 L 417.33 98.04 L 418.78 97.51 L 420.23 96.98 L 421.68 96.45 L 423.13 95.92 L 424.58 95.40 L 426.03 94.87 L 427.48 94.34 L 428.93 93.82 L 430.38 93.29 L 431.83 92.77 L 433.28 92.24 L 434.73 91.72 L 436.18 91.19 L 437.63 90.67 L 439.08 90.15 L 440.53 89.62 L 441.98 89.10 L 443.43 88.58 L 444.88 88.06 L 446.34 87.54 L 447.79 87.02 L 449.24 86.50 L 450.69 85.98 L 452.14 85.46 L 453.59 84.94 L 455.04 84.42 L 456.49 83.91 L 457.94 83.39 L 459.39 82.87 L 460.84 82.35 L 462.29 81.84 L 463.74 81.32 L 465.19 80.81 L 466.64 80.29 L 468.09 79.78 L 469.54 79.26 L 470.99 78.75 L 472.44 78.24 L 473.89 77.72 L 475.34 77.21 L 476.79 76.70 L 478.24 76.19 L 479.69 75.68 L 481.14 75.16 L 482.60 74.65 L 484.05 74.14 L 485.50 73.63 L 486.95 73.12 L 488.40 72.62 L 489.85 72.11 L 491.30 71.60 L 492.75 71.09 L 494.20 70.58 L 495.65 70.08 L 497.10 69.57 L 498.55 69.06 L 500.00 68.56" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 56.00 276.00 L 64.88 276.00 L 64.88 268.87 L 69.32 268.87 L 69.32 261.73 L 78.20 261.73 L 78.20 254.60 L 87.08 254.60 L 87.08 247.47 L 104.84 247.47 L 104.84 240.33 L 113.72 240.33 L 113.72 233.20 L 131.48 233.20 L 131.48 226.07 L 140.36 226.07 L 140.36 218.93 L 158.12 218.93 L 158.12 211.80 L 184.76 211.80 L 184.76 204.67 L 193.64 204.67 L 193.64 197.53 L 220.28 197.53 L 220.28 190.40 L 238.04 190.40 L 238.04 183.27 L 246.92 183.27 L 246.92 176.13 L 264.68 176.13 L 264.68 169.00 L 291.32 169.00 L 291.32 161.87 L 317.96 161.87 L 317.96 154.73 L 326.84 154.73 L 326.84 147.60 L 353.48 147.60 L 353.48 140.47 L 371.24 140.47 L 371.24 133.33 L 380.12 133.33 L 380.12 126.20 L 406.76 126.20 L 406.76 119.07 L 424.52 119.07 L 424.52 111.93 L 451.16 111.93 L 451.16 104.80 L 486.68 104.80 L 486.68 97.67 L 500.00 97.67" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="505.0" y="72.6" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11">29,1</text>
+  <text x="505.0" y="101.7" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11">25</text>
+  <text x="505.0" y="125.1" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11">21,7</text>
+  <text x="322.4" y="121.9" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="end">Li(x)</text>
+  <text x="220.3" y="175.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="end">π(x)</text>
+  <text x="366.8" y="180.5" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">x / ln x</text>
+</svg>
+</div>
+
+Прочитана уназад, теорема налази $n$-ти прост број: $p_n \sim n\ln n$. За $n = 1000$ то даје $6908$ наспрам правог $p_{1000} = 7919$, количник $1.146$: исто споро приближавање. Друга последица је да прости бројеви немају велике празнине на логаритамској скали: за свако $\varepsilon > 0$ и свако велико $x$ постоји прост број између $x$ и $(1 + \varepsilon)x$ (`Primes.prime_in_short_interval`).
+
+### В. Чебишовљеве тежине
+Бројање постаје једноставније кад се сваки прост број мери својим логаритмом. **Чебишовљеве функције** (Chebyshev) су
+
+$$\theta(x) = \sum_{p \le x} \ln p, \qquad \psi(x) = \sum_{p^k \le x} \ln p$$
+
+где друга сума иде по свим степенима простих бројева $p^k \le x$ са $k \ge 1$. Са њима теорема о простим бројевима губи свој логаритам:
+
+$$\theta(x) \sim x, \qquad \psi(x) \sim x$$
+
+(`Primes.pnt_chebyshev`). Обе функције су логаритми производа: $e^{\theta(x)}$ је производ простих бројева до $x$ (`Primes.theta_is_log`), а $e^{\psi(n)}$ је најмањи заједнички садржалац бројева $1, 2, \dots, n$ (`Primes.psi_is_log`).
+
+> 💡 **Решен пример**: Најмањи заједнички садржалац бројева $1, \dots, 10$ је $2^3\cdot 3^2\cdot 5\cdot 7 = 2520$ (`Primes.lcm_ten`), па је $\psi(10) = \ln 2520 = 7.832$, док је $\theta(10) = \ln(2\cdot 3\cdot 5\cdot 7) = \ln 210 = 5.347$. **Провера**: $2520$ је именилац хармонијског збира $H_{10} = 7381/2520$ са [странице 70](70_logarithm_inverse_exponential.html), како и мора бити за збир разломака $1/k$ са $k \le 10$. Даље, $\theta(10^6) = 998484$ и $\psi(10^6) = 999587$: оба су на мање од $0.2\%$ од $10^6$.
+
+> 💡 **Интуиција**: Логаритам је курс размене између множења и сабирања. Измеримо сваки прост број са $\ln p$, и прости бројеви до $x$ теже $x$: на адитивној скали прости бројеви имају густину један.
+
+Чебишов је око 1850. елементарним средствима доказао да $\pi(x)$ остаје између два стална умношка од $x/\ln x$ и да, ако $\pi(x)\ln x/x$ има граничну вредност, она износи $1$. Половина његове методе стаје у један ред: биномни коефицијент $\binom{2n}{n} < 4^n$ дељив је сваким простим бројем између $n$ и $2n$, што води до $\theta(x) \le x\ln 4$ (`Primes.chebyshev_bound`).
+
+### Г. Збир реципрочних вредности
+Ојлер (Euler) је 1737. показао да збир $1/p$ по простим бројевима дивергира (`Primes.reciprocals_diverge`), па су прости бројеви гушћи од квадрата, чије реципрочне вредности имају коначан збир. Мертенс (Mertens) је 1874. нашао колико споро он дивергира:
+
+$$\sum_{p \le x} \frac{1}{p} = \ln\ln x + M + \varepsilon(x), \qquad M = 0.2615\ldots, \quad \varepsilon(x) \to 0$$
+
+> 💡 **Решен пример**: До $x = 10^6$ збир $1/p$ износи $2.8873$, а $\ln\ln 10^6 = 2.6258$; разлика је $0.2615$. **Провера**: упоредите са [страницом 70](70_logarithm_inverse_exponential.html), где је збир $1/n$ по свим $n \le x$ једнак $\ln x + \gamma$. Задржавање само простих бројева кошта још један логаритам, како густина $1/\ln t$ и предвиђа: $\int dt/(t\ln t) = \ln\ln t$.
+
+Исти Мертенсов рад даје удео бројева који преживе сито по свим простим бројевима до $x$, са Ојлеровом константом $\gamma = 0.5772\ldots$ са странице 70:
+
+$$\prod_{p \le x}\Bigl(1 - \frac{1}{p}\Bigr) \sim \frac{e^{-\gamma}}{\ln x}, \qquad e^{-\gamma} = 0.5615\ldots$$
+
+За $x = 10^6$ производ је $0.040638$, а формула даје $0.040640$. То исправља процену из §2.А. Да бисмо одлучили да ли је број близу $x$ прост, довољно је просејати га простим бројевима до $\sqrt{x}$, и производ тада предвиђа густину $e^{-\gamma}/\ln\sqrt{x} = 1.123/\ln x$ уместо праве $1/\ln x$. Дељивост различитим простим бројевима није сасвим независна за бројеве ограничене величине, и разлика је тачно чинилац $2e^{-\gamma} = 1.123$.
+
+### Д. Где живи доказ
+Јединствена факторизација, записана за све $n$ одједном, јесте Ојлеров производ $\zeta(s) = \prod_p (1 - p^{-s})^{-1}$ са [странице 40](40_riemann_zeta.html). Логаритмовање претвара производ у збир по простим бројевима, а његов логаритамски извод је генераторни ред Чебишовљеве функције $\psi$:
+
+$$-\frac{\zeta'(s)}{\zeta(s)} = \sum_{p}\sum_{k \ge 1} \frac{\ln p}{p^{ks}}, \qquad \operatorname{Re}s > 1$$
+
+Логаритамски извод има прост пол у свакој нули и сваком полу функције, и по [ослонцу 70.1](70_logarithm_inverse_exponential.html#rp-70-1) његов интеграл дуж контуре их броји. Зато пол функције $\zeta$ у $s = 1$ даје главни члан $x$ функције $\psi(x)$, а свака нула функције $\zeta$ даје поправку. Теорема о простим бројевима еквивалентна је тврђењу да $\zeta$ нема нулу на правој $\operatorname{Re}s = 1$; то су доказали Адамар и де ла Вале Пусен. Колико су поправке мале, то је Риманова хипотеза (Riemann), чије је стање описано на страници 40.
+
+---
+
+## 🕰️ 3. Конгруенције
+
+### А. Аритметика на часовнику
+Изаберимо природан број $n > 1$, **модул**. Два цела броја су **конгруентна по модулу** $n$ ако се разликују за умножак броја $n$:
+
+$$a \equiv b \pmod{n} \iff n \mid a - b$$
+
+Конгруентни бројеви су исти сат на часовнику са $n$ сати. Збирови и производи конгруентних бројева су конгруентни, па $n$ класа $0, 1, \dots, n-1$ чини прстен, који се пише $\mathbb{Z}/n$. То је количник целих бројева по помаку $k \mapsto k + n$, баш као што је круг количник праве по $x \mapsto x + 2\pi$. Ознака и прва систематска теорија налазе се у Гаусовом делу *Disquisitiones Arithmeticae* из 1801.
+
+### Б. Дељење
+На часовнику је дељење понекад могуће. Класа броја $a$ има инверз по модулу $n$ тачно онда кад је $\gcd(a, n) = 1$, јер **Безуов идентитет** (Bézout) тада даје целе бројеве $x$, $y$ за које је
+
+$$a\,x + n\,y = 1 \quad\Longrightarrow\quad a\,x \equiv 1 \pmod{n}$$
+
+Бројеви $x$, $y$ добијају се **Еуклидовим алгоритмом**: делимо са остатком док остатак не буде $1$, па заменимо уназад.
+
+> 💡 **Решен пример**: Инверз броја $17$ по модулу $100$. Делимо: $100 = 5\cdot 17 + 15$, $17 = 15 + 2$, $15 = 7\cdot 2 + 1$. Замена уназад: $1 = 15 - 7\cdot 2 = 8\cdot 15 - 7\cdot 17 = 8\cdot 100 - 47\cdot 17$. Дакле инверз је $-47 \equiv 53$. **Провера**: $17\cdot 53 = 901 \equiv 1 \pmod{100}$ (`Primes.inverse_by_euclid`). Мањи случај: $3\cdot 5 = 15 \equiv 1 \pmod 7$ (`Primes.inverse_example`).
+
+Ако је $n = p$ прост, свака класа различита од нуле је инвертибилна и $\mathbb{Z}/p$ је поље.
+
+### В. Ојлер, Ферма и Вилсон
+Инвертибилне класе по модулу $n$ чине групу у односу на множење, **групу јединица**. Њена величина је **Ојлерова функција**
+
+$$\varphi(n) = n\prod_{p \mid n}\Bigl(1 - \frac{1}{p}\Bigr)$$
+
+број оних $a$ међу $1, \dots, n$ за које је $\gcd(a, n) = 1$: $\varphi(7) = 6$, $\varphi(10) = \varphi(12) = 4$, $\varphi(100) = 40$ (`Primes.totient_values`), и $\varphi(p) = p - 1$ за прост број.
+
+**Теорема (Ојлер; за прост модул $p$, Ферма (Fermat)).** Ако је $\gcd(a, n) = 1$, а посебно ако $p$ не дели $a$, онда је
+
+$$a^{\varphi(n)} \equiv 1 \pmod{n}, \qquad a^{p-1} \equiv 1 \pmod{p}$$
+
+(`Primes.euler`, `Primes.fermat`). Доказ је аргумент пребројавања: множење са $a$ пермутује јединице, па је производ свих јединица једнак производу свих јединица пута $a^{\varphi(n)}$, и производ се може скратити. На часовнику степени броја $a$ обилазе затворен пут чија дужина дели $\varphi(n)$.
+
+> 💡 **Решен пример**: Последње две цифре броја $7^{100}$. Пошто је $\varphi(100) = 40$, Ојлер даје $7^{40} \equiv 1$; заправо је већ $7^4 = 2401 \equiv 1$. Отуда $7^{100} = (7^4)^{25} \equiv 1 \pmod{100}$ и цифре су $01$ (`Primes.seven_pow_hundred`). **Провера**: дужина пута броја $7$ је $4$, а $4$ дели $\varphi(100) = 40$.
+
+Фермаова конгруенција је брз тест да број није прост, али пролазак теста не доказује ништа: $2^{340} \equiv 1 \pmod{341}$ иако је $341 = 11\cdot 31$ (`Primes.fermat_converse_fails`). **Вилсонова теорема** (Wilson) је прави критеријум, $n$ је прост тачно онда кад је $(n-1)! \equiv -1 \pmod n$ (`Primes.wilson`); на пример $6! = 720 = 7\cdot 103 - 1$. За рачунање је бескорисна, јер факторијел кошта више од сита.
+
+### Г. Кинеска теорема о остацима
+**Теорема.** Ако је $\gcd(m, n) = 1$, класа по модулу $mn$ исто је што и пар класа, једна по модулу $m$ и једна по модулу $n$:
+
+$$\mathbb{Z}/mn \;\cong\; \mathbb{Z}/m \times \mathbb{Z}/n, \qquad x \mapsto (x \bmod m,\; x \bmod n)$$
+
+и пресликавање чува збирове и производе (`Primes.chinese`). Бројање јединица на обе стране даје $\varphi(mn) = \varphi(m)\,\varphi(n)$, одакле и потиче формула производа за $\varphi$.
+
+> 💡 **Решен пример**: Задатак из дела *Sunzi Suanjing*: број даје остатке $2$, $3$, $2$ при дељењу са $3$, $5$, $7$. Бројеви који су $2$ по модулу $3$ и по модулу $7$ јесу $2$ по модулу $21$: $2, 23, 44, \dots$; први са остатком $3$ по модулу $5$ је $23$. **Провера**: $23 = 7\cdot 3 + 2 = 4\cdot 5 + 3 = 3\cdot 7 + 2$, и то је једино решење мање од $3\cdot 5\cdot 7 = 105$ (`Primes.sunzi`).
+
+> 💡 **Интуиција**: Часовник са $105$ сати су три часовника са $3$, $5$ и $7$ сати који раде заједно. Три казаљке се заједно враћају на почетак тек после $105$ корака.
+
+### Д. Часовник у рачунару
+Машински цео број од $64$ бита је класа по модулу $2^{64}$: кад збир или производ прекорачи опсег, процесор задржи остатак, па је аритметика без знака аритметика у $\mathbb{Z}/2^{64}$. Идентификатори ћелија библиотеке S2 ([страница 44](44_mapping_sphere_s2.html)) су такви бројеви. По §3.Б инвертибилне су непарне класе, њих $\varphi(2^{64}) = 2^{63}$, и зато преводилац може да замени тачно дељење непарном константом једним множењем њеним инверзом. На часовнику са $2^8 = 256$ сати је $3\cdot 171 = 513 = 2\cdot 256 + 1$, па је дељење умношка броја $3$ са $3$ исто што и множење са $171$: $171\cdot 12 = 2052 = 8\cdot 256 + 4$ (`Primes.machine_inverse`).
+
+---
+
+## 🔑 4. Логаритам по модулу простог броја
+
+### А. Примитивни корени
+Нека је $p$ прост број. **Примитивни корен** по модулу $p$ је класа $g$ чији степени достижу сваку класу различиту од нуле:
+
+$$\{\,g^1, g^2, \dots, g^{p-1}\,\} = \{\,1, 2, \dots, p-1\,\} \pmod{p}$$
+
+Гаус је доказао да га сваки прост број има; језиком група, јединице по модулу $p$ чине цикличну групу (`Primes.primitive_root_exists`). По модулу $7$ степени броја $3$ су
+
+| $k$ | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| $3^k \bmod 7$ | $3$ | $2$ | $6$ | $4$ | $5$ | $1$ |
+
+па је $3$ примитивни корен (`Primes.powers_of_three`, `Primes.primitive_root_seven`). Класа $2$ то није: $2^3 = 8 \equiv 1$, и њени степени виде само $1, 2, 4$ (`Primes.two_not_primitive`).
+
+> 💡 **Решен пример**: Табела је уједно и писмено дељење броја $1$ са $7$. Пошто је $10 \equiv 3 \pmod 7$, остаци при дељењу су степени броја $3$: $3, 2, 6, 4, 5, 1$, и после шест корака враћа се остатак $1$. Зато децимални запис броја $1/7$ има период $6$: $1/7 = 0.142857\,142857\ldots$ **Провера**: $10^6 - 1 = 999999 = 7\cdot 142857$ (`Primes.decimal_period`). Дужина периода броја $1/p$ је дужина затвореног пута броја $10$ по модулу $p$, и она је $p - 1$ тачно онда кад је $10$ примитивни корен.
+
+### Б. Индекс
+Прочитана од доњег реда ка горњем, табела је таблица логаритама. **Индекс** броја $a$ за основу $g$, који се зове и **дискретни логаритам**, јесте изложилац који даје $a$:
+
+$$\operatorname{ind}_g a = k \iff g^k \equiv a \pmod{p}$$
+
+Пошто је $g^{p-1} \equiv 1$, изложилац је одређен само по модулу $p - 1$, и за њега важи закон логаритма (`Primes.index_law`):
+
+$$\operatorname{ind}_g(ab) \equiv \operatorname{ind}_g a + \operatorname{ind}_g b \pmod{p-1}$$
+
+> 💡 **Интуиција**: На [страници 70](70_logarithm_inverse_exponential.html) експонент $e^z$ има период $2\pi i$, па је логаритам одређен до на умношке од $2\pi i$. Овде експонент $k \mapsto g^k$ има период $p - 1$, па је индекс одређен до на умношке од $p - 1$. То је исто наткривање, круга са $p - 1$ тачака целим бројевима.
+
+> 💡 **Решен пример**: По модулу $7$ са $g = 3$ табела даје $\operatorname{ind} 6 = 3$ и $\operatorname{ind} 4 = 4$. Тада је $\operatorname{ind}(6\cdot 4) \equiv 3 + 4 = 7 \equiv 1 \pmod 6$, па је $6\cdot 4 \equiv 3^1 = 3$. **Провера**: $24 = 3\cdot 7 + 3$. Индекс решава и једначине: $x^2 \equiv 2$ постаје $2\operatorname{ind}x \equiv 2 \pmod 6$, па је $\operatorname{ind}x$ једнако $1$ или $4$, а $x$ је $3$ или $4$; заиста, $9 \equiv 16 \equiv 2 \pmod 7$.
+
+### В. Лако у једном смеру, тешко у другом
+Рачунање $g^k$ по модулу $p$ је брзо: узастопним квадрирањем треба око $\log_2 k$ множења, па изложилац од хиљаду бинарних цифара кошта око хиљаду корака. За обрнути задатак, наћи $k$ из $g^k$, није позната метода упоредиве брзине кад је $p$ велики и добро изабран. Софтвер користи тај јаз. У размени кључева Дифија (Diffie) и Хелмана (Hellman) из 1976. две стране се јавно договоре о $p$ и $g$; свака чува тајни изложилац и објављује само његов степен.
+
+> 💡 **Решен пример**: Узмимо $p = 23$, $g = 5$ и тајне изложиоце $4$ и $3$. Јавни бројеви су $5^4 \equiv 4$ и $5^3 \equiv 10$. Једна страна рачуна $10^4 \equiv 18$, друга $4^3 \equiv 18$ (`Primes.key_exchange`). **Провера**: оба су $5^{12}$, јер је $(g^a)^b = (g^b)^a$; посматрач који види $4$ и $10$ мора да нађе индекс да би добио $18$.
+
+---
+
+## 🎯 5. Прости бројеви међу остацима
+
+### А. Само јединице
+Ставимо просте бројеве на часовник са $q$ сати. Прост број $p$ који не дели $q$ може да падне само на сат $a$ за који је $\gcd(a, q) = 1$ (`Primes.prime_in_unit_class`), јер би заједнички делилац бројева $a$ и $q$ делио $p$. Зато сви прости бројеви, осим коначно много оних који деле $q$, деле $\varphi(q)$ класа. За $q = 10$ то је позната чињеница: прост број већи од $5$ завршава се цифром $1$, $3$, $7$ или $9$.
+
+### Б. Дирихлеова теорема и праведан удео
+**Теорема (Дирихле (Dirichlet), 1837).** Ако је $\gcd(a, q) = 1$, постоји бесконачно много простих бројева $p \equiv a \pmod q$ (`Primes.dirichlet`).
+
+Нека је $\pi(x; q, a)$ број простих бројева $p \le x$ за које је $p \equiv a \pmod q$. Теорема о простим бројевима у прогресијама (де ла Вале Пусен) каже да свака од $\varphi(q)$ класа добија исти удео:
+
+$$\pi(x; q, a) \sim \frac{1}{\varphi(q)}\,\frac{x}{\ln x}, \qquad \gcd(a, q) = 1$$
+
+(`Primes.pnt_progressions`, теорема Mathlib-а). Сито то потврђује за последњу цифру:
+
+| Прости бројеви до | цифра $1$ | цифра $3$ | цифра $7$ | цифра $9$ |
+| :--- | :--- | :--- | :--- | :--- |
+| $10^2$ | $5$ | $7$ | $6$ | $5$ |
+| $10^6$ | $19617$ | $19665$ | $19621$ | $19593$ |
+| $10^8$ | $1440298$ | $1440474$ | $1440495$ | $1440186$ |
+
+Код $10^8$ четири удела се слажу на четири цифре. **Метода**, названа по Дирихлеу: класе по модулу $q$ раздвајају се **карактерима** групе јединица, хомоморфизмима $\chi$ из јединица у јединични круг. То је Фуријеова анализа на коначној групи. Сваки карактер има свој ред $L(s, \chi) = \sum \chi(n)\,n^{-s}$ са Ојлеровим производом, и теорема следи чим је $L(1, \chi) \ne 0$ за сваки карактер осим тривијалног.
+
+### В. Трка по модулу 4
+Једнаки удели у граничној вредности не значе нерешен исход успут. До $100$ има $11$ простих бројева облика $4k + 1$ и $13$ облика $4k + 3$ (`Primes.primes_mod_four`); до $10^8$ ти бројеви су $2880504$ и $2880950$. Чебишов је 1853. у писму Фусу (Fuss) приметио да класа $3$ као да стално води.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="32.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">Трка по модулу 4: π(x; 4, 3) − π(x; 4, 1)</text>
+  <path d="M 56.00 250.00 L 508.00 250.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 56.00 260.44 L 56.00 54.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 130.00 250.00 L 130.00 254.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="130.0" y="280.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">5000</text>
+  <path d="M 204.00 250.00 L 204.00 254.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="204.0" y="280.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">10000</text>
+  <path d="M 278.00 250.00 L 278.00 254.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="278.0" y="280.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">15000</text>
+  <path d="M 352.00 250.00 L 352.00 254.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="352.0" y="280.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">20000</text>
+  <path d="M 426.00 250.00 L 426.00 254.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="426.0" y="280.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">25000</text>
+  <path d="M 500.00 250.00 L 500.00 254.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="500.0" y="280.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">30000</text>
+  <path d="M 56.00 208.22 L 500.00 208.22" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="212.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">10</text>
+  <path d="M 56.00 166.44 L 500.00 166.44" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="170.4" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">20</text>
+  <path d="M 56.00 124.67 L 500.00 124.67" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="128.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">30</text>
+  <path d="M 56.00 82.89 L 500.00 82.89" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="48.0" y="86.9" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">40</text>
+  <text x="48.0" y="254.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0</text>
+  <text x="514.0" y="254.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">x</text>
+  <path d="M 56.5 250 L 56.5 241.6 L 57.5 241.6 L 57.5 245.8 L 57.5 233.3 L 57.5 237.5 L 58.5 237.5 L 58.5 241.6 L 58.5 233.3 L 58.5 237.5 L 59.5 237.5 L 59.5 224.9 L 59.5 233.3 L 60.5 233.3 L 60.5 237.5 L 60.5 229.1 L 60.5 237.5 L 61.5 237.5 L 61.5 241.6 L 61.5 229.1 L 61.5 241.6 L 62.5 241.6 L 62.5 250 L 62.5 237.5 L 62.5 241.6 L 63.5 241.6 L 63.5 220.8 L 63.5 224.9 L 64.5 224.9 L 64.5 229.1 L 64.5 224.9 L 65.5 224.9 L 65.5 233.3 L 65.5 220.8 L 65.5 229.1 L 66.5 229.1 L 66.5 233.3 L 66.5 220.8 L 67.5 220.8 L 67.5 237.5 L 67.5 216.6 L 67.5 237.5 L 68.5 237.5 L 68.5 229.1 L 68.5 233.3 L 69.5 233.3 L 69.5 237.5 L 69.5 216.6 L 69.5 229.1 L 70.5 229.1 L 70.5 216.6 L 70.5 229.1 L 71.5 229.1 L 71.5 224.9 L 71.5 229.1 L 72.5 229.1 L 72.5 233.3 L 72.5 220.8 L 72.5 233.3 L 73.5 233.3 L 73.5 237.5 L 73.5 224.9 L 73.5 237.5 L 74.5 237.5 L 74.5 245.8 L 74.5 237.5 L 75.5 237.5 L 75.5 245.8 L 75.5 233.3 L 76.5 233.3 L 76.5 241.6 L 76.5 233.3 L 76.5 241.6 L 77.5 241.6 L 77.5 224.9 L 78.5 224.9 L 78.5 229.1 L 78.5 208.2 L 78.5 216.6 L 79.5 216.6 L 79.5 195.7 L 79.5 208.2 L 80.5 208.2 L 80.5 212.4 L 80.5 204 L 80.5 208.2 L 81.5 208.2 L 81.5 224.9 L 81.5 208.2 L 81.5 224.9 L 82.5 224.9 L 82.5 216.6 L 83.5 216.6 L 83.5 204 L 83.5 212.4 L 84.5 212.4 L 84.5 220.8 L 84.5 212.4 L 84.5 216.6 L 85.5 216.6 L 85.5 220.8 L 85.5 208.2 L 86.5 208.2 L 86.5 216.6 L 86.5 208.2 L 86.5 212.4 L 87.5 212.4 L 87.5 220.8 L 87.5 204 L 87.5 220.8 L 88.5 220.8 L 88.5 208.2 L 88.5 216.6 L 89.5 216.6 L 89.5 220.8 L 89.5 204 L 89.5 220.8 L 90.5 220.8 L 90.5 224.9 L 90.5 216.6 L 90.5 220.8 L 91.5 220.8 L 91.5 229.1 L 91.5 216.6 L 91.5 220.8 L 92.5 220.8 L 92.5 229.1 L 92.5 216.6 L 92.5 224.9 L 93.5 224.9 L 93.5 212.4 L 93.5 216.6 L 94.5 216.6 L 94.5 229.1 L 94.5 208.2 L 94.5 229.1 L 95.5 229.1 L 95.5 212.4 L 95.5 216.6 L 96.5 216.6 L 96.5 220.8 L 96.5 208.2 L 96.5 216.6 L 97.5 216.6 L 97.5 229.1 L 97.5 216.6 L 97.5 229.1 L 98.5 229.1 L 98.5 220.8 L 99.5 220.8 L 99.5 229.1 L 99.5 220.8 L 99.5 224.9 L 100.5 224.9 L 100.5 212.4 L 100.5 216.6 L 101.5 216.6 L 101.5 229.1 L 101.5 216.6 L 101.5 220.8 L 102.5 220.8 L 102.5 229.1 L 102.5 220.8 L 102.5 224.9 L 103.5 224.9 L 103.5 233.3 L 103.5 216.6 L 103.5 233.3 L 104.5 233.3 L 104.5 237.5 L 104.5 224.9 L 105.5 224.9 L 105.5 229.1 L 105.5 208.2 L 105.5 212.4 L 106.5 212.4 L 106.5 216.6 L 106.5 208.2 L 106.5 216.6 L 107.5 216.6 L 107.5 229.1 L 107.5 212.4 L 108.5 212.4 L 108.5 220.8 L 108.5 212.4 L 108.5 216.6 L 109.5 216.6 L 109.5 220.8 L 109.5 212.4 L 110.5 212.4 L 110.5 220.8 L 110.5 204 L 110.5 220.8 L 111.5 220.8 L 111.5 212.4 L 112.5 212.4 L 112.5 220.8 L 112.5 212.4 L 113.5 212.4 L 113.5 224.9 L 113.5 212.4 L 113.5 220.8 L 114.5 220.8 L 114.5 199.9 L 115.5 199.9 L 115.5 208.2 L 115.5 199.9 L 116.5 199.9 L 116.5 208.2 L 116.5 195.7 L 117.5 195.7 L 117.5 204 L 117.5 191.5 L 117.5 204 L 118.5 204 L 118.5 208.2 L 118.5 204 L 118.5 208.2 L 119.5 208.2 L 119.5 212.4 L 119.5 204 L 119.5 212.4 L 120.5 212.4 L 120.5 216.6 L 120.5 208.2 L 120.5 212.4 L 121.5 212.4 L 121.5 224.9 L 121.5 212.4 L 121.5 220.8 L 122.5 220.8 L 122.5 224.9 L 122.5 216.6 L 123.5 216.6 L 123.5 220.8 L 123.5 208.2 L 124.5 208.2 L 124.5 216.6 L 124.5 208.2 L 124.5 212.4 L 125.5 212.4 L 125.5 199.9 L 125.5 204 L 126.5 204 L 126.5 208.2 L 126.5 191.5 L 126.5 199.9 L 127.5 199.9 L 127.5 208.2 L 127.5 195.7 L 127.5 208.2 L 128.5 208.2 L 128.5 212.4 L 128.5 204 L 129.5 204 L 129.5 212.4 L 129.5 204 L 129.5 208.2 L 130.5 208.2 L 130.5 191.5 L 131.5 191.5 L 131.5 199.9 L 131.5 191.5 L 132.5 191.5 L 132.5 179 L 132.5 187.3 L 133.5 187.3 L 133.5 195.7 L 133.5 183.2 L 133.5 195.7 L 134.5 195.7 L 134.5 204 L 134.5 195.7 L 134.5 204 L 135.5 204 L 135.5 195.7 L 136.5 195.7 L 136.5 199.9 L 136.5 191.5 L 136.5 195.7 L 137.5 195.7 L 137.5 199.9 L 137.5 179 L 138.5 179 L 138.5 191.5 L 138.5 179 L 138.5 187.3 L 139.5 187.3 L 139.5 174.8 L 139.5 183.2 L 140.5 183.2 L 140.5 199.9 L 140.5 179 L 140.5 195.7 L 141.5 195.7 L 141.5 199.9 L 141.5 187.3 L 142.5 187.3 L 142.5 195.7 L 142.5 183.2 L 142.5 191.5 L 143.5 191.5 L 143.5 195.7 L 143.5 179 L 144.5 179 L 144.5 187.3 L 144.5 174.8 L 145.5 174.8 L 145.5 183.2 L 145.5 174.8 L 146.5 174.8 L 146.5 187.3 L 146.5 174.8 L 146.5 183.2 L 147.5 183.2 L 147.5 170.6 L 148.5 170.6 L 148.5 183.2 L 148.5 170.6 L 148.5 183.2 L 149.5 183.2 L 149.5 174.8 L 149.5 179 L 150.5 179 L 150.5 187.3 L 150.5 179 L 150.5 187.3 L 151.5 187.3 L 151.5 199.9 L 151.5 187.3 L 151.5 199.9 L 152.5 199.9 L 152.5 204 L 152.5 195.7 L 152.5 199.9 L 153.5 199.9 L 153.5 204 L 153.5 191.5 L 154.5 191.5 L 154.5 204 L 154.5 191.5 L 154.5 204 L 155.5 204 L 155.5 208.2 L 155.5 199.9 L 155.5 208.2 L 156.5 208.2 L 156.5 212.4 L 156.5 199.9 L 157.5 199.9 L 157.5 212.4 L 157.5 195.7 L 157.5 204 L 158.5 204 L 158.5 191.5 L 159.5 191.5 L 159.5 195.7 L 159.5 183.2 L 159.5 187.3 L 160.5 187.3 L 160.5 179 L 160.5 183.2 L 161.5 183.2 L 161.5 187.3 L 161.5 179 L 162.5 179 L 162.5 183.2 L 162.5 174.8 L 162.5 179 L 163.5 179 L 163.5 183.2 L 163.5 174.8 L 163.5 179 L 164.5 179 L 164.5 187.3 L 164.5 174.8 L 164.5 183.2 L 165.5 183.2 L 165.5 191.5 L 165.5 183.2 L 165.5 191.5 L 166.5 191.5 L 166.5 199.9 L 166.5 191.5 L 166.5 195.7 L 167.5 195.7 L 167.5 204 L 167.5 191.5 L 167.5 204 L 168.5 204 L 168.5 212.4 L 168.5 199.9 L 168.5 204 L 169.5 204 L 169.5 212.4 L 169.5 195.7 L 169.5 199.9 L 170.5 199.9 L 170.5 204 L 170.5 191.5 L 170.5 199.9 L 171.5 199.9 L 171.5 212.4 L 171.5 199.9 L 171.5 212.4 L 172.5 212.4 L 172.5 224.9 L 172.5 212.4 L 172.5 220.8 L 173.5 220.8 L 173.5 208.2 L 173.5 212.4 L 174.5 212.4 L 174.5 220.8 L 174.5 212.4 L 174.5 216.6 L 175.5 216.6 L 175.5 233.3 L 175.5 216.6 L 175.5 233.3 L 176.5 233.3 L 176.5 220.8 L 177.5 220.8 L 177.5 212.4 L 177.5 216.6 L 178.5 216.6 L 178.5 220.8 L 178.5 212.4 L 178.5 220.8 L 179.5 220.8 L 179.5 233.3 L 179.5 216.6 L 179.5 233.3 L 180.5 233.3 L 180.5 220.8 L 181.5 220.8 L 181.5 224.9 L 181.5 216.6 L 181.5 224.9 L 182.5 224.9 L 182.5 229.1 L 182.5 216.6 L 182.5 224.9 L 183.5 224.9 L 183.5 229.1 L 183.5 220.8 L 183.5 224.9 L 184.5 224.9 L 184.5 241.6 L 184.5 220.8 L 184.5 237.5 L 185.5 237.5 L 185.5 241.6 L 185.5 229.1 L 185.5 233.3 L 186.5 233.3 L 186.5 220.8 L 186.5 224.9 L 187.5 224.9 L 187.5 229.1 L 187.5 216.6 L 187.5 220.8 L 188.5 220.8 L 188.5 229.1 L 188.5 216.6 L 188.5 220.8 L 189.5 220.8 L 189.5 224.9 L 189.5 212.4 L 189.5 224.9 L 190.5 224.9 L 190.5 208.2 L 190.5 212.4 L 191.5 212.4 L 191.5 229.1 L 191.5 208.2 L 191.5 224.9 L 192.5 224.9 L 192.5 216.6 L 192.5 220.8 L 193.5 220.8 L 193.5 233.3 L 193.5 220.8 L 194.5 220.8 L 194.5 229.1 L 194.5 220.8 L 194.5 224.9 L 195.5 224.9 L 195.5 233.3 L 195.5 224.9 L 195.5 229.1 L 196.5 229.1 L 196.5 233.3 L 196.5 220.8 L 196.5 224.9 L 197.5 224.9 L 197.5 229.1 L 197.5 212.4 L 198.5 212.4 L 198.5 220.8 L 198.5 208.2 L 198.5 216.6 L 199.5 216.6 L 199.5 224.9 L 199.5 216.6 L 199.5 224.9 L 200.5 224.9 L 200.5 229.1 L 200.5 220.8 L 201.5 220.8 L 201.5 224.9 L 201.5 212.4 L 201.5 216.6 L 202.5 216.6 L 202.5 199.9 L 203.5 199.9 L 203.5 208.2 L 203.5 199.9 L 203.5 208.2 L 204.5 208.2 L 204.5 212.4 L 204.5 204 L 204.5 208.2 L 205.5 208.2 L 205.5 212.4 L 205.5 195.7 L 205.5 199.9 L 206.5 199.9 L 206.5 204 L 206.5 187.3 L 206.5 204 L 207.5 204 L 207.5 183.2 L 208.5 183.2 L 208.5 199.9 L 208.5 179 L 208.5 199.9 L 209.5 199.9 L 209.5 204 L 209.5 195.7 L 210.5 195.7 L 210.5 208.2 L 210.5 191.5 L 210.5 199.9 L 211.5 199.9 L 211.5 208.2 L 211.5 195.7 L 211.5 204 L 212.5 204 L 212.5 208.2 L 212.5 195.7 L 212.5 204 L 213.5 204 L 213.5 208.2 L 213.5 187.3 L 214.5 187.3 L 214.5 174.8 L 214.5 179 L 215.5 179 L 215.5 187.3 L 215.5 179 L 215.5 183.2 L 216.5 183.2 L 216.5 179 L 217.5 179 L 217.5 170.6 L 217.5 174.8 L 218.5 174.8 L 218.5 187.3 L 218.5 174.8 L 218.5 179 L 219.5 179 L 219.5 170.6 L 220.5 170.6 L 220.5 174.8 L 220.5 162.3 L 220.5 166.4 L 221.5 166.4 L 221.5 183.2 L 221.5 166.4 L 221.5 183.2 L 222.5 183.2 L 222.5 170.6 L 222.5 179 L 223.5 179 L 223.5 166.4 L 223.5 174.8 L 224.5 174.8 L 224.5 183.2 L 224.5 174.8 L 225.5 174.8 L 225.5 153.9 L 226.5 153.9 L 226.5 158.1 L 226.5 145.6 L 227.5 145.6 L 227.5 153.9 L 227.5 137.2 L 227.5 153.9 L 228.5 153.9 L 228.5 174.8 L 228.5 153.9 L 228.5 174.8 L 229.5 174.8 L 229.5 179 L 229.5 166.4 L 230.5 166.4 L 230.5 174.8 L 230.5 162.3 L 230.5 174.8 L 231.5 174.8 L 231.5 153.9 L 232.5 153.9 L 232.5 158.1 L 232.5 149.7 L 232.5 153.9 L 233.5 153.9 L 233.5 158.1 L 233.5 145.6 L 234.5 145.6 L 234.5 153.9 L 234.5 145.6 L 234.5 153.9 L 235.5 153.9 L 235.5 170.6 L 235.5 153.9 L 235.5 170.6 L 236.5 170.6 L 236.5 158.1 L 237.5 158.1 L 237.5 170.6 L 237.5 153.9 L 237.5 170.6 L 238.5 170.6 L 238.5 174.8 L 238.5 166.4 L 239.5 166.4 L 239.5 183.2 L 239.5 166.4 L 239.5 183.2 L 240.5 183.2 L 240.5 195.7 L 240.5 183.2 L 240.5 187.3 L 241.5 187.3 L 241.5 174.8 L 241.5 179 L 242.5 179 L 242.5 191.5 L 242.5 179 L 242.5 187.3 L 243.5 187.3 L 243.5 195.7 L 243.5 187.3 L 243.5 195.7 L 244.5 195.7 L 244.5 199.9 L 244.5 191.5 L 245.5 191.5 L 245.5 195.7 L 245.5 187.3 L 245.5 195.7 L 246.5 195.7 L 246.5 212.4 L 246.5 195.7 L 246.5 208.2 L 247.5 208.2 L 247.5 195.7 L 248.5 195.7 L 248.5 199.9 L 248.5 187.3 L 248.5 199.9 L 249.5 199.9 L 249.5 191.5 L 250.5 191.5 L 250.5 199.9 L 250.5 174.8 L 251.5 174.8 L 251.5 179 L 251.5 170.6 L 251.5 179 L 252.5 179 L 252.5 183.2 L 252.5 170.6 L 252.5 179 L 253.5 179 L 253.5 183.2 L 253.5 170.6 L 254.5 170.6 L 254.5 183.2 L 254.5 170.6 L 254.5 183.2 L 255.5 183.2 L 255.5 187.3 L 255.5 179 L 255.5 183.2 L 256.5 183.2 L 256.5 187.3 L 256.5 179 L 256.5 187.3 L 257.5 187.3 L 257.5 191.5 L 257.5 183.2 L 257.5 187.3 L 258.5 187.3 L 258.5 199.9 L 258.5 187.3 L 258.5 195.7 L 259.5 195.7 L 259.5 199.9 L 259.5 191.5 L 259.5 195.7 L 260.5 195.7 L 260.5 199.9 L 260.5 191.5 L 260.5 195.7 L 261.5 195.7 L 261.5 199.9 L 261.5 187.3 L 261.5 191.5 L 262.5 191.5 L 262.5 195.7 L 262.5 187.3 L 263.5 187.3 L 263.5 195.7 L 263.5 187.3 L 263.5 191.5 L 264.5 191.5 L 264.5 195.7 L 264.5 183.2 L 265.5 183.2 L 265.5 191.5 L 265.5 179 L 265.5 191.5 L 266.5 191.5 L 266.5 195.7 L 266.5 191.5 L 267.5 191.5 L 267.5 199.9 L 267.5 191.5 L 267.5 195.7 L 268.5 195.7 L 268.5 191.5 L 268.5 195.7 L 269.5 195.7 L 269.5 199.9 L 269.5 179 L 269.5 183.2 L 270.5 183.2 L 270.5 187.3 L 270.5 179 L 271.5 179 L 271.5 191.5 L 271.5 179 L 271.5 187.3 L 272.5 187.3 L 272.5 199.9 L 272.5 187.3 L 272.5 199.9 L 273.5 199.9 L 273.5 204 L 273.5 195.7 L 273.5 199.9 L 274.5 199.9 L 274.5 204 L 274.5 183.2 L 274.5 187.3 L 275.5 187.3 L 275.5 195.7 L 275.5 179 L 276.5 179 L 276.5 166.4 L 276.5 170.6 L 277.5 170.6 L 277.5 158.1 L 277.5 162.3 L 278.5 162.3 L 278.5 174.8 L 278.5 162.3 L 278.5 174.8 L 279.5 174.8 L 279.5 183.2 L 279.5 174.8 L 280.5 174.8 L 280.5 187.3 L 280.5 174.8 L 280.5 183.2 L 281.5 183.2 L 281.5 191.5 L 281.5 183.2 L 281.5 187.3 L 282.5 187.3 L 282.5 179 L 283.5 179 L 283.5 191.5 L 283.5 179 L 283.5 187.3 L 284.5 187.3 L 284.5 191.5 L 284.5 174.8 L 285.5 174.8 L 285.5 187.3 L 285.5 174.8 L 285.5 179 L 286.5 179 L 286.5 183.2 L 286.5 174.8 L 286.5 179 L 287.5 179 L 287.5 183.2 L 287.5 174.8 L 288.5 174.8 L 288.5 158.1 L 288.5 162.3 L 289.5 162.3 L 289.5 170.6 L 289.5 162.3 L 289.5 166.4 L 290.5 166.4 L 290.5 170.6 L 290.5 162.3 L 290.5 166.4 L 291.5 166.4 L 291.5 174.8 L 291.5 166.4 L 291.5 170.6 L 292.5 170.6 L 292.5 162.3 L 293.5 162.3 L 293.5 174.8 L 293.5 162.3 L 293.5 174.8 L 294.5 174.8 L 294.5 153.9 L 294.5 158.1 L 295.5 158.1 L 295.5 149.7 L 295.5 158.1 L 296.5 158.1 L 296.5 166.4 L 296.5 158.1 L 296.5 166.4 L 297.5 166.4 L 297.5 170.6 L 297.5 166.4 L 297.5 170.6 L 298.5 170.6 L 298.5 179 L 298.5 170.6 L 298.5 179 L 299.5 179 L 299.5 187.3 L 299.5 174.8 L 299.5 187.3 L 300.5 187.3 L 300.5 183.2 L 300.5 187.3 L 301.5 187.3 L 301.5 191.5 L 301.5 179 L 302.5 179 L 302.5 191.5 L 302.5 174.8 L 302.5 191.5 L 303.5 191.5 L 303.5 183.2 L 303.5 187.3 L 304.5 187.3 L 304.5 166.4 L 305.5 166.4 L 305.5 170.6 L 305.5 149.7 L 305.5 153.9 L 306.5 153.9 L 306.5 158.1 L 306.5 149.7 L 307.5 149.7 L 307.5 141.4 L 308.5 141.4 L 308.5 162.3 L 308.5 141.4 L 308.5 162.3 L 309.5 162.3 L 309.5 153.9 L 310.5 153.9 L 310.5 137.2 L 310.5 141.4 L 311.5 141.4 L 311.5 133 L 311.5 137.2 L 312.5 137.2 L 312.5 145.6 L 312.5 133 L 312.5 137.2 L 313.5 137.2 L 313.5 149.7 L 313.5 133 L 313.5 141.4 L 314.5 141.4 L 314.5 133 L 314.5 137.2 L 315.5 137.2 L 315.5 141.4 L 315.5 128.8 L 316.5 128.8 L 316.5 141.4 L 316.5 128.8 L 316.5 133 L 317.5 133 L 317.5 141.4 L 317.5 133 L 317.5 137.2 L 318.5 137.2 L 318.5 149.7 L 318.5 133 L 318.5 149.7 L 319.5 149.7 L 319.5 137.2 L 319.5 141.4 L 320.5 141.4 L 320.5 124.7 L 321.5 124.7 L 321.5 128.8 L 321.5 120.5 L 322.5 120.5 L 322.5 133 L 322.5 120.5 L 322.5 133 L 323.5 133 L 323.5 145.6 L 323.5 128.8 L 323.5 145.6 L 324.5 145.6 L 324.5 137.2 L 324.5 145.6 L 325.5 145.6 L 325.5 149.7 L 325.5 137.2 L 325.5 145.6 L 326.5 145.6 L 326.5 158.1 L 326.5 141.4 L 326.5 153.9 L 327.5 153.9 L 327.5 166.4 L 327.5 149.7 L 327.5 158.1 L 328.5 158.1 L 328.5 166.4 L 328.5 153.9 L 328.5 158.1 L 329.5 158.1 L 329.5 170.6 L 329.5 153.9 L 329.5 166.4 L 330.5 166.4 L 330.5 174.8 L 330.5 166.4 L 330.5 174.8 L 331.5 174.8 L 331.5 179 L 331.5 166.4 L 331.5 179 L 332.5 179 L 332.5 183.2 L 332.5 170.6 L 332.5 179 L 333.5 179 L 333.5 166.4 L 333.5 179 L 334.5 179 L 334.5 183.2 L 334.5 174.8 L 335.5 174.8 L 335.5 166.4 L 335.5 174.8 L 336.5 174.8 L 336.5 162.3 L 337.5 162.3 L 337.5 174.8 L 337.5 162.3 L 337.5 170.6 L 338.5 170.6 L 338.5 179 L 338.5 170.6 L 338.5 179 L 339.5 179 L 339.5 183.2 L 339.5 174.8 L 339.5 179 L 340.5 179 L 340.5 166.4 L 340.5 174.8 L 341.5 174.8 L 341.5 183.2 L 341.5 166.4 L 341.5 179 L 342.5 179 L 342.5 187.3 L 342.5 179 L 343.5 179 L 343.5 187.3 L 343.5 174.8 L 343.5 187.3 L 344.5 187.3 L 344.5 191.5 L 344.5 183.2 L 344.5 187.3 L 345.5 187.3 L 345.5 179 L 346.5 179 L 346.5 187.3 L 346.5 179 L 346.5 187.3 L 347.5 187.3 L 347.5 195.7 L 347.5 187.3 L 347.5 191.5 L 348.5 191.5 L 348.5 179 L 348.5 187.3 L 349.5 187.3 L 349.5 199.9 L 349.5 187.3 L 349.5 199.9 L 350.5 199.9 L 350.5 191.5 L 351.5 191.5 L 351.5 204 L 351.5 191.5 L 351.5 204 L 352.5 204 L 352.5 191.5 L 353.5 191.5 L 353.5 199.9 L 353.5 187.3 L 353.5 199.9 L 354.5 199.9 L 354.5 208.2 L 354.5 191.5 L 354.5 208.2 L 355.5 208.2 L 355.5 216.6 L 355.5 199.9 L 355.5 216.6 L 356.5 216.6 L 356.5 208.2 L 356.5 212.4 L 357.5 212.4 L 357.5 229.1 L 357.5 212.4 L 357.5 224.9 L 358.5 224.9 L 358.5 212.4 L 359.5 212.4 L 359.5 216.6 L 359.5 204 L 359.5 216.6 L 360.5 216.6 L 360.5 208.2 L 361.5 208.2 L 361.5 195.7 L 362.5 195.7 L 362.5 204 L 362.5 191.5 L 363.5 191.5 L 363.5 195.7 L 363.5 187.3 L 363.5 195.7 L 364.5 195.7 L 364.5 208.2 L 364.5 195.7 L 364.5 208.2 L 365.5 208.2 L 365.5 195.7 L 365.5 199.9 L 366.5 199.9 L 366.5 187.3 L 366.5 191.5 L 367.5 191.5 L 367.5 195.7 L 367.5 179 L 368.5 179 L 368.5 187.3 L 368.5 179 L 369.5 179 L 369.5 187.3 L 369.5 174.8 L 370.5 174.8 L 370.5 179 L 370.5 170.6 L 370.5 174.8 L 371.5 174.8 L 371.5 183.2 L 371.5 174.8 L 372.5 174.8 L 372.5 179 L 372.5 166.4 L 372.5 170.6 L 373.5 170.6 L 373.5 166.4 L 373.5 170.6 L 374.5 170.6 L 374.5 158.1 L 374.5 166.4 L 375.5 166.4 L 375.5 174.8 L 375.5 162.3 L 375.5 174.8 L 376.5 174.8 L 376.5 183.2 L 376.5 170.6 L 376.5 179 L 377.5 179 L 377.5 187.3 L 377.5 179 L 378.5 179 L 378.5 183.2 L 378.5 170.6 L 378.5 179 L 379.5 179 L 379.5 162.3 L 379.5 166.4 L 380.5 166.4 L 380.5 174.8 L 380.5 166.4 L 380.5 170.6 L 381.5 170.6 L 381.5 179 L 381.5 170.6 L 381.5 174.8 L 382.5 174.8 L 382.5 153.9 L 382.5 158.1 L 383.5 158.1 L 383.5 166.4 L 383.5 153.9 L 383.5 162.3 L 384.5 162.3 L 384.5 170.6 L 384.5 158.1 L 384.5 170.6 L 385.5 170.6 L 385.5 153.9 L 386.5 153.9 L 386.5 141.4 L 386.5 145.6 L 387.5 145.6 L 387.5 153.9 L 387.5 141.4 L 387.5 153.9 L 388.5 153.9 L 388.5 170.6 L 388.5 153.9 L 388.5 166.4 L 389.5 166.4 L 389.5 170.6 L 389.5 162.3 L 390.5 162.3 L 390.5 166.4 L 390.5 158.1 L 390.5 166.4 L 391.5 166.4 L 391.5 170.6 L 391.5 153.9 L 392.5 153.9 L 392.5 166.4 L 392.5 153.9 L 392.5 162.3 L 393.5 162.3 L 393.5 166.4 L 393.5 149.7 L 393.5 153.9 L 394.5 153.9 L 394.5 162.3 L 394.5 153.9 L 394.5 162.3 L 395.5 162.3 L 395.5 166.4 L 395.5 158.1 L 395.5 162.3 L 396.5 162.3 L 396.5 170.6 L 396.5 162.3 L 396.5 166.4 L 397.5 166.4 L 397.5 179 L 397.5 162.3 L 398.5 162.3 L 398.5 166.4 L 398.5 149.7 L 398.5 153.9 L 399.5 153.9 L 399.5 166.4 L 399.5 153.9 L 399.5 162.3 L 400.5 162.3 L 400.5 153.9 L 400.5 162.3 L 401.5 162.3 L 401.5 166.4 L 401.5 158.1 L 401.5 162.3 L 402.5 162.3 L 402.5 158.1 L 403.5 158.1 L 403.5 162.3 L 403.5 149.7 L 403.5 162.3 L 404.5 162.3 L 404.5 170.6 L 404.5 158.1 L 404.5 166.4 L 405.5 166.4 L 405.5 170.6 L 405.5 158.1 L 405.5 166.4 L 406.5 166.4 L 406.5 162.3 L 406.5 166.4 L 407.5 166.4 L 407.5 158.1 L 407.5 166.4 L 408.5 166.4 L 408.5 179 L 408.5 166.4 L 408.5 170.6 L 409.5 170.6 L 409.5 183.2 L 409.5 170.6 L 409.5 179 L 410.5 179 L 410.5 191.5 L 410.5 179 L 410.5 191.5 L 411.5 191.5 L 411.5 199.9 L 411.5 187.3 L 411.5 191.5 L 412.5 191.5 L 412.5 195.7 L 412.5 183.2 L 412.5 195.7 L 413.5 195.7 L 413.5 204 L 413.5 195.7 L 413.5 204 L 414.5 204 L 414.5 208.2 L 414.5 191.5 L 415.5 191.5 L 415.5 199.9 L 415.5 191.5 L 415.5 199.9 L 416.5 199.9 L 416.5 208.2 L 416.5 195.7 L 417.5 195.7 L 417.5 187.3 L 418.5 187.3 L 418.5 204 L 418.5 187.3 L 418.5 199.9 L 419.5 199.9 L 419.5 204 L 419.5 191.5 L 419.5 195.7 L 420.5 195.7 L 420.5 179 L 421.5 179 L 421.5 170.6 L 421.5 179 L 422.5 179 L 422.5 187.3 L 422.5 179 L 422.5 187.3 L 423.5 187.3 L 423.5 195.7 L 423.5 183.2 L 424.5 183.2 L 424.5 191.5 L 424.5 183.2 L 425.5 183.2 L 425.5 174.8 L 425.5 179 L 426.5 179 L 426.5 191.5 L 426.5 179 L 426.5 191.5 L 427.5 191.5 L 427.5 199.9 L 427.5 191.5 L 427.5 195.7 L 428.5 195.7 L 428.5 187.3 L 428.5 191.5 L 429.5 191.5 L 429.5 195.7 L 429.5 187.3 L 429.5 195.7 L 430.5 195.7 L 430.5 199.9 L 430.5 191.5 L 430.5 199.9 L 431.5 199.9 L 431.5 191.5 L 431.5 195.7 L 432.5 195.7 L 432.5 199.9 L 432.5 183.2 L 432.5 187.3 L 433.5 187.3 L 433.5 183.2 L 433.5 187.3 L 434.5 187.3 L 434.5 199.9 L 434.5 187.3 L 434.5 195.7 L 435.5 195.7 L 435.5 208.2 L 435.5 195.7 L 435.5 204 L 436.5 204 L 436.5 212.4 L 436.5 199.9 L 436.5 212.4 L 437.5 212.4 L 437.5 195.7 L 437.5 199.9 L 438.5 199.9 L 438.5 195.7 L 438.5 199.9 L 439.5 199.9 L 439.5 204 L 439.5 191.5 L 440.5 191.5 L 440.5 199.9 L 440.5 187.3 L 440.5 191.5 L 441.5 191.5 L 441.5 212.4 L 441.5 191.5 L 441.5 212.4 L 442.5 212.4 L 442.5 195.7 L 442.5 199.9 L 443.5 199.9 L 443.5 208.2 L 443.5 199.9 L 443.5 208.2 L 444.5 208.2 L 444.5 212.4 L 444.5 204 L 445.5 204 L 445.5 224.9 L 445.5 204 L 445.5 216.6 L 446.5 216.6 L 446.5 220.8 L 446.5 208.2 L 446.5 212.4 L 447.5 212.4 L 447.5 204 L 448.5 204 L 448.5 220.8 L 448.5 204 L 448.5 216.6 L 449.5 216.6 L 449.5 229.1 L 449.5 216.6 L 449.5 229.1 L 450.5 229.1 L 450.5 237.5 L 450.5 224.9 L 450.5 229.1 L 451.5 229.1 L 451.5 237.5 L 451.5 229.1 L 451.5 237.5 L 452.5 237.5 L 452.5 245.8 L 452.5 233.3 L 452.5 245.8 L 453.5 245.8 L 453.5 254.2 L 453.5 245.8 L 454.5 245.8 L 454.5 250 L 454.5 237.5 L 455.5 237.5 L 455.5 241.6 L 455.5 237.5 L 455.5 241.6 L 456.5 241.6 L 456.5 229.1 L 456.5 233.3 L 457.5 233.3 L 457.5 220.8 L 458.5 220.8 L 458.5 212.4 L 459.5 212.4 L 459.5 216.6 L 459.5 208.2 L 459.5 212.4 L 460.5 212.4 L 460.5 220.8 L 460.5 208.2 L 460.5 220.8 L 461.5 220.8 L 461.5 212.4 L 462.5 212.4 L 462.5 224.9 L 462.5 212.4 L 462.5 220.8 L 463.5 220.8 L 463.5 224.9 L 463.5 220.8 L 464.5 220.8 L 464.5 224.9 L 464.5 216.6 L 465.5 216.6 L 465.5 229.1 L 465.5 212.4 L 465.5 229.1 L 466.5 229.1 L 466.5 237.5 L 466.5 220.8 L 467.5 220.8 L 467.5 224.9 L 467.5 212.4 L 468.5 212.4 L 468.5 199.9 L 468.5 208.2 L 469.5 208.2 L 469.5 212.4 L 469.5 204 L 469.5 208.2 L 470.5 208.2 L 470.5 212.4 L 470.5 199.9 L 471.5 199.9 L 471.5 208.2 L 471.5 195.7 L 471.5 204 L 472.5 204 L 472.5 208.2 L 472.5 191.5 L 473.5 191.5 L 473.5 195.7 L 473.5 187.3 L 473.5 191.5 L 474.5 191.5 L 474.5 195.7 L 474.5 187.3 L 474.5 195.7 L 475.5 195.7 L 475.5 191.5 L 476.5 191.5 L 476.5 195.7 L 476.5 187.3 L 476.5 191.5 L 477.5 191.5 L 477.5 183.2 L 477.5 191.5 L 478.5 191.5 L 478.5 204 L 478.5 191.5 L 478.5 195.7 L 479.5 195.7 L 479.5 174.8 L 480.5 174.8 L 480.5 187.3 L 480.5 174.8 L 480.5 179 L 481.5 179 L 481.5 170.6 L 482.5 170.6 L 482.5 187.3 L 482.5 170.6 L 482.5 183.2 L 483.5 183.2 L 483.5 166.4 L 483.5 174.8 L 484.5 174.8 L 484.5 187.3 L 484.5 174.8 L 484.5 183.2 L 485.5 183.2 L 485.5 195.7 L 485.5 183.2 L 485.5 191.5 L 486.5 191.5 L 486.5 183.2 L 486.5 191.5 L 487.5 191.5 L 487.5 187.3 L 488.5 187.3 L 488.5 191.5 L 488.5 179 L 489.5 179 L 489.5 183.2 L 489.5 174.8 L 490.5 174.8 L 490.5 153.9 L 490.5 158.1 L 491.5 158.1 L 491.5 149.7 L 491.5 158.1 L 492.5 158.1 L 492.5 162.3 L 492.5 158.1 L 493.5 158.1 L 493.5 166.4 L 493.5 153.9 L 493.5 162.3 L 494.5 162.3 L 494.5 166.4 L 494.5 153.9 L 494.5 166.4 L 495.5 166.4 L 495.5 158.1 L 496.5 158.1 L 496.5 170.6 L 496.5 158.1 L 496.5 170.6 L 497.5 170.6 L 497.5 162.3 L 498.5 162.3 L 498.5 170.6 L 498.5 158.1 L 498.5 166.4 L 499.5 166.4 L 499.5 153.9 L 499.5 158.1" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linejoin="round"/>
+  <circle cx="453.54" cy="254.18" r="6.00" fill="none" stroke="#f472b6" stroke-width="2"/>
+  <path d="M 453.54 246.18 L 453.54 87.07" fill="none" stroke="#f472b6" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 3"/>
+  <text x="483.5" y="81.1" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="end">x = 26861: класа 1 први пут води</text>
+</svg>
+</div>
+
+Класа $1$ први пут преузима вођство код $x = 26861$ (Лич (Leech), 1957), и поново га губи већ код следећег простог броја, $26863$. Рубинштајн (Rubinstein) и Сарнак (Sarnak) су 1994. показали, под претпоставком уопштене Риманове хипотезе и линеарне независности нула $L$-редова, да класа $3$ води на скупу вредности $x$ логаритамске густине око $0.9959$: скоро увек, али не увек. Разлог у једној реченици: тежине из §2.В деле се равномерно, али $\psi$ броји и квадрате простих бројева, а сваки непаран квадрат је $1$ по модулу $4$, па самих простих бројева у класи $1$ има мање за око $\sqrt{x}/\ln x$.
+
+### Г. Шта две класе значе
+Две класе по модулу $4$ разликују се у геометрији. **Фермаова теорема о два квадрата**: непаран прост број $p$ је збир два квадрата тачно онда кад је $1$ по модулу $4$,
+
+$$\exists\, a, b \in \mathbb{Z}\colon\ p = a^2 + b^2 \quad\iff\quad p \equiv 1 \pmod 4$$
+
+(`Primes.two_squares`, `Primes.not_two_squares`). Зато за $5 = 1 + 4$, $13 = 4 + 9$, $17 = 1 + 16$ круг полупречника $\sqrt{p}$ око координатног почетка пролази кроз тачке квадратне мреже, а за $3, 7, 11$ не пролази. У комплексној равни је $a^2 + b^2 = (a + bi)(a - bi)$: прост број класе $1$ престаје да буде прост међу Гаусовим целим бројевима, $5 = (2 + i)(2 - i)$, док прост број класе $3$ остаје прост. По §5.Б обе врсте су подједнако честе.
+
+---
+
+## ✅ 6. Шта Lean проверава
+Датотека [`Primes.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Primes.lean) проверава алгебру ове странице. Три њена тврђења:
+
+```lean
+theorem prime_number_theorem :
+    (fun x : ℝ => (π ⌊x⌋₊ : ℝ)) ~[atTop] (fun x => x / Real.log x) :=
+  Nat.isEquivalent_primeCounting
+
+theorem dirichlet (n : ℕ) {q a : ℕ} (hq : q ≠ 0) (h : a.Coprime q) :
+    ∃ p > n, p.Prime ∧ p ≡ a [MOD q] :=
+  Nat.forall_exists_prime_gt_and_modEq n hq h
+
+theorem index_law {p : ℕ} [Fact p.Prime] {g : ZMod p} (hg : g ≠ 0) (i j : ℕ) :
+    g ^ (i + j) = g ^ i * g ^ j ∧ g ^ (i + (p - 1)) = g ^ i
+```
+
+Прва два су теореме Mathlib-а, тамо доказане преко зета функције и Дирихлеових $L$-редова; наша датотека их понавља под именима која се користе на овој страници, заједно са Чебишовљевим облицима, теоремом за прогресије, Ојлеровом, Фермаовом и Вилсоновом теоремом, кинеском теоремом о остацима и теоремом о два квадрата. Оно што датотека сама доказује јесу решени примери (бројеви $\pi(10^k)$ за $k \le 3$, $2520$, $30031$, инверзи, $7^{100}$, $341$, Сунцијев $23$, табела степена по модулу $7$, период броја $1/7$, размена кључева, једанаест и тринаест простих бројева), закон индекса и чињеница да прости бројеви живе у класама јединица. Lean не проверава табелу после $1000$, интегрални логаритам, Мертенсове формуле ни трку по модулу $4$; ти бројеви потичу из сита у скрипти за слике. То да је дискретни логаритам тежак уопште није теорема.
+
+## 📊 7. Збирна табела
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Јединствена факторизација | $n = p_1^{a_1}\cdots p_k^{a_k}$ | прости бројеви су атоми множења |
+| Теорема о простим бројевима | $\pi(x) \sim x/\ln x \sim \operatorname{Li}(x)$ | близу $x$ прост је један број од $\ln x$ |
+| Чебишовљеве функције | $\theta(x) \sim x$, $\psi(x) \sim x$ | мерени са $\ln p$, прости бројеви имају густину један |
+| Мертенсове формуле | $\sum_{p \le x} 1/p = \ln\ln x + M + \varepsilon(x)$, $\ \prod_{p \le x}(1 - 1/p) \sim e^{-\gamma}/\ln x$ | реципрочне вредности дивергирају као двоструки логаритам; сито оставља удео $0.5615/\ln x$ |
+| Конгруенција | $a \equiv b \pmod n \iff n \mid a - b$ | исти сат на часовнику са $n$ сати |
+| Ојлерова теорема | $a^{\varphi(n)} \equiv 1 \pmod n$ | степени јединице обилазе затворен пут |
+| Кинеска теорема о остацима | $\mathbb{Z}/mn \cong \mathbb{Z}/m \times \mathbb{Z}/n$ | један велики часовник је неколико малих |
+| Индекс | $g^k \equiv a \pmod p$, $k$ по модулу $p - 1$ | логаритам са коначно много вредности |
+| Прости бројеви у класи | $\pi(x; q, a) \sim x/(\varphi(q)\ln x)$ | свака класа јединица добија исти удео |
+
+## 🧪 8. Проверите разумевање
+* Раставите $360$ на чиниоце и израчунајте $\varphi(360)$. — *$360 = 2^3\cdot 3^2\cdot 5$, па је $\varphi(360) = 360\cdot\tfrac12\cdot\tfrac23\cdot\tfrac45 = 96$.*
+* Колики је приближно удео простих међу бројевима са $100$ цифара? А међу непарним? — *Густина је $1/\ln 10^{100} = 1/(100\cdot 2.3026) = 1/230$; међу непарним бројевима она је двоструко већа, око $1/115$.*
+* Нађите инверз броја $3$ по модулу $11$ и последњу цифру броја $3^{2026}$. — *$3\cdot 4 = 12 \equiv 1$, па је инверз $4$. Пошто је $\varphi(10) = 4$ и $2026 = 4\cdot 506 + 2$, добијамо $3^{2026} \equiv 3^2 = 9 \pmod{10}$: последња цифра је $9$.*
+* Нађите најмањи позитиван $x$ за који је $x \equiv 1 \pmod 4$, $x \equiv 2 \pmod 5$, $x \equiv 3 \pmod 7$. — *Прва два услова дају $x \equiv 17 \pmod{20}$, а $17 = 2\cdot 7 + 3$ већ задовољава трећи: $x = 17$, јединствено по модулу $140$.*
+* Са $g = 3$ по модулу $7$ израчунајте $5\cdot 6$ сабирањем индекса. — *$\operatorname{ind}5 = 5$ и $\operatorname{ind}6 = 3$; збир је $8 \equiv 2 \pmod 6$, па је $5\cdot 6 \equiv 3^2 = 2$. Провера: $30 = 4\cdot 7 + 2$.*
+* Које класе по модулу $12$ садрже просте бројеве веће од $3$, и који удео простих бројева добија свака? — *Класе узајамно просте са $12$: $1$, $5$, $7$, $11$. Има их $\varphi(12) = 4$, па свака у граничној вредности добија четвртину простих бројева.*
+
+> 🔷 **У Lean-у**: Mathlib броји просте бројеве ([`Nat.primeCounting`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/PrimeCounting.html#Nat.primeCounting)) и доказује теорему о простим бројевима ([`Nat.isEquivalent_primeCounting`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/WeakPNT.html#Nat.isEquivalent_primeCounting)) са Чебишовљевим функцијама ([`Chebyshev.psi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/Chebyshev.html#Chebyshev.psi)), Дирихлеову теорему ([`Nat.forall_exists_prime_gt_and_modEq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/PrimesInAP.html#Nat.forall_exists_prime_gt_and_modEq)) и једнаке уделе класа ([`Nat.isEquivalent_card_prime_modEq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/WeakPNT.html#Nat.isEquivalent_card_prime_modEq)); има Ојлерову теорему ([`ZMod.pow_totient`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/FieldTheory/Finite/Basic.html#ZMod.pow_totient)), кинеску теорему о остацима ([`ZMod.chineseRemainder`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Data/ZMod/Basic.html#ZMod.chineseRemainder)) и цикличну групу јединица по модулу простог броја ([`ZMod.isCyclic_units_prime`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/ZMod/UnitsCyclic.html#ZMod.isCyclic_units_prime)). Још није у Mathlib-у: интегрални логаритам са оценом грешке у теореми о простим бројевима, Мертенсове теореме, Чебишовљева пристрасност. Погледајте [мапу Lean-а](49_lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Логаритам: експонент уназад](70_logarithm_inverse_exponential.html) (логаритам и његове многе вредности) · [Риманова зета функција](40_riemann_zeta.html) (Ојлеров производ и нуле иза простих бројева) · [Резидууми и контурни интеграли](39_residues_contours.html) (логаритамски извод) · [Линеарни системи и експонент матрице](69_linear_systems_matrix_exponential.html) (експонент) · [Лепљење и класификација површи](10_topological_gluing.html) (количници и наткривања) · [Мапирање сфере и S2](44_mapping_sphere_s2.html) (идентификатори ћелија као машински бројеви)
+
+> 📚 **Извори**: G. H. Hardy, E. M. Wright, *An Introduction to the Theory of Numbers*, 6. изд., Oxford University Press, 2008 · T. M. Apostol, *Introduction to Analytic Number Theory*, Springer, 1976 · H. Davenport, *Multiplicative Number Theory*, 3. изд., Springer, 2000 · L. J. Goldstein, *A history of the prime number theorem*, American Mathematical Monthly 80 (1973), 599–615 · F. Mertens, *Ein Beitrag zur analytischen Zahlentheorie*, Journal für die reine und angewandte Mathematik 78 (1874), 46–62 · J. Leech, *Note on the distribution of prime numbers*, Journal of the London Mathematical Society 32 (1957), 56–58 · M. Rubinstein, P. Sarnak, *Chebyshev's bias*, Experimental Mathematics 3 (1994), 173–197 · W. Diffie, M. E. Hellman, *New directions in cryptography*, IEEE Transactions on Information Theory 22 (1976), 644–654
+</script>
+
+</body>
+</html>

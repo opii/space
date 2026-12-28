@@ -29,4 +29,5 @@ import SpaceLean.RicciFlow
 import SpaceLean.NormalForms
 import SpaceLean.MatrixExp
 import SpaceLean.Logarithm
+import SpaceLean.Primes
 import SpaceLean.ReferencePoints

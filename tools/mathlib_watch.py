@@ -63,6 +63,9 @@ WATCH = [
     ('Winding number of a closed plane curve and the residue theorem', [],
      r'Analysis/Complex/.*(Winding|Residue)', r'winding number|residue theorem'),
     ('Logarithm of a matrix', [], r'Matrix\w*Log|MatrixLogarithm', r'logarithm of a matrix'),
+    # no pull request is known (2026-12-28); Mathlib has the prime number theorem and Dirichlet's theorem
+    ("Mertens' theorems and the logarithmic integral", [], r'NumberTheory/(Mertens|LogIntegral|LogarithmicIntegral)',
+     r"mertens' theorems|logarithmic integral"),
 ]
 
 
