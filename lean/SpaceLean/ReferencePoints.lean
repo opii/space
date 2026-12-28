@@ -16,6 +16,9 @@ import SpaceLean.RicciFlow
 import SpaceLean.NormalForms
 import SpaceLean.MatrixExp
 import SpaceLean.Logarithm
+import SpaceLean.Manifolds
+import SpaceLean.Bundles
+import SpaceLean.Lorentz
 
 /-!
 # Reference Points: the statements of the spine on which the physics hangs (page 43)
@@ -688,5 +691,91 @@ theorem RP_50_1 :
     (∀ (Ω : ℝ) (c₁ c₂ : ℂ),
       ‖(c₂ - c₁) * (1 - Complex.exp (-Ω * Complex.I))‖ = 2 * |sin (Ω / 2)| * ‖c₂ - c₁‖) :=
   ⟨fun b c w _ hw => Defects.screw_burgers b c w hw, Defects.dipole_burgers_norm⟩
+
+/-! ## 65.1 · Stokes' theorem: the integral of a derivative is an integral over the boundary -/
+
+/-- **Reference Point 65.1** (Lean, formula). Green's formula on a rectangle: for `ω = P dx + Q dy`
+with differentiable coefficients and an integrable `∂Q/∂x - ∂P/∂y`, the integral of `dω` over
+`[a₁, b₁] × [a₂, b₂]` is the integral of `ω` around its boundary, run anticlockwise. The theorem
+on an oriented manifold with boundary is Lee, *Introduction to Smooth Manifolds*, chapter 16;
+Mathlib has neither the integral of a form over a manifold nor an orientation of one. -/
+theorem RP_65_1 (P Q : ℝ × ℝ → ℝ) (P' Q' : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ) (a₁ a₂ b₁ b₂ : ℝ)
+    (hP : ∀ p, HasFDerivAt P (P' p) p) (hQ : ∀ p, HasFDerivAt Q (Q' p) p)
+    (hi : MeasureTheory.IntegrableOn (fun p => Q' p (1, 0) - P' p (0, 1))
+      (Set.uIcc a₁ b₁ ×ˢ Set.uIcc a₂ b₂)) :
+    ∫ x in a₁..b₁, ∫ y in a₂..b₂, Q' (x, y) (1, 0) - P' (x, y) (0, 1)
+      = (∫ x in a₁..b₁, P (x, a₂)) + (∫ y in a₂..b₂, Q (b₁, y))
+        - (∫ x in a₁..b₁, P (x, b₂)) - ∫ y in a₂..b₂, Q (a₁, y) :=
+  Manifolds.green P Q P' Q' a₁ a₂ b₁ b₂ hP hQ hi
+
+open scoped ContDiff in
+/-- Companion of 65.1: `d ∘ d = 0` for a smooth form on `ℝⁿ`, the reason why the boundary of a
+boundary carries nothing. -/
+theorem RP_65_1_closed {n k : ℕ}
+    (η : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) [⋀^Fin k]→L[ℝ] ℝ)
+    (h : ContDiff ℝ ∞ η) : extDeriv (extDeriv η) = 0 :=
+  Manifolds.d_squared_zero η h
+
+/-- Companion of 65.1, the example: for `ω = -y dx + x dy` on `[0, a] × [0, b]` both sides are
+twice the area. -/
+theorem RP_65_1_rotation (a b : ℝ) :
+    (∫ _x in (0 : ℝ)..a, -(0 : ℝ)) + (∫ _y in (0 : ℝ)..b, a) - (∫ _x in (0 : ℝ)..a, -b)
+        - (∫ _y in (0 : ℝ)..b, (0 : ℝ))
+      = ∫ _x in (0 : ℝ)..a, ∫ _y in (0 : ℝ)..b, (2 : ℝ) :=
+  Manifolds.green_rotation a b
+
+/-! ## 66.1 · Curvature is the holonomy of a small loop -/
+
+/-- **Reference Point 66.1** (Lean, formula). The computation in models. For the constant field
+`B` on the rectangle `[0, a] × [0, b]`, the loop integral of the potential is the flux `B a b`
+in the symmetric gauge and in Landau's gauge; the curvature does not see a change of gauge `dχ`
+(the mixed second derivatives of `χ` agree). The expansion `P = 1 - ε² F(u, v) + O(ε³)` for a
+variable connection is Kobayashi & Nomizu, vol. I, chapters II and III; Mathlib has no parallel
+transport and no curvature of a connection. -/
+theorem RP_66_1 :
+    (∀ B a b : ℝ,
+      (∫ _x in (0:ℝ)..a, -(B / 2) * (0:ℝ)) + (∫ _y in (0:ℝ)..b, B / 2 * a)
+        - (∫ _x in (0:ℝ)..a, -(B / 2) * b) - (∫ _y in (0:ℝ)..b, B / 2 * (0:ℝ)) = B * a * b) ∧
+    (∀ B a b : ℝ,
+      (∫ _x in (0:ℝ)..a, -B * (0:ℝ)) - (∫ _x in (0:ℝ)..a, -B * b) = B * a * b ∧
+      (∫ _x in (0:ℝ)..a, ∫ _y in (0:ℝ)..b, B) = B * a * b) ∧
+    (∀ (χ : ℝ × ℝ → ℝ), ContDiff ℝ 2 χ → ∀ p : ℝ × ℝ,
+      fderiv ℝ (fderiv ℝ χ) p (1, 0) (0, 1) - fderiv ℝ (fderiv ℝ χ) p (0, 1) (1, 0) = 0) :=
+  ⟨Bundles.rectangle_holonomy, Bundles.rectangle_flux, Bundles.gauge_invariance⟩
+
+/-- Companion of 66.1: two steps in two orders differ, to the second order, by the commutator. -/
+theorem RP_66_1_commutator {R : Type*} [Ring R] (A B : R) :
+    (1 + A) * (1 + B) - (1 + B) * (1 + A) = A * B - B * A :=
+  Bundles.steps_commutator A B
+
+open scoped Matrix.Norms.Operator in
+/-- Companion of 66.1, the sphere: one lap around the parallel of colatitude `θ` is the rotation
+by `2π (1 - cos θ)`, the area of the cap. -/
+theorem RP_66_1_latitude (θ : ℝ) :
+    NormedSpace.exp ((2 * π) • (cos θ • !![(0:ℝ), 1; -1, 0])) =
+      !![cos (2 * π * (1 - cos θ)), -sin (2 * π * (1 - cos θ));
+         sin (2 * π * (1 - cos θ)), cos (2 * π * (1 - cos θ))] ∧
+    2 * π * (1 - cos θ) = ∫ u in (0 : ℝ)..θ, 2 * π * sin u :=
+  Bundles.latitude_holonomy θ
+
+/-! ## 67.1 · The straight timelike path is the longest -/
+
+/-- **Reference Point 67.1** (Lean, formula). In the Minkowski plane, with the form
+`t t' - x x'`: the sum of two future-directed timelike vectors is one, the reversed inequality
+of Cauchy and Schwarz holds, and so does the reversed triangle inequality
+`τ(u) + τ(v) ≤ τ(u + v)`. Every dimension and the passage from polygons to curves: O'Neill,
+*Semi-Riemannian Geometry*, chapter 5. -/
+theorem RP_67_1 {u v : Fin 2 → ℝ} (hu : Lorentz.Future u) (hv : Lorentz.Future v) :
+    Lorentz.Future (u + v) ∧
+    Lorentz.form u u * Lorentz.form v v ≤ Lorentz.form u v ^ 2 ∧
+    Lorentz.tau u + Lorentz.tau v ≤ Lorentz.tau (u + v) :=
+  ⟨Lorentz.future_add hu hv, Lorentz.cauchy_schwarz_reversed u v, Lorentz.triangle_reversed hu hv⟩
+
+/-- Companion of 67.1: the same two inequalities in `ℝ^{1,3}`. -/
+theorem RP_67_1_four {u v : Fin 4 → ℝ} (hu : 0 < Lorentz.form4 u u) (hu0 : 0 < u 0)
+    (hv : 0 < Lorentz.form4 v v) (hv0 : 0 < v 0) :
+    Lorentz.form4 u u * Lorentz.form4 v v ≤ Lorentz.form4 u v ^ 2 ∧
+    Lorentz.tau4 u + Lorentz.tau4 v ≤ Lorentz.tau4 (u + v) :=
+  ⟨Lorentz.cauchy_schwarz_reversed4 u v hu hv, Lorentz.triangle_reversed4 hu hu0 hv hv0⟩
 
 end ReferencePoints

@@ -67,6 +67,10 @@ WATCH = [
     ("Mertens' theorems and the logarithmic integral", [], r'NumberTheory/(Mertens|LogIntegral|LogarithmicIntegral)',
      r"mertens' theorems|logarithmic integral"),
     # no pull request is known (2026-12-28); Mathlib's Kaehler files are the differentials of a ring, not manifolds
+    # no pull request is known for these two (2026-12-28); Mathlib has the exterior derivative on a normed space
+    ('Differential forms on manifolds: integration, Stokes, orientation, de Rham cohomology', [],
+     r'Geometry/Manifold/.*(DifferentialForm|DeRham|Orientation|Stokes)|DeRham', r'de rham|integral of a form|orientation of'),
+    ('Holonomy of a connection', [], r'Holonomy', r'holonomy'),
     ('Kähler and Calabi–Yau manifolds, Chern classes of complex manifolds', [],
      r'Geometry/Manifold/.*(Kahler|Kaehler|CalabiYau|Chern)', r'kähler manifold|kaehler manifold|calabi|chern class'),
 ]

@@ -117,6 +117,9 @@
           en: 'Mapping the Sphere & S2', sr: 'Мапирање сфере и S2',
           keys: { en: 'Mercator · Hilbert curve · Google S2 · H3', sr: 'Меркатор · Хилбертова крива · Google S2 · H3' } },
         // connections
+        { file: '65_manifolds_differential_forms.html', chapter: 'connections', emoji: '🪡', hue: 210,
+          en: 'Manifolds and Differential Forms', sr: 'Многострукости и диференцијалне форме',
+          keys: { en: 'Charts and atlases · tangent vectors · exterior derivative · Stokes · de Rham', sr: 'Карте и атласи · тангентни вектори · спољашњи извод · Стокс · де Рам' } },
         { file: '38_dg_covariant_riemann.html', chapter: 'connections', emoji: '🔄', hue: 195,
           en: 'Covariant Derivative & Riemann Tensor', sr: 'Коваријантни извод и Риманов тензор',
           keys: { en: 'Christoffel symbols · torsion · parallel transport · Coriolis', sr: 'Кристофелови симболи · торзија · паралелни пренос · Кориолис' } },
@@ -126,6 +129,9 @@
         { file: '50_rotating_frames_torsion_crystals.html', chapter: 'connections', emoji: '🌀', hue: 175,
           en: 'Rotating Frames, Torsion & Crystals', sr: 'Ротирајуће координате, торзија и кристали',
           keys: { en: 'Born disk · off-diagonal Riemann · Burgers circuit · disclinations', sr: 'Борнов диск · недијагонални Риман · Бургерсов циклус · дисклинације' } },
+        { file: '66_bundles_connection.html', chapter: 'connections', emoji: '🌾', hue: 95,
+          en: 'Bundles with a Connection', sr: 'Раслојења са конексијом',
+          keys: { en: 'Fibre bundles · Möbius band · Hopf fibration · parallel transport · holonomy · curvature · gauge', sr: 'Раслојења · Мебијусова трака · Хопфово раслојење · паралелни пренос · холономија · кривина · калибрација' } },
         // models
         { file: '56_ehg_exponential_map_curvatures.html', chapter: 'models', emoji: '🧭', hue: 165,
           en: 'Exponential Map & Curvatures K ∈ {0, −1, +1}', sr: 'Експоненцијално пресликавање и K ∈ {0, −1, +1}',
@@ -142,6 +148,9 @@
         { file: '08_perelman_poincare.html', chapter: 'models', emoji: '🔥', hue: 255,
           en: 'The Ricci Flow & the Poincaré Conjecture', sr: 'Ричијев ток и Поенкареова хипотеза',
           keys: { en: 'Ricci flow · Hamilton · Perelman · solitons · neck pinch · entropy · surgery · geometrization', sr: 'Ричијев ток · Хамилтон · Перелман · солитони · стезање врата · ентропија · хирургија · геометризација' } },
+        { file: '67_lorentzian_geometry.html', chapter: 'models', emoji: '⏳', hue: 20,
+          en: 'Lorentzian Geometry', sr: 'Лоренцова геометрија',
+          keys: { en: 'Minkowski plane · light cone · reversed triangle inequality · boosts · de Sitter · Sylvester', sr: 'Раван Минковског · светлосни конус · обрнута неједнакост троугла · бустови · де Ситер · Силвестер' } },
         // projective-spinor
         { file: '41_projective_geometry.html', chapter: 'projective-spinor', emoji: '🔭', hue: 35,
           en: 'Projective Geometry', sr: 'Пројективна геометрија',

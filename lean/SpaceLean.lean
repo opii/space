@@ -32,4 +32,7 @@ import SpaceLean.Logarithm
 import SpaceLean.Primes
 import SpaceLean.Strings
 import SpaceLean.Fields
+import SpaceLean.Manifolds
+import SpaceLean.Bundles
+import SpaceLean.Lorentz
 import SpaceLean.ReferencePoints
