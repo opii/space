@@ -832,12 +832,11 @@
     function chapterGrid() {
         const s = t();
         const wrap = el('section', { class: 'chapters', 'aria-label': s.contents });
-        const card = (c) =>
-            `<a class="ch-card" href="${hrefFor(c)}" style="--hue:${c.hue}">` +
-            `<span class="ch-icon" aria-hidden="true">${c.emoji}</span>` +
-            `<span class="ch-no" title="${escapeHtml(s.pageNo(pageNo(c)))}">${pageNo(c)}</span>` +
-            `<span class="ch-title">${escapeHtml(label(c))}</span>` +
-            `<span class="ch-keys">${escapeHtml(c.keys[lang] || c.keys.en)}</span></a>`;
+        const row = (c) =>
+            `<li><a class="plan-row" href="${hrefFor(c)}" style="--hue:${c.hue}">` +
+            `<span class="plan-emoji" aria-hidden="true">${c.emoji}</span>` +
+            `<span class="plan-title">${escapeHtml(label(c))}</span>` +
+            `<span class="plan-no" title="${escapeHtml(s.pageNo(pageNo(c)))}">${pageNo(c)}</span></a></li>`;
         let html = '';
         TIERS.forEach((tier) => {
             const tr = tier[lang];
@@ -845,15 +844,17 @@
             // A tier with one chapter that has no number (the bridge, the appendices) shows no chapter heading.
             const single = chapters.length === 1 && !chapters[0].n;
             html += `<div class="tier-head"${single ? ` id="ch-${chapters[0].id}"` : ''}><span class="tier-label">${escapeHtml(tr.label)}</span>` +
-                `<h2>${escapeHtml(tr.title)}</h2></div>`;
+                `<h2>${escapeHtml(tr.title)}</h2></div><div class="plan-cols">`;
             chapters.forEach((ch) => {
                 const items = lessonsOf(ch);
+                html += `<section class="plan-ch"${single ? '' : ` id="ch-${ch.id}"`}>`;
                 if (!single) {
-                    html += `<div class="part-head" id="ch-${ch.id}"><span class="roman">${escapeHtml(s.chapterLabel(ch.n))}</span>` +
-                        `<h3>${escapeHtml(label(ch))}</h3><span class="count">${escapeHtml(s.lessonCount(items.length))}</span></div>`;
+                    html += `<div class="plan-ch-head"><span class="roman">${escapeHtml(s.chapterLabel(ch.n))}</span>` +
+                        `<h3>${escapeHtml(label(ch))}</h3></div>`;
                 }
-                html += `<div class="card-grid">${items.map(card).join('')}</div>`;
+                html += `<ol class="plan-list">${items.map(row).join('')}</ol></section>`;
             });
+            html += `</div>`;
         });
         wrap.innerHTML = html;
         return wrap;
