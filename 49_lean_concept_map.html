@@ -287,7 +287,7 @@ In words: every zero of ζ other than the trivial zeros $-2, -4, -6, \dots$ has 
 
 ## 🛠️ 3. Small Theorems Proved for This Site
 
-The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds thirty-three short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-28. In the other direction, every lesson of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
+The folder [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) of this site's repository holds thirty-four short Lean files that state and prove results used on its pages; the snippets below repeat their statements without the comments. These files, and every other Lean snippet on this page, were checked against Mathlib with Lean v4.38.0-rc2 on 2026-12-28. In the other direction, every lesson of this site ends with a 🔷 **In Lean** box that leads from its central concepts to the matching Mathlib definitions and theorems, and back to this map.
 
 ### A. Twelve Pentagons and the Soccer Ball (pages 44 and 46)
 Besides the theorem of §1, used on [page 44](44_mapping_sphere_s2.html) and [page 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) checks the soccer ball:
@@ -1577,6 +1577,33 @@ theorem dirichlet (n : ℕ) {q a : ℕ} (hq : q ≠ 0) (h : a.Coprime q) :
 
 > 💡 **Worked example**: $\operatorname{lcm}(1, \dots, 10) = 2520$ (`lcm_ten`), so $\psi(10) = \ln 2520$ (`psi_is_log`); the same $2520$ is the denominator of $H_{10}$ in `Logarithm.harmonic_ten`. Sanity check: up to $100$ there are $11$ primes of the form $4k + 1$ and $13$ of the form $4k + 3$ (`primes_mod_four`), and $11 + 13 + 1 = 25$ with the prime $2$ (`prime_count`). Lean does not check the counts beyond $1000$, the logarithmic integral, Mertens' formulas or the race modulo $4$: those numbers come from the sieve of the figure script.
 
+### AE. Strings: Twenty-Six, Ten and a Circle That Cannot Be Small (page 14)
+
+[Page 14](14_string_theory_dimensions.html) counts the dimensions of a quantum string and rolls one of them into a circle. Its file is [`Strings.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Strings.lean). It checks the arithmetic of the page: the value of the zeta function that stands for the zero-point energy, the two critical dimensions, the counts of states, the symmetry of the spectrum on a circle and the Chern classes of two hypersurfaces.
+
+$$\begin{gathered} \zeta(-1) = -\frac{1}{12}, \qquad \frac{D - 2}{2}\cdot\Bigl(-\frac{1}{12}\Bigr) = -1 \iff D = 26 \\[4pt] M^2(n, w, R) = M^2\Bigl(w, n, \frac{\alpha'}{R}\Bigr) \end{gathered}$$
+
+```lean
+theorem zeta_neg_one : riemannZeta (-1) = -1 / 12
+
+theorem regulated_sum {ε : ℝ} (hε : ε ≠ 0) :
+    exp (-ε) / (1 - exp (-ε)) ^ 2 = 1 / (4 * sinh (ε / 2) ^ 2)
+
+theorem critical_bosonic {D : ℝ} : (D - 2) / 2 * (-1 / 12) = -1 ↔ D = 26
+
+theorem critical_super {D : ℝ} :
+    (D - 2) * (1 / 2 * (-1 / 12) - 1 / 2 * (1 / 24)) = -1 / 2 ↔ D = 10
+
+theorem t_duality (n w : ℤ) (R α N N' : ℝ) (hR : R ≠ 0) (hα : α ≠ 0) :
+    massSq n w R α N N' = massSq w n (α / R) α N N'
+
+theorem quintic_chern (h : ℤ) :
+    (1 + h) ^ 5 - (1 + 5 * h) * (1 + 10 * h ^ 2 - 40 * h ^ 3) = h ^ 4 * (h + 205)
+```
+
+`zeta_neg_one` is Mathlib's formula for the zeta function at the negative integers, at $n = 1$. Two statements tie the page to other files: `winding_number` is `Logarithm.winding_circle` read as the number of times a closed string goes around the circle, and `ricci_flat_fixed` is `RicciFlow.einstein_scale` at $\lambda = 0$, the fixed point that the string asks for. The remaining statements are counts: `closed_level_one`, `open_level_two`, `graviton_four`, `self_dual`, `enhanced_massless`, `mass_floor`, `quartic_chern`, `quintic_euler`.
+
+> 💡 **Worked example**: with $\alpha' = 1$ and $R = 2$ the state with one unit of momentum has the radius-dependent part $1/4$ and the state wound once has $4$; on the circle of radius $1/2$ the two numbers change places (`duality_example`). Sanity check: $24^2 = 299 + 276 + 1$ (`closed_level_one`) and $24 + 300 = 324 = \tfrac{25\cdot 26}{2} - 1$ (`open_level_two`). Lean does not contain the quantum theory of the string, the anomaly, Yau's theorem or mirror symmetry; the page cites them.
 
 ---
 
@@ -1609,6 +1636,7 @@ A search of the installed Mathlib for the central concepts of this site, under s
 * **The determinant of an exponential** ([page 69](69_linear_systems_matrix_exponential.html)), $\det e^{A} = e^{\operatorname{tr}A}$: Mathlib's file on the exponential of a matrix lists it among the work to be done; it is proved in this repository for real matrices (`MatrixExp.det_exp`, §3.AB).
 * **The winding number and the residue theorem** ([page 70](70_logarithm_inverse_exponential.html), [page 39](39_residues_contours.html)), $\frac{1}{2\pi i}\oint_\gamma\frac{dz}{z - c} = n(\gamma, c)$: Mathlib has the integral around a circle and the exponential as a covering map, but no winding number of a closed plane curve and no residue theorem; the integer is proved in this repository (`Logarithm.winding_integer`, §3.AC). The logarithm of a matrix is missing as well.
 * **Mertens' theorems and the logarithmic integral** ([page 71](71_primes_logarithm_congruences.html)), $\sum_{p \le x} 1/p = \ln\ln x + M + \varepsilon(x)$ and $\operatorname{Li}(x) = \int_2^x dt/\ln t$: Mathlib has the prime number theorem and Dirichlet's theorem, but not Mertens' formulas, not the logarithmic integral with an error term, and nothing on the race between the residue classes.
+* **Kähler and Calabi–Yau manifolds** ([page 14](14_string_theory_dimensions.html)), a complex manifold with a compatible closed two-form, and its Chern classes: Mathlib has complex manifolds as manifolds modelled on $\mathbb{C}^n$, but no Kähler metrics, no Chern classes of a complex manifold and no statement of Yau's theorem; its `Kaehler` files are the differentials of a ring, a different notion with the same name.
 
 Mathlib keeps its own record. In the status list of the "1000+ theorems" project that ships with the installed version, the Gauss–Bonnet theorem, the residue theorem, Gauss's Theorema Egregium and Euler's polyhedron formula still have no Mathlib declaration, which is why `twelve_pentagons` takes Euler's formula as a hypothesis. The Mathlib repository also keeps wanted results that are stated but not proved (`proof_wanted`), among them the three-dimensional Poincaré conjecture, proved by Perelman ([page 08](08_perelman_poincare.html)).
 
@@ -1942,7 +1970,7 @@ example : RiemannHypothesis ↔
 
 ## 🛠️ 3. Мале теореме доказане за овај сајт
 
-Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи тридесет три кратке Lean датотеке, а све оне исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 28. децембра 2026. У супротном смеру, свака лекција овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
+Фасцикла [`lean/SpaceLean`](https://github.com/opii/space/tree/main/lean/SpaceLean) у репозиторијуму овог сајта садржи тридесет четири кратке Lean датотеке, а све оне исказују и доказују резултате коришћене на његовим страницама; одломци испод понављају њихова тврђења без коментара. Ове датотеке, као и сваки други одломак Lean кода на овој страници, проверене су према Mathlib-у са Lean-ом v4.38.0-rc2 28. децембра 2026. У супротном смеру, свака лекција овог сајта завршава се оквиром 🔷 **У Lean-у**, који води од њених средишњих појмова до одговарајућих дефиниција и теорема у Mathlib-у и назад до ове мапе.
 
 ### А. Дванаест петоуглова и фудбалска лопта (странице 44 и 46)
 Поред теореме из §1, коришћене на [страници 44](44_mapping_sphere_s2.html) и [страници 46](46_discrete_geometry.html), [`Pentagons.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Pentagons.lean) проверава фудбалску лопту:
@@ -3232,6 +3260,33 @@ theorem dirichlet (n : ℕ) {q a : ℕ} (hq : q ≠ 0) (h : a.Coprime q) :
 
 > 💡 **Решен пример**: $\operatorname{lcm}(1, \dots, 10) = 2520$ (`lcm_ten`), па је $\psi(10) = \ln 2520$ (`psi_is_log`); исти $2520$ је именилац броја $H_{10}$ у `Logarithm.harmonic_ten`. Провера: до $100$ има $11$ простих бројева облика $4k + 1$ и $13$ облика $4k + 3$ (`primes_mod_four`), а $11 + 13 + 1 = 25$ са простим бројем $2$ (`prime_count`). Lean не проверава бројеве после $1000$, интегрални логаритам, Мертенсове формуле ни трку по модулу $4$: ти бројеви потичу из сита у скрипти за слике.
 
+### АА. Струне: двадесет шест, десет и круг који не може бити мали (страница 14)
+
+[Страница 14](14_string_theory_dimensions.html) броји димензије квантне струне и једну од њих смотава у круг. Њена датотека је [`Strings.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Strings.lean). Она проверава аритметику странице: вредност зета функције која замењује енергију нулте тачке, две критичне димензије, бројеве стања, симетрију спектра на кругу и Чернове класе две хиперповрши.
+
+$$\begin{gathered} \zeta(-1) = -\frac{1}{12}, \qquad \frac{D - 2}{2}\cdot\Bigl(-\frac{1}{12}\Bigr) = -1 \iff D = 26 \\[4pt] M^2(n, w, R) = M^2\Bigl(w, n, \frac{\alpha'}{R}\Bigr) \end{gathered}$$
+
+```lean
+theorem zeta_neg_one : riemannZeta (-1) = -1 / 12
+
+theorem regulated_sum {ε : ℝ} (hε : ε ≠ 0) :
+    exp (-ε) / (1 - exp (-ε)) ^ 2 = 1 / (4 * sinh (ε / 2) ^ 2)
+
+theorem critical_bosonic {D : ℝ} : (D - 2) / 2 * (-1 / 12) = -1 ↔ D = 26
+
+theorem critical_super {D : ℝ} :
+    (D - 2) * (1 / 2 * (-1 / 12) - 1 / 2 * (1 / 24)) = -1 / 2 ↔ D = 10
+
+theorem t_duality (n w : ℤ) (R α N N' : ℝ) (hR : R ≠ 0) (hα : α ≠ 0) :
+    massSq n w R α N N' = massSq w n (α / R) α N N'
+
+theorem quintic_chern (h : ℤ) :
+    (1 + h) ^ 5 - (1 + 5 * h) * (1 + 10 * h ^ 2 - 40 * h ^ 3) = h ^ 4 * (h + 205)
+```
+
+`zeta_neg_one` је формула Mathlib-а за зета функцију у негативним целим бројевима, у $n = 1$. Два тврђења везују страницу за друге датотеке: `winding_number` је `Logarithm.winding_circle` прочитан као број обилазака затворене струне око круга, а `ricci_flat_fixed` је `RicciFlow.einstein_scale` за $\lambda = 0$, непокретна тачка коју струна тражи. Остала тврђења су бројања: `closed_level_one`, `open_level_two`, `graviton_four`, `self_dual`, `enhanced_massless`, `mass_floor`, `quartic_chern`, `quintic_euler`.
+
+> 💡 **Решен пример**: за $\alpha' = 1$ и $R = 2$ стање са једном јединицом импулса има део који зависи од полупречника једнак $1/4$, а стање намотано једном има $4$; на кругу полупречника $1/2$ та два броја мењају места (`duality_example`). Провера: $24^2 = 299 + 276 + 1$ (`closed_level_one`) и $24 + 300 = 324 = \tfrac{25\cdot 26}{2} - 1$ (`open_level_two`). Lean не садржи квантну теорију струне, аномалију, Јауову теорему ни огледалску симетрију; страница их наводи.
 
 ---
 
@@ -3264,6 +3319,7 @@ theorem dirichlet (n : ℕ) {q a : ℕ} (hq : q ≠ 0) (h : a.Coprime q) :
 * **Детерминанта експонента** ([страница 69](69_linear_systems_matrix_exponential.html)), $\det e^{A} = e^{\operatorname{tr}A}$: Mathlib-ова датотека о експоненту матрице наводи је међу пословима које треба урадити; у овом репозиторијуму је доказана за реалне матрице (`MatrixExp.det_exp`, §3.Ч).
 * **Број намотаја и теорема о резидуумима** ([страница 70](70_logarithm_inverse_exponential.html), [страница 39](39_residues_contours.html)), $\frac{1}{2\pi i}\oint_\gamma\frac{dz}{z - c} = n(\gamma, c)$: Mathlib има интеграл око круга и експонент као наткривање, али нема број намотаја затворене равне криве ни теорему о резидуумима; цео број је доказан у овом репозиторијуму (`Logarithm.winding_integer`, §3.Џ). Недостаје и логаритам матрице.
 * **Мертенсове теореме и интегрални логаритам** ([страница 71](71_primes_logarithm_congruences.html)), $\sum_{p \le x} 1/p = \ln\ln x + M + \varepsilon(x)$ и $\operatorname{Li}(x) = \int_2^x dt/\ln t$: Mathlib има теорему о простим бројевима и Дирихлеову теорему, али нема Мертенсове формуле, интегрални логаритам са оценом грешке, нити ишта о трци између класа остатака.
+* **Келерове и Калаби–Јау многострукости** ([страница 14](14_string_theory_dimensions.html)), комплексна многострукост са сагласном затвореном 2-формом, и њене Чернове класе: Mathlib има комплексне многострукости као многострукости моделоване на $\mathbb{C}^n$, али нема Келерове метрике, Чернове класе комплексне многострукости ни исказ Јауове теореме; његове датотеке `Kaehler` су диференцијали прстена, други појам са истим именом.
 
 Mathlib води и сопствену евиденцију. На списку стања пројекта „1000+ теорема“ који долази уз инсталирану верзију, Гаус–Бонеова теорема, теорема о резидуумима, Гаусова Theorema Egregium и Ојлерова формула за полиедре још немају декларацију у Mathlib-у, па зато `twelve_pentagons` узима Ојлерову формулу као хипотезу. Репозиторијум Mathlib-а чува и тражене резултате који су исказани, али нису доказани (`proof_wanted`), међу њима тродимензионалну Поенкареову (Poincaré) хипотезу, коју је доказао Перелман (Perelman) ([страница 08](08_perelman_poincare.html)).
 

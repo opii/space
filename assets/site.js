@@ -247,7 +247,7 @@
           keys: { en: 'commuting mirrors · codimension ladder · hinges · Regge calculus · ε-ball · normal coordinates · vacuum tides · Bisognano–Wichmann · Weyl group · Wilson loops · Planck length · Connes\'s distance', sr: 'огледала која комутирају · лествица кодимензија · шарке · Ређеов рачун · ε-лопта · нормалне координате · вакуумске плиме · Бизоњано–Вихман · Вејлова група · Вилсонове петље · Планкова дужина · Коново растојање' } },
         { file: '14_string_theory_dimensions.html', chapter: 'fields', emoji: '🎻', hue: 305,
           en: 'String Theory & Dimensions', sr: 'Теорија струна и димензије',
-          keys: { en: '26D & 10D · Calabi–Yau · M-theory', sr: '26D и 10D · Калаби–Јау · М-теорија' } },
+          keys: { en: '26D & 10D · zero-point energy · graviton · T-duality · winding · Calabi–Yau · quintic · mirror symmetry · M-theory', sr: '26D и 10D · енергија нулте тачке · гравитон · Т-дуалност · намотаји · Калаби–Јау · квинтика · огледалска симетрија · М-теорија' } },
         // appendices
         { file: '49_lean_concept_map.html', chapter: 'appendices', emoji: '🔷', hue: 250,
           en: 'Lean: A Map of Concepts', sr: 'Lean: мапа појмова',

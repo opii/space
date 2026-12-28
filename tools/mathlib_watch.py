@@ -66,6 +66,9 @@ WATCH = [
     # no pull request is known (2026-12-28); Mathlib has the prime number theorem and Dirichlet's theorem
     ("Mertens' theorems and the logarithmic integral", [], r'NumberTheory/(Mertens|LogIntegral|LogarithmicIntegral)',
      r"mertens' theorems|logarithmic integral"),
+    # no pull request is known (2026-12-28); Mathlib's Kaehler files are the differentials of a ring, not manifolds
+    ('Kähler and Calabi–Yau manifolds, Chern classes of complex manifolds', [],
+     r'Geometry/Manifold/.*(Kahler|Kaehler|CalabiYau|Chern)', r'kähler manifold|kaehler manifold|calabi|chern class'),
 ]
 
 
