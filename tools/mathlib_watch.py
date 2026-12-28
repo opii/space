@@ -78,6 +78,8 @@ WATCH = [
      r'lyapunov stability|lyapunov function|lasalle'),
     ('The Laplace transform and the Z-transform, Lerch\'s uniqueness theorem', [], r'(LaplaceTransform|ZTransform)',
      r'laplace transform|z-transform'),
+    ('The min-max principle of Courant and Fischer, the eigenvalue problem of a pair of forms', [], r'(CourantFischer|MinMax|GeneralizedEigen)',
+     r'courant.fischer|min-max principle|generalized eigenvalue problem'),
     ('Kähler and Calabi–Yau manifolds, Chern classes of complex manifolds', [],
      r'Geometry/Manifold/.*(Kahler|Kaehler|CalabiYau|Chern)', r'kähler manifold|kaehler manifold|calabi|chern class'),
 ]

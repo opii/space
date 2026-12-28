@@ -37,4 +37,5 @@ import SpaceLean.Bundles
 import SpaceLean.Lorentz
 import SpaceLean.Stability
 import SpaceLean.Transforms
+import SpaceLean.NormalModes
 import SpaceLean.ReferencePoints

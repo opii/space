@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Small Oscillations and Normal Modes — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="normal_modes_small_oscillations.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🎸 Small Oscillations and Normal Modes
+
+> 🧭 **[The Variational and Spectral Toolkit](index.html#ch-toolkit)** — near a minimum of the potential every motion is a sum of independent oscillators: two quadratic forms, one spectral theorem, one variational principle, and the tones of a chain of atoms, of carbon dioxide and of water.
+
+Pluck a string and it sounds a tone with its overtones; warm a gas of carbon dioxide and it absorbs light at a few sharp wavelengths. Both are the same computation. Near a stable equilibrium the kinetic and the potential energy are two quadratic forms, the first of them positive definite, and one change of coordinates makes both diagonal. In those coordinates the system is a set of oscillators that do not know of each other: the **normal modes**. This page states the theorem, gives its variational form, and computes the modes of pendulums, chains and molecules; for molecules the potential is the energy surface of Born and Oppenheimer.
+
+## 🧰 0. Math You Will Meet Here
+* **A pair of quadratic forms**: $q^{\mathsf T}Mq$ positive definite and $q^{\mathsf T}Kq$ symmetric; the roots of $\det(K - \lambda M) = 0$ ([lesson](normal_forms_jordan_schur.html), §4.B).
+* **The spectral theorem**: a real symmetric matrix has an orthonormal basis of eigenvectors ([RP](normal_forms_jordan_schur.html#rp-spectral-theorem)).
+* **The Euler–Lagrange equation** of $L = T - V$ ([RP](qm_math_toolbox.html#rp-euler-lagrange)) and the flow of a linear system ([lesson](linear_systems_matrix_exponential.html)).
+* **The Hessian** of a function at a critical point, and its index ([lesson](energy_landscapes_morse.html), §1.A).
+* **A mirror**: a matrix $S$ with $S^2 = \mathbf 1$ and its two eigenspaces ([RP](ehg_congruence_pencils_bundles.html#rp-mirror-observable)).
+
+---
+
+## ⚖️ 1. Two Quadratic Forms
+
+### A. The Linearized Equation
+Let a mechanical system have the coordinates $q \in \mathbb{R}^n$, the kinetic energy $\frac12\dot q^{\mathsf T}M(q)\dot q$ and a potential $V$ that is twice continuously differentiable with a critical point, placed at $q = 0$. Keeping the terms of the second order,
+
+$$T = \tfrac12\,\dot q^{\mathsf T}M\dot q, \qquad V = V(0) + \tfrac12\,q^{\mathsf T}Kq, \qquad M = M(0), \quad K_{ij} = \frac{\partial^2V}{\partial q_i\,\partial q_j}(0)$$
+
+with $M$ symmetric positive definite and $K$ symmetric. By [RP](qm_math_toolbox.html#rp-euler-lagrange) the equation of motion is
+
+$$M\ddot q + Kq = 0$$
+
+> 📌 **Parameter Index**:
+> * $M$: the matrix of the masses, the metric of the kinetic energy ([lesson](lagrangian_mechanics_inertia.html), §3.B).
+> * $K$: the stiffness, the Hessian of the potential at the equilibrium.
+> * $n$: the number of degrees of freedom.
+
+A **normal mode** is a motion in which all coordinates swing with one frequency and one phase:
+
+$$q(t) = a\cos\omega t \quad\Longleftrightarrow\quad Ka = \omega^2Ma, \qquad \det\left(K - \omega^2M\right) = 0$$
+
+In Lean: if $Ka = \omega^2Ma$, then $\cos(\omega t)\,a$ has the velocity $-\omega\sin(\omega t)\,a$, the acceleration $-\omega^2\cos(\omega t)\,a$ and solves the equation, in every dimension (`NormalModes.mode_solves`).
+
+> 💡 **Intuition**: the equation asks for the directions $a$ in which the restoring force $Ka$ is parallel to the inertia $Ma$. Only in such a direction can the whole system move as one oscillator.
+
+### B. One Matrix Instead of Two
+The pair $(K, M)$ is a pair of forms, and forms have no eigenvalues until one of them is used as the measure of length ([lesson](normal_forms_jordan_schur.html), §4.B). Take $M$ as that measure. The **mass-weighted coordinates** $x = M^{1/2}q$ turn the kinetic energy into $\frac12\lvert\dot x\rvert^2$ and leave one symmetric matrix:
+
+$$D = M^{-1/2}KM^{-1/2}, \qquad \ddot x + Dx = 0, \qquad D = U\operatorname{diag}\left(\omega_1^2, \dots, \omega_n^2\right)U^{\mathsf T}$$
+
+The last formula is [RP](normal_forms_jordan_schur.html#rp-spectral-theorem). Its consequences, with $a_k = M^{-1/2}u_k$ for the columns $u_k$ of $U$:
+
+$$\begin{gathered} Ka_k = \omega_k^2\,Ma_k, \qquad a_j^{\mathsf T}Ma_k = \delta_{jk}, \qquad a_j^{\mathsf T}Ka_k = \omega_k^2\,\delta_{jk}, \\[4pt] q(t) = \sum_{k=1}^{n}a_k\,\eta_k(t), \qquad \ddot\eta_k + \omega_k^2\,\eta_k = 0, \qquad \eta_k = a_k^{\mathsf T}Mq \end{gathered}$$
+
+So the $\omega_k^2$ are real, the modes are orthonormal for $M$, and the **normal coordinates** $\eta_k$ are $n$ independent oscillators. For a diagonal $M$ with positive masses Lean has the matrix $D$ (`NormalModes.massWeighted`), its symmetry (`NormalModes.massWeighted_symm`), the passage from an eigenvector of $D$ to a mode of the pair (`NormalModes.massWeighted_mode`) and the diagonal form with an orthogonal $U$ (`NormalModes.massWeighted_spectral`, from `NormalForms.spectral_symmetric`). That modes with different $\omega^2$ are orthogonal for $M$ is proved directly for any symmetric pair (`NormalModes.modes_orthogonal`).
+
+> 💡 **Intuition**: $M$ says what a unit of length is, and $K$ is then an ordinary symmetric operator. Its principal axes are the modes, exactly as the principal axes of a rigid body come from the dot product and the tensor of inertia.
+
+### C. What the Signs Say
+If every $\omega_k^2 > 0$, the equilibrium is a strict minimum of $V$ and each normal coordinate turns on a circle in its plane of $(\eta_k, \dot\eta_k/\omega_k)$: the flow $e^{tA}$ of the first-order system is a product of rotations ([lesson](linear_systems_matrix_exponential.html), §3.A), the unique solution by [RP](linear_systems_matrix_exponential.html#rp-exponential-solution). The equilibrium is stable and not asymptotically stable; this is the theorem of Lagrange and Dirichlet ([lesson](lyapunov_stability.html), §4.A). A negative $\omega_k^2$ replaces $\cos$ by $\cosh$: the number of such directions is the index of the critical point ([lesson](energy_landscapes_morse.html), §1.A), and one is enough for instability. A zero is the subject of §5.
+
+---
+
+## 📐 2. The Variational Principle
+
+### A. Rayleigh's Quotient
+For $a \ne 0$ put
+
+$$R(a) = \frac{a^{\mathsf T}Ka}{a^{\mathsf T}Ma}$$
+
+It is twice the potential energy of the shape $a$ divided by twice its kinetic energy at unit frequency. At a mode it equals $\omega_k^2$ (`NormalModes.rayleigh_mode`), and the modes are exactly its stationary points: for $Ka = \lambda Ma$ and any direction $b$,
+
+$$(a + sb)^{\mathsf T}(K - \lambda M)(a + sb) = s^2\,b^{\mathsf T}(K - \lambda M)\,b$$
+
+with no term of the first order in $s$ (`NormalModes.rayleigh_stationary`). In normal coordinates $R$ is a weighted mean of the $\omega_k^2$, so with $\omega_1 \le \dots \le \omega_n$
+
+$$\omega_1^2 = \min_{a \ne 0}R(a), \qquad \omega_n^2 = \max_{a \ne 0}R(a), \qquad R = \frac{\sum_k\omega_k^2\,\eta_k^2}{\sum_k\eta_k^2}$$
+
+(`NormalModes.rayleigh_lower`, `NormalModes.rayleigh_upper`). The tones in between are given by the **min-max principle of Courant and Fischer**: over all subspaces $W$ of dimension $k$,
+
+$$\omega_k^2 = \min_{\dim W = k}\ \max_{a \in W,\ a \ne 0}R(a)$$
+
+> 💡 **Intuition**: an error of the first order in the shape gives an error of the second order in the frequency. A rough guess of the shape is a good estimate of the tone, and always from above for the lowest one.
+
+### B. A Trial Vector
+> 💡 **Worked example**: three equal masses on four equal springs between two walls have $M = m\mathbf 1$ and $K = \kappa\begin{pmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{pmatrix}$. The trial shape $(1, 1, 1)$ gives $R = \frac23\frac\kappa m = 0.667\,\frac\kappa m$. The better shape $\left(1, \frac32, 1\right)$ gives $R = \frac{10}{17}\frac\kappa m = 0.5882\,\frac\kappa m$ (`NormalModes.chain3_trial`). **Sanity check**: the exact value is $(2 - \sqrt2)\frac\kappa m = 0.5858\,\frac\kappa m$, with the shape $(1, \sqrt2, 1)$ (`NormalModes.chain3_modes`). The middle entry was wrong by six percent and the frequency by $0.21$ percent, from above.
+
+### C. Rayleigh's Theorems
+The quotient grows with $K$ and falls with $M$ (`NormalModes.rayleigh_stiffness`, `NormalModes.rayleigh_mass`), and by the min-max principle every $\omega_k$ does the same: **added stiffness raises every tone or leaves it, added mass lowers it or leaves it**. A constraint, one linear condition on $q$, removes one tone and puts the remaining ones between the old ones:
+
+$$\omega_1 \le \omega_1' \le \omega_2 \le \omega_2' \le \dots \le \omega_{n-1}' \le \omega_n$$
+
+Lord Rayleigh stated these theorems in *The Theory of Sound* (two volumes, Macmillan, 1877 and 1878).
+
+> 💡 **Worked example**: in the chain of three the values of $\omega^2\frac m\kappa$ are $0.586$, $2$, $3.414$. Doubling the middle mass gives $0.382$, $2$, $2.618$: two tones fall, and the middle one stays because its shape $(1, 0, -1)$ does not move the middle mass. Holding the third mass fixed leaves a chain of two with $1$ and $3$. **Sanity check**: $0.586 \le 1 \le 2 \le 3 \le 3.414$.
+
+---
+
+## 🕰️ 3. Two Coupled Pendulums
+
+Two equal pendulums of the length $l$ and the mass $m$ hang side by side, their bobs joined by a weak spring $\kappa$. For small angles
+
+$$\begin{gathered} \ddot\theta_1 = -\frac gl\,\theta_1 - \frac\kappa m\,(\theta_1 - \theta_2), \\[4pt] \ddot\theta_2 = -\frac gl\,\theta_2 - \frac\kappa m\,(\theta_2 - \theta_1), \\[4pt] a_1 = (1, 1): \ \ \omega_1^2 = \frac gl, \qquad a_2 = (1, -1): \ \ \omega_2^2 = \frac gl + \frac{2\kappa}{m} \end{gathered}$$
+
+(`NormalModes.coupled_modes`). Together, the spring is never stretched; against each other, it is stretched twice. The swap of the two pendulums is a mirror, and the two modes are its two eigenspaces (§5.B). Start the first pendulum at the angle $\theta_0$ and the second at rest. The motion is the half-sum and the half-difference of the modes:
+
+$$\begin{gathered} \theta_1 = \theta_0\cos\bar\omega t\,\cos\delta t, \qquad \theta_2 = \theta_0\sin\bar\omega t\,\sin\delta t, \\[4pt] \bar\omega = \frac{\omega_1 + \omega_2}{2}, \qquad \delta = \frac{\omega_2 - \omega_1}{2} \end{gathered}$$
+
+(`NormalModes.beats`). The fast swing has a slow envelope: these are **beats**, and the energy passes from one pendulum to the other and back.
+
+> 💡 **Worked example**: $l = 1$ m, $m = 1$ kg, $\kappa = 0.5$ N/m. Then $\omega_1 = \sqrt{9.81} = 3.132$ and $\omega_2 = \sqrt{10.81} = 3.288$ per second (`NormalModes.coupled_numbers`), $\bar\omega = 3.210$ and $\delta = 0.0779$. The first pendulum stands still at $t = \frac{\pi}{2\delta} = 20.2$ s, when the second has all the energy, and has it back at $40.3$ s. **Sanity check**: one swing lasts $\frac{2\pi}{\bar\omega} = 1.957$ s, so the exchange takes about ten swings; with $\kappa = 0$ it would take for ever, and the script finds $\theta_1 = 0$ at $20.17$ s from the two cosines themselves.
+
+> 💡 **Intuition**: neither pendulum is an oscillator on its own, so its energy is not conserved. The two modes are, and the beat is only their two clocks drifting apart.
+
+The double pendulum of [lesson](lagrangian_mechanics_inertia.html), §3.C, is the same computation with a matrix $M$ that is not diagonal: $K = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$, $M = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$, the roots $2 \mp \sqrt2$ and the modes $(1, \pm\sqrt2)$ (`NormalModes.double_pendulum_modes`, with the roots from `Lagrange.normal_modes`).
+
+---
+
+## 🔗 4. A Chain of Atoms
+
+### A. Equal Masses: Standing Waves
+Let $N$ equal masses $m$ sit on a line between two walls, joined by $N + 1$ equal springs $\kappa$, with the displacements $q_1, \dots, q_N$ and $q_0 = q_{N+1} = 0$:
+
+$$m\ddot q_j = \kappa\,(q_{j+1} - 2q_j + q_{j-1}), \qquad j = 1, \dots, N$$
+
+The modes are sampled sines, and the frequencies lie on one curve:
+
+$$a^{(k)}_j = \sin\frac{jk\pi}{N+1}, \qquad \omega_k = 2\sqrt{\frac\kappa m}\,\sin\frac{k\pi}{2(N+1)}, \qquad k = 1, \dots, N$$
+
+The proof is the addition formula for the sine: with $\theta = \frac{k\pi}{N+1}$,
+
+$$-\sin(j-1)\theta + 2\sin j\theta - \sin(j+1)\theta = (2 - 2\cos\theta)\sin j\theta = 4\sin^2\frac\theta2\,\sin j\theta$$
+
+and $\sin j\theta$ vanishes at $j = 0$ and at $j = N + 1$. Lean has the three steps for every $N$ (`NormalModes.chain_recurrence`, `NormalModes.chain_ends`, `NormalModes.chain_frequency`, with the root taken in `NormalModes.chain_omega`) and the chain of three as a matrix (`NormalModes.chain3_modes`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">Five masses on six springs: five modes, five tones</text>
+  <path d="M 60.00 87.00 L 270.00 87.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="3 4" stroke-opacity="0.6"/>
+  <path d="M 60.00 87.00 L 61.75 86.58 L 63.50 86.16 L 65.25 85.74 L 67.00 85.33 L 68.75 84.91 L 70.50 84.50 L 72.25 84.08 L 74.00 83.67 L 75.75 83.26 L 77.50 82.86 L 79.25 82.46 L 81.00 82.06 L 82.75 81.66 L 84.50 81.27 L 86.25 80.88 L 88.00 80.49 L 89.75 80.11 L 91.50 79.74 L 93.25 79.37 L 95.00 79.00 L 96.75 78.64 L 98.50 78.29 L 100.25 77.94 L 102.00 77.60 L 103.75 77.26 L 105.50 76.93 L 107.25 76.61 L 109.00 76.29 L 110.75 75.99 L 112.50 75.69 L 114.25 75.39 L 116.00 75.11 L 117.75 74.83 L 119.50 74.57 L 121.25 74.31 L 123.00 74.06 L 124.75 73.81 L 126.50 73.58 L 128.25 73.36 L 130.00 73.14 L 131.75 72.94 L 133.50 72.74 L 135.25 72.56 L 137.00 72.38 L 138.75 72.22 L 140.50 72.06 L 142.25 71.92 L 144.00 71.78 L 145.75 71.66 L 147.50 71.55 L 149.25 71.44 L 151.00 71.35 L 152.75 71.27 L 154.50 71.20 L 156.25 71.14 L 158.00 71.09 L 159.75 71.05 L 161.50 71.02 L 163.25 71.01 L 165.00 71.00 L 166.75 71.01 L 168.50 71.02 L 170.25 71.05 L 172.00 71.09 L 173.75 71.14 L 175.50 71.20 L 177.25 71.27 L 179.00 71.35 L 180.75 71.44 L 182.50 71.55 L 184.25 71.66 L 186.00 71.78 L 187.75 71.92 L 189.50 72.06 L 191.25 72.22 L 193.00 72.38 L 194.75 72.56 L 196.50 72.74 L 198.25 72.94 L 200.00 73.14 L 201.75 73.36 L 203.50 73.58 L 205.25 73.81 L 207.00 74.06 L 208.75 74.31 L 210.50 74.57 L 212.25 74.83 L 214.00 75.11 L 215.75 75.39 L 217.50 75.69 L 219.25 75.99 L 221.00 76.29 L 222.75 76.61 L 224.50 76.93 L 226.25 77.26 L 228.00 77.60 L 229.75 77.94 L 231.50 78.29 L 233.25 78.64 L 235.00 79.00 L 236.75 79.37 L 238.50 79.74 L 240.25 80.11 L 242.00 80.49 L 243.75 80.88 L 245.50 81.27 L 247.25 81.66 L 249.00 82.06 L 250.75 82.46 L 252.50 82.86 L 254.25 83.26 L 256.00 83.67 L 257.75 84.08 L 259.50 84.50 L 261.25 84.91 L 263.00 85.33 L 264.75 85.74 L 266.50 86.16 L 268.25 86.58 L 270.00 87.00" fill="none" stroke="#38bdf8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/>
+  <circle cx="60.00" cy="87.00" r="2.5" fill="#94a3b8"/>
+  <circle cx="270.00" cy="87.00" r="2.5" fill="#94a3b8"/>
+  <path d="M 95.00 87.00 L 95.00 79.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="95.00" cy="79.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 130.00 87.00 L 130.00 73.14" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="130.00" cy="73.14" r="4.0" fill="#fbbf24"/>
+  <path d="M 165.00 87.00 L 165.00 71.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="165.00" cy="71.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 200.00 87.00 L 200.00 73.14" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="200.00" cy="73.14" r="4.0" fill="#fbbf24"/>
+  <path d="M 235.00 87.00 L 235.00 79.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="235.00" cy="79.00" r="4.0" fill="#fbbf24"/>
+  <text x="22.0" y="91.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">k = 1</text>
+  <path d="M 60.00 134.00 L 270.00 134.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="3 4" stroke-opacity="0.6"/>
+  <path d="M 60.00 134.00 L 61.75 133.03 L 63.50 132.07 L 65.25 131.11 L 67.00 130.16 L 68.75 129.22 L 70.50 128.29 L 72.25 127.38 L 74.00 126.49 L 75.75 125.61 L 77.50 124.76 L 79.25 123.94 L 81.00 123.14 L 82.75 122.37 L 84.50 121.64 L 86.25 120.94 L 88.00 120.27 L 89.75 119.64 L 91.50 119.05 L 93.25 118.51 L 95.00 118.00 L 96.75 117.54 L 98.50 117.12 L 100.25 116.75 L 102.00 116.43 L 103.75 116.15 L 105.50 115.93 L 107.25 115.75 L 109.00 115.63 L 110.75 115.55 L 112.50 115.52 L 114.25 115.55 L 116.00 115.63 L 117.75 115.75 L 119.50 115.93 L 121.25 116.15 L 123.00 116.43 L 124.75 116.75 L 126.50 117.12 L 128.25 117.54 L 130.00 118.00 L 131.75 118.51 L 133.50 119.05 L 135.25 119.64 L 137.00 120.27 L 138.75 120.94 L 140.50 121.64 L 142.25 122.37 L 144.00 123.14 L 145.75 123.94 L 147.50 124.76 L 149.25 125.61 L 151.00 126.49 L 152.75 127.38 L 154.50 128.29 L 156.25 129.22 L 158.00 130.16 L 159.75 131.11 L 161.50 132.07 L 163.25 133.03 L 165.00 134.00 L 166.75 134.97 L 168.50 135.93 L 170.25 136.89 L 172.00 137.84 L 173.75 138.78 L 175.50 139.71 L 177.25 140.62 L 179.00 141.51 L 180.75 142.39 L 182.50 143.24 L 184.25 144.06 L 186.00 144.86 L 187.75 145.63 L 189.50 146.36 L 191.25 147.06 L 193.00 147.73 L 194.75 148.36 L 196.50 148.95 L 198.25 149.49 L 200.00 150.00 L 201.75 150.46 L 203.50 150.88 L 205.25 151.25 L 207.00 151.57 L 208.75 151.85 L 210.50 152.07 L 212.25 152.25 L 214.00 152.37 L 215.75 152.45 L 217.50 152.48 L 219.25 152.45 L 221.00 152.37 L 222.75 152.25 L 224.50 152.07 L 226.25 151.85 L 228.00 151.57 L 229.75 151.25 L 231.50 150.88 L 233.25 150.46 L 235.00 150.00 L 236.75 149.49 L 238.50 148.95 L 240.25 148.36 L 242.00 147.73 L 243.75 147.06 L 245.50 146.36 L 247.25 145.63 L 249.00 144.86 L 250.75 144.06 L 252.50 143.24 L 254.25 142.39 L 256.00 141.51 L 257.75 140.62 L 259.50 139.71 L 261.25 138.78 L 263.00 137.84 L 264.75 136.89 L 266.50 135.93 L 268.25 134.97 L 270.00 134.00" fill="none" stroke="#38bdf8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/>
+  <circle cx="60.00" cy="134.00" r="2.5" fill="#94a3b8"/>
+  <circle cx="270.00" cy="134.00" r="2.5" fill="#94a3b8"/>
+  <path d="M 95.00 134.00 L 95.00 118.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="95.00" cy="118.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 130.00 134.00 L 130.00 118.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="130.00" cy="118.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 165.00 134.00 L 165.00 134.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="165.00" cy="134.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 200.00 134.00 L 200.00 150.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="200.00" cy="150.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 235.00 134.00 L 235.00 150.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="235.00" cy="150.00" r="4.0" fill="#fbbf24"/>
+  <text x="22.0" y="138.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">k = 2</text>
+  <path d="M 60.00 181.00 L 270.00 181.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="3 4" stroke-opacity="0.6"/>
+  <path d="M 60.00 181.00 L 61.75 179.74 L 63.50 178.50 L 65.25 177.26 L 67.00 176.06 L 68.75 174.88 L 70.50 173.74 L 72.25 172.64 L 74.00 171.60 L 75.75 170.61 L 77.50 169.69 L 79.25 168.83 L 81.00 168.06 L 82.75 167.36 L 84.50 166.74 L 86.25 166.22 L 88.00 165.78 L 89.75 165.44 L 91.50 165.20 L 93.25 165.05 L 95.00 165.00 L 96.75 165.05 L 98.50 165.20 L 100.25 165.44 L 102.00 165.78 L 103.75 166.22 L 105.50 166.74 L 107.25 167.36 L 109.00 168.06 L 110.75 168.83 L 112.50 169.69 L 114.25 170.61 L 116.00 171.60 L 117.75 172.64 L 119.50 173.74 L 121.25 174.88 L 123.00 176.06 L 124.75 177.26 L 126.50 178.50 L 128.25 179.74 L 130.00 181.00 L 131.75 182.26 L 133.50 183.50 L 135.25 184.74 L 137.00 185.94 L 138.75 187.12 L 140.50 188.26 L 142.25 189.36 L 144.00 190.40 L 145.75 191.39 L 147.50 192.31 L 149.25 193.17 L 151.00 193.94 L 152.75 194.64 L 154.50 195.26 L 156.25 195.78 L 158.00 196.22 L 159.75 196.56 L 161.50 196.80 L 163.25 196.95 L 165.00 197.00 L 166.75 196.95 L 168.50 196.80 L 170.25 196.56 L 172.00 196.22 L 173.75 195.78 L 175.50 195.26 L 177.25 194.64 L 179.00 193.94 L 180.75 193.17 L 182.50 192.31 L 184.25 191.39 L 186.00 190.40 L 187.75 189.36 L 189.50 188.26 L 191.25 187.12 L 193.00 185.94 L 194.75 184.74 L 196.50 183.50 L 198.25 182.26 L 200.00 181.00 L 201.75 179.74 L 203.50 178.50 L 205.25 177.26 L 207.00 176.06 L 208.75 174.88 L 210.50 173.74 L 212.25 172.64 L 214.00 171.60 L 215.75 170.61 L 217.50 169.69 L 219.25 168.83 L 221.00 168.06 L 222.75 167.36 L 224.50 166.74 L 226.25 166.22 L 228.00 165.78 L 229.75 165.44 L 231.50 165.20 L 233.25 165.05 L 235.00 165.00 L 236.75 165.05 L 238.50 165.20 L 240.25 165.44 L 242.00 165.78 L 243.75 166.22 L 245.50 166.74 L 247.25 167.36 L 249.00 168.06 L 250.75 168.83 L 252.50 169.69 L 254.25 170.61 L 256.00 171.60 L 257.75 172.64 L 259.50 173.74 L 261.25 174.88 L 263.00 176.06 L 264.75 177.26 L 266.50 178.50 L 268.25 179.74 L 270.00 181.00" fill="none" stroke="#38bdf8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/>
+  <circle cx="60.00" cy="181.00" r="2.5" fill="#94a3b8"/>
+  <circle cx="270.00" cy="181.00" r="2.5" fill="#94a3b8"/>
+  <path d="M 95.00 181.00 L 95.00 165.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="95.00" cy="165.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 130.00 181.00 L 130.00 181.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="130.00" cy="181.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 165.00 181.00 L 165.00 197.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="165.00" cy="197.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 200.00 181.00 L 200.00 181.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="200.00" cy="181.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 235.00 181.00 L 235.00 165.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="235.00" cy="165.00" r="4.0" fill="#fbbf24"/>
+  <text x="22.0" y="185.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">k = 3</text>
+  <path d="M 60.00 228.00 L 270.00 228.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="3 4" stroke-opacity="0.6"/>
+  <path d="M 60.00 228.00 L 61.75 226.07 L 63.50 224.16 L 65.25 222.29 L 67.00 220.49 L 68.75 218.76 L 70.50 217.14 L 72.25 215.64 L 74.00 214.27 L 75.75 213.05 L 77.50 212.00 L 79.25 211.12 L 81.00 210.43 L 82.75 209.93 L 84.50 209.63 L 86.25 209.52 L 88.00 209.63 L 89.75 209.93 L 91.50 210.43 L 93.25 211.12 L 95.00 212.00 L 96.75 213.05 L 98.50 214.27 L 100.25 215.64 L 102.00 217.14 L 103.75 218.76 L 105.50 220.49 L 107.25 222.29 L 109.00 224.16 L 110.75 226.07 L 112.50 228.00 L 114.25 229.93 L 116.00 231.84 L 117.75 233.71 L 119.50 235.51 L 121.25 237.24 L 123.00 238.86 L 124.75 240.36 L 126.50 241.73 L 128.25 242.95 L 130.00 244.00 L 131.75 244.88 L 133.50 245.57 L 135.25 246.07 L 137.00 246.37 L 138.75 246.48 L 140.50 246.37 L 142.25 246.07 L 144.00 245.57 L 145.75 244.88 L 147.50 244.00 L 149.25 242.95 L 151.00 241.73 L 152.75 240.36 L 154.50 238.86 L 156.25 237.24 L 158.00 235.51 L 159.75 233.71 L 161.50 231.84 L 163.25 229.93 L 165.00 228.00 L 166.75 226.07 L 168.50 224.16 L 170.25 222.29 L 172.00 220.49 L 173.75 218.76 L 175.50 217.14 L 177.25 215.64 L 179.00 214.27 L 180.75 213.05 L 182.50 212.00 L 184.25 211.12 L 186.00 210.43 L 187.75 209.93 L 189.50 209.63 L 191.25 209.52 L 193.00 209.63 L 194.75 209.93 L 196.50 210.43 L 198.25 211.12 L 200.00 212.00 L 201.75 213.05 L 203.50 214.27 L 205.25 215.64 L 207.00 217.14 L 208.75 218.76 L 210.50 220.49 L 212.25 222.29 L 214.00 224.16 L 215.75 226.07 L 217.50 228.00 L 219.25 229.93 L 221.00 231.84 L 222.75 233.71 L 224.50 235.51 L 226.25 237.24 L 228.00 238.86 L 229.75 240.36 L 231.50 241.73 L 233.25 242.95 L 235.00 244.00 L 236.75 244.88 L 238.50 245.57 L 240.25 246.07 L 242.00 246.37 L 243.75 246.48 L 245.50 246.37 L 247.25 246.07 L 249.00 245.57 L 250.75 244.88 L 252.50 244.00 L 254.25 242.95 L 256.00 241.73 L 257.75 240.36 L 259.50 238.86 L 261.25 237.24 L 263.00 235.51 L 264.75 233.71 L 266.50 231.84 L 268.25 229.93 L 270.00 228.00" fill="none" stroke="#38bdf8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/>
+  <circle cx="60.00" cy="228.00" r="2.5" fill="#94a3b8"/>
+  <circle cx="270.00" cy="228.00" r="2.5" fill="#94a3b8"/>
+  <path d="M 95.00 228.00 L 95.00 212.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="95.00" cy="212.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 130.00 228.00 L 130.00 244.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="130.00" cy="244.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 165.00 228.00 L 165.00 228.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="165.00" cy="228.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 200.00 228.00 L 200.00 212.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="200.00" cy="212.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 235.00 228.00 L 235.00 244.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="235.00" cy="244.00" r="4.0" fill="#fbbf24"/>
+  <text x="22.0" y="232.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">k = 4</text>
+  <path d="M 60.00 275.00 L 270.00 275.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="3 4" stroke-opacity="0.6"/>
+  <path d="M 60.00 275.00 L 61.75 272.91 L 63.50 270.86 L 65.25 268.88 L 67.00 267.00 L 68.75 265.26 L 70.50 263.69 L 72.25 262.31 L 74.00 261.14 L 75.75 260.22 L 77.50 259.55 L 79.25 259.14 L 81.00 259.00 L 82.75 259.14 L 84.50 259.55 L 86.25 260.22 L 88.00 261.14 L 89.75 262.31 L 91.50 263.69 L 93.25 265.26 L 95.00 267.00 L 96.75 268.88 L 98.50 270.86 L 100.25 272.91 L 102.00 275.00 L 103.75 277.09 L 105.50 279.14 L 107.25 281.12 L 109.00 283.00 L 110.75 284.74 L 112.50 286.31 L 114.25 287.69 L 116.00 288.86 L 117.75 289.78 L 119.50 290.45 L 121.25 290.86 L 123.00 291.00 L 124.75 290.86 L 126.50 290.45 L 128.25 289.78 L 130.00 288.86 L 131.75 287.69 L 133.50 286.31 L 135.25 284.74 L 137.00 283.00 L 138.75 281.12 L 140.50 279.14 L 142.25 277.09 L 144.00 275.00 L 145.75 272.91 L 147.50 270.86 L 149.25 268.88 L 151.00 267.00 L 152.75 265.26 L 154.50 263.69 L 156.25 262.31 L 158.00 261.14 L 159.75 260.22 L 161.50 259.55 L 163.25 259.14 L 165.00 259.00 L 166.75 259.14 L 168.50 259.55 L 170.25 260.22 L 172.00 261.14 L 173.75 262.31 L 175.50 263.69 L 177.25 265.26 L 179.00 267.00 L 180.75 268.88 L 182.50 270.86 L 184.25 272.91 L 186.00 275.00 L 187.75 277.09 L 189.50 279.14 L 191.25 281.12 L 193.00 283.00 L 194.75 284.74 L 196.50 286.31 L 198.25 287.69 L 200.00 288.86 L 201.75 289.78 L 203.50 290.45 L 205.25 290.86 L 207.00 291.00 L 208.75 290.86 L 210.50 290.45 L 212.25 289.78 L 214.00 288.86 L 215.75 287.69 L 217.50 286.31 L 219.25 284.74 L 221.00 283.00 L 222.75 281.12 L 224.50 279.14 L 226.25 277.09 L 228.00 275.00 L 229.75 272.91 L 231.50 270.86 L 233.25 268.88 L 235.00 267.00 L 236.75 265.26 L 238.50 263.69 L 240.25 262.31 L 242.00 261.14 L 243.75 260.22 L 245.50 259.55 L 247.25 259.14 L 249.00 259.00 L 250.75 259.14 L 252.50 259.55 L 254.25 260.22 L 256.00 261.14 L 257.75 262.31 L 259.50 263.69 L 261.25 265.26 L 263.00 267.00 L 264.75 268.88 L 266.50 270.86 L 268.25 272.91 L 270.00 275.00" fill="none" stroke="#38bdf8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/>
+  <circle cx="60.00" cy="275.00" r="2.5" fill="#94a3b8"/>
+  <circle cx="270.00" cy="275.00" r="2.5" fill="#94a3b8"/>
+  <path d="M 95.00 275.00 L 95.00 267.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="95.00" cy="267.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 130.00 275.00 L 130.00 288.86" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="130.00" cy="288.86" r="4.0" fill="#fbbf24"/>
+  <path d="M 165.00 275.00 L 165.00 259.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="165.00" cy="259.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 200.00 275.00 L 200.00 288.86" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="200.00" cy="288.86" r="4.0" fill="#fbbf24"/>
+  <path d="M 235.00 275.00 L 235.00 267.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="235.00" cy="267.00" r="4.0" fill="#fbbf24"/>
+  <text x="22.0" y="279.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">k = 5</text>
+  <path d="M 330.00 268.00 L 508.00 268.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 330.00 268.00 L 330.00 70.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 330.00 268.00 L 331.70 265.02 L 333.40 262.03 L 335.10 259.05 L 336.80 256.07 L 338.50 253.09 L 340.20 250.12 L 341.90 247.15 L 343.60 244.19 L 345.30 241.23 L 347.00 238.28 L 348.70 235.33 L 350.40 232.40 L 352.10 229.47 L 353.80 226.55 L 355.50 223.65 L 357.20 220.75 L 358.90 217.86 L 360.60 214.99 L 362.30 212.13 L 364.00 209.29 L 365.70 206.46 L 367.40 203.64 L 369.10 200.84 L 370.80 198.06 L 372.50 195.29 L 374.20 192.54 L 375.90 189.81 L 377.60 187.10 L 379.30 184.41 L 381.00 181.74 L 382.70 179.09 L 384.40 176.47 L 386.10 173.86 L 387.80 171.28 L 389.50 168.73 L 391.20 166.19 L 392.90 163.69 L 394.60 161.20 L 396.30 158.75 L 398.00 156.32 L 399.70 153.92 L 401.40 151.55 L 403.10 149.20 L 404.80 146.89 L 406.50 144.60 L 408.20 142.35 L 409.90 140.13 L 411.60 137.94 L 413.30 135.78 L 415.00 133.65 L 416.70 131.56 L 418.40 129.50 L 420.10 127.47 L 421.80 125.48 L 423.50 123.52 L 425.20 121.60 L 426.90 119.72 L 428.60 117.87 L 430.30 116.06 L 432.00 114.29 L 433.70 112.55 L 435.40 110.85 L 437.10 109.20 L 438.80 107.58 L 440.50 106.00 L 442.20 104.46 L 443.90 102.96 L 445.60 101.50 L 447.30 100.08 L 449.00 98.71 L 450.70 97.37 L 452.40 96.08 L 454.10 94.83 L 455.80 93.63 L 457.50 92.46 L 459.20 91.34 L 460.90 90.27 L 462.60 89.23 L 464.30 88.24 L 466.00 87.30 L 467.70 86.40 L 469.40 85.54 L 471.10 84.73 L 472.80 83.97 L 474.50 83.25 L 476.20 82.58 L 477.90 81.95 L 479.60 81.37 L 481.30 80.83 L 483.00 80.34 L 484.70 79.90 L 486.40 79.50 L 488.10 79.15 L 489.80 78.84 L 491.50 78.59 L 493.20 78.37 L 494.90 78.21 L 496.60 78.09 L 498.30 78.02 L 500.00 78.00" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 326.00 268.00 L 330.00 268.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="322.0" y="272.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0</text>
+  <path d="M 326.00 173.00 L 330.00 173.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="322.0" y="177.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1</text>
+  <path d="M 326.00 78.00 L 330.00 78.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="322.0" y="82.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">2</text>
+  <text x="330.0" y="284.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0</text>
+  <text x="500.0" y="284.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">π</text>
+  <path d="M 500.00 268.00 L 500.00 272.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="415.0" y="300.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">θ = kπ/6</text>
+  <text x="338.0" y="64.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">ω / ω<tspan dy="3.1" font-size="7.9">0</tspan><tspan dy="-3.1"> = 2 sin(θ/2)</tspan></text>
+  <path d="M 358.33 268.00 L 358.33 218.82" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3" stroke-opacity="0.7"/>
+  <circle cx="358.33" cy="218.82" r="4.0" fill="#fbbf24"/>
+  <text x="365.3" y="231.8" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">0.518</text>
+  <path d="M 386.67 268.00 L 386.67 173.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3" stroke-opacity="0.7"/>
+  <circle cx="386.67" cy="173.00" r="4.0" fill="#fbbf24"/>
+  <text x="393.7" y="186.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">1.000</text>
+  <path d="M 415.00 268.00 L 415.00 133.65" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3" stroke-opacity="0.7"/>
+  <circle cx="415.00" cy="133.65" r="4.0" fill="#fbbf24"/>
+  <text x="422.0" y="146.6" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">1.414</text>
+  <path d="M 443.33 268.00 L 443.33 103.46" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3" stroke-opacity="0.7"/>
+  <circle cx="443.33" cy="103.46" r="4.0" fill="#fbbf24"/>
+  <text x="450.3" y="116.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">1.732</text>
+  <path d="M 471.67 268.00 L 471.67 84.47" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3" stroke-opacity="0.7"/>
+  <circle cx="471.67" cy="84.47" r="4.0" fill="#fbbf24"/>
+  <text x="478.7" y="97.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">1.932</text>
+</svg>
+</div>
+
+Left: the five modes of a chain of five masses, computed as eigenvectors; the blue curves are the sines through them. Right: the five frequencies on the curve $\omega = 2\omega_0\sin\frac\theta2$, with $\omega_0 = \sqrt{\kappa/m}$.
+
+> 💡 **Worked example**: for $N = 5$ the frequencies are $2\omega_0\sin\frac{k\pi}{12}$: $0.518$, $1.000$, $1.414$, $1.732$, $1.932$ times $\omega_0$. **Sanity check**: the second is exactly $\omega_0$ because $\sin\frac\pi6 = \frac12$, and none exceeds $2\omega_0$, the frequency at which neighbours move against each other.
+
+For $k \ll N$ the sine is its argument. With the spacing $a$ and the length $L = (N+1)a$,
+
+$$\omega_k \approx \frac{k\pi}{L}\,c, \qquad c = a\sqrt{\frac\kappa m}$$
+
+These are the harmonics of a string, whole multiples of the lowest tone, and $c$ is the speed of sound in the chain. For $N = 100$ the ratio $\omega_2/\omega_1$ is already $1.9998$; for $N = 5$ it is $1.932$.
+
+> 💡 **Intuition**: a chain cannot carry a wave shorter than two spacings. That is why the curve bends and stops at $2\omega_0$, while the ideal string goes on for ever.
+
+### B. Two Masses: Two Branches and a Gap
+Let the masses alternate, $m_1 < m_2$, with the same spring. Look for a wave whose phase advances by $\varphi$ from one cell of two atoms to the next. The condition is a quadratic equation for $x = \omega^2$:
+
+$$\begin{gathered} \left(2\kappa - m_1x\right)\left(2\kappa - m_2x\right) - \kappa^2\,(2 + 2\cos\varphi) = 0 \\[4pt] \Longleftrightarrow\quad m_1m_2\,x^2 - 2\kappa\,(m_1 + m_2)\,x + 4\kappa^2\sin^2\frac\varphi2 = 0 \end{gathered}$$
+
+(`NormalModes.diatomic_equation`). It has two roots for every $\varphi$, so two branches:
+
+| Branch | $\varphi = 0$ | $\varphi = \pi$ | Motion at $\varphi = 0$ |
+| :--- | :--- | :--- | :--- |
+| acoustic | $\omega^2 = 0$ | $\omega^2 = \dfrac{2\kappa}{m_2}$ | neighbours move together: sound |
+| optical | $\omega^2 = 2\kappa\left(\dfrac{1}{m_1} + \dfrac{1}{m_2}\right)$ | $\omega^2 = \dfrac{2\kappa}{m_1}$ | neighbours move against each other |
+
+(`NormalModes.diatomic_branches`). Between $\frac{2\kappa}{m_2}$ and $\frac{2\kappa}{m_1}$ the quadratic is negative for every phase, so no wave has such a frequency (`NormalModes.diatomic_gap`): a **gap**. The model of a crystal as masses on springs is that of Born and von Kármán (1912).
+
+> 💡 **Worked example**: $m_2 = 2m_1$ and $\omega_0 = \sqrt{\kappa/m_1}$. The acoustic branch runs from $0$ to $\omega_0$, the optical one from $\sqrt2\,\omega_0 = 1.414\,\omega_0$ up to $\sqrt3\,\omega_0 = 1.732\,\omega_0$ (`NormalModes.diatomic_numbers`). **Sanity check**: the script computes a chain of twelve such atoms with fixed ends and finds no $\omega^2$ strictly between $1$ and $2$. For $m_2 = m_1$ the gap closes and the two branches are the one curve of §4.A folded in half.
+
+The optical mode at $\varphi = 0$ is the vibration of one diatomic molecule, $\omega^2 = \frac{2\kappa}{\mu}$ with the reduced mass $\mu$ and two springs per atom. In a crystal of ions it moves the charges against each other, so light can drive it; that is the reason for the name.
+
+---
+
+## 🪞 5. Symmetry and Zero Modes
+
+### A. A Continuous Symmetry Gives $\omega = 0$
+If the potential does not change along a direction $\xi$, then $\xi$ is a mode with the frequency zero:
+
+$$V(q + s\xi) = V(q) \quad (q \in \mathbb{R}^n,\ s \in \mathbb{R}) \qquad\Longrightarrow\qquad K\xi = 0$$
+
+(`NormalModes.zero_mode`, for a quadratic potential). For a rotation the direction $\xi$ is the tangent to the orbit of the symmetry at the equilibrium, and the same follows by differentiating $V$ twice along the orbit. In a zero mode $\ddot\eta = 0$: the coordinate does not swing but moves uniformly, and its momentum $\xi^{\mathsf T}M\dot q$ is conserved. This is Noether's theorem ([lesson](lagrangian_mechanics_inertia.html), §2.C; [RP](qm_math_toolbox.html#rp-noether-momentum)) in its smallest form.
+
+A molecule of $N$ atoms in space has $3N$ coordinates, and its potential depends only on the distances. Three translations and three rotations are zero modes; for atoms on a line the rotation about the line moves nothing, so there are two. The number $n$ of vibrations is
+
+$$n = 3N - 6, \qquad n = 3N - 5$$
+
+the second for atoms on a line. One vibration for a diatomic molecule, four for carbon dioxide, three for water (`NormalModes.mode_count`).
+
+> 💡 **Intuition**: a zero mode is a valley floor that is flat in one direction. The system does not come back along it, because nothing pulls it back.
+
+### B. A Mirror Splits the Modes
+Let $S$ be a symmetry of the molecule that is its own inverse: a reflection or a swap of equal atoms that keeps both energies, $S^{\mathsf T}MS = M$ and $S^{\mathsf T}KS = K$. Then $S$ commutes with $D$. By [RP](ehg_congruence_pencils_bundles.html#rp-mirror-observable) the space splits into the vectors with $Sv = v$ and those with $Sv = -v$, and $D$ keeps both parts:
+
+$$\begin{gathered} DS = SD, \quad Sv = \pm v \qquad\Longrightarrow\qquad S(Dv) = \pm Dv; \\[4pt] Su = u,\ Sv = -v \quad\Longrightarrow\quad u^{\mathsf T}Dv = 0 \end{gathered}$$
+
+(`NormalModes.mirror_eigenspace`, `NormalModes.mirror_blocks`). So $D$ has two blocks, and every mode can be chosen **symmetric** or **antisymmetric**. The two pendulums of §3 are the smallest case.
+
+> 💡 **Intuition**: a mirror is an observable with the two values $\pm1$, and the modes are its states. A symmetric push can never start an antisymmetric vibration.
+
+---
+
+## ⚗️ 6. Molecules: Born–Oppenheimer Gives the Stiffness, the Nuclei Give the Masses
+
+### A. Where the Two Forms Come From
+In a molecule the nuclei move in the potential made by the electrons. The first step of Born and Oppenheimer ([lesson](many_particle_born_oppenheimer.html), §3.B; [lesson](qm_born_oppenheimer_berry.html), §2.C) clamps the nuclei at the positions $R$ and solves the problem of the electrons; the lowest energy, with the repulsion of the nuclei, is the **energy surface** $E(R)$. The second step moves the nuclei on it. At a minimum $R_0$,
+
+$$K = \operatorname{Hess}E(R_0), \qquad M = \operatorname{diag}(m_1, m_1, m_1, \dots, m_N, m_N, m_N)$$
+
+The surface is computed with clamped nuclei, so **$K$ does not contain the masses, and $M$ contains nothing else**. Everything in this section follows from that division of labour. Frequencies are given as wavenumbers $\tilde\nu = \frac{\omega}{2\pi c}$ in cm$^{-1}$, the unit of the tables; a stiffness is then $4\pi^2c^2\,\tilde\nu^2$ times a mass.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">Modes of carbon dioxide and of water (computed arrows)</text>
+  <path d="M 68.00 98.00 L 212.00 98.00" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 56.00 98.00 L 36.00 98.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 36.00 98.00 L 41.50 95.25 L 41.50 100.75 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 224.00 98.00 L 244.00 98.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 244.00 98.00 L 238.50 100.75 L 238.50 95.25 Z" fill="#f472b6" stroke="none"/>
+  <circle cx="68.00" cy="98.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="68.0" y="101.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <circle cx="140.00" cy="98.00" r="10" fill="#050811" stroke="#fbbf24" stroke-width="2"/>
+  <text x="140.0" y="101.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">C</text>
+  <circle cx="212.00" cy="98.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="212.0" y="101.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <text x="140.0" y="68.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">symmetric stretch, 1333 cm<tspan dy="-4.6" font-size="7.9">−1</tspan><tspan dy="4.6"></tspan></text>
+  <path d="M 68.00 176.00 L 212.00 176.00" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 80.00 176.00 L 87.50 176.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 87.50 176.00 L 82.00 178.75 L 82.00 173.25 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 128.00 176.00 L 108.00 176.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 108.00 176.00 L 113.50 173.25 L 113.50 178.75 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 224.00 176.00 L 231.50 176.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 231.50 176.00 L 226.00 178.75 L 226.00 173.25 Z" fill="#f472b6" stroke="none"/>
+  <circle cx="68.00" cy="176.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="68.0" y="179.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <circle cx="140.00" cy="176.00" r="10" fill="#050811" stroke="#fbbf24" stroke-width="2"/>
+  <text x="140.0" y="179.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">C</text>
+  <circle cx="212.00" cy="176.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="212.0" y="179.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <text x="140.0" y="146.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">antisymmetric stretch, 2349 cm<tspan dy="-4.6" font-size="7.9">−1</tspan><tspan dy="4.6"></tspan></text>
+  <path d="M 68.00 254.00 L 212.00 254.00" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 68.00 266.00 L 68.00 273.50" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 68.00 273.50 L 65.25 268.00 L 70.75 268.00 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 140.00 242.00 L 140.00 222.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 140.00 222.00 L 142.75 227.50 L 137.25 227.50 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 212.00 266.00 L 212.00 273.50" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 212.00 273.50 L 209.25 268.00 L 214.75 268.00 Z" fill="#f472b6" stroke="none"/>
+  <circle cx="68.00" cy="254.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="68.0" y="257.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <circle cx="140.00" cy="254.00" r="10" fill="#050811" stroke="#fbbf24" stroke-width="2"/>
+  <text x="140.0" y="257.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">C</text>
+  <circle cx="212.00" cy="254.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="212.0" y="257.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <text x="140.0" y="214.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">bend, 667 cm<tspan dy="-4.6" font-size="7.9">−1</tspan><tspan dy="4.6"></tspan></text>
+  <path d="M 270.00 50.00 L 270.00 300.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="3 5" stroke-opacity="0.5"/>
+  <path d="M 400.00 244.00 L 365.21 270.94" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 400.00 244.00 L 434.79 270.94" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 358.54 263.50 L 348.53 252.32" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 348.53 252.32 L 354.25 254.58 L 350.16 258.25 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 441.46 263.50 L 451.47 252.32" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 451.47 252.32 L 449.84 258.25 L 445.75 254.58 Z" fill="#f472b6" stroke="none"/>
+  <circle cx="400.00" cy="244.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="400.0" y="247.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <circle cx="365.21" cy="270.94" r="8" fill="#050811" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="365.2" y="274.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+  <circle cx="434.79" cy="270.94" r="8" fill="#050811" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="434.8" y="274.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+  <text x="400.0" y="222.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">bend, 1595 cm<tspan dy="-4.6" font-size="7.9">−1</tspan><tspan dy="4.6"></tspan></text>
+  <path d="M 400.00 80.00 L 365.21 106.94" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 400.00 80.00 L 434.79 106.94" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 357.39 113.17 L 345.65 122.51" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 345.65 122.51 L 348.24 116.93 L 351.67 121.24 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 442.61 113.17 L 454.35 122.51" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 454.35 122.51 L 448.33 121.24 L 451.76 116.93 Z" fill="#f472b6" stroke="none"/>
+  <circle cx="400.00" cy="80.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="400.0" y="83.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <circle cx="365.21" cy="106.94" r="8" fill="#050811" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="365.2" y="110.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+  <circle cx="434.79" cy="106.94" r="8" fill="#050811" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="434.8" y="110.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+  <text x="400.0" y="58.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">symmetric stretch, 3657 cm<tspan dy="-4.6" font-size="7.9">−1</tspan><tspan dy="4.6"></tspan></text>
+  <path d="M 400.00 162.00 L 365.21 188.94" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 400.00 162.00 L 434.79 188.94" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 357.31 195.07 L 345.45 204.25" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 345.45 204.25 L 348.11 198.71 L 351.48 203.06 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 426.88 182.82 L 415.02 173.64" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 415.02 173.64 L 421.05 174.83 L 417.68 179.18 Z" fill="#f472b6" stroke="none"/>
+  <circle cx="400.00" cy="162.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="400.0" y="165.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <circle cx="365.21" cy="188.94" r="8" fill="#050811" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="365.2" y="192.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+  <circle cx="434.79" cy="188.94" r="8" fill="#050811" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="434.8" y="192.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+  <text x="400.0" y="140.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">antisymmetric stretch, 3756 cm<tspan dy="-4.6" font-size="7.9">−1</tspan><tspan dy="4.6"></tspan></text>
+</svg>
+</div>
+
+The stretches and the bend of carbon dioxide, and the three modes of water, with the measured wavenumbers. The arrows are the computed eigenvectors of the models of §6.B and §6.C; in each mode the centre of mass stays and nothing turns.
+
+### B. Carbon Dioxide: Three Atoms on a Line
+The molecule O–C–O is straight and symmetric. For the motion along its axis take two equal springs $\kappa$ for the two bonds and a coupling $\gamma$ between them, with $d_1 = x_2 - x_1$ and $d_2 = x_3 - x_2$:
+
+$$V = \frac\kappa2\left(d_1^2 + d_2^2\right) + \gamma\,d_1d_2, \qquad M = \operatorname{diag}(m_{\mathrm O}, m_{\mathrm C}, m_{\mathrm O})$$
+
+(`NormalModes.co2K`, `NormalModes.co2M`, `NormalModes.co2_potential`). The three modes are
+
+| Mode | Shape | $\omega^2$ |
+| :--- | :--- | :--- |
+| translation | $(1, 1, 1)$ | $0$ |
+| symmetric stretch | $(1, 0, -1)$ | $\dfrac{\kappa + \gamma}{m_{\mathrm O}}$ |
+| antisymmetric stretch | $(m_{\mathrm C}, -2m_{\mathrm O}, m_{\mathrm C})$ | $(\kappa - \gamma)\left(\dfrac{1}{m_{\mathrm O}} + \dfrac{2}{m_{\mathrm C}}\right)$ |
+
+(`NormalModes.co2_modes`; they are orthogonal for $M$, `NormalModes.co2_orthogonal`). The translation is the zero mode of §5.A. The mirror through the carbon atom sorts the other two as in §5.B: in the symmetric stretch the carbon atom rests, in the antisymmetric one it moves against both oxygen atoms so that the centre of mass rests.
+
+> 💡 **Worked example**: with two springs alone, $\gamma = 0$, the ratio of the two stretches depends on the masses only (`NormalModes.co2_ratio`, `NormalModes.co2_ratio_number`):
+>
+> $$\frac{\omega_3}{\omega_1} = \sqrt{1 + \frac{2m_{\mathrm O}}{m_{\mathrm C}}} = \sqrt{1 + \frac{2\cdot15.995}{12}} = 1.9146$$
+>
+> The measured lines are $2349$ cm$^{-1}$ and $1333$ cm$^{-1}$, with the ratio $1.762$. **Sanity check**, and an honest one: the model misses by nine percent. With $\kappa$ taken from the antisymmetric line it puts the symmetric one at $1227$ cm$^{-1}$ instead of $1333$. The reason is the term the model drops: stretching one bond changes the stiffness of the other. The two measured lines fix both constants (`NormalModes.co2_constants`): $\kappa + \gamma = 1675$ N/m and $\kappa - \gamma = 1419$ N/m, so $\kappa = 1547$ N/m and $\gamma = 128$ N/m, eight percent of $\kappa$.
+
+Across the axis the potential is the bending of the angle, $V = \frac{k_\delta}{2}(y_1 - 2y_2 + y_3)^2$. Its matrix has two zero modes, the translation $(1, 1, 1)$ and the rotation $(1, 0, -1)$, and one vibration with the shape of the antisymmetric stretch turned sideways:
+
+$$\omega_2^2 = k_\delta\left(\frac{2}{m_{\mathrm O}} + \frac{4}{m_{\mathrm C}}\right)$$
+
+(`NormalModes.bendK`, `NormalModes.co2_bend`). The same happens in the second plane through the axis, so the bend counts twice, and $2 + 2 = 4 = 3\cdot3 - 5$. The measured line at $667$ cm$^{-1}$ gives $k_\delta = 57.3$ N/m: bending is about twenty-seven times softer than stretching.
+
+> 💡 **Intuition**: the symmetric stretch does not shift the charges to either side, so infrared light does not see it; it is found by Raman scattering. There it appears as two lines, $1388$ and $1285$ cm$^{-1}$, because twice the bend, $2\cdot667 = 1335$, falls on it and the two levels mix. This is the **Fermi resonance** (Fermi, 1931), a first sign that the modes are independent only to the second order; $1333$ is the value with the mixing removed.
+
+### C. Water: Three Modes
+Water is bent, with the angle $104.48°$ between two bonds of $0.958$ Å, so it has $3\cdot3 - 6 = 3$ vibrations. The simplest model, a **valence-force field**, has one spring $k$ for each bond and one, $k_\theta$, for the angle:
+
+$$V = \frac k2\left(\Delta r_1^2 + \Delta r_2^2\right) + \frac{k_\theta}{2}\,(r\,\Delta\theta)^2$$
+
+The mirror that swaps the two hydrogen atoms splits the three modes as $2 + 1$ (`NormalModes.water_mirror`). The antisymmetric stretch is alone in its block; the symmetric stretch and the bend share the other. With the half-angle $\alpha$, $y = \frac{1}{m_{\mathrm H}}$ and $x = \frac{1}{m_{\mathrm O}}$,
+
+$$\begin{gathered} \omega_3^2 = k\left(y + 2x\sin^2\alpha\right), \\[4pt] \omega_1^2 + \omega_2^2 = k\left(y + 2x\cos^2\alpha\right) + k_\theta\left(2y + 4x\sin^2\alpha\right), \\[4pt] \omega_1^2\,\omega_2^2 = 2\,k\,k_\theta\,y\,(y + 2x) \end{gathered}$$
+
+The last two lines are the characteristic polynomial of the symmetric block (`NormalModes.water_charpoly`), and its determinant does not contain the angle (`NormalModes.water_block_det`). Writing the kinetic energy in the coordinates of the bonds and the angle is Wilson's method of the matrices $G$ and $F$ (Wilson, 1941; Wilson, Decius and Cross, *Molecular Vibrations*, 1955).
+
+> 💡 **Worked example**: fit $k$ to the antisymmetric stretch at $3756$ cm$^{-1}$ and $k_\theta$ to the bend at $1595$ cm$^{-1}$: $k = 777$ N/m and $k_\theta = 70.3$ N/m. The model then predicts the symmetric stretch, and, with the same two constants and the mass of deuterium, all three lines of heavy water:
+>
+> | | symmetric stretch | bend | antisymmetric stretch |
+> | :--- | :--- | :--- | :--- |
+> | H₂O, model | $3702$ | $1595$ (fitted) | $3756$ (fitted) |
+> | H₂O, measured | $3657$ | $1595$ | $3756$ |
+> | D₂O, model | $2680$ | $1163$ | $2752$ |
+> | D₂O, measured | $2671$ | $1178$ | $2788$ |
+>
+> **Sanity check**: the script builds the full $6\times6$ matrix of the planar molecule, finds three zero modes (two translations, one rotation) and the same three frequencies as the formulas. The predictions are within $1.3$ percent. They are not better because the model has two constants where a general quadratic potential of this symmetry has four, and because the measured lines are not harmonic (§6.E).
+
+### D. Isotopes: The Same Surface, Other Masses
+An isotope changes $M$ and leaves $K$ alone. For one mode with one mass in it, $\omega$ is proportional to $\mu^{-1/2}$ (`NormalModes.isotope_ratio`, from `Molecule.isotope`). For the hydrogen molecular ion of [lesson](many_particle_born_oppenheimer.html), §5.C, the reduced masses $918.08$ and $1835.24$ give
+
+$$\frac{\omega_{\mathrm D}}{\omega_{\mathrm H}} = \sqrt{\frac{918.08}{1835.24}} = 0.7073, \qquad \hbar\omega_{\mathrm H} = 0.288\ \mathrm{eV} \ \longrightarrow\ \hbar\omega_{\mathrm D} = 0.204\ \mathrm{eV}$$
+
+(`NormalModes.isotope_hydrogen_ion`). With several masses the shape of the mode decides. In carbon dioxide the symmetric stretch does not move the carbon atom, so carbon 13 does not shift it, while the antisymmetric stretch and the bend are both multiplied by one factor, whatever the constants $\kappa$, $\gamma$, $k_\delta$:
+
+$$\sqrt{\frac{1/m_{\mathrm O} + 2/m_{\mathrm C'}}{1/m_{\mathrm O} + 2/m_{\mathrm C}}} = \sqrt{\frac{0.21633}{0.22919}} = 0.9715$$
+
+(`NormalModes.co2_carbon13`).
+
+> 💡 **Worked example**: the antisymmetric line of ordinary carbon dioxide is at $2349.16$ cm$^{-1}$, so for carbon 13 the formula gives $2282.3$, a shift of $66.9$. The measured line is at $2283.48$, a shift of $65.7$. The bend goes from $667.38$ to $648.4$ by the formula and to $648.91$ in the measurement. **Sanity check**: for water the antisymmetric stretch should fall by the factor $0.7327$ on passing to heavy water, a little more than $\sqrt{m_{\mathrm H}/m_{\mathrm D}} = 0.7074$ because the oxygen atom moves too; the measured ratio is $\frac{2788}{3756} = 0.7423$.
+
+> 💡 **Intuition**: an isotope is an experiment on $M$ alone. A line that does not move marks an atom that stands still in that mode.
+
+### E. Zero-Point Energy and the Small Parameter
+In quantum mechanics each normal coordinate is a harmonic oscillator with the levels $\hbar\omega_k\left(v_k + \frac12\right)$, so the molecule at rest still has the **zero-point energy**
+
+$$E_0 = \sum_{k}\tfrac12\,\hbar\omega_k$$
+
+For carbon dioxide the fundamentals $1333$, $667$ (twice) and $2349$ give $2508$ cm$^{-1}$, that is $0.311$ eV; for water $4504$ cm$^{-1}$, $0.558$ eV, and for heavy water $3318.5$ cm$^{-1}$ (`NormalModes.zero_point_sums`). Heavy water lies $0.147$ eV lower in the same well. For the hydrogen molecular ion the harmonic zero-point energy $0.1441$ eV becomes $0.1019$ eV, and the levels computed on the true curve in [lesson](many_particle_born_oppenheimer.html), §5.C, give $0.1425$ and $0.1011$ eV: the heavier ion is bound more strongly by $0.042$ eV. This term is the main way in which chemistry feels isotopes.
+
+The harmonic picture is the leading order of an expansion. With the masses of the nuclei in electron masses and $\varepsilon = \mu^{-1/4}$, the displacement of a nucleus is of the order $\varepsilon$ and a quantum of vibration is $\varepsilon^2\sqrt k$ ([lesson](many_particle_born_oppenheimer.html), §3.C; `NormalModes.zero_point_scale`, from `Molecule.vib_quantum`); the cubic term of the surface is smaller by one more power of $\varepsilon$. For two protons $\varepsilon = 0.182$; for a carbon and an oxygen nucleus, with the reduced mass $6.856$ u, it is $0.095$. Accordingly the measured fundamentals lie below the harmonic values, by $4.6$ percent for the symmetric stretch of water ($3657$ against $3832$) and by $2.0$ percent for the antisymmetric stretch of carbon dioxide ($2349$ against $2396$).
+
+Counting the quanta of each mode instead of naming its level is the passage to Fock space ([lesson](qm_mean_field_fock.html), §2.F). The modes of the electromagnetic field in a box, treated so, are photons ([lesson](qm_photons_qed_rg.html), §1.H); the modes of the chain of §4, phonons.
+
+> 💡 **Intuition**: a light nucleus is a wide wave packet, and a wide packet feels that the well is not a parabola. The harmonic picture is best for heavy atoms and for the lowest levels.
+
+---
+
+## ✅ 7. What Lean Checks
+
+The file [`NormalModes.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/NormalModes.lean) proves, in every dimension: a mode is a solution (`NormalModes.mode_solves`); modes are orthogonal for $M$ (`NormalModes.modes_orthogonal`); the mass-weighted matrix is symmetric, has the same modes and is orthogonally diagonal (`NormalModes.massWeighted_spectral`); Rayleigh's quotient at a mode and its stationarity (`NormalModes.rayleigh_mode`, `NormalModes.rayleigh_stationary`); a symmetry direction is a zero mode (`NormalModes.zero_mode`); a mirror splits the modes (`NormalModes.mirror_eigenspace`, `NormalModes.mirror_blocks`). The bounds $\omega_1^2 \le R \le \omega_n^2$ are proved in normal coordinates. For the chain the sine vectors are checked for every $N$ as the recurrence with both ends, and as a matrix for $N = 3$. The examples of §3, §4.B and §6 are checked as stated, with the numbers between rational bounds. What Lean does not check: the min-max principle and the interlacing of §2.C, which are cited; the passage from the Cartesian coordinates of water to its two blocks, which the script checks numerically; and the measured values.
+
+---
+
+## 📊 8. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Linearized motion | $M\ddot q + Kq = 0$ | two forms: masses and the Hessian of the potential |
+| Normal mode | $Ka = \omega^2Ma$ | a shape that swings with one frequency |
+| Mass-weighted matrix | $D = M^{-1/2}KM^{-1/2}$ | one symmetric operator; its eigenvalues are the $\omega_k^2$ |
+| Orthogonality | $a_j^{\mathsf T}Ma_k = \delta_{jk}$ | the modes are independent oscillators |
+| Rayleigh's quotient | $R(a) = \frac{a^{\mathsf T}Ka}{a^{\mathsf T}Ma}$ | stationary at the modes; $\min R = \omega_1^2$ |
+| Min-max | $\omega_k^2 = \min_{\dim W = k}\max_{W}R$ | mass lowers, stiffness and constraints raise |
+| Chain | $\omega_k = 2\sqrt{\kappa/m}\,\sin\frac{k\pi}{2(N+1)}$ | standing waves; a string for $k \ll N$ |
+| Two masses | $\frac{2\kappa}{m_2} < \omega^2 < \frac{2\kappa}{m_1}$ is empty | acoustic and optical branch, a gap |
+| Zero modes | $K\xi = 0$; $3N - 6$ or $3N - 5$ vibrations | every continuous symmetry is a mode with $\omega = 0$ |
+| Mirror | $DS = SD$ | symmetric and antisymmetric modes |
+| Carbon dioxide | $\frac{\omega_3}{\omega_1} = \sqrt{1 + \frac{2m_{\mathrm O}}{m_{\mathrm C}}}$ for $\gamma = 0$ | the masses alone give $1.915$; measured $1.762$ |
+| Isotopes | $\omega \propto \mu^{-1/2}$ on one surface | $K$ from the electrons, $M$ from the nuclei |
+| Zero-point energy | $E_0 = \sum_k\frac12\hbar\omega_k$ | $0.311$ eV for carbon dioxide, $0.558$ eV for water |
+
+## 🧪 9. Check Your Understanding
+* Two equal masses $m$ are joined by a spring $\kappa$ and are free on a line. Find the modes. — *$K = \kappa\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$. The shape $(1, 1)$ has $\omega = 0$, the translation; the shape $(1, -1)$ has $\omega^2 = \frac{2\kappa}{m} = \frac\kappa\mu$ with the reduced mass $\mu = \frac m2$.*
+* For the chain of three, compute Rayleigh's quotient of the shape $(1, 2, 1)$ and compare with the lowest $\omega^2$. — *$a^{\mathsf T}Ka = 2 + 8 + 2 - 2\cdot2 - 2\cdot2 = 4$ and $a^{\mathsf T}a = 6$, so $R = \frac23 = 0.667$ in units of $\frac\kappa m$, above $2 - \sqrt2 = 0.586$; the shape $\left(1, \frac32, 1\right)$ with $0.588$ is much closer to the true $(1, \sqrt2, 1)$.*
+* A chain of two equal masses between walls: find both frequencies from the formula and check by symmetry. — *$\omega_k = 2\omega_0\sin\frac{k\pi}{6}$: $\omega_1 = \omega_0$ and $\omega_2 = \sqrt3\,\omega_0$. By the mirror: together, each mass feels one stretched spring, $\omega^2 = \frac\kappa m$; against each other, the middle spring is stretched twice, $\omega^2 = \frac{3\kappa}{m}$.*
+* In the chain with two masses let $m_2 = 3m_1$. Where is the gap, in units of $\omega_0 = \sqrt{\kappa/m_1}$? — *Between $\sqrt{2/3}\,\omega_0 = 0.816\,\omega_0$ and $\sqrt2\,\omega_0 = 1.414\,\omega_0$; the optical branch ends at $\sqrt{2\left(1 + \frac13\right)}\,\omega_0 = 1.633\,\omega_0$.*
+* How many vibrations have methane, CH₄, and acetylene, the linear H–C–C–H? — *Methane: $3\cdot5 - 6 = 9$. Acetylene: $3\cdot4 - 5 = 7$.*
+* In carbon dioxide replace both oxygen atoms by oxygen 18 (mass $17.999$). Which line shifts by the largest factor, and by how much? — *The symmetric stretch, where only the oxygen atoms move: $\sqrt{15.995/17.999} = 0.9427$. The antisymmetric stretch and the bend are multiplied by $\sqrt{\frac{1/17.999 + 1/6}{1/15.995 + 1/6}} = \sqrt{\frac{0.22223}{0.22919}} = 0.9847$, because there the carbon atom does most of the moving.*
+
+> 📚 **Sources**: measured wavenumbers from T. Shimanouchi, *Tables of Molecular Vibrational Frequencies, Consolidated Volume I* (National Bureau of Standards, 1972), as given in the [NIST Chemistry WebBook](https://webbook.nist.gov/cgi/cbook.cgi?ID=B4000020&Mask=FFF): carbon dioxide $2349.16$, $667.38$ and the pair $1388.15$, $1285.40$ ($1333$ with the resonance removed); water $3657$, $1595$, $3756$; heavy water $2671$, $1178$, $2788$. Carbon 13: $2283.48$ and $648.91$, from the same tables as listed in the [SSHADE database](https://sshade.eu/data/specie/MOLEC_13C16O2). The angle and the bond of water (Hoy and Bunker, 1979) and the harmonic wavenumbers from the [NIST Computational Chemistry Comparison and Benchmark Database](https://cccbdb.nist.gov/exp2x.asp?casno=7732185); the masses of the atoms from [NIST, Atomic Weights and Isotopic Compositions](https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl). Theory: Lord Rayleigh, *The Theory of Sound* (1877–1878); E. B. Wilson, J. C. Decius and P. C. Cross, *Molecular Vibrations* (1955); E. Fermi, *Über den Ramaneffekt des Kohlendioxyds*, Zeitschrift für Physik 71 (1931).
+
+> 🔷 **In Lean**: [`ContinuousLinearMap.rayleighQuotient`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Rayleigh.html#ContinuousLinearMap.rayleighQuotient) is Rayleigh's quotient of one operator; [`IsSelfAdjoint.hasEigenvector_of_isMinOn`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Rayleigh.html#IsSelfAdjoint.hasEigenvector_of_isMinOn) says that its minimum on a sphere is an eigenvector; [`Matrix.IsHermitian.spectral_theorem`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Matrix/Spectrum.html#Matrix.IsHermitian.spectral_theorem) diagonalizes $D$. Not yet in Mathlib: the min-max principle of Courant and Fischer, and the eigenvalue problem of a pair of forms. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Normal forms](normal_forms_jordan_schur.html) · [Linear systems and the exponential](linear_systems_matrix_exponential.html) · [Lyapunov stability](lyapunov_stability.html) · [Lagrangian mechanics](lagrangian_mechanics_inertia.html) · [Energy landscapes](energy_landscapes_morse.html) · [Many particles and Born–Oppenheimer](many_particle_born_oppenheimer.html) · [Born–Oppenheimer and geometric phases](qm_born_oppenheimer_berry.html) · [Second quantization](qm_mean_field_fock.html) · [Photons](qm_photons_qed_rg.html) · [Crystals and their defects](rotating_frames_torsion_crystals.html) · [Mirrors](ehg_congruence_pencils_bundles.html)
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🎸 Мала колебања и нормални модови
+
+> 🧭 **[Варијациони и спектрални апарат](index.html#ch-toolkit)** — близу минимума потенцијала свако кретање је збир независних осцилатора: две квадратне форме, једна спектрална теорема, један варијациони принцип и тонови ланца атома, угљен-диоксида и воде.
+
+Окините жицу и она даје тон са својим вишим тоновима; загрејте гас угљен-диоксида и он упија светлост на неколико оштрих таласних дужина. Обоје је исти рачун. Близу стабилне равнотеже кинетичка и потенцијална енергија су две квадратне форме, од којих је прва позитивно одређена, и једна смена координата обе чини дијагоналним. У тим координатама систем је скуп осцилатора који не знају један за другог: то су **нормални модови**. Ова страница исказује теорему, даје њен варијациони облик и рачуна модове клатана, ланаца и молекула; за молекуле је потенцијал површ енергије Борна (Born) и Опенхајмера (Oppenheimer).
+
+## 🧰 0. Математика коју ћете овде срести
+* **Пар квадратних форми**: $q^{\mathsf T}Mq$ позитивно одређена и $q^{\mathsf T}Kq$ симетрична; корени једначине $\det(K - \lambda M) = 0$ ([лекција](normal_forms_jordan_schur.html), §4.Б).
+* **Спектрална теорема**: реална симетрична матрица има ортонормирану базу сопствених вектора ([ослонац](normal_forms_jordan_schur.html#rp-spectral-theorem)).
+* **Ојлер–Лагранжова (Euler–Lagrange) једначина** за $L = T - V$ ([ослонац](qm_math_toolbox.html#rp-euler-lagrange)) и ток линеарног система ([лекција](linear_systems_matrix_exponential.html)).
+* **Хесијан** функције у критичној тачки и његов индекс ([лекција](energy_landscapes_morse.html), §1.А).
+* **Огледало**: матрица $S$ са $S^2 = \mathbf 1$ и њена два сопствена простора ([ослонац](ehg_congruence_pencils_bundles.html#rp-mirror-observable)).
+
+---
+
+## ⚖️ 1. Две квадратне форме
+
+### А. Линеаризована једначина
+Нека механички систем има координате $q \in \mathbb{R}^n$, кинетичку енергију $\frac12\dot q^{\mathsf T}M(q)\dot q$ и потенцијал $V$ који је двапут непрекидно диференцијабилан и има критичну тачку, постављену у $q = 0$. Задржавајући чланове другог реда,
+
+$$T = \tfrac12\,\dot q^{\mathsf T}M\dot q, \qquad V = V(0) + \tfrac12\,q^{\mathsf T}Kq, \qquad M = M(0), \quad K_{ij} = \frac{\partial^2V}{\partial q_i\,\partial q_j}(0)$$
+
+где је $M$ симетрична и позитивно одређена, а $K$ симетрична. По [ослонцу](qm_math_toolbox.html#rp-euler-lagrange) једначина кретања је
+
+$$M\ddot q + Kq = 0$$
+
+> 📌 **Индекс параметара**:
+> * $M$: матрица маса, метрика кинетичке енергије ([лекција](lagrangian_mechanics_inertia.html), §3.Б).
+> * $K$: крутост, хесијан потенцијала у равнотежи.
+> * $n$: број степени слободе.
+
+**Нормални мод** је кретање у коме се све координате њишу једном фреквенцијом и једном фазом:
+
+$$q(t) = a\cos\omega t \quad\Longleftrightarrow\quad Ka = \omega^2Ma, \qquad \det\left(K - \omega^2M\right) = 0$$
+
+У Lean-у: ако је $Ka = \omega^2Ma$, онда $\cos(\omega t)\,a$ има брзину $-\omega\sin(\omega t)\,a$, убрзање $-\omega^2\cos(\omega t)\,a$ и решава једначину, у свакој димензији (`NormalModes.mode_solves`).
+
+> 💡 **Интуиција**: једначина тражи правце $a$ у којима је повратна сила $Ka$ паралелна инерцији $Ma$. Само у таквом правцу цео систем може да се креће као један осцилатор.
+
+### Б. Једна матрица уместо две
+Пар $(K, M)$ је пар форми, а форме немају сопствене вредности док се једна од њих не узме за меру дужине ([лекција](normal_forms_jordan_schur.html), §4.Б). Узмимо $M$ за ту меру. **Координате са тежином масе** $x = M^{1/2}q$ претварају кинетичку енергију у $\frac12\lvert\dot x\rvert^2$ и остављају једну симетричну матрицу:
+
+$$D = M^{-1/2}KM^{-1/2}, \qquad \ddot x + Dx = 0, \qquad D = U\operatorname{diag}\left(\omega_1^2, \dots, \omega_n^2\right)U^{\mathsf T}$$
+
+Последња формула је [ослонац](normal_forms_jordan_schur.html#rp-spectral-theorem). Њене последице, са $a_k = M^{-1/2}u_k$ за колоне $u_k$ матрице $U$:
+
+$$\begin{gathered} Ka_k = \omega_k^2\,Ma_k, \qquad a_j^{\mathsf T}Ma_k = \delta_{jk}, \qquad a_j^{\mathsf T}Ka_k = \omega_k^2\,\delta_{jk}, \\[4pt] q(t) = \sum_{k=1}^{n}a_k\,\eta_k(t), \qquad \ddot\eta_k + \omega_k^2\,\eta_k = 0, \qquad \eta_k = a_k^{\mathsf T}Mq \end{gathered}$$
+
+Дакле $\omega_k^2$ су реални, модови су ортонормирани за $M$, а **нормалне координате** $\eta_k$ су $n$ независних осцилатора. За дијагоналну $M$ са позитивним масама Lean има матрицу $D$ (`NormalModes.massWeighted`), њену симетричност (`NormalModes.massWeighted_symm`), прелаз од сопственог вектора матрице $D$ на мод пара (`NormalModes.massWeighted_mode`) и дијагонални облик са ортогоналном $U$ (`NormalModes.massWeighted_spectral`, из `NormalForms.spectral_symmetric`). Да су модови са различитим $\omega^2$ ортогонални за $M$ доказано је непосредно за сваки симетричан пар (`NormalModes.modes_orthogonal`).
+
+> 💡 **Интуиција**: $M$ каже шта је јединица дужине, и $K$ је тада обичан симетричан оператор. Његове главне осе су модови, баш као што главне осе крутог тела настају из скаларног производа и тензора инерције.
+
+### В. Шта кажу знаци
+Ако је свако $\omega_k^2 > 0$, равнотежа је строги минимум за $V$ и свака нормална координата кружи у својој равни $(\eta_k, \dot\eta_k/\omega_k)$: ток $e^{tA}$ система првог реда је производ ротација ([лекција](linear_systems_matrix_exponential.html), §3.А), једино решење по [ослонцу](linear_systems_matrix_exponential.html#rp-exponential-solution). Равнотежа је стабилна, а није асимптотски стабилна; то је теорема Лагранжа и Дирихлеа (Dirichlet) ([лекција](lyapunov_stability.html), §4.А). Негативно $\omega_k^2$ замењује $\cos$ са $\cosh$: број таквих праваца је индекс критичне тачке ([лекција](energy_landscapes_morse.html), §1.А), и један је довољан за нестабилност. Нула је тема §5.
+
+---
+
+## 📐 2. Варијациони принцип
+
+### А. Рејлијев количник
+За $a \ne 0$ ставимо
+
+$$R(a) = \frac{a^{\mathsf T}Ka}{a^{\mathsf T}Ma}$$
+
+То је двострука потенцијална енергија облика $a$ подељена његовом двоструком кинетичком енергијом при јединичној фреквенцији. У моду је једнак $\omega_k^2$ (`NormalModes.rayleigh_mode`), и модови су тачно његове стационарне тачке: за $Ka = \lambda Ma$ и сваки правац $b$,
+
+$$(a + sb)^{\mathsf T}(K - \lambda M)(a + sb) = s^2\,b^{\mathsf T}(K - \lambda M)\,b$$
+
+без члана првог реда по $s$ (`NormalModes.rayleigh_stationary`). У нормалним координатама $R$ је тежинска средина бројева $\omega_k^2$, па је за $\omega_1 \le \dots \le \omega_n$
+
+$$\omega_1^2 = \min_{a \ne 0}R(a), \qquad \omega_n^2 = \max_{a \ne 0}R(a), \qquad R = \frac{\sum_k\omega_k^2\,\eta_k^2}{\sum_k\eta_k^2}$$
+
+(`NormalModes.rayleigh_lower`, `NormalModes.rayleigh_upper`). Тонове између њих даје **принцип минимакса Куранта (Courant) и Фишера (Fischer)**: по свим потпросторима $W$ димензије $k$,
+
+$$\omega_k^2 = \min_{\dim W = k}\ \max_{a \in W,\ a \ne 0}R(a)$$
+
+> 💡 **Интуиција**: грешка првог реда у облику даје грешку другог реда у фреквенцији. Груба претпоставка облика је добра процена тона, и то за најнижи увек одозго.
+
+### Б. Пробни вектор
+> 💡 **Решен пример**: три једнаке масе на четири једнаке опруге између два зида имају $M = m\mathbf 1$ и $K = \kappa\begin{pmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{pmatrix}$. Пробни облик $(1, 1, 1)$ даје $R = \frac23\frac\kappa m = 0.667\,\frac\kappa m$. Бољи облик $\left(1, \frac32, 1\right)$ даје $R = \frac{10}{17}\frac\kappa m = 0.5882\,\frac\kappa m$ (`NormalModes.chain3_trial`). **Провера**: тачна вредност је $(2 - \sqrt2)\frac\kappa m = 0.5858\,\frac\kappa m$, са обликом $(1, \sqrt2, 1)$ (`NormalModes.chain3_modes`). Средња координата била је погрешна за шест процената, а фреквенција за $0.21$ процента, одозго.
+
+### В. Рејлијеве теореме
+Количник расте са $K$ и опада са $M$ (`NormalModes.rayleigh_stiffness`, `NormalModes.rayleigh_mass`), а по принципу минимакса свако $\omega_k$ чини исто: **додата крутост подиже сваки тон или га оставља, додата маса га спушта или га оставља**. Веза, један линеарни услов на $q$, уклања један тон и смешта преостале између старих:
+
+$$\omega_1 \le \omega_1' \le \omega_2 \le \omega_2' \le \dots \le \omega_{n-1}' \le \omega_n$$
+
+Лорд Рејли (Rayleigh) је ове теореме исказао у делу *The Theory of Sound* (два тома, Macmillan, 1877. и 1878).
+
+> 💡 **Решен пример**: у ланцу од три масе вредности $\omega^2\frac m\kappa$ су $0.586$, $2$, $3.414$. Удвостручење средње масе даје $0.382$, $2$, $2.618$: два тона падају, а средњи остаје јер његов облик $(1, 0, -1)$ не помера средњу масу. Ако се трећа маса држи непомично, остаје ланац од две са $1$ и $3$. **Провера**: $0.586 \le 1 \le 2 \le 3 \le 3.414$.
+
+---
+
+## 🕰️ 3. Два спрегнута клатна
+
+Два једнака клатна дужине $l$ и масе $m$ висе једно поред другог, а њихови тегови су спојени слабом опругом $\kappa$. За мале углове
+
+$$\begin{gathered} \ddot\theta_1 = -\frac gl\,\theta_1 - \frac\kappa m\,(\theta_1 - \theta_2), \\[4pt] \ddot\theta_2 = -\frac gl\,\theta_2 - \frac\kappa m\,(\theta_2 - \theta_1), \\[4pt] a_1 = (1, 1): \ \ \omega_1^2 = \frac gl, \qquad a_2 = (1, -1): \ \ \omega_2^2 = \frac gl + \frac{2\kappa}{m} \end{gathered}$$
+
+(`NormalModes.coupled_modes`). Када се њишу заједно, опруга се никад не истеже; једно насупрот другом, истеже се двоструко. Замена два клатна је огледало, а два мода су његова два сопствена простора (§5.Б). Пустимо прво клатно из угла $\theta_0$, а друго из мировања. Кретање је полузбир и полуразлика модова:
+
+$$\begin{gathered} \theta_1 = \theta_0\cos\bar\omega t\,\cos\delta t, \qquad \theta_2 = \theta_0\sin\bar\omega t\,\sin\delta t, \\[4pt] \bar\omega = \frac{\omega_1 + \omega_2}{2}, \qquad \delta = \frac{\omega_2 - \omega_1}{2} \end{gathered}$$
+
+(`NormalModes.beats`). Брзо њихање има спору обвојницу: то су **удари**, и енергија прелази с једног клатна на друго и назад.
+
+> 💡 **Решен пример**: $l = 1$ m, $m = 1$ kg, $\kappa = 0.5$ N/m. Тада је $\omega_1 = \sqrt{9.81} = 3.132$ и $\omega_2 = \sqrt{10.81} = 3.288$ у секунди (`NormalModes.coupled_numbers`), $\bar\omega = 3.210$ и $\delta = 0.0779$. Прво клатно мирује у $t = \frac{\pi}{2\delta} = 20.2$ s, када друго има сву енергију, а добија је назад у $40.3$ s. **Провера**: једно њихање траје $\frac{2\pi}{\bar\omega} = 1.957$ s, па размена траје око десет њихања; са $\kappa = 0$ трајала би бесконачно, а скрипта налази $\theta_1 = 0$ у $20.17$ s из сама два косинуса.
+
+> 💡 **Интуиција**: ниједно клатно само за себе није осцилатор, па се његова енергија не одржава. Два мода јесу, а удар је само разилажење њихова два часовника.
+
+Двоструко клатно из [лекције](lagrangian_mechanics_inertia.html), §3.В, исти је рачун са матрицом $M$ која није дијагонална: $K = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}$, $M = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$, корени $2 \mp \sqrt2$ и модови $(1, \pm\sqrt2)$ (`NormalModes.double_pendulum_modes`, са коренима из `Lagrange.normal_modes`).
+
+---
+
+## 🔗 4. Ланац атома
+
+### А. Једнаке масе: стојећи таласи
+Нека $N$ једнаких маса $m$ лежи на правој између два зида, спојених са $N + 1$ једнаких опруга $\kappa$, са померајима $q_1, \dots, q_N$ и $q_0 = q_{N+1} = 0$:
+
+$$m\ddot q_j = \kappa\,(q_{j+1} - 2q_j + q_{j-1}), \qquad j = 1, \dots, N$$
+
+Модови су синуси узети у тачкама, а фреквенције леже на једној кривој:
+
+$$a^{(k)}_j = \sin\frac{jk\pi}{N+1}, \qquad \omega_k = 2\sqrt{\frac\kappa m}\,\sin\frac{k\pi}{2(N+1)}, \qquad k = 1, \dots, N$$
+
+Доказ је адициона формула за синус: са $\theta = \frac{k\pi}{N+1}$,
+
+$$-\sin(j-1)\theta + 2\sin j\theta - \sin(j+1)\theta = (2 - 2\cos\theta)\sin j\theta = 4\sin^2\frac\theta2\,\sin j\theta$$
+
+а $\sin j\theta$ се анулира у $j = 0$ и у $j = N + 1$. Lean има та три корака за свако $N$ (`NormalModes.chain_recurrence`, `NormalModes.chain_ends`, `NormalModes.chain_frequency`, са кореном узетим у `NormalModes.chain_omega`) и ланац од три масе као матрицу (`NormalModes.chain3_modes`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">Пет маса на шест опруга: пет модова, пет тонова</text>
+  <path d="M 60.00 87.00 L 270.00 87.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="3 4" stroke-opacity="0.6"/>
+  <path d="M 60.00 87.00 L 61.75 86.58 L 63.50 86.16 L 65.25 85.74 L 67.00 85.33 L 68.75 84.91 L 70.50 84.50 L 72.25 84.08 L 74.00 83.67 L 75.75 83.26 L 77.50 82.86 L 79.25 82.46 L 81.00 82.06 L 82.75 81.66 L 84.50 81.27 L 86.25 80.88 L 88.00 80.49 L 89.75 80.11 L 91.50 79.74 L 93.25 79.37 L 95.00 79.00 L 96.75 78.64 L 98.50 78.29 L 100.25 77.94 L 102.00 77.60 L 103.75 77.26 L 105.50 76.93 L 107.25 76.61 L 109.00 76.29 L 110.75 75.99 L 112.50 75.69 L 114.25 75.39 L 116.00 75.11 L 117.75 74.83 L 119.50 74.57 L 121.25 74.31 L 123.00 74.06 L 124.75 73.81 L 126.50 73.58 L 128.25 73.36 L 130.00 73.14 L 131.75 72.94 L 133.50 72.74 L 135.25 72.56 L 137.00 72.38 L 138.75 72.22 L 140.50 72.06 L 142.25 71.92 L 144.00 71.78 L 145.75 71.66 L 147.50 71.55 L 149.25 71.44 L 151.00 71.35 L 152.75 71.27 L 154.50 71.20 L 156.25 71.14 L 158.00 71.09 L 159.75 71.05 L 161.50 71.02 L 163.25 71.01 L 165.00 71.00 L 166.75 71.01 L 168.50 71.02 L 170.25 71.05 L 172.00 71.09 L 173.75 71.14 L 175.50 71.20 L 177.25 71.27 L 179.00 71.35 L 180.75 71.44 L 182.50 71.55 L 184.25 71.66 L 186.00 71.78 L 187.75 71.92 L 189.50 72.06 L 191.25 72.22 L 193.00 72.38 L 194.75 72.56 L 196.50 72.74 L 198.25 72.94 L 200.00 73.14 L 201.75 73.36 L 203.50 73.58 L 205.25 73.81 L 207.00 74.06 L 208.75 74.31 L 210.50 74.57 L 212.25 74.83 L 214.00 75.11 L 215.75 75.39 L 217.50 75.69 L 219.25 75.99 L 221.00 76.29 L 222.75 76.61 L 224.50 76.93 L 226.25 77.26 L 228.00 77.60 L 229.75 77.94 L 231.50 78.29 L 233.25 78.64 L 235.00 79.00 L 236.75 79.37 L 238.50 79.74 L 240.25 80.11 L 242.00 80.49 L 243.75 80.88 L 245.50 81.27 L 247.25 81.66 L 249.00 82.06 L 250.75 82.46 L 252.50 82.86 L 254.25 83.26 L 256.00 83.67 L 257.75 84.08 L 259.50 84.50 L 261.25 84.91 L 263.00 85.33 L 264.75 85.74 L 266.50 86.16 L 268.25 86.58 L 270.00 87.00" fill="none" stroke="#38bdf8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/>
+  <circle cx="60.00" cy="87.00" r="2.5" fill="#94a3b8"/>
+  <circle cx="270.00" cy="87.00" r="2.5" fill="#94a3b8"/>
+  <path d="M 95.00 87.00 L 95.00 79.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="95.00" cy="79.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 130.00 87.00 L 130.00 73.14" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="130.00" cy="73.14" r="4.0" fill="#fbbf24"/>
+  <path d="M 165.00 87.00 L 165.00 71.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="165.00" cy="71.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 200.00 87.00 L 200.00 73.14" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="200.00" cy="73.14" r="4.0" fill="#fbbf24"/>
+  <path d="M 235.00 87.00 L 235.00 79.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="235.00" cy="79.00" r="4.0" fill="#fbbf24"/>
+  <text x="22.0" y="91.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">k = 1</text>
+  <path d="M 60.00 134.00 L 270.00 134.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="3 4" stroke-opacity="0.6"/>
+  <path d="M 60.00 134.00 L 61.75 133.03 L 63.50 132.07 L 65.25 131.11 L 67.00 130.16 L 68.75 129.22 L 70.50 128.29 L 72.25 127.38 L 74.00 126.49 L 75.75 125.61 L 77.50 124.76 L 79.25 123.94 L 81.00 123.14 L 82.75 122.37 L 84.50 121.64 L 86.25 120.94 L 88.00 120.27 L 89.75 119.64 L 91.50 119.05 L 93.25 118.51 L 95.00 118.00 L 96.75 117.54 L 98.50 117.12 L 100.25 116.75 L 102.00 116.43 L 103.75 116.15 L 105.50 115.93 L 107.25 115.75 L 109.00 115.63 L 110.75 115.55 L 112.50 115.52 L 114.25 115.55 L 116.00 115.63 L 117.75 115.75 L 119.50 115.93 L 121.25 116.15 L 123.00 116.43 L 124.75 116.75 L 126.50 117.12 L 128.25 117.54 L 130.00 118.00 L 131.75 118.51 L 133.50 119.05 L 135.25 119.64 L 137.00 120.27 L 138.75 120.94 L 140.50 121.64 L 142.25 122.37 L 144.00 123.14 L 145.75 123.94 L 147.50 124.76 L 149.25 125.61 L 151.00 126.49 L 152.75 127.38 L 154.50 128.29 L 156.25 129.22 L 158.00 130.16 L 159.75 131.11 L 161.50 132.07 L 163.25 133.03 L 165.00 134.00 L 166.75 134.97 L 168.50 135.93 L 170.25 136.89 L 172.00 137.84 L 173.75 138.78 L 175.50 139.71 L 177.25 140.62 L 179.00 141.51 L 180.75 142.39 L 182.50 143.24 L 184.25 144.06 L 186.00 144.86 L 187.75 145.63 L 189.50 146.36 L 191.25 147.06 L 193.00 147.73 L 194.75 148.36 L 196.50 148.95 L 198.25 149.49 L 200.00 150.00 L 201.75 150.46 L 203.50 150.88 L 205.25 151.25 L 207.00 151.57 L 208.75 151.85 L 210.50 152.07 L 212.25 152.25 L 214.00 152.37 L 215.75 152.45 L 217.50 152.48 L 219.25 152.45 L 221.00 152.37 L 222.75 152.25 L 224.50 152.07 L 226.25 151.85 L 228.00 151.57 L 229.75 151.25 L 231.50 150.88 L 233.25 150.46 L 235.00 150.00 L 236.75 149.49 L 238.50 148.95 L 240.25 148.36 L 242.00 147.73 L 243.75 147.06 L 245.50 146.36 L 247.25 145.63 L 249.00 144.86 L 250.75 144.06 L 252.50 143.24 L 254.25 142.39 L 256.00 141.51 L 257.75 140.62 L 259.50 139.71 L 261.25 138.78 L 263.00 137.84 L 264.75 136.89 L 266.50 135.93 L 268.25 134.97 L 270.00 134.00" fill="none" stroke="#38bdf8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/>
+  <circle cx="60.00" cy="134.00" r="2.5" fill="#94a3b8"/>
+  <circle cx="270.00" cy="134.00" r="2.5" fill="#94a3b8"/>
+  <path d="M 95.00 134.00 L 95.00 118.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="95.00" cy="118.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 130.00 134.00 L 130.00 118.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="130.00" cy="118.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 165.00 134.00 L 165.00 134.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="165.00" cy="134.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 200.00 134.00 L 200.00 150.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="200.00" cy="150.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 235.00 134.00 L 235.00 150.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="235.00" cy="150.00" r="4.0" fill="#fbbf24"/>
+  <text x="22.0" y="138.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">k = 2</text>
+  <path d="M 60.00 181.00 L 270.00 181.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="3 4" stroke-opacity="0.6"/>
+  <path d="M 60.00 181.00 L 61.75 179.74 L 63.50 178.50 L 65.25 177.26 L 67.00 176.06 L 68.75 174.88 L 70.50 173.74 L 72.25 172.64 L 74.00 171.60 L 75.75 170.61 L 77.50 169.69 L 79.25 168.83 L 81.00 168.06 L 82.75 167.36 L 84.50 166.74 L 86.25 166.22 L 88.00 165.78 L 89.75 165.44 L 91.50 165.20 L 93.25 165.05 L 95.00 165.00 L 96.75 165.05 L 98.50 165.20 L 100.25 165.44 L 102.00 165.78 L 103.75 166.22 L 105.50 166.74 L 107.25 167.36 L 109.00 168.06 L 110.75 168.83 L 112.50 169.69 L 114.25 170.61 L 116.00 171.60 L 117.75 172.64 L 119.50 173.74 L 121.25 174.88 L 123.00 176.06 L 124.75 177.26 L 126.50 178.50 L 128.25 179.74 L 130.00 181.00 L 131.75 182.26 L 133.50 183.50 L 135.25 184.74 L 137.00 185.94 L 138.75 187.12 L 140.50 188.26 L 142.25 189.36 L 144.00 190.40 L 145.75 191.39 L 147.50 192.31 L 149.25 193.17 L 151.00 193.94 L 152.75 194.64 L 154.50 195.26 L 156.25 195.78 L 158.00 196.22 L 159.75 196.56 L 161.50 196.80 L 163.25 196.95 L 165.00 197.00 L 166.75 196.95 L 168.50 196.80 L 170.25 196.56 L 172.00 196.22 L 173.75 195.78 L 175.50 195.26 L 177.25 194.64 L 179.00 193.94 L 180.75 193.17 L 182.50 192.31 L 184.25 191.39 L 186.00 190.40 L 187.75 189.36 L 189.50 188.26 L 191.25 187.12 L 193.00 185.94 L 194.75 184.74 L 196.50 183.50 L 198.25 182.26 L 200.00 181.00 L 201.75 179.74 L 203.50 178.50 L 205.25 177.26 L 207.00 176.06 L 208.75 174.88 L 210.50 173.74 L 212.25 172.64 L 214.00 171.60 L 215.75 170.61 L 217.50 169.69 L 219.25 168.83 L 221.00 168.06 L 222.75 167.36 L 224.50 166.74 L 226.25 166.22 L 228.00 165.78 L 229.75 165.44 L 231.50 165.20 L 233.25 165.05 L 235.00 165.00 L 236.75 165.05 L 238.50 165.20 L 240.25 165.44 L 242.00 165.78 L 243.75 166.22 L 245.50 166.74 L 247.25 167.36 L 249.00 168.06 L 250.75 168.83 L 252.50 169.69 L 254.25 170.61 L 256.00 171.60 L 257.75 172.64 L 259.50 173.74 L 261.25 174.88 L 263.00 176.06 L 264.75 177.26 L 266.50 178.50 L 268.25 179.74 L 270.00 181.00" fill="none" stroke="#38bdf8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/>
+  <circle cx="60.00" cy="181.00" r="2.5" fill="#94a3b8"/>
+  <circle cx="270.00" cy="181.00" r="2.5" fill="#94a3b8"/>
+  <path d="M 95.00 181.00 L 95.00 165.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="95.00" cy="165.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 130.00 181.00 L 130.00 181.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="130.00" cy="181.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 165.00 181.00 L 165.00 197.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="165.00" cy="197.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 200.00 181.00 L 200.00 181.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="200.00" cy="181.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 235.00 181.00 L 235.00 165.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="235.00" cy="165.00" r="4.0" fill="#fbbf24"/>
+  <text x="22.0" y="185.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">k = 3</text>
+  <path d="M 60.00 228.00 L 270.00 228.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="3 4" stroke-opacity="0.6"/>
+  <path d="M 60.00 228.00 L 61.75 226.07 L 63.50 224.16 L 65.25 222.29 L 67.00 220.49 L 68.75 218.76 L 70.50 217.14 L 72.25 215.64 L 74.00 214.27 L 75.75 213.05 L 77.50 212.00 L 79.25 211.12 L 81.00 210.43 L 82.75 209.93 L 84.50 209.63 L 86.25 209.52 L 88.00 209.63 L 89.75 209.93 L 91.50 210.43 L 93.25 211.12 L 95.00 212.00 L 96.75 213.05 L 98.50 214.27 L 100.25 215.64 L 102.00 217.14 L 103.75 218.76 L 105.50 220.49 L 107.25 222.29 L 109.00 224.16 L 110.75 226.07 L 112.50 228.00 L 114.25 229.93 L 116.00 231.84 L 117.75 233.71 L 119.50 235.51 L 121.25 237.24 L 123.00 238.86 L 124.75 240.36 L 126.50 241.73 L 128.25 242.95 L 130.00 244.00 L 131.75 244.88 L 133.50 245.57 L 135.25 246.07 L 137.00 246.37 L 138.75 246.48 L 140.50 246.37 L 142.25 246.07 L 144.00 245.57 L 145.75 244.88 L 147.50 244.00 L 149.25 242.95 L 151.00 241.73 L 152.75 240.36 L 154.50 238.86 L 156.25 237.24 L 158.00 235.51 L 159.75 233.71 L 161.50 231.84 L 163.25 229.93 L 165.00 228.00 L 166.75 226.07 L 168.50 224.16 L 170.25 222.29 L 172.00 220.49 L 173.75 218.76 L 175.50 217.14 L 177.25 215.64 L 179.00 214.27 L 180.75 213.05 L 182.50 212.00 L 184.25 211.12 L 186.00 210.43 L 187.75 209.93 L 189.50 209.63 L 191.25 209.52 L 193.00 209.63 L 194.75 209.93 L 196.50 210.43 L 198.25 211.12 L 200.00 212.00 L 201.75 213.05 L 203.50 214.27 L 205.25 215.64 L 207.00 217.14 L 208.75 218.76 L 210.50 220.49 L 212.25 222.29 L 214.00 224.16 L 215.75 226.07 L 217.50 228.00 L 219.25 229.93 L 221.00 231.84 L 222.75 233.71 L 224.50 235.51 L 226.25 237.24 L 228.00 238.86 L 229.75 240.36 L 231.50 241.73 L 233.25 242.95 L 235.00 244.00 L 236.75 244.88 L 238.50 245.57 L 240.25 246.07 L 242.00 246.37 L 243.75 246.48 L 245.50 246.37 L 247.25 246.07 L 249.00 245.57 L 250.75 244.88 L 252.50 244.00 L 254.25 242.95 L 256.00 241.73 L 257.75 240.36 L 259.50 238.86 L 261.25 237.24 L 263.00 235.51 L 264.75 233.71 L 266.50 231.84 L 268.25 229.93 L 270.00 228.00" fill="none" stroke="#38bdf8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/>
+  <circle cx="60.00" cy="228.00" r="2.5" fill="#94a3b8"/>
+  <circle cx="270.00" cy="228.00" r="2.5" fill="#94a3b8"/>
+  <path d="M 95.00 228.00 L 95.00 212.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="95.00" cy="212.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 130.00 228.00 L 130.00 244.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="130.00" cy="244.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 165.00 228.00 L 165.00 228.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="165.00" cy="228.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 200.00 228.00 L 200.00 212.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="200.00" cy="212.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 235.00 228.00 L 235.00 244.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="235.00" cy="244.00" r="4.0" fill="#fbbf24"/>
+  <text x="22.0" y="232.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">k = 4</text>
+  <path d="M 60.00 275.00 L 270.00 275.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="3 4" stroke-opacity="0.6"/>
+  <path d="M 60.00 275.00 L 61.75 272.91 L 63.50 270.86 L 65.25 268.88 L 67.00 267.00 L 68.75 265.26 L 70.50 263.69 L 72.25 262.31 L 74.00 261.14 L 75.75 260.22 L 77.50 259.55 L 79.25 259.14 L 81.00 259.00 L 82.75 259.14 L 84.50 259.55 L 86.25 260.22 L 88.00 261.14 L 89.75 262.31 L 91.50 263.69 L 93.25 265.26 L 95.00 267.00 L 96.75 268.88 L 98.50 270.86 L 100.25 272.91 L 102.00 275.00 L 103.75 277.09 L 105.50 279.14 L 107.25 281.12 L 109.00 283.00 L 110.75 284.74 L 112.50 286.31 L 114.25 287.69 L 116.00 288.86 L 117.75 289.78 L 119.50 290.45 L 121.25 290.86 L 123.00 291.00 L 124.75 290.86 L 126.50 290.45 L 128.25 289.78 L 130.00 288.86 L 131.75 287.69 L 133.50 286.31 L 135.25 284.74 L 137.00 283.00 L 138.75 281.12 L 140.50 279.14 L 142.25 277.09 L 144.00 275.00 L 145.75 272.91 L 147.50 270.86 L 149.25 268.88 L 151.00 267.00 L 152.75 265.26 L 154.50 263.69 L 156.25 262.31 L 158.00 261.14 L 159.75 260.22 L 161.50 259.55 L 163.25 259.14 L 165.00 259.00 L 166.75 259.14 L 168.50 259.55 L 170.25 260.22 L 172.00 261.14 L 173.75 262.31 L 175.50 263.69 L 177.25 265.26 L 179.00 267.00 L 180.75 268.88 L 182.50 270.86 L 184.25 272.91 L 186.00 275.00 L 187.75 277.09 L 189.50 279.14 L 191.25 281.12 L 193.00 283.00 L 194.75 284.74 L 196.50 286.31 L 198.25 287.69 L 200.00 288.86 L 201.75 289.78 L 203.50 290.45 L 205.25 290.86 L 207.00 291.00 L 208.75 290.86 L 210.50 290.45 L 212.25 289.78 L 214.00 288.86 L 215.75 287.69 L 217.50 286.31 L 219.25 284.74 L 221.00 283.00 L 222.75 281.12 L 224.50 279.14 L 226.25 277.09 L 228.00 275.00 L 229.75 272.91 L 231.50 270.86 L 233.25 268.88 L 235.00 267.00 L 236.75 265.26 L 238.50 263.69 L 240.25 262.31 L 242.00 261.14 L 243.75 260.22 L 245.50 259.55 L 247.25 259.14 L 249.00 259.00 L 250.75 259.14 L 252.50 259.55 L 254.25 260.22 L 256.00 261.14 L 257.75 262.31 L 259.50 263.69 L 261.25 265.26 L 263.00 267.00 L 264.75 268.88 L 266.50 270.86 L 268.25 272.91 L 270.00 275.00" fill="none" stroke="#38bdf8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/>
+  <circle cx="60.00" cy="275.00" r="2.5" fill="#94a3b8"/>
+  <circle cx="270.00" cy="275.00" r="2.5" fill="#94a3b8"/>
+  <path d="M 95.00 275.00 L 95.00 267.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="95.00" cy="267.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 130.00 275.00 L 130.00 288.86" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="130.00" cy="288.86" r="4.0" fill="#fbbf24"/>
+  <path d="M 165.00 275.00 L 165.00 259.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="165.00" cy="259.00" r="4.0" fill="#fbbf24"/>
+  <path d="M 200.00 275.00 L 200.00 288.86" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="200.00" cy="288.86" r="4.0" fill="#fbbf24"/>
+  <path d="M 235.00 275.00 L 235.00 267.00" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="235.00" cy="267.00" r="4.0" fill="#fbbf24"/>
+  <text x="22.0" y="279.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">k = 5</text>
+  <path d="M 330.00 268.00 L 508.00 268.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 330.00 268.00 L 330.00 70.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 330.00 268.00 L 331.70 265.02 L 333.40 262.03 L 335.10 259.05 L 336.80 256.07 L 338.50 253.09 L 340.20 250.12 L 341.90 247.15 L 343.60 244.19 L 345.30 241.23 L 347.00 238.28 L 348.70 235.33 L 350.40 232.40 L 352.10 229.47 L 353.80 226.55 L 355.50 223.65 L 357.20 220.75 L 358.90 217.86 L 360.60 214.99 L 362.30 212.13 L 364.00 209.29 L 365.70 206.46 L 367.40 203.64 L 369.10 200.84 L 370.80 198.06 L 372.50 195.29 L 374.20 192.54 L 375.90 189.81 L 377.60 187.10 L 379.30 184.41 L 381.00 181.74 L 382.70 179.09 L 384.40 176.47 L 386.10 173.86 L 387.80 171.28 L 389.50 168.73 L 391.20 166.19 L 392.90 163.69 L 394.60 161.20 L 396.30 158.75 L 398.00 156.32 L 399.70 153.92 L 401.40 151.55 L 403.10 149.20 L 404.80 146.89 L 406.50 144.60 L 408.20 142.35 L 409.90 140.13 L 411.60 137.94 L 413.30 135.78 L 415.00 133.65 L 416.70 131.56 L 418.40 129.50 L 420.10 127.47 L 421.80 125.48 L 423.50 123.52 L 425.20 121.60 L 426.90 119.72 L 428.60 117.87 L 430.30 116.06 L 432.00 114.29 L 433.70 112.55 L 435.40 110.85 L 437.10 109.20 L 438.80 107.58 L 440.50 106.00 L 442.20 104.46 L 443.90 102.96 L 445.60 101.50 L 447.30 100.08 L 449.00 98.71 L 450.70 97.37 L 452.40 96.08 L 454.10 94.83 L 455.80 93.63 L 457.50 92.46 L 459.20 91.34 L 460.90 90.27 L 462.60 89.23 L 464.30 88.24 L 466.00 87.30 L 467.70 86.40 L 469.40 85.54 L 471.10 84.73 L 472.80 83.97 L 474.50 83.25 L 476.20 82.58 L 477.90 81.95 L 479.60 81.37 L 481.30 80.83 L 483.00 80.34 L 484.70 79.90 L 486.40 79.50 L 488.10 79.15 L 489.80 78.84 L 491.50 78.59 L 493.20 78.37 L 494.90 78.21 L 496.60 78.09 L 498.30 78.02 L 500.00 78.00" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 326.00 268.00 L 330.00 268.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="322.0" y="272.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0</text>
+  <path d="M 326.00 173.00 L 330.00 173.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="322.0" y="177.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1</text>
+  <path d="M 326.00 78.00 L 330.00 78.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="322.0" y="82.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">2</text>
+  <text x="330.0" y="284.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0</text>
+  <text x="500.0" y="284.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">π</text>
+  <path d="M 500.00 268.00 L 500.00 272.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="415.0" y="300.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">θ = kπ/6</text>
+  <text x="338.0" y="64.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">ω / ω<tspan dy="3.1" font-size="7.9">0</tspan><tspan dy="-3.1"> = 2 sin(θ/2)</tspan></text>
+  <path d="M 358.33 268.00 L 358.33 218.82" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3" stroke-opacity="0.7"/>
+  <circle cx="358.33" cy="218.82" r="4.0" fill="#fbbf24"/>
+  <text x="365.3" y="231.8" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">0,518</text>
+  <path d="M 386.67 268.00 L 386.67 173.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3" stroke-opacity="0.7"/>
+  <circle cx="386.67" cy="173.00" r="4.0" fill="#fbbf24"/>
+  <text x="393.7" y="186.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">1,000</text>
+  <path d="M 415.00 268.00 L 415.00 133.65" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3" stroke-opacity="0.7"/>
+  <circle cx="415.00" cy="133.65" r="4.0" fill="#fbbf24"/>
+  <text x="422.0" y="146.6" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">1,414</text>
+  <path d="M 443.33 268.00 L 443.33 103.46" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3" stroke-opacity="0.7"/>
+  <circle cx="443.33" cy="103.46" r="4.0" fill="#fbbf24"/>
+  <text x="450.3" y="116.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">1,732</text>
+  <path d="M 471.67 268.00 L 471.67 84.47" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3" stroke-opacity="0.7"/>
+  <circle cx="471.67" cy="84.47" r="4.0" fill="#fbbf24"/>
+  <text x="478.7" y="97.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">1,932</text>
+</svg>
+</div>
+
+Лево: пет модова ланца од пет маса, израчунатих као сопствени вектори; плаве криве су синуси кроз њих. Десно: пет фреквенција на кривој $\omega = 2\omega_0\sin\frac\theta2$, са $\omega_0 = \sqrt{\kappa/m}$.
+
+> 💡 **Решен пример**: за $N = 5$ фреквенције су $2\omega_0\sin\frac{k\pi}{12}$: $0.518$, $1.000$, $1.414$, $1.732$, $1.932$ пута $\omega_0$. **Провера**: друга је тачно $\omega_0$ јер је $\sin\frac\pi6 = \frac12$, и ниједна не прелази $2\omega_0$, фреквенцију при којој се суседи крећу један насупрот другом.
+
+За $k \ll N$ синус је једнак свом аргументу. Са размаком $a$ и дужином $L = (N+1)a$,
+
+$$\omega_k \approx \frac{k\pi}{L}\,c, \qquad c = a\sqrt{\frac\kappa m}$$
+
+То су хармоници жице, цели умношци најнижег тона, а $c$ је брзина звука у ланцу. За $N = 100$ однос $\omega_2/\omega_1$ је већ $1.9998$; за $N = 5$ он је $1.932$.
+
+> 💡 **Интуиција**: ланац не може да носи талас краћи од два размака. Зато се крива савија и зауставља на $2\omega_0$, док идеална жица иде у бесконачност.
+
+### Б. Две масе: две гране и процеп
+Нека се масе смењују, $m_1 < m_2$, са истом опругом. Тражимо талас чија фаза напредује за $\varphi$ од једне ћелије од два атома до следеће. Услов је квадратна једначина за $x = \omega^2$:
+
+$$\begin{gathered} \left(2\kappa - m_1x\right)\left(2\kappa - m_2x\right) - \kappa^2\,(2 + 2\cos\varphi) = 0 \\[4pt] \Longleftrightarrow\quad m_1m_2\,x^2 - 2\kappa\,(m_1 + m_2)\,x + 4\kappa^2\sin^2\frac\varphi2 = 0 \end{gathered}$$
+
+(`NormalModes.diatomic_equation`). Она има два корена за свако $\varphi$, дакле две гране:
+
+| Грана | $\varphi = 0$ | $\varphi = \pi$ | Кретање при $\varphi = 0$ |
+| :--- | :--- | :--- | :--- |
+| акустичка | $\omega^2 = 0$ | $\omega^2 = \dfrac{2\kappa}{m_2}$ | суседи се крећу заједно: звук |
+| оптичка | $\omega^2 = 2\kappa\left(\dfrac{1}{m_1} + \dfrac{1}{m_2}\right)$ | $\omega^2 = \dfrac{2\kappa}{m_1}$ | суседи се крећу један насупрот другом |
+
+(`NormalModes.diatomic_branches`). Између $\frac{2\kappa}{m_2}$ и $\frac{2\kappa}{m_1}$ квадратни израз је негативан за сваку фазу, па ниједан талас нема такву фреквенцију (`NormalModes.diatomic_gap`): то је **процеп**. Модел кристала као маса на опругама потиче од Борна и фон Кармана (von Kármán) (1912).
+
+> 💡 **Решен пример**: $m_2 = 2m_1$ и $\omega_0 = \sqrt{\kappa/m_1}$. Акустичка грана иде од $0$ до $\omega_0$, оптичка од $\sqrt2\,\omega_0 = 1.414\,\omega_0$ до $\sqrt3\,\omega_0 = 1.732\,\omega_0$ (`NormalModes.diatomic_numbers`). **Провера**: скрипта рачуна ланац од дванаест таквих атома са учвршћеним крајевима и не налази ниједно $\omega^2$ строго између $1$ и $2$. За $m_2 = m_1$ процеп се затвара и две гране су она једна крива из §4.А, пресавијена напола.
+
+Оптички мод при $\varphi = 0$ је вибрација једног двоатомског молекула, $\omega^2 = \frac{2\kappa}{\mu}$ са редукованом масом $\mu$ и две опруге по атому. У кристалу јона он помера наелектрисања једно насупрот другом, па светлост може да га побуди; отуда његово име.
+
+---
+
+## 🪞 5. Симетрија и нулти модови
+
+### А. Непрекидна симетрија даје $\omega = 0$
+Ако се потенцијал не мења дуж правца $\xi$, онда је $\xi$ мод са фреквенцијом нула:
+
+$$V(q + s\xi) = V(q) \quad (q \in \mathbb{R}^n,\ s \in \mathbb{R}) \qquad\Longrightarrow\qquad K\xi = 0$$
+
+(`NormalModes.zero_mode`, за квадратни потенцијал). За ротацију је правац $\xi$ тангента на орбиту симетрије у равнотежи, и исто следи двоструким диференцирањем $V$ дуж орбите. У нултом моду је $\ddot\eta = 0$: координата се не њише него се креће равномерно, а њен импулс $\xi^{\mathsf T}M\dot q$ се одржава. То је теорема Нетер (Noether) ([лекција](lagrangian_mechanics_inertia.html), §2.В; [ослонац](qm_math_toolbox.html#rp-noether-momentum)) у свом најмањем облику.
+
+Молекул од $N$ атома у простору има $3N$ координата, а његов потенцијал зависи само од растојања. Три транслације и три ротације су нулти модови; за атоме на правој ротација око те праве не помера ништа, па их има две. Број $n$ вибрација је
+
+$$n = 3N - 6, \qquad n = 3N - 5$$
+
+друго за атоме на правој. Једна вибрација за двоатомски молекул, четири за угљен-диоксид, три за воду (`NormalModes.mode_count`).
+
+> 💡 **Интуиција**: нулти мод је дно долине које је у једном правцу равно. Систем се дуж њега не враћа, јер га ништа не вуче назад.
+
+### Б. Огледало раздваја модове
+Нека је $S$ симетрија молекула која је сама себи инверзна: рефлексија или замена једнаких атома која чува обе енергије, $S^{\mathsf T}MS = M$ и $S^{\mathsf T}KS = K$. Тада $S$ комутира са $D$. По [ослонцу](ehg_congruence_pencils_bundles.html#rp-mirror-observable) простор се раздваја на векторе са $Sv = v$ и оне са $Sv = -v$, и $D$ чува оба дела:
+
+$$\begin{gathered} DS = SD, \quad Sv = \pm v \qquad\Longrightarrow\qquad S(Dv) = \pm Dv; \\[4pt] Su = u,\ Sv = -v \quad\Longrightarrow\quad u^{\mathsf T}Dv = 0 \end{gathered}$$
+
+(`NormalModes.mirror_eigenspace`, `NormalModes.mirror_blocks`). Дакле $D$ има два блока, и сваки мод се може изабрати као **симетричан** или **антисиметричан**. Два клатна из §3 су најмањи случај.
+
+> 💡 **Интуиција**: огледало је опсервабла са две вредности $\pm1$, а модови су њена стања. Симетричан подстицај никад не може да покрене антисиметричну вибрацију.
+
+---
+
+## ⚗️ 6. Молекули: Борн–Опенхајмер даје крутост, језгра дају масе
+
+### А. Одакле долазе две форме
+У молекулу се језгра крећу у потенцијалу који стварају електрони. Први корак Борна и Опенхајмера ([лекција](many_particle_born_oppenheimer.html), §3.Б; [лекција](qm_born_oppenheimer_berry.html), §2.В) учвршћује језгра у положајима $R$ и решава проблем електрона; најнижа енергија, са одбијањем језгара, јесте **површ енергије** $E(R)$. Други корак креће језгра по њој. У минимуму $R_0$,
+
+$$K = \operatorname{Hess}E(R_0), \qquad M = \operatorname{diag}(m_1, m_1, m_1, \dots, m_N, m_N, m_N)$$
+
+Површ се рачуна са учвршћеним језгрима, па **$K$ не садржи масе, а $M$ не садржи ништа друго**. Све у овом одељку следи из те поделе рада. Фреквенције се дају као таласни бројеви $\tilde\nu = \frac{\omega}{2\pi c}$ у cm$^{-1}$, јединици таблица; крутост је тада $4\pi^2c^2\,\tilde\nu^2$ пута маса.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">Модови угљен-диоксида и воде (израчунате стрелице)</text>
+  <path d="M 68.00 98.00 L 212.00 98.00" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 56.00 98.00 L 36.00 98.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 36.00 98.00 L 41.50 95.25 L 41.50 100.75 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 224.00 98.00 L 244.00 98.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 244.00 98.00 L 238.50 100.75 L 238.50 95.25 Z" fill="#f472b6" stroke="none"/>
+  <circle cx="68.00" cy="98.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="68.0" y="101.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <circle cx="140.00" cy="98.00" r="10" fill="#050811" stroke="#fbbf24" stroke-width="2"/>
+  <text x="140.0" y="101.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">C</text>
+  <circle cx="212.00" cy="98.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="212.0" y="101.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <text x="140.0" y="68.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">симетрично истезање, 1333 cm<tspan dy="-4.6" font-size="7.9">−1</tspan><tspan dy="4.6"></tspan></text>
+  <path d="M 68.00 176.00 L 212.00 176.00" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 80.00 176.00 L 87.50 176.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 87.50 176.00 L 82.00 178.75 L 82.00 173.25 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 128.00 176.00 L 108.00 176.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 108.00 176.00 L 113.50 173.25 L 113.50 178.75 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 224.00 176.00 L 231.50 176.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 231.50 176.00 L 226.00 178.75 L 226.00 173.25 Z" fill="#f472b6" stroke="none"/>
+  <circle cx="68.00" cy="176.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="68.0" y="179.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <circle cx="140.00" cy="176.00" r="10" fill="#050811" stroke="#fbbf24" stroke-width="2"/>
+  <text x="140.0" y="179.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">C</text>
+  <circle cx="212.00" cy="176.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="212.0" y="179.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <text x="140.0" y="146.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">антисиметрично истезање, 2349 cm<tspan dy="-4.6" font-size="7.9">−1</tspan><tspan dy="4.6"></tspan></text>
+  <path d="M 68.00 254.00 L 212.00 254.00" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 68.00 266.00 L 68.00 273.50" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 68.00 273.50 L 65.25 268.00 L 70.75 268.00 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 140.00 242.00 L 140.00 222.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 140.00 222.00 L 142.75 227.50 L 137.25 227.50 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 212.00 266.00 L 212.00 273.50" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 212.00 273.50 L 209.25 268.00 L 214.75 268.00 Z" fill="#f472b6" stroke="none"/>
+  <circle cx="68.00" cy="254.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="68.0" y="257.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <circle cx="140.00" cy="254.00" r="10" fill="#050811" stroke="#fbbf24" stroke-width="2"/>
+  <text x="140.0" y="257.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">C</text>
+  <circle cx="212.00" cy="254.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="212.0" y="257.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <text x="140.0" y="214.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">савијање, 667 cm<tspan dy="-4.6" font-size="7.9">−1</tspan><tspan dy="4.6"></tspan></text>
+  <path d="M 270.00 50.00 L 270.00 300.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="3 5" stroke-opacity="0.5"/>
+  <path d="M 400.00 244.00 L 365.21 270.94" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 400.00 244.00 L 434.79 270.94" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 358.54 263.50 L 348.53 252.32" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 348.53 252.32 L 354.25 254.58 L 350.16 258.25 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 441.46 263.50 L 451.47 252.32" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 451.47 252.32 L 449.84 258.25 L 445.75 254.58 Z" fill="#f472b6" stroke="none"/>
+  <circle cx="400.00" cy="244.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="400.0" y="247.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <circle cx="365.21" cy="270.94" r="8" fill="#050811" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="365.2" y="274.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+  <circle cx="434.79" cy="270.94" r="8" fill="#050811" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="434.8" y="274.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+  <text x="400.0" y="222.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">савијање, 1595 cm<tspan dy="-4.6" font-size="7.9">−1</tspan><tspan dy="4.6"></tspan></text>
+  <path d="M 400.00 80.00 L 365.21 106.94" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 400.00 80.00 L 434.79 106.94" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 357.39 113.17 L 345.65 122.51" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 345.65 122.51 L 348.24 116.93 L 351.67 121.24 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 442.61 113.17 L 454.35 122.51" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 454.35 122.51 L 448.33 121.24 L 451.76 116.93 Z" fill="#f472b6" stroke="none"/>
+  <circle cx="400.00" cy="80.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="400.0" y="83.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <circle cx="365.21" cy="106.94" r="8" fill="#050811" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="365.2" y="110.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+  <circle cx="434.79" cy="106.94" r="8" fill="#050811" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="434.8" y="110.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+  <text x="400.0" y="58.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">симетрично истезање, 3657 cm<tspan dy="-4.6" font-size="7.9">−1</tspan><tspan dy="4.6"></tspan></text>
+  <path d="M 400.00 162.00 L 365.21 188.94" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 400.00 162.00 L 434.79 188.94" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 357.31 195.07 L 345.45 204.25" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 345.45 204.25 L 348.11 198.71 L 351.48 203.06 Z" fill="#f472b6" stroke="none"/>
+  <path d="M 426.88 182.82 L 415.02 173.64" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 415.02 173.64 L 421.05 174.83 L 417.68 179.18 Z" fill="#f472b6" stroke="none"/>
+  <circle cx="400.00" cy="162.00" r="10" fill="#050811" stroke="#38bdf8" stroke-width="2"/>
+  <text x="400.0" y="165.5" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">O</text>
+  <circle cx="365.21" cy="188.94" r="8" fill="#050811" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="365.2" y="192.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+  <circle cx="434.79" cy="188.94" r="8" fill="#050811" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="434.8" y="192.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+  <text x="400.0" y="140.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">антисиметрично истезање, 3756 cm<tspan dy="-4.6" font-size="7.9">−1</tspan><tspan dy="4.6"></tspan></text>
+</svg>
+</div>
+
+Истезања и савијање угљен-диоксида и три мода воде, са измереним таласним бројевима. Стрелице су израчунати сопствени вектори модела из §6.Б и §6.В; у сваком моду центар масе мирује и ништа се не окреће.
+
+### Б. Угљен-диоксид: три атома на правој
+Молекул O–C–O је прав и симетричан. За кретање дуж његове осе узмимо две једнаке опруге $\kappa$ за две везе и спрезање $\gamma$ међу њима, са $d_1 = x_2 - x_1$ и $d_2 = x_3 - x_2$:
+
+$$V = \frac\kappa2\left(d_1^2 + d_2^2\right) + \gamma\,d_1d_2, \qquad M = \operatorname{diag}(m_{\mathrm O}, m_{\mathrm C}, m_{\mathrm O})$$
+
+(`NormalModes.co2K`, `NormalModes.co2M`, `NormalModes.co2_potential`). Три мода су
+
+| Мод | Облик | $\omega^2$ |
+| :--- | :--- | :--- |
+| транслација | $(1, 1, 1)$ | $0$ |
+| симетрично истезање | $(1, 0, -1)$ | $\dfrac{\kappa + \gamma}{m_{\mathrm O}}$ |
+| антисиметрично истезање | $(m_{\mathrm C}, -2m_{\mathrm O}, m_{\mathrm C})$ | $(\kappa - \gamma)\left(\dfrac{1}{m_{\mathrm O}} + \dfrac{2}{m_{\mathrm C}}\right)$ |
+
+(`NormalModes.co2_modes`; ортогонални су за $M$, `NormalModes.co2_orthogonal`). Транслација је нулти мод из §5.А. Огледало кроз атом угљеника разврстава друга два као у §5.Б: у симетричном истезању атом угљеника мирује, у антисиметричном се креће насупрот оба атома кисеоника тако да центар масе мирује.
+
+> 💡 **Решен пример**: са само две опруге, $\gamma = 0$, однос два истезања зависи само од маса (`NormalModes.co2_ratio`, `NormalModes.co2_ratio_number`):
+>
+> $$\frac{\omega_3}{\omega_1} = \sqrt{1 + \frac{2m_{\mathrm O}}{m_{\mathrm C}}} = \sqrt{1 + \frac{2\cdot15.995}{12}} = 1.9146$$
+>
+> Измерене линије су $2349$ cm$^{-1}$ и $1333$ cm$^{-1}$, са односом $1.762$. **Провера**, и то поштена: модел греши за девет процената. Са $\kappa$ узетим из антисиметричне линије он симетричну ставља на $1227$ cm$^{-1}$ уместо на $1333$. Разлог је члан који модел изоставља: истезање једне везе мења крутост друге. Две измерене линије одређују обе константе (`NormalModes.co2_constants`): $\kappa + \gamma = 1675$ N/m и $\kappa - \gamma = 1419$ N/m, дакле $\kappa = 1547$ N/m и $\gamma = 128$ N/m, осам процената од $\kappa$.
+
+Попречно на осу потенцијал је савијање угла, $V = \frac{k_\delta}{2}(y_1 - 2y_2 + y_3)^2$. Његова матрица има два нулта мода, транслацију $(1, 1, 1)$ и ротацију $(1, 0, -1)$, и једну вибрацију са обликом антисиметричног истезања окренутим у страну:
+
+$$\omega_2^2 = k_\delta\left(\frac{2}{m_{\mathrm O}} + \frac{4}{m_{\mathrm C}}\right)$$
+
+(`NormalModes.bendK`, `NormalModes.co2_bend`). Исто се дешава у другој равни кроз осу, па се савијање броји двапут, и $2 + 2 = 4 = 3\cdot3 - 5$. Измерена линија на $667$ cm$^{-1}$ даје $k_\delta = 57.3$ N/m: савијање је око двадесет седам пута мекше од истезања.
+
+> 💡 **Интуиција**: симетрично истезање не помера наелектрисања ни на једну страну, па га инфрацрвена светлост не види; налази се Рамановим (Raman) расејањем. Тамо се јавља као две линије, $1388$ и $1285$ cm$^{-1}$, јер двоструко савијање, $2\cdot667 = 1335$, пада на њега и два нивоа се мешају. То је **Фермијева резонанција** (Ферми (Fermi), 1931), први знак да су модови независни само до другог реда; $1333$ је вредност са уклоњеним мешањем.
+
+### В. Вода: три мода
+Вода је савијена, са углом $104.48°$ између две везе од $0.958$ Å, па има $3\cdot3 - 6 = 3$ вибрације. Најпростији модел, **поље валентних сила**, има једну опругу $k$ за сваку везу и једну, $k_\theta$, за угао:
+
+$$V = \frac k2\left(\Delta r_1^2 + \Delta r_2^2\right) + \frac{k_\theta}{2}\,(r\,\Delta\theta)^2$$
+
+Огледало које замењује два атома водоника раздваја три мода као $2 + 1$ (`NormalModes.water_mirror`). Антисиметрично истезање је само у свом блоку; симетрично истезање и савијање деле други. Са полууглом $\alpha$, $y = \frac{1}{m_{\mathrm H}}$ и $x = \frac{1}{m_{\mathrm O}}$,
+
+$$\begin{gathered} \omega_3^2 = k\left(y + 2x\sin^2\alpha\right), \\[4pt] \omega_1^2 + \omega_2^2 = k\left(y + 2x\cos^2\alpha\right) + k_\theta\left(2y + 4x\sin^2\alpha\right), \\[4pt] \omega_1^2\,\omega_2^2 = 2\,k\,k_\theta\,y\,(y + 2x) \end{gathered}$$
+
+Последња два реда су карактеристични полином симетричног блока (`NormalModes.water_charpoly`), а његова детерминанта не садржи угао (`NormalModes.water_block_det`). Записивање кинетичке енергије у координатама веза и угла јесте Вилсонов метод матрица $G$ и $F$ (Вилсон (Wilson), 1941; Вилсон, Дешијус (Decius) и Крос (Cross), *Molecular Vibrations*, 1955).
+
+> 💡 **Решен пример**: подесимо $k$ према антисиметричном истезању на $3756$ cm$^{-1}$ и $k_\theta$ према савијању на $1595$ cm$^{-1}$: $k = 777$ N/m и $k_\theta = 70.3$ N/m. Модел тада предвиђа симетрично истезање и, са исте две константе и масом деутеријума, све три линије тешке воде:
+>
+> | | симетрично истезање | савијање | антисиметрично истезање |
+> | :--- | :--- | :--- | :--- |
+> | H₂O, модел | $3702$ | $1595$ (подешено) | $3756$ (подешено) |
+> | H₂O, измерено | $3657$ | $1595$ | $3756$ |
+> | D₂O, модел | $2680$ | $1163$ | $2752$ |
+> | D₂O, измерено | $2671$ | $1178$ | $2788$ |
+>
+> **Провера**: скрипта гради пуну матрицу $6\times6$ равног молекула, налази три нулта мода (две транслације, једну ротацију) и исте три фреквенције као формуле. Предвиђања су тачна до на $1.3$ процента. Нису боља јер модел има две константе тамо где општи квадратни потенцијал ове симетрије има четири, и јер измерене линије нису хармонијске (§6.Д).
+
+### Г. Изотопи: иста површ, друге масе
+Изотоп мења $M$ и не дира $K$. За један мод са једном масом у њему, $\omega$ је сразмерно $\mu^{-1/2}$ (`NormalModes.isotope_ratio`, из `Molecule.isotope`). За молекулски јон водоника из [лекције](many_particle_born_oppenheimer.html), §5.В, редуковане масе $918.08$ и $1835.24$ дају
+
+$$\frac{\omega_{\mathrm D}}{\omega_{\mathrm H}} = \sqrt{\frac{918.08}{1835.24}} = 0.7073, \qquad \hbar\omega_{\mathrm H} = 0.288\ \mathrm{eV} \ \longrightarrow\ \hbar\omega_{\mathrm D} = 0.204\ \mathrm{eV}$$
+
+(`NormalModes.isotope_hydrogen_ion`). Са више маса одлучује облик мода. У угљен-диоксиду симетрично истезање не помера атом угљеника, па га угљеник 13 не помера, док се антисиметрично истезање и савијање оба множе једним чиниоцем, ма какве биле константе $\kappa$, $\gamma$, $k_\delta$:
+
+$$\sqrt{\frac{1/m_{\mathrm O} + 2/m_{\mathrm C'}}{1/m_{\mathrm O} + 2/m_{\mathrm C}}} = \sqrt{\frac{0.21633}{0.22919}} = 0.9715$$
+
+(`NormalModes.co2_carbon13`).
+
+> 💡 **Решен пример**: антисиметрична линија обичног угљен-диоксида је на $2349.16$ cm$^{-1}$, па за угљеник 13 формула даје $2282.3$, померај од $66.9$. Измерена линија је на $2283.48$, померај од $65.7$. Савијање иде са $667.38$ на $648.4$ по формули и на $648.91$ у мерењу. **Провера**: за воду антисиметрично истезање треба да падне за чинилац $0.7327$ при преласку на тешку воду, нешто више од $\sqrt{m_{\mathrm H}/m_{\mathrm D}} = 0.7074$ јер се и атом кисеоника креће; измерени однос је $\frac{2788}{3756} = 0.7423$.
+
+> 💡 **Интуиција**: изотоп је оглед само над $M$. Линија која се не помера означава атом који у том моду мирује.
+
+### Д. Нулта енергија и мали параметар
+У квантној механици свака нормална координата је хармонијски осцилатор са нивоима $\hbar\omega_k\left(v_k + \frac12\right)$, па молекул у мировању ипак има **нулту енергију**
+
+$$E_0 = \sum_{k}\tfrac12\,\hbar\omega_k$$
+
+За угљен-диоксид основне фреквенције $1333$, $667$ (двапут) и $2349$ дају $2508$ cm$^{-1}$, то јест $0.311$ eV; за воду $4504$ cm$^{-1}$, $0.558$ eV, а за тешку воду $3318.5$ cm$^{-1}$ (`NormalModes.zero_point_sums`). Тешка вода лежи $0.147$ eV ниже у истој јами. За молекулски јон водоника хармонијска нулта енергија $0.1441$ eV постаје $0.1019$ eV, а нивои израчунати на правој кривој у [лекцији](many_particle_born_oppenheimer.html), §5.В, дају $0.1425$ и $0.1011$ eV: тежи јон је везан јаче за $0.042$ eV. Овај члан је главни начин на који хемија осећа изотопе.
+
+Хармонијска слика је водећи ред једног развоја. Са масама језгара у масама електрона и $\varepsilon = \mu^{-1/4}$, померај језгра је реда $\varepsilon$, а квант вибрације је $\varepsilon^2\sqrt k$ ([лекција](many_particle_born_oppenheimer.html), §3.В; `NormalModes.zero_point_scale`, из `Molecule.vib_quantum`); кубни члан површи мањи је за још један степен од $\varepsilon$. За два протона $\varepsilon = 0.182$; за језгро угљеника и језгро кисеоника, са редукованом масом $6.856$ u, он је $0.095$. Сходно томе измерене основне фреквенције леже испод хармонијских вредности, за $4.6$ процента за симетрично истезање воде ($3657$ према $3832$) и за $2.0$ процента за антисиметрично истезање угљен-диоксида ($2349$ према $2396$).
+
+Бројање кваната сваког мода уместо именовања његовог нивоа јесте прелаз на Фоков (Fock) простор ([лекција](qm_mean_field_fock.html), §2.Ђ). Модови електромагнетног поља у кутији, тако третирани, јесу фотони ([лекција](qm_photons_qed_rg.html), §1.Ж); модови ланца из §4, фонони.
+
+> 💡 **Интуиција**: лако језгро је широк таласни пакет, а широк пакет осећа да јама није парабола. Хармонијска слика је најбоља за тешке атоме и за најниже нивое.
+
+---
+
+## ✅ 7. Шта Lean проверава
+
+Датотека [`NormalModes.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/NormalModes.lean) доказује, у свакој димензији: мод је решење (`NormalModes.mode_solves`); модови су ортогонални за $M$ (`NormalModes.modes_orthogonal`); матрица са тежином масе је симетрична, има исте модове и ортогонално је дијагонална (`NormalModes.massWeighted_spectral`); Рејлијев количник у моду и његову стационарност (`NormalModes.rayleigh_mode`, `NormalModes.rayleigh_stationary`); правац симетрије је нулти мод (`NormalModes.zero_mode`); огледало раздваја модове (`NormalModes.mirror_eigenspace`, `NormalModes.mirror_blocks`). Границе $\omega_1^2 \le R \le \omega_n^2$ доказане су у нормалним координатама. За ланац су синусни вектори проверени за свако $N$ као рекурентна релација са оба краја, а као матрица за $N = 3$. Примери из §3, §4.Б и §6 проверени су како су исказани, са бројевима између рационалних граница. Шта Lean не проверава: принцип минимакса и преплитање из §2.В, који су наведени из литературе; прелаз са Декартових координата воде на њена два блока, који скрипта проверава нумерички; и измерене вредности.
+
+---
+
+## 📊 8. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Линеаризовано кретање | $M\ddot q + Kq = 0$ | две форме: масе и хесијан потенцијала |
+| Нормални мод | $Ka = \omega^2Ma$ | облик који се њише једном фреквенцијом |
+| Матрица са тежином масе | $D = M^{-1/2}KM^{-1/2}$ | један симетричан оператор; његове сопствене вредности су $\omega_k^2$ |
+| Ортогоналност | $a_j^{\mathsf T}Ma_k = \delta_{jk}$ | модови су независни осцилатори |
+| Рејлијев количник | $R(a) = \frac{a^{\mathsf T}Ka}{a^{\mathsf T}Ma}$ | стационаран у модовима; $\min R = \omega_1^2$ |
+| Минимакс | $\omega_k^2 = \min_{\dim W = k}\max_{W}R$ | маса спушта, крутост и везе подижу |
+| Ланац | $\omega_k = 2\sqrt{\kappa/m}\,\sin\frac{k\pi}{2(N+1)}$ | стојећи таласи; жица за $k \ll N$ |
+| Две масе | $\frac{2\kappa}{m_2} < \omega^2 < \frac{2\kappa}{m_1}$ је празно | акустичка и оптичка грана, процеп |
+| Нулти модови | $K\xi = 0$; $3N - 6$ или $3N - 5$ вибрација | свака непрекидна симетрија је мод са $\omega = 0$ |
+| Огледало | $DS = SD$ | симетрични и антисиметрични модови |
+| Угљен-диоксид | $\frac{\omega_3}{\omega_1} = \sqrt{1 + \frac{2m_{\mathrm O}}{m_{\mathrm C}}}$ за $\gamma = 0$ | саме масе дају $1.915$; измерено $1.762$ |
+| Изотопи | $\omega \propto \mu^{-1/2}$ на једној површи | $K$ од електрона, $M$ од језгара |
+| Нулта енергија | $E_0 = \sum_k\frac12\hbar\omega_k$ | $0.311$ eV за угљен-диоксид, $0.558$ eV за воду |
+
+## 🧪 9. Проверите разумевање
+* Две једнаке масе $m$ спојене су опругом $\kappa$ и слободне су на правој. Нађите модове. — *$K = \kappa\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$. Облик $(1, 1)$ има $\omega = 0$, транслацију; облик $(1, -1)$ има $\omega^2 = \frac{2\kappa}{m} = \frac\kappa\mu$ са редукованом масом $\mu = \frac m2$.*
+* За ланац од три масе израчунајте Рејлијев количник облика $(1, 2, 1)$ и упоредите са најнижим $\omega^2$. — *$a^{\mathsf T}Ka = 2 + 8 + 2 - 2\cdot2 - 2\cdot2 = 4$ и $a^{\mathsf T}a = 6$, па је $R = \frac23 = 0.667$ у јединицама $\frac\kappa m$, изнад $2 - \sqrt2 = 0.586$; облик $\left(1, \frac32, 1\right)$ са $0.588$ много је ближи правом $(1, \sqrt2, 1)$.*
+* Ланац од две једнаке масе између зидова: нађите обе фреквенције из формуле и проверите симетријом. — *$\omega_k = 2\omega_0\sin\frac{k\pi}{6}$: $\omega_1 = \omega_0$ и $\omega_2 = \sqrt3\,\omega_0$. По огледалу: заједно, свака маса осећа једну истегнуту опругу, $\omega^2 = \frac\kappa m$; једна насупрот другој, средња опруга је истегнута двоструко, $\omega^2 = \frac{3\kappa}{m}$.*
+* У ланцу са две масе нека је $m_2 = 3m_1$. Где је процеп, у јединицама $\omega_0 = \sqrt{\kappa/m_1}$? — *Између $\sqrt{2/3}\,\omega_0 = 0.816\,\omega_0$ и $\sqrt2\,\omega_0 = 1.414\,\omega_0$; оптичка грана се завршава на $\sqrt{2\left(1 + \frac13\right)}\,\omega_0 = 1.633\,\omega_0$.*
+* Колико вибрација имају метан, CH₄, и ацетилен, линеарни H–C–C–H? — *Метан: $3\cdot5 - 6 = 9$. Ацетилен: $3\cdot4 - 5 = 7$.*
+* У угљен-диоксиду замените оба атома кисеоника кисеоником 18 (маса $17.999$). Која се линија помера за највећи чинилац, и за колико? — *Симетрично истезање, где се крећу само атоми кисеоника: $\sqrt{15.995/17.999} = 0.9427$. Антисиметрично истезање и савијање множе се са $\sqrt{\frac{1/17.999 + 1/6}{1/15.995 + 1/6}} = \sqrt{\frac{0.22223}{0.22919}} = 0.9847$, јер се тамо највише креће атом угљеника.*
+
+> 📚 **Извори**: измерени таласни бројеви из Т. Шиманучи (T. Shimanouchi), *Tables of Molecular Vibrational Frequencies, Consolidated Volume I* (National Bureau of Standards, 1972), како су дати у [NIST Chemistry WebBook](https://webbook.nist.gov/cgi/cbook.cgi?ID=B4000020&Mask=FFF): угљен-диоксид $2349.16$, $667.38$ и пар $1388.15$, $1285.40$ ($1333$ са уклоњеном резонанцијом); вода $3657$, $1595$, $3756$; тешка вода $2671$, $1178$, $2788$. Угљеник 13: $2283.48$ и $648.91$, из истих таблица како су наведене у [SSHADE database](https://sshade.eu/data/specie/MOLEC_13C16O2). Угао и веза воде (Хој (Hoy) и Банкер (Bunker), 1979) и хармонијски таласни бројеви из [NIST Computational Chemistry Comparison and Benchmark Database](https://cccbdb.nist.gov/exp2x.asp?casno=7732185); масе атома из [NIST, Atomic Weights and Isotopic Compositions](https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl). Теорија: лорд Рејли, *The Theory of Sound* (1877–1878); Е. Б. Вилсон, Џ. Ч. Дешијус и П. Ч. Крос, *Molecular Vibrations* (1955); Е. Ферми, *Über den Ramaneffekt des Kohlendioxyds*, Zeitschrift für Physik 71 (1931).
+
+> 🔷 **У Lean-у**: [`ContinuousLinearMap.rayleighQuotient`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Rayleigh.html#ContinuousLinearMap.rayleighQuotient) је Рејлијев количник једног оператора; [`IsSelfAdjoint.hasEigenvector_of_isMinOn`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Rayleigh.html#IsSelfAdjoint.hasEigenvector_of_isMinOn) каже да је његов минимум на сфери сопствени вектор; [`Matrix.IsHermitian.spectral_theorem`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Matrix/Spectrum.html#Matrix.IsHermitian.spectral_theorem) дијагонализује $D$. Још није у Mathlib-у: принцип минимакса Куранта и Фишера и проблем сопствених вредности пара форми. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Нормалне форме](normal_forms_jordan_schur.html) · [Линеарни системи и експонент](linear_systems_matrix_exponential.html) · [Стабилност по Љапунову](lyapunov_stability.html) · [Лагранжова механика](lagrangian_mechanics_inertia.html) · [Пејзажи енергије](energy_landscapes_morse.html) · [Много честица и Борн–Опенхајмер](many_particle_born_oppenheimer.html) · [Борн–Опенхајмер и геометријске фазе](qm_born_oppenheimer_berry.html) · [Друга квантизација](qm_mean_field_fock.html) · [Фотони](qm_photons_qed_rg.html) · [Кристали и њихови дефекти](rotating_frames_torsion_crystals.html) · [Огледала](ehg_congruence_pencils_bundles.html)
+</script>
+
+</body>
+</html>
