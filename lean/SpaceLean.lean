@@ -31,4 +31,5 @@ import SpaceLean.MatrixExp
 import SpaceLean.Logarithm
 import SpaceLean.Primes
 import SpaceLean.Strings
+import SpaceLean.Fields
 import SpaceLean.ReferencePoints

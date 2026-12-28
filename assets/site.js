@@ -254,7 +254,7 @@
           keys: { en: 'Proof assistant · Mathlib · concept graph', sr: 'Доказивач теорема · Mathlib · граф појмова' } },
         { file: '15_fields_medal_laureates.html', chapter: 'appendices', emoji: '🏅', hue: 75,
           en: 'Fields Medal Laureates', sr: 'Добитници Филдсове медаље',
-          keys: { en: 'History · laureates · breakthroughs', sr: 'Историја · добитници · открића' } }
+          keys: { en: 'the rule · Archimedes · all laureates 1936–2026 · Plateau · exotic spheres · Jones polynomial · moduli · sphere packing · Kakeya · index theorem', sr: 'правило · Архимед · сви добитници 1936–2026 · Плато · егзотичне сфере · Џоунсов полином · модули · паковање сфера · Какеја · теорема о индексу' } }
     ];
 
     // Derived from the registry: chapter numbers, the lessons of a chapter, the reading order, page numbers.
