@@ -50,3 +50,6 @@ import SpaceLean.QMSpectrum
 import SpaceLean.QMFock
 import SpaceLean.QMManyBody
 import SpaceLean.QMAdiabatic
+import SpaceLean.QMFields
+import SpaceLean.QMSemiclassics
+import SpaceLean.QMStatistics
