@@ -76,7 +76,8 @@ theorem add_cube_div_six_le_sinh {t : ℝ} (ht : 0 ≤ t) : t + t ^ 3 / 6 ≤ si
   simpa [f] using hmono (by simp : (0 : ℝ) ∈ Set.Ici 0) ht ht
 
 /-- On the hyperbolic plane (`K = -1`) the circumference ratio `sinh r / r` is at least `1 + r²/6`. -/
-theorem circle_ratio_hyperbolic {r : ℝ} (hr : 0 < r) : 1 + r ^ 2 / 6 ≤ sinh r / r := by
+theorem circle_ratio_hyperbolic {r : ℝ} (hr : 0 < r) :
+    1 + r ^ 2 / 6 ≤ sinh r / r := by
   rw [le_div_iff₀ hr]
   nlinarith [add_cube_div_six_le_sinh hr.le]
 
@@ -97,7 +98,8 @@ theorem cos_le_quartic {r : ℝ} (hr : 0 ≤ r) : cos r ≤ 1 - r ^ 2 / 2 + r ^ 
   linarith
 
 /-- A spherical cap of geodesic radius `r ≥ 0` on the unit sphere has area at least `π r² (1 - r²/12)`. -/
-theorem cap_area_ge {r : ℝ} (hr : 0 ≤ r) : π * r ^ 2 * (1 - r ^ 2 / 12) ≤ 2 * π * (1 - cos r) := by
+theorem cap_area_ge {r : ℝ} (hr : 0 ≤ r) :
+    π * r ^ 2 * (1 - r ^ 2 / 12) ≤ 2 * π * (1 - cos r) := by
   have h := cos_le_quartic hr
   have hπ : 0 < π := pi_pos
   nlinarith

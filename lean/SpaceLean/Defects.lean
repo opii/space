@@ -91,7 +91,8 @@ theorem dipole_burgers_norm (Ω : ℝ) (c₁ c₂ : ℂ) :
 between the centres of the two rings. -/
 theorem dipole_burgers_sixty (c₁ c₂ : ℂ) :
     ‖(c₂ - c₁) * (1 - exp (-(Real.pi / 3 : ℝ) * I))‖ = ‖c₂ - c₁‖ := by
-  rw [dipole_burgers_norm, show Real.pi / 3 / 2 = Real.pi / 6 by ring, Real.sin_pi_div_six]
+  rw [dipole_burgers_norm,
+    show Real.pi / 3 / 2 = Real.pi / 6 by ring, Real.sin_pi_div_six]
   norm_num
 
 /-! ## The Burgers vector of a screw dislocation is a winding number -/

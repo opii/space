@@ -282,12 +282,15 @@ theorem keplerF_pos_iff {E α r : ℝ} (hr : 0 < r) : 0 < keplerF E α r ↔ 0 <
 /-- **One field, three geometries.** For an attracting centre (`α > 0`) the sign of the curvature
 is the opposite of the sign of the energy: bound orbits live on a positively curved surface, the
 orbits of escape speed on a flat one, the fast fly-bys on a negatively curved one. -/
-theorem kepler_trichotomy {E α r : ℝ} (hα : 0 < α) (hr : 0 < r) (hF : 0 < keplerF E α r) :
-    (E < 0 → 0 < keplerK E α r) ∧ (E = 0 → keplerK E α r = 0) ∧ (0 < E → keplerK E α r < 0) := by
+theorem kepler_trichotomy {E α r : ℝ} (hα : 0 < α) (hr : 0 < r)
+    (hF : 0 < keplerF E α r) :
+    (E < 0 → 0 < keplerK E α r) ∧ (E = 0 → keplerK E α r = 0) ∧
+    (0 < E → keplerK E α r < 0) := by
   have h : 0 < E * r + α := (keplerF_pos_iff hr).mp hF
   have hd : 0 < 2 * (E * r + α) ^ 3 := by positivity
   unfold keplerK
-  refine ⟨fun hE => div_pos ?_ hd, fun hE => by simp [hE], fun hE => div_neg_of_neg_of_pos ?_ hd⟩
+  refine ⟨fun hE => div_pos ?_ hd, fun hE => by simp [hE],
+    fun hE => div_neg_of_neg_of_pos ?_ hd⟩
   · nlinarith
   · nlinarith
 
@@ -345,7 +348,8 @@ theorem squaring_flat {w : ℂ} (hw : w ≠ 0) (v : ℂ) : ‖2 * w * v‖ ^ 2 /
 /-- At any energy: the metric `(E + α/|z|) |dz|²` of Kepler pulls back to `4 (α + E |w|²) |dw|²`,
 Jacobi's metric of Hooke's problem with the "energy" `α` and the spring constant `-2E`. -/
 theorem squaring_pullback (E α : ℝ) {w : ℂ} (hw : w ≠ 0) (v : ℂ) :
-    (E + α / ‖w ^ 2‖) * ‖2 * w * v‖ ^ 2 = 4 * (α + E * ‖w‖ ^ 2) * ‖v‖ ^ 2 := by
+    (E + α / ‖w ^ 2‖) * ‖2 * w * v‖ ^ 2
+      = 4 * (α + E * ‖w‖ ^ 2) * ‖v‖ ^ 2 := by
   have h : ‖w‖ ≠ 0 := norm_ne_zero_iff.mpr hw
   simp only [norm_mul, norm_pow, Complex.norm_two]
   field_simp
@@ -554,7 +558,8 @@ theorem flyby_angular {e φ : ℝ} (he : 1 < e) (h0 : 0 < φ) (hπ : φ < π) (h
 `Θ` of Kepler's (and Rutherford's) hyperbola, `sin (Θ/2) = 1/e`. So the orbit turns towards the
 centre by minus the total curvature of its far side. -/
 theorem flyby_deflection {e : ℝ} (he : 1 < e) :
-    ∫ x in (-arccos (-1 / e))..(arccos (-1 / e)), (1 + e * cos x) / (1 + e ^ 2 + 2 * e * cos x)
+    ∫ x in (-arccos (-1 / e))..(arccos (-1 / e)),
+        (1 + e * cos x) / (1 + e ^ 2 + 2 * e * cos x)
       = 2 * arcsin (1 / e) := by
   have he0 : 0 < e := by linarith
   have h1 : 1 / e < 1 := by rw [div_lt_one he0]; exact he
@@ -615,8 +620,8 @@ noncomputable def transverseCurv (h r : ℝ) : ℝ := (1 - h) / r ^ 2
 
 /-- **The constraint.** If the mass grows as `m' = 4π r² ρ`, the scalar curvature of the slice,
 `2 (2 K_rad + K_tan)`, is `16π G ρ/c²`: positive exactly where there is matter. -/
-theorem slice_scalar_curvature (G : ℝ) {c ρ : ℝ} {m : ℝ → ℝ} {m' r : ℝ} (hr : r ≠ 0) (hc : c ≠ 0)
-    (hm' : m' = 4 * π * r ^ 2 * ρ) :
+theorem slice_scalar_curvature (G : ℝ) {c ρ : ℝ} {m : ℝ → ℝ} {m' r : ℝ}
+    (hr : r ≠ 0) (hc : c ≠ 0) (hm' : m' = 4 * π * r ^ 2 * ρ) :
     2 * (2 * radialCurv (-(2 * G / c ^ 2) * (m' / r - m r / r ^ 2)) r
         + transverseCurv (sliceH G c m r) r) = 16 * π * G * ρ / c ^ 2 := by
   unfold radialCurv transverseCurv sliceH
@@ -757,7 +762,8 @@ theorem optFρ_hasDerivAt (m : ℝ) {r : ℝ} (hr : r ≠ 0) (hh : 0 < schwH m r
   ring
 
 /-- The Gaussian curvature of the optical plane. -/
-noncomputable def optK (m r : ℝ) : ℝ := -(2 * m / r ^ 3) * (1 - 3 * m / (2 * r))
+noncomputable def optK (m r : ℝ) : ℝ :=
+  -(2 * m / r ^ 3) * (1 - 3 * m / (2 * r))
 
 /-- **Gibbons–Werner.** `K = -(d²f/dρ²)/f = -(2m/r³)(1 - 3m/(2r))`. -/
 theorem optical_curvature (m : ℝ) {r : ℝ} (hr : r ≠ 0) (hh : 0 < schwH m r) :
@@ -887,7 +893,8 @@ theorem raychaudhuri_reciprocal {θ θ' : ℝ → ℝ} {T : ℝ}
 particles meet (a caustic) before the proper time `-3/θ(0)`. -/
 theorem raychaudhuri_focusing {θ θ' : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (hd : ∀ t ∈ Set.Icc 0 T, HasDerivAt θ (θ' t) t)
-    (hineq : ∀ t ∈ Set.Icc 0 T, θ' t ≤ -(θ t) ^ 2 / 3) (h0 : θ 0 < 0) : T < -3 / θ 0 := by
+    (hineq : ∀ t ∈ Set.Icc 0 T, θ' t ≤ -(θ t) ^ 2 / 3) (h0 : θ 0 < 0) :
+    T < -3 / θ 0 := by
   obtain ⟨hneg, hT'⟩ := raychaudhuri_reciprocal hd hineq h0 T ⟨hT, le_rfl⟩
   have h1 : 1 / θ T < 0 := one_div_neg.mpr hneg
   have h2 : -3 / θ 0 = 3 * (-(1 / θ 0)) := by ring
@@ -1174,8 +1181,10 @@ theorem kkL_hasDerivAt_x [DecidableEq ι] (R : ℝ) (η : ι → ℝ) {A : (ι �
   simp; ring
 
 /-- **The charge is conserved.** The fifth momentum does not change along the motion. -/
-theorem kk_momentum_conserved {p : ℝ → ℝ} (h : ∀ t, HasDerivAt p 0 t) (t : ℝ) : p t = p 0 :=
-  is_const_of_deriv_eq_zero (fun s => (h s).differentiableAt) (fun s => (h s).deriv) t 0
+theorem kk_momentum_conserved {p : ℝ → ℝ} (h : ∀ t, HasDerivAt p 0 t)
+    (t : ℝ) : p t = p 0 :=
+  is_const_of_deriv_eq_zero (fun s => (h s).differentiableAt)
+    (fun s => (h s).deriv) t 0
 
 /-- A derivative of the potential along a vector is the sum of the partial derivatives. -/
 theorem fderiv_apply_eq_sum [DecidableEq ι] (DA : (ι → ℝ) →L[ℝ] (ι → ℝ)) (u : ι → ℝ) (i : ι) :
@@ -1191,12 +1200,13 @@ equations of Euler and Lagrange of `kkL`,
 `ηᵢ aᵢ = p Σⱼ (∂ᵢAⱼ - ∂ⱼAᵢ) vⱼ`: the acceleration is the charge `p` times the field strength
 `Fᵢⱼ = ∂ᵢAⱼ - ∂ⱼAᵢ` times the velocity. Nothing pushes the particle; it moves freely in five
 dimensions. -/
-theorem kk_lorentz_force [DecidableEq ι] {R : ℝ} {η : ι → ℝ} {A : (ι → ℝ) → ι → ℝ}
-    {DA : (ι → ℝ) → (ι → ℝ) →L[ℝ] (ι → ℝ)} (hA : ∀ y, HasFDerivAt A (DA y) y)
-    {x v a : ℝ → ι → ℝ} {ω : ℝ → ℝ}
+theorem kk_lorentz_force [DecidableEq ι] {R : ℝ} {η : ι → ℝ}
+    {A : (ι → ℝ) → ι → ℝ} {DA : (ι → ℝ) → (ι → ℝ) →L[ℝ] (ι → ℝ)}
+    (hA : ∀ y, HasFDerivAt A (DA y) y) {x v a : ℝ → ι → ℝ} {ω : ℝ → ℝ}
     (hx : ∀ t, HasDerivAt x (v t) t) (hv : ∀ t, HasDerivAt v (a t) t)
     (hELθ : ∀ t, HasDerivAt (fun s => kkP R A (x s) (v s) (ω s)) 0 t)
-    (hELx : ∀ t i, HasDerivAt (fun s => η i * v s i + kkP R A (x s) (v s) (ω s) * A (x s) i)
+    (hELx : ∀ t i, HasDerivAt
+      (fun s => η i * v s i + kkP R A (x s) (v s) (ω s) * A (x s) i)
       (kkP R A (x t) (v t) (ω t) * ∑ j, DA (x t) (Pi.single i 1) j * v t j) t)
     (t : ℝ) (i : ι) :
     η i * a t i = kkP R A (x t) (v t) (ω t)

@@ -34,7 +34,8 @@ def Diagonalizable (A : Matrix n n K) : Prop :=
 
 /-- A nonzero matrix with `N² = 0` is not diagonalizable: a diagonal matrix with the square zero
 is zero. -/
-theorem nilpotent_not_diagonalizable (N : Matrix n n K) (hN : N ≠ 0) (h2 : N * N = 0) :
+theorem nilpotent_not_diagonalizable (N : Matrix n n K) (hN : N ≠ 0)
+    (h2 : N * N = 0) :
     ¬ Diagonalizable N := by
   rintro ⟨P, Q, d, hPQ, rfl⟩
   apply hN
@@ -294,7 +295,8 @@ theorem schur_matrix (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ) :
 /-- A normal upper triangular matrix is diagonal, in every dimension: compare the diagonal entries
 of `T T*` and `T* T`, row by row. -/
 theorem normal_triangular {n : ℕ} (T : Matrix (Fin n) (Fin n) ℂ)
-    (hT : ∀ i j, j < i → T i j = 0) (hN : T * Tᴴ = Tᴴ * T) : ∀ i j, i < j → T i j = 0 := by
+    (hT : ∀ i j, j < i → T i j = 0) (hN : T * Tᴴ = Tᴴ * T) :
+    ∀ i j, i < j → T i j = 0 := by
   suffices H : ∀ m (i : Fin n), i.val = m → ∀ j, i < j → T i j = 0 from fun i j => H i.val i rfl j
   intro m
   induction m using Nat.strong_induction_on with
@@ -322,7 +324,8 @@ theorem normal_triangular {n : ℕ} (T : Matrix (Fin n) (Fin n) ℂ)
 
 /-- **The spectral theorem for normal matrices**, from Schur's theorem: if `A A* = A* A`, then
 `U* A U` is diagonal for a unitary `U`. -/
-theorem spectral_normal (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ) (hA : A * Aᴴ = Aᴴ * A) :
+theorem spectral_normal (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ)
+    (hA : A * Aᴴ = Aᴴ * A) :
     ∃ U : Matrix (Fin n) (Fin n) ℂ, star U * U = 1 ∧
       ∀ i j, i ≠ j → (star U * A * U) i j = 0 := by
   obtain ⟨U, hU, hT⟩ := schur_matrix n A
@@ -415,8 +418,10 @@ theorem perturbed_block_three (ε : ℝ) :
 
 /-- A pair of forms with `g` positive definite: the equation `det (h - λ g) = 0` has real roots.
 Its discriminant, times `a²`, is a sum of squares. -/
-theorem definite_pair (a b c p q r : ℝ) (ha : 0 < a) (hdet : 0 < a * c - b ^ 2) :
-    0 ≤ (p * c + r * a - 2 * q * b) ^ 2 - 4 * (a * c - b ^ 2) * (p * r - q ^ 2) := by
+theorem definite_pair (a b c p q r : ℝ) (ha : 0 < a)
+    (hdet : 0 < a * c - b ^ 2) :
+    0 ≤ (p * c + r * a - 2 * q * b) ^ 2
+      - 4 * (a * c - b ^ 2) * (p * r - q ^ 2) := by
   have key : a ^ 2 * ((p * c + r * a - 2 * q * b) ^ 2 - 4 * (a * c - b ^ 2) * (p * r - q ^ 2))
       = (a ^ 2 * r - 2 * a * b * q + (2 * b ^ 2 - a * c) * p) ^ 2
         + 4 * (a * c - b ^ 2) * (a * q - b * p) ^ 2 := by ring

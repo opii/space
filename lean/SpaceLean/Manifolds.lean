@@ -93,8 +93,8 @@ theorem sphere_chart_inverse {x y z : ℝ} (h : x ^ 2 + y ^ 2 + z ^ 2 = 1) (hz :
 
 /-- The transition map of the sphere is the inversion `u ↦ u / |u|²`: the chart from the south
 pole, `(x, y) / (1 + z)`, is the chart from the north pole divided by the square of its length. -/
-theorem sphere_transition {x y z : ℝ} (h : x ^ 2 + y ^ 2 + z ^ 2 = 1) (hz : z ≠ 1)
-    (hz' : z ≠ -1) :
+theorem sphere_transition {x y z : ℝ} (h : x ^ 2 + y ^ 2 + z ^ 2 = 1)
+    (hz : z ≠ 1) (hz' : z ≠ -1) :
     x / (1 + z) = x / (1 - z) / ((x / (1 - z)) ^ 2 + (y / (1 - z)) ^ 2) ∧
       y / (1 + z) = y / (1 - z) / ((x / (1 - z)) ^ 2 + (y / (1 - z)) ^ 2) := by
   have h1 : 1 - z ≠ 0 := sub_ne_zero.mpr (Ne.symm hz)
@@ -276,7 +276,8 @@ theorem angle_form_from_winding :
 because the integral over the circle would then be zero. -/
 theorem angle_form_not_exact :
     ¬ ∃ f : ℝ × ℝ → ℝ, ∀ p : ℝ × ℝ, p ≠ 0 →
-      HasFDerivAt f ((-p.2 / (p.1 ^ 2 + p.2 ^ 2)) • ContinuousLinearMap.fst ℝ ℝ ℝ
+      HasFDerivAt f ((-p.2 / (p.1 ^ 2 + p.2 ^ 2)) •
+          ContinuousLinearMap.fst ℝ ℝ ℝ
         + (p.1 / (p.1 ^ 2 + p.2 ^ 2)) • ContinuousLinearMap.snd ℝ ℝ ℝ) p := by
   rintro ⟨f, hf⟩
   have hγ : ∀ θ : ℝ, HasDerivAt (fun φ : ℝ => (Real.cos φ, Real.sin φ))
@@ -328,8 +329,9 @@ theorem green_xy (a b : ℝ) :
 /-- Green's formula on a rectangle for `ω = P dx + Q dy` with differentiable coefficients, from
 Mathlib's divergence theorem: the integral of `∂Q/∂x - ∂P/∂y` is the integral of `ω` along the
 boundary (bottom, right, top, left). -/
-theorem green (P Q : ℝ × ℝ → ℝ) (P' Q' : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ) (a₁ a₂ b₁ b₂ : ℝ)
-    (hP : ∀ p, HasFDerivAt P (P' p) p) (hQ : ∀ p, HasFDerivAt Q (Q' p) p)
+theorem green (P Q : ℝ × ℝ → ℝ) (P' Q' : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ)
+    (a₁ a₂ b₁ b₂ : ℝ) (hP : ∀ p, HasFDerivAt P (P' p) p)
+    (hQ : ∀ p, HasFDerivAt Q (Q' p) p)
     (hi : MeasureTheory.IntegrableOn (fun p => Q' p (1, 0) - P' p (0, 1))
       (Set.uIcc a₁ b₁ ×ˢ Set.uIcc a₂ b₂)) :
     ∫ x in a₁..b₁, ∫ y in a₂..b₂, Q' (x, y) (1, 0) - P' (x, y) (0, 1)

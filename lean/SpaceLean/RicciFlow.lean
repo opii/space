@@ -27,7 +27,8 @@ noncomputable section
 /-- If `Ric(g₀) = λ g₀`, the family `g(t) = (1 - 2λt) g₀` has `dg/dt = -2λ g₀ = -2 Ric(g(t))`,
 because the Ricci tensor does not change when the metric is multiplied by a constant. This is
 the factor and its derivative. -/
-theorem einstein_scale (lam t : ℝ) : HasDerivAt (fun s : ℝ => 1 - 2 * lam * s) (-2 * lam) t :=
+theorem einstein_scale (lam t : ℝ) :
+    HasDerivAt (fun s : ℝ => 1 - 2 * lam * s) (-2 * lam) t :=
   (((hasDerivAt_id t).const_mul (2 * lam)).const_sub 1).congr_deriv (by ring)
 
 /-- For `λ ≠ 0` the factor vanishes at the time `1/(2λ)`: the end of the flow when `λ > 0`. -/
@@ -175,8 +176,10 @@ theorem berger_ratio {A C : ℝ → ℝ} {t : ℝ} (hA : HasDerivAt A (-8 + 4 * 
   (hC.div hA h0).congr_deriv (by field_simp; ring)
 
 /-- … and `C²A/(A - C)` is conserved, so that `1 - C/A` is a constant times `C²`. -/
-theorem berger_invariant {A C : ℝ → ℝ} {t : ℝ} (hA : HasDerivAt A (-8 + 4 * C t / A t) t)
-    (hC : HasDerivAt C (-4 * C t ^ 2 / A t ^ 2) t) (h0 : A t ≠ 0) (h1 : A t - C t ≠ 0) :
+theorem berger_invariant {A C : ℝ → ℝ} {t : ℝ}
+    (hA : HasDerivAt A (-8 + 4 * C t / A t) t)
+    (hC : HasDerivAt C (-4 * C t ^ 2 / A t ^ 2) t) (h0 : A t ≠ 0)
+    (h1 : A t - C t ≠ 0) :
     HasDerivAt (fun s => C s ^ 2 * A s / (A s - C s)) 0 t :=
   (((hC.pow 2).mul hA).div (hA.sub hC) h1).congr_deriv
     (by simp only [Pi.pow_apply, Pi.mul_apply, Pi.sub_apply]; field_simp; ring)
@@ -280,7 +283,8 @@ theorem cigar_polar (s : ℝ) : 2 / (1 + Real.sinh s ^ 2) = 2 / Real.cosh s ^ 2 
 and the circle of the length `2π tanh s` is `2π (1 - 1/cosh² S) = 2π tanh² S`. It tends to `2π`,
 half of the `4π` of a sphere: the cigar is a cap that closes a cylinder. -/
 theorem cigar_cap (S : ℝ) :
-    ∫ s in (0 : ℝ)..S, 2 / Real.cosh s ^ 2 * (2 * Real.pi * (Real.sinh s / Real.cosh s))
+    ∫ s in (0 : ℝ)..S,
+        2 / Real.cosh s ^ 2 * (2 * Real.pi * (Real.sinh s / Real.cosh s))
       = 2 * Real.pi * (1 - 1 / Real.cosh S ^ 2) := by
   have hc : ∀ s : ℝ, Real.cosh s ≠ 0 := fun s => (Real.cosh_pos s).ne'
   have hd : ∀ s : ℝ, HasDerivAt (fun u : ℝ => -(2 * Real.pi) / Real.cosh u ^ 2)
@@ -327,7 +331,8 @@ theorem neck_first (r R : ℝ) (hr : 0 < r) (hR : 0 < R) :
 integrand `τ f'² + f - 1` is `x²/(2τ) - 1`, the measure `(4πτ)^{-1/2} e^{-f} dx` is the Gaussian of
 variance `2τ`, and the integral vanishes. -/
 theorem gaussian_entropy_zero (τ : NNReal) (hτ : τ ≠ 0) :
-    ∫ x, (x ^ 2 / (2 * (τ : ℝ)) - 1) ∂(ProbabilityTheory.gaussianReal 0 (2 * τ)) = 0 := by
+    ∫ x, (x ^ 2 / (2 * (τ : ℝ)) - 1)
+      ∂(ProbabilityTheory.gaussianReal 0 (2 * τ)) = 0 := by
   have hL : MeasureTheory.MemLp (fun x : ℝ => x) 2 (ProbabilityTheory.gaussianReal 0 (2 * τ)) :=
     ProbabilityTheory.memLp_id_gaussianReal' 2 (by simp)
   have hv := ProbabilityTheory.variance_eq_sub hL
@@ -365,7 +370,8 @@ theorem thin_ball (r : ℝ) :
 
 /-- Its ratio to `r³` is below `2π²/r`: no positive constant bounds it from below. -/
 theorem thin_ball_ratio (r : ℝ) (hr : 0 < r) :
-    (2 * Real.pi ^ 2 * r ^ 2 - 2 * Real.pi ^ 4 / 3) / r ^ 3 < 2 * Real.pi ^ 2 / r := by
+    (2 * Real.pi ^ 2 * r ^ 2 - 2 * Real.pi ^ 4 / 3) / r ^ 3
+      < 2 * Real.pi ^ 2 / r := by
   rw [div_lt_div_iff₀ (by positivity) hr]
   nlinarith [mul_pos (pow_pos Real.pi_pos 4) hr]
 

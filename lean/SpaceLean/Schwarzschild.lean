@@ -46,7 +46,8 @@ theorem vacuum_solves (rs : ℝ) {r : ℝ} (hr : r ≠ 0) :
 
 /-- **One constant.** If `(r A(r))' = 1` for every `r > 0`, then `A(r) = 1 - rs / r` there, for one
 constant `rs`: the function `r A(r) - r` has the derivative zero on a half-line. -/
-theorem vacuum_unique {A : ℝ → ℝ} (h : ∀ r, 0 < r → HasDerivAt (fun x : ℝ => x * A x) 1 r) :
+theorem vacuum_unique {A : ℝ → ℝ}
+    (h : ∀ r, 0 < r → HasDerivAt (fun x : ℝ => x * A x) 1 r) :
     ∃ rs : ℝ, ∀ r, 0 < r → A r = 1 - rs / r := by
   have hg : ∀ r, 0 < r → HasDerivAt (fun x : ℝ => x * A x - x) 0 r := by
     intro r hr
@@ -78,12 +79,14 @@ theorem eddington_finkelstein {A T R : ℝ} (hA : A ≠ 0) :
 term, `-G M L² / (c² r³)`. -/
 theorem effective_potential {GM c L r : ℝ} (hc : c ≠ 0) (hr : r ≠ 0) :
     (1 - 2 * GM / c ^ 2 / r) * (c ^ 2 + L ^ 2 / r ^ 2) / 2
-      = c ^ 2 / 2 + (-GM / r + L ^ 2 / (2 * r ^ 2) - GM * L ^ 2 / (c ^ 2 * r ^ 3)) := by
+      = c ^ 2 / 2
+        + (-GM / r + L ^ 2 / (2 * r ^ 2) - GM * L ^ 2 / (c ^ 2 * r ^ 3)) := by
   field_simp
   ring
 
 /-- The effective potential in the units `r_s = 1`, `c = 1`: `x = r / r_s` and `l = L / (r_s c)`. -/
-noncomputable def V (l x : ℝ) : ℝ := -1 / (2 * x) + l ^ 2 / (2 * x ^ 2) - l ^ 2 / (2 * x ^ 3)
+noncomputable def V (l x : ℝ) : ℝ :=
+  -1 / (2 * x) + l ^ 2 / (2 * x ^ 2) - l ^ 2 / (2 * x ^ 3)
 
 /-- Its derivative: circular orbits are the roots of `x² - 2 l² x + 3 l²`. -/
 theorem V_deriv (l : ℝ) {x : ℝ} (hx : x ≠ 0) :
@@ -116,7 +119,8 @@ theorem no_circular_orbit {l x : ℝ} (hl : l ^ 2 < 3) (hx : 0 < x) :
 
 /-- **The innermost stable circular orbit.** For `l² = 3` the two circular orbits merge at `x = 3`,
 that is, at `r = 3 r_s = 6 G M / c²`. -/
-theorem isco {l : ℝ} (hl : l ^ 2 = 3) (x : ℝ) : x ^ 2 - 2 * l ^ 2 * x + 3 * l ^ 2 = (x - 3) ^ 2 := by
+theorem isco {l : ℝ} (hl : l ^ 2 = 3) (x : ℝ) :
+    x ^ 2 - 2 * l ^ 2 * x + 3 * l ^ 2 = (x - 3) ^ 2 := by
   rw [hl]
   ring
 
@@ -137,13 +141,15 @@ theorem circular_factor {l x : ℝ} (hx : 3 / 2 < x) (hl : l ^ 2 = x ^ 2 / (2 * 
 
 /-- **Stability.** The orbit of the radius `x` is the outer root, a minimum of `V`, exactly when
 `x > 3`: circular orbits are stable outside `3 r_s` and unstable between `3 r_s / 2` and `3 r_s`. -/
-theorem circular_stable {x : ℝ} (hx : 3 / 2 < x) : 3 * x / (2 * x - 3) < x ↔ 3 < x := by
+theorem circular_stable {x : ℝ} (hx : 3 / 2 < x) :
+    3 * x / (2 * x - 3) < x ↔ 3 < x := by
   have h : 0 < 2 * x - 3 := by linarith
   rw [div_lt_iff₀ h]
   constructor <;> intro e <;> nlinarith
 
 /-- **The energy of a circular orbit**: `E² = 1 + 2 V = 2 (x - 1)² / (x (2x - 3))`. -/
-theorem circular_energy {l x : ℝ} (hx : 3 / 2 < x) (hl : l ^ 2 = x ^ 2 / (2 * x - 3)) :
+theorem circular_energy {l x : ℝ} (hx : 3 / 2 < x)
+    (hl : l ^ 2 = x ^ 2 / (2 * x - 3)) :
     1 + 2 * V l x = 2 * (x - 1) ^ 2 / (x * (2 * x - 3)) := by
   have h : (2 * x - 3) ≠ 0 := by linarith
   have hx0 : x ≠ 0 := by linarith
@@ -161,7 +167,8 @@ theorem isco_energy {l : ℝ} (hl : l ^ 2 = 3) : 1 + 2 * V l 3 = 8 / 9 := by
 
 /-- **Kepler's third law holds exactly** in the coordinate time: on a circular orbit
 `(dφ/dt)² = (l² / x⁴)(1 - 1/x)² / E²` equals `1 / (2 x³)`, which is `G M / r³`. -/
-theorem kepler_third {l x : ℝ} (hx : 3 / 2 < x) (hl : l ^ 2 = x ^ 2 / (2 * x - 3)) :
+theorem kepler_third {l x : ℝ} (hx : 3 / 2 < x)
+    (hl : l ^ 2 = x ^ 2 / (2 * x - 3)) :
     l ^ 2 / x ^ 4 * (1 - 1 / x) ^ 2 / (1 + 2 * V l x) = 1 / (2 * x ^ 3) := by
   have h : (2 * x - 3) ≠ 0 := by linarith
   have hx0 : x ≠ 0 := by linarith
@@ -191,7 +198,8 @@ vanish for the right `A` and for `ω² = 1 - 6 μ A`. -/
 theorem perihelion_residual (A e ω α μ φ : ℝ) :
     -(A * e * ω ^ 2 * cos (ω * φ)) + A * (1 + e * cos (ω * φ)) - α
         - 3 * μ * (A * (1 + e * cos (ω * φ))) ^ 2
-      = (A - α - 3 * μ * A ^ 2 * (1 + e ^ 2 / 2)) + A * e * (1 - ω ^ 2 - 6 * μ * A) * cos (ω * φ)
+      = (A - α - 3 * μ * A ^ 2 * (1 + e ^ 2 / 2))
+        + A * e * (1 - ω ^ 2 - 6 * μ * A) * cos (ω * φ)
         - 3 / 2 * μ * A ^ 2 * e ^ 2 * cos (2 * (ω * φ)) := by
   rw [cos_two_mul]
   ring
@@ -223,9 +231,11 @@ theorem inv_sqrt_bounds {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1 / 2) :
 
 /-- **The advance of the perihelion.** The perihelion returns when `ω φ` grows by `2π`, with
 `ω = √(1 - 6 μ A)`. The extra angle `2π/ω - 2π` lies between `6π μ A` and `6π μ A + 72π μ² A²`. -/
-theorem perihelion_advance {μ A : ℝ} (h0 : 0 ≤ μ * A) (h1 : 6 * (μ * A) ≤ 1 / 2) :
+theorem perihelion_advance {μ A : ℝ} (h0 : 0 ≤ μ * A)
+    (h1 : 6 * (μ * A) ≤ 1 / 2) :
     6 * π * (μ * A) ≤ 2 * π / √(1 - 6 * (μ * A)) - 2 * π
-      ∧ 2 * π / √(1 - 6 * (μ * A)) - 2 * π ≤ 6 * π * (μ * A) + 72 * π * (μ * A) ^ 2 := by
+      ∧ 2 * π / √(1 - 6 * (μ * A)) - 2 * π
+        ≤ 6 * π * (μ * A) + 72 * π * (μ * A) ^ 2 := by
   obtain ⟨hl, hu⟩ := inv_sqrt_bounds (x := 6 * (μ * A)) (by linarith) h1
   have hπ : 0 < π := Real.pi_pos
   have e : 2 * π / √(1 - 6 * (μ * A)) = 2 * π * (1 / √(1 - 6 * (μ * A))) := by ring
@@ -296,7 +306,8 @@ theorem bending_first_order (μ b φ : ℝ) :
 planes, with the sectional curvatures `2κ, 2κ, -κ, -κ, -κ, -κ`, has the square
 `4 (2 (2κ)² + 4 κ²) = 48 κ²`; with `κ = r_s / (2 r³)` this is `12 r_s² / r⁶`. -/
 theorem kretschmann {rs r : ℝ} (hr : r ≠ 0) :
-    4 * (2 * (2 * (rs / (2 * r ^ 3))) ^ 2 + 4 * (rs / (2 * r ^ 3)) ^ 2) = 12 * rs ^ 2 / r ^ 6 := by
+    4 * (2 * (2 * (rs / (2 * r ^ 3))) ^ 2 + 4 * (rs / (2 * r ^ 3)) ^ 2)
+      = 12 * rs ^ 2 / r ^ 6 := by
   field_simp
   ring
 

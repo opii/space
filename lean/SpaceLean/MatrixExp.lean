@@ -31,8 +31,8 @@ namespace MatrixExp
 section General
 variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸]
 
-theorem exp_unique (A : 𝔸) (Y : ℝ → 𝔸) (hY : ∀ t, HasDerivAt Y (A * Y t) t) (h0 : Y 0 = 1)
-    (t : ℝ) : Y t = exp (t • A) := by
+theorem exp_unique (A : 𝔸) (Y : ℝ → 𝔸) (hY : ∀ t, HasDerivAt Y (A * Y t) t)
+    (h0 : Y 0 = 1) (t : ℝ) : Y t = exp (t • A) := by
   let +nondep : NormedAlgebra ℚ 𝔸 := .restrictScalars ℚ ℝ 𝔸
   have hc : ∀ s : ℝ, Commute A (exp (s • (-A))) := fun s =>
     (((Commute.refl A).neg_right).smul_right s).exp_right
@@ -55,8 +55,8 @@ theorem exp_unique (A : 𝔸) (Y : ℝ → 𝔸) (hY : ∀ t, HasDerivAt Y (A * 
     _ = exp (t • A) * (exp (t • (-A)) * Y t) := mul_assoc _ _ _
     _ = exp (t • A) := by rw [h1, mul_one]
 
-theorem exp_of_sq (A : 𝔸) (K : ℝ) (hA : A * A = (-K) • (1 : 𝔸))
-    (c s : ℝ → ℝ) (hs : ∀ t, HasDerivAt s (c t) t) (hc : ∀ t, HasDerivAt c (-K * s t) t)
+theorem exp_of_sq (A : 𝔸) (K : ℝ) (hA : A * A = (-K) • (1 : 𝔸)) (c s : ℝ → ℝ)
+    (hs : ∀ t, HasDerivAt s (c t) t) (hc : ∀ t, HasDerivAt c (-K * s t) t)
     (hs0 : s 0 = 0) (hc0 : c 0 = 1) (t : ℝ) :
     exp (t • A) = c t • (1 : 𝔸) + s t • A := by
   symm
@@ -575,8 +575,10 @@ open scoped Matrix.Norms.Operator
 `J'(0) = 1`: `sin t`, `t`, `sinh t` for `K = 1, 0, -1`, the three functions of `jacobi_sphere`,
 `jacobi_plane` and `jacobi_hyperbolic`. -/
 theorem jacobi_entry (t : ℝ) :
-    (exp (t • !![(0:ℝ), 1; -1, 0]) 0 1 = Real.sin t ∧ deriv (deriv Real.sin) t + Real.sin t = 0) ∧
-    (exp (t • !![(0:ℝ), 1; 0, 0]) 0 1 = t ∧ deriv (deriv fun u : ℝ => u) t = 0) ∧
+    (exp (t • !![(0:ℝ), 1; -1, 0]) 0 1 = Real.sin t ∧
+      deriv (deriv Real.sin) t + Real.sin t = 0) ∧
+    (exp (t • !![(0:ℝ), 1; 0, 0]) 0 1 = t ∧
+      deriv (deriv fun u : ℝ => u) t = 0) ∧
     (exp (t • !![(0:ℝ), 1; 1, 0]) 0 1 = Real.sinh t ∧
       deriv (deriv Real.sinh) t - Real.sinh t = 0) := by
   refine ⟨⟨?_, jacobi_sphere t⟩, ⟨?_, jacobi_plane t⟩, ⟨?_, jacobi_hyperbolic t⟩⟩

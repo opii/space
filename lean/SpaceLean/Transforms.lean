@@ -602,7 +602,8 @@ theorem summable_shift (x : ℕ → ℝ) (z : ℝ) (hz : z ≠ 0) (hx : Summable
   rw [pow_succ]; field_simp
 
 /-- **The advance rule**: `Z[x_{n+1}](z) = z X(z) - z x₀`. -/
-theorem ztransform_shift (x : ℕ → ℝ) (z : ℝ) (hz : z ≠ 0) (hx : Summable fun n => x n / z ^ n) :
+theorem ztransform_shift (x : ℕ → ℝ) (z : ℝ) (hz : z ≠ 0)
+    (hx : Summable fun n => x n / z ^ n) :
     ztransform (fun n => x (n + 1)) z = z * ztransform x z - z * x 0 := by
   unfold ztransform
   rw [hx.tsum_eq_zero_add]

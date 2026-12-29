@@ -120,7 +120,8 @@ theorem chi_hexagon :
 /-- **Dyck's relation.** Three projective planes, `a a b b c c`, and a torus with one projective
 plane, `a b a⁻¹ b⁻¹ c c`, have the same Euler characteristic `-1`, and neither is orientable. -/
 theorem dyck :
-    chi [s 0, s 0, s 1, s 1, s 2, s 2] = -1 ∧ chi [s 0, s 1, s' 0, s' 1, s 2, s 2] = -1
+    chi [s 0, s 0, s 1, s 1, s 2, s 2] = -1
+      ∧ chi [s 0, s 1, s' 0, s' 1, s 2, s 2] = -1
       ∧ orientable [s 0, s 0, s 1, s 1, s 2, s 2] = false
       ∧ orientable [s 0, s 1, s' 0, s' 1, s 2, s 2] = false := by
   decide
@@ -176,20 +177,24 @@ theorem klein4_period (x y : ℝ) : klein4 x (y + 2 * π) = klein4 x y := by
 
 /-- **A planar map has few edges.** From Euler's formula `V - E + F = 2` and three or more sides
 on every face, `3F ≤ 2E`. -/
-theorem edge_bound {V E F : ℤ} (euler : V - E + F = 2) (faces : 3 * F ≤ 2 * E) : E ≤ 3 * V - 6 := by
+theorem edge_bound {V E F : ℤ} (euler : V - E + F = 2)
+    (faces : 3 * F ≤ 2 * E) : E ≤ 3 * V - 6 := by
   omega
 
 /-- On a surface with the Euler characteristic `χ` the same count gives `E ≤ 3V - 3χ`. The
 hypothesis is `χ ≤ V - E + F`: equality holds when every face is a disc, and faces that are not
 discs only make the count larger. -/
-theorem edge_bound_surface {V E F χ : ℤ} (euler : χ ≤ V - E + F) (faces : 3 * F ≤ 2 * E) :
+theorem edge_bound_surface {V E F χ : ℤ} (euler : χ ≤ V - E + F)
+    (faces : 3 * F ≤ 2 * E) :
     E ≤ 3 * V - 3 * χ := by
   omega
 
 /-- **A country with at most five neighbours.** A finite graph with `2E ≤ 6V - 12` has a vertex of
 degree at most five. -/
-theorem exists_degree_le_five {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (h : 2 * G.edgeFinset.card + 12 ≤ 6 * Fintype.card V) : ∃ v, G.degree v ≤ 5 := by
+theorem exists_degree_le_five {V : Type*} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj]
+    (h : 2 * G.edgeFinset.card + 12 ≤ 6 * Fintype.card V) :
+    ∃ v, G.degree v ≤ 5 := by
   by_contra hcon
   push Not at hcon
   have hsum : ∑ v, G.degree v = 2 * G.edgeFinset.card := G.sum_degrees_eq_twice_card_edges
@@ -207,13 +212,15 @@ def heawood (ε : ℕ) : ℕ := (7 + Nat.sqrt (1 + 24 * ε)) / 2
 /-- The sphere, the projective plane, the torus and the Klein bottle, the surfaces with
 `χ = -1, …, -6`. -/
 theorem heawood_table :
-    [heawood 0, heawood 1, heawood 2, heawood 3, heawood 4, heawood 5, heawood 6, heawood 7,
+    [heawood 0, heawood 1, heawood 2, heawood 3,
+      heawood 4, heawood 5, heawood 6, heawood 7,
       heawood 8] = [4, 6, 7, 7, 8, 9, 9, 10, 10] := by
   norm_num [heawood]
 
 /-- **What the number means.** For `n ≥ 3`, `n` countries that all touch one another pass the
 edge count `n(n - 1)/2 ≤ 3n - 3χ` on a surface with `χ = 2 - ε` exactly when `n ≤ heawood ε`. -/
-theorem heawood_spec (ε n : ℕ) (hn : 3 ≤ n) : n ≤ heawood ε ↔ n * n + 12 ≤ 7 * n + 6 * ε := by
+theorem heawood_spec (ε n : ℕ) (hn : 3 ≤ n) :
+    n ≤ heawood ε ↔ n * n + 12 ≤ 7 * n + 6 * ε := by
   unfold heawood
   rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 2)]
   rcases Nat.lt_or_ge n 4 with h3 | h4
@@ -246,7 +253,8 @@ def hexColour (a b : ℤ) : ℤ := (a + 3 * b) % 7
 /-- **Seven countries that all touch.** A hexagon and its six neighbours have seven different
 colours: every country of the map touches the six others. -/
 theorem seven_colours (a b : ℤ) :
-    (([(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)] : List (ℤ × ℤ)).map
+    (([(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)]
+        : List (ℤ × ℤ)).map
       fun d => hexColour (a + d.1) (b + d.2)).Nodup := by
   simp only [List.map_cons, List.map_nil, List.nodup_cons, List.mem_cons, List.not_mem_nil,
     List.nodup_nil, hexColour, or_false, not_or, and_true, not_false_eq_true]
@@ -255,7 +263,8 @@ theorem seven_colours (a b : ℤ) :
 /-- The colouring has the periods `(3, -1)` and `(1, 2)`: it lives on the torus that is the plane
 modulo these two translations, a torus of seven hexagons. -/
 theorem seven_colours_periods (a b : ℤ) :
-    hexColour (a + 3) (b - 1) = hexColour a b ∧ hexColour (a + 1) (b + 2) = hexColour a b := by
+    hexColour (a + 3) (b - 1) = hexColour a b ∧
+    hexColour (a + 1) (b + 2) = hexColour a b := by
   unfold hexColour
   omega
 

@@ -43,7 +43,8 @@ namespace Hamilton
 /-- **The Legendre transform of the kinetic energy.** The greatest value of `p v - m v² / 2` over
 all velocities `v` is `p² / (2 m)`, taken at `v = p / m`. -/
 theorem legendre_kinetic {m : ℝ} (hm : 0 < m) (p : ℝ) :
-    IsGreatest (Set.range fun v : ℝ => p * v - m * v ^ 2 / 2) (p ^ 2 / (2 * m)) := by
+    IsGreatest (Set.range fun v : ℝ => p * v - m * v ^ 2 / 2)
+      (p ^ 2 / (2 * m)) := by
   constructor
   · refine ⟨p / m, ?_⟩
     simp only
@@ -86,8 +87,8 @@ theorem legendre_relativistic {m c v : ℝ} (hc : 0 < c) (hv : |v| < c) :
 
 /-- **The algebra of Liouville's theorem.** If `M' = J S M` with `S` symmetric, the derivative of
 `Mᵀ J M`, which is `M'ᵀ J M + Mᵀ J M'`, vanishes: the two terms are `Mᵀ S M` and `-Mᵀ S M`. -/
-theorem symplectic_derivative {l R : Type*} [DecidableEq l] [Fintype l] [CommRing R]
-    (M S : Matrix (l ⊕ l) (l ⊕ l) R) (hS : Sᵀ = S) :
+theorem symplectic_derivative {l R : Type*} [DecidableEq l] [Fintype l]
+    [CommRing R] (M S : Matrix (l ⊕ l) (l ⊕ l) R) (hS : Sᵀ = S) :
     (J l R * S * M)ᵀ * J l R * M + Mᵀ * J l R * (J l R * S * M) = 0 := by
   have h1 : (J l R * S * M)ᵀ = -(Mᵀ * S * J l R) := by
     rw [transpose_mul, transpose_mul, hS, J_transpose]
@@ -116,7 +117,8 @@ theorem hamiltonian_trace_zero {l : Type*} [DecidableEq l] [Fintype l]
 def J₂ : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 0]
 
 /-- **In the plane, symplectic means area-preserving**: `Mᵀ J M = (det M) J` for every matrix. -/
-theorem plane_symplectic (M : Matrix (Fin 2) (Fin 2) ℝ) : Mᵀ * J₂ * M = M.det • J₂ := by
+theorem plane_symplectic (M : Matrix (Fin 2) (Fin 2) ℝ) :
+    Mᵀ * J₂ * M = M.det • J₂ := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [J₂, Matrix.mul_apply, Fin.sum_univ_two, Matrix.det_fin_two] <;> ring
@@ -154,7 +156,8 @@ section Bracket
 variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 
 /-- The bracket `∂f/∂q ∂g/∂p - ∂f/∂p ∂g/∂q` of two derivations `Dq`, `Dp` of a commutative ring. -/
-def bracket (Dq Dp : Derivation R A A) (f g : A) : A := Dq f * Dp g - Dp f * Dq g
+def bracket (Dq Dp : Derivation R A A) (f g : A) : A :=
+  Dq f * Dp g - Dp f * Dq g
 
 variable (Dq Dp : Derivation R A A)
 
@@ -194,7 +197,8 @@ end Bracket
 /-- **The canonical bracket** `{q, p} = 1`, for polynomials in the two variables `q = X 0` and
 `p = X 1` with their partial derivatives. -/
 theorem canonical_bracket :
-    bracket (MvPolynomial.pderiv (0 : Fin 2)) (MvPolynomial.pderiv (1 : Fin 2))
+    bracket (MvPolynomial.pderiv (0 : Fin 2))
+      (MvPolynomial.pderiv (1 : Fin 2))
       (MvPolynomial.X 0 : MvPolynomial (Fin 2) ℝ) (MvPolynomial.X 1) = 1 := by
   simp [bracket, MvPolynomial.pderiv_X]
 
@@ -202,8 +206,10 @@ theorem canonical_bracket :
 
 /-- With `q = √(2 I / (m ω)) sin φ` and `p = √(2 I m ω) cos φ` the energy of the oscillator
 `p² / (2 m) + m ω² q² / 2` is `ω I`: it does not contain the angle `φ`. -/
-theorem action_angle_energy {m ω I : ℝ} (hm : 0 < m) (hω : 0 < ω) (hI : 0 ≤ I) (φ : ℝ) :
-    (√(2 * I * m * ω) * cos φ) ^ 2 / (2 * m) + m * ω ^ 2 * (√(2 * I / (m * ω)) * sin φ) ^ 2 / 2
+theorem action_angle_energy {m ω I : ℝ} (hm : 0 < m) (hω : 0 < ω) (hI : 0 ≤ I)
+    (φ : ℝ) :
+    (√(2 * I * m * ω) * cos φ) ^ 2 / (2 * m)
+        + m * ω ^ 2 * (√(2 * I / (m * ω)) * sin φ) ^ 2 / 2
       = ω * I := by
   have h1 : √(2 * I * m * ω) ^ 2 = 2 * I * m * ω := Real.sq_sqrt (by positivity)
   have h2 : √(2 * I / (m * ω)) ^ 2 = 2 * I / (m * ω) := Real.sq_sqrt (by positivity)
@@ -238,7 +244,8 @@ theorem commutator_jacobi {A : Type*} [Ring A] (a b c : A) :
 /-- **No matrices.** Square matrices `Q`, `P` cannot satisfy `Q P - P Q = c · 1` with `c ≠ 0`:
 the trace of a commutator is zero, and the trace of `c · 1` is `c n`. -/
 theorem ccr_no_matrices {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
-    (Q P : Matrix n n ℂ) {c : ℂ} (h : Q * P - P * Q = c • (1 : Matrix n n ℂ)) : c = 0 := by
+    (Q P : Matrix n n ℂ) {c : ℂ}
+    (h : Q * P - P * Q = c • (1 : Matrix n n ℂ)) : c = 0 := by
   have t := congrArg trace h
   rw [trace_sub, trace_mul_comm, sub_self, trace_smul, trace_one, smul_eq_mul] at t
   have hn : (Fintype.card n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
@@ -247,8 +254,9 @@ theorem ccr_no_matrices {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
   · exact absurd h0 hn
 
 /-- If `Q P - P Q = c` and `c` commutes with `Q`, then `Qⁿ⁺¹ P - P Qⁿ⁺¹ = (n + 1) Qⁿ c`. -/
-theorem ccr_power {A : Type*} [Ring A] {Q P c : A} (h : Q * P - P * Q = c) (hc : c * Q = Q * c)
-    (n : ℕ) : Q ^ (n + 1) * P - P * Q ^ (n + 1) = (n + 1) • (Q ^ n * c) := by
+theorem ccr_power {A : Type*} [Ring A] {Q P c : A} (h : Q * P - P * Q = c)
+    (hc : c * Q = Q * c) (n : ℕ) :
+    Q ^ (n + 1) * P - P * Q ^ (n + 1) = (n + 1) • (Q ^ n * c) := by
   induction n with
   | zero => simpa using h
   | succ k ih =>
@@ -268,7 +276,8 @@ theorem ccr_power {A : Type*} [Ring A] {Q P c : A} (h : Q * P - P * Q = c) (hc :
 satisfy `Q P - P Q = 1`. By `ccr_power` the norm of `(n + 1) Qⁿ` is at most `2 ‖Qⁿ‖ ‖Q‖ ‖P‖`, so
 either some power of `Q` vanishes, and then all lower ones do, or `n + 1 ≤ 2 ‖Q‖ ‖P‖` for every
 `n`. -/
-theorem no_bounded_ccr {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] [Nontrivial A] (Q P : A) :
+theorem no_bounded_ccr {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
+    [Nontrivial A] (Q P : A) :
     Q * P - P * Q ≠ 1 := by
   intro h
   have key : ∀ n : ℕ, Q ^ (n + 1) * P - P * Q ^ (n + 1) = ((n : ℝ) + 1) • Q ^ n := by
@@ -314,8 +323,10 @@ theorem no_bounded_ccr {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] [Nontriv
 
 /-- **Schrödinger's operators.** With `Q` the multiplication by `x` and `P = -iħ d/dx`, the
 commutator applied to a differentiable `f` is `Q P f - P Q f = iħ f`. -/
-theorem ccr_schrodinger {f : ℝ → ℂ} {f' : ℂ} {x : ℝ} (ħ : ℝ) (hf : HasDerivAt f f' x) :
-    (x : ℂ) * (-(Complex.I * ħ) * f') - -(Complex.I * ħ) * deriv (fun y : ℝ => (y : ℂ) * f y) x
+theorem ccr_schrodinger {f : ℝ → ℂ} {f' : ℂ} {x : ℝ} (ħ : ℝ)
+    (hf : HasDerivAt f f' x) :
+    (x : ℂ) * (-(Complex.I * ħ) * f')
+        - -(Complex.I * ħ) * deriv (fun y : ℝ => (y : ℂ) * f y) x
       = Complex.I * ħ * f x := by
   have h1 : HasDerivAt (fun y : ℝ => (y : ℂ)) 1 x := by
     simpa using (hasDerivAt_id x).ofReal_comp
@@ -326,9 +337,10 @@ theorem ccr_schrodinger {f : ℝ → ℂ} {f' : ℂ} {x : ℝ} (ħ : ℝ) (hf : 
 /-- **Robertson's inequality.** For symmetric operators `A`, `B` and any state `ψ`, the mean of
 the commutator is at most `2 ‖A ψ‖ ‖B ψ‖`: the Cauchy–Schwarz inequality, used twice. With
 `A - ⟨A⟩` and `B - ⟨B⟩` in place of `A` and `B` it is the uncertainty relation. -/
-theorem robertson {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (A B : E →ₗ[ℂ] E)
-    (hA : ∀ x y, inner ℂ (A x) y = inner ℂ x (A y)) (hB : ∀ x y, inner ℂ (B x) y = inner ℂ x (B y))
-    (ψ : E) : ‖inner ℂ ψ (A (B ψ) - B (A ψ))‖ ≤ 2 * ‖A ψ‖ * ‖B ψ‖ := by
+theorem robertson {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    (A B : E →ₗ[ℂ] E) (hA : ∀ x y, inner ℂ (A x) y = inner ℂ x (A y))
+    (hB : ∀ x y, inner ℂ (B x) y = inner ℂ x (B y)) (ψ : E) :
+    ‖inner ℂ ψ (A (B ψ) - B (A ψ))‖ ≤ 2 * ‖A ψ‖ * ‖B ψ‖ := by
   have e1 : inner ℂ ψ (A (B ψ)) = inner ℂ (A ψ) (B ψ) := (hA ψ (B ψ)).symm
   have e2 : inner ℂ ψ (B (A ψ)) = inner ℂ (B ψ) (A ψ) := (hB ψ (A ψ)).symm
   rw [inner_sub_right, e1, e2]
@@ -341,8 +353,8 @@ theorem robertson {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (
 /-- **Quadratic polynomials quantize exactly.** With `Q P - P Q = c` central, the commutators of
 `Q²`, `P²` and `Q P + P Q` (twice the symmetric product) are `c` times the operators of their
 Poisson brackets: `{q², p²} = 4 q p`, `{q², q p} = 2 q²`, `{q p, p²} = 2 p²`. -/
-theorem quadratic_exact {A : Type*} [Ring A] {Q P c : A} (h : Q * P - P * Q = c)
-    (hQ : c * Q = Q * c) (hP : c * P = P * c) :
+theorem quadratic_exact {A : Type*} [Ring A] {Q P c : A}
+    (h : Q * P - P * Q = c) (hQ : c * Q = Q * c) (hP : c * P = P * c) :
     Q ^ 2 * P ^ 2 - P ^ 2 * Q ^ 2 = 2 • (c * (Q * P + P * Q))
       ∧ Q ^ 2 * (Q * P + P * Q) - (Q * P + P * Q) * Q ^ 2 = 4 • (c * Q ^ 2)
       ∧ (Q * P + P * Q) * P ^ 2 - P ^ 2 * (Q * P + P * Q) = 4 • (c * P ^ 2) := by

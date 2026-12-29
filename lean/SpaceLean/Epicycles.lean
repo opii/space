@@ -53,7 +53,8 @@ noncomputable def circleNor (r φ : ℝ) : Fin 3 → ℝ := ![sinh r, cosh r * c
 
 /-- The horocycle through `(1, 0, 0)` whose centre is the end of the light ray `(1, 0, -1)`, by
 its arc length `u`. -/
-noncomputable def horoPt (u : ℝ) : Fin 3 → ℝ := ![1 + u ^ 2 / 2, u, -(u ^ 2 / 2)]
+noncomputable def horoPt (u : ℝ) : Fin 3 → ℝ :=
+  ![1 + u ^ 2 / 2, u, -(u ^ 2 / 2)]
 
 /-- Its unit tangent ... -/
 noncomputable def horoTan (u : ℝ) : Fin 3 → ℝ := ![u, 1, -u]
@@ -77,7 +78,8 @@ noncomputable def horoRot (u : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
 
 /-- The matrix of the frame equations `P' = T`, `T' = P - κ N`, `N' = κ T` of a curve of
 geodesic curvature `κ` in the hyperbolic plane. -/
-def frenet (κ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ := !![0, 1, 0; 1, 0, -κ; 0, κ, 0]
+def frenet (κ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![0, 1, 0; 1, 0, -κ; 0, κ, 0]
 
 /-- The sphere of radius `r` about `(1, 0, 0, 0)` in `H³`, by the unit direction `n`. -/
 noncomputable def spherePt (r : ℝ) (n : Fin 3 → ℝ) : Fin 4 → ℝ :=
@@ -134,9 +136,11 @@ theorem lineMirror_level (u w x : Fin 3 → ℝ) (hu : mink u w = 0) :
 images of each other in a line of the pencil: the line whose unit normal is their normalized
 difference. With `lineMirror_level`: the epicycle of the pencil with the pole `w` through `x` is
 the plane section `⟪y, w⟫ = ⟪x, w⟫` of the hyperboloid. -/
-theorem level_mirror (w x y : Fin 3 → ℝ) (hx : mink x x = -1) (hy : mink y y = -1)
-    (ex : 0 < x 0) (ey : 0 < y 0) (hne : x ≠ y) (h : mink x w = mink y w) :
-    mink (unitNormal (y - x)) (unitNormal (y - x)) = 1 ∧ mink (unitNormal (y - x)) w = 0 ∧
+theorem level_mirror (w x y : Fin 3 → ℝ) (hx : mink x x = -1)
+    (hy : mink y y = -1) (ex : 0 < x 0) (ey : 0 < y 0) (hne : x ≠ y)
+    (h : mink x w = mink y w) :
+    mink (unitNormal (y - x)) (unitNormal (y - x)) = 1 ∧
+      mink (unitNormal (y - x)) w = 0 ∧
       lineMirror (unitNormal (y - x)) x = y := by
   have hx' : mink x x = -(1 : ℝ) ^ 2 := by rw [hx]; norm_num
   have hy' : mink y y = -(1 : ℝ) ^ 2 := by rw [hy]; norm_num
@@ -214,7 +218,8 @@ theorem mirror_circle (r α φ : ℝ) :
 
 /-- The mirror of the parabolic pencil with the parameter `t` carries the point of the horocycle
 at the arc length `u` to the point at `2t - u`. -/
-theorem mirror_horo (t u : ℝ) : lineMirror ![t, 1, -t] (horoPt u) = horoPt (2 * t - u) := by
+theorem mirror_horo (t u : ℝ) :
+    lineMirror ![t, 1, -t] (horoPt u) = horoPt (2 * t - u) := by
   refine vec3_ext ?_ ?_ ?_ <;> coords <;> ring
 
 /-- The mirror in the perpendicular of the base at the distance `a` carries the point of the
@@ -455,7 +460,8 @@ theorem equi_tangent_chord {d a c β : ℝ} (hd : 0 ≤ d) (hc : 0 < c) (hβ₀ 
 
 /-- On a horocycle the angle is the complement of Lobachevsky's angle of parallelism of half the
 chord: the axes at the two ends and the bisector of the chord are parallel. -/
-theorem horo_chord_lobachevsky (c : ℝ) : sin (π / 2 - lobachevsky (c / 2)) = tanh (c / 2) := by
+theorem horo_chord_lobachevsky (c : ℝ) :
+    sin (π / 2 - lobachevsky (c / 2)) = tanh (c / 2) := by
   rw [sin_pi_div_two_sub, cos_lobachevsky]
 
 /-- All kinds at once. The plane section of the hyperboloid through `(1, 0, 0)` with the pole
@@ -476,12 +482,14 @@ theorem section_tangent_chord_id (κ : ℝ) (Q : Fin 3 → ℝ) (hQ : mink Q Q =
 
 /-- ... so the chord from `(1, 0, 0)` to `Q`, of length `c`, meets the tangent under the angle
 `β` with `sin β = κ tanh (c/2)`. -/
-theorem section_tangent_chord {κ c β : ℝ} {Q : Fin 3 → ℝ} (hκ : 0 ≤ κ) (hc : 0 < c)
-    (hβ₀ : 0 ≤ β) (hβπ : β ≤ π) (hQ : mink Q Q = -1)
+theorem section_tangent_chord {κ c β : ℝ} {Q : Fin 3 → ℝ} (hκ : 0 ≤ κ)
+    (hc : 0 < c) (hβ₀ : 0 ≤ β) (hβπ : β ≤ π) (hQ : mink Q Q = -1)
     (hlevel : mink Q ![κ, 0, -1] = mink ![1, 0, 0] ![κ, 0, -1])
-    (hdist : -mink ![1, 0, 0] Q = cosh c) (hangle : cos β = mink ![0, 1, 0] Q / sinh c) :
+    (hdist : -mink ![1, 0, 0] Q = cosh c)
+    (hangle : cos β = mink ![0, 1, 0] Q / sinh c) :
     sin β = κ * tanh (c / 2) :=
-  tangent_chord_law hc hκ hβ₀ hβπ hdist hangle (section_tangent_chord_id κ Q hQ hlevel)
+  tangent_chord_law hc hκ hβ₀ hβπ hdist hangle
+    (section_tangent_chord_id κ Q hQ hlevel)
 
 /-! ## The moving frame: constant geodesic curvature
 
@@ -561,7 +569,8 @@ theorem horo_frame (u : ℝ) :
 /-- The frame equations of the horocycle, in its arc length: `P' = T`, `T' = P - N`, `N' = T`.
 The geodesic curvature is `1`. -/
 theorem horo_frenet (u : ℝ) :
-    HasDerivAt horoPt (horoTan u) u ∧ HasDerivAt horoTan (horoPt u - horoNor u) u ∧
+    HasDerivAt horoPt (horoTan u) u ∧
+    HasDerivAt horoTan (horoPt u - horoNor u) u ∧
     HasDerivAt horoNor (horoTan u) u := by
   refine ⟨hasDerivAt_vec3 ?_ ?_ ?_, hasDerivAt_vec3 ?_ ?_ ?_, hasDerivAt_vec3 ?_ ?_ ?_⟩
   · show HasDerivAt (fun s : ℝ => 1 + s ^ 2 / 2) u u

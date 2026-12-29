@@ -40,8 +40,10 @@ variable {n : Type*} [Fintype n]
 `-ω sin(ω t) a`, the acceleration `-ω² cos(ω t) a`, and solves `M q'' + K q = 0`. -/
 theorem mode_solves (M K : Matrix n n ℝ) (a : n → ℝ) (ω : ℝ)
     (h : K *ᵥ a = (ω ^ 2) • (M *ᵥ a)) (t : ℝ) :
-    HasDerivAt (fun s : ℝ => Real.cos (ω * s) • a) ((-(ω * Real.sin (ω * t))) • a) t ∧
-    HasDerivAt (fun s : ℝ => (-(ω * Real.sin (ω * s))) • a) ((-(ω ^ 2 * Real.cos (ω * t))) • a) t ∧
+    HasDerivAt (fun s : ℝ => Real.cos (ω * s) • a)
+      ((-(ω * Real.sin (ω * t))) • a) t ∧
+    HasDerivAt (fun s : ℝ => (-(ω * Real.sin (ω * s))) • a)
+      ((-(ω ^ 2 * Real.cos (ω * t))) • a) t ∧
     M *ᵥ ((-(ω ^ 2 * Real.cos (ω * t))) • a) + K *ᵥ (Real.cos (ω * t) • a) = 0 := by
   have hlin : HasDerivAt (fun s : ℝ => ω * s) ω t := by
     simpa using (hasDerivAt_id t).const_mul ω

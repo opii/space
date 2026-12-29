@@ -532,7 +532,8 @@ theorem S_r_tt_deriv (c rs : ℝ) {r : ℝ} (hr : r ≠ 0) :
 `Γ^t_tr = -Γ^r_rr = A' / (2A)`. -/
 theorem schw_riemann_rtrt (c rs : ℝ) {r : ℝ} (hr : r ≠ 0) (hA : A rs r ≠ 0) :
     deriv (S_r_tt c rs) r
-        + S_r_tt c rs r * (-(rs / r ^ 2 / (2 * A rs r)) - rs / r ^ 2 / (2 * A rs r))
+        + S_r_tt c rs r
+          * (-(rs / r ^ 2 / (2 * A rs r)) - rs / r ^ 2 / (2 * A rs r))
       = -(c ^ 2 * rs * A rs r / r ^ 3) := by
   rw [(S_r_tt_deriv c rs hr).deriv]
   simp only [S_r_tt]

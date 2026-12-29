@@ -33,7 +33,8 @@ namespace Transport
 /-- Two point reflections (Mathlib's `Equiv.pointReflection`) in an additive group: first at `a`,
 then at `b`. The result is the translation by `2 (b - a)`. -/
 theorem pointRefl_comp {G : Type*} [AddCommGroup G] (a b x : G) :
-    Equiv.pointReflection b (Equiv.pointReflection a x) = x + 2 • (b - a) := by
+    Equiv.pointReflection b (Equiv.pointReflection a x)
+      = x + 2 • (b - a) := by
   simp only [Equiv.pointReflection_apply, vsub_eq_sub, vadd_eq_add, two_nsmul]
   abel
 

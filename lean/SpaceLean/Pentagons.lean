@@ -18,5 +18,6 @@ theorem twelve_pentagons (V E F p h : ℕ)
   omega
 
 /-- The soccer ball: `12` pentagons and `20` hexagons give `60` corners and `90` edges. -/
-example : 60 + (12 + 20) = 90 + 2 ∧ 2 * 90 = 5 * 12 + 6 * 20 ∧ 3 * 60 = 2 * 90 := by
+example :
+    60 + (12 + 20) = 90 + 2 ∧ 2 * 90 = 5 * 12 + 6 * 20 ∧ 3 * 60 = 2 * 90 := by
   decide

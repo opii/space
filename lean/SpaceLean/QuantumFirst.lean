@@ -65,7 +65,8 @@ theorem mirror_eq_self_iff (u x : E) (hu : u ≠ 0) : mirror u x = x ↔ ⟪u, x
 theorem mirror_comm_sub (u v x : E) :
     mirror u (mirror v x) - mirror v (mirror u x)
       = (4 * ⟪u, v⟫) • (⟪v, x⟫ • u - ⟪u, x⟫ • v) := by
-  simp only [mirror, inner_sub_right, real_inner_smul_right, real_inner_comm u v]
+  simp only [mirror, inner_sub_right,
+    real_inner_smul_right, real_inner_comm u v]
   module
 
 /-- Perpendicular mirrors commute ... -/
@@ -76,7 +77,8 @@ theorem mirror_comm (u v x : E) (h : ⟪u, v⟫ = 0) :
 
 /-- ... and two different mirrors commute only if they are perpendicular: perpendicularity is a
 property of the group of mirrors (Hjelmslev, Bachmann). -/
-theorem mirror_comm_iff (u v : E) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (h1 : u ≠ v) (h2 : u ≠ -v) :
+theorem mirror_comm_iff (u v : E) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (h1 : u ≠ v)
+    (h2 : u ≠ -v) :
     (∀ x, mirror u (mirror v x) = mirror v (mirror u x)) ↔ ⟪u, v⟫ = 0 := by
   refine ⟨fun h => ?_, fun h x => mirror_comm u v x h⟩
   by_contra hne
@@ -112,8 +114,10 @@ theorem mirror_mirror_normal (u v : E) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (h 
 
 /-- The codimension ladder: `k` pairwise perpendicular mirrors have a common fixed subspace of
 dimension `n - k`. For `k = n` only a point is left. -/
-theorem ladder_finrank [FiniteDimensional ℝ E] {k : ℕ} (v : Fin k → E) (hv : Orthonormal ℝ v) :
-    Module.finrank ℝ (Submodule.span ℝ (Set.range v))ᗮ = Module.finrank ℝ E - k := by
+theorem ladder_finrank [FiniteDimensional ℝ E] {k : ℕ} (v : Fin k → E)
+    (hv : Orthonormal ℝ v) :
+    Module.finrank ℝ (Submodule.span ℝ (Set.range v))ᗮ
+      = Module.finrank ℝ E - k := by
   have h := Submodule.finrank_add_finrank_orthogonal (Submodule.span ℝ (Set.range v))
   rw [finrank_span_eq_card hv.linearIndependent, Fintype.card_fin] at h
   omega
@@ -187,7 +191,8 @@ theorem coordMirrors_eq_self_iff (s : Finset (Fin n)) (x : Fin n → ℝ) :
 
 /-- All `n` mirrors together are the point mirror `x ↦ -x`: the point is the intersection of `n`
 commuting mirrors. -/
-theorem coordMirrors_univ (x : Fin n → ℝ) : coordMirrors Finset.univ x = -x := by
+theorem coordMirrors_univ (x : Fin n → ℝ) :
+    coordMirrors Finset.univ x = -x := by
   ext j
   simp [coordMirrors]
 
@@ -339,7 +344,8 @@ theorem tidal_sectional (κ : ℝ) :
   simp [tidal, plane, e]
 
 /-- The vacuum: the Ricci tensor `Ric(u, w) = Σᵢ Rm(u, eᵢ, eᵢ, w)` vanishes. -/
-theorem tidal_ricci (κ : ℝ) (u w : Fin 4 → ℝ) : ∑ i, tidal κ u (e i) (e i) w = 0 := by
+theorem tidal_ricci (κ : ℝ) (u w : Fin 4 → ℝ) :
+    ∑ i, tidal κ u (e i) (e i) w = 0 := by
   simp [Fin.sum_univ_four, tidal, plane, e]
   ring
 
@@ -546,8 +552,8 @@ theorem probe_radius (hG : 0 < G) (hħ : 0 < ħ) (hc : 0 < c) {ε : ℝ} (hε : 
 
 /-- ... which is larger than `ε` itself as soon as `ε < ℓ_P`: the ε-ball is inside its own
 horizon. -/
-theorem self_horizon (hG : 0 < G) (hħ : 0 < ħ) (hc : 0 < c) {ε : ℝ} (hε : 0 < ε)
-    (h : ε < planckLength ħ G c) : ε < G * (ħ / (ε * c)) / c ^ 2 := by
+theorem self_horizon (hG : 0 < G) (hħ : 0 < ħ) (hc : 0 < c) {ε : ℝ}
+    (hε : 0 < ε) (h : ε < planckLength ħ G c) : ε < G * (ħ / (ε * c)) / c ^ 2 := by
   rw [probe_radius ħ G c hG hħ hc hε, lt_div_iff₀ hε]
   nlinarith
 

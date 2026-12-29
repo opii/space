@@ -45,7 +45,8 @@ namespace GaussBonnet
 /-- The metric `(dx² + dy²) / y²` of the half-plane has the curvature `-1`, by the formula of a
 conformal metric of RP `conformal-curvature`. -/
 theorem halfplane_curvature (y : ℝ) (hy : y ≠ 0) :
-    ForceCurvature.gaussCurvConformal (1 / y ^ 2) 0 (-2 / y ^ 3) 0 (6 / y ^ 4) = -1 := by
+    ForceCurvature.gaussCurvConformal (1 / y ^ 2) 0 (-2 / y ^ 3) 0 (6 / y ^ 4)
+      = -1 := by
   unfold ForceCurvature.gaussCurvConformal
   field_simp
   ring
@@ -159,7 +160,8 @@ theorem lune_area (R α : ℝ) :
 the triangle and its antipodal triangle three times instead of once. Hence the area `A` of the
 triangle is `R²` times the excess of its angles. -/
 theorem girard {R A α β γ : ℝ}
-    (h : 2 * (2 * α * R ^ 2) + 2 * (2 * β * R ^ 2) + 2 * (2 * γ * R ^ 2) = 4 * π * R ^ 2 + 4 * A) :
+    (h : 2 * (2 * α * R ^ 2) + 2 * (2 * β * R ^ 2) + 2 * (2 * γ * R ^ 2)
+      = 4 * π * R ^ 2 + 4 * A) :
     A = R ^ 2 * (α + β + γ - π) := by
   linarith
 
@@ -171,7 +173,8 @@ theorem octant (R : ℝ) : R ^ 2 * (π / 2 + π / 2 + π / 2 - π) = 4 * π * R 
 
 /-- **A geodesic polygon.** If the curvature `C` inside and the exterior angles `π - α i` of a
 polygon with `n` geodesic sides add up to `2π`, its interior angles add up to `(n - 2) π + C`. -/
-theorem polygon_angle_sum {n : ℕ} (α : Fin n → ℝ) (C : ℝ) (h : C + ∑ i, (π - α i) = 2 * π) :
+theorem polygon_angle_sum {n : ℕ} (α : Fin n → ℝ) (C : ℝ)
+    (h : C + ∑ i, (π - α i) = 2 * π) :
     ∑ i, α i = (n - 2) * π + C := by
   rw [Finset.sum_sub_distrib] at h
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h
@@ -213,7 +216,8 @@ theorem triangle_237 : π - π / 2 - π / 3 - π / 7 = π / 42 := by
 /-- **Hurwitz's number.** A closed surface of the genus `g` and the curvature `-1` has the area
 `4π (g - 1)`; two triangles `(2, 3, 7)`, the smallest tile of a group of motions that keep the
 orientation, fit into it `84 (g - 1)` times. -/
-theorem hurwitz_count (g : ℝ) : 4 * π * (g - 1) / (2 * (π / 42)) = 84 * (g - 1) := by
+theorem hurwitz_count (g : ℝ) :
+    4 * π * (g - 1) / (2 * (π / 42)) = 84 * (g - 1) := by
   have := pi_pos.ne'
   field_simp
   ring
@@ -328,8 +332,9 @@ theorem paraboloid_cap : 2 * π * (1 - 1 / √2) + 2 * π * (1 / √2) = 2 * π 
 face obeys `C_f + Σ (π - α) = 2π`, the geodesic curvatures of the edges cancel in pairs, the faces
 have `2E` corners in all, and the angles add up to `S = 2π V` around the vertices. Then the total
 curvature `C` is `2π (V - E + F)`. -/
-theorem triangulation_count {V E F S C : ℝ} (faces : C + (π * (2 * E) - S) = 2 * π * F)
-    (vertices : S = 2 * π * V) : C = 2 * π * (V - E + F) := by
+theorem triangulation_count {V E F S C : ℝ}
+    (faces : C + (π * (2 * E) - S) = 2 * π * F) (vertices : S = 2 * π * V) :
+    C = 2 * π * (V - E + F) := by
   rw [vertices] at faces
   linarith
 
@@ -353,12 +358,14 @@ theorem torus_density {R r v : ℝ} (hr : 0 < r) (hR : r < R) :
   exact div_mul_cancel₀ _ h3
 
 /-- The total curvature of the torus is zero. -/
-theorem torus_total : ∫ _u in (0 : ℝ)..(2 * π), ∫ v in (0 : ℝ)..(2 * π), cos v = 0 := by
+theorem torus_total :
+    ∫ _u in (0 : ℝ)..(2 * π), ∫ v in (0 : ℝ)..(2 * π), cos v = 0 := by
   simp [integral_cos]
 
 /-- The outer half of the torus, `-π/2 ≤ v ≤ π/2`, carries the total curvature `4π`, as much as a
 sphere. -/
-theorem torus_outer : ∫ _u in (0 : ℝ)..(2 * π), ∫ v in (-(π / 2))..(π / 2), cos v = 4 * π := by
+theorem torus_outer :
+    ∫ _u in (0 : ℝ)..(2 * π), ∫ v in (-(π / 2))..(π / 2), cos v = 4 * π := by
   simp [integral_cos]
   ring
 

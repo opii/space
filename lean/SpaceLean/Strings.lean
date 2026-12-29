@@ -186,7 +186,8 @@ theorem quartic_chern (h : ℤ) :
 /-- The Chern classes of the quintic threefold in `ℂP⁴`:
 `(1 + h)⁵ = (1 + 5h)(1 + 10h² - 40h³)` up to `h⁴`, so `c₁ = 0` and `c₃ = -40h³`. -/
 theorem quintic_chern (h : ℤ) :
-    (1 + h) ^ 5 - (1 + 5 * h) * (1 + 10 * h ^ 2 - 40 * h ^ 3) = h ^ 4 * (h + 205) := by ring
+    (1 + h) ^ 5 - (1 + 5 * h) * (1 + 10 * h ^ 2 - 40 * h ^ 3)
+      = h ^ 4 * (h + 205) := by ring
 
 /-- The Euler characteristic of the quintic: `-40 · 5 = -200 = 2 (1 - 101)`; half of its size is
 the number of generations, `100`, and three generations need `|χ| = 6`. -/

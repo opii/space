@@ -32,7 +32,8 @@ namespace Molecule
 /-! ## A swap is a mirror -/
 
 /-- Swapping the two particles (the two rows) changes the sign of Slater's determinant. -/
-theorem slater_swap (a b c d : ℝ) : Matrix.det !![a, b; c, d] = -Matrix.det !![c, d; a, b] := by
+theorem slater_swap (a b c d : ℝ) :
+    Matrix.det !![a, b; c, d] = -Matrix.det !![c, d; a, b] := by
   rw [Matrix.det_fin_two_of, Matrix.det_fin_two_of]
   ring
 
@@ -63,14 +64,17 @@ theorem count_two (d : ℚ) : d ^ 2 = d * (d + 1) / 2 + d * (d - 1) / 2 := by ri
 /-- Three particles in `d` orbitals: besides the symmetric and the antisymmetric states there are
 `2 d (d² - 1)/3` states of mixed symmetry. -/
 theorem count_three (d : ℚ) :
-    d ^ 3 = d * (d + 1) * (d + 2) / 6 + d * (d - 1) * (d - 2) / 6 + 2 * (d * (d ^ 2 - 1) / 3) := by
+    d ^ 3 = d * (d + 1) * (d + 2) / 6
+      + d * (d - 1) * (d - 2) / 6 + 2 * (d * (d ^ 2 - 1) / 3) := by
   ring
 
 /-- The exchange term `2c²`, `c = ⟨1|x|2⟩`: it separates the antisymmetric from the symmetric
 state, and the mean of the two is the value for distinguishable particles. -/
 theorem exchange_gap (a b m₁ m₂ c : ℝ) :
-    (a + b - 2 * m₁ * m₂ + 2 * c ^ 2) - (a + b - 2 * m₁ * m₂ - 2 * c ^ 2) = 4 * c ^ 2 ∧
-    ((a + b - 2 * m₁ * m₂ + 2 * c ^ 2) + (a + b - 2 * m₁ * m₂ - 2 * c ^ 2)) / 2
+    (a + b - 2 * m₁ * m₂ + 2 * c ^ 2) - (a + b - 2 * m₁ * m₂ - 2 * c ^ 2)
+      = 4 * c ^ 2 ∧
+    ((a + b - 2 * m₁ * m₂ + 2 * c ^ 2)
+        + (a + b - 2 * m₁ * m₂ - 2 * c ^ 2)) / 2
       = a + b - 2 * m₁ * m₂ := by
   constructor <;> ring
 
@@ -79,7 +83,8 @@ theorem exchange_gap (a b m₁ m₂ c : ℝ) :
 /-- The Ritz method in the plane of two equal orbitals: diagonal entries `h`, off-diagonal entry
 `b`, overlap `S`. The secular equation has exactly the roots `(h + b)/(1 + S)`, `(h - b)/(1 - S)`. -/
 theorem lcao_roots (h b S E : ℝ) (h1 : 1 + S ≠ 0) (h2 : 1 - S ≠ 0) :
-    (h - E) ^ 2 - (b - E * S) ^ 2 = 0 ↔ E = (h + b) / (1 + S) ∨ E = (h - b) / (1 - S) := by
+    (h - E) ^ 2 - (b - E * S) ^ 2 = 0 ↔
+      E = (h + b) / (1 + S) ∨ E = (h - b) / (1 - S) := by
   have key : (h - E) ^ 2 - (b - E * S) ^ 2
       = ((h + b) - E * (1 + S)) * ((h - b) - E * (1 - S)) := by ring
   rw [key, mul_eq_zero, eq_div_iff h1, eq_div_iff h2]
@@ -125,7 +130,8 @@ theorem eps_hydrogen_ion :
 
 /-- Isotopes on one curve: the squares of the vibrational quanta `k/μ` and the rotational
 constants `1/(2μR²)` are in the inverse ratio of the masses. -/
-theorem isotope (k R μ₁ μ₂ : ℝ) (hk : k ≠ 0) (hR : R ≠ 0) (h1 : μ₁ ≠ 0) (h2 : μ₂ ≠ 0) :
+theorem isotope (k R μ₁ μ₂ : ℝ) (hk : k ≠ 0) (hR : R ≠ 0) (h1 : μ₁ ≠ 0)
+    (h2 : μ₂ ≠ 0) :
     (k / μ₂) / (k / μ₁) = μ₁ / μ₂ ∧
     (1 / (2 * μ₂ * R ^ 2)) / (1 / (2 * μ₁ * R ^ 2)) = μ₁ / μ₂ := by
   constructor <;> field_simp

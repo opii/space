@@ -53,8 +53,8 @@ theorem primitive_root_exp (N : ℕ) (hN : N ≠ 0) :
   Complex.isPrimitiveRoot_exp N hN
 
 /-- Orthogonality of the characters `n ↦ ζ^{jn}` of `ℤ/N`, for every `N`. -/
-theorem orthogonality {ζ : K} {N : ℕ} (h : IsPrimitiveRoot ζ N) {j k : ℕ} (hj : j < N)
-    (hk : k < N) :
+theorem orthogonality {ζ : K} {N : ℕ} (h : IsPrimitiveRoot ζ N) {j k : ℕ}
+    (hj : j < N) (hk : k < N) :
     ∑ n ∈ range N, ζ ^ (j * n) * ζ⁻¹ ^ (k * n) = if j = k then (N : K) else 0 := by
   have hz : ζ ≠ 0 := h.ne_zero (by omega)
   have e : ∀ n, ζ ^ (j * n) * ζ⁻¹ ^ (k * n) = (ζ ^ j * ζ⁻¹ ^ k) ^ n := by
@@ -195,7 +195,8 @@ variable {G K : Type*} [Fintype G] [AddCommGroup G] [CommRing K]
 
 /-- Every character is an eigenvector of every circulant matrix: if `ψ(a + b) = ψ(a) ψ(b)`, then
 `C ψ = (∑_m c_m ψ(-m)) ψ` for the matrix `C_{ij} = c_{i-j}`. -/
-theorem circulant_character (c ψ : G → K) (hψ : ∀ a b, ψ (a + b) = ψ a * ψ b) :
+theorem circulant_character (c ψ : G → K)
+    (hψ : ∀ a b, ψ (a + b) = ψ a * ψ b) :
     (Matrix.circulant c).mulVec ψ = (∑ m, c m * ψ (-m)) • ψ := by
   ext i
   simp only [Matrix.mulVec, dotProduct, Matrix.circulant_apply, Pi.smul_apply, smul_eq_mul]
@@ -261,7 +262,8 @@ variable {R : Type*} [CommRing R]
 terms at `w²`. -/
 theorem fft_split (x : ℕ → R) (w : R) (M : ℕ) :
     ∑ n ∈ range (2 * M), x n * w ^ n =
-      ∑ m ∈ range M, x (2 * m) * (w ^ 2) ^ m + w * ∑ m ∈ range M, x (2 * m + 1) * (w ^ 2) ^ m := by
+      ∑ m ∈ range M, x (2 * m) * (w ^ 2) ^ m
+        + w * ∑ m ∈ range M, x (2 * m + 1) * (w ^ 2) ^ m := by
   induction M with
   | zero => simp
   | succ M ih =>

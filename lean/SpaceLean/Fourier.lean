@@ -262,7 +262,8 @@ theorem sawtooth_complex_coeff_norm (n : ℤ) (hn : n ≠ 0) :
 for `f(x) = x` on `(-π, π)`: the coefficients have the norms `1/|n|`, the mean of `x²` is `π²/3`,
 and the two halves of the sum over the integers give `Σ 1/n² = π²/6`. Mathlib's own value of
 `ζ(2)` is not used. -/
-theorem zeta_two_from_parseval : HasSum (fun n : ℕ => 1 / (n : ℝ) ^ 2) (π ^ 2 / 6) := by
+theorem zeta_two_from_parseval :
+    HasSum (fun n : ℕ => 1 / (n : ℝ) ^ 2) (π ^ 2 / 6) := by
   have hc : Continuous (fun x : ℝ => (x : ℂ)) := Complex.continuous_ofReal
   have hP := (AddCircle.hasSum_sq_fourierCoeffOn neg_pi_lt_pi <|
     (MeasureTheory.memLp_two_iff_integrable_sq_norm hc.aestronglyMeasurable).2

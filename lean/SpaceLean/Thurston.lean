@@ -44,7 +44,8 @@ theorem so3_bracket :
 gives `∇_{e_i} = μ_i L_i`. The curvature operator of the plane `(e₁, e₂)`,
 `[∇_{e₁}, ∇_{e₂}] - ∇_{[e₁, e₂]}`, is then a multiple of the third generator. -/
 theorem frame_curvature (l3 m1 m2 m3 : ℝ) :
-    (m1 • Lx) * (m2 • Ly) - (m2 • Ly) * (m1 • Lx) - l3 • (m3 • Lz) = (m1 * m2 - l3 * m3) • Lz := by
+    (m1 • Lx) * (m2 • Ly) - (m2 • Ly) * (m1 • Lx) - l3 • (m3 • Lz)
+      = (m1 * m2 - l3 * m3) • Lz := by
   have h : Lx * Ly - Ly * Lx = Lz := so3_bracket.1
   simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
   linear_combination (norm := module) (m1 * m2) • h
@@ -58,7 +59,8 @@ def secK (l1 l2 l3 : ℝ) : ℝ × ℝ × ℝ :=
 
 /-- Milnor's formula: the Ricci curvature of `e₁`, the sum of two sectional curvatures, is `2 μ₂ μ₃`. -/
 theorem milnor_ricci (l1 l2 l3 : ℝ) :
-    (secK l1 l2 l3).1 + (secK l1 l2 l3).2.1 = 2 * ((l1 + l3 - l2) / 2) * ((l1 + l2 - l3) / 2) := by
+    (secK l1 l2 l3).1 + (secK l1 l2 l3).2.1
+      = 2 * ((l1 + l3 - l2) / 2) * ((l1 + l2 - l3) / 2) := by
   simp only [secK]
   ring
 
@@ -100,7 +102,8 @@ theorem heis_assoc (g h k : ℝ × ℝ × ℝ) : heis (heis g h) k = heis g (hei
 
 /-- Two horizontal translations commute up to a vertical one, by the area of their rectangle. -/
 theorem heis_commutator (a b : ℝ) :
-    heis (heis (heis (a, 0, 0) (0, b, 0)) (-a, 0, 0)) (0, -b, 0) = (0, 0, a * b) := by
+    heis (heis (heis (a, 0, 0) (0, b, 0)) (-a, 0, 0)) (0, -b, 0)
+      = (0, 0, a * b) := by
   refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp only [heis] <;> ring
 
 /-- A left translation keeps the form `dz - x dy`: the translation by `(a, b, c)` moves the first
@@ -192,7 +195,8 @@ theorem cat_eigenvalue :
 
 /-- A matrix of determinant one with a real eigenvalue `x`, a root of `x² - t x + 1`, has a trace
 `t` with `t² ≥ 4`: below that the matrix is a rotation. -/
-theorem real_eigenvalue_trace (t x : ℝ) (h : x ^ 2 - t * x + 1 = 0) : 4 ≤ t ^ 2 := by
+theorem real_eigenvalue_trace (t x : ℝ) (h : x ^ 2 - t * x + 1 = 0) :
+    4 ≤ t ^ 2 := by
   nlinarith [sq_nonneg (2 * x - t)]
 
 /-! ## The right-angled dodecahedron -/
@@ -203,7 +207,8 @@ and the edge `ℓ` with `cosh ℓ = (1 - tanh² R · √5/3)/(1 - tanh² R)`. Fo
 angle is right and `cosh ℓ` is the golden ratio. -/
 theorem right_angled_dodecahedron :
     (5 + 2 * Real.sqrt 5) / 15 * (3 * (Real.sqrt 5 - 2)) = 1 / Real.sqrt 5 ∧
-      (1 - 3 * (Real.sqrt 5 - 2) * (Real.sqrt 5 / 3)) / (1 - 3 * (Real.sqrt 5 - 2))
+      (1 - 3 * (Real.sqrt 5 - 2) * (Real.sqrt 5 / 3))
+          / (1 - 3 * (Real.sqrt 5 - 2))
         = (1 + Real.sqrt 5) / 2 := by
   have h : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
   have hpos : 0 < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)

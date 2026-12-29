@@ -13,7 +13,8 @@ example : riemannZeta 2 = (Real.pi : ℂ) ^ 2 / 6 := riemannZeta_two
 
 /-- The Riemann hypothesis, as Mathlib states it. -/
 example : RiemannHypothesis ↔
-    ∀ s : ℂ, riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 → s.re = 1 / 2 :=
+    ∀ s : ℂ, riemannZeta s = 0 →
+      (¬∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 → s.re = 1 / 2 :=
   Iff.rfl
 
 /-! ## Computed examples of lesson `riemann_zeta` -/

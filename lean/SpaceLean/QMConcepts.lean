@@ -144,8 +144,8 @@ theorem robertson_shift (A B : E →ₗ[ℂ] E) (hA : A.IsSymmetric) (hB : B.IsS
 /-- **Robertson's inequality** (1929): `|⟨[A, B]⟩|² ≤ 4 Var A · Var B` for symmetric operators on
 a complex inner product space and a unit vector `ψ`, with
 `Var A = ⟨ψ, A²ψ⟩ - ⟨ψ, Aψ⟩²`. -/
-theorem robertson (A B : E →ₗ[ℂ] E) (hA : A.IsSymmetric) (hB : B.IsSymmetric) (ψ : E)
-    (hψ : ‖ψ‖ = 1) :
+theorem robertson (A B : E →ₗ[ℂ] E) (hA : A.IsSymmetric) (hB : B.IsSymmetric)
+    (ψ : E) (hψ : ‖ψ‖ = 1) :
     ‖⟪ψ, A (B ψ) - B (A ψ)⟫_ℂ‖ ^ 2 ≤
       4 * ((⟪ψ, A (A ψ)⟫_ℂ).re - (⟪ψ, A ψ⟫_ℂ).re ^ 2) *
         ((⟪ψ, B (B ψ)⟫_ℂ).re - (⟪ψ, B ψ⟫_ℂ).re ^ 2) := by

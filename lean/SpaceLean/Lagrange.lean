@@ -41,8 +41,10 @@ turns it into `-∫ (m q'' + V'(q)) η`: the Euler–Lagrange expression tested 
 theorem first_variation {m a b : ℝ} {q q' q'' η η' V' : ℝ → ℝ}
     (hq' : ∀ t ∈ Set.uIcc a b, HasDerivAt q' (q'' t) t)
     (hη : ∀ t ∈ Set.uIcc a b, HasDerivAt η (η' t) t)
-    (hq'' : ContinuousOn q'' (Set.uIcc a b)) (hη' : ContinuousOn η' (Set.uIcc a b))
-    (hV : ContinuousOn (fun t => V' (q t)) (Set.uIcc a b)) (ha : η a = 0) (hb : η b = 0) :
+    (hq'' : ContinuousOn q'' (Set.uIcc a b))
+    (hη' : ContinuousOn η' (Set.uIcc a b))
+    (hV : ContinuousOn (fun t => V' (q t)) (Set.uIcc a b)) (ha : η a = 0)
+    (hb : η b = 0) :
     ∫ t in a..b, (m * q' t * η' t - V' (q t) * η t)
       = -∫ t in a..b, (m * q'' t + V' (q t)) * η t := by
   have hq'c : ContinuousOn q' (Set.uIcc a b) :=
@@ -85,8 +87,10 @@ theorem stationary_of_newton {m a b : ℝ} {q q' q'' η η' V' : ℝ → ℝ}
 /-- **The second variation of the oscillator.** For `L = (v² - q²) / 2` on `[0, τ]` the action of
 `q + ε η` exceeds that of a true path `q` by `ε²` times the action of `η`. For
 `η = sin (k π t / τ)`, which vanishes at both ends, that action is `(τ / 4) ((k π / τ)² - 1)`. -/
-theorem oscillator_second_variation {τ : ℝ} (hτ : τ ≠ 0) {k : ℕ} (hk : k ≠ 0) :
-    ∫ t in (0 : ℝ)..τ, ((k * π / τ * cos (k * π / τ * t)) ^ 2 - sin (k * π / τ * t) ^ 2) / 2
+theorem oscillator_second_variation {τ : ℝ} (hτ : τ ≠ 0) {k : ℕ}
+    (hk : k ≠ 0) :
+    ∫ t in (0 : ℝ)..τ,
+        ((k * π / τ * cos (k * π / τ * t)) ^ 2 - sin (k * π / τ * t) ^ 2) / 2
       = τ / 4 * ((k * π / τ) ^ 2 - 1) := by
   have hk' : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hk
   have hw : (k : ℝ) * π / τ ≠ 0 := div_ne_zero (mul_ne_zero hk' pi_ne_zero) hτ
@@ -127,7 +131,8 @@ theorem oscillator_second_variation {τ : ℝ} (hτ : τ ≠ 0) {k : ℕ} (hk : 
 
 /-- **Stationary is not least.** The second variation of the oscillator along `sin (π t / τ)` is
 positive, so that the true path is a minimum in this direction, exactly when `τ < π`. -/
-theorem oscillator_window {τ : ℝ} (hτ : 0 < τ) : 0 < τ / 4 * ((π / τ) ^ 2 - 1) ↔ τ < π := by
+theorem oscillator_window {τ : ℝ} (hτ : 0 < τ) :
+    0 < τ / 4 * ((π / τ) ^ 2 - 1) ↔ τ < π := by
   have hπ := pi_pos
   constructor
   · intro h
@@ -179,8 +184,9 @@ theorem areal_velocity {t f : ℝ} {x y x' y' x'' y'' : ℝ → ℝ}
 `p i' = F i` (the Euler–Lagrange equations, `F i = ∂L/∂qᵢ`), and let `ξ i` be the components of
 the generator of a one-parameter family of maps along that solution. If the family leaves the
 Lagrangian unchanged, `∑ (F i ξ i + p i ξ i') = 0`, the charge `∑ p i ξ i` is constant. -/
-theorem noether_charge {ι : Type*} (s : Finset ι) {t : ℝ} {p ξ : ι → ℝ → ℝ} {F ξ' : ι → ℝ}
-    (hp : ∀ i ∈ s, HasDerivAt (p i) (F i) t) (hξ : ∀ i ∈ s, HasDerivAt (ξ i) (ξ' i) t)
+theorem noether_charge {ι : Type*} (s : Finset ι) {t : ℝ} {p ξ : ι → ℝ → ℝ}
+    {F ξ' : ι → ℝ} (hp : ∀ i ∈ s, HasDerivAt (p i) (F i) t)
+    (hξ : ∀ i ∈ s, HasDerivAt (ξ i) (ξ' i) t)
     (invariant : ∑ i ∈ s, (F i * ξ i t + p i t * ξ' i) = 0) :
     HasDerivAt (fun u => ∑ i ∈ s, p i u * ξ i u) 0 t := by
   have h := HasDerivAt.fun_sum (fun i hi => (hp i hi).mul (hξ i hi))
@@ -217,7 +223,8 @@ theorem mode_equation (x : ℝ) : (2 - 2 * x) * (1 - x) - x ^ 2 = x ^ 2 - 4 * x 
 `x = 2 + √2` with `θ₂ = -√2 θ₁` (they swing against each other). -/
 theorem normal_modes :
     (2 - √2) ^ 2 - 4 * (2 - √2) + 2 = 0 ∧ (2 + √2) ^ 2 - 4 * (2 + √2) + 2 = 0
-      ∧ (2 - 2 * (2 - √2)) - (2 - √2) * √2 = 0 ∧ (2 - 2 * (2 + √2)) - (2 + √2) * (-√2) = 0 := by
+      ∧ (2 - 2 * (2 - √2)) - (2 - √2) * √2 = 0
+      ∧ (2 - 2 * (2 + √2)) - (2 + √2) * (-√2) = 0 := by
   have h : √2 * √2 = 2 := mul_self_sqrt (by norm_num)
   refine ⟨?_, ?_, ?_, ?_⟩ <;> nlinarith
 
@@ -270,7 +277,8 @@ theorem block_moment (b c : ℝ) :
 their centre of mass at the origin, moving the axis by `d` adds `M d²` to the moment. -/
 theorem parallel_axis {ι : Type*} (s : Finset ι) (m x : ι → ℝ) (d : ℝ)
     (hcm : ∑ k ∈ s, m k * x k = 0) :
-    ∑ k ∈ s, m k * (x k + d) ^ 2 = ∑ k ∈ s, m k * x k ^ 2 + (∑ k ∈ s, m k) * d ^ 2 := by
+    ∑ k ∈ s, m k * (x k + d) ^ 2
+      = ∑ k ∈ s, m k * x k ^ 2 + (∑ k ∈ s, m k) * d ^ 2 := by
   have e : ∀ k ∈ s, m k * (x k + d) ^ 2 = m k * x k ^ 2 + 2 * d * (m k * x k) + m k * d ^ 2 := by
     intro k _
     ring
@@ -354,7 +362,8 @@ theorem top_potential_slope {I₁ G pφ pψ θ : ℝ} (hI : I₁ ≠ 0) (hs : si
 /-- **Steady precession.** The slope vanishes, so that the axis keeps its tilt `θ`, exactly when
 the rate of precession solves `I₁ cos θ Ω² - p_ψ Ω + M g h = 0`. -/
 theorem steady_precession {I₁ G pψ θ Ω : ℝ} (hs : sin θ ≠ 0) :
-    sin θ * (pψ * Ω - I₁ * Ω ^ 2 * cos θ - G) = 0 ↔ I₁ * cos θ * Ω ^ 2 - pψ * Ω + G = 0 := by
+    sin θ * (pψ * Ω - I₁ * Ω ^ 2 * cos θ - G) = 0 ↔
+      I₁ * cos θ * Ω ^ 2 - pψ * Ω + G = 0 := by
   constructor
   · intro h
     rcases mul_eq_zero.mp h with h | h
@@ -366,7 +375,8 @@ theorem steady_precession {I₁ G pψ θ Ω : ℝ} (hs : sin θ ≠ 0) :
 
 /-- **The sleeping top.** The upright top is stable when `(I₃ ω₃)² > 4 I₁ M g h`, that is when
 the spin `ω₃` exceeds `2 √(I₁ M g h) / I₃`. -/
-theorem sleeping_top {I₁ I₃ G ω₃ : ℝ} (hI₁ : 0 < I₁) (hI₃ : 0 < I₃) (hG : 0 < G) (hω : 0 < ω₃) :
+theorem sleeping_top {I₁ I₃ G ω₃ : ℝ} (hI₁ : 0 < I₁) (hI₃ : 0 < I₃)
+    (hG : 0 < G) (hω : 0 < ω₃) :
     4 * I₁ * G < (I₃ * ω₃) ^ 2 ↔ 2 * √(I₁ * G) / I₃ < ω₃ := by
   have hpos : 0 ≤ I₁ * G := by positivity
   have hs : √(I₁ * G) * √(I₁ * G) = I₁ * G := mul_self_sqrt hpos
@@ -388,8 +398,8 @@ theorem sleeping_top {I₁ I₃ G ω₃ : ℝ} (hI₁ : 0 < I₁) (hI₃ : 0 < I
 rotation about the axis `2` grows like `e^{λ t}` with `λ² = (I₂ - I₁)(I₃ - I₂) Ω² / (I₁ I₃) > 0`,
 while about the axes `1` and `3` the corresponding numbers are negative: those rotations are
 stable. -/
-theorem tennis_racket {I₁ I₂ I₃ Ω : ℝ} (h0 : 0 < I₁) (h12 : I₁ < I₂) (h23 : I₂ < I₃)
-    (hΩ : Ω ≠ 0) :
+theorem tennis_racket {I₁ I₂ I₃ Ω : ℝ} (h0 : 0 < I₁) (h12 : I₁ < I₂)
+    (h23 : I₂ < I₃) (hΩ : Ω ≠ 0) :
     0 < (I₂ - I₁) * (I₃ - I₂) * Ω ^ 2 / (I₁ * I₃)
       ∧ (I₁ - I₂) * (I₃ - I₁) * Ω ^ 2 / (I₂ * I₃) < 0
       ∧ (I₃ - I₁) * (I₂ - I₃) * Ω ^ 2 / (I₁ * I₂) < 0 := by

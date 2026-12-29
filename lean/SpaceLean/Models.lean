@@ -41,13 +41,15 @@ def OnSheet (x : Fin 3 → ℝ) : Prop := mink x x = -1 ∧ 0 < x 0
 
 /-- Poincaré's disc: the projection of the sheet from the point `(-1, 0, 0)` to the plane
 `x₀ = 0`. -/
-noncomputable def disc (x : Fin 3 → ℝ) : ℂ := ⟨x 1 / (1 + x 0), x 2 / (1 + x 0)⟩
+noncomputable def disc (x : Fin 3 → ℝ) : ℂ :=
+  ⟨x 1 / (1 + x 0), x 2 / (1 + x 0)⟩
 
 /-- Klein's disc: the projection of the sheet from the origin to the plane `x₀ = 1`. -/
 noncomputable def klein (x : Fin 3 → ℝ) : ℂ := ⟨x 1 / x 0, x 2 / x 0⟩
 
 /-- Poincaré's half-plane. -/
-noncomputable def half (x : Fin 3 → ℝ) : ℂ := ⟨x 1 / (x 0 - x 2), 1 / (x 0 - x 2)⟩
+noncomputable def half (x : Fin 3 → ℝ) : ℂ :=
+  ⟨x 1 / (x 0 - x 2), 1 / (x 0 - x 2)⟩
 
 theorem OnSheet.eq {x : Fin 3 → ℝ} (h : OnSheet x) : x 0 ^ 2 = 1 + x 1 ^ 2 + x 2 ^ 2 := by
   have h1 := h.1
@@ -127,7 +129,8 @@ theorem klein_dist {x y : Fin 3 → ℝ} (hx : OnSheet x) (hy : OnSheet y) :
 
 /-- **Poincaré's half-plane.** `1 + |w - w'|²/(2 Im w Im w') = -⟪x, y⟫`. -/
 theorem half_dist {x y : Fin 3 → ℝ} (hx : OnSheet x) (hy : OnSheet y) :
-    1 + Complex.normSq (half x - half y) / (2 * (half x).im * (half y).im) = -mink x y := by
+    1 + Complex.normSq (half x - half y) / (2 * (half x).im * (half y).im)
+      = -mink x y := by
   have hx0 : (x 0 - x 2) ≠ 0 := hx.sub_pos.ne'
   have hy0 : (y 0 - y 2) ≠ 0 := hy.sub_pos.ne'
   have hex := hx.eq
@@ -314,7 +317,8 @@ theorem lineMirror_sheet {u x : Fin 3 → ℝ} (hu : mink u u = 1) (hx : OnSheet
 `u₀ ≠ 0`) is the inversion in the circle of centre `c = (u₁ + i u₂)/u₀`, which is orthogonal to
 the unit circle. (For `u₀ = 0` the line is a diameter and the mirror is the Euclidean reflection
 in it.) -/
-theorem disc_lineMirror {u x : Fin 3 → ℝ} (hu : mink u u = 1) (hu0 : u 0 ≠ 0) (hx : OnSheet x) :
+theorem disc_lineMirror {u x : Fin 3 → ℝ} (hu : mink u u = 1) (hu0 : u 0 ≠ 0)
+    (hx : OnSheet x) :
     disc (lineMirror u x) = discMirror ⟨u 1 / u 0, u 2 / u 0⟩ (disc x) := by
   have hs : (1 + x 0) ≠ 0 := by linarith [hx.2]
   have ht : (1 + lineMirror u x 0) ≠ 0 := by linarith [(lineMirror_sheet hu hx).2]
@@ -351,7 +355,8 @@ theorem disc_lineMirror {u x : Fin 3 → ℝ} (hu : mink u u = 1) (hu0 : u 0 ≠
 /-! ## Poincaré's observation: a matrix of determinant one is a motion -/
 
 /-- The symmetric matrix of a vector of `ℝ^{1,2}`. -/
-def symMat (x : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![x 0 + x 2, x 1; x 1, x 0 - x 2]
+def symMat (x : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![x 0 + x 2, x 1; x 1, x 0 - x 2]
 
 /-- Its determinant is `-⟪x, x⟫`: the sheet is the set of the positive symmetric matrices of
 determinant one. -/
@@ -387,7 +392,8 @@ theorem sl2Act_eq (A : Matrix (Fin 2) (Fin 2) ℝ) (x : Fin 3 → ℝ) :
     simp [sl2Act, symMat, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
 
 /-- **A matrix of determinant one keeps the product**: it is a Lorentz transformation. -/
-theorem sl2Act_mink {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : A.det = 1) (x y : Fin 3 → ℝ) :
+theorem sl2Act_mink {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : A.det = 1)
+    (x y : Fin 3 → ℝ) :
     mink (sl2Act A x) (sl2Act A y) = mink x y := by
   rw [Matrix.det_fin_two] at hA
   simp only [sl2Act_eq, mink, Matrix.cons_val]
@@ -395,7 +401,8 @@ theorem sl2Act_mink {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : A.det = 1) (x y : Fin
     (-(x 0 * y 0) + x 1 * y 1 + x 2 * y 2) * (A 0 0 * A 1 1 - A 0 1 * A 1 0 + 1) * hA
 
 /-- The matrices `A` and `-A` give the same motion. -/
-theorem sl2Act_neg (A : Matrix (Fin 2) (Fin 2) ℝ) (x : Fin 3 → ℝ) : sl2Act (-A) x = sl2Act A x := by
+theorem sl2Act_neg (A : Matrix (Fin 2) (Fin 2) ℝ) (x : Fin 3 → ℝ) :
+    sl2Act (-A) x = sl2Act A x := by
   simp only [sl2Act_eq, Matrix.neg_apply]
   apply Epicycles.vec3_ext <;> simp only [Matrix.cons_val] <;> ring
 
@@ -428,7 +435,8 @@ theorem sl2Act_filter (η : ℝ) (x : Fin 3 → ℝ) :
 /-- **Half the angle.** The rotation matrix of the angle `θ/2` is the rotation of the hyperbolic
 plane by `θ` about the point `(1, 0, 0)`. -/
 theorem sl2Act_rot (θ : ℝ) (x : Fin 3 → ℝ) :
-    sl2Act !![cos (θ / 2), sin (θ / 2); -sin (θ / 2), cos (θ / 2)] x = (rotS θ).mulVec x := by
+    sl2Act !![cos (θ / 2), sin (θ / 2); -sin (θ / 2), cos (θ / 2)] x
+      = (rotS θ).mulVec x := by
   have hc : cos θ = 2 * cos (θ / 2) ^ 2 - 1 := by
     rw [← cos_two_mul]; congr 1; ring
   have hs : sin θ = 2 * sin (θ / 2) * cos (θ / 2) := by
@@ -486,10 +494,11 @@ theorem sl2Act_sheet {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : A.det = 1) {x : Fin 
     sq_nonneg (A 1 0 * x 1 + A 1 1 * (x 0 - x 2))]
 
 /-- **On the half-plane the motion is a Möbius map**: `w ↦ (a w + b)/(c w + d)`. -/
-theorem half_sl2Act {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : A.det = 1) {x : Fin 3 → ℝ}
-    (hx : OnSheet x) :
+theorem half_sl2Act {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : A.det = 1)
+    {x : Fin 3 → ℝ} (hx : OnSheet x) :
     half (sl2Act A x)
-      = ((A 0 0 : ℂ) * half x + (A 0 1 : ℂ)) / ((A 1 0 : ℂ) * half x + (A 1 1 : ℂ)) := by
+      = ((A 0 0 : ℂ) * half x + (A 0 1 : ℂ))
+        / ((A 1 0 : ℂ) * half x + (A 1 1 : ℂ)) := by
   have hp : (x 0 - x 2) ≠ 0 := hx.sub_pos.ne'
   have hq : (sl2Act A x 0 - sl2Act A x 2) ≠ 0 := (sl2Act_sheet hA hx).sub_pos.ne'
   have he := hx.eq
@@ -535,7 +544,8 @@ theorem half_sl2Act {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : A.det = 1) {x : Fin 3
 
 /-- **Mathlib's action.** The map to the upper half-plane carries `X ↦ A X Aᵀ` to the action of
 `SL(2, ℝ)` on `UpperHalfPlane`, which Mathlib proves to be isometric. -/
-theorem toHalf_smul (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) {x : Fin 3 → ℝ} (hx : OnSheet x) :
+theorem toHalf_smul (g : Matrix.SpecialLinearGroup (Fin 2) ℝ) {x : Fin 3 → ℝ}
+    (hx : OnSheet x) :
     g • toHalf x hx = toHalf (sl2Act g x) (sl2Act_sheet g.det_coe hx) := by
   apply UpperHalfPlane.ext
   rw [UpperHalfPlane.coe_specialLinearGroup_apply]
@@ -566,8 +576,10 @@ theorem section_disc {κ : ℝ} {x : Fin 3 → ℝ} (hx : OnSheet x) (h : x 2 = 
   linear_combination (-κ) * he + (1 + x 0) * h
 
 /-- On Klein's disc it is the ellipse `κ² k₁² + (κ² + 1) k₂² = -2κ k₂`. -/
-theorem section_klein {κ : ℝ} {x : Fin 3 → ℝ} (hx : OnSheet x) (h : x 2 = -κ * (x 0 - 1)) :
-    κ ^ 2 * (klein x).re ^ 2 + (κ ^ 2 + 1) * (klein x).im ^ 2 = -2 * κ * (klein x).im := by
+theorem section_klein {κ : ℝ} {x : Fin 3 → ℝ} (hx : OnSheet x)
+    (h : x 2 = -κ * (x 0 - 1)) :
+    κ ^ 2 * (klein x).re ^ 2 + (κ ^ 2 + 1) * (klein x).im ^ 2
+      = -2 * κ * (klein x).im := by
   have h0 : x 0 ≠ 0 := hx.2.ne'
   have he := hx.eq
   simp only [klein]

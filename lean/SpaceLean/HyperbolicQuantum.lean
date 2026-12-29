@@ -109,7 +109,8 @@ theorem boostX_mulVec (η : ℝ) (x : Fin 3 → ℝ) :
 /-- Two line mirrors with the common perpendicular `x₂ = 0`, at the distance `d` (their normals
 `(0, 1, 0)` and `(sinh d, cosh d, 0)` have `⟪u, v⟫ = cosh d`): the boost of rapidity `2d`. -/
 theorem lineMirror_lineMirror (d : ℝ) (x : Fin 3 → ℝ) :
-    lineMirror ![sinh d, cosh d, 0] (lineMirror ![0, 1, 0] x) = (boostX (2 * d)).mulVec x := by
+    lineMirror ![sinh d, cosh d, 0] (lineMirror ![0, 1, 0] x)
+      = (boostX (2 * d)).mulVec x := by
   rw [boostX_mulVec, cosh_two_mul, sinh_two_mul]
   ext i
   fin_cases i <;> simp [lineMirror, mink, vecHead, vecTail]
@@ -261,7 +262,8 @@ theorem tan_half_lobachevsky (x : ℝ) : tan (lobachevsky x / 2) = exp (-x) := b
 `cos Π(x) = tanh x = v/c` ... -/
 theorem cos_lobachevsky (x : ℝ) : cos (lobachevsky x) = tanh x := by
   have hp : 0 < exp x := exp_pos x
-  rw [lobachevsky, cos_two_arctan, tanh_eq_sinh_div_cosh, sinh_eq, cosh_eq, exp_neg]
+  rw [lobachevsky, cos_two_arctan,
+    tanh_eq_sinh_div_cosh, sinh_eq, cosh_eq, exp_neg]
   field_simp
 
 /-- ... and `sin Π(x) = 1 / cosh x = 1/γ`. -/
@@ -415,7 +417,8 @@ theorem sin_wignerAngle (η₁ η₂ : ℝ) :
 `y`, equals the rotation by the Wigner angle followed by one pure boost. -/
 theorem wigner_decomposition (η₁ η₂ : ℝ) :
     boostY η₂ * boostX η₁
-      = pureBoost (cosh η₁ * cosh η₂) (sinh η₁) (cosh η₁ * sinh η₂) * rotS (wignerAngle η₁ η₂) := by
+      = pureBoost (cosh η₁ * cosh η₂) (sinh η₁) (cosh η₁ * sinh η₂)
+        * rotS (wignerAngle η₁ η₂) := by
   have p1 : 0 < exp η₁ := exp_pos η₁
   have p2 : 0 < exp η₂ := exp_pos η₂
   rw [boostY_mul_boostX]
@@ -431,7 +434,8 @@ theorem wigner_decomposition (η₁ η₂ : ℝ) :
 and `b`, whose acute angles are `A = arctan (tanh a / sinh b)` and
 `B = arctan (tanh b / sinh a)`. -/
 theorem wignerAngle_eq_defect (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
-    wignerAngle a b = π / 2 - arctan (tanh a / sinh b) - arctan (tanh b / sinh a) := by
+    wignerAngle a b
+      = π / 2 - arctan (tanh a / sinh b) - arctan (tanh b / sinh a) := by
   have sa : 0 < sinh a := sinh_pos_iff.mpr ha
   have sb : 0 < sinh b := sinh_pos_iff.mpr hb
   have ca : 0 < cosh a := cosh_pos a
@@ -499,7 +503,8 @@ theorem wignerAngle_eq_defect (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
 /-- The area of the disc of radius `η` in the hyperbolic plane of curvature `-1`: the circle of
 radius `u` has the length `2π sinh u`. For a circular orbit of rapidity `η` in velocity space
 this is `2π (γ - 1)`, the Thomas rotation per orbit. -/
-theorem cap_defect (η : ℝ) : ∫ u in (0 : ℝ)..η, 2 * π * sinh u = 2 * π * (cosh η - 1) := by
+theorem cap_defect (η : ℝ) :
+    ∫ u in (0 : ℝ)..η, 2 * π * sinh u = 2 * π * (cosh η - 1) := by
   have h : ∀ x ∈ Set.uIcc (0 : ℝ) η, HasDerivAt (fun u => 2 * π * cosh u) (2 * π * sinh x) x :=
     fun x _ => (hasDerivAt_cosh x).const_mul (2 * π)
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt h
@@ -570,7 +575,8 @@ theorem nullRot_horo (a b a' b' : ℝ) :
   fin_cases i <;> simp [horo] <;> ring
 
 /-- Null rotations compose as vectors add: the translations of Wigner's little group `E(2)`. -/
-theorem nullRot_mul (a b a' b' : ℝ) : nullRot a b * nullRot a' b' = nullRot (a + a') (b + b') := by
+theorem nullRot_mul (a b a' b' : ℝ) :
+    nullRot a b * nullRot a' b' = nullRot (a + a') (b + b') := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [nullRot, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
@@ -712,7 +718,8 @@ theorem hypMirror_mul (a b : ℝ) : hypMirror b * hypMirror a = bogoliubov (2 * 
     ring
 
 /-- The Bogoliubov matrix is a product of two mirrors, at the distance `r/2`. -/
-theorem bogoliubov_two_mirrors (r : ℝ) : hypMirror (r / 2) * hypMirror 0 = bogoliubov r := by
+theorem bogoliubov_two_mirrors (r : ℝ) :
+    hypMirror (r / 2) * hypMirror 0 = bogoliubov r := by
   rw [hypMirror_mul]
   congr 1
   ring
@@ -737,8 +744,9 @@ theorem bogoliubov_ccr (a ad : A) (h : a * ad - ad * a = 1) (r : ℝ) :
 /-- A boost creates quanta. Let `vac` be the expectation in a state that `a` annihilates: it
 vanishes on every `x * a` and on every `a† * x`. Then the expected number of `b`-quanta,
 `vac (b† b)`, is `sinh² r`. -/
-theorem bogoliubov_number (a ad : A) (h : a * ad - ad * a = 1) (vac : A →ₗ[ℝ] ℝ)
-    (h1 : vac 1 = 1) (ha : ∀ x, vac (x * a) = 0) (had : ∀ x, vac (ad * x) = 0) (r : ℝ) :
+theorem bogoliubov_number (a ad : A) (h : a * ad - ad * a = 1)
+    (vac : A →ₗ[ℝ] ℝ) (h1 : vac 1 = 1) (ha : ∀ x, vac (x * a) = 0)
+    (had : ∀ x, vac (ad * x) = 0) (r : ℝ) :
     vac ((cosh r • ad + sinh r • a) * (cosh r • a + sinh r • ad)) = sinh r ^ 2 := by
   have key : (cosh r • ad + sinh r • a) * (cosh r • a + sinh r • ad)
       = (cosh r ^ 2) • (ad * a) + (cosh r * sinh r) • (ad * ad) + (sinh r * cosh r) • (a * a)

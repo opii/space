@@ -70,7 +70,8 @@ theorem haar_pair_inner (a b c d : ℝ) :
 
 /-- **The Haar step keeps the energy**, for every length `2n`. -/
 theorem haar_step_energy (x : ℕ → ℝ) (n : ℕ) :
-    ∑ k ∈ range n, avg x k ^ 2 + ∑ k ∈ range n, diff x k ^ 2 = ∑ i ∈ range (2 * n), x i ^ 2 := by
+    ∑ k ∈ range n, avg x k ^ 2 + ∑ k ∈ range n, diff x k ^ 2
+      = ∑ i ∈ range (2 * n), x i ^ 2 := by
   induction n with
   | zero => simp
   | succ n ih =>
@@ -321,11 +322,13 @@ theorem daubechies_power (ω : ℝ) :
 /-- **The conditions determine the coefficients.** Write `cₖ = √2 hₖ`. The sum `2`, the two
 vanishing moments and the energy `2` leave exactly Daubechies' four numbers or their mirror
 image. -/
-theorem daubechies_unique (c0 c1 c2 c3 : ℝ)
-    (hsum : c0 + c1 + c2 + c3 = 2) (hm0 : c0 - c1 + c2 - c3 = 0)
-    (hm1 : -c1 + 2 * c2 - 3 * c3 = 0) (hen : c0 ^ 2 + c1 ^ 2 + c2 ^ 2 + c3 ^ 2 = 2) :
-    (c0 = (1 + √3) / 4 ∧ c1 = (3 + √3) / 4 ∧ c2 = (3 - √3) / 4 ∧ c3 = (1 - √3) / 4) ∨
-    (c0 = (1 - √3) / 4 ∧ c1 = (3 - √3) / 4 ∧ c2 = (3 + √3) / 4 ∧ c3 = (1 + √3) / 4) := by
+theorem daubechies_unique (c0 c1 c2 c3 : ℝ) (hsum : c0 + c1 + c2 + c3 = 2)
+    (hm0 : c0 - c1 + c2 - c3 = 0) (hm1 : -c1 + 2 * c2 - 3 * c3 = 0)
+    (hen : c0 ^ 2 + c1 ^ 2 + c2 ^ 2 + c3 ^ 2 = 2) :
+    (c0 = (1 + √3) / 4 ∧ c1 = (3 + √3) / 4 ∧
+      c2 = (3 - √3) / 4 ∧ c3 = (1 - √3) / 4) ∨
+    (c0 = (1 - √3) / 4 ∧ c1 = (3 - √3) / 4 ∧
+      c2 = (3 + √3) / 4 ∧ c3 = (1 + √3) / 4) := by
   have e0 : c0 = 1 / 2 - c3 := by linarith
   have e1 : c1 = 1 - c3 := by linarith
   have e2 : c2 = c3 + 1 / 2 := by linarith

@@ -24,7 +24,8 @@ noncomputable def lineRefl (a : ℝ) (z : ℂ) : ℂ := exp (2 * a * I) * conj z
 /-- Two mirrors through `0` at angles `a` and `b`: the rotation by `2(b - a)`. -/
 theorem lineRefl_lineRefl (a b : ℝ) (z : ℂ) :
     lineRefl b (lineRefl a z) = exp (2 * (b - a) * I) * z := by
-  simp only [lineRefl, map_mul, conj_conj, ← exp_conj, map_ofNat, conj_ofReal, conj_I]
+  simp only [lineRefl, map_mul, conj_conj,
+    ← exp_conj, map_ofNat, conj_ofReal, conj_I]
   rw [← mul_assoc, ← exp_add]
   ring_nf
 
@@ -72,7 +73,8 @@ noncomputable def dotσ (a : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
 
 /-- The product of two mirrors: `(a·σ)(b·σ) = (a ⬝ b) 1 + i (a × b)·σ`. -/
 theorem dotσ_mul (a b : Fin 3 → ℝ) :
-    dotσ a * dotσ b = ((a ⬝ᵥ b : ℝ) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) + I • dotσ (a ⨯₃ b) := by
+    dotσ a * dotσ b = ((a ⬝ᵥ b : ℝ) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)
+      + I • dotσ (a ⨯₃ b) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [dotσ, σx, σy, σz, dotProduct, Fin.sum_univ_three, cross_apply] <;>
@@ -97,7 +99,8 @@ theorem mirrors_half_angle (t : ℝ) :
   simp [dotσ, dotProduct, Fin.sum_univ_three, cross_apply, sub_eq_add_neg, smul_smul]
 
 /-- The mirror pair `(a, -a)` for a unit vector `a`: the product is `-1`, the rotation by `2π`. -/
-theorem mirror_pair_neg (a : Fin 3 → ℝ) (ha : a ⬝ᵥ a = 1) : dotσ (-a) * dotσ a = -1 := by
+theorem mirror_pair_neg (a : Fin 3 → ℝ) (ha : a ⬝ᵥ a = 1) :
+    dotσ (-a) * dotσ a = -1 := by
   have h : dotσ (-a) = -dotσ a := by
     simp [dotσ]
     abel
@@ -115,7 +118,8 @@ noncomputable def rotMat (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![Real.cos t, -Real.sin t; Real.sin t, Real.cos t]
 
 /-- Two mirrors at angles `α` and `β`: the rotation by `2(β - α)`. -/
-theorem reflMat_mul (α β : ℝ) : reflMat β * reflMat α = rotMat (2 * (β - α)) := by
+theorem reflMat_mul (α β : ℝ) :
+    reflMat β * reflMat α = rotMat (2 * (β - α)) := by
   rw [show 2 * (β - α) = 2 * β - 2 * α by ring]
   simp only [reflMat, rotMat, Real.cos_sub, Real.sin_sub, mul_fin_two]
   ext i j
@@ -177,7 +181,8 @@ theorem exceptionalPoint_isParabolic :
   · rw [discr_fin_two, trace_fin_two, det_fin_two]
     simp
 
-theorem exceptionalPoint_sq : (!![I, 1; 1, -I] : Matrix (Fin 2) (Fin 2) ℂ) ^ 2 = 0 := by
+theorem exceptionalPoint_sq :
+    (!![I, 1; 1, -I] : Matrix (Fin 2) (Fin 2) ℂ) ^ 2 = 0 := by
   rw [sq, mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp

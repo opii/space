@@ -210,7 +210,8 @@ theorem halfplane_coordinates (a s : ℝ) :
 /-- The metric `a² (du² + dv²) / v²` has the curvature `-1/a²`, by the formula of a conformal
 metric of RP `conformal-curvature`. -/
 theorem halfplane_curvature (a v : ℝ) (ha : a ≠ 0) (hv : v ≠ 0) :
-    ForceCurvature.gaussCurvConformal (a ^ 2 / v ^ 2) 0 (-2 * a ^ 2 / v ^ 3) 0 (6 * a ^ 2 / v ^ 4)
+    ForceCurvature.gaussCurvConformal (a ^ 2 / v ^ 2)
+        0 (-2 * a ^ 2 / v ^ 3) 0 (6 * a ^ 2 / v ^ 4)
       = -1 / a ^ 2 := by
   unfold ForceCurvature.gaussCurvConformal
   field_simp
@@ -263,8 +264,8 @@ theorem gap_rate {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (e
   ring
 
 /-- The gap closes at least at the rate `w - ‖r'‖`: a faster wolf always arrives. -/
-theorem gap_rate_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (e r' : E) (w : ℝ)
-    (he : ‖e‖ = 1) : inner ℝ (r' - w • e) e ≤ ‖r'‖ - w := by
+theorem gap_rate_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (e r' : E) (w : ℝ) (he : ‖e‖ = 1) : inner ℝ (r' - w • e) e ≤ ‖r'‖ - w := by
   rw [gap_rate e r' w he]
   have h := real_inner_le_norm r' e
   rw [he, mul_one] at h
@@ -365,7 +366,8 @@ theorem equal_speed_gap (d ξ : ℝ) (hξ : 0 < ξ) :
 /-- **A side step is never forgiven.** In a right triangle of the hyperbolic plane with the legs
 `d` and `h` and the hypotenuse `ρ`, `cosh ρ = cosh d · cosh h`, the hypotenuse exceeds the leg `h`
 by at least `log (cosh d)`. -/
-theorem detour_ge {d h ρ : ℝ} (hh : 0 ≤ h) (hρ : 0 ≤ ρ) (hp : cosh ρ = cosh d * cosh h) :
+theorem detour_ge {d h ρ : ℝ} (hh : 0 ≤ h) (hρ : 0 ≤ ρ)
+    (hp : cosh ρ = cosh d * cosh h) :
     h + log (cosh d) ≤ ρ := by
   have hC : 1 ≤ cosh d := one_le_cosh d
   have hCpos : 0 < cosh d := cosh_pos d
@@ -411,8 +413,9 @@ theorem euclid_detour {d h : ℝ} (hh : 0 < h) : sqrt (d ^ 2 + h ^ 2) - h ≤ d 
 /-- **No strategy beats the side step.** If a path of the length `ρ ≤ k h` brings the wolf to the
 point that the rabbit reaches after the run `h`, then `(k - 1) h ≥ log (cosh d)`: the rabbit has run
 at least `log (cosh d) / (k - 1)`. -/
-theorem chase_lower {d h ρ k : ℝ} (hh : 0 ≤ h) (hρ : 0 ≤ ρ) (hp : cosh ρ = cosh d * cosh h)
-    (hk : ρ ≤ k * h) : log (cosh d) ≤ (k - 1) * h := by
+theorem chase_lower {d h ρ k : ℝ} (hh : 0 ≤ h) (hρ : 0 ≤ ρ)
+    (hp : cosh ρ = cosh d * cosh h) (hk : ρ ≤ k * h) :
+    log (cosh d) ≤ (k - 1) * h := by
   have := detour_ge hh hρ hp
   linarith
 

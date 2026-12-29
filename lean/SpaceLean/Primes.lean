@@ -34,7 +34,8 @@ theorem factor_2520 : (2520 : ℕ) = 2 ^ 3 * 3 ^ 2 * 5 * 7 := by norm_num
 theorem euclid_number : 2 * 3 * 5 * 7 * 11 * 13 + 1 = 30031 ∧ 30031 = 59 * 509 := by norm_num
 
 /-- The count of primes up to 10, 100 and 1000. -/
-theorem prime_count : π 10 = 4 ∧ π 100 = 25 ∧ π 1000 = 168 := by decide +kernel
+theorem prime_count : π 10 = 4 ∧ π 100 = 25 ∧ π 1000 = 168 := by
+  decide +kernel
 
 /-- The sum of the reciprocals of the primes diverges (Mathlib). -/
 theorem reciprocals_diverge :
@@ -47,7 +48,8 @@ theorem reciprocals_diverge :
 theorem theta_is_log (x : ℝ) : θ x = Real.log (primorial ⌊x⌋₊) := theta_eq_log_primorial x
 
 /-- Chebyshev's function `ψ` is the logarithm of the least common multiple of `1, …, n`. -/
-theorem psi_is_log (n : ℕ) : ψ n = Real.log (lcmUpto n) := psi_eq_log_lcmUpto n
+theorem psi_is_log (n : ℕ) : ψ n = Real.log (lcmUpto n) :=
+  psi_eq_log_lcmUpto n
 
 /-- The least common multiple of `1, …, 10` is `2520`, the denominator of the harmonic sum
 `H₁₀` of lesson `logarithm_inverse_exponential`. -/
@@ -155,7 +157,8 @@ theorem primitive_root_exists {p : ℕ} (hp : p.Prime) : IsCyclic (ZMod p)ˣ :=
 /-! ## Primes among the residues -/
 
 /-- A prime that does not divide `q` lies in a class coprime to `q`. -/
-theorem prime_in_unit_class {p q : ℕ} (hp : p.Prime) (h : ¬ p ∣ q) : (p % q).Coprime q := by
+theorem prime_in_unit_class {p q : ℕ} (hp : p.Prime) (h : ¬ p ∣ q) :
+    (p % q).Coprime q := by
   rw [Nat.Coprime, ← Nat.gcd_rec, Nat.gcd_comm]
   exact (Nat.Prime.coprime_iff_not_dvd hp).2 h
 

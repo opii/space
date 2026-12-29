@@ -134,12 +134,16 @@ give the translation by `2(b - a)`; in the hyperbolic plane (the hyperboloid mod
 mirrors with a common perpendicular, at the distance `d`, give the boost of rapidity `2d`. The
 synthetic theorem for an absolute plane is Lučić, §15–§16. -/
 theorem RP_two_mirrors {G : Type*} [AddCommGroup G] :
-    (∀ α β : ℝ, Reflections.reflMat β * Reflections.reflMat α = Reflections.rotMat (2 * (β - α))) ∧
-    (∀ a b x : G, Equiv.pointReflection b (Equiv.pointReflection a x) = x + 2 • (b - a)) ∧
+    (∀ α β : ℝ, Reflections.reflMat β * Reflections.reflMat α
+      = Reflections.rotMat (2 * (β - α))) ∧
+    (∀ a b x : G, Equiv.pointReflection b (Equiv.pointReflection a x)
+      = x + 2 • (b - a)) ∧
     (∀ (d : ℝ) (x : Fin 3 → ℝ),
-      HyperbolicQuantum.lineMirror ![sinh d, cosh d, 0] (HyperbolicQuantum.lineMirror ![0, 1, 0] x)
+      HyperbolicQuantum.lineMirror ![sinh d, cosh d, 0]
+          (HyperbolicQuantum.lineMirror ![0, 1, 0] x)
         = (HyperbolicQuantum.boostX (2 * d)).mulVec x) :=
-  ⟨Reflections.reflMat_mul, Transport.pointRefl_comp, HyperbolicQuantum.lineMirror_lineMirror⟩
+  ⟨Reflections.reflMat_mul, Transport.pointRefl_comp,
+    HyperbolicQuantum.lineMirror_lineMirror⟩
 
 /-! ## `triangle-defect` · The defect of a triangle is its area and its angle of rotation -/
 
@@ -685,10 +689,12 @@ transport `a' = cos θ · b`, `b' = -cos θ · a`, and after one lap its angle `
 area `∫₀^θ 2π sin u du` of the polar cap. The theorem for a disc in any surface is Pinkall &
 Gross, Theorem 10.13. -/
 theorem RP_holonomy_curvature (θ : ℝ) :
-    (∀ s : ℝ, HasDerivAt (fun s => sin (cos θ * s)) (cos θ * cos (cos θ * s)) s ∧
+    (∀ s : ℝ,
+      HasDerivAt (fun s => sin (cos θ * s)) (cos θ * cos (cos θ * s)) s ∧
       HasDerivAt (fun s => cos (cos θ * s)) (-cos θ * sin (cos θ * s)) s) ∧
     2 * π - 2 * π * cos θ = ∫ u in (0 : ℝ)..θ, 2 * π * sin u :=
-  ⟨fun s => Transport.latitude_transport θ s, Transport.holonomy_eq_cap_area θ⟩
+  ⟨fun s => Transport.latitude_transport θ s,
+    Transport.holonomy_eq_cap_area θ⟩
 
 /-! ## `torsion-loop` · Torsion is the translation by which a loop fails to close -/
 

@@ -116,7 +116,8 @@ def form4 (u v : Fin 4 → ℝ) : ℝ := u 0 * v 0 - u 1 * v 1 - u 2 * v 2 - u 3
 
 /-- The reversed Cauchy–Schwarz inequality in `1 + 3` dimensions, for two timelike vectors. The
 method: the vector `v₀ u - u₀ v` has no time component, so it is spacelike or zero. -/
-theorem cauchy_schwarz_reversed4 (u v : Fin 4 → ℝ) (hu : 0 < form4 u u) (hv : 0 < form4 v v) :
+theorem cauchy_schwarz_reversed4 (u v : Fin 4 → ℝ) (hu : 0 < form4 u u)
+    (hv : 0 < form4 v v) :
     form4 u u * form4 v v ≤ form4 u v ^ 2 := by
   set A := form4 u u with hA
   set B := form4 v v with hB

@@ -265,7 +265,8 @@ theorem gauge_symmetric_landau (B x y : ℝ) :
 derivatives agree, `∂_x ∂_y χ = ∂_y ∂_x χ`; so the curvature of `dχ` is zero and `A + dχ` has the
 curvature of `A`. -/
 theorem gauge_invariance (χ : ℝ × ℝ → ℝ) (hχ : ContDiff ℝ 2 χ) (p : ℝ × ℝ) :
-    fderiv ℝ (fderiv ℝ χ) p (1, 0) (0, 1) - fderiv ℝ (fderiv ℝ χ) p (0, 1) (1, 0) = 0 := by
+    fderiv ℝ (fderiv ℝ χ) p (1, 0) (0, 1)
+      - fderiv ℝ (fderiv ℝ χ) p (0, 1) (1, 0) = 0 := by
   have h := hχ.contDiffAt (x := p) |>.isSymmSndFDerivAt (by simp)
   rw [h (1, 0) (0, 1)]
   exact sub_self _
@@ -382,7 +383,8 @@ theorem mobius_not_trivial :
 /-- A section of the Möbius band over the circle is a function on `[0, 1]` whose end values are
 glued with the sign `-1`. If it is continuous, it has a zero (the intermediate value theorem):
 the band has no section without zeros, and so it is not the cylinder. -/
-theorem mobius_section_zero (f : ℝ → ℝ) (hf : ContinuousOn f (Set.Icc 0 1)) (h : f 1 = -f 0) :
+theorem mobius_section_zero (f : ℝ → ℝ) (hf : ContinuousOn f (Set.Icc 0 1))
+    (h : f 1 = -f 0) :
     ∃ x ∈ Set.Icc (0:ℝ) 1, f x = 0 := by
   rcases le_total (f 0) 0 with h0 | h0
   · exact intermediate_value_Icc zero_le_one hf ⟨h0, by rw [h]; linarith⟩

@@ -21,7 +21,8 @@ open intervalIntegral
 /-! ## The area under the hyperbola -/
 
 /-- The logarithm is the area under `1/t` from `1` to `x`. -/
-theorem log_eq_integral {x : ℝ} (hx : 0 < x) : ∫ t in (1:ℝ)..x, t⁻¹ = Real.log x := by
+theorem log_eq_integral {x : ℝ} (hx : 0 < x) :
+    ∫ t in (1:ℝ)..x, t⁻¹ = Real.log x := by
   rw [integral_inv_of_pos one_pos hx, div_one]
 
 /-- Stretching the axis by `a` does not change the area under `1/t`. -/
@@ -156,8 +157,8 @@ variable (γ γ' : ℝ → ℂ)
 
 /-- Along a curve that avoids the origin, the integral of `γ'/γ` is a continuous logarithm:
 `γ t = γ a · exp (∫ₐᵗ γ'/γ)`. -/
-theorem lift_log (hγ : ∀ t, HasDerivAt γ (γ' t) t) (hc : Continuous γ') (h0 : ∀ t, γ t ≠ 0)
-    (a t : ℝ) : γ t = γ a * exp (∫ s in a..t, γ' s / γ s) := by
+theorem lift_log (hγ : ∀ t, HasDerivAt γ (γ' t) t) (hc : Continuous γ')
+    (h0 : ∀ t, γ t ≠ 0) (a t : ℝ) : γ t = γ a * exp (∫ s in a..t, γ' s / γ s) := by
   have hγc : Continuous γ := continuous_iff_continuousAt.2 fun t => (hγ t).continuousAt
   have hcont : Continuous fun s => γ' s / γ s := hc.div hγc h0
   have hg : ∀ u, HasDerivAt (fun u => ∫ s in a..u, γ' s / γ s) (γ' u / γ u) u := fun u =>
@@ -271,7 +272,8 @@ theorem log_det_eq_trace (A : Matrix n n ℝ) : Real.log (exp A).det = A.trace :
   rw [MatrixExp.det_exp, Real.log_exp]
 
 /-- A real matrix whose determinant is not positive has no real logarithm. -/
-theorem no_real_log (B : Matrix n n ℝ) (hB : B.det ≤ 0) : ¬ ∃ A : Matrix n n ℝ, exp A = B := by
+theorem no_real_log (B : Matrix n n ℝ) (hB : B.det ≤ 0) :
+    ¬ ∃ A : Matrix n n ℝ, exp A = B := by
   rintro ⟨A, rfl⟩
   rw [MatrixExp.det_exp] at hB
   exact absurd (Real.exp_pos _) (not_lt.2 hB)
@@ -307,10 +309,14 @@ theorem neg_one_has_log :
 /-- **Bridge to lesson `linear_systems_matrix_exponential`.** In Nil the formula of Baker, Campbell and Hausdorff stops after the
 first bracket: `e^X e^Y = e^{X + Y + [X, Y]/2}`. -/
 theorem bch_nil (a b c a' b' c' : ℝ) :
-    exp (!![(0:ℝ), a, c; 0, 0, b; 0, 0, 0]) * exp (!![(0:ℝ), a', c'; 0, 0, b'; 0, 0, 0]) =
-      exp (!![(0:ℝ), a, c; 0, 0, b; 0, 0, 0] + !![(0:ℝ), a', c'; 0, 0, b'; 0, 0, 0] +
-        (1 / 2 : ℝ) • (!![(0:ℝ), a, c; 0, 0, b; 0, 0, 0] * !![(0:ℝ), a', c'; 0, 0, b'; 0, 0, 0] -
-          !![(0:ℝ), a', c'; 0, 0, b'; 0, 0, 0] * !![(0:ℝ), a, c; 0, 0, b; 0, 0, 0])) := by
+    exp (!![(0:ℝ), a, c; 0, 0, b; 0, 0, 0]) *
+        exp (!![(0:ℝ), a', c'; 0, 0, b'; 0, 0, 0]) =
+      exp (!![(0:ℝ), a, c; 0, 0, b; 0, 0, 0] +
+          !![(0:ℝ), a', c'; 0, 0, b'; 0, 0, 0] +
+        (1 / 2 : ℝ) • (!![(0:ℝ), a, c; 0, 0, b; 0, 0, 0] *
+            !![(0:ℝ), a', c'; 0, 0, b'; 0, 0, 0] -
+          !![(0:ℝ), a', c'; 0, 0, b'; 0, 0, 0] *
+            !![(0:ℝ), a, c; 0, 0, b; 0, 0, 0])) := by
   have h : !![(0:ℝ), a, c; 0, 0, b; 0, 0, 0] + !![(0:ℝ), a', c'; 0, 0, b'; 0, 0, 0] +
       (1 / 2 : ℝ) • (!![(0:ℝ), a, c; 0, 0, b; 0, 0, 0] * !![(0:ℝ), a', c'; 0, 0, b'; 0, 0, 0] -
         !![(0:ℝ), a', c'; 0, 0, b'; 0, 0, 0] * !![(0:ℝ), a, c; 0, 0, b; 0, 0, 0]) =

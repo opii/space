@@ -113,14 +113,16 @@ theorem simDim_lt_two {N : ℕ} {r : ℝ} (hr : 0 < r) (hr1 : r < 1) (h : (N : �
 
 /-- Cantor's set: two copies at the scale `1/3`, dimension `log 2 / log 3` between `0` and `1`. -/
 theorem cantor_dim :
-    simDim 2 (1 / 3) = Real.log 2 / Real.log 3 ∧ 0 < simDim 2 (1 / 3) ∧ simDim 2 (1 / 3) < 1 := by
+    simDim 2 (1 / 3) = Real.log 2 / Real.log 3 ∧
+    0 < simDim 2 (1 / 3) ∧ simDim 2 (1 / 3) < 1 := by
   refine ⟨by simp [simDim], ?_, simDim_lt_one (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
   unfold simDim
   apply div_pos (Real.log_pos (by norm_num)) (Real.log_pos (by norm_num))
 
 /-- Koch's curve: four copies at the scale `1/3`, dimension `log 4 / log 3` between `1` and `2`. -/
 theorem koch_dim :
-    simDim 4 (1 / 3) = Real.log 4 / Real.log 3 ∧ 1 < simDim 4 (1 / 3) ∧ simDim 4 (1 / 3) < 2 :=
+    simDim 4 (1 / 3) = Real.log 4 / Real.log 3 ∧
+    1 < simDim 4 (1 / 3) ∧ simDim 4 (1 / 3) < 2 :=
   ⟨by simp [simDim], one_lt_simDim (by norm_num) (by norm_num) (by norm_num),
     simDim_lt_two (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
 
@@ -148,7 +150,8 @@ theorem sierpinski_area : Tendsto (fun n : ℕ => ((3 : ℝ) / 4) ^ n) atTop (�
 /-- **Koch's snowflake.** Step `k + 1` adds `3·4^k` triangles of the area `9^{-(k+1)}`: in units
 of the first triangle the added areas `(1/3)(4/9)^k` sum to `3/5`, so the snowflake has the area
 `8/5`. -/
-theorem snowflake_area : HasSum (fun k : ℕ => (1 / 3 : ℝ) * (4 / 9) ^ k) (3 / 5) := by
+theorem snowflake_area :
+    HasSum (fun k : ℕ => (1 / 3 : ℝ) * (4 / 9) ^ k) (3 / 5) := by
   have h := (hasSum_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 4 / 9) (by norm_num)).mul_left
     (1 / 3 : ℝ)
   convert h using 1
@@ -158,8 +161,9 @@ theorem snowflake_area : HasSum (fun k : ℕ => (1 / 3 : ℝ) * (4 / 9) ^ k) (3 
 
 /-- **Mathlib's theorem**, for the Hausdorff dimension: if `f` is Hölder with the exponent `r > 0`
 on `s`, then `dimH (f '' s) ≤ dimH s / r`. -/
-theorem holder_dim_le {X Y : Type*} [EMetricSpace X] [EMetricSpace Y] {C r : ℝ≥0} {f : X → Y}
-    {s : Set X} (h : HolderOnWith C r f s) (hr : 0 < r) : dimH (f '' s) ≤ dimH s / r :=
+theorem holder_dim_le {X Y : Type*} [EMetricSpace X] [EMetricSpace Y]
+    {C r : ℝ≥0} {f : X → Y} {s : Set X} (h : HolderOnWith C r f s)
+    (hr : 0 < r) : dimH (f '' s) ≤ dimH s / r :=
   h.dimH_image_le hr
 
 /-- The segment `[0, 1]` has the dimension at most one. -/
@@ -169,8 +173,9 @@ theorem dimH_Icc_le_one : dimH (Icc (0 : ℝ) 1) ≤ 1 :=
 /-- **No curve fills a piece of the plane faster than with the exponent one half.** If a map of
 the segment `[0, 1]` to the plane is Hölder with the exponent `r` and its image contains an open
 set, then `r ≤ 1/2`. -/
-theorem holder_exponent_le_half {C r : ℝ≥0} {f : ℝ → ℝ × ℝ} (h : HolderOnWith C r f (Icc 0 1))
-    (hr : 0 < r) (hfill : (interior (f '' Icc 0 1)).Nonempty) : (r : ℝ) ≤ 1 / 2 := by
+theorem holder_exponent_le_half {C r : ℝ≥0} {f : ℝ → ℝ × ℝ}
+    (h : HolderOnWith C r f (Icc 0 1)) (hr : 0 < r)
+    (hfill : (interior (f '' Icc 0 1)).Nonempty) : (r : ℝ) ≤ 1 / 2 := by
   have h2 : dimH (f '' Icc 0 1) = 2 := by
     rw [Real.dimH_of_nonempty_interior hfill]
     simp
@@ -232,7 +237,8 @@ set_option maxRecDepth 100000 in
 /-- **Close on the curve, close on the grid.** On the curve of order three, cells whose indices
 differ by `k` lie at the squared distance at most `6k`. -/
 theorem hilbert_local :
-    ∀ i < 64, ∀ j < 64, sqDist (hilbert 3 i) (hilbert 3 j) ≤ 6 * (max i j - min i j) := by
+    ∀ i < 64, ∀ j < 64, sqDist (hilbert 3 i) (hilbert 3 j)
+      ≤ 6 * (max i j - min i j) := by
   decide
 
 /-- The order of Morton (Z-order) for comparison: the cells `7` and `8` of the `4 × 4` grid,

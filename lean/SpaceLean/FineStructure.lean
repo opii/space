@@ -49,7 +49,8 @@ theorem ls_interval (l : ℝ) : ls (l + 1 / 2) l - ls (l - 1 / 2) l = l + 1 / 2 
 
 /-- The centre of gravity stays: `2j + 1` states on each level, weighted by the shifts. -/
 theorem centre_of_gravity (l : ℝ) :
-    (2 * (l + 1 / 2) + 1) * ls (l + 1 / 2) l + (2 * (l - 1 / 2) + 1) * ls (l - 1 / 2) l = 0 := by
+    (2 * (l + 1 / 2) + 1) * ls (l + 1 / 2) l
+      + (2 * (l - 1 / 2) + 1) * ls (l - 1 / 2) l = 0 := by
   unfold ls
   ring
 
@@ -100,7 +101,8 @@ theorem fine_minus {n l : ℝ} (hn : n ≠ 0) (hl : 0 < l) :
   field_simp
   ring
 
-theorem fine_s_state {n : ℝ} (hn : n ≠ 0) : kinetic n 0 + darwin n = fine n (1 / 2) := by
+theorem fine_s_state {n : ℝ} (hn : n ≠ 0) :
+    kinetic n 0 + darwin n = fine n (1 / 2) := by
   unfold kinetic darwin fine
   field_simp
   ring
@@ -128,7 +130,8 @@ theorem interval {n l : ℝ} (hn : n ≠ 0) (hl : 0 < l) :
 /-- The interval of the level `2p` of hydrogen, `α⁴mc²/32` with `mc² = 510 998.95` eV, in
 micro-electronvolts. -/
 theorem interval_2p {α : ℝ} (h1 : 1 / 137.036 < α) (h2 : α < 1 / 137.035) :
-    45.28 < α ^ 4 * 510998.95 * 1000000 / 32 ∧ α ^ 4 * 510998.95 * 1000000 / 32 < 45.29 := by
+    45.28 < α ^ 4 * 510998.95 * 1000000 / 32 ∧
+    α ^ 4 * 510998.95 * 1000000 / 32 < 45.29 := by
   have hα : 0 < α := lt_trans (by norm_num) h1
   have l4 : (1 / 137.036 : ℝ) ^ 4 < α ^ 4 := by gcongr
   have u4 : α ^ 4 < (1 / 137.035 : ℝ) ^ 4 := by gcongr
@@ -169,7 +172,8 @@ theorem thomas_factor : ((2 : ℝ) / 2 - 1 / 2 = 1 / 2) ∧ ∀ g : ℝ, g / 2 -
 
 /-- Shell `N` of the oscillator in space holds `(N + 1)(N + 2)` states with spin. -/
 theorem oscillator_closure (M : ℕ) :
-    3 * ∑ N ∈ Finset.range (M + 1), (N + 1) * (N + 2) = (M + 1) * (M + 2) * (M + 3) := by
+    3 * ∑ N ∈ Finset.range (M + 1), (N + 1) * (N + 2)
+      = (M + 1) * (M + 2) * (M + 3) := by
   induction M with
   | zero => norm_num
   | succ k ih =>

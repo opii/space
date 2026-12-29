@@ -122,10 +122,11 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-- **Lyapunov's theorem with an explicit `δ`.** If `α ‖x‖² ≤ V x ≤ β ‖x‖²` and `V` does not
 grow along the flow, then what starts within `ε √(α/β)` stays within `ε`. -/
-theorem lyapunov_delta (φ : ℝ → E → E) (V : E → ℝ) (α β : ℝ) (hα : 0 < α) (hβ : 0 < β)
-    (hlow : ∀ x, α * ‖x‖ ^ 2 ≤ V x) (hup : ∀ x, V x ≤ β * ‖x‖ ^ 2)
-    (hV : ∀ x t, 0 ≤ t → V (φ t x) ≤ V x) (ε : ℝ) (hε : 0 < ε) (x : E)
-    (hx : ‖x‖ < ε * Real.sqrt (α / β)) (t : ℝ) (ht : 0 ≤ t) : ‖φ t x‖ < ε := by
+theorem lyapunov_delta (φ : ℝ → E → E) (V : E → ℝ) (α β : ℝ) (hα : 0 < α)
+    (hβ : 0 < β) (hlow : ∀ x, α * ‖x‖ ^ 2 ≤ V x)
+    (hup : ∀ x, V x ≤ β * ‖x‖ ^ 2) (hV : ∀ x t, 0 ≤ t → V (φ t x) ≤ V x)
+    (ε : ℝ) (hε : 0 < ε) (x : E) (hx : ‖x‖ < ε * Real.sqrt (α / β)) (t : ℝ)
+    (ht : 0 ≤ t) : ‖φ t x‖ < ε := by
   have hsq : Real.sqrt (α / β) ^ 2 = α / β := Real.sq_sqrt (div_pos hα hβ).le
   have h1 : ‖x‖ ^ 2 < (ε * Real.sqrt (α / β)) ^ 2 := by
     have := norm_nonneg x
@@ -570,9 +571,11 @@ theorem energy_nonincreasing (U U' : ℝ → ℝ) (hU : ∀ s, HasDerivAt U (U' 
 
 /-- **The pendulum.** With `θ' = ω`, `ω' = -k sin θ - b ω` (`k = g/l`), the energy
 `ω²/2 + k (1 - cos θ)` has the derivative `-b ω²`. -/
-theorem pendulum_energy (k b : ℝ) (θ ω : ℝ → ℝ) (t : ℝ) (hθ : HasDerivAt θ (ω t) t)
+theorem pendulum_energy (k b : ℝ) (θ ω : ℝ → ℝ) (t : ℝ)
+    (hθ : HasDerivAt θ (ω t) t)
     (hω : HasDerivAt ω (-(k * Real.sin (θ t)) - b * ω t) t) :
-    HasDerivAt (fun u => ω u ^ 2 / 2 + k * (1 - Real.cos (θ u))) (-b * ω t ^ 2) t :=
+    HasDerivAt (fun u => ω u ^ 2 / 2 + k * (1 - Real.cos (θ u)))
+      (-b * ω t ^ 2) t :=
   energy_derivative (fun s => k * (1 - Real.cos s)) (fun s => k * Real.sin s)
     (fun s => by simpa using ((Real.hasDerivAt_cos s).const_sub 1).const_mul k) b θ ω t hθ hω
 
