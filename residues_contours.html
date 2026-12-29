@@ -39,6 +39,7 @@ In the complex plane, an integral around a closed curve ignores almost everythin
 * **Contour integral** $\oint_\gamma f(z)\,dz$: integral along a closed curve, positively oriented (counter-clockwise).
 * **Poles and essential singularities**: the two kinds of isolated singularities that matter.
 * **Möbius transformations** $z \mapsto \frac{az + b}{cz + d}$: the symmetries of the hyperbolic plane.
+* **Branch of the logarithm** $L(z) = \ln\lvert z\rvert + i\varphi$, $0 < \varphi < 2\pi$: a single-valued logarithm on the plane cut along the positive real axis.
 * **Resolvent** $(H - z)^{-1}$: the quantum-mechanical object whose poles are the energy levels.
 
 ---
@@ -144,6 +145,101 @@ The function $\pi\cot(\pi z)$ has a simple pole with residue $1$ at every intege
 $$\operatorname{Res}(g, 0) = -\frac{\pi^2}{3}$$
 
 On large squares between the integers the integral of $g$ tends to $0$, so the sum of all residues vanishes: $2\sum_{n \ge 1}\frac{1}{n^2} - \frac{\pi^2}{3} = 0$. This is Euler's 1734 result, obtained in three lines.
+
+### D. A Cut Along the Positive Axis: the Branch $L$
+An integral over the half-line $[0, \infty)$ has no second half to close the contour with, unless the integrand is even. The way out is to multiply $f$ by a function that takes **different values on the two sides of the positive axis**, and to walk along the axis twice. The logarithm is such a function: by [lesson](logarithm_inverse_exponential.html), §2.B, $\ln z$ gains $2\pi i$ on every turn around the origin, so a single-valued branch needs a cut. Put the cut on the positive real axis and measure the angle from it, counter-clockwise:
+
+$$L(z) = \ln\lvert z\rvert + i\varphi, \qquad z = \lvert z\rvert\,e^{i\varphi}, \quad 0 < \varphi < 2\pi$$
+
+$L$ is holomorphic on the plane without the cut, $e^{L(z)} = z$ (`exp_keyholeLog` of `Cauchy.lean`) and $L'(z) = \frac{1}{z}$. It is the principal logarithm turned by half a turn, $L(z) = \operatorname{Log}(-z) + i\pi$, which is how Lean defines it (`keyholeLog`). Just above the cut the angle tends to $0$, just below it tends to $2\pi$:
+
+$$L(x + i0) = \ln x, \qquad L(x - i0) = \ln x + 2\pi i, \qquad x > 0$$
+
+> 💡 **Intuition**: The cut is the seam of a spiral staircase pressed onto one floor. Going once around the origin you have climbed one storey, $2\pi i$, and the seam is where the two storeys meet. The height of the storey is the integral of $dz/z$ around the origin, by [RP](logarithm_inverse_exponential.html#rp-winding-integral).
+
+> 📌 **Parameter Index**:
+> * $\varphi$: the angle of $z$ measured from the positive real axis, always between $0$ and $2\pi$ (never negative).
+> * $L(x \pm i0)$: the limits of $L$ on the upper and the lower bank of the cut.
+> * At the poles one must use this same branch: $L(-1) = i\pi$ (`keyholeLog_neg_one`), $L(i) = \frac{i\pi}{2}$ (`keyholeLog_I`), $L(-i) = \frac{3\pi i}{2}$ (`keyholeLog_neg_I`), and for $a > 0$: $L(ia) = \ln a + \frac{i\pi}{2}$ (`keyholeLog_mul_I`), $L(-ia) = \ln a + \frac{3\pi i}{2}$ (`keyholeLog_neg_mul_I`). The principal value $-\frac{i\pi}{2}$ at $-i$ is the most common mistake.
+
+### E. The Keyhole Contour: $\int_0^\infty f\,dx$ from All the Poles
+The **keyhole contour** goes out along the upper bank of the cut from $\varepsilon$ to $R$, once around the big circle $\lvert z\rvert = R$ counter-clockwise, back along the lower bank, and around the small circle $\lvert z\rvert = \varepsilon$ clockwise. It encloses the whole plane except the cut.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="30" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">THE KEYHOLE CONTOUR</text>
+  <text x="516" y="30" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">branch L(z) = ln|z| + iφ,  0 &lt; φ &lt; 2π</text>
+  <line x1="40" y1="172" x2="190" y2="172" stroke="#64748b" stroke-width="1.2"/>
+  <line x1="190" y1="304" x2="190" y2="40" stroke="#64748b" stroke-width="1.2"/>
+  <path d="M 201.0 165.0 L 311.8 165.0 A 122 122 0 1 0 311.8 179.0 L 201.0 179.0 A 13 13 0 1 1 201.0 165.0 Z" fill="rgba(56,189,248,0.07)" stroke="none"/>
+  <line x1="190" y1="172" x2="350" y2="172" stroke="#f472b6" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <text x="340" y="194" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11">cut</text>
+  <path d="M 201.0 165.0 L 311.8 165.0 A 122 122 0 1 0 311.8 179.0 L 201.0 179.0 A 13 13 0 1 1 201.0 165.0 Z" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+  <polygon points="267.0,165.0 255.0,160.0 255.0,170.0" fill="#38bdf8"/>
+  <polygon points="253.0,179.0 265.0,174.0 265.0,184.0" fill="#38bdf8"/>
+  <polygon points="183.0,50.0 195.0,45.0 195.0,55.0" fill="#38bdf8"/>
+  <circle cx="190.0" cy="117.1" r="5" fill="#fbbf24"/>
+  <text x="180.0" y="121.1" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">z = ia:  φ = π/2</text>
+  <circle cx="190.0" cy="226.9" r="5" fill="#fbbf24"/>
+  <text x="180.0" y="230.9" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">z = −ia:  φ = 3π/2</text>
+  <path d="M 219.1 164.6 A 30 30 0 0 0 190.0 142.0" fill="none" stroke="#a855f7" stroke-width="1.3" opacity="0.9"/>
+  <path d="M 219.1 164.6 A 30 30 0 1 0 190.0 202.0" fill="none" stroke="#a855f7" stroke-width="1.3" opacity="0.55"/>
+  <text x="352" y="160" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">upper bank: L = ln x</text>
+  <text x="352" y="216" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">lower bank: L = ln x + 2πi</text>
+  <line x1="348" y1="156" x2="300" y2="163" stroke="#94a3b8" stroke-width="0.8"/>
+  <line x1="348" y1="212" x2="300" y2="181" stroke="#94a3b8" stroke-width="0.8"/>
+  <text x="112.2" y="67.4" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">big circle → 0</text>
+  <text x="172" y="202" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">small circle → 0</text>
+  <rect x="352" y="232" width="170" height="68" rx="10" fill="rgba(251,191,36,0.08)" stroke="rgba(251,191,36,0.45)"/>
+  <text x="437" y="251" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">jump across the cut</text>
+  <text x="437" y="270" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">L: −2πi</text>
+  <text x="437" y="289" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">L²: −4πi ln x + 4π²</text>
+</svg>
+</div>
+
+Let $f = P/Q$ be a rational function without poles on $[0, \infty)$ and with $\deg Q \ge \deg P + 2$. On the big circle $\lvert fL\rvert \le C\,\frac{\ln R + 2\pi}{R^2}$ against the length $2\pi R$; on the small one $\lvert fL\rvert \le C\,(\lvert\ln\varepsilon\rvert + 2\pi)$ against the length $2\pi\varepsilon$. Both circles vanish in the limit, and the two banks do not cancel:
+
+$$\oint fL\,dz = \int_0^\infty f(x)\ln x\,dx - \int_0^\infty f(x)\big(\ln x + 2\pi i\big)\,dx = -2\pi i\int_0^\infty f(x)\,dx$$
+
+The logarithm itself drops out (`keyhole_jump_one`), and the residue theorem turns the left side into a sum over **all** poles $z_k$ of $f$:
+
+$$\int_0^\infty f(x)\,dx = -\sum_k\operatorname{Res}\big(fL, z_k\big)$$
+
+> 💡 **Intuition**: $L$ is a marker, not a part of the answer. It is there only to make the way out and the way back differ by a constant, so that the integral we want survives the round trip.
+
+> 💡 **Worked example**: $f(z) = \frac{1}{z^2 + a^2}$, $a > 0$. The poles $\pm ia$ have residues $\pm\frac{1}{2ia}$, so $\sum\operatorname{Res}(fL) = \frac{1}{2ia}\Big(\ln a + \frac{i\pi}{2}\Big) - \frac{1}{2ia}\Big(\ln a + \frac{3\pi i}{2}\Big) = \frac{-i\pi}{2ia} = -\frac{\pi}{2a}$ (`keyhole_residues_one`), and $\int_0^\infty\frac{dx}{x^2 + a^2} = \frac{\pi}{2a}$. **Sanity check**: for $a = 1$ this is half of the integral of §3.A, and Mathlib has it as [`integral_Ioi_inv_one_add_sq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/ImproperIntegrals.html#integral_Ioi_inv_one_add_sq) (`integral_Ioi_one_add_sq`).
+
+> 💡 **Worked example**: $f(z) = \frac{1}{1 + z^3}$ is not even, so the half-circle of §3.A does not help; the keyhole does. The poles are $z_k = e^{i\pi/3}, -1, e^{5i\pi/3}$ (`cube_root_neg_one`), with $\operatorname{Res}(f, z_k) = \frac{1}{3z_k^2} = -\frac{z_k}{3}$ and $L(z_k) = \frac{i\pi}{3}, i\pi, \frac{5i\pi}{3}$. Then $\sum\operatorname{Res}(fL) = -\frac{i\pi}{3}\Big(\frac{1}{3}e^{i\pi/3} - 1 + \frac{5}{3}e^{5i\pi/3}\Big) = -\frac{i\pi}{3}\cdot\Big(-\frac{2i}{\sqrt{3}}\Big) = -\frac{2\pi}{3\sqrt{3}}$ (`keyhole_residues_cubic`), so $\int_0^\infty\frac{dx}{1 + x^3} = \frac{2\pi}{3\sqrt{3}} \approx 1.2092$. **Sanity check**: the midpoint rule in the script of the figure gives $1.209200$.
+
+### F. The Trick with $L^2$: Integrals That Contain $\ln x$
+To compute $\int_0^\infty f(x)\ln x\,dx$ the natural guess, $fL$, fails: we have just seen the logarithm cancel. So raise the power by one and integrate $fL^2$. On the two banks
+
+$$\ln^2 x - \big(\ln x + 2\pi i\big)^2 = -4\pi i\ln x + 4\pi^2$$
+
+(`keyhole_jump_sq`), and the first power of the logarithm survives:
+
+$$-4\pi i\int_0^\infty f(x)\ln x\,dx + 4\pi^2\int_0^\infty f(x)\,dx = 2\pi i\sum_k\operatorname{Res}\big(fL^2, z_k\big)$$
+
+For a real $f$ the two integrals are real, so one complex number gives both. After division by $2\pi i$:
+
+$$\begin{gathered}\int_0^\infty f(x)\ln x\,dx = -\frac{1}{2}\operatorname{Re}\sum_k\operatorname{Res}\big(fL^2, z_k\big) \\[4pt] \int_0^\infty f(x)\,dx = -\frac{1}{2\pi}\operatorname{Im}\sum_k\operatorname{Res}\big(fL^2, z_k\big)\end{gathered}$$
+
+This is the **method of the raised power**: $L^{n+1}$ on the keyhole computes the integral with $\ln^n x$, and gives all the lower ones as a by-product.
+
+> 💡 **Worked example**: $\int_0^\infty\frac{\ln x}{x^2 + a^2}\,dx$. With the values of $L$ at $\pm ia$, $\sum\operatorname{Res}(fL^2) = \frac{1}{2ia}\Big[\Big(\ln a + \frac{i\pi}{2}\Big)^2 - \Big(\ln a + \frac{3\pi i}{2}\Big)^2\Big] = \frac{(-i\pi)(2\ln a + 2\pi i)}{2ia} = -\frac{\pi\ln a}{a} - \frac{i\pi^2}{a}$ (`keyhole_residues_sq`). The real part gives $\int_0^\infty\frac{\ln x}{x^2 + a^2}\,dx = \frac{\pi\ln a}{2a}$, and the imaginary part gives $\int_0^\infty\frac{dx}{x^2 + a^2} = \frac{\pi}{2a}$ once more (`keyhole_log_integral`). **Sanity check**: for $a = 1$ the answer is $0$, as the substitution $x \to 1/x$ demands (it changes the sign of the integral); for $a = 2$ the formula gives $0.5444$ and the script of the figure $0.544397$; and $x = at$ splits the integral into $\frac{\ln a}{a}\cdot\frac{\pi}{2} + 0$.
+
+> 💡 **Intuition**: The imaginary part is a free test of the branch. With the wrong value $L(-ia) = \ln a - \frac{i\pi}{2}$ the sum of residues comes out real (`keyhole_wrong_branch`), which would say $\int_0^\infty\frac{dx}{x^2 + a^2} = 0$ for a positive integrand.
+
+> 💡 **Worked example**: one power higher, $\ln^3 x - (\ln x + 2\pi i)^3 = -6\pi i\ln^2 x + 12\pi^2\ln x + 8\pi^3 i$ (`keyhole_jump_cube`). For $f = \frac{1}{1 + z^2}$ the residues give $\frac{1}{2i}\Big[\Big(\frac{i\pi}{2}\Big)^3 - \Big(\frac{3\pi i}{2}\Big)^3\Big] = \frac{13\pi^3}{8}$ (`keyhole_residues_cube`); with $\int f\ln x = 0$ and $\int f = \frac{\pi}{2}$ the relation reads $-6\pi i\,J + 4\pi^4 i = \frac{13\pi^4 i}{4}$, so $J = \int_0^\infty\frac{\ln^2 x}{1 + x^2}\,dx = \frac{\pi^3}{8} \approx 3.8758$ (`keyhole_log_sq_integral`). **Sanity check**: the script of the figure finds the same number by the midpoint rule.
+
+### G. A Power Instead of a Logarithm
+The same cut serves every multivalued function built from the logarithm. For $0 < \alpha < 1$ set $z^{\alpha - 1} = e^{(\alpha - 1)L(z)}$: on the upper bank it is $x^{\alpha - 1}$, on the lower bank $x^{\alpha - 1}e^{2\pi i(\alpha - 1)} = x^{\alpha - 1}e^{2\pi i\alpha}$. For $f(z) = \frac{z^{\alpha - 1}}{1 + z}$ the small circle contributes at most $C\varepsilon^{\alpha}$ and the big one $CR^{\alpha - 1}$, and the only pole is $z = -1$, where $z^{\alpha - 1} = e^{i\pi(\alpha - 1)}$:
+
+$$\big(1 - e^{2\pi i\alpha}\big)\int_0^\infty\frac{x^{\alpha - 1}}{1 + x}\,dx = 2\pi i\,e^{i\pi(\alpha - 1)} \quad\Longrightarrow\quad \int_0^\infty\frac{x^{\alpha - 1}}{1 + x}\,dx = \frac{\pi}{\sin\pi\alpha}$$
+
+(`keyhole_power`). Now the two banks differ by a factor instead of a summand, so the integral survives without any trick. The left side is Euler's integral for $\Gamma(\alpha)\Gamma(1 - \alpha)$, so this is the **reflection formula** of the gamma function, in Mathlib [`Complex.Gamma_mul_Gamma_one_sub`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gamma/Beta.html#Complex.Gamma_mul_Gamma_one_sub); the gamma function returns in [lesson](riemann_zeta.html).
+
+> 💡 **Worked example**: $\alpha = \frac{1}{2}$ gives $\int_0^\infty\frac{dx}{\sqrt{x}\,(1 + x)} = \pi$. **Sanity check**: $x = t^2$ turns it into $2\int_0^\infty\frac{dt}{1 + t^2} = \pi$. For $\alpha = \frac{1}{3}$ the formula gives $\frac{2\pi}{\sqrt{3}} \approx 3.6276$, which the script of the figure confirms.
 
 ---
 
@@ -271,6 +367,9 @@ $$\delta_\ell(0) - \delta_\ell(\infty) = N_\ell\,\pi$$
 | Residue | $\operatorname{Res}(f, z_0) = a_{-1}$ | the only coefficient surviving integration |
 | Residue theorem | $\oint_\gamma f\,dz = 2\pi i\sum_k\operatorname{Res}(f, z_k)$ | real integrals, series |
 | Cauchy via Green | $\oint_{\partial D}f\,dz = 2i\iint_D\partial_{\bar z}f\,dx\,dy$ | why only singularities matter |
+| Branch with a cut | $L(z) = \ln\lvert z\rvert + i\varphi$, $0 < \varphi < 2\pi$ | integrals over $[0, \infty)$ |
+| Keyhole contour | $\int_0^\infty f\,dx = -\sum_k\operatorname{Res}(fL, z_k)$ | a half-line integral from all the poles |
+| Raised power | $\ln^2 x - (\ln x + 2\pi i)^2 = -4\pi i\ln x + 4\pi^2$ | integrals with $\ln x$ |
 | Winding number | $n(\gamma, z_0) = \frac{1}{2\pi i}\oint\frac{dz}{z - z_0}$ | topology of curves |
 | Argument principle | $\frac{1}{2\pi i}\oint\frac{f'}{f}dz = Z - P$ | counting zeros, Levinson |
 | Riemann surfaces | $Z(\omega) - P(\omega) = 2g - 2$ | Gauss–Bonnet, uniformization |
@@ -289,6 +388,8 @@ $$\delta_\ell(0) - \delta_\ell(\infty) = N_\ell\,\pi$$
 * Why must every vector field on a sphere vanish somewhere? — *Its indices must add up to $\chi(\mathbb{S}^2) = 2 \neq 0$.*
 * What is the area of a hyperbolic surface of genus 3? — *$4\pi(g - 1) = 8\pi$.*
 * In which half-plane does a resonance pole lie, and what does its imaginary part mean? — *Below the real axis at $E_r - i\Gamma/2$; $\Gamma$ is the decay rate, $\hbar/\Gamma$ the lifetime.*
+* Compute $\int_0^\infty\frac{dx}{(x + 1)(x + 2)}$ with the keyhole. — *The poles $-1$ and $-2$ have residues $1$ and $-1$, and $L(-1) = i\pi$, $L(-2) = \ln 2 + i\pi$. So $\sum\operatorname{Res}(fL) = i\pi - \ln 2 - i\pi = -\ln 2$ and the integral is $\ln 2$, as partial fractions confirm.*
+* Compute $\int_0^\infty\frac{\ln x}{(1 + x)^2}\,dx$ with $L^2$. — *At the double pole $-1$ the residue of $\frac{L^2}{(1 + z)^2}$ is $(L^2)' = \frac{2L}{z} = \frac{2i\pi}{-1} = -2\pi i$. The real part is $0$, so the integral is $0$ (the substitution $x \to 1/x$ agrees), and the imaginary part gives $\int_0^\infty\frac{dx}{(1 + x)^2} = 1$.*
 
 > 🔷 **In Lean**: Mathlib proves $\oint \frac{dz}{z - w} = 2\pi i$ for $w$ inside the circle ([`circleIntegral.integral_sub_inv_of_mem_ball`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/CircleIntegral.html#circleIntegral.integral_sub_inv_of_mem_ball)) and the Cauchy integral formula ([`DiffContOnCl.circleIntegral_sub_inv_smul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/CauchyIntegral.html#DiffContOnCl.circleIntegral_sub_inv_smul)), and it knows poles through [`MeromorphicAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Basic.html#MeromorphicAt) and their order [`meromorphicOrderAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Order.html#meromorphicOrderAt). This site's [`Cauchy.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Cauchy.lean) states both, and [`Exp.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Exp.lean) checks $e^{i\pi} = -1$: the exponential has period $2\pi i$, the number the first integral returns. Not yet in Mathlib: the residue theorem and the argument principle. See the [Lean map](lean_concept_map.html).
 
@@ -325,6 +426,7 @@ $$\delta_\ell(0) - \delta_\ell(\infty) = N_\ell\,\pi$$
 * **Контурни интеграл** $\oint_\gamma f(z)\,dz$: интеграл дуж затворене криве, позитивно оријентисане (супротно казаљки на сату).
 * **Полови и есенцијални сингуларитети**: две врсте изолованих сингуларитета које су битне.
 * **Мебијусове трансформације** $z \mapsto \frac{az + b}{cz + d}$: симетрије хиперболичке равни.
+* **Грана логаритма** $L(z) = \ln\lvert z\rvert + i\varphi$, $0 < \varphi < 2\pi$: једнозначан логаритам на равни зарезаној дуж позитивне реалне осе.
 * **Резолвента** $(H - z)^{-1}$: квантномеханички објекат чији су полови енергетски нивои.
 
 ---
@@ -430,6 +532,101 @@ $$\int_{-R}^{R}\frac{dx}{1 + x^2} + \int_{C_R} f\,dz = 2\pi i\cdot\frac{1}{2i} =
 $$\operatorname{Res}(g, 0) = -\frac{\pi^2}{3}$$
 
 На великим квадратима између целих бројева интеграл од $g$ тежи $0$, па је збир свих резидуума нула: $2\sum_{n \ge 1}\frac{1}{n^2} - \frac{\pi^2}{3} = 0$. То је Ојлеров резултат из 1734, добијен у три реда.
+
+### Г. Рез дуж позитивне осе: грана $L$
+Интеграл по полуправој $[0, \infty)$ нема другу половину којом би се контура затворила, осим ако је подинтегрална функција парна. Излаз је да се $f$ помножи функцијом која има **различите вредности са две стране позитивне осе**, па да се дуж осе прође двапут. Логаритам је таква функција: по [лекцији](logarithm_inverse_exponential.html), §2.Б, $\ln z$ добија $2\pi i$ при сваком обиласку око координатног почетка, па једнозначна грана тражи рез (засек). Ставимо рез на позитивну реалну осу и меримо угао од ње, супротно од казаљке на сату:
+
+$$L(z) = \ln\lvert z\rvert + i\varphi, \qquad z = \lvert z\rvert\,e^{i\varphi}, \quad 0 < \varphi < 2\pi$$
+
+$L$ је холоморфна на равни без реза, $e^{L(z)} = z$ (`exp_keyholeLog` из `Cauchy.lean`) и $L'(z) = \frac{1}{z}$. То је главни логаритам окренут за пола круга, $L(z) = \operatorname{Log}(-z) + i\pi$, и тако га Lean дефинише (`keyholeLog`). Тик изнад реза угао тежи $0$, тик испод тежи $2\pi$:
+
+$$L(x + i0) = \ln x, \qquad L(x - i0) = \ln x + 2\pi i, \qquad x > 0$$
+
+> 💡 **Интуиција**: Рез је шав завојитог степеништа притиснутог на један спрат. Једним обиласком око почетка попели сте се за један спрат, $2\pi i$, а шав је место где се два спрата сусрећу. Висина спрата је интеграл од $dz/z$ око почетка, по [ослонцу](logarithm_inverse_exponential.html#rp-winding-integral).
+
+> 📌 **Индекс параметара**:
+> * $\varphi$: угао тачке $z$ мерен од позитивне реалне осе, увек између $0$ и $2\pi$ (никад негативан).
+> * $L(x \pm i0)$: граничне вредности функције $L$ на горњој и на доњој обали реза.
+> * У половима се мора користити та иста грана: $L(-1) = i\pi$ (`keyholeLog_neg_one`), $L(i) = \frac{i\pi}{2}$ (`keyholeLog_I`), $L(-i) = \frac{3\pi i}{2}$ (`keyholeLog_neg_I`), а за $a > 0$: $L(ia) = \ln a + \frac{i\pi}{2}$ (`keyholeLog_mul_I`), $L(-ia) = \ln a + \frac{3\pi i}{2}$ (`keyholeLog_neg_mul_I`). Главна вредност $-\frac{i\pi}{2}$ у тачки $-i$ је најчешћа грешка.
+
+### Д. Контура „кључаоница“: $\int_0^\infty f\,dx$ из свих полова
+**Контура „кључаоница“** иде горњом обалом реза од $\varepsilon$ до $R$, једном око великог круга $\lvert z\rvert = R$ супротно од казаљке на сату, назад доњом обалом, и око малог круга $\lvert z\rvert = \varepsilon$ у смеру казаљке. Она обухвата целу раван осим реза.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="24" y="30" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">КОНТУРА „КЉУЧАОНИЦА“</text>
+  <text x="516" y="30" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">грана L(z) = ln|z| + iφ,  0 &lt; φ &lt; 2π</text>
+  <line x1="40" y1="172" x2="190" y2="172" stroke="#64748b" stroke-width="1.2"/>
+  <line x1="190" y1="304" x2="190" y2="40" stroke="#64748b" stroke-width="1.2"/>
+  <path d="M 201.0 165.0 L 311.8 165.0 A 122 122 0 1 0 311.8 179.0 L 201.0 179.0 A 13 13 0 1 1 201.0 165.0 Z" fill="rgba(56,189,248,0.07)" stroke="none"/>
+  <line x1="190" y1="172" x2="350" y2="172" stroke="#f472b6" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <text x="340" y="194" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11">рез</text>
+  <path d="M 201.0 165.0 L 311.8 165.0 A 122 122 0 1 0 311.8 179.0 L 201.0 179.0 A 13 13 0 1 1 201.0 165.0 Z" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+  <polygon points="267.0,165.0 255.0,160.0 255.0,170.0" fill="#38bdf8"/>
+  <polygon points="253.0,179.0 265.0,174.0 265.0,184.0" fill="#38bdf8"/>
+  <polygon points="183.0,50.0 195.0,45.0 195.0,55.0" fill="#38bdf8"/>
+  <circle cx="190.0" cy="117.1" r="5" fill="#fbbf24"/>
+  <text x="180.0" y="121.1" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">z = ia:  φ = π/2</text>
+  <circle cx="190.0" cy="226.9" r="5" fill="#fbbf24"/>
+  <text x="180.0" y="230.9" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">z = −ia:  φ = 3π/2</text>
+  <path d="M 219.1 164.6 A 30 30 0 0 0 190.0 142.0" fill="none" stroke="#a855f7" stroke-width="1.3" opacity="0.9"/>
+  <path d="M 219.1 164.6 A 30 30 0 1 0 190.0 202.0" fill="none" stroke="#a855f7" stroke-width="1.3" opacity="0.55"/>
+  <text x="352" y="160" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">горња обала: L = ln x</text>
+  <text x="352" y="216" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5">доња обала: L = ln x + 2πi</text>
+  <line x1="348" y1="156" x2="300" y2="163" stroke="#94a3b8" stroke-width="0.8"/>
+  <line x1="348" y1="212" x2="300" y2="181" stroke="#94a3b8" stroke-width="0.8"/>
+  <text x="112.2" y="67.4" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">велики круг → 0</text>
+  <text x="172" y="202" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">мали круг → 0</text>
+  <rect x="352" y="232" width="170" height="68" rx="10" fill="rgba(251,191,36,0.08)" stroke="rgba(251,191,36,0.45)"/>
+  <text x="437" y="251" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">скок преко засека</text>
+  <text x="437" y="270" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">L: −2πi</text>
+  <text x="437" y="289" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">L²: −4πi ln x + 4π²</text>
+</svg>
+</div>
+
+Нека је $f = P/Q$ рационална функција без полова на $[0, \infty)$ и са $\deg Q \ge \deg P + 2$. На великом кругу је $\lvert fL\rvert \le C\,\frac{\ln R + 2\pi}{R^2}$ наспрам дужине $2\pi R$; на малом $\lvert fL\rvert \le C\,(\lvert\ln\varepsilon\rvert + 2\pi)$ наспрам дужине $2\pi\varepsilon$. Оба круга нестају у лимесу, а две обале се не потиру:
+
+$$\oint fL\,dz = \int_0^\infty f(x)\ln x\,dx - \int_0^\infty f(x)\big(\ln x + 2\pi i\big)\,dx = -2\pi i\int_0^\infty f(x)\,dx$$
+
+Сам логаритам испада (`keyhole_jump_one`), а теорема о резидуумима претвара леву страну у збир по **свим** половима $z_k$ функције $f$:
+
+$$\int_0^\infty f(x)\,dx = -\sum_k\operatorname{Res}\big(fL, z_k\big)$$
+
+> 💡 **Интуиција**: $L$ је обележивач, а не део одговора. Ту је само да би се пут тамо и пут назад разликовали за константу, па да интеграл који тражимо преживи кружно путовање.
+
+> 💡 **Решен пример**: $f(z) = \frac{1}{z^2 + a^2}$, $a > 0$. Полови $\pm ia$ имају резидууме $\pm\frac{1}{2ia}$, па је $\sum\operatorname{Res}(fL) = \frac{1}{2ia}\Big(\ln a + \frac{i\pi}{2}\Big) - \frac{1}{2ia}\Big(\ln a + \frac{3\pi i}{2}\Big) = \frac{-i\pi}{2ia} = -\frac{\pi}{2a}$ (`keyhole_residues_one`), и $\int_0^\infty\frac{dx}{x^2 + a^2} = \frac{\pi}{2a}$. **Провера**: за $a = 1$ то је половина интеграла из §3.А, а Mathlib га има као [`integral_Ioi_inv_one_add_sq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/ImproperIntegrals.html#integral_Ioi_inv_one_add_sq) (`integral_Ioi_one_add_sq`).
+
+> 💡 **Решен пример**: $f(z) = \frac{1}{1 + z^3}$ није парна, па полукруг из §3.А не помаже; кључаоница помаже. Полови су $z_k = e^{i\pi/3}, -1, e^{5i\pi/3}$ (`cube_root_neg_one`), са $\operatorname{Res}(f, z_k) = \frac{1}{3z_k^2} = -\frac{z_k}{3}$ и $L(z_k) = \frac{i\pi}{3}, i\pi, \frac{5i\pi}{3}$. Тада је $\sum\operatorname{Res}(fL) = -\frac{i\pi}{3}\Big(\frac{1}{3}e^{i\pi/3} - 1 + \frac{5}{3}e^{5i\pi/3}\Big) = -\frac{i\pi}{3}\cdot\Big(-\frac{2i}{\sqrt{3}}\Big) = -\frac{2\pi}{3\sqrt{3}}$ (`keyhole_residues_cubic`), па је $\int_0^\infty\frac{dx}{1 + x^3} = \frac{2\pi}{3\sqrt{3}} \approx 1.2092$. **Провера**: правило средње тачке у скрипти слике даје $1.209200$.
+
+### Ђ. Трик са $L^2$: интеграли који садрже $\ln x$
+За рачун $\int_0^\infty f(x)\ln x\,dx$ природан покушај, $fL$, не успева: управо смо видели да се логаритам потире. Зато подигнемо степен за један и интегралимо $fL^2$. На две обале је
+
+$$\ln^2 x - \big(\ln x + 2\pi i\big)^2 = -4\pi i\ln x + 4\pi^2$$
+
+(`keyhole_jump_sq`), и први степен логаритма преживљава:
+
+$$-4\pi i\int_0^\infty f(x)\ln x\,dx + 4\pi^2\int_0^\infty f(x)\,dx = 2\pi i\sum_k\operatorname{Res}\big(fL^2, z_k\big)$$
+
+За реалну $f$ оба интеграла су реална, па један комплексан број даје оба. После дељења са $2\pi i$:
+
+$$\begin{gathered}\int_0^\infty f(x)\ln x\,dx = -\frac{1}{2}\operatorname{Re}\sum_k\operatorname{Res}\big(fL^2, z_k\big) \\[4pt] \int_0^\infty f(x)\,dx = -\frac{1}{2\pi}\operatorname{Im}\sum_k\operatorname{Res}\big(fL^2, z_k\big)\end{gathered}$$
+
+То је **метод подигнутог степена**: $L^{n+1}$ на кључаоници рачуна интеграл са $\ln^n x$, а све ниже даје успут.
+
+> 💡 **Решен пример**: $\int_0^\infty\frac{\ln x}{x^2 + a^2}\,dx$. Са вредностима $L$ у $\pm ia$, $\sum\operatorname{Res}(fL^2) = \frac{1}{2ia}\Big[\Big(\ln a + \frac{i\pi}{2}\Big)^2 - \Big(\ln a + \frac{3\pi i}{2}\Big)^2\Big] = \frac{(-i\pi)(2\ln a + 2\pi i)}{2ia} = -\frac{\pi\ln a}{a} - \frac{i\pi^2}{a}$ (`keyhole_residues_sq`). Реални део даје $\int_0^\infty\frac{\ln x}{x^2 + a^2}\,dx = \frac{\pi\ln a}{2a}$, а имагинарни још једном $\int_0^\infty\frac{dx}{x^2 + a^2} = \frac{\pi}{2a}$ (`keyhole_log_integral`). **Провера**: за $a = 1$ одговор је $0$, како и захтева смена $x \to 1/x$ (она мења знак интеграла); за $a = 2$ формула даје $0.5444$, а скрипта слике $0.544397$; и смена $x = at$ раставља интеграл на $\frac{\ln a}{a}\cdot\frac{\pi}{2} + 0$.
+
+> 💡 **Интуиција**: Имагинарни део је бесплатна провера гране. Са погрешном вредношћу $L(-ia) = \ln a - \frac{i\pi}{2}$ збир резидуума испада реалан (`keyhole_wrong_branch`), што би значило $\int_0^\infty\frac{dx}{x^2 + a^2} = 0$ за позитивну подинтегралну функцију.
+
+> 💡 **Решен пример**: степен више, $\ln^3 x - (\ln x + 2\pi i)^3 = -6\pi i\ln^2 x + 12\pi^2\ln x + 8\pi^3 i$ (`keyhole_jump_cube`). За $f = \frac{1}{1 + z^2}$ резидууми дају $\frac{1}{2i}\Big[\Big(\frac{i\pi}{2}\Big)^3 - \Big(\frac{3\pi i}{2}\Big)^3\Big] = \frac{13\pi^3}{8}$ (`keyhole_residues_cube`); са $\int f\ln x = 0$ и $\int f = \frac{\pi}{2}$ релација гласи $-6\pi i\,J + 4\pi^4 i = \frac{13\pi^4 i}{4}$, па је $J = \int_0^\infty\frac{\ln^2 x}{1 + x^2}\,dx = \frac{\pi^3}{8} \approx 3.8758$ (`keyhole_log_sq_integral`). **Провера**: скрипта слике налази исти број правилом средње тачке.
+
+### Е. Степен уместо логаритма
+Исти рез служи свакој вишезначној функцији саграђеној од логаритма. За $0 < \alpha < 1$ ставимо $z^{\alpha - 1} = e^{(\alpha - 1)L(z)}$: на горњој обали то је $x^{\alpha - 1}$, на доњој $x^{\alpha - 1}e^{2\pi i(\alpha - 1)} = x^{\alpha - 1}e^{2\pi i\alpha}$. За $f(z) = \frac{z^{\alpha - 1}}{1 + z}$ мали круг доприноси највише $C\varepsilon^{\alpha}$, а велики $CR^{\alpha - 1}$, и једини пол је $z = -1$, где је $z^{\alpha - 1} = e^{i\pi(\alpha - 1)}$:
+
+$$\big(1 - e^{2\pi i\alpha}\big)\int_0^\infty\frac{x^{\alpha - 1}}{1 + x}\,dx = 2\pi i\,e^{i\pi(\alpha - 1)} \quad\Longrightarrow\quad \int_0^\infty\frac{x^{\alpha - 1}}{1 + x}\,dx = \frac{\pi}{\sin\pi\alpha}$$
+
+(`keyhole_power`). Сада се две обале разликују за чинилац уместо за сабирак, па интеграл преживљава без икаквог трика. Лева страна је Ојлеров интеграл за $\Gamma(\alpha)\Gamma(1 - \alpha)$, па је ово **формула допуне** гама-функције, у Mathlib-у [`Complex.Gamma_mul_Gamma_one_sub`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gamma/Beta.html#Complex.Gamma_mul_Gamma_one_sub); гама-функција се враћа у [лекцији](riemann_zeta.html).
+
+> 💡 **Решен пример**: $\alpha = \frac{1}{2}$ даје $\int_0^\infty\frac{dx}{\sqrt{x}\,(1 + x)} = \pi$. **Провера**: $x = t^2$ претвара га у $2\int_0^\infty\frac{dt}{1 + t^2} = \pi$. За $\alpha = \frac{1}{3}$ формула даје $\frac{2\pi}{\sqrt{3}} \approx 3.6276$, што скрипта слике потврђује.
 
 ---
 
@@ -557,6 +754,9 @@ $$\delta_\ell(0) - \delta_\ell(\infty) = N_\ell\,\pi$$
 | Резидуум | $\operatorname{Res}(f, z_0) = a_{-1}$ | једини коефицијент који преживи интеграцију |
 | Теорема о резидуумима | $\oint_\gamma f\,dz = 2\pi i\sum_k\operatorname{Res}(f, z_k)$ | реални интеграли, редови |
 | Коши преко Грина | $\oint_{\partial D}f\,dz = 2i\iint_D\partial_{\bar z}f\,dx\,dy$ | зашто су битни само сингуларитети |
+| Грана са резом | $L(z) = \ln\lvert z\rvert + i\varphi$, $0 < \varphi < 2\pi$ | интеграли по $[0, \infty)$ |
+| Контура „кључаоница“ | $\int_0^\infty f\,dx = -\sum_k\operatorname{Res}(fL, z_k)$ | интеграл по полуправој из свих полова |
+| Подигнути степен | $\ln^2 x - (\ln x + 2\pi i)^2 = -4\pi i\ln x + 4\pi^2$ | интеграли са $\ln x$ |
 | Број намотаја | $n(\gamma, z_0) = \frac{1}{2\pi i}\oint\frac{dz}{z - z_0}$ | топологија кривих |
 | Принцип аргумента | $\frac{1}{2\pi i}\oint\frac{f'}{f}dz = Z - P$ | бројање нула, Левинсон |
 | Риманове површи | $Z(\omega) - P(\omega) = 2g - 2$ | Гаус–Боне, униформизација |
@@ -575,6 +775,8 @@ $$\delta_\ell(0) - \delta_\ell(\infty) = N_\ell\,\pi$$
 * Зашто свако векторско поље на сфери мора негде да се поништи? — *Збир његових индекса мора бити $\chi(\mathbb{S}^2) = 2 \neq 0$.*
 * Колика је површина хиперболичке површи рода 3? — *$4\pi(g - 1) = 8\pi$.*
 * У којој полуравни лежи пол резонанције и шта значи његов имагинарни део? — *Испод реалне осе, у $E_r - i\Gamma/2$; $\Gamma$ је брзина распада, а $\hbar/\Gamma$ време живота.*
+* Израчунајте $\int_0^\infty\frac{dx}{(x + 1)(x + 2)}$ кључаоницом. — *Полови $-1$ и $-2$ имају резидууме $1$ и $-1$, а $L(-1) = i\pi$, $L(-2) = \ln 2 + i\pi$. Зато је $\sum\operatorname{Res}(fL) = i\pi - \ln 2 - i\pi = -\ln 2$ и интеграл је $\ln 2$, што потврђују парцијални разломци.*
+* Израчунајте $\int_0^\infty\frac{\ln x}{(1 + x)^2}\,dx$ помоћу $L^2$. — *У двоструком полу $-1$ резидуум функције $\frac{L^2}{(1 + z)^2}$ је $(L^2)' = \frac{2L}{z} = \frac{2i\pi}{-1} = -2\pi i$. Реални део је $0$, па је интеграл $0$ (смена $x \to 1/x$ се слаже), а имагинарни део даје $\int_0^\infty\frac{dx}{(1 + x)^2} = 1$.*
 
 > 🔷 **У Lean-у**: Mathlib доказује $\oint \frac{dz}{z - w} = 2\pi i$ за $w$ унутар круга ([`circleIntegral.integral_sub_inv_of_mem_ball`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/CircleIntegral.html#circleIntegral.integral_sub_inv_of_mem_ball)) и Кошијеву интегралну формулу ([`DiffContOnCl.circleIntegral_sub_inv_smul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/CauchyIntegral.html#DiffContOnCl.circleIntegral_sub_inv_smul)), а полове познаје преко [`MeromorphicAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Basic.html#MeromorphicAt) и њиховог реда [`meromorphicOrderAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Meromorphic/Order.html#meromorphicOrderAt). [`Cauchy.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Cauchy.lean) овог сајта исказује оба тврђења, а [`Exp.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Exp.lean) проверава $e^{i\pi} = -1$: експоненцијална функција има период $2\pi i$, број који враћа први интеграл. Још није у Mathlib-у: теорема о резидуумима и принцип аргумента. Погледајте [мапу Lean-а](lean_concept_map.html).
 
