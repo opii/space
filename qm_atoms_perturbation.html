@@ -41,10 +41,10 @@ Chapters 10 and 11 settle two questions that every quantum-chemistry computation
 * **Spectrum $\sigma(H)$**: the set of $\lambda$ for which $H-\lambda$ has no bounded inverse. It splits into the **discrete spectrum** $\sigma_{\mathrm{d}}$ (isolated eigenvalues of finite multiplicity, i.e. bound states) and the **essential spectrum** $\sigma_{\mathrm{ess}}$ (everything else: continua, accumulation points, infinitely degenerate eigenvalues).
 * **Relative boundedness & Kato–Rellich**: if $\lVert V\psi\rVert \le a\lVert H_0\psi\rVert + b\lVert\psi\rVert$ with $a<1$, then $H_0+V$ is self-adjoint on the domain of $H_0$ (functional analysis).
 * **Min-max (variational) principle**: eigenvalues below $\inf\sigma_{\mathrm{ess}}$ are found by minimizing $\langle\psi,H\psi\rangle$; a quadratic form that is negative on a $k$-dimensional subspace forces $k$ eigenvalues (calculus of variations).
-* **Scaling of trial functions**: $f_n(x)=n^{-3/2}f(x/n)$ keeps $\lVert f\rVert$ but multiplies kinetic energy by $n^{-2}$ and Coulomb energy by $n^{-1}$; this competition decides binding.
+* **Scaling of trial functions**: $f_n(x)=n^{-3/2}f(x/n)$ keeps $\lVert f\rVert$ but multiplies kinetic energy by $n^{-2}$ and Coulomb energy by $n^{-1}$; this competition decides binding. Lean checks the competition as a statement about a parabola: for $T>0$ the energy $Ts^2-Vs$ of a trial function scaled by $s$ is at least $-V^2/(4T)$, with equality at $s=V/(2T)$ (`QMPerturbation.scaling_minimum`).
 * **Newton's theorem**: a spherically symmetric charge cloud acts outside itself like a point charge (potential theory).
 * **Schur complement**: for a block matrix $\begin{pmatrix}A&B\\C&D\end{pmatrix}$, the matrix $A-BD^{-1}C$, which is what is left after eliminating the second block of unknowns (linear algebra).
-* **Neumann series & implicit function theorem**: $(D_0+E)^{-1}=D_0^{-1}-D_0^{-1}ED_0^{-1}+\dots$, and solving $\lambda=\nu(\lambda,\kappa)$ near $\kappa=0$ (analysis).
+* **Neumann series & implicit function theorem**: $(D_0+E)^{-1}=D_0^{-1}-D_0^{-1}ED_0^{-1}+\dots$, and solving $\lambda=\nu(\lambda,\kappa)$ near $\kappa=0$ (analysis). In Lean: in a complete normed ring, for $\lVert x\rVert<1$ the sum $\sum_n x^n$ is a two-sided inverse of $1-x$ and its norm is at most $\lVert 1\rVert-1+(1-\lVert x\rVert)^{-1}$ (`QMPerturbation.neumann_series`, `QMPerturbation.neumann_bound`, both Mathlib's), and in any ring $R=R_0-R_0ER$ when $R_0D_0=1$ and $(D_0+E)R=1$ (`QMPerturbation.resolvent_identity`).
 * **Floquet theory**: rewriting a time-periodic evolution equation as a time-independent eigenvalue problem on a larger space (ODE / dynamical systems).
 * **Sokhotski–Plemelj formula**: $\frac{1}{x-i0}=\mathrm{PV}\frac1x+i\pi\delta(x)$, the identity from distribution theory behind the Fermi golden rule.
 
@@ -77,7 +77,7 @@ Because nuclei are thousands of times heavier than electrons, one first freezes 
 
 $$H_N^{BO}(y) = -\sum_{j=1}^{N}\frac{\hbar^2}{2m}\Delta_{x_j} + V(x,y).$$
 
-Here $y$ is a parameter, not a variable. From now on $H_N := H_N^{BO}(y)$ (for an atom, the nucleus sits at $y=0$), and $H_{N-1}$ is the same operator with **one electron removed**, i.e. the Hamiltonian of the ion. Sanity check: $N=M=1$, $Z=1$ gives hydrogen, $H_1=-\frac{\hbar^2}{2m}\Delta-\frac{e^2}{\lvert x\rvert}$, with eigenvalues $-\frac{me^4}{2\hbar^2n^2}$.
+Here $y$ is a parameter, not a variable. From now on $H_N := H_N^{BO}(y)$ (for an atom, the nucleus sits at $y=0$), and $H_{N-1}$ is the same operator with **one electron removed**, i.e. the Hamiltonian of the ion. Sanity check: $N=M=1$, $Z=1$ gives hydrogen, $H_1=-\frac{\hbar^2}{2m}\Delta-\frac{e^2}{\lvert x\rvert}$, with eigenvalues $-\frac{me^4}{2\hbar^2n^2}$. Lean checks the case $n=1$ in atomic units: $u(r)=e^{-r}$ satisfies the radial equation $-\frac12\big(u''+\frac2ru'\big)-\frac ur=-\frac12u$ (`QMPerturbation.hydrogen_ground`).
 
 The book stresses that freezing the nuclei is a minor simplification for atoms but a crucial one for molecules: apart from hydrogen, a rigorous existence theory for molecules with moving nuclei does not exist.
 
@@ -89,13 +89,13 @@ The engine is a relative bound: every Coulomb term is "infinitesimally small" co
 
 $$\Big\lVert\frac{1}{\lvert x_i-x_j\rvert}\psi\Big\rVert \le a\Big\lVert\frac{1}{2m}\Delta_{x_i}\psi\Big\rVert + b\lVert\psi\rVert \qquad\Longrightarrow\qquad \lVert V\psi\rVert \le a\lVert H_0\psi\rVert + b\lVert\psi\rVert,$$
 
-where $H_0$ is the total kinetic energy. Choosing $a<1$, the **Kato–Rellich theorem** (G&S Thm 2.9) gives self-adjointness of $H_0+V$ on the domain of $H_0$. One way to see why $1/\lvert x\rvert$ is so harmless in three dimensions is **Hardy's inequality**, $\int_{\mathbb{R}^3}\frac{\lvert\psi\rvert^2}{\lvert x\rvert^2}dx\le4\int_{\mathbb{R}^3}\lvert\nabla\psi\rvert^2dx$: the singularity costs one derivative, while $\Delta$ supplies two.
+where $H_0$ is the total kinetic energy. Choosing $a<1$, the **Kato–Rellich theorem** (G&S Thm 2.9) gives self-adjointness of $H_0+V$ on the domain of $H_0$. One way to see why $1/\lvert x\rvert$ is so harmless in three dimensions is **Hardy's inequality**, $\int_{\mathbb{R}^3}\frac{\lvert\psi\rvert^2}{\lvert x\rvert^2}dx\le4\int_{\mathbb{R}^3}\lvert\nabla\psi\rvert^2dx$: the singularity costs one derivative, while $\Delta$ supplies two. Lean checks Hardy's inequality on one function only, $\psi=e^{-\lvert x\rvert}$: the radial integrals are $\frac12$ and $\frac14$, and $\frac12\le4\cdot\frac14$ (`QMPerturbation.hardy_example`); the inequality itself is not in Mathlib.
 
 **Lower bound (uncertainty principle, §5.2–5.3).** The same inequality gives the lower bound. Hardy says $-\frac{\hbar^2}{2m}\Delta\ge\frac{\hbar^2}{8m\lvert x\rvert^2}$ as quadratic forms, and minimizing $\frac{\hbar^2}{8mr^2}-\frac{Ze^2}{r}$ over $r>0$ gives
 
 $$-\frac{\hbar^2}{2m}\Delta-\frac{Ze^2}{\lvert x\rvert}\ \ge\ \frac{\hbar^2}{8m\lvert x\rvert^2}-\frac{Ze^2}{\lvert x\rvert}\ \ge\ -\frac{2mZ^2e^4}{\hbar^2}.$$
 
-So each electron can lower the energy by at most a fixed amount: confining it near the nucleus costs kinetic energy (the uncertainty principle). Dropping the positive electron–electron and nucleus–nucleus repulsions and summing over electrons shows that $H_N$ is bounded below (see [lesson](qm_foundations.html)). The constant is not sharp (the true hydrogen-like ground energy is $-\frac{mZ^2e^4}{2\hbar^2}$), but finiteness is all that is needed here.
+So each electron can lower the energy by at most a fixed amount: confining it near the nucleus costs kinetic energy (the uncertainty principle). Dropping the positive electron–electron and nucleus–nucleus repulsions and summing over electrons shows that $H_N$ is bounded below (see [lesson](qm_foundations.html)). The constant is not sharp (the true hydrogen-like ground energy is $-\frac{mZ^2e^4}{2\hbar^2}$), but finiteness is all that is needed here. Lean checks the scalar step: for every $r>0$, $\frac{\hbar^2}{8mr^2}-\frac{c}{r}\ge-\frac{2mc^2}{\hbar^2}$ (`QMPerturbation.hardy_coulomb_min`), with equality at $r=\frac{\hbar^2}{4mc}$ and a constant four times the true one (`QMPerturbation.hardy_coulomb_attained`).
 
 > 🎯 **Why a mathematician cares**: self-adjointness is what makes the spectral theorem, the min-max principle and the unitary group $e^{-itH/\hbar}$ available. Everything below rests on it. For matrices the first is [RP](normal_forms_jordan_schur.html#rp-spectral-theorem) and the last is [RP](linear_systems_matrix_exponential.html#rp-exponential-solution).
 
@@ -111,13 +111,13 @@ The heuristic (G&S (10.6)): put the ion in its ground state and send one electro
 
 $$E = \Sigma_N + \frac{\lvert k\rvert^2}{2m}, \qquad \lvert k\rvert\in[0,\infty),$$
 
-which sweeps out exactly $[\Sigma_N,\infty)$. Mathematically this is a **Weyl sequence**: $\lambda\in\sigma_{\mathrm{ess}}(H)$ iff there are orthonormal $\psi_n$ with $\lVert(H-\lambda)\psi_n\rVert\to0$. Taking $\psi_n$ = (ground state of the ion) $\times$ (an ever wider plane-wave packet moving away to infinity) proves $[\Sigma_N,\infty)\subset\sigma_{\mathrm{ess}}(H_N)$. The hard half, that nothing below $\Sigma_N$ is essential, needs a **geometric localization**. One chooses a partition of unity $\sum_aJ_a^2=1$ of configuration space adapted to the ways the electrons can separate, and uses the IMS formula (Ch. 13)
+which sweeps out exactly $[\Sigma_N,\infty)$. Mathematically this is a **Weyl sequence**: $\lambda\in\sigma_{\mathrm{ess}}(H)$ iff there are orthonormal $\psi_n$ with $\lVert(H-\lambda)\psi_n\rVert\to0$. Taking $\psi_n$ = (ground state of the ion) $\times$ (an ever wider plane-wave packet moving away to infinity) proves $[\Sigma_N,\infty)\subset\sigma_{\mathrm{ess}}(H_N)$. The hard half, that nothing below $\Sigma_N$ is essential, needs a **geometric localization**. One chooses a partition of unity $\sum_aJ_a^2=1$ of configuration space adapted to the ways the electrons can separate, and uses the IMS formula (Ch. 13) Lean checks the first sentence, that the numbers $\Sigma_N+\frac{k^2}{2m}$ fill exactly $[\Sigma_N,\infty)$ (`QMPerturbation.threshold_sweep`); the essential spectrum and Weyl sequences are not in Mathlib.
 
 $$H=\sum_aJ_aHJ_a-\frac{\hbar^2}{2m}\sum_a\lvert\nabla J_a\rvert^2 .$$
 
-The error term is small when the $J_a$ vary slowly, and on each region where some electron is far away, $J_aHJ_a\ge\Sigma_N J_a^2$ up to small errors.
+The error term is small when the $J_a$ vary slowly, and on each region where some electron is far away, $J_aHJ_a\ge\Sigma_N J_a^2$ up to small errors. Lean checks the IMS formula as algebra: in any ring, $\sum_aj_a^2=1$ gives $2H=2\sum_aj_aHj_a+\sum_a[j_a,[j_a,H]]$ (`QMPerturbation.ims_ring`); and in one dimension, for $H=-\frac{d^2}{dx^2}$ and differentiable $j_a$ with $\sum_aj_a^2=1$, at every point $-f''=\sum_aj_a\cdot\big(-(j_af)''\big)-\sum_a(j_a')^2f$ (`QMPerturbation.ims_one_dim`, with `QMPerturbation.product_second_derivative` for $(j_af)''$; the pair $\cos$, $\sin$ is `QMPerturbation.ims_cos_sin`).
 
-**Example (helium, fixed nucleus, $N=Z=2$).** The ground-state energy is about $-79.0$ eV, while He⁺ is hydrogen-like with ground energy $-54.4$ eV. So $\Sigma_2\approx-54.4$ eV, $\sigma_{\mathrm{ess}}(H_2)=[-54.4\ \mathrm{eV},\infty)$, and it costs about $24.6$ eV to ionize helium.
+**Example (helium, fixed nucleus, $N=Z=2$).** The ground-state energy is about $-79.0$ eV, while He⁺ is hydrogen-like with ground energy $-54.4$ eV. So $\Sigma_2\approx-54.4$ eV, $\sigma_{\mathrm{ess}}(H_2)=[-54.4\ \mathrm{eV},\infty)$, and it costs about $24.6$ eV to ionize helium. Lean checks the arithmetic, $2^2\cdot(-13.6)=-54.4$ and $-54.4-(-79.0)=24.6$ (`QMPerturbation.helium_threshold`), and that a trial function already lands below the threshold: the energy $\zeta^2-4\zeta+\frac58\zeta$ hartree of two orbitals $e^{-\zeta r}$ (the three integrals are quoted, not checked) has the minimum $-\big(\frac{27}{16}\big)^2<-2$, between $-77.5$ and $-77.4$ eV (`QMPerturbation.helium_trial`).
 
 ```
   discrete spectrum σ_d (bound states)        essential spectrum σ_ess = [Σ_N, ∞)
@@ -145,15 +145,15 @@ The decay bound is proved in Thm 13.7 (see also Thm 8.6) by a **weighted (conjug
 
 $$e^{\alpha\lvert x\rvert}\Big(-\frac{\hbar^2}{2m}\Delta\Big)e^{-\alpha\lvert x\rvert}=-\frac{\hbar^2}{2m}\Delta-\frac{\hbar^2\alpha^2}{2m}+\frac{\hbar^2\alpha}{2m}\big(\nabla\cdot\omega+\omega\cdot\nabla\big),\qquad \omega:=\frac{x}{\lvert x\rvert}.$$
 
-The last operator is anti-symmetric, so it drops out of the real part of the quadratic form, and the weight lowers the energy by at most $\frac{\hbar^2\alpha^2}{2m}$. Outside a large ball the HVZ localization gives $H_N\ge\Sigma_N-\epsilon$, so $H_N-E_N^{(i)}$ stays positive after conjugation as long as $\frac{\hbar^2\alpha^2}{2m}<\Sigma_N-E_N^{(i)}$. This is exactly the condition on $\alpha$.
+The last operator is anti-symmetric, so it drops out of the real part of the quadratic form, and the weight lowers the energy by at most $\frac{\hbar^2\alpha^2}{2m}$. Outside a large ball the HVZ localization gives $H_N\ge\Sigma_N-\epsilon$, so $H_N-E_N^{(i)}$ stays positive after conjugation as long as $\frac{\hbar^2\alpha^2}{2m}<\Sigma_N-E_N^{(i)}$. This is exactly the condition on $\alpha$. Lean checks the conjugation in one dimension, with $\hbar^2/2m=1$: $e^{\alpha x}\big(-(e^{-\alpha x}f)''\big)=-f''-\alpha^2f+2\alpha f'$ (`QMPerturbation.conjugation_one_dim`).
 
 > 📌 **Parameter Index**:
 > * $N$, $Z$: number of electrons and nuclear charge (for a BO molecule, $Z:=\sum_jZ_j$ is the total nuclear charge)
-> * $N<Z+1$: for integers this means $N\le Z$, i.e. **neutral atoms and positive ions**
+> * $N<Z+1$: for integers this means $N\le Z$, i.e. **neutral atoms and positive ions** Lean: `QMPerturbation.charge_condition`.
 > * $E_N^{(i)}$, $\Psi_N^{(i)}$: eigenvalues and eigenfunctions of $H_N$ below $\Sigma_N$
 > * $\alpha$: the allowed exponential decay rate, limited by the distance $\Sigma_N-E_N^{(i)}$ to the threshold
 
-Why $N<Z+1$? Remove one electron: the ion left behind has net charge $(Z-N+1)e>0$, so a distant electron feels the **attractive Coulomb tail** $-q/\lvert x\rvert$ with $q:=(Z-N+1)e^2$. A Coulomb tail always produces infinitely many bound states (the hydrogen Rydberg series is the model). Sanity check on hydrogen: $\psi_{100}\propto e^{-\lvert x\rvert/a_0}$, so the integral converges exactly when $\alpha<1/a_0$, and indeed $\sqrt{2m\cdot13.6\ \mathrm{eV}}/\hbar=1/a_0$. The bound is sharp here. Problem 10.6 (helium has a bound state) is the case $N=Z=2$.
+Why $N<Z+1$? Remove one electron: the ion left behind has net charge $(Z-N+1)e>0$, so a distant electron feels the **attractive Coulomb tail** $-q/\lvert x\rvert$ with $q:=(Z-N+1)e^2$. A Coulomb tail always produces infinitely many bound states (the hydrogen Rydberg series is the model). Sanity check on hydrogen: $\psi_{100}\propto e^{-\lvert x\rvert/a_0}$, so the integral converges exactly when $\alpha<1/a_0$, and indeed $\sqrt{2m\cdot13.6\ \mathrm{eV}}/\hbar=1/a_0$. The bound is sharp here. Problem 10.6 (helium has a bound state) is the case $N=Z=2$. Lean checks both halves of the sanity check: $\sqrt{2m\cdot\hbar^2/(2ma_0^2)}/\hbar=1/a_0$ (`QMPerturbation.decay_rate_hydrogen`), and for $a_0=1$ and $\alpha<1$ the radial integral $\int_0^\infty r^2e^{-2r}e^{2\alpha r}dr$ equals $\frac{1}{4(1-\alpha)^3}$ (`QMPerturbation.decay_integral`, from the moments $\int_0^\infty t^ke^{-ct}dt=k!/c^{k+1}$, `QMPerturbation.exp_moment`); the divergence for $\alpha\ge1$ is not checked.
 
 For a negative ion ($N\ge Z+1$) the remaining core is neutral or negative, there is no Coulomb tail, and the theorem says nothing. Example: H⁻ ($N=2$, $Z=1$) is bound, but R. N. Hill proved in 1977 that it has exactly one bound state. The book's notes credit the existence theorem for atoms to G. M. Zhislin.
 
@@ -187,13 +187,13 @@ $$\mu_k(H) = \inf_{\dim V=k}\ \max_{\psi\in V,\ \lVert\psi\rVert=1}\langle\psi,H
 
 says that every $\mu_k<\inf\sigma_{\mathrm{ess}}$ is the $k$-th eigenvalue. Here $\mu_k<\Sigma_N$ for every $k$, so there are infinitely many eigenvalues below $\Sigma_N$.
 
-> 💡 **Intuition**: spreading an electron over a region of size $n$ costs kinetic energy $\sim n^{-2}$ but gains Coulomb energy $\sim n^{-1}$. For large $n$ the long-range Coulomb attraction always wins. For a potential decaying faster than $\lvert x\rvert^{-2}$ the kinetic term wins instead. This is the heuristic reason why negative ions, whose outer electron sees only a neutral core, have at most finitely many bound states.
+> 💡 **Intuition**: spreading an electron over a region of size $n$ costs kinetic energy $\sim n^{-2}$ but gains Coulomb energy $\sim n^{-1}$. For large $n$ the long-range Coulomb attraction always wins. For a potential decaying faster than $\lvert x\rvert^{-2}$ the kinetic term wins instead. This is the heuristic reason why negative ions, whose outer electron sees only a neutral core, have at most finitely many bound states. Lean checks the arithmetic of step 3: for positive $c_1$, $q$, $n$, the bound $\frac{c_2}{n^2}-\frac{qc_1}{n}$ is negative exactly when $n>\frac{c_2}{qc_1}$ (`QMPerturbation.dilation_negative`).
 
 **Step 5: Pauli statistics.** For (spinless) fermions the state space is $\bigwedge^NL^2(\mathbb{R}^3)$, the antisymmetric functions, and one projects the trial function with the antisymmetrizer
 
 $$P_N^A\Psi(x_1,\dots,x_N) = \frac{1}{N!}\sum_{\pi\in S_N}(-1)^{\#(\pi)}\Psi(x_{\pi(1)},\dots,x_{\pi(N)}),$$
 
-where $S_N$ is the permutation group and $(-1)^{\#(\pi)}$ the sign of $\pi$. Now $\varphi=P_N^A(\Psi_{N-1}\otimes f)/\lVert\cdot\rVert=\sum_j\varphi^{(j)}$, where in $\varphi^{(j)}$ the electron $x_j$ occupies $f$. With a very spread-out $f_\alpha(x)=\alpha^{3/2}f(\alpha x)$, $\alpha\to0$, the different terms barely overlap ($O(\alpha^3/N)$), and
+where $S_N$ is the permutation group and $(-1)^{\#(\pi)}$ the sign of $\pi$. Now $\varphi=P_N^A(\Psi_{N-1}\otimes f)/\lVert\cdot\rVert=\sum_j\varphi^{(j)}$, where in $\varphi^{(j)}$ the electron $x_j$ occupies $f$. With a very spread-out $f_\alpha(x)=\alpha^{3/2}f(\alpha x)$, $\alpha\to0$, the different terms barely overlap ($O(\alpha^3/N)$), and Lean checks, for functions of $N$ points with values in $\mathbb{C}$, that $P_N^A\Psi$ changes by the sign of $\sigma$ when the points are permuted by $\sigma$ (`QMPerturbation.antisym_perm`) and that $P_N^AP_N^A=P_N^A$ (`QMPerturbation.antisym_idem`).
 
 $$\langle\varphi_\alpha,H_N\varphi_\alpha\rangle \le \Sigma_N - \alpha\,q\Big\langle f,\frac{1}{\lvert x\rvert}f\Big\rangle + O(\alpha^2) + O(\alpha^3N),$$
 
@@ -211,13 +211,13 @@ because of **Newton's theorem**: for radial $\rho\ge0$ with $\int\rho=1$,
 
 $$\int_{\mathbb{R}^3}\frac{\rho(y)}{\lvert y-x\rvert}dy = \frac{1}{\lvert x\rvert}\int_{\lvert y\rvert\le\lvert x\rvert}\rho(y)\,dy + \int_{\lvert y\rvert>\lvert x\rvert}\frac{\rho(y)}{\lvert y\rvert}dy \le \frac{1}{\lvert x\rvert}.$$
 
-The inner charge acts as a point charge and the outer shells contribute less than they would at $\lvert x\rvert$. Hence the far electron sees at most the net charge $(Z-N+1)e$, with no $\lvert x\rvert^{-2}$ error at all. This is the same shell theorem Newton proved for gravity.
+The inner charge acts as a point charge and the outer shells contribute less than they would at $\lvert x\rvert$. Hence the far electron sees at most the net charge $(Z-N+1)e$, with no $\lvert x\rvert^{-2}$ error at all. This is the same shell theorem Newton proved for gravity. Lean checks Newton's theorem for one thin shell of radius $R$: the mean of $\frac{1}{\lvert x-y\rvert}$ over the shell, $\frac12\int_{-1}^{1}\frac{dt}{\sqrt{r^2+R^2-2rRt}}$ with $r=\lvert x\rvert\ne R$, equals $\frac{1}{\max(r,R)}\le\frac1r$ (`QMPerturbation.newton_shell`, `QMPerturbation.newton_shell_le`), and the arithmetic of the screening bound that follows (`QMPerturbation.screening`); the integral over a general radial density is not formalized.
 
 **Rydberg states (Remark 10.5).** Using hydrogen-like $f_{nm}$ of energy $-n^{-2}$ (suitable units) one gets **quasimodes**:
 
 $$\lVert(H_N-E_n)\varphi_{nm}\rVert\le C\,n^{-\alpha}\ \ (\alpha>3),\qquad E_n=\Sigma_N-\frac{1}{n^2},\qquad \operatorname{dist}(E,\sigma(H))\le\frac{\lVert(H-E)\varphi\rVert}{\lVert\varphi\rVert}.$$
 
-The last inequality holds for any self-adjoint $H$. Since the error $n^{-\alpha}$ is much smaller than the level spacing $E_{n+1}-E_n\approx2n^{-3}$, $H_N$ has clusters of eigenvalues near each $E_n$: the Rydberg series of the atom.
+The last inequality holds for any self-adjoint $H$. Since the error $n^{-\alpha}$ is much smaller than the level spacing $E_{n+1}-E_n\approx2n^{-3}$, $H_N$ has clusters of eigenvalues near each $E_n$: the Rydberg series of the atom. Lean proves the quasimode inequality in finite dimension: for a symmetric operator on a complex inner product space and $\varphi\ne0$, some eigenvalue $\mu_i$ has $\lvert\mu_i-E\rvert\,\lVert\varphi\rVert\le\lVert(H-E)\varphi\rVert$ (`QMPerturbation.quasimode`); and the spacing $\frac{1}{n^2}-\frac{1}{(n+1)^2}$ lies between $\frac{2}{(n+1)^3}$ and $\frac{2}{n^3}$ (`QMPerturbation.rydberg_spacing`).
 
 ### G. Open Problems (§10.3)
 
@@ -267,19 +267,19 @@ Write the eigenvector as $\psi=(u,v)$. The equations $(a-\lambda)u+bv=0$ and $bu
 
 $$\Big(a-\lambda-\frac{b^2}{d-\lambda}\Big)u=0\qquad\Longleftrightarrow\qquad F_P(H-\lambda):=a-\lambda-\frac{b^2}{d-\lambda}=0 .$$
 
-The $1\times1$ "matrix" $F_P(H-\lambda)$ is the **Schur complement** of the block $d-\lambda$. Multiplying by $d-\lambda$ gives $\det(H-\lambda)=0$, so we have lost no eigenvalue except possibly $\lambda=d$.
+The $1\times1$ "matrix" $F_P(H-\lambda)$ is the **Schur complement** of the block $d-\lambda$. Multiplying by $d-\lambda$ gives $\det(H-\lambda)=0$, so we have lost no eigenvalue except possibly $\lambda=d$. Lean: $\det(H-\lambda)=(d-\lambda)\,F_P(H-\lambda)$ for $\lambda\ne d$ (`QMPerturbation.schur_two`), hence the two equations have the same roots there (`QMPerturbation.schur_two_iff`).
 
 **Numbers.** Let $a=0$, $d=1$, $b=0.1$. The exact lower eigenvalue is $\lambda_-=\frac{1-\sqrt{1.04}}{2}=-0.00990195\ldots$ Solve instead the nonlinear scalar equation $\lambda=-b^2/(d-\lambda)$ by fixed-point iteration:
 
 $$\lambda^{(k+1)}=-\frac{b^2}{d-\lambda^{(k)}}:\qquad 0\ \to\ -0.01\ \to\ -0.0099010\ \to\ -0.0099020\ \to\ -0.00990195 .$$
 
-The first step, $-b^2/(d-a)$, is ordinary second-order perturbation theory, and further steps converge to the exact answer. The eigenvector is rebuilt as $\psi=(1,-\frac{b}{d-\lambda})\approx(1,-0.099)$.
+The first step, $-b^2/(d-a)$, is ordinary second-order perturbation theory, and further steps converge to the exact answer. The eigenvector is rebuilt as $\psi=(1,-\frac{b}{d-\lambda})\approx(1,-0.099)$. Lean checks these numbers: $\lambda_-$ solves $\lambda^2-\lambda-0.01=0$ and lies between $-0.00990196$ and $-0.00990195$ (`QMPerturbation.lower_eigenvalue`); the iterates are exactly $-\frac{1}{100}$, $-\frac{1}{101}$, $-\frac{101}{10200}$, $-\frac{102}{10301}$ (`QMPerturbation.fixed_point_iterates`); and whenever $F_P(H-\lambda)=0$ with $\lambda\ne d$, the vector $\big(1,-\frac{b}{d-\lambda}\big)$ is an eigenvector of $H$ (`QMPerturbation.eigenvector_two`).
 
 The same algebra works for any splitting $P+\bar P=1$. Writing $H$ in blocks $A=PHP$, $B=PH\bar P$, $C=\bar PHP$, $D=\bar PH\bar P$,
 
 $$\begin{pmatrix}A&B\\C&D\end{pmatrix}=\begin{pmatrix}1&BD^{-1}\\0&1\end{pmatrix}\begin{pmatrix}A-BD^{-1}C&0\\0&D\end{pmatrix}\begin{pmatrix}1&0\\D^{-1}C&1\end{pmatrix}.$$
 
-The outer factors are triangular with ones on the diagonal, hence invertible. So, if $D$ is invertible, $H$ is invertible exactly when the Schur complement $A-BD^{-1}C$ is, and $\det H=\det D\cdot\det(A-BD^{-1}C)$. In finite dimensions, this block factorization *is* Theorem 11.1.
+The outer factors are triangular with ones on the diagonal, hence invertible. So, if $D$ is invertible, $H$ is invertible exactly when the Schur complement $A-BD^{-1}C$ is, and $\det H=\det D\cdot\det(A-BD^{-1}C)$. In finite dimensions, this block factorization *is* Theorem 11.1. In Lean, for block matrices over a field: the factorization is `QMPerturbation.block_factorization` and the determinant `QMPerturbation.det_schur` (both Mathlib's, restated with $D^{-1}$). A three by three instance: for $H$ with rows $(1,1,1)$, $(1,2,0)$, $(1,0,2)$ and $P$ on the first coordinate, $F_P(H-\lambda)=1-\lambda-\frac{2}{2-\lambda}$ (`QMPerturbation.example_three_fs`) vanishes at $\lambda=0$ and $\lambda=3$, and the one eigenvalue it does not see is $\lambda=2$, with the eigenvector $(0,1,-1)$ (`QMPerturbation.example_three`).
 
 ### C. The Feshbach–Schur Map and Isospectrality (Thm 11.1)
 
@@ -295,7 +295,7 @@ $$F_P(H):=P\big(H-HR_{\bar P}H\big)P\big|_{\operatorname{Ran}P}=PHP-PH\bar P\,H_
 
 $$0\in\sigma(H)\iff0\in\sigma(F_P(H)),\qquad H\psi=0\iff F_P(H)\varphi=0,\quad \varphi=P\psi,\ \ \psi=Q\varphi,\quad Q:=P-R_{\bar P}HP .$$
 
-Moreover, if $H$ is self-adjoint then so is $F_P(H)$, an example of how properties are "transmitted" through the map.
+Moreover, if $H$ is self-adjoint then so is $F_P(H)$, an example of how properties are "transmitted" through the map. Lean proves the theorem for block matrices over any field, in every finite dimension: if the block $D$ is invertible, $H$ has a nonzero kernel vector exactly when $F_P(H)$ has one (`QMPerturbation.feshbach_zero`); $F_P(H)\varphi=0$ gives $H(\varphi,-D^{-1}C\varphi)=0$ (`QMPerturbation.feshbach_kernel`); conversely $H(u,v)=0$ gives $v=-D^{-1}Cu$ and $F_P(H)u=0$ (`QMPerturbation.feshbach_kernel_converse`), so $u=0$ forces $v=0$ (`QMPerturbation.feshbach_component_ne_zero`); and over $\mathbb{C}$ a Hermitian $H$ with Hermitian invertible $D$ has a Hermitian $F_P(H)$ (`QMPerturbation.feshbach_hermitian`).
 
 > 📌 **Parameter Index**:
 > * $P$, $\bar P$: complementary orthogonal projections; $\operatorname{Ran}P$ is the small "interesting" subspace
@@ -307,7 +307,7 @@ Moreover, if $H$ is self-adjoint then so is $F_P(H)$, an example of how properti
 
 $$H\psi=\lambda\psi,\ \psi\ne0\quad\iff\quad F_P(H-\lambda)\varphi=0,\ \varphi=P\psi\ne0 .$$
 
-If $\dim\operatorname{Ran}P=m<\infty$, the right side is an $m\times m$ matrix problem. The price is that the matrix depends on $\lambda$, so the eigenvalue problem becomes **nonlinear**, exactly as in the warm-up. The book calls the $\lambda$ with $0\in\sigma(F_P(H_\kappa-\lambda))$ the "singular values" of the family; this has nothing to do with singular values of a matrix in the SVD sense.
+If $\dim\operatorname{Ran}P=m<\infty$, the right side is an $m\times m$ matrix problem. The price is that the matrix depends on $\lambda$, so the eigenvalue problem becomes **nonlinear**, exactly as in the warm-up. The book calls the $\lambda$ with $0\in\sigma(F_P(H_\kappa-\lambda))$ the "singular values" of the family; this has nothing to do with singular values of a matrix in the SVD sense. For block matrices Lean proves exactly this: if $D-\lambda$ is invertible, then $\lambda$ is an eigenvalue of $H$ if and only if $\det\big(A-\lambda-B(D-\lambda)^{-1}C\big)=0$ (`QMPerturbation.feshbach_isospectral`, with the block form of $H-\lambda$ in `QMPerturbation.fromBlocks_sub_smul`).
 
 > 💡 **Intuition**: $PAP$ "projects out" everything outside $\operatorname{Ran}P$ (G&S App. 12.7): for $P=\lvert\varphi\rangle\langle\varphi\rvert$ it is multiplication by the number $\langle\varphi,A\varphi\rangle$, and for $P=\sum_{i=1}^m\lvert\varphi_i\rangle\langle\varphi_i\rvert$ it is the matrix $(\langle\varphi_i,A\varphi_j\rangle)_{ij}$. The FS map is this projection **plus the correction** $-PH\bar PH_{\bar P}^{-1}\bar PHP$ for virtual excursions out of $\operatorname{Ran}P$ and back.
 
@@ -321,7 +321,7 @@ $$W_P:=PWP\big|_{\operatorname{Ran}P},\qquad U(\lambda):=PW\bar R(\lambda)WP\big
 
 > 📌 **Parameter Index**:
 > * $W_P$: the $m\times m$ matrix of $W$ inside the unperturbed eigenspace
-> * $U(\lambda)$: the **level shift operator**, the effect of leaving the eigenspace and coming back
+> * $U(\lambda)$: the **level shift operator**, the effect of leaving the eigenspace and coming back For block matrices, with $U(\lambda)=W_{12}(D_0+\kappa W_{22}-\lambda)^{-1}W_{21}$, the form $\lambda_0-\lambda+\kappa W_P-\kappa^2U(\lambda)$ is `QMPerturbation.level_shift_form`.
 > * $\bar R(\lambda)$: the reduced resolvent, $H_\kappa-\lambda$ inverted on the complement $\operatorname{Ran}\bar P$
 
 The hypotheses (G&S (11.11)–(11.12)) are that $WP$ and $PW$ are bounded and that $\bar PH_\kappa\bar P-\lambda_0$ is invertible on $\operatorname{Ran}\bar P$ for $\lvert\kappa\rvert<\kappa_0$. Note that **$W$ itself may be unbounded relative to $H_0$**. Under them,
@@ -336,7 +336,7 @@ If $H_0$ has eigenvalues $\lambda_j<\inf\sigma_{\mathrm{ess}}(H_0)$ with orthono
 
 $$\langle W\psi_0,\bar R_0W\psi_0\rangle=\sum_{j\ne0}\frac{\lvert\langle\psi_j,W\psi_0\rangle\rvert^2}{\lambda_j-\lambda_0}+\big\langle P_{\mathrm{ess}}W\psi_0,(H_{0,\mathrm{ess}}-\lambda_0)^{-1}P_{\mathrm{ess}}W\psi_0\big\rangle .$$
 
-The book's reading of these terms: $\langle\psi_0,W\psi_0\rangle$ is the state's **direct** interaction with itself; each term in the sum is an interaction **via another bound state** $\psi_j$; the last term is an interaction **via the continuum** (for an atom, via ionized states). Sanity check with the 2×2 warm-up ($\lambda_0=a=0$, $\lambda_1=d=1$, $\kappa W$ = off-diagonal $b$): the formula gives $-b^2/(d-a)=-0.01$, the first fixed-point step. For a ground state every denominator $\lambda_j-\lambda_0$ is positive, so the $\kappa^2$ term **lowers** the energy, as the variational principle demands. This is "level repulsion".
+The book's reading of these terms: $\langle\psi_0,W\psi_0\rangle$ is the state's **direct** interaction with itself; each term in the sum is an interaction **via another bound state** $\psi_j$; the last term is an interaction **via the continuum** (for an atom, via ionized states). Sanity check with the 2×2 warm-up ($\lambda_0=a=0$, $\lambda_1=d=1$, $\kappa W$ = off-diagonal $b$): the formula gives $-b^2/(d-a)=-0.01$, the first fixed-point step. For a ground state every denominator $\lambda_j-\lambda_0$ is positive, so the $\kappa^2$ term **lowers** the energy, as the variational principle demands. This is "level repulsion". In Lean: when the complement block is diagonal with entries $d_j\ne\lambda$, the Feshbach–Schur map onto one state is $a-\lambda-\sum_j\frac{b_jc_j}{d_j-\lambda}$, the sum over bound states (`QMPerturbation.arrowhead_schur`); for the two by two matrix with $a<d$ the lower eigenvalue is at most $a$ and differs from $a-\frac{b^2}{d-a}$ by at most $\frac{b^4}{(d-a)^3}$ (`QMPerturbation.second_order_two`; here $0.0001$, `QMPerturbation.second_order_numbers`); the first-order term is the derivative at $\kappa=0$ of the eigenvalue of a two by two family (`QMPerturbation.first_order_two`), and in every dimension the algebraic step is $\langle v,A'v\rangle=\lambda'\langle v,v\rangle$ (`QMPerturbation.hellmann_feynman_step`).
 
 > ⚠️ **Common confusion**: the printed (11.16) (and later (11.25), (11.27)) carries a $+$ in front of the $\kappa^2$ term. The minus sign used here follows directly from (11.15), and it is the one consistent with the variational principle.
 
@@ -346,13 +346,13 @@ The book's reading of these terms: $\langle\psi_0,W\psi_0\rangle$ is the state's
 
 $$\lambda=\nu_i(\lambda,\kappa),\qquad \nu_i(\lambda_0,0)=\lambda_0,\quad \lvert\nu_i(\lambda,\kappa)-\lambda_0\rvert\lesssim\lvert\kappa\rvert,\quad \partial_\lambda\nu_i(\lambda,\kappa)=O(\kappa).$$
 
-Because $\lambda\mapsto\nu_i$ is almost constant, the equation has a unique solution near $\lambda_0$, with $\lambda_\kappa^{(i)}=\lambda_0+O(\kappa)$. The 2×2 iteration above is precisely this contraction.
+Because $\lambda\mapsto\nu_i$ is almost constant, the equation has a unique solution near $\lambda_0$, with $\lambda_\kappa^{(i)}=\lambda_0+O(\kappa)$. The 2×2 iteration above is precisely this contraction. Lean checks the contraction for the warm-up: for $x,y\le a<d$ the map $g(\lambda)=-\frac{b^2}{d-\lambda}$ satisfies $\lvert g(x)-g(y)\rvert\le\frac{b^2}{(d-a)^2}\lvert x-y\rvert$, a factor $\frac{1}{100}$ for the numbers above (`QMPerturbation.fixed_point_contraction`).
 
 **When does (11.12) hold?** (i) If $W$ is $H_0$-bounded. (ii) If $W\ge0$, $\kappa\ge0$ and $\lambda_0$ is the ground-state energy (or $P$ projects onto all eigenvalues $\le\lambda_0$), because then, on $\operatorname{Ran}\bar P$,
 
 $$\bar PH_\kappa\bar P\ \ge\ \bar PH_0\bar P\ \ge\ \lambda_1>\lambda_0 ,$$
 
-where $\lambda_1$ is the next point of the spectrum: the complement block stays a fixed distance away from $\lambda_0$ and is invertible near it. The Born–Oppenheimer problem of Ch. 12 satisfies none of these conditions and is still handled by the method.
+where $\lambda_1$ is the next point of the spectrum: the complement block stays a fixed distance away from $\lambda_0$ and is invertible near it. The Born–Oppenheimer problem of Ch. 12 satisfies none of these conditions and is still handled by the method. For real matrices Lean checks the last step: if $\langle v,Dv\rangle\ge\lambda_1\langle v,v\rangle$ for all $v$ and $\lambda<\lambda_1$, then $D-\lambda$ is invertible (`QMPerturbation.gap_invertible`).
 
 ### E. Application 1: The Zeeman Effect (§11.2)
 
@@ -360,7 +360,7 @@ For a constant field choose $A=\frac12B\times x$. Using $(B\times x)\cdot p=B\cd
 
 $$W_B=\kappa\,\hat B\cdot L+\frac m2\kappa^2(\hat B\times x)^2,\qquad L:=x\times p,\quad \kappa:=\frac{\lvert e\rvert\lvert B\rvert}{2m},\quad \hat B:=\frac{B}{\lvert B\rvert}.$$
 
-The first term is the **paramagnetic** coupling of the field to the orbital angular momentum $L$. The second is the **diamagnetic** term, positive and growing like $\lvert x\rvert^2$. With $B$ along the $x_3$-axis, $W_B=\kappa W_1+\kappa^2W_2$ with $W_1=L_3$ and $W_2=\frac m2r_\perp^2$, $r_\perp^2=x_1^2+x_2^2$.
+The first term is the **paramagnetic** coupling of the field to the orbital angular momentum $L$. The second is the **diamagnetic** term, positive and growing like $\lvert x\rvert^2$. With $B$ along the $x_3$-axis, $W_B=\kappa W_1+\kappa^2W_2$ with $W_1=L_3$ and $W_2=\frac m2r_\perp^2$, $r_\perp^2=x_1^2+x_2^2$. For vectors with commuting components Lean checks $(B\times x)\cdot p=B\cdot(x\times p)$ (`QMPerturbation.triple_product`, Mathlib's), the two coefficients $\kappa$ and $\frac m2\kappa^2$ (`QMPerturbation.zeeman_coefficients`), and $(\hat B\times x)^2=x_1^2+x_2^2$ for $\hat B$ along the third axis (`QMPerturbation.diamagnetic_perp`); the ordering of the operators $x$ and $p$ is not part of these checks.
 
 **Key structural fact.** $H_0$ is rotation invariant, so $[L,P]=0$ for the projection $P$ onto the level $E_n$. Hence $\bar PW_1P=0$: the paramagnetic term never leaves the eigenspace. With $P=\sum_{l=0}^{n-1}\sum_{k=-l}^{l}P_{nlk}$, $P_{nlk}=\lvert\psi_{nlk}\rangle\langle\psi_{nlk}\rvert$, $\psi_{nlk}=R_{nl}(r)Y_{lk}(\theta,\phi)$ and $L_3\psi_{nlk}=\hbar k\psi_{nlk}$, the FS map is exactly
 
@@ -370,21 +370,21 @@ Only the diamagnetic term leaks out of the eigenspace, and only at order $\kappa
 
 $$E_{n,B}=E_n+\mu_B\lvert B\rvert k+O(\lvert B\rvert^2),\qquad \mu_B:=\frac{\lvert e\rvert\hbar}{2m},\qquad k=-l,\dots,l,\quad l=0,\dots,n-1 .$$
 
-The level $E_n$, degenerate $n^2$-fold, splits into $2n-1$ equally spaced sublevels ($\mu_B$ is the **Bohr magneton**). The field lifts the degeneracy in the direction of the angular momentum: this is the **Zeeman effect**. A sublevel with given $k$ still contains the $n-\lvert k\rvert$ states with $\lvert k\rvert\le l\le n-1$; the matrix $PW_2P$ is diagonal in $k$ but mixes different $l$, and it splits these further at order $\lvert B\rvert^2$.
+The level $E_n$, degenerate $n^2$-fold, splits into $2n-1$ equally spaced sublevels ($\mu_B$ is the **Bohr magneton**). The field lifts the degeneracy in the direction of the angular momentum: this is the **Zeeman effect**. A sublevel with given $k$ still contains the $n-\lvert k\rvert$ states with $\lvert k\rvert\le l\le n-1$; the matrix $PW_2P$ is diagonal in $k$ but mixes different $l$, and it splits these further at order $\lvert B\rvert^2$. Lean checks the counting: $\sum_{l=0}^{n-1}(2l+1)=n^2$ (`QMPerturbation.degeneracy`), there are $2n-1$ values of $k$, and $n-j$ values of $l$ with $j\le l\le n-1$ (`QMPerturbation.sublevels`).
 
-**Example ($n=2$).** The four states $(l,k)=(0,0),(1,-1),(1,0),(1,1)$ give energies $E_2-\mu_B\lvert B\rvert$ (one state), $E_2$ (two states) and $E_2+\mu_B\lvert B\rvert$ (one state). With $\mu_B\approx5.79\times10^{-5}$ eV/T, a 1 T field shifts levels by about $6\times10^{-5}$ eV, compared with $\lvert E_2\rvert=3.4$ eV. The coupling really is small.
+**Example ($n=2$).** The four states $(l,k)=(0,0),(1,-1),(1,0),(1,1)$ give energies $E_2-\mu_B\lvert B\rvert$ (one state), $E_2$ (two states) and $E_2+\mu_B\lvert B\rvert$ (one state). With $\mu_B\approx5.79\times10^{-5}$ eV/T, a 1 T field shifts levels by about $6\times10^{-5}$ eV, compared with $\lvert E_2\rvert=3.4$ eV. The coupling really is small. Lean checks the multiplicities $1$, $2$, $1$ (`QMPerturbation.zeeman_two`) and the numbers: $\frac{\hbar}{2m}$ in SI units is between $5.788\times10^{-5}$ and $5.789\times10^{-5}$, and the shift is less than $2\times10^{-5}$ of $3.4$ eV (`QMPerturbation.bohr_magneton`).
 
 **Ground state ($n=1$).** Here $k=0$, so the linear term vanishes and the first effect is the diamagnetic shift:
 
 $$E_{1,B}=E_1+\kappa^2\Big\langle\psi_{100},\frac m2r_\perp^2\psi_{100}\Big\rangle+O(\lvert B\rvert^4)=E_1+\frac{e^2\lvert B\rvert^2}{12m}\,\overline{r^2}+O(\lvert B\rvert^4),\qquad \overline{r^2}:=\int\lvert x\rvert^2\lvert\psi_{100}\rvert^2dx .$$
 
-We used $\langle r_\perp^2\rangle=\frac23\langle r^2\rangle$ for a spherically symmetric state. With $\overline{r^2}=3a_0^2$ this is about $1.2\times10^{-10}$ eV at 1 T. The $\lvert B\rvert^4$ correction is $-\kappa^4\langle W_2\psi_{100},\bar R_0W_2\psi_{100}\rangle<0$. (The book's printed prefactor of $\lvert B\rvert^2$ is garbled; it should read $\frac m3\kappa^2\overline{r^2}$.)
+We used $\langle r_\perp^2\rangle=\frac23\langle r^2\rangle$ for a spherically symmetric state. With $\overline{r^2}=3a_0^2$ this is about $1.2\times10^{-10}$ eV at 1 T. The $\lvert B\rvert^4$ correction is $-\kappa^4\langle W_2\psi_{100},\bar R_0W_2\psi_{100}\rangle<0$. (The book's printed prefactor of $\lvert B\rvert^2$ is garbled; it should read $\frac m3\kappa^2\overline{r^2}$.) Lean checks the coefficient, $\kappa^2\cdot\frac m2\cdot\frac23\overline{r^2}=\frac m3\kappa^2\overline{r^2}=\frac{e^2\lvert B\rvert^2}{12m}\overline{r^2}$ (`QMPerturbation.diamagnetic_coefficient`), the mean $\int_0^\infty r^2\cdot4r^2e^{-2r}dr=3$ for $a_0=1$ (`QMPerturbation.r2_mean`), and the number, between $1.23\times10^{-10}$ and $1.24\times10^{-10}$ eV (`QMPerturbation.diamagnetic_shift`).
 
 *Why the FS map is well defined here* (sketch from the book). One must show that $\bar PH_B\bar P$ has no spectrum near $E_n$, although $W_B$ is not $H_0$-bounded. The dangerous $x$ inside $L_3=x_1p_2-x_2p_1$ is controlled by the positive diamagnetic term, and the $p$ by the kinetic energy. By Cauchy–Schwarz,
 
 $$\kappa\lvert\langle\psi,L_3\psi\rangle\rvert\le\frac m2\kappa^2\langle\psi,r_\perp^2\psi\rangle+\frac{1}{2m}\langle\psi,(p_1^2+p_2^2)\psi\rangle .$$
 
-The first rigorous Zeeman results are due to Avron, Herbst and Simon. Real hydrogen also has spin, whose magnetic moment (with $g$-factor $\approx2$) adds a spin term; together with spin–orbit coupling this produces the "anomalous" Zeeman pattern (see [lesson](spin_orbit_coupling.html)).
+The first rigorous Zeeman results are due to Avron, Herbst and Simon. Real hydrogen also has spin, whose magnetic moment (with $g$-factor $\approx2$) adds a spin term; together with spin–orbit coupling this produces the "anomalous" Zeeman pattern (see [lesson](spin_orbit_coupling.html)). For numbers in place of the operators, Lean checks the inequality above: $\kappa\lvert x_1p_2-x_2p_1\rvert\le\frac m2\kappa^2(x_1^2+x_2^2)+\frac{1}{2m}(p_1^2+p_2^2)$ (`QMPerturbation.zeeman_bound`).
 
 ### F. Application 2: Time-Periodic Perturbations and the Fermi Golden Rule (§11.3)
 
@@ -400,7 +400,7 @@ The operator acts on $L^2(\mathbb{R}^n\times S_T)$, where $S_T$ is the circle of
 
 $$\sigma_{\mathrm{ess}}(K_0)=\bigcup_{n\in\mathbb{Z}}[\hbar\omega n,\infty)=\mathbb{R},\qquad \sigma_{\mathrm{pp}}(K_0)=\{E_m+\hbar\omega n:\ m\ge0,\ n\in\mathbb{Z}\},$$
 
-with eigenfunctions $\varphi_m(x)e^{-i\omega nt}$ (eigenvalue $E_m-\hbar\omega n$). Every eigenvalue, including $E_j$ itself, is **embedded in the continuum**. Consequently $\bar PK_0\bar P-E_j$ is *not* invertible, hypothesis (11.12) fails, and the book proceeds formally, approaching the real axis from the upper half-plane: $\bar R_0:=\bar P(\bar PK_0\bar P-E_j-i0)^{-1}\bar P$.
+with eigenfunctions $\varphi_m(x)e^{-i\omega nt}$ (eigenvalue $E_m-\hbar\omega n$). Every eigenvalue, including $E_j$ itself, is **embedded in the continuum**. Consequently $\bar PK_0\bar P-E_j$ is *not* invertible, hypothesis (11.12) fails, and the book proceeds formally, approaching the real axis from the upper half-plane: $\bar R_0:=\bar P(\bar PK_0\bar P-E_j-i0)^{-1}\bar P$. Lean checks the two finite facts used here: $-i\hbar\partial_t$ multiplies $e^{-i\omega nt}$ by $-\hbar\omega n$, and this mode has the period $2\pi/\omega$ (`QMPerturbation.floquet_mode`); and for matrices, $Au=au$ and $Bv=bv$ give $(A\otimes1+1\otimes B)(u\otimes v)=(a+b)(u\otimes v)$ (`QMPerturbation.spectra_add`).
 
 **Expansion.** Assume $E_j$ is simple and there is no accidental degeneracy ($E_m+\hbar\omega n\ne E_j$ for $(m,n)\ne(j,0)$). Take $P=\lvert\varphi_j\rangle\rangle\langle\langle\varphi_j\rvert$ and expand $W(x,t)=\sum_nW_n(x)e^{-i\omega nt}$, $W_n:=\frac1T\int_0^TW(\cdot,t)e^{i\omega nt}dt$. Then
 
@@ -414,7 +414,7 @@ The first-order shift is the **time average** $W_0$ of the perturbation, as one 
 > * $K_0,\ K_\kappa$: Floquet Hamiltonians on $L^2(\mathbb{R}^n\times S_T)$; $\omega=2\pi/T$
 > * $W_n$: the $n$-th time-Fourier coefficient of $W$; $W_0$ is the time average
 > * $P_c:=1-\sum_m\lvert\varphi_m\rangle\langle\varphi_m\rvert$: projection onto the continuum (scattering) states of $H_0$
-> * $-i0$: the limit $\epsilon\downarrow0$ of $-i\epsilon$, i.e. the resolvent approached from the upper half-plane
+> * $-i0$: the limit $\epsilon\downarrow0$ of $-i\epsilon$, i.e. the resolvent approached from the upper half-plane Before the limit Lean checks: $\frac{1}{x-i\epsilon}=\frac{x}{x^2+\epsilon^2}+i\frac{\epsilon}{x^2+\epsilon^2}$ (`QMPerturbation.resolvent_re_im`), $\int_{\mathbb{R}}\frac{\epsilon}{x^2+\epsilon^2}dx=\pi$ for every $\epsilon>0$ (`QMPerturbation.lorentzian_integral`), and the height $\frac1\epsilon$ at $0$ against at most $\frac{\epsilon}{x^2}$ elsewhere (`QMPerturbation.lorentzian_concentrates`); the limit as a distribution is not formalized.
 
 **Where the imaginary part comes from.** By the Sokhotski–Plemelj formula,
 
@@ -428,15 +428,15 @@ This is the **Fermi golden rule**. Here $\delta(H_0-E)$ is defined by the spectr
 
 $$E_{\kappa,j}=E_j+\kappa E_{j1}+\kappa^2\operatorname{Re}E_{j2}-\frac i2\kappa^2\Gamma_j+O(\kappa^3),\qquad \big\lvert e^{-iE_{\kappa,j}t/\hbar}\big\rvert^2\approx e^{-\kappa^2\Gamma_jt/\hbar}.$$
 
-For generic $W$ we have $\Gamma_j>0$. A self-adjoint $K_\kappa$ cannot have a non-real eigenvalue, so the computation suggests that $K_\kappa$ has no eigenvalue near $E_j$: the bound state **does not survive**. It turns into a **resonance**: a complex "eigenvalue" whose width $-\operatorname{Im}E_{\kappa,j}$ fixes a lifetime of order $\hbar/\lvert\operatorname{Im}E_{\kappa,j}\rvert$. Making this rigorous requires complex deformation (Ch. 17, [lesson](qm_paths_semiclassics.html)), which rotates the continuum away and makes the embedded eigenvalues isolated, so that the FS map applies honestly. The book notes that the error in $-\operatorname{Im}E_{\kappa,j}$ is in fact $O(\kappa^4)$.
+For generic $W$ we have $\Gamma_j>0$. A self-adjoint $K_\kappa$ cannot have a non-real eigenvalue, so the computation suggests that $K_\kappa$ has no eigenvalue near $E_j$: the bound state **does not survive**. It turns into a **resonance**: a complex "eigenvalue" whose width $-\operatorname{Im}E_{\kappa,j}$ fixes a lifetime of order $\hbar/\lvert\operatorname{Im}E_{\kappa,j}\rvert$. Making this rigorous requires complex deformation (Ch. 17, [lesson](qm_paths_semiclassics.html)), which rotates the continuum away and makes the embedded eigenvalues isolated, so that the FS map applies honestly. The book notes that the error in $-\operatorname{Im}E_{\kappa,j}$ is in fact $O(\kappa^4)$. Lean checks the decay law for a complex energy: $\big\lvert e^{-i(E-i\Gamma/2)t}\big\rvert^2=e^{-\Gamma t}$ (`QMPerturbation.resonance_decay`).
 
-> ⚠️ **Common confusion**: the book quotes the Sokhotski–Plemelj formula with $2\pi i$ and writes $-\operatorname{Im}E_{\kappa,j}=\kappa^2\Gamma_j$. With the standard constant $i\pi$ one gets $\kappa^2\Gamma_j/2$, and then $\kappa^2\Gamma_j/\hbar$ is exactly the textbook decay rate of the survival probability. (We also normalized time integrals by $\frac1T$.)
+> ⚠️ **Common confusion**: the book quotes the Sokhotski–Plemelj formula with $2\pi i$ and writes $-\operatorname{Im}E_{\kappa,j}=\kappa^2\Gamma_j$. With the standard constant $i\pi$ one gets $\kappa^2\Gamma_j/2$, and then $\kappa^2\Gamma_j/\hbar$ is exactly the textbook decay rate of the survival probability. (We also normalized time integrals by $\frac1T$.) The textbook derivation starts from the first-order amplitude, for which Lean checks $\big\lvert\frac{e^{i\omega t}-1}{\omega}\big\rvert^2=\frac{4\sin^2(\omega t/2)}{\omega^2}$ (`QMPerturbation.amplitude_sq`).
 
 **Example (monochromatic field).** For $W(x,t)=2V(x)\cos\omega t$ only $W_{\pm1}=V$ are nonzero. Then $E_{j1}=0$ and
 
 $$\Gamma_j=2\pi\big\langle P_cV\varphi_j,\ \delta(H_0-E_j-\hbar\omega)\ P_cV\varphi_j\big\rangle ,$$
 
-which can be nonzero only if $\hbar\omega>\lvert E_j\rvert$: one quantum must carry enough energy to lift the electron into the continuum. This is the threshold of the **photoelectric effect** predicted by Einstein in 1905. If $\hbar\omega<\lvert E_j\rvert$ the $\kappa^2$ term vanishes, and ionization appears only at higher orders (several quanta at once). A consistent theory treats the field itself quantum-mechanically (Ch. 21, [lesson](qm_photons_qed_rg.html)).
+which can be nonzero only if $\hbar\omega>\lvert E_j\rvert$: one quantum must carry enough energy to lift the electron into the continuum. This is the threshold of the **photoelectric effect** predicted by Einstein in 1905. If $\hbar\omega<\lvert E_j\rvert$ the $\kappa^2$ term vanishes, and ionization appears only at higher orders (several quanta at once). A consistent theory treats the field itself quantum-mechanically (Ch. 21, [lesson](qm_photons_qed_rg.html)). Lean checks $2\cos\omega t=e^{i\omega t}+e^{-i\omega t}$ and that the average of $\cos\omega t$ over a period is zero (`QMPerturbation.monochromatic`), and that for $E_j<0$ the energy $E_j+\hbar\omega$ is positive exactly when $\hbar\omega>\lvert E_j\rvert$ (`QMPerturbation.photo_threshold`).
 
 ### G. Appendix: How Isospectrality Is Proved (§11.4)
 
@@ -444,7 +444,7 @@ Besides $Q=P-R_{\bar P}HP$ introduce $Q^\#:=P-PHR_{\bar P}$ (the row $(1,-BD^{-1
 
 $$HQ=P\,F_P(H),\qquad Q^\#H=F_P(H)\,P,\qquad 1=QP+R_{\bar P}H .$$
 
-*Kernels (part (b)).* If $F_P(H)\varphi=0$, then $H(Q\varphi)=PF_P(H)\varphi=0$, and $Q\varphi\ne0$ because $\lVert Q\varphi\rVert^2=\lVert\varphi\rVert^2+\lVert R_{\bar P}H\varphi\rVert^2$ (orthogonal pieces). Conversely, if $H\psi=0$ then $F_P(H)P\psi=Q^\#H\psi=0$, and $\psi=QP\psi+R_{\bar P}H\psi=QP\psi$, so $P\psi\ne0$.
+*Kernels (part (b)).* If $F_P(H)\varphi=0$, then $H(Q\varphi)=PF_P(H)\varphi=0$, and $Q\varphi\ne0$ because $\lVert Q\varphi\rVert^2=\lVert\varphi\rVert^2+\lVert R_{\bar P}H\varphi\rVert^2$ (orthogonal pieces). Conversely, if $H\psi=0$ then $F_P(H)P\psi=Q^\#H\psi=0$, and $\psi=QP\psi+R_{\bar P}H\psi=QP\psi$, so $P\psi\ne0$. For block matrices the three identities are `QMPerturbation.fs_identities`.
 
 *Inverses (part (a)).* The two directions are explicit formulas:
 
@@ -454,13 +454,13 @@ If $F_P(H)$ is invertible, the first right-hand side is a bounded operator (this
 
 $$\begin{pmatrix}A&B\\C&D\end{pmatrix}^{-1}=\begin{pmatrix}0&0\\0&D^{-1}\end{pmatrix}+\begin{pmatrix}1\\-D^{-1}C\end{pmatrix}S^{-1}\begin{pmatrix}1&-BD^{-1}\end{pmatrix},\qquad S=A-BD^{-1}C,$$
 
-whose upper-left block is $S^{-1}$. In the 2×2 case: $(H^{-1})_{11}=\frac{d}{ad-b^2}=\big(a-\frac{b^2}{d}\big)^{-1}$.
+whose upper-left block is $S^{-1}$. In the 2×2 case: $(H^{-1})_{11}=\frac{d}{ad-b^2}=\big(a-\frac{b^2}{d}\big)^{-1}$. In Lean: the block inverse is `QMPerturbation.fs_inverse` (Mathlib's formula), its upper-left block is $S^{-1}$ (`QMPerturbation.fs_inverse_corner`), and the two by two case is `QMPerturbation.inverse_corner_two`.
 
 **Semigroup property** (G&S §24.6). For commuting projections, eliminating in two stages equals eliminating at once:
 
 $$F_{P_1}\circ F_{P_2}=F_{P_1P_2}.$$
 
-This follows by applying $F_P(H)^{-1}=PH^{-1}P$ twice (when the operators involved are invertible). It is why the map can be iterated scale by scale in the renormalization group.
+This follows by applying $F_P(H)^{-1}=PH^{-1}P$ twice (when the operators involved are invertible). It is why the map can be iterated scale by scale in the renormalization group. Lean checks the property on a three by three matrix of numbers: eliminating the third coordinate and then the second gives the same number as eliminating both at once (`QMPerturbation.semigroup_three`); the general statement is not formalized.
 
 ### H. Where the Method Returns
 
@@ -495,7 +495,7 @@ This follows by applying $F_P(H)^{-1}=PH^{-1}P$ twice (when the operators involv
 * In the proof of Theorem 10.3, why do the dilated bumps $f_n$ give negative energy for large $n$? — *Kinetic energy scales like $n^{-2}$ but the attractive tail $-q/\lvert x\rvert$ like $n^{-1}$, and $q=(Z-N+1)e^2>0$ exactly when $N<Z+1$.*
 * For $H=\begin{pmatrix}a&b\\b&d\end{pmatrix}$, what is $F_P(H-\lambda)$ with $P$ projecting onto the first coordinate, and why is it isospectral? — *$a-\lambda-\frac{b^2}{d-\lambda}$; it vanishes iff $\det(H-\lambda)=(d-\lambda)F_P(H-\lambda)=0$ (for $\lambda\ne d$).*
 * Why can standard perturbation theory not be applied directly to the Zeeman problem, and what saves the FS method? — *$\lvert A\rvert^2\sim\lvert x\rvert^2$ is not $H_0$-bounded; FS only needs $WP$ bounded and $\bar PH\bar P$ invertible near $E_n$, and $[L,P]=0$ keeps the paramagnetic term inside $\operatorname{Ran}P$.*
-* Why must the $\kappa^2$ correction to a ground-state energy be $\le0$? — *It equals $-\kappa^2\langle W\psi_0,\bar R_0W\psi_0\rangle$ with $\bar R_0\ge0$ on $\operatorname{Ran}\bar P$ for the ground state; this agrees with the variational principle.*
+* Why must the $\kappa^2$ correction to a ground-state energy be $\le0$? — *It equals $-\kappa^2\langle W\psi_0,\bar R_0W\psi_0\rangle$ with $\bar R_0\ge0$ on $\operatorname{Ran}\bar P$ for the ground state; this agrees with the variational principle.* Lean: for $\lambda_j>\lambda_0$, $-\kappa^2\sum_j\frac{w_j^2}{\lambda_j-\lambda_0}\le0$ (`QMPerturbation.second_order_lowers`).
 * In a monochromatic field with $\hbar\omega<\lvert E_j\rvert$, what does the Fermi golden rule predict at order $\kappa^2$? — *$\Gamma_j=0$: one quantum cannot reach the continuum, so ionization appears only at higher order.*
 
 > 🔷 **In Lean**: Mathlib proves Theorem 11.1 for matrices: if the block $D$ of $H$ is invertible, then $H$ is invertible exactly when its Schur complement $A - BD^{-1}C$ is ([`Matrix.isUnit_fromBlocks_iff_of_invertible₂₂`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/SchurComplement.html#Matrix.isUnit_fromBlocks_iff_of_invertible₂₂)), and $\det H = \det D \cdot \det(A - BD^{-1}C)$ ([`Matrix.det_fromBlocks₂₂`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/SchurComplement.html#Matrix.det_fromBlocks₂₂)). Not yet in Mathlib: the Kato–Rellich theorem and the Fermi golden rule. See the [Lean map](lean_concept_map.html).
@@ -521,10 +521,10 @@ This follows by applying $F_P(H)^{-1}=PH^{-1}P$ twice (when the operators involv
 * **Спектар $\sigma(H)$**: скуп оних $\lambda$ за које $H-\lambda$ нема ограничен инверз. Дели се на **дискретни спектар** $\sigma_{\mathrm{d}}$ (изоловане сопствене вредности коначне вишеструкости, тј. везана стања) и **есенцијални спектар** $\sigma_{\mathrm{ess}}$ (све остало: континууми, тачке нагомилавања, бесконачно дегенерисане сопствене вредности).
 * **Релативна ограниченост и Като–Релих**: ако је $\lVert V\psi\rVert \le a\lVert H_0\psi\rVert + b\lVert\psi\rVert$ са $a<1$, онда је $H_0+V$ самоадјунгован на домену оператора $H_0$ (функционална анализа).
 * **Минимакс (варијациони) принцип**: сопствене вредности испод $\inf\sigma_{\mathrm{ess}}$ налазе се минимизацијом $\langle\psi,H\psi\rangle$; квадратна форма која је негативна на $k$-димензионом потпростору намеће $k$ сопствених вредности (варијациони рачун).
-* **Скалирање пробних функција**: $f_n(x)=n^{-3/2}f(x/n)$ чува $\lVert f\rVert$, али кинетичку енергију множи са $n^{-2}$, а Кулонову са $n^{-1}$; ово надметање одлучује о везивању.
+* **Скалирање пробних функција**: $f_n(x)=n^{-3/2}f(x/n)$ чува $\lVert f\rVert$, али кинетичку енергију множи са $n^{-2}$, а Кулонову са $n^{-1}$; ово надметање одлучује о везивању. Lean проверава ово надметање као тврђење о параболи: за $T>0$ енергија $Ts^2-Vs$ пробне функције скалиране са $s$ није мања од $-V^2/(4T)$, а једнакост важи за $s=V/(2T)$ (`QMPerturbation.scaling_minimum`).
 * **Њутнова теорема**: сферно симетричан облак наелектрисања споља делује као тачкасто наелектрисање (теорија потенцијала).
 * **Шуров комплемент**: за блок-матрицу $\begin{pmatrix}A&B\\C&D\end{pmatrix}$, матрица $A-BD^{-1}C$, тј. оно што остаје када се елиминише други блок непознатих (линеарна алгебра).
-* **Нојманов ред и теорема о имплицитној функцији**: $(D_0+E)^{-1}=D_0^{-1}-D_0^{-1}ED_0^{-1}+\dots$, и решавање $\lambda=\nu(\lambda,\kappa)$ у околини $\kappa=0$ (анализа).
+* **Нојманов ред и теорема о имплицитној функцији**: $(D_0+E)^{-1}=D_0^{-1}-D_0^{-1}ED_0^{-1}+\dots$, и решавање $\lambda=\nu(\lambda,\kappa)$ у околини $\kappa=0$ (анализа). У Lean-у: у комплетном нормираном прстену, за $\lVert x\rVert<1$ збир $\sum_n x^n$ је обострани инверз од $1-x$ и норма му није већа од $\lVert 1\rVert-1+(1-\lVert x\rVert)^{-1}$ (`QMPerturbation.neumann_series`, `QMPerturbation.neumann_bound`, оба из Mathlib-а), а у сваком прстену важи $R=R_0-R_0ER$ кад је $R_0D_0=1$ и $(D_0+E)R=1$ (`QMPerturbation.resolvent_identity`).
 * **Флокеова теорија**: преписивање временски периодичне једначине еволуције као временски независног проблема сопствених вредности на већем простору (ОДЈ / динамички системи).
 * **Формула Сохоцког–Племеља**: $\frac{1}{x-i0}=\mathrm{PV}\frac1x+i\pi\delta(x)$, идентитет из теорије дистрибуција који стоји иза Фермијевог златног правила.
 
@@ -557,7 +557,7 @@ $$V(x,y) = \frac12\sum_{i\neq j}\frac{e^2}{\lvert x_i-x_j\rvert} - \sum_{i,j}\fr
 
 $$H_N^{BO}(y) = -\sum_{j=1}^{N}\frac{\hbar^2}{2m}\Delta_{x_j} + V(x,y).$$
 
-Овде је $y$ параметар, а не променљива. Од сада је $H_N := H_N^{BO}(y)$ (код атома језгро седи у $y=0$), а $H_{N-1}$ је исти оператор са **једним уклоњеним електроном**, тј. хамилтонијан јона. Провера: $N=M=1$, $Z=1$ даје водоник, $H_1=-\frac{\hbar^2}{2m}\Delta-\frac{e^2}{\lvert x\rvert}$, са сопственим вредностима $-\frac{me^4}{2\hbar^2n^2}$.
+Овде је $y$ параметар, а не променљива. Од сада је $H_N := H_N^{BO}(y)$ (код атома језгро седи у $y=0$), а $H_{N-1}$ је исти оператор са **једним уклоњеним електроном**, тј. хамилтонијан јона. Провера: $N=M=1$, $Z=1$ даје водоник, $H_1=-\frac{\hbar^2}{2m}\Delta-\frac{e^2}{\lvert x\rvert}$, са сопственим вредностима $-\frac{me^4}{2\hbar^2n^2}$. Lean проверава случај $n=1$ у атомским јединицама: $u(r)=e^{-r}$ задовољава радијалну једначину $-\frac12\big(u''+\frac2ru'\big)-\frac ur=-\frac12u$ (`QMPerturbation.hydrogen_ground`).
 
 Књига наглашава да је замрзавање језгара мало поједностављење за атоме, али кључно за молекуле: осим за водоник, ригорозна теорија постојања молекула са покретним језгрима не постоји.
 
@@ -569,13 +569,13 @@ $$H_N^{BO}(y) = -\sum_{j=1}^{N}\frac{\hbar^2}{2m}\Delta_{x_j} + V(x,y).$$
 
 $$\Big\lVert\frac{1}{\lvert x_i-x_j\rvert}\psi\Big\rVert \le a\Big\lVert\frac{1}{2m}\Delta_{x_i}\psi\Big\rVert + b\lVert\psi\rVert \qquad\Longrightarrow\qquad \lVert V\psi\rVert \le a\lVert H_0\psi\rVert + b\lVert\psi\rVert,$$
 
-где је $H_0$ укупна кинетичка енергија. Избором $a<1$, **теорема Като–Релиха** (Kato–Rellich; G&S, теор. 2.9) даје самоадјунгованост оператора $H_0+V$ на домену оператора $H_0$. Један начин да се види зашто је $1/\lvert x\rvert$ тако безопасан у три димензије јесте **Хардијева неједнакост** (Hardy), $\int_{\mathbb{R}^3}\frac{\lvert\psi\rvert^2}{\lvert x\rvert^2}dx\le4\int_{\mathbb{R}^3}\lvert\nabla\psi\rvert^2dx$: сингуларност кошта један извод, а $\Delta$ обезбеђује два.
+где је $H_0$ укупна кинетичка енергија. Избором $a<1$, **теорема Като–Релиха** (Kato–Rellich; G&S, теор. 2.9) даје самоадјунгованост оператора $H_0+V$ на домену оператора $H_0$. Један начин да се види зашто је $1/\lvert x\rvert$ тако безопасан у три димензије јесте **Хардијева неједнакост** (Hardy), $\int_{\mathbb{R}^3}\frac{\lvert\psi\rvert^2}{\lvert x\rvert^2}dx\le4\int_{\mathbb{R}^3}\lvert\nabla\psi\rvert^2dx$: сингуларност кошта један извод, а $\Delta$ обезбеђује два. Lean проверава Хардијеву неједнакост само на једној функцији, $\psi=e^{-\lvert x\rvert}$: радијални интеграли су $\frac12$ и $\frac14$, и $\frac12\le4\cdot\frac14$ (`QMPerturbation.hardy_example`); саме неједнакости нема у Mathlib-у.
 
 **Доња граница (принцип неодређености, §5.2–5.3).** Иста неједнакост даје доњу границу. Хардијева неједнакост каже $-\frac{\hbar^2}{2m}\Delta\ge\frac{\hbar^2}{8m\lvert x\rvert^2}$ у смислу квадратних форми, а минимизација израза $\frac{\hbar^2}{8mr^2}-\frac{Ze^2}{r}$ по $r>0$ даје
 
 $$-\frac{\hbar^2}{2m}\Delta-\frac{Ze^2}{\lvert x\rvert}\ \ge\ \frac{\hbar^2}{8m\lvert x\rvert^2}-\frac{Ze^2}{\lvert x\rvert}\ \ge\ -\frac{2mZ^2e^4}{\hbar^2}.$$
 
-Дакле, сваки електрон може да снизи енергију највише за фиксан износ: заробити га близу језгра кошта кинетичке енергије (принцип неодређености). Ако одбацимо позитивна одбијања електрон–електрон и језгро–језгро и сумирамо по електронима, добијамо да је $H_N$ ограничен одоздо (видети [лекцију](qm_foundations.html)). Константа није оштра (права енергија основног стања јона сличног водонику је $-\frac{mZ^2e^4}{2\hbar^2}$), али овде је потребна само коначност.
+Дакле, сваки електрон може да снизи енергију највише за фиксан износ: заробити га близу језгра кошта кинетичке енергије (принцип неодређености). Ако одбацимо позитивна одбијања електрон–електрон и језгро–језгро и сумирамо по електронима, добијамо да је $H_N$ ограничен одоздо (видети [лекцију](qm_foundations.html)). Константа није оштра (права енергија основног стања јона сличног водонику је $-\frac{mZ^2e^4}{2\hbar^2}$), али овде је потребна само коначност. Lean проверава скаларни корак: за свако $r>0$ важи $\frac{\hbar^2}{8mr^2}-\frac{c}{r}\ge-\frac{2mc^2}{\hbar^2}$ (`QMPerturbation.hardy_coulomb_min`), са једнакошћу за $r=\frac{\hbar^2}{4mc}$ и константом четири пута већом од праве (`QMPerturbation.hardy_coulomb_attained`).
 
 > 🎯 **Зашто је ово занимљиво математичару**: самоадјунгованост је оно што омогућава спектралну теорему, минимакс принцип и унитарну групу $e^{-itH/\hbar}$. Све што следи почива на њој. За матрице је прво [ослонац](normal_forms_jordan_schur.html#rp-spectral-theorem), а последње [ослонац](linear_systems_matrix_exponential.html#rp-exponential-solution).
 
@@ -591,13 +591,13 @@ $$\sigma_{\mathrm{ess}}(H_N) = [\Sigma_N,\infty), \qquad \Sigma_N := \inf\sigma(
 
 $$E = \Sigma_N + \frac{\lvert k\rvert^2}{2m}, \qquad \lvert k\rvert\in[0,\infty),$$
 
-што прелази тачно скуп $[\Sigma_N,\infty)$. Математички, ово је **Вејлов низ** (Weyl): $\lambda\in\sigma_{\mathrm{ess}}(H)$ ако и само ако постоје ортонормирани $\psi_n$ са $\lVert(H-\lambda)\psi_n\rVert\to0$. Узимање $\psi_n$ = (основно стање јона) $\times$ (све шири таласни пакет равних таласа који одлази у бесконачност) доказује $[\Sigma_N,\infty)\subset\sigma_{\mathrm{ess}}(H_N)$. Тежа половина, да ништа испод $\Sigma_N$ није есенцијално, захтева **геометријску локализацију**. Бира се разлагање јединице $\sum_aJ_a^2=1$ конфигурационог простора прилагођено начинима на које електрони могу да се раздвоје, и користи се IMS формула (гл. 13)
+што прелази тачно скуп $[\Sigma_N,\infty)$. Математички, ово је **Вејлов низ** (Weyl): $\lambda\in\sigma_{\mathrm{ess}}(H)$ ако и само ако постоје ортонормирани $\psi_n$ са $\lVert(H-\lambda)\psi_n\rVert\to0$. Узимање $\psi_n$ = (основно стање јона) $\times$ (све шири таласни пакет равних таласа који одлази у бесконачност) доказује $[\Sigma_N,\infty)\subset\sigma_{\mathrm{ess}}(H_N)$. Тежа половина, да ништа испод $\Sigma_N$ није есенцијално, захтева **геометријску локализацију**. Бира се разлагање јединице $\sum_aJ_a^2=1$ конфигурационог простора прилагођено начинима на које електрони могу да се раздвоје, и користи се IMS формула (гл. 13) Lean проверава прву реченицу, да бројеви $\Sigma_N+\frac{k^2}{2m}$ попуњавају тачно $[\Sigma_N,\infty)$ (`QMPerturbation.threshold_sweep`); есенцијалног спектра и Вејлових низова нема у Mathlib-у.
 
 $$H=\sum_aJ_aHJ_a-\frac{\hbar^2}{2m}\sum_a\lvert\nabla J_a\rvert^2 .$$
 
-Члан грешке је мали када се $J_a$ споро мењају, а на свакој области у којој је неки електрон далеко важи $J_aHJ_a\ge\Sigma_N J_a^2$ до на мале грешке.
+Члан грешке је мали када се $J_a$ споро мењају, а на свакој области у којој је неки електрон далеко важи $J_aHJ_a\ge\Sigma_N J_a^2$ до на мале грешке. Lean проверава IMS формулу као алгебру: у сваком прстену из $\sum_aj_a^2=1$ следи $2H=2\sum_aj_aHj_a+\sum_a[j_a,[j_a,H]]$ (`QMPerturbation.ims_ring`); а у једној димензији, за $H=-\frac{d^2}{dx^2}$ и диференцијабилне $j_a$ са $\sum_aj_a^2=1$, у свакој тачки важи $-f''=\sum_aj_a\cdot\big(-(j_af)''\big)-\sum_a(j_a')^2f$ (`QMPerturbation.ims_one_dim`, уз `QMPerturbation.product_second_derivative` за $(j_af)''$; пар $\cos$, $\sin$ је `QMPerturbation.ims_cos_sin`).
 
-**Пример (хелијум, непокретно језгро, $N=Z=2$).** Енергија основног стања је око $-79.0$ eV, док је He⁺ сличан водонику са енергијом основног стања $-54.4$ eV. Дакле $\Sigma_2\approx-54.4$ eV, $\sigma_{\mathrm{ess}}(H_2)=[-54.4\ \mathrm{eV},\infty)$, а јонизација хелијума кошта око $24.6$ eV.
+**Пример (хелијум, непокретно језгро, $N=Z=2$).** Енергија основног стања је око $-79.0$ eV, док је He⁺ сличан водонику са енергијом основног стања $-54.4$ eV. Дакле $\Sigma_2\approx-54.4$ eV, $\sigma_{\mathrm{ess}}(H_2)=[-54.4\ \mathrm{eV},\infty)$, а јонизација хелијума кошта око $24.6$ eV. Lean проверава рачун, $2^2\cdot(-13.6)=-54.4$ и $-54.4-(-79.0)=24.6$ (`QMPerturbation.helium_threshold`), и да већ пробна функција пада испод прага: енергија $\zeta^2-4\zeta+\frac58\zeta$ хартрија за две орбитале $e^{-\zeta r}$ (три интеграла су наведена, нису проверена) има минимум $-\big(\frac{27}{16}\big)^2<-2$, између $-77.5$ и $-77.4$ eV (`QMPerturbation.helium_trial`).
 
 ```
   дискретни спектар σ_d (везана стања)        есенцијални спектар σ_ess = [Σ_N, ∞)
@@ -625,15 +625,15 @@ $$\int_{\mathbb{R}^{3N}}\lvert\Psi_N^{(i)}(x)\rvert^2e^{2\alpha\lvert x\rvert}dx
 
 $$e^{\alpha\lvert x\rvert}\Big(-\frac{\hbar^2}{2m}\Delta\Big)e^{-\alpha\lvert x\rvert}=-\frac{\hbar^2}{2m}\Delta-\frac{\hbar^2\alpha^2}{2m}+\frac{\hbar^2\alpha}{2m}\big(\nabla\cdot\omega+\omega\cdot\nabla\big),\qquad \omega:=\frac{x}{\lvert x\rvert}.$$
 
-Последњи оператор је антисиметричан, па испада из реалног дела квадратне форме, а тежина снижава енергију највише за $\frac{\hbar^2\alpha^2}{2m}$. Ван велике кугле HVZ локализација даје $H_N\ge\Sigma_N-\epsilon$, па $H_N-E_N^{(i)}$ остаје позитиван и после конјугације све док је $\frac{\hbar^2\alpha^2}{2m}<\Sigma_N-E_N^{(i)}$. То је управо услов на $\alpha$.
+Последњи оператор је антисиметричан, па испада из реалног дела квадратне форме, а тежина снижава енергију највише за $\frac{\hbar^2\alpha^2}{2m}$. Ван велике кугле HVZ локализација даје $H_N\ge\Sigma_N-\epsilon$, па $H_N-E_N^{(i)}$ остаје позитиван и после конјугације све док је $\frac{\hbar^2\alpha^2}{2m}<\Sigma_N-E_N^{(i)}$. То је управо услов на $\alpha$. Lean проверава конјугацију у једној димензији, са $\hbar^2/2m=1$: $e^{\alpha x}\big(-(e^{-\alpha x}f)''\big)=-f''-\alpha^2f+2\alpha f'$ (`QMPerturbation.conjugation_one_dim`).
 
 > 📌 **Индекс параметара**:
 > * $N$, $Z$: број електрона и наелектрисање језгра (за BO молекул, $Z:=\sum_jZ_j$ је укупно наелектрисање језгара)
-> * $N<Z+1$: за целе бројеве ово значи $N\le Z$, тј. **неутрални атоми и позитивни јони**
+> * $N<Z+1$: за целе бројеве ово значи $N\le Z$, тј. **неутрални атоми и позитивни јони** Lean: `QMPerturbation.charge_condition`.
 > * $E_N^{(i)}$, $\Psi_N^{(i)}$: сопствене вредности и сопствене функције оператора $H_N$ испод $\Sigma_N$
 > * $\alpha$: дозвољена брзина експоненцијалног опадања, ограничена растојањем $\Sigma_N-E_N^{(i)}$ до прага
 
-Зашто $N<Z+1$? Уклонимо један електрон: јон који остаје има укупно наелектрисање $(Z-N+1)e>0$, па удаљени електрон осећа **привлачни Кулонов реп** $-q/\lvert x\rvert$ са $q:=(Z-N+1)e^2$. Кулонов реп увек производи бесконачно много везаних стања (модел је Ридбергова серија водоника). Провера на водонику: $\psi_{100}\propto e^{-\lvert x\rvert/a_0}$, па интеграл конвергира тачно када је $\alpha<1/a_0$, и заиста $\sqrt{2m\cdot13.6\ \mathrm{eV}}/\hbar=1/a_0$. Оцена је овде оштра. Задатак 10.6 (хелијум има везано стање) је случај $N=Z=2$.
+Зашто $N<Z+1$? Уклонимо један електрон: јон који остаје има укупно наелектрисање $(Z-N+1)e>0$, па удаљени електрон осећа **привлачни Кулонов реп** $-q/\lvert x\rvert$ са $q:=(Z-N+1)e^2$. Кулонов реп увек производи бесконачно много везаних стања (модел је Ридбергова серија водоника). Провера на водонику: $\psi_{100}\propto e^{-\lvert x\rvert/a_0}$, па интеграл конвергира тачно када је $\alpha<1/a_0$, и заиста $\sqrt{2m\cdot13.6\ \mathrm{eV}}/\hbar=1/a_0$. Оцена је овде оштра. Задатак 10.6 (хелијум има везано стање) је случај $N=Z=2$. Lean проверава обе половине ове провере: $\sqrt{2m\cdot\hbar^2/(2ma_0^2)}/\hbar=1/a_0$ (`QMPerturbation.decay_rate_hydrogen`), а за $a_0=1$ и $\alpha<1$ радијални интеграл $\int_0^\infty r^2e^{-2r}e^{2\alpha r}dr$ једнак је $\frac{1}{4(1-\alpha)^3}$ (`QMPerturbation.decay_integral`, из момената $\int_0^\infty t^ke^{-ct}dt=k!/c^{k+1}$, `QMPerturbation.exp_moment`); дивергенција за $\alpha\ge1$ није проверена.
 
 За негативни јон ($N\ge Z+1$) преостало језгро је неутрално или негативно, нема Кулоновог репа и теорема не каже ништа. Пример: H⁻ ($N=2$, $Z=1$) јесте везан, али је Р. Н. Хил (R. N. Hill) 1977. доказао да има тачно једно везано стање. Белешке у књизи приписују теорему о постојању за атоме Г. М. Жислину.
 
@@ -667,13 +667,13 @@ $$\mu_k(H) = \inf_{\dim V=k}\ \max_{\psi\in V,\ \lVert\psi\rVert=1}\langle\psi,H
 
 каже да је свако $\mu_k<\inf\sigma_{\mathrm{ess}}$ управо $k$-та сопствена вредност. Овде је $\mu_k<\Sigma_N$ за свако $k$, па постоји бесконачно много сопствених вредности испод $\Sigma_N$.
 
-> 💡 **Интуиција**: размазивање електрона по области величине $n$ кошта кинетичку енергију $\sim n^{-2}$, а доноси Кулонову енергију $\sim n^{-1}$. За велико $n$ дугодометно Кулоново привлачење увек побеђује. За потенцијал који опада брже од $\lvert x\rvert^{-2}$ побеђује, напротив, кинетички члан. То је хеуристички разлог зашто негативни јони, чији спољашњи електрон види само неутрално језгро, имају највише коначно много везаних стања.
+> 💡 **Интуиција**: размазивање електрона по области величине $n$ кошта кинетичку енергију $\sim n^{-2}$, а доноси Кулонову енергију $\sim n^{-1}$. За велико $n$ дугодометно Кулоново привлачење увек побеђује. За потенцијал који опада брже од $\lvert x\rvert^{-2}$ побеђује, напротив, кинетички члан. То је хеуристички разлог зашто негативни јони, чији спољашњи електрон види само неутрално језгро, имају највише коначно много везаних стања. Lean проверава рачун корака 3: за позитивне $c_1$, $q$, $n$ граница $\frac{c_2}{n^2}-\frac{qc_1}{n}$ је негативна тачно кад је $n>\frac{c_2}{qc_1}$ (`QMPerturbation.dilation_negative`).
 
 **Корак 5: Паулијева статистика.** За фермионе (без спина) простор стања је $\bigwedge^NL^2(\mathbb{R}^3)$, антисиметричне функције, а пробна функција се пројектује антисиметризатором
 
 $$P_N^A\Psi(x_1,\dots,x_N) = \frac{1}{N!}\sum_{\pi\in S_N}(-1)^{\#(\pi)}\Psi(x_{\pi(1)},\dots,x_{\pi(N)}),$$
 
-где је $S_N$ група пермутација, а $(-1)^{\#(\pi)}$ знак пермутације $\pi$. Сада је $\varphi=P_N^A(\Psi_{N-1}\otimes f)/\lVert\cdot\rVert=\sum_j\varphi^{(j)}$, где у $\varphi^{(j)}$ електрон $x_j$ заузима $f$. Са веома размазаном $f_\alpha(x)=\alpha^{3/2}f(\alpha x)$, $\alpha\to0$, различити чланови се једва преклапају ($O(\alpha^3/N)$), па је
+где је $S_N$ група пермутација, а $(-1)^{\#(\pi)}$ знак пермутације $\pi$. Сада је $\varphi=P_N^A(\Psi_{N-1}\otimes f)/\lVert\cdot\rVert=\sum_j\varphi^{(j)}$, где у $\varphi^{(j)}$ електрон $x_j$ заузима $f$. Са веома размазаном $f_\alpha(x)=\alpha^{3/2}f(\alpha x)$, $\alpha\to0$, различити чланови се једва преклапају ($O(\alpha^3/N)$), па је Lean проверава, за функције $N$ тачака са вредностима у $\mathbb{C}$, да се $P_N^A\Psi$ множи знаком пермутације $\sigma$ кад се тачке пермутују са $\sigma$ (`QMPerturbation.antisym_perm`) и да је $P_N^AP_N^A=P_N^A$ (`QMPerturbation.antisym_idem`).
 
 $$\langle\varphi_\alpha,H_N\varphi_\alpha\rangle \le \Sigma_N - \alpha\,q\Big\langle f,\frac{1}{\lvert x\rvert}f\Big\rangle + O(\alpha^2) + O(\alpha^3N),$$
 
@@ -691,13 +691,13 @@ $$W(x_N) = (N-1)e^2\int\frac{\rho_{N-1}(y)}{\lvert y-x_N\rvert}dy - \frac{e^2Z}{
 
 $$\int_{\mathbb{R}^3}\frac{\rho(y)}{\lvert y-x\rvert}dy = \frac{1}{\lvert x\rvert}\int_{\lvert y\rvert\le\lvert x\rvert}\rho(y)\,dy + \int_{\lvert y\rvert>\lvert x\rvert}\frac{\rho(y)}{\lvert y\rvert}dy \le \frac{1}{\lvert x\rvert}.$$
 
-Унутрашње наелектрисање делује као тачкасто, а спољашње љуске доприносе мање него што би доприносиле на растојању $\lvert x\rvert$. Зато удаљени електрон види највише укупно наелектрисање $(Z-N+1)e$, без икакве грешке реда $\lvert x\rvert^{-2}$. То је иста теорема о љусци коју је Њутн доказао за гравитацију.
+Унутрашње наелектрисање делује као тачкасто, а спољашње љуске доприносе мање него што би доприносиле на растојању $\lvert x\rvert$. Зато удаљени електрон види највише укупно наелектрисање $(Z-N+1)e$, без икакве грешке реда $\lvert x\rvert^{-2}$. То је иста теорема о љусци коју је Њутн доказао за гравитацију. Lean проверава Њутнову теорему за једну танку љуску полупречника $R$: средња вредност од $\frac{1}{\lvert x-y\rvert}$ по љусци, $\frac12\int_{-1}^{1}\frac{dt}{\sqrt{r^2+R^2-2rRt}}$ са $r=\lvert x\rvert\ne R$, једнака је $\frac{1}{\max(r,R)}\le\frac1r$ (`QMPerturbation.newton_shell`, `QMPerturbation.newton_shell_le`), као и рачун границе екранирања која следи (`QMPerturbation.screening`); интеграл по општој радијалној густини није формализован.
 
 **Ридбергова стања (напомена 10.5).** Помоћу функција $f_{nm}$ сличних водониковим, енергије $-n^{-2}$ (у погодним јединицама), добијају се **квазимодови**:
 
 $$\lVert(H_N-E_n)\varphi_{nm}\rVert\le C\,n^{-\alpha}\ \ (\alpha>3),\qquad E_n=\Sigma_N-\frac{1}{n^2},\qquad \operatorname{dist}(E,\sigma(H))\le\frac{\lVert(H-E)\varphi\rVert}{\lVert\varphi\rVert}.$$
 
-Последња неједнакост важи за сваки самоадјунговани $H$. Пошто је грешка $n^{-\alpha}$ много мања од размака нивоа $E_{n+1}-E_n\approx2n^{-3}$, $H_N$ има групе сопствених вредности близу сваког $E_n$: Ридбергову серију атома.
+Последња неједнакост важи за сваки самоадјунговани $H$. Пошто је грешка $n^{-\alpha}$ много мања од размака нивоа $E_{n+1}-E_n\approx2n^{-3}$, $H_N$ има групе сопствених вредности близу сваког $E_n$: Ридбергову серију атома. Lean доказује неједнакост за квазимоде у коначној димензији: за симетричан оператор на комплексном простору са скаларним производом и $\varphi\ne0$, нека сопствена вредност $\mu_i$ задовољава $\lvert\mu_i-E\rvert\,\lVert\varphi\rVert\le\lVert(H-E)\varphi\rVert$ (`QMPerturbation.quasimode`); а размак $\frac{1}{n^2}-\frac{1}{(n+1)^2}$ лежи између $\frac{2}{(n+1)^3}$ и $\frac{2}{n^3}$ (`QMPerturbation.rydberg_spacing`).
 
 ### Е. Отворени проблеми (§10.3)
 
@@ -747,19 +747,19 @@ $$H=\begin{pmatrix}a&b\\b&d\end{pmatrix},\qquad P=\begin{pmatrix}1&0\\0&0\end{pm
 
 $$\Big(a-\lambda-\frac{b^2}{d-\lambda}\Big)u=0\qquad\Longleftrightarrow\qquad F_P(H-\lambda):=a-\lambda-\frac{b^2}{d-\lambda}=0 .$$
 
-„Матрица“ $1\times1$ $F_P(H-\lambda)$ је **Шуров комплемент** блока $d-\lambda$. Множење са $d-\lambda$ даје $\det(H-\lambda)=0$, па нисмо изгубили ниједну сопствену вредност, осим евентуално $\lambda=d$.
+„Матрица“ $1\times1$ $F_P(H-\lambda)$ је **Шуров комплемент** блока $d-\lambda$. Множење са $d-\lambda$ даје $\det(H-\lambda)=0$, па нисмо изгубили ниједну сопствену вредност, осим евентуално $\lambda=d$. Lean: $\det(H-\lambda)=(d-\lambda)\,F_P(H-\lambda)$ за $\lambda\ne d$ (`QMPerturbation.schur_two`), па две једначине тамо имају исте корене (`QMPerturbation.schur_two_iff`).
 
 **Бројеви.** Нека је $a=0$, $d=1$, $b=0.1$. Тачна мања сопствена вредност је $\lambda_-=\frac{1-\sqrt{1.04}}{2}=-0.00990195\ldots$ Решимо уместо тога нелинеарну скаларну једначину $\lambda=-b^2/(d-\lambda)$ итерацијом непокретне тачке:
 
 $$\lambda^{(k+1)}=-\frac{b^2}{d-\lambda^{(k)}}:\qquad 0\ \to\ -0.01\ \to\ -0.0099010\ \to\ -0.0099020\ \to\ -0.00990195 .$$
 
-Први корак, $-b^2/(d-a)$, јесте обична теорија пертурбација другог реда, а наредни кораци конвергирају ка тачном одговору. Сопствени вектор се реконструише као $\psi=(1,-\frac{b}{d-\lambda})\approx(1,-0.099)$.
+Први корак, $-b^2/(d-a)$, јесте обична теорија пертурбација другог реда, а наредни кораци конвергирају ка тачном одговору. Сопствени вектор се реконструише као $\psi=(1,-\frac{b}{d-\lambda})\approx(1,-0.099)$. Lean проверава ове бројеве: $\lambda_-$ решава $\lambda^2-\lambda-0.01=0$ и лежи између $-0.00990196$ и $-0.00990195$ (`QMPerturbation.lower_eigenvalue`); итерације су тачно $-\frac{1}{100}$, $-\frac{1}{101}$, $-\frac{101}{10200}$, $-\frac{102}{10301}$ (`QMPerturbation.fixed_point_iterates`); и кад год је $F_P(H-\lambda)=0$ уз $\lambda\ne d$, вектор $\big(1,-\frac{b}{d-\lambda}\big)$ је сопствени вектор за $H$ (`QMPerturbation.eigenvector_two`).
 
 Иста алгебра ради за свако разлагање $P+\bar P=1$. Ако $H$ запишемо по блоковима $A=PHP$, $B=PH\bar P$, $C=\bar PHP$, $D=\bar PH\bar P$,
 
 $$\begin{pmatrix}A&B\\C&D\end{pmatrix}=\begin{pmatrix}1&BD^{-1}\\0&1\end{pmatrix}\begin{pmatrix}A-BD^{-1}C&0\\0&D\end{pmatrix}\begin{pmatrix}1&0\\D^{-1}C&1\end{pmatrix}.$$
 
-Спољашњи фактори су троугаони са јединицама на дијагонали, дакле инвертибилни. Према томе, ако је $D$ инвертибилан, $H$ је инвертибилан тачно када је то Шуров комплемент $A-BD^{-1}C$, и $\det H=\det D\cdot\det(A-BD^{-1}C)$. У коначној димензији ова блок-факторизација *јесте* теорема 11.1.
+Спољашњи фактори су троугаони са јединицама на дијагонали, дакле инвертибилни. Према томе, ако је $D$ инвертибилан, $H$ је инвертибилан тачно када је то Шуров комплемент $A-BD^{-1}C$, и $\det H=\det D\cdot\det(A-BD^{-1}C)$. У коначној димензији ова блок-факторизација *јесте* теорема 11.1. У Lean-у, за блок-матрице над пољем: факторизација је `QMPerturbation.block_factorization`, а детерминанта `QMPerturbation.det_schur` (обе из Mathlib-а, исказане са $D^{-1}$). Пример три пута три: за $H$ са врстама $(1,1,1)$, $(1,2,0)$, $(1,0,2)$ и $P$ на првој координати, $F_P(H-\lambda)=1-\lambda-\frac{2}{2-\lambda}$ (`QMPerturbation.example_three_fs`) се анулира за $\lambda=0$ и $\lambda=3$, а једина сопствена вредност коју не види је $\lambda=2$, са сопственим вектором $(0,1,-1)$ (`QMPerturbation.example_three`).
 
 ### В. Фешбах–Шурово пресликавање и изоспектралност (теор. 11.1)
 
@@ -775,7 +775,7 @@ $$F_P(H):=P\big(H-HR_{\bar P}H\big)P\big|_{\operatorname{Ran}P}=PHP-PH\bar P\,H_
 
 $$0\in\sigma(H)\iff0\in\sigma(F_P(H)),\qquad H\psi=0\iff F_P(H)\varphi=0,\quad \varphi=P\psi,\ \ \psi=Q\varphi,\quad Q:=P-R_{\bar P}HP .$$
 
-Штавише, ако је $H$ самоадјунгован, онда је то и $F_P(H)$, пример како се особине „преносе“ кроз пресликавање.
+Штавише, ако је $H$ самоадјунгован, онда је то и $F_P(H)$, пример како се особине „преносе“ кроз пресликавање. Lean доказује теорему за блок-матрице над било којим пољем, у свакој коначној димензији: ако је блок $D$ инвертибилан, $H$ има ненула вектор у језгру тачно кад га има $F_P(H)$ (`QMPerturbation.feshbach_zero`); из $F_P(H)\varphi=0$ следи $H(\varphi,-D^{-1}C\varphi)=0$ (`QMPerturbation.feshbach_kernel`); обрнуто, из $H(u,v)=0$ следи $v=-D^{-1}Cu$ и $F_P(H)u=0$ (`QMPerturbation.feshbach_kernel_converse`), па $u=0$ повлачи $v=0$ (`QMPerturbation.feshbach_component_ne_zero`); а над $\mathbb{C}$ ермитска $H$ са ермитским инвертибилним $D$ има ермитску $F_P(H)$ (`QMPerturbation.feshbach_hermitian`).
 
 > 📌 **Индекс параметара**:
 > * $P$, $\bar P$: комплементарни ортогонални пројектори; $\operatorname{Ran}P$ је мали „занимљиви“ потпростор
@@ -787,7 +787,7 @@ $$0\in\sigma(H)\iff0\in\sigma(F_P(H)),\qquad H\psi=0\iff F_P(H)\varphi=0,\quad \
 
 $$H\psi=\lambda\psi,\ \psi\ne0\quad\iff\quad F_P(H-\lambda)\varphi=0,\ \varphi=P\psi\ne0 .$$
 
-Ако је $\dim\operatorname{Ran}P=m<\infty$, десна страна је матрични проблем $m\times m$. Цена је то што матрица зависи од $\lambda$, па проблем сопствених вредности постаје **нелинеаран**, тачно као у загревању. Књига вредности $\lambda$ за које је $0\in\sigma(F_P(H_\kappa-\lambda))$ назива „сингуларним вредностима“ фамилије; то нема никакве везе са сингуларним вредностима матрице у смислу SVD.
+Ако је $\dim\operatorname{Ran}P=m<\infty$, десна страна је матрични проблем $m\times m$. Цена је то што матрица зависи од $\lambda$, па проблем сопствених вредности постаје **нелинеаран**, тачно као у загревању. Књига вредности $\lambda$ за које је $0\in\sigma(F_P(H_\kappa-\lambda))$ назива „сингуларним вредностима“ фамилије; то нема никакве везе са сингуларним вредностима матрице у смислу SVD. За блок-матрице Lean доказује управо ово: ако је $D-\lambda$ инвертибилна, онда је $\lambda$ сопствена вредност за $H$ ако и само ако је $\det\big(A-\lambda-B(D-\lambda)^{-1}C\big)=0$ (`QMPerturbation.feshbach_isospectral`, уз блок-облик за $H-\lambda$ у `QMPerturbation.fromBlocks_sub_smul`).
 
 > 💡 **Интуиција**: $PAP$ „пројектује напоље“ све што је ван $\operatorname{Ran}P$ (G&S, додатак 12.7): за $P=\lvert\varphi\rangle\langle\varphi\rvert$ то је множење бројем $\langle\varphi,A\varphi\rangle$, а за $P=\sum_{i=1}^m\lvert\varphi_i\rangle\langle\varphi_i\rvert$ то је матрица $(\langle\varphi_i,A\varphi_j\rangle)_{ij}$. FS пресликавање је ова пројекција **плус корекција** $-PH\bar PH_{\bar P}^{-1}\bar PHP$ за виртуелне излете ван $\operatorname{Ran}P$ и назад.
 
@@ -801,7 +801,7 @@ $$W_P:=PWP\big|_{\operatorname{Ran}P},\qquad U(\lambda):=PW\bar R(\lambda)WP\big
 
 > 📌 **Индекс параметара**:
 > * $W_P$: матрица $m\times m$ оператора $W$ унутар непертурбованог сопственог потпростора
-> * $U(\lambda)$: **оператор помака нивоа**, ефекат напуштања сопственог потпростора и повратка у њега
+> * $U(\lambda)$: **оператор помака нивоа**, ефекат напуштања сопственог потпростора и повратка у њега За блок-матрице, са $U(\lambda)=W_{12}(D_0+\kappa W_{22}-\lambda)^{-1}W_{21}$, облик $\lambda_0-\lambda+\kappa W_P-\kappa^2U(\lambda)$ је `QMPerturbation.level_shift_form`.
 > * $\bar R(\lambda)$: редукована резолвента, $H_\kappa-\lambda$ инвертован на комплементу $\operatorname{Ran}\bar P$
 
 Претпоставке (G&S (11.11)–(11.12)) су да су $WP$ и $PW$ ограничени и да је $\bar PH_\kappa\bar P-\lambda_0$ инвертибилан на $\operatorname{Ran}\bar P$ за $\lvert\kappa\rvert<\kappa_0$. Приметимо да **сам $W$ може бити неограничен у односу на $H_0$**. Под њима је
@@ -816,7 +816,7 @@ $$\lambda_\kappa=\lambda_0+\kappa\langle\psi_0,W\psi_0\rangle-\kappa^2\langle W\
 
 $$\langle W\psi_0,\bar R_0W\psi_0\rangle=\sum_{j\ne0}\frac{\lvert\langle\psi_j,W\psi_0\rangle\rvert^2}{\lambda_j-\lambda_0}+\big\langle P_{\mathrm{ess}}W\psi_0,(H_{0,\mathrm{ess}}-\lambda_0)^{-1}P_{\mathrm{ess}}W\psi_0\big\rangle .$$
 
-Тумачење ових чланова из књиге: $\langle\psi_0,W\psi_0\rangle$ је **директна** интеракција стања са самим собом; сваки члан суме је интеракција **преко другог везаног стања** $\psi_j$; последњи члан је интеракција **преко континуума** (код атома, преко јонизованих стања). Провера на загревању 2×2 ($\lambda_0=a=0$, $\lambda_1=d=1$, $\kappa W$ = вандијагонално $b$): формула даје $-b^2/(d-a)=-0.01$, први корак итерације непокретне тачке. За основно стање је сваки именилац $\lambda_j-\lambda_0$ позитиван, па члан $\kappa^2$ **снижава** енергију, како и захтева варијациони принцип. То је „одбијање нивоа“.
+Тумачење ових чланова из књиге: $\langle\psi_0,W\psi_0\rangle$ је **директна** интеракција стања са самим собом; сваки члан суме је интеракција **преко другог везаног стања** $\psi_j$; последњи члан је интеракција **преко континуума** (код атома, преко јонизованих стања). Провера на загревању 2×2 ($\lambda_0=a=0$, $\lambda_1=d=1$, $\kappa W$ = вандијагонално $b$): формула даје $-b^2/(d-a)=-0.01$, први корак итерације непокретне тачке. За основно стање је сваки именилац $\lambda_j-\lambda_0$ позитиван, па члан $\kappa^2$ **снижава** енергију, како и захтева варијациони принцип. То је „одбијање нивоа“. У Lean-у: кад је комплементарни блок дијагоналан са елементима $d_j\ne\lambda$, Фешбах–Шурово пресликавање на једно стање је $a-\lambda-\sum_j\frac{b_jc_j}{d_j-\lambda}$, збир по везаним стањима (`QMPerturbation.arrowhead_schur`); за матрицу два пута два са $a<d$ доња сопствена вредност није већа од $a$ и разликује се од $a-\frac{b^2}{d-a}$ највише за $\frac{b^4}{(d-a)^3}$ (`QMPerturbation.second_order_two`; овде $0.0001$, `QMPerturbation.second_order_numbers`); члан првог реда је извод у $\kappa=0$ сопствене вредности фамилије два пута два (`QMPerturbation.first_order_two`), а у свакој димензији алгебарски корак је $\langle v,A'v\rangle=\lambda'\langle v,v\rangle$ (`QMPerturbation.hellmann_feynman_step`).
 
 > ⚠️ **Честа забуна**: одштампана формула (11.16) (а касније и (11.25), (11.27)) има $+$ испред члана $\kappa^2$. Знак минус који овде користимо следи директно из (11.15) и једини је сагласан са варијационим принципом.
 
@@ -826,13 +826,13 @@ $$\langle W\psi_0,\bar R_0W\psi_0\rangle=\sum_{j\ne0}\frac{\lvert\langle\psi_j,W
 
 $$\lambda=\nu_i(\lambda,\kappa),\qquad \nu_i(\lambda_0,0)=\lambda_0,\quad \lvert\nu_i(\lambda,\kappa)-\lambda_0\rvert\lesssim\lvert\kappa\rvert,\quad \partial_\lambda\nu_i(\lambda,\kappa)=O(\kappa).$$
 
-Пошто је $\lambda\mapsto\nu_i$ скоро константно, једначина има јединствено решење близу $\lambda_0$, са $\lambda_\kappa^{(i)}=\lambda_0+O(\kappa)$. Итерација 2×2 изнад је управо ова контракција.
+Пошто је $\lambda\mapsto\nu_i$ скоро константно, једначина има јединствено решење близу $\lambda_0$, са $\lambda_\kappa^{(i)}=\lambda_0+O(\kappa)$. Итерација 2×2 изнад је управо ова контракција. Lean проверава контракцију за уводни пример: за $x,y\le a<d$ пресликавање $g(\lambda)=-\frac{b^2}{d-\lambda}$ задовољава $\lvert g(x)-g(y)\rvert\le\frac{b^2}{(d-a)^2}\lvert x-y\rvert$, што је чинилац $\frac{1}{100}$ за бројеве одозго (`QMPerturbation.fixed_point_contraction`).
 
 **Када важи (11.12)?** (i) Ако је $W$ $H_0$-ограничен. (ii) Ако је $W\ge0$, $\kappa\ge0$ и $\lambda_0$ енергија основног стања (или $P$ пројектује на све сопствене вредности $\le\lambda_0$), јер је тада на $\operatorname{Ran}\bar P$
 
 $$\bar PH_\kappa\bar P\ \ge\ \bar PH_0\bar P\ \ge\ \lambda_1>\lambda_0 ,$$
 
-где је $\lambda_1$ следећа тачка спектра: комплементарни блок остаје на фиксном растојању од $\lambda_0$ и инвертибилан је у њеној околини. Борн–Опенхајмеров проблем из гл. 12 не задовољава ниједан од ових услова, а метод га ипак решава.
+где је $\lambda_1$ следећа тачка спектра: комплементарни блок остаје на фиксном растојању од $\lambda_0$ и инвертибилан је у њеној околини. Борн–Опенхајмеров проблем из гл. 12 не задовољава ниједан од ових услова, а метод га ипак решава. За реалне матрице Lean проверава последњи корак: ако је $\langle v,Dv\rangle\ge\lambda_1\langle v,v\rangle$ за свако $v$ и $\lambda<\lambda_1$, онда је $D-\lambda$ инвертибилна (`QMPerturbation.gap_invertible`).
 
 ### Д. Примена 1: Земанов ефекат (§11.2)
 
@@ -840,7 +840,7 @@ $$\bar PH_\kappa\bar P\ \ge\ \bar PH_0\bar P\ \ge\ \lambda_1>\lambda_0 ,$$
 
 $$W_B=\kappa\,\hat B\cdot L+\frac m2\kappa^2(\hat B\times x)^2,\qquad L:=x\times p,\quad \kappa:=\frac{\lvert e\rvert\lvert B\rvert}{2m},\quad \hat B:=\frac{B}{\lvert B\rvert}.$$
 
-Први члан је **парамагнетна** спрега поља са орбиталним моментом импулса $L$. Други је **дијамагнетни** члан, позитиван и растући као $\lvert x\rvert^2$. Са $B$ дуж осе $x_3$, $W_B=\kappa W_1+\kappa^2W_2$ са $W_1=L_3$ и $W_2=\frac m2r_\perp^2$, $r_\perp^2=x_1^2+x_2^2$.
+Први члан је **парамагнетна** спрега поља са орбиталним моментом импулса $L$. Други је **дијамагнетни** члан, позитиван и растући као $\lvert x\rvert^2$. Са $B$ дуж осе $x_3$, $W_B=\kappa W_1+\kappa^2W_2$ са $W_1=L_3$ и $W_2=\frac m2r_\perp^2$, $r_\perp^2=x_1^2+x_2^2$. За векторе са комутирајућим компонентама Lean проверава $(B\times x)\cdot p=B\cdot(x\times p)$ (`QMPerturbation.triple_product`, из Mathlib-а), два коефицијента $\kappa$ и $\frac m2\kappa^2$ (`QMPerturbation.zeeman_coefficients`) и $(\hat B\times x)^2=x_1^2+x_2^2$ за $\hat B$ дуж треће осе (`QMPerturbation.diamagnetic_perp`); поредак оператора $x$ и $p$ није део ових провера.
 
 **Кључна структурна чињеница.** $H_0$ је ротационо инваријантан, па је $[L,P]=0$ за пројектор $P$ на ниво $E_n$. Отуда $\bar PW_1P=0$: парамагнетни члан никад не напушта сопствени потпростор. Са $P=\sum_{l=0}^{n-1}\sum_{k=-l}^{l}P_{nlk}$, $P_{nlk}=\lvert\psi_{nlk}\rangle\langle\psi_{nlk}\rvert$, $\psi_{nlk}=R_{nl}(r)Y_{lk}(\theta,\phi)$ и $L_3\psi_{nlk}=\hbar k\psi_{nlk}$, FS пресликавање је тачно
 
@@ -850,21 +850,21 @@ $$F_P(H_B-\lambda)=E_n-\lambda+\kappa\sum_{l=0}^{n-1}\sum_{k=-l}^{l}\hbar k\,P_{
 
 $$E_{n,B}=E_n+\mu_B\lvert B\rvert k+O(\lvert B\rvert^2),\qquad \mu_B:=\frac{\lvert e\rvert\hbar}{2m},\qquad k=-l,\dots,l,\quad l=0,\dots,n-1 .$$
 
-Ниво $E_n$, $n^2$ пута дегенерисан, цепа се на $2n-1$ еквидистантних поднивоа ($\mu_B$ је **Боров магнетон**). Поље уклања дегенерацију по правцу момента импулса: то је **Земанов ефекат** (Zeeman). Подниво са датим $k$ и даље садржи $n-\lvert k\rvert$ стања са $\lvert k\rvert\le l\le n-1$; матрица $PW_2P$ је дијагонална по $k$, али меша различите $l$, и додатно их цепа у реду $\lvert B\rvert^2$.
+Ниво $E_n$, $n^2$ пута дегенерисан, цепа се на $2n-1$ еквидистантних поднивоа ($\mu_B$ је **Боров магнетон**). Поље уклања дегенерацију по правцу момента импулса: то је **Земанов ефекат** (Zeeman). Подниво са датим $k$ и даље садржи $n-\lvert k\rvert$ стања са $\lvert k\rvert\le l\le n-1$; матрица $PW_2P$ је дијагонална по $k$, али меша различите $l$, и додатно их цепа у реду $\lvert B\rvert^2$. Lean проверава бројање: $\sum_{l=0}^{n-1}(2l+1)=n^2$ (`QMPerturbation.degeneracy`), има $2n-1$ вредности за $k$, и $n-j$ вредности за $l$ са $j\le l\le n-1$ (`QMPerturbation.sublevels`).
 
-**Пример ($n=2$).** Четири стања $(l,k)=(0,0),(1,-1),(1,0),(1,1)$ дају енергије $E_2-\mu_B\lvert B\rvert$ (једно стање), $E_2$ (два стања) и $E_2+\mu_B\lvert B\rvert$ (једно стање). Са $\mu_B\approx5.79\times10^{-5}$ eV/T, поље од 1 T помера нивое за око $6\times10^{-5}$ eV, у поређењу са $\lvert E_2\rvert=3.4$ eV. Спрега је заиста мала.
+**Пример ($n=2$).** Четири стања $(l,k)=(0,0),(1,-1),(1,0),(1,1)$ дају енергије $E_2-\mu_B\lvert B\rvert$ (једно стање), $E_2$ (два стања) и $E_2+\mu_B\lvert B\rvert$ (једно стање). Са $\mu_B\approx5.79\times10^{-5}$ eV/T, поље од 1 T помера нивое за око $6\times10^{-5}$ eV, у поређењу са $\lvert E_2\rvert=3.4$ eV. Спрега је заиста мала. Lean проверава вишеструкости $1$, $2$, $1$ (`QMPerturbation.zeeman_two`) и бројеве: $\frac{\hbar}{2m}$ у јединицама SI је између $5.788\times10^{-5}$ и $5.789\times10^{-5}$, а померај је мањи од $2\times10^{-5}$ од $3.4$ eV (`QMPerturbation.bohr_magneton`).
 
 **Основно стање ($n=1$).** Овде је $k=0$, па линеарни члан нестаје, а први ефекат је дијамагнетни помак:
 
 $$E_{1,B}=E_1+\kappa^2\Big\langle\psi_{100},\frac m2r_\perp^2\psi_{100}\Big\rangle+O(\lvert B\rvert^4)=E_1+\frac{e^2\lvert B\rvert^2}{12m}\,\overline{r^2}+O(\lvert B\rvert^4),\qquad \overline{r^2}:=\int\lvert x\rvert^2\lvert\psi_{100}\rvert^2dx .$$
 
-Користили смо $\langle r_\perp^2\rangle=\frac23\langle r^2\rangle$ за сферно симетрично стање. Са $\overline{r^2}=3a_0^2$ ово износи око $1.2\times10^{-10}$ eV при 1 T. Корекција реда $\lvert B\rvert^4$ је $-\kappa^4\langle W_2\psi_{100},\bar R_0W_2\psi_{100}\rangle<0$. (Одштампани предфактор уз $\lvert B\rvert^2$ у књизи је искварен; треба да гласи $\frac m3\kappa^2\overline{r^2}$.)
+Користили смо $\langle r_\perp^2\rangle=\frac23\langle r^2\rangle$ за сферно симетрично стање. Са $\overline{r^2}=3a_0^2$ ово износи око $1.2\times10^{-10}$ eV при 1 T. Корекција реда $\lvert B\rvert^4$ је $-\kappa^4\langle W_2\psi_{100},\bar R_0W_2\psi_{100}\rangle<0$. (Одштампани предфактор уз $\lvert B\rvert^2$ у књизи је искварен; треба да гласи $\frac m3\kappa^2\overline{r^2}$.) Lean проверава коефицијент, $\kappa^2\cdot\frac m2\cdot\frac23\overline{r^2}=\frac m3\kappa^2\overline{r^2}=\frac{e^2\lvert B\rvert^2}{12m}\overline{r^2}$ (`QMPerturbation.diamagnetic_coefficient`), средњу вредност $\int_0^\infty r^2\cdot4r^2e^{-2r}dr=3$ за $a_0=1$ (`QMPerturbation.r2_mean`) и број, између $1.23\times10^{-10}$ и $1.24\times10^{-10}$ eV (`QMPerturbation.diamagnetic_shift`).
 
 *Зашто је FS пресликавање овде добро дефинисано* (скица из књиге). Треба показати да $\bar PH_B\bar P$ нема спектра близу $E_n$, иако $W_B$ није $H_0$-ограничен. Опасно $x$ унутар $L_3=x_1p_2-x_2p_1$ контролише позитивни дијамагнетни члан, а $p$ кинетичка енергија. По Коши–Шварцовој неједнакости,
 
 $$\kappa\lvert\langle\psi,L_3\psi\rangle\rvert\le\frac m2\kappa^2\langle\psi,r_\perp^2\psi\rangle+\frac{1}{2m}\langle\psi,(p_1^2+p_2^2)\psi\rangle .$$
 
-Прве ригорозне резултате о Земановом ефекту дали су Аврон (Avron), Хербст (Herbst) и Сајмон. Прави водоник има и спин, чији магнетни момент (са $g$-фактором $\approx2$) додаје спински члан; заједно са спин-орбитном спрегом то даје „аномалну“ Земанову слику (видети [лекцију](spin_orbit_coupling.html)).
+Прве ригорозне резултате о Земановом ефекту дали су Аврон (Avron), Хербст (Herbst) и Сајмон. Прави водоник има и спин, чији магнетни момент (са $g$-фактором $\approx2$) додаје спински члан; заједно са спин-орбитном спрегом то даје „аномалну“ Земанову слику (видети [лекцију](spin_orbit_coupling.html)). За бројеве на месту оператора Lean проверава неједнакост одозго: $\kappa\lvert x_1p_2-x_2p_1\rvert\le\frac m2\kappa^2(x_1^2+x_2^2)+\frac{1}{2m}(p_1^2+p_2^2)$ (`QMPerturbation.zeeman_bound`).
 
 ### Ђ. Примена 2: временски периодичне пертурбације и Фермијево златно правило (§11.3)
 
@@ -880,7 +880,7 @@ $$K_\kappa\varphi=E\varphi,\qquad K_\kappa:=H_0+\kappa W(x,t)-i\hbar\partial_t .
 
 $$\sigma_{\mathrm{ess}}(K_0)=\bigcup_{n\in\mathbb{Z}}[\hbar\omega n,\infty)=\mathbb{R},\qquad \sigma_{\mathrm{pp}}(K_0)=\{E_m+\hbar\omega n:\ m\ge0,\ n\in\mathbb{Z}\},$$
 
-са сопственим функцијама $\varphi_m(x)e^{-i\omega nt}$ (сопствена вредност $E_m-\hbar\omega n$). Свака сопствена вредност, укључујући и саму $E_j$, **уграђена је у континуум**. Последично $\bar PK_0\bar P-E_j$ *није* инвертибилан, претпоставка (11.12) не важи, а књига наставља формално, прилазећи реалној оси из горње полуравни: $\bar R_0:=\bar P(\bar PK_0\bar P-E_j-i0)^{-1}\bar P$.
+са сопственим функцијама $\varphi_m(x)e^{-i\omega nt}$ (сопствена вредност $E_m-\hbar\omega n$). Свака сопствена вредност, укључујући и саму $E_j$, **уграђена је у континуум**. Последично $\bar PK_0\bar P-E_j$ *није* инвертибилан, претпоставка (11.12) не важи, а књига наставља формално, прилазећи реалној оси из горње полуравни: $\bar R_0:=\bar P(\bar PK_0\bar P-E_j-i0)^{-1}\bar P$. Lean проверава две коначне чињенице које се овде користе: $-i\hbar\partial_t$ множи $e^{-i\omega nt}$ са $-\hbar\omega n$, и тај мод има период $2\pi/\omega$ (`QMPerturbation.floquet_mode`); а за матрице, из $Au=au$ и $Bv=bv$ следи $(A\otimes1+1\otimes B)(u\otimes v)=(a+b)(u\otimes v)$ (`QMPerturbation.spectra_add`).
 
 **Развој.** Претпоставимо да је $E_j$ проста и да нема случајне дегенерације ($E_m+\hbar\omega n\ne E_j$ за $(m,n)\ne(j,0)$). Узмимо $P=\lvert\varphi_j\rangle\rangle\langle\langle\varphi_j\rvert$ и развијмо $W(x,t)=\sum_nW_n(x)e^{-i\omega nt}$, $W_n:=\frac1T\int_0^TW(\cdot,t)e^{i\omega nt}dt$. Тада
 
@@ -894,7 +894,7 @@ $$E_{j2}=-\sum_{(m,n)\ne(j,0)}\frac{\lvert\langle\varphi_m,W_n\varphi_j\rangle\r
 > * $K_0,\ K_\kappa$: Флокеови хамилтонијани на $L^2(\mathbb{R}^n\times S_T)$; $\omega=2\pi/T$
 > * $W_n$: $n$-ти временски Фуријеов коефицијент од $W$; $W_0$ је временска средња вредност
 > * $P_c:=1-\sum_m\lvert\varphi_m\rangle\langle\varphi_m\rvert$: пројектор на стања континуума (стања расејања) оператора $H_0$
-> * $-i0$: граница $\epsilon\downarrow0$ израза $-i\epsilon$, тј. резолвента којој се прилази из горње полуравни
+> * $-i0$: граница $\epsilon\downarrow0$ израза $-i\epsilon$, тј. резолвента којој се прилази из горње полуравни Пре лимеса Lean проверава: $\frac{1}{x-i\epsilon}=\frac{x}{x^2+\epsilon^2}+i\frac{\epsilon}{x^2+\epsilon^2}$ (`QMPerturbation.resolvent_re_im`), $\int_{\mathbb{R}}\frac{\epsilon}{x^2+\epsilon^2}dx=\pi$ за свако $\epsilon>0$ (`QMPerturbation.lorentzian_integral`), и висину $\frac1\epsilon$ у $0$ наспрам највише $\frac{\epsilon}{x^2}$ другде (`QMPerturbation.lorentzian_concentrates`); лимес као дистрибуција није формализован.
 
 **Одакле долази имагинарни део.** По формули Сохоцког–Племеља (Sokhotski–Plemelj),
 
@@ -908,15 +908,15 @@ $$\Gamma_j:=2\pi\sum_{n\in\mathbb{Z}}\big\langle P_cW_n\varphi_j,\ \delta(H_0-E_
 
 $$E_{\kappa,j}=E_j+\kappa E_{j1}+\kappa^2\operatorname{Re}E_{j2}-\frac i2\kappa^2\Gamma_j+O(\kappa^3),\qquad \big\lvert e^{-iE_{\kappa,j}t/\hbar}\big\rvert^2\approx e^{-\kappa^2\Gamma_jt/\hbar}.$$
 
-За генеричко $W$ важи $\Gamma_j>0$. Самоадјунговани $K_\kappa$ не може имати нереалну сопствену вредност, па рачун сугерише да $K_\kappa$ нема сопствену вредност близу $E_j$: везано стање **не преживљава**. Оно прелази у **резонанцију**: комплексну „сопствену вредност“ чија ширина $-\operatorname{Im}E_{\kappa,j}$ одређује време живота реда $\hbar/\lvert\operatorname{Im}E_{\kappa,j}\rvert$. Да би ово постало ригорозно, потребна је комплексна деформација (гл. 17, [лекција](qm_paths_semiclassics.html)), која заротира континуум и чини уграђене сопствене вредности изолованим, тако да се FS пресликавање може поштено применити. Књига напомиње да је грешка у $-\operatorname{Im}E_{\kappa,j}$ заправо $O(\kappa^4)$.
+За генеричко $W$ важи $\Gamma_j>0$. Самоадјунговани $K_\kappa$ не може имати нереалну сопствену вредност, па рачун сугерише да $K_\kappa$ нема сопствену вредност близу $E_j$: везано стање **не преживљава**. Оно прелази у **резонанцију**: комплексну „сопствену вредност“ чија ширина $-\operatorname{Im}E_{\kappa,j}$ одређује време живота реда $\hbar/\lvert\operatorname{Im}E_{\kappa,j}\rvert$. Да би ово постало ригорозно, потребна је комплексна деформација (гл. 17, [лекција](qm_paths_semiclassics.html)), која заротира континуум и чини уграђене сопствене вредности изолованим, тако да се FS пресликавање може поштено применити. Књига напомиње да је грешка у $-\operatorname{Im}E_{\kappa,j}$ заправо $O(\kappa^4)$. Lean проверава закон распада за комплексну енергију: $\big\lvert e^{-i(E-i\Gamma/2)t}\big\rvert^2=e^{-\Gamma t}$ (`QMPerturbation.resonance_decay`).
 
-> ⚠️ **Честа забуна**: књига наводи формулу Сохоцког–Племеља са $2\pi i$ и пише $-\operatorname{Im}E_{\kappa,j}=\kappa^2\Gamma_j$. Са стандардном константом $i\pi$ добија се $\kappa^2\Gamma_j/2$, и тада је $\kappa^2\Gamma_j/\hbar$ тачно уџбеничка брзина опадања вероватноће преживљавања. (Временске интеграле смо такође нормирали са $\frac1T$.)
+> ⚠️ **Честа забуна**: књига наводи формулу Сохоцког–Племеља са $2\pi i$ и пише $-\operatorname{Im}E_{\kappa,j}=\kappa^2\Gamma_j$. Са стандардном константом $i\pi$ добија се $\kappa^2\Gamma_j/2$, и тада је $\kappa^2\Gamma_j/\hbar$ тачно уџбеничка брзина опадања вероватноће преживљавања. (Временске интеграле смо такође нормирали са $\frac1T$.) Уџбеничко извођење полази од амплитуде првог реда, за коју Lean проверава $\big\lvert\frac{e^{i\omega t}-1}{\omega}\big\rvert^2=\frac{4\sin^2(\omega t/2)}{\omega^2}$ (`QMPerturbation.amplitude_sq`).
 
 **Пример (монохроматско поље).** За $W(x,t)=2V(x)\cos\omega t$ различити од нуле су само $W_{\pm1}=V$. Тада је $E_{j1}=0$ и
 
 $$\Gamma_j=2\pi\big\langle P_cV\varphi_j,\ \delta(H_0-E_j-\hbar\omega)\ P_cV\varphi_j\big\rangle ,$$
 
-што може бити различито од нуле само ако је $\hbar\omega>\lvert E_j\rvert$: један квант мора да носи довољно енергије да подигне електрон у континуум. То је праг **фотоелектричног ефекта**, који је Ајнштајн (Einstein) предвидео 1905. Ако је $\hbar\omega<\lvert E_j\rvert$, члан $\kappa^2$ нестаје, а јонизација се јавља тек у вишим редовима (више кваната одједном). Конзистентна теорија третира и само поље квантномеханички (гл. 21, [лекција](qm_photons_qed_rg.html)).
+што може бити различито од нуле само ако је $\hbar\omega>\lvert E_j\rvert$: један квант мора да носи довољно енергије да подигне електрон у континуум. То је праг **фотоелектричног ефекта**, који је Ајнштајн (Einstein) предвидео 1905. Ако је $\hbar\omega<\lvert E_j\rvert$, члан $\kappa^2$ нестаје, а јонизација се јавља тек у вишим редовима (више кваната одједном). Конзистентна теорија третира и само поље квантномеханички (гл. 21, [лекција](qm_photons_qed_rg.html)). Lean проверава $2\cos\omega t=e^{i\omega t}+e^{-i\omega t}$ и да је средња вредност од $\cos\omega t$ по периоду нула (`QMPerturbation.monochromatic`), као и да је за $E_j<0$ енергија $E_j+\hbar\omega$ позитивна тачно кад је $\hbar\omega>\lvert E_j\rvert$ (`QMPerturbation.photo_threshold`).
 
 ### Е. Додатак: како се доказује изоспектралност (§11.4)
 
@@ -924,7 +924,7 @@ $$\Gamma_j=2\pi\big\langle P_cV\varphi_j,\ \delta(H_0-E_j-\hbar\omega)\ P_cV\var
 
 $$HQ=P\,F_P(H),\qquad Q^\#H=F_P(H)\,P,\qquad 1=QP+R_{\bar P}H .$$
 
-*Језгра (део (b)).* Ако је $F_P(H)\varphi=0$, онда је $H(Q\varphi)=PF_P(H)\varphi=0$, а $Q\varphi\ne0$ јер је $\lVert Q\varphi\rVert^2=\lVert\varphi\rVert^2+\lVert R_{\bar P}H\varphi\rVert^2$ (ортогонални делови). Обратно, ако је $H\psi=0$, онда је $F_P(H)P\psi=Q^\#H\psi=0$, и $\psi=QP\psi+R_{\bar P}H\psi=QP\psi$, па је $P\psi\ne0$.
+*Језгра (део (b)).* Ако је $F_P(H)\varphi=0$, онда је $H(Q\varphi)=PF_P(H)\varphi=0$, а $Q\varphi\ne0$ јер је $\lVert Q\varphi\rVert^2=\lVert\varphi\rVert^2+\lVert R_{\bar P}H\varphi\rVert^2$ (ортогонални делови). Обратно, ако је $H\psi=0$, онда је $F_P(H)P\psi=Q^\#H\psi=0$, и $\psi=QP\psi+R_{\bar P}H\psi=QP\psi$, па је $P\psi\ne0$. За блок-матрице три идентитета су `QMPerturbation.fs_identities`.
 
 *Инверзи (део (a)).* Оба смера су експлицитне формуле:
 
@@ -934,13 +934,13 @@ $$H^{-1}=R_{\bar P}+Q\,F_P(H)^{-1}Q^\#,\qquad F_P(H)^{-1}=PH^{-1}P\big|_{\operat
 
 $$\begin{pmatrix}A&B\\C&D\end{pmatrix}^{-1}=\begin{pmatrix}0&0\\0&D^{-1}\end{pmatrix}+\begin{pmatrix}1\\-D^{-1}C\end{pmatrix}S^{-1}\begin{pmatrix}1&-BD^{-1}\end{pmatrix},\qquad S=A-BD^{-1}C,$$
 
-чији је горњи леви блок $S^{-1}$. У случају 2×2: $(H^{-1})_{11}=\frac{d}{ad-b^2}=\big(a-\frac{b^2}{d}\big)^{-1}$.
+чији је горњи леви блок $S^{-1}$. У случају 2×2: $(H^{-1})_{11}=\frac{d}{ad-b^2}=\big(a-\frac{b^2}{d}\big)^{-1}$. У Lean-у: инверз блок-матрице је `QMPerturbation.fs_inverse` (формула из Mathlib-а), његов горњи леви блок је $S^{-1}$ (`QMPerturbation.fs_inverse_corner`), а случај два пута два је `QMPerturbation.inverse_corner_two`.
 
 **Својство полугрупе** (G&S §24.6). За комутирајуће пројекторе, елиминација у две етапе једнака је елиминацији одједном:
 
 $$F_{P_1}\circ F_{P_2}=F_{P_1P_2}.$$
 
-Ово следи двоструком применом $F_P(H)^{-1}=PH^{-1}P$ (када су укључени оператори инвертибилни). Због тога се пресликавање може итерирати скалу по скалу у ренормализационој групи.
+Ово следи двоструком применом $F_P(H)^{-1}=PH^{-1}P$ (када су укључени оператори инвертибилни). Због тога се пресликавање може итерирати скалу по скалу у ренормализационој групи. Lean проверава ово својство на матрици бројева три пута три: елиминација треће па друге координате даје исти број као елиминација обе одједном (`QMPerturbation.semigroup_three`); општи исказ није формализован.
 
 ### Ж. Где се метод враћа
 
@@ -975,7 +975,7 @@ $$F_{P_1}\circ F_{P_2}=F_{P_1P_2}.$$
 * Зашто у доказу теореме 10.3 развучене грбе $f_n$ дају негативну енергију за велико $n$? — *Кинетичка енергија скалира као $n^{-2}$, а привлачни реп $-q/\lvert x\rvert$ као $n^{-1}$, и $q=(Z-N+1)e^2>0$ тачно када је $N<Z+1$.*
 * За $H=\begin{pmatrix}a&b\\b&d\end{pmatrix}$, колико је $F_P(H-\lambda)$ када $P$ пројектује на прву координату, и зашто је изоспектрално? — *$a-\lambda-\frac{b^2}{d-\lambda}$; оно је нула акко $\det(H-\lambda)=(d-\lambda)F_P(H-\lambda)=0$ (за $\lambda\ne d$).*
 * Зашто се стандардна теорија пертурбација не може директно применити на Земанов проблем и шта спасава FS метод? — *$\lvert A\rvert^2\sim\lvert x\rvert^2$ није $H_0$-ограничен; FS захтева само да је $WP$ ограничен и да је $\bar PH\bar P$ инвертибилан близу $E_n$, а $[L,P]=0$ држи парамагнетни члан унутар $\operatorname{Ran}P$.*
-* Зашто корекција реда $\kappa^2$ енергије основног стања мора бити $\le0$? — *Једнака је $-\kappa^2\langle W\psi_0,\bar R_0W\psi_0\rangle$, а за основно стање је $\bar R_0\ge0$ на $\operatorname{Ran}\bar P$; ово се слаже са варијационим принципом.*
+* Зашто корекција реда $\kappa^2$ енергије основног стања мора бити $\le0$? — *Једнака је $-\kappa^2\langle W\psi_0,\bar R_0W\psi_0\rangle$, а за основно стање је $\bar R_0\ge0$ на $\operatorname{Ran}\bar P$; ово се слаже са варијационим принципом.* Lean: за $\lambda_j>\lambda_0$ важи $-\kappa^2\sum_j\frac{w_j^2}{\lambda_j-\lambda_0}\le0$ (`QMPerturbation.second_order_lowers`).
 * Шта Фермијево златно правило предвиђа у реду $\kappa^2$ у монохроматском пољу са $\hbar\omega<\lvert E_j\rvert$? — *$\Gamma_j=0$: један квант не може да досегне континуум, па се јонизација јавља тек у вишем реду.*
 
 > 🔷 **У Lean-у**: Mathlib доказује теорему 11.1 за матрице: ако је блок $D$ матрице $H$ инвертибилан, $H$ је инвертибилна тачно када је инвертибилан њен Шуров комплемент $A - BD^{-1}C$ ([`Matrix.isUnit_fromBlocks_iff_of_invertible₂₂`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/SchurComplement.html#Matrix.isUnit_fromBlocks_iff_of_invertible₂₂)), и $\det H = \det D \cdot \det(A - BD^{-1}C)$ ([`Matrix.det_fromBlocks₂₂`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/SchurComplement.html#Matrix.det_fromBlocks₂₂)). Још није у Mathlib-у: Като–Релихова теорема и Фермијево златно правило. Погледајте [мапу Lean-а](lean_concept_map.html).

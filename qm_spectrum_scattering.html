@@ -77,7 +77,7 @@ $$\sigma(A) = \{\lambda \in \mathbb{C} \mid (A - \lambda)^{-1} \notin \mathcal{B
 
 Here $\mathcal{B}(\mathcal{H})$ denotes the bounded operators on $\mathcal{H}$. In words: the spectrum is where $A-\lambda$ cannot be inverted with a bounded inverse; its complement $\rho(A)$ is the **resolvent set**, and the bounded operator $R(z)$ is the **resolvent**. The spectrum is always **closed** (Thm 6.3), and for self-adjoint $A$ it is **real** (Thm 6.4).
 
-*Sanity check*: for $A = \operatorname{diag}(1,3)$ the resolvent $\operatorname{diag}\big(\tfrac{1}{1-z}, \tfrac{1}{3-z}\big)$ blows up exactly at $z = 1, 3$, so the spectrum is the set of singularities of the resolvent. In infinite dimensions $A - \lambda$ can be injective and still not invertible: the inverse exists but is unbounded.
+*Sanity check*: for $A = \operatorname{diag}(1,3)$ the resolvent $\operatorname{diag}\big(\tfrac{1}{1-z}, \tfrac{1}{3-z}\big)$ blows up exactly at $z = 1, 3$, so the spectrum is the set of singularities of the resolvent. In infinite dimensions $A - \lambda$ can be injective and still not invertible: the inverse exists but is unbounded. Lean checks both statements for this matrix: for $z \ne 1, 3$ the diagonal matrix above is the inverse of $A - z$ (`QMSpectrum.resolvent_diag`), and $\det(A - z) = 0$ exactly for $z = 1$ and $z = 3$ (`QMSpectrum.resolvent_diag_singular`).
 
 The standard examples (Problem 6.2) all use one trick, **Fourier diagonalization**: conjugating by the Fourier transform $\mathcal{F}$ turns a differential operator into multiplication by a function $f(k)$ ([RP](fourier_series_transform.html#rp-plancherel)), whose inverse is multiplication by $1/(f(k)-\lambda)$.
 
@@ -109,7 +109,7 @@ This is literally Cauchy's integral formula for the function $\chi_\Omega(\lambd
 
 $$\chi_\Omega(A) \ne 0 \iff \Omega \cap \sigma(A) \ne \emptyset .$$
 
-So the spectrum is exactly the set of values that a measurement of $A$ can return.
+So the spectrum is exactly the set of values that a measurement of $A$ can return. Lean checks the two scalar steps of this argument: for every complex matrix, $Av = \lambda v$ gives $(z - A)\big((z-\lambda)^{-1}v\big) = v$ (`QMSpectrum.resolvent_eigen`), and $\frac{1}{2\pi i}\oint (z-\lambda)^{-1}\,dz$ over a circle is $1$ for $\lambda$ inside it and $0$ for $\lambda$ outside the closed disc (`QMSpectrum.riesz_inside`, `QMSpectrum.riesz_outside`); the operator-valued integral itself is not formalized.
 
 For a superposition $\psi = \sum_i a_i\psi_i$ of orthonormal eigenvectors one gets $\operatorname{Prob}_\psi(A\in\Omega) = \sum_i \lvert a_i\rvert^2\operatorname{Prob}_{\psi_i}(A\in\Omega)$, so the coefficients $a_i$ are probability amplitudes. For $A = H$, the spectrum is the set of allowed energies.
 
@@ -144,7 +144,7 @@ The book calls this the **Ruelle theorem**; it is part of what is more widely kn
 
 1. **Local compactness**: write $\psi_t = (-\Delta+\lambda)^{-1}B\,\varphi_t$ with the bounded operator $B = (-\Delta+\lambda)(H+\lambda)^{-1}$ and $\varphi_t = (H+\lambda)\psi_t$. The localized resolvent $\chi_\Omega(-\Delta+\lambda)^{-1}$ has a square-integrable kernel, i.e. it is Hilbert–Schmidt.
 2. **Tensor-doubling trick**: $\lvert\langle f,\varphi_t\rangle\rvert^2 = \langle f\otimes\bar f,\ e^{-itL/\hbar}(\varphi_0\otimes\bar\varphi_0)\rangle$ with $L = H\otimes 1 - 1\otimes H$, so a quadratic quantity becomes a linear one for a new evolution.
-3. **Time averaging kills oscillations**: $\frac1T\int_0^T e^{-it\mu}\,dt = \frac{e^{-iT\mu}-1}{-iT\mu}\to 0$ for every frequency $\mu\ne0$, and $\varphi_0\otimes\bar\varphi_0$ has no component in the kernel of $L$ when $\varphi_0 \perp \mathcal{H}_b$.
+3. **Time averaging kills oscillations**: $\frac1T\int_0^T e^{-it\mu}\,dt = \frac{e^{-iT\mu}-1}{-iT\mu}\to 0$ for every frequency $\mu\ne0$, and $\varphi_0\otimes\bar\varphi_0$ has no component in the kernel of $L$ when $\varphi_0 \perp \mathcal{H}_b$. Lean checks the three elementary facts behind this sketch: the phase $e^{-i\lambda t}$ does not change a modulus (`QMSpectrum.phase_modulus`), the doubling identity for vectors of $\mathbb{C}^n$ (`QMSpectrum.tensor_doubling`), and the formula for the average, its bound $2/(\lvert\mu\rvert\,\lvert T\rvert)$ and its limit $0$ (`QMSpectrum.time_average`, `QMSpectrum.time_average_bound`, `QMSpectrum.time_average_tendsto`).
 
 > 🎯 **Why a mathematician cares**: this is a dictionary between **spectral type and long-time behaviour**. Discrete spectrum means localized ("bound", "stable") motion; essential spectrum means locally decaying ("scattering") motion. The averaging step is the same mechanism as in von Neumann's mean ergodic theorem. Note that "stable" here describes localization in space, not orbital stability in the sense of dynamical systems.
 
@@ -162,13 +162,13 @@ Such a sequence is a **Weyl sequence**. "$\psi_n \rightharpoonup 0$" (weak conve
 
 $$\psi_n(x) = n^{-3/2}\, f\big(\lvert x\rvert/n\big)\, e^{ik\cdot x/\hbar}, \qquad f\in C^\infty,\ \ f(r) = 0\ \ (r\le1) .$$
 
-This is a plane wave with momentum $k$ inside a wider and wider envelope pushed off to infinity. Each derivative of the envelope costs a factor $1/n$, so $\lVert(H_0-\lambda)\psi_n\rVert = O(1/n)$.
+This is a plane wave with momentum $k$ inside a wider and wider envelope pushed off to infinity. Each derivative of the envelope costs a factor $1/n$, so $\lVert(H_0-\lambda)\psi_n\rVert = O(1/n)$. In one variable Lean checks the computation: for $\psi = g\,e^{ikx}$ one has $-\psi'' - k^2\psi = -(g'' + 2ik\,g')\,e^{ikx}$, so only derivatives of the envelope remain (`QMSpectrum.envelope_plane_wave`), and the derivative of $f(x/n)$ is $f'(x/n)/n$ (`QMSpectrum.weyl_scale`).
 
 **Theorem 6.15 (Weyl–Zhislin).** If $V$ is real, continuous and bounded below, then $\sigma_{ess}(H)$ is exactly the set of $\lambda$ that admit a spreading sequence:
 
 $$\lambda\in\sigma_{ess}(H)\iff\exists\,\psi_n\in D(H):\ \ \lVert\psi_n\rVert = 1,\ \ \operatorname{supp}\psi_n\subset\{\lvert x\rvert\ge R_n\},\ R_n\to\infty,\ \ \lVert(H-\lambda)\psi_n\rVert\to0 .$$
 
-*Proof idea*: a spreading sequence makes $\lVert(H-\lambda)^{-1}\rVert$ infinite, so $\lambda\in\sigma(H)$, and $\lambda$ cannot be an isolated eigenvalue because the finitely many eigenfunctions are fixed $L^2$ functions while $\psi_n$ runs away. Conversely, local compactness ($\chi_\Omega(-\Delta+1)^{-1}$ has kernel $\chi_\Omega(x)\,C\,e^{-\lvert x-y\rvert}/\lvert x-y\rvert$) shows that a Weyl-type sequence loses its mass in every bounded set; cutting off the remainder costs only the commutator $[H,\chi] = -\frac{\hbar^2}{2m}\big(2\nabla\chi\cdot\nabla + \Delta\chi\big)$, which is small for slowly varying cutoffs. This **localization with commutator control** returns as the IMS formula in the many-body chapter ([HVZ page](qm_many_body_hvz.html)).
+*Proof idea*: a spreading sequence makes $\lVert(H-\lambda)^{-1}\rVert$ infinite, so $\lambda\in\sigma(H)$, and $\lambda$ cannot be an isolated eigenvalue because the finitely many eigenfunctions are fixed $L^2$ functions while $\psi_n$ runs away. Conversely, local compactness ($\chi_\Omega(-\Delta+1)^{-1}$ has kernel $\chi_\Omega(x)\,C\,e^{-\lvert x-y\rvert}/\lvert x-y\rvert$) shows that a Weyl-type sequence loses its mass in every bounded set; cutting off the remainder costs only the commutator $[H,\chi] = -\frac{\hbar^2}{2m}\big(2\nabla\chi\cdot\nabla + \Delta\chi\big)$, which is small for slowly varying cutoffs. This **localization with commutator control** returns as the IMS formula in the many-body chapter ([HVZ page](qm_many_body_hvz.html)). In one variable the commutator is the product rule $(\chi\psi)'' = \chi\psi'' + 2\chi'\psi' + \chi''\psi$, which Lean checks (`QMSpectrum.cutoff_commutator`).
 
 Two theorems cover the main cases, **Theorem 6.16** (decaying potentials, left) and **Theorem 6.18** (confining potentials, right), both for continuous $V$:
 
@@ -196,7 +196,7 @@ An electron in a crystal feels a potential that is periodic with respect to a **
 
 $$\mathcal{L} = \{m_1s_1+m_2s_2+m_3s_3 \mid m_i\in\mathbb{Z}\}, \qquad V(x+s) = V(x)\ \ \forall s\in\mathcal{L}, \qquad T_sH = HT_s .$$
 
-Here $s_1,s_2,s_3$ are linearly independent vectors and $T_sf(x) = f(x+s)$ are the lattice translations, a commuting family of unitary operators. We diagonalize them *together with* $H$, exactly as a circulant matrix is diagonalized by the discrete Fourier transform.
+Here $s_1,s_2,s_3$ are linearly independent vectors and $T_sf(x) = f(x+s)$ are the lattice translations, a commuting family of unitary operators. We diagonalize them *together with* $H$, exactly as a circulant matrix is diagonalized by the discrete Fourier transform. Lean has the finite version: a matrix that commutes with a matrix $T$ maps every eigenspace of $T$ to itself (`QMSpectrum.bloch_translation`), every character of a finite abelian group is an eigenvector of every circulant matrix (`DiscreteFourier.circulant_character`), and the characters of $\mathbb{Z}/N$ are orthogonal (`DiscreteFourier.orthogonality`).
 
 **Bloch–Floquet transform (Prop. 6.23).** For a quasi-momentum $k$ in a cell $\Omega^*$ of the dual lattice,
 
@@ -218,7 +218,7 @@ $$\sigma(H) = \bigcup_{k\in\Omega^*}\sigma(H_k) = \bigcup_{n\ge1}\{\lambda_n(k) 
 
 Each $H_k$ lives on a bounded cell, so by Thm 6.21 it has discrete eigenvalues $\lambda_1(k)\le\lambda_2(k)\le\cdots$. As $k$ varies they sweep out intervals, the **bands**, possibly separated by **gaps**. The second formula is **Bloch's theorem**: eigenfunctions are plane waves modulated by periodic functions.
 
-*Tiny example (empty lattice in 1D)*: take $V\equiv0$, $\mathcal{L} = \mathbb{Z}$, $\Omega^* = [-\pi,\pi)$. The twisted problem $-\psi'' = \lambda\psi$ on $[0,1]$ with $\psi(x+1) = e^{ik}\psi(x)$ is solved by $e^{i(k+2\pi n)x}$, $n\in\mathbb{Z}$, so $\lambda_n(k) = (k+2\pi n)^2$: the parabola $\xi^2$ "folded" into the zone. The bands touch and together fill $[0,\infty)$, as they must for the free Laplacian. A small periodic $V$ typically separates the branches where they cross ($k = 0, \pm\pi$) and opens gaps of forbidden energies, which is the mathematical root of the band theory of solids.
+*Tiny example (empty lattice in 1D)*: take $V\equiv0$, $\mathcal{L} = \mathbb{Z}$, $\Omega^* = [-\pi,\pi)$. The twisted problem $-\psi'' = \lambda\psi$ on $[0,1]$ with $\psi(x+1) = e^{ik}\psi(x)$ is solved by $e^{i(k+2\pi n)x}$, $n\in\mathbb{Z}$, so $\lambda_n(k) = (k+2\pi n)^2$: the parabola $\xi^2$ "folded" into the zone. The bands touch and together fill $[0,\infty)$, as they must for the free Laplacian. A small periodic $V$ typically separates the branches where they cross ($k = 0, \pm\pi$) and opens gaps of forbidden energies, which is the mathematical root of the band theory of solids. Lean checks the example: $e^{i(k+2\pi n)x}$ solves $-\psi'' = (k+2\pi n)^2\psi$ with $\psi(x+1) = e^{ik}\psi(x)$ (`QMSpectrum.empty_lattice`), and a plane wave times a periodic function satisfies the twisted condition (`QMSpectrum.bloch_twisted`). On the lattice $\mathbb{Z}$ the Bloch wave $e^{ikn}$ is an eigenvector of the second difference $2u_n - u_{n+1} - u_{n-1}$ with the eigenvalue $2 - 2\cos k = 4\sin^2\frac k2$, and these values lie in $[0,4]$ (`QMSpectrum.bloch_band`).
 
 > 🎯 **Why a mathematician cares**: this is harmonic analysis on the abelian group $\mathcal{L}\cong\mathbb{Z}^3$. Its dual group (the group of characters) is the torus $\mathbb{R}^3/\mathcal{L}^*$, and $U$ is the Fourier transform on $\mathcal{L}$ applied fibrewise. A problem with essential spectrum on $\mathbb{R}^3$ is reduced to a *family* of discrete-spectrum problems on a compact cell.
 
@@ -242,15 +242,15 @@ $$\sigma(L^2) \subset \{\hbar^2\, l(l+1) \mid l = 0,\tfrac12,1,\tfrac32,\dots\},
 2. $L_\pm = L_1\pm iL_2$ satisfy $[L_3,L_\pm] = \pm\hbar L_\pm$, i.e. $L_3L_\pm = L_\pm(L_3\pm\hbar)$: they **raise or lower** $\mu$ by $\hbar$ without changing $\lambda$.
 3. $L^2\ge L_3^2$ forces $\mu^2\le\lambda$, so the ladder must stop at $\pm\mu_*$ with $L_+\varphi_{top} = 0$ and $L_-\varphi_{bottom} = 0$.
 4. The identity $L^2 = L_\pm L_\mp \mp\hbar L_3 + L_3^2$, evaluated on the bottom rung, gives $\lambda = \mu_*(\mu_*+\hbar)$; with $\mu_* = \hbar l$ this is $\lambda = \hbar^2l(l+1)$.
-5. Climbing from $-\hbar l$ to $+\hbar l$ in steps of $\hbar$ requires $2l\in\{0,1,2,\dots\}$ and gives $2l+1$ rungs.
+5. Climbing from $-\hbar l$ to $+\hbar l$ in steps of $\hbar$ requires $2l\in\{0,1,2,\dots\}$ and gives $2l+1$ rungs. Lean checks the algebra of the five steps: in any complex algebra the relations give $[L^2, L_3] = 0$ (`QMSpectrum.lsq_comm`), $[L_3, L_\pm] = \pm\hbar L_\pm$ (`QMSpectrum.angular_ladder`) and the identity of step 4 (`QMSpectrum.casimir_ladder`); an operator $X$ with $[N, X] = cX$ shifts an eigenvalue of $N$ by $c$ (`QMSpectrum.shift_eigen`); for symmetric $L_1$, $L_2$ on an inner product space a joint eigenvector has $\mu^2\le\lambda$ (`QMSpectrum.lsq_ge_l3sq`); the bottom rung gives $\lambda = \hbar^2l(l+1)$ (`QMSpectrum.bottom_rung`); and for an integer $l\ge0$ there are $2l+1$ integers from $-l$ to $l$ (`QMSpectrum.rungs_count`). The theorem itself, with the domains of unbounded operators, is not formalized.
 
 **Theorem 6.27 (orbital angular momentum).** For $L = x\times p$ only **integer** $l$ occur, because in spherical coordinates $L_3 = -i\hbar\,\partial_\phi$ and the eigenfunctions $e^{im\phi}$ must be $2\pi$-periodic, so $m\in\mathbb{Z}$. The joint eigenfunctions are the **spherical harmonics**:
 
 $$L^2Y_l^m = \hbar^2 l(l+1)\,Y_l^m,\qquad L_3Y_l^m = \hbar m\,Y_l^m,\qquad Y_l^m(\theta,\phi) = c_{lm}\,P_l^{\lvert m\rvert}(\cos\theta)\,e^{im\phi},$$
 
-with $l = 0,1,2,\dots$, $m = -l,\dots,l$, and the associated Legendre functions $P_l^k(u) = \frac{(1-u^2)^{k/2}}{2^l\, l!}\frac{d^{l+k}}{du^{l+k}}(u^2-1)^l$. Geometrically, $L^2 = -\hbar^2\Delta_{S^2}$, where $\Delta_{S^2}$ is the Laplace–Beltrami operator of the round unit sphere (Problem 6.30). So the $Y_l^m$ are the vibration modes of a sphere, and the spectrum is discrete because $S^2$ is compact.
+with $l = 0,1,2,\dots$, $m = -l,\dots,l$, and the associated Legendre functions $P_l^k(u) = \frac{(1-u^2)^{k/2}}{2^l\, l!}\frac{d^{l+k}}{du^{l+k}}(u^2-1)^l$. Geometrically, $L^2 = -\hbar^2\Delta_{S^2}$, where $\Delta_{S^2}$ is the Laplace–Beltrami operator of the round unit sphere (Problem 6.30). So the $Y_l^m$ are the vibration modes of a sphere, and the spectrum is discrete because $S^2$ is compact. Lean checks that $e^{im\phi}$ is $2\pi$-periodic exactly when $m$ is an integer (`QMSpectrum.azimuthal_periodic`), that $Y = \cos\theta$ satisfies $(\sin\theta\,Y')' = -2\sin\theta\,Y$, the eigenvalue equation of $\Delta_{S^2}$ with $l = 1$ (`QMSpectrum.sphere_harmonic_one`), and that $P_2(u) = (3u^2-1)/2$ solves Legendre's equation $\big((1-u^2)P'\big)' = -6P$ (`QMSpectrum.legendre_two`).
 
-*Tiny example*: $l = 1$ gives three states $m = -1, 0, 1$ (the three "$p$-orbitals" of chemistry), all with $L^2 = 2\hbar^2$. The half-integer values allowed by the algebra but excluded for $x\times p$ are realized by **spin**; see [spin–orbit coupling](spin_orbit_coupling.html).
+*Tiny example*: $l = 1$ gives three states $m = -1, 0, 1$ (the three "$p$-orbitals" of chemistry), all with $L^2 = 2\hbar^2$. The half-integer values allowed by the algebra but excluded for $x\times p$ are realized by **spin**; see [spin–orbit coupling](spin_orbit_coupling.html). For the three matrices $(J_k)_{ij} = -i\epsilon_{kij}$ (with $\hbar = 1$) Lean checks $[J_1, J_2] = iJ_3$ with its cyclic permutations (`QMSpectrum.spin_one_comm`), $J_1^2+J_2^2+J_3^2 = 2$ (`QMSpectrum.spin_one_casimir`), and the three eigenvectors of $J_3$ with $m = 1, 0, -1$, the top one killed by $J_1 + iJ_2$ (`QMSpectrum.spin_one_rungs`).
 
 > 🔗 **Math touch-points**: spectral theory of unbounded operators; complex analysis (Cauchy and residue theorems, Liouville's theorem); Fourier analysis and harmonic analysis on lattices; Hilbert–Schmidt and compact operators; ergodic averaging; the Lie algebra $\mathfrak{so}(3)$ and its representations; the Laplace–Beltrami operator on $S^2$.
 
@@ -278,7 +278,7 @@ Chapter 7 is a gallery of models whose spectra can be computed by hand. Each one
 
 $$k\tan\frac{ak}{2} = K, \qquad k\cot\frac{ak}{2} = -K, \qquad k = \frac{\sqrt{2m(E+V_0)}}{\hbar},\quad K = \frac{\sqrt{-2mE}}{\hbar}.$$
 
-Here $k$ is the wave number inside the well and $K$ the decay rate $e^{-K\lvert x\rvert}$ outside. *Worked check*: put $z = ak/2$ and $z_0 = \frac{a}{2\hbar}\sqrt{2mV_0}$; the even equation becomes $\tan z = \sqrt{z_0^2-z^2}/z$. The left side increases from $0$, the right side decreases from $+\infty$, so they always cross once: **every 1D square well, however shallow, has a bound state**. Counting crossings gives $\lceil 2z_0/\pi\rceil$ bound states in total. In 3D this fails (§8.3).
+Here $k$ is the wave number inside the well and $K$ the decay rate $e^{-K\lvert x\rvert}$ outside. *Worked check*: put $z = ak/2$ and $z_0 = \frac{a}{2\hbar}\sqrt{2mV_0}$; the even equation becomes $\tan z = \sqrt{z_0^2-z^2}/z$. The left side increases from $0$, the right side decreases from $+\infty$, so they always cross once: **every 1D square well, however shallow, has a bound state**. Counting crossings gives $\lceil 2z_0/\pi\rceil$ bound states in total. In 3D this fails (§8.3). Lean checks the matching for the even and for the odd solution (`QMSpectrum.well_even_matching`, `QMSpectrum.well_odd_matching`), the relation $k^2 + K^2 = 2mV_0/\hbar^2$ (`QMSpectrum.well_circle`), and, by the intermediate value theorem, that $z\tan z = \sqrt{z_0^2 - z^2}$ has a solution with $0 < z < \pi/2$ and $z < z_0$ for every $z_0 > 0$ (`QMSpectrum.well_always_binds`); the count $\lceil 2z_0/\pi\rceil$ is not formalized.
 
 **Infinite box** $W = [0,L]^3$ with Dirichlet conditions $\psi|_{\partial W} = 0$ (the limit $V_0\to\infty$ of the shifted well $H+V_0$): **separation of variables**, $\psi = \prod_j\psi_j(x_j)$, splits the PDE into three 1D problems and gives
 
@@ -290,7 +290,7 @@ The ground state $E_{(1,1,1)} = \frac{3\hbar^2\pi^2}{2mL^2}$ is non-degenerate; 
 
 $$E_n = \frac{2\pi^2\hbar^2}{mL^2}\sum_{j=1}^3 n_j^2, \qquad n_j = 0,1,2,\dots,$$
 
-with the constant function as non-degenerate ground state of energy $0$. Compared with the box, the level spacing is larger and the degeneracy higher.
+with the constant function as non-degenerate ground state of energy $0$. Compared with the box, the level spacing is larger and the degeneracy higher. Lean checks the one-dimensional factors: $\sin(n\pi x/L)$ vanishes at $0$ and $L$ and has the energy $\frac{\hbar^2\pi^2n^2}{2mL^2}$ (`QMSpectrum.box_mode`), while $\cos(2\pi nx/L)$ is $L$-periodic with four times that energy (`QMSpectrum.torus_mode`, `QMSpectrum.torus_four_box`); and $n_1^2+n_2^2+n_3^2 = 3$ holds only for $(1,1,1)$, while $n_1^2+n_2^2+n_3^2 = 6$ has three solutions (`QMSpectrum.box_ground_unique`, `QMSpectrum.box_first_excited`).
 
 ### C. Spherical Symmetry and the Hydrogen Atom
 
@@ -302,13 +302,13 @@ The Laplacian splits into a radial part and the angular part $L^2$, which commut
 
 $$\Big(\frac{\hbar^2}{2m}\Big[-\Delta_r + \frac{l(l+1)}{r^2}\Big] + V(r)\Big)R = ER,$$
 
-in which $\frac{\hbar^2l(l+1)}{2mr^2}$ acts as a repulsive **centrifugal barrier**.
+in which $\frac{\hbar^2l(l+1)}{2mr^2}$ acts as a repulsive **centrifugal barrier**. Lean checks that the power $R = r^l$ solves $r^2R'' + 2rR' = l(l+1)R$, the balance between the radial derivatives and the barrier near the origin (`QMSpectrum.centrifugal_power`).
 
 **Hydrogen-like atom** (nucleus of charge $Ze$ fixed at the origin):
 
 $$H = -\frac{\hbar^2}{2m}\Delta - \frac{e^2Z}{\lvert x\rvert}, \qquad E_n = -\frac{me^4Z^2}{2\hbar^2}\,\frac{1}{n^2}, \qquad n = 1,2,3,\dots$$
 
-By Thm 6.16 (extended to Coulomb), $\sigma_{ess}(H) = [0,\infty)$. The **power-series method** for the radial ODE (factor off the behaviour $\rho^l$ at $0$ and $e^{-\rho/2}$ at infinity, then demand that the remaining series terminates) shows that square-integrable solutions exist only when $n := \frac{e^2Z}{\hbar}\sqrt{\frac{m}{-2E}}$ is an integer $\ge l+1$, with $R_{nl}(r) = \rho^le^{-\rho/2}F_{nl}(\rho)$, $\rho = \frac{2me^2Z}{n\hbar^2}\,r$, and $F_{nl}$ a polynomial.
+By Thm 6.16 (extended to Coulomb), $\sigma_{ess}(H) = [0,\infty)$. The **power-series method** for the radial ODE (factor off the behaviour $\rho^l$ at $0$ and $e^{-\rho/2}$ at infinity, then demand that the remaining series terminates) shows that square-integrable solutions exist only when $n := \frac{e^2Z}{\hbar}\sqrt{\frac{m}{-2E}}$ is an integer $\ge l+1$, with $R_{nl}(r) = \rho^le^{-\rho/2}F_{nl}(\rho)$, $\rho = \frac{2me^2Z}{n\hbar^2}\,r$, and $F_{nl}$ a polynomial. Lean checks three solutions by differentiation: $e^{-\mu r}$ with $\mu = me^2Z/\hbar^2$ solves the radial equation with $l = 0$ and $E = -\frac{me^4Z^2}{2\hbar^2}$ (`QMSpectrum.hydrogen_ground`), and in the units $\hbar = m = e = Z = 1$ the functions $(2-r)e^{-r/2}$ ($l = 0$) and $re^{-r/2}$ ($l = 1$) solve it with $E = -\frac18$ (`QMSpectrum.hydrogen_2s`, `QMSpectrum.hydrogen_2p`); solving the definition of $n$ for $E$ gives the formula for the levels (`QMSpectrum.hydrogen_level`), and $\sum_{l=0}^{n-1}(2l+1) = n^2$ (`QMSpectrum.hydrogen_degeneracy`). The termination of the power series is not formalized.
 
 > 📌 **Parameter Index**:
 > * $n$: principal quantum number; $l = 0,\dots,n-1$; $m_l = -l,\dots,l$ (the index of $Y_l^{m_l}$)
@@ -316,7 +316,7 @@ By Thm 6.16 (extended to Coulomb), $\sigma_{ess}(H) = [0,\infty)$. The **power-s
 > * $\frac{me^4}{2\hbar^2}\approx 13.6\ \text{eV}$: the Rydberg energy, the ionization energy of hydrogen ($Z = 1$)
 > * $E_n\to0$: infinitely many bound states accumulating at the bottom of the essential spectrum
 
-The differences $E_{n_i}-E_{n_f} = R\big(\frac{1}{n_f^2}-\frac{1}{n_i^2}\big)$ reproduce the pre-quantum **Balmer–Rydberg formula** for spectral lines. The degeneracy in $l$ is special to the $1/r$ potential (a hidden symmetry generated by the Runge–Lenz vector); relativistic and spin–orbit effects partially lift it, producing the **fine structure** on the [spin–orbit coupling page](spin_orbit_coupling.html). The infinitely heavy nucleus is replaced by a genuine two-body problem in Ch. 13.
+The differences $E_{n_i}-E_{n_f} = R\big(\frac{1}{n_f^2}-\frac{1}{n_i^2}\big)$ reproduce the pre-quantum **Balmer–Rydberg formula** for spectral lines. The degeneracy in $l$ is special to the $1/r$ potential (a hidden symmetry generated by the Runge–Lenz vector); relativistic and spin–orbit effects partially lift it, producing the **fine structure** on the [spin–orbit coupling page](spin_orbit_coupling.html). The infinitely heavy nucleus is replaced by a genuine two-body problem in Ch. 13. Lean checks the algebra of the differences (`QMSpectrum.balmer`) and the first Balmer line, $\frac{1}{2^2}-\frac{1}{3^2} = \frac{5}{36}$ (`QMSpectrum.balmer_alpha`).
 
 ### D. The Harmonic Oscillator
 
@@ -332,10 +332,10 @@ $$a_j = \frac{m\omega_jx_j + ip_j}{\sqrt{2m\hbar\omega_j}},\qquad a_j^* = \frac{
 > * $N_i = a_i^*a_i$: the "number operator", with eigenvalues $0,1,2,\dots$
 
 *Proof*:
-1. **Positivity**: $\langle\psi,N_i\psi\rangle = \lVert a_i\psi\rVert^2\ge0$, so the energy is at least $\sum_i\frac12\hbar\omega_i$, with equality iff $a_i\psi = 0$ for all $i$.
-2. **Ground state**: $a_i\psi = 0$ is the first-order ODE $(m\omega_ix_i + \hbar\partial_{x_i})\psi = 0$, solved by the Gaussian $\psi_0(x) = \prod_i\big(\frac{m\omega_i}{\pi\hbar}\big)^{1/4}e^{-m\omega_ix_i^2/2\hbar}$.
+1. **Positivity**: $\langle\psi,N_i\psi\rangle = \lVert a_i\psi\rVert^2\ge0$, so the energy is at least $\sum_i\frac12\hbar\omega_i$, with equality iff $a_i\psi = 0$ for all $i$. In Lean: in any complex algebra with $[x,p] = i\hbar$ one has $(m\omega x - ip)(m\omega x + ip) = m^2\omega^2x^2 + p^2 - m\omega\hbar$, which is the factorization of $H_{ho}$ in one direction (`QMSpectrum.oscillator_factorization`); if $a^*$ is the formal adjoint of $a$ on an inner product space, then $\langle\psi, a^*a\psi\rangle = \lVert a\psi\rVert^2$ and every eigenvalue of $a^*a$ is $\ge0$ (`QMSpectrum.number_expect`, `QMSpectrum.number_nonneg`); and an eigenvalue $\nu$ of $N$ gives the energy $\hbar\omega\big(\nu+\frac12\big)$ (`QMSpectrum.oscillator_level`).
+2. **Ground state**: $a_i\psi = 0$ is the first-order ODE $(m\omega_ix_i + \hbar\partial_{x_i})\psi = 0$, solved by the Gaussian $\psi_0(x) = \prod_i\big(\frac{m\omega_i}{\pi\hbar}\big)^{1/4}e^{-m\omega_ix_i^2/2\hbar}$. Lean checks by differentiation, in one variable, that the Gaussian satisfies this equation and the eigenvalue equation with $E = \frac12\hbar\omega$ (`QMSpectrum.gaussian_annihilated`, `QMSpectrum.gaussian_ground`), and that its square has the integral $1$ (`QMSpectrum.gaussian_normalized`).
 3. **Excited states**: $N_ia_i^* = a_i^*(N_i+1)$, so each $a_i^*$ climbs one rung, and $\psi_n = \prod_i\frac{1}{\sqrt{n_i!}}(a_i^*)^{n_i}\psi_0$ is a normalized eigenfunction (Thm 7.7).
-4. **Nothing else**: $N_ia_i = a_i(N_i-1)$, so repeatedly lowering an eigenvector would make $N_i$ negative unless the chain ends at $\psi_0$; this forces integer eigenvalues and eigenvectors proportional to $\psi_n$.
+4. **Nothing else**: $N_ia_i = a_i(N_i-1)$, so repeatedly lowering an eigenvector would make $N_i$ negative unless the chain ends at $\psi_0$; this forces integer eigenvalues and eigenvectors proportional to $\psi_n$. Lean proves this algebra: in any ring $[a,a^*] = 1$ gives $Na^* = a^*(N+1)$ and $Na = a(N-1)$ (`QMSpectrum.number_raise`, `QMSpectrum.number_lower`), hence the shifts of an eigenvector (`QMSpectrum.raise_eigen`, `QMSpectrum.lower_eigen`) and $\lVert a^*\psi\rVert^2 = \lVert a\psi\rVert^2 + \lVert\psi\rVert^2$ (`QMSpectrum.raise_norm`); and on any complex inner product space on which $a^*$ is the formal adjoint of $a$, every eigenvalue of $N$ is a natural number (`QMSpectrum.number_spectrum_nat`). The first two excited states are checked as functions: $x\,e^{-m\omega x^2/2\hbar}$ has $E = \frac32\hbar\omega$ (`QMSpectrum.hermite_one`), and for $\hbar = m = \omega = 1$ the function $(2x^2-1)e^{-x^2/2}$ has $E = \frac52$ (`QMSpectrum.hermite_two`). The completeness of the $\psi_n$ is not formalized.
 
 > 🎯 **Why a mathematician cares**: the $\psi_n$ form an orthonormal basis, identifying $L^2(\mathbb{R}^r)$ with a **bosonic Fock space** (Remark 7.8), the germ of second quantization ([lesson](qm_mean_field_fock.html)). The **ground-state representation**, conjugation by the positive ground state $f\mapsto\psi_0^{-1}f$, maps $H_{ho}-E_0$ to a differential operator on $L^2(\psi_0^2\,dx)$ that (for $\hbar = 1$, $2m = 1$) generates the **Ornstein–Uhlenbeck process** of probability theory (Remark 7.9).
 
@@ -355,7 +355,7 @@ The cyclotron frequency $\omega_b$ is the frequency of the classical circular or
 
 1. **Ladder operators**: with $\nabla_A = \nabla - \frac{ie}{\hbar}A$, set $\alpha = \hbar[(\nabla_A)_1 + i(\nabla_A)_2]$. Then $[\alpha,\alpha^*] = 2e\hbar b$ (the commutator *is* the curvature $\operatorname{curl}A$) and $H_A = \frac{1}{2m}(\alpha^*\alpha + e\hbar b)$, an oscillator in disguise.
 2. **Holomorphic functions**: in the symmetric gauge $A = \frac b2(-x_2,x_1)$, with $z = x_1+ix_2$ and $\bar\partial = \frac12(\partial_1+i\partial_2)$, one finds $\alpha = 2\hbar\bar\partial + \frac{be}{2}z$, and $\alpha\psi = 0$ iff $e^{be\lvert z\rvert^2/4\hbar}\psi$ is holomorphic.
-3. **Partial Fourier transform**: in the Landau gauge $A = b(-x_2,0)$, Fourier transforming in $x_1$ gives $\frac{1}{2m}p_2^2 + \frac{m\omega_b^2}{2}\big(x_2 + \frac{k_1}{eb}\big)^2$, an oscillator in $x_2$ whose centre $-k_1/eb$ is a free parameter, which is the source of the infinite degeneracy.
+3. **Partial Fourier transform**: in the Landau gauge $A = b(-x_2,0)$, Fourier transforming in $x_1$ gives $\frac{1}{2m}p_2^2 + \frac{m\omega_b^2}{2}\big(x_2 + \frac{k_1}{eb}\big)^2$, an oscillator in $x_2$ whose centre $-k_1/eb$ is a free parameter, which is the source of the infinite degeneracy. Lean checks the algebra of the three methods: if $[\alpha,\alpha^*] = 2e\hbar b$ and $H_A = \frac{1}{2m}(\alpha^*\alpha + e\hbar b)$, then $\alpha\psi = 0$ gives the energy $\frac12\hbar\omega_b$ and $\alpha^*$ raises the energy by $\hbar\omega_b$ (`QMSpectrum.landau_ground`, `QMSpectrum.landau_shift`); the function $e^{-be\lvert z\rvert^2/4\hbar}$ is annihilated by $\hbar(\partial_1+i\partial_2) + \frac{be}{2}z$, and $(\partial_1+i\partial_2)z^k = 0$ for $k\ge1$ (`QMSpectrum.lll_gaussian`, `QMSpectrum.lll_monomial`); and $\frac{1}{2m}(k_1+ebx_2)^2 = \frac{m\omega_b^2}{2}\big(x_2+\frac{k_1}{eb}\big)^2$ (`QMSpectrum.landau_gauge_square`). The infinite multiplicity is not formalized.
 
 Method 2 identifies the **lowest Landau level** with a space of holomorphic functions:
 
@@ -363,7 +363,7 @@ $$V_0 = \Big\{f(z)\,e^{-\lvert z\rvert^2/4\ell^2} \ :\ \bar\partial f = 0,\ f(z)
 
 To produce a basis, the book uses a **second ladder pair** $\beta = 2\hbar\partial + \frac{be}{2}\bar z$, $\beta^* = -2\hbar\bar\partial + \frac{be}{2}z$, which commutes with $\alpha,\alpha^*$ and so moves *within* each level: $(\beta^*)^k\psi_0\propto z^k\psi_0$. The functions $z^k e^{-\lvert z\rvert^2/4\ell^2}$, $k = 0,1,2,\dots$, form an orthogonal basis of $V_0$ and are eigenfunctions of $L_3$ with eigenvalue $\hbar k$; the higher levels are $V_n = (\alpha^*)^nV_0$. Here $\ell$ is the **magnetic length**.
 
-> 💡 **Intuition**: Landau levels are eigenvalues, yet they lie in the **essential** spectrum because their multiplicity is infinite. Each level holds one state per flux quantum, i.e. $\frac{eb}{2\pi\hbar}$ states per unit area, which is the counting behind the quantum Hall effect.
+> 💡 **Intuition**: Landau levels are eigenvalues, yet they lie in the **essential** spectrum because their multiplicity is infinite. Each level holds one state per flux quantum, i.e. $\frac{eb}{2\pi\hbar}$ states per unit area, which is the counting behind the quantum Hall effect. In symbols, $\frac{eb}{2\pi\hbar} = \frac{1}{2\pi\ell^2} = \frac{b}{\Phi_0}$ with the flux quantum $\Phi_0 = \frac{2\pi\hbar}{e}$ of §2.F (`QMSpectrum.landau_density`).
 
 ### F. Topology Enters: Flux on a Torus and the Aharonov–Bohm Effect
 
@@ -371,7 +371,7 @@ To produce a basis, the book uses a **second ladder pair** $\beta = 2\hbar\parti
 
 $$E_n(A) = \frac{1}{2m}\sum_{j=1}^2\Big(\frac{2\pi\hbar}{L_j}\Big)^2\Big(n_j - \frac{\Phi_j}{\Phi_0}\Big)^2,\qquad n_j\in\mathbb{Z},\qquad \Phi_j = A_jL_j,\qquad \Phi_0 = \frac{2\pi\hbar}{e}.$$
 
-The eigenfunctions are still plane waves $e^{2\pi i(n_1x_1/L_1+n_2x_2/L_2)}$, but every momentum is shifted by $eA$. The gauge transformation $e^{ieA\cdot x/\hbar}$ that removes $A$ on $\mathbb{R}^2$ is not periodic, so it is not allowed on the torus. What survives are the **fluxes** $\Phi_j = \oint_{\gamma_j}A$ around the two non-contractible loops $\gamma_j$ of the torus, and they matter only modulo the **flux quantum** $\Phi_0$. Geometrically, $A$ is a **flat connection** on a line bundle and $e^{2\pi i\Phi_j/\Phi_0}$ are its **holonomies** (Remark 7.21).
+The eigenfunctions are still plane waves $e^{2\pi i(n_1x_1/L_1+n_2x_2/L_2)}$, but every momentum is shifted by $eA$. The gauge transformation $e^{ieA\cdot x/\hbar}$ that removes $A$ on $\mathbb{R}^2$ is not periodic, so it is not allowed on the torus. What survives are the **fluxes** $\Phi_j = \oint_{\gamma_j}A$ around the two non-contractible loops $\gamma_j$ of the torus, and they matter only modulo the **flux quantum** $\Phi_0$. Geometrically, $A$ is a **flat connection** on a line bundle and $e^{2\pi i\Phi_j/\Phi_0}$ are its **holonomies** (Remark 7.21). In one variable Lean checks that $e^{2\pi inx/L}$ is an eigenfunction of $-i\hbar\,\frac{d}{dx} - eA$ with the eigenvalue $\frac{2\pi\hbar n}{L} - eA$ (`QMSpectrum.plane_wave_momentum`), that the square of this eigenvalue over $2m$ is the term of $E_n(A)$ (`QMSpectrum.torus_flux_level`), that $\Phi\to\Phi+\Phi_0$ only relabels $n\to n+1$ (`QMSpectrum.torus_flux_periodic`), and that $e^{ieAx/\hbar}$ is $L$-periodic exactly when $AL$ is an integer multiple of $\Phi_0$ (`QMSpectrum.gauge_periodic_iff`).
 
 **Aharonov–Bohm (§7.6).** In the plane, take a radial potential $U(\lvert x\rvert)$ and
 
@@ -383,7 +383,7 @@ $$H_\alpha = \bigoplus_{\ell\in\mathbb{Z}}H_{\alpha,\ell},\qquad H_{\alpha,\ell}
 
 **The flux shifts the effective angular momentum from $\ell$ to $\ell-\alpha$.** Hence the eigenvalues (and the scattering data) depend on $\alpha$, although $B = 0$ wherever the particle can be. The dependence is **periodic**: $H_{\alpha+1}$ is unitarily equivalent to $H_\alpha$ (relabel $\ell\to\ell+1$, i.e. multiply by $e^{i\theta}$), while in between the eigenvalues move continuously, which is called **spectral flow**. With several thin fluxes, $\alpha = (\alpha_1,\dots,\alpha_r)$ naturally lives on the torus $\mathbb{T}^r = \mathbb{R}^r/\mathbb{Z}^r$.
 
-> 🎯 **Why a mathematician cares**: $\mathbb{R}^2\setminus\{0\}$ is not simply connected, so a curl-free $A$ need not be a gradient (de Rham cohomology at work). Such *topological vector potentials* are flat connections with observable holonomy $e^{ie\oint A/\hbar} = e^{2\pi i\alpha}$. Compare [Gauss–Bonnet](gauss_bonnet.html): there, parallel transport around a loop rotates a tangent vector by the enclosed integral of Gaussian curvature; here, transport around a loop multiplies the wave function by the phase $e^{ie\Phi/\hbar}$, where $\Phi$ is the enclosed magnetic flux (the integral of the curvature of $A$). Both are "holonomy = integral of curvature" via Stokes' theorem ([RP](manifolds_differential_forms.html#rp-stokes)). The adiabatic version of the same idea is the Berry phase ([lesson](qm_born_oppenheimer_berry.html)).
+> 🎯 **Why a mathematician cares**: $\mathbb{R}^2\setminus\{0\}$ is not simply connected, so a curl-free $A$ need not be a gradient (de Rham cohomology at work). Such *topological vector potentials* are flat connections with observable holonomy $e^{ie\oint A/\hbar} = e^{2\pi i\alpha}$. Compare [Gauss–Bonnet](gauss_bonnet.html): there, parallel transport around a loop rotates a tangent vector by the enclosed integral of Gaussian curvature; here, transport around a loop multiplies the wave function by the phase $e^{ie\Phi/\hbar}$, where $\Phi$ is the enclosed magnetic flux (the integral of the curvature of $A$). Both are "holonomy = integral of curvature" via Stokes' theorem ([RP](manifolds_differential_forms.html#rp-stokes)). The adiabatic version of the same idea is the Berry phase ([lesson](qm_born_oppenheimer_berry.html)). Lean checks the two computations for the potential of the solenoid: $\partial_1A_2 = \partial_2A_1$ away from the origin (`QMSpectrum.ab_curl_zero`), and the circulation $\alpha\Phi_0$ around the circle of any radius (`QMSpectrum.ab_flux`).
 
 ### G. Linearized Ginzburg–Landau: Abrikosov Lattices
 
@@ -408,7 +408,7 @@ $$b\,\lvert\Omega\rvert = \int_\Omega\operatorname{curl}A = \oint_{\partial\Omeg
 
 $$\Theta(z+1) = \Theta(z),\qquad \Theta(z+\tau) = e^{-2\pi inz}e^{-i\pi n\tau}\,\Theta(z).$$
 
-The first condition gives a Fourier series $\Theta = \sum_kc_ke^{2\pi ikz}$, and the second gives the recursion $c_{k+n} = e^{i\pi n\tau}e^{2\pi ik\tau}c_k$. So $c_0,\dots,c_{n-1}$ are free, and the solutions form an $n$-dimensional space of **theta functions**. For $n = 1$ this is Abrikosov's original vortex-lattice solution (to leading order).
+The first condition gives a Fourier series $\Theta = \sum_kc_ke^{2\pi ikz}$, and the second gives the recursion $c_{k+n} = e^{i\pi n\tau}e^{2\pi ik\tau}c_k$. So $c_0,\dots,c_{n-1}$ are free, and the solutions form an $n$-dimensional space of **theta functions**. For $n = 1$ this is Abrikosov's original vortex-lattice solution (to leading order). Lean checks the levels $(2k+1)b$ in these units (`QMSpectrum.gl_levels`), the recursion term by term (`QMSpectrum.theta_term`), and for $n = 1$ that Mathlib's Jacobi theta function $\sum_k e^{2\pi ikz + i\pi k^2\tau}$ satisfies both conditions (`QMSpectrum.abrikosov_theta`). The count of solutions for general $n$ is not formalized.
 
 > 🎯 **Why a mathematician cares**: gauge-periodic functions are sections of a line bundle over the torus $\mathbb{C}/\mathcal{L}$, and the flux integer $n$ is its degree (first Chern number). "Exactly $n$ solutions" matches the Riemann–Roch count of holomorphic sections of a degree-$n$ line bundle on an elliptic curve. The classification of the cocycles $g_s$ (§7.9) is credited in the book to A. Weil and R. Gunning.
 
@@ -428,7 +428,7 @@ a sum of commuting one-particle operators on a tensor product. Let $e_1\le e_2\l
 
 $$E^{(N)}_{igas}\ \sim\ -Z^2\sum_{k\le K}k^2\cdot\frac{1}{k^2} = -Z^2K\ \sim\ -Z^2N^{1/3}.$$
 
-For a neutral atom ($N = Z$) this is of order $-Z^{7/3}$ instead of the "bosonic" $-Z^3$: **the Pauli principle makes matter far less tightly bound**, and $Z^{7/3}$ is the correct large-$Z$ order (the Thomas–Fermi law). Realistic estimates keep the repulsion through a mean field and need the Lieb–Thirring inequalities.
+For a neutral atom ($N = Z$) this is of order $-Z^{7/3}$ instead of the "bosonic" $-Z^3$: **the Pauli principle makes matter far less tightly bound**, and $Z^{7/3}$ is the correct large-$Z$ order (the Thomas–Fermi law). Realistic estimates keep the repulsion through a mean field and need the Lieb–Thirring inequalities. Lean checks the counting: $K^3\le 3\sum_{k\le K}k^2\le (K+1)^3$ (`QMSpectrum.shell_count`, `QMSpectrum.shell_bracket`), $\sum_{k\le K}k^2\cdot\frac{1}{k^2} = K$ (`QMSpectrum.shell_energy`), $Z^2\cdot Z^{1/3} = Z^{7/3}\le Z^3$ for $Z\ge1$ (`QMSpectrum.thomas_fermi_power`), and, for increasing levels, $\sum_{j=1}^Ne_j\ge Ne_1$ (`QMSpectrum.fermi_above_bose`).
 
 > 🔗 **Math touch-points**: separation of variables and Sturm–Liouville ODEs; special functions (spherical harmonics, Legendre functions, Gaussians, theta functions); Lie-algebraic ladder methods; complex analysis (holomorphic functions, Fourier series of entire functions); gauge theory, connections and holonomy; topology of non-simply-connected spaces; line bundles and Chern numbers; tensor products and symmetric/antisymmetric subspaces; stochastic processes (Ornstein–Uhlenbeck).
 
@@ -452,7 +452,7 @@ Moreover, the infimum is attained iff $\inf\sigma(H)$ is an eigenvalue (the mini
 > * $\langle\psi,H\psi\rangle$: the expectation value (average) of the energy in the state $\psi$; for $\lVert\psi\rVert = 1$ it is the Rayleigh quotient of linear algebra
 > * $\inf\sigma(H)$: the ground-state energy if it is an eigenvalue; otherwise the bottom of the continuum
 
-*Proof ideas*: (Thm 8.2) $\sigma(H)\subset[a,\infty)$ implies $H\ge a$, first for bounded $H$ via the **Neumann series** $(H+b)^{-1} = b^{-1}\sum_{j\ge0}(-H/b)^j$ (positive for $b>2\lVert H\rVert$) and the identity $(H+c)^{-1} = (H+b)^{-1} + \int_c^b(H+\lambda)^{-2}d\lambda$, then for unbounded $H$ by applying this to the resolvent. (Thm 8.3) Conversely, if $z<\mu := \inf\langle\psi,H\psi\rangle$, expanding $\lVert(H-z)\psi\rVert^2$ gives $\lVert(H-z)\psi\rVert\ge(\mu-z)\lVert\psi\rVert$, so $H-z$ is invertible. A constrained minimizer satisfies the Euler–Lagrange equation $H\psi = \lambda\psi$, with $\lambda$ the Lagrange multiplier of the constraint $\lVert\psi\rVert = 1$.
+*Proof ideas*: (Thm 8.2) $\sigma(H)\subset[a,\infty)$ implies $H\ge a$, first for bounded $H$ via the **Neumann series** $(H+b)^{-1} = b^{-1}\sum_{j\ge0}(-H/b)^j$ (positive for $b>2\lVert H\rVert$) and the identity $(H+c)^{-1} = (H+b)^{-1} + \int_c^b(H+\lambda)^{-2}d\lambda$, then for unbounded $H$ by applying this to the resolvent. (Thm 8.3) Conversely, if $z<\mu := \inf\langle\psi,H\psi\rangle$, expanding $\lVert(H-z)\psi\rVert^2$ gives $\lVert(H-z)\psi\rVert\ge(\mu-z)\lVert\psi\rVert$, so $H-z$ is invertible. A constrained minimizer satisfies the Euler–Lagrange equation $H\psi = \lambda\psi$, with $\lambda$ the Lagrange multiplier of the constraint $\lVert\psi\rVert = 1$. In finite dimension Lean has both halves and the minimizer: if all eigenvalues of a symmetric operator $T$ are $\ge\mu$, then $\langle x,Tx\rangle\ge\mu\lVert x\rVert^2$ (`QMSpectrum.ritz_spectral`); conversely, on any inner product space such a bound forces every eigenvalue to be $\ge\mu$ and gives $\lVert(T-z)\psi\rVert\ge(\mu-z)\lVert\psi\rVert$ (`QMSpectrum.rayleigh_eigen`, `QMSpectrum.ritz_eigen_lower`, `QMSpectrum.coercive_lower_bound`, `QMSpectrum.no_eigenvalue_below`); and the infimum of the Rayleigh quotient is an eigenvalue, which is Mathlib's theorem (`QMSpectrum.ritz_finite`). For unbounded $H$ the theorem is not formalized.
 
 ### C. Worked Example: Hydrogen by a Trial Function
 
@@ -460,7 +460,7 @@ For $H = -\frac{\hbar^2}{2m}\Delta - \frac{e^2}{\lvert x\rvert}$ take the normal
 
 $$\langle\psi_\mu,H\psi_\mu\rangle = \frac{\hbar^2}{2m}\mu^2 - e^2\mu, \qquad \min_{\mu>0}\langle\psi_\mu,H\psi_\mu\rangle = -\frac{me^4}{2\hbar^2}\quad\Big(\mu_* = \frac{me^2}{\hbar^2}\Big).$$
 
-Kinetic energy grows like $\mu^2$ when the state is squeezed, the Coulomb energy falls like $-e^2\mu$, and the balance point $\mu_*$ is the inverse Bohr radius. Since $-\frac{me^4}{2\hbar^2}<0 = \inf\sigma_{ess}(H)$, hydrogen has a bound state with $\lambda_1\le-\frac{me^4}{2\hbar^2}$. Combined with the uncertainty-principle bound $\lambda_1 > -\frac{2me^4}{\hbar^2}$ of Ch. 5 ([lesson](qm_foundations.html)), this pins the ground energy within a factor of 4. In fact this trial function is the exact ground state, so the upper bound is an equality.
+Kinetic energy grows like $\mu^2$ when the state is squeezed, the Coulomb energy falls like $-e^2\mu$, and the balance point $\mu_*$ is the inverse Bohr radius. Since $-\frac{me^4}{2\hbar^2}<0 = \inf\sigma_{ess}(H)$, hydrogen has a bound state with $\lambda_1\le-\frac{me^4}{2\hbar^2}$. Combined with the uncertainty-principle bound $\lambda_1 > -\frac{2me^4}{\hbar^2}$ of Ch. 5 ([lesson](qm_foundations.html)), this pins the ground energy within a factor of 4. In fact this trial function is the exact ground state, so the upper bound is an equality. Lean checks every number of this example: the two integrals (`QMSpectrum.trial_integral_two`, `QMSpectrum.trial_integral_one`), the normalization and the two energies as radial integrals (`QMSpectrum.trial_expectation`), the minimum $-\frac{me^4}{2\hbar^2}$ at $\mu_*$ (`QMSpectrum.trial_energy_min`), the factor $4$ (`QMSpectrum.ground_bracket`), and that $e^{-\mu_*r}$ solves the radial equation with this energy (`QMSpectrum.hydrogen_ground`).
 
 ### D. The Min-Max Principle
 
@@ -470,13 +470,13 @@ $$\lambda_n = \inf_{\substack{X\subset D(H)\\ \dim X = n}}\ \ \max_{\substack{\p
 
 in that case $\lambda_n$ is exactly the $n$-th eigenvalue (in increasing order).
 
-In words: test all $n$-dimensional subspaces $X$, record the worst (largest) energy in each, and take the best of these worst cases. *Matrix sanity check*: for a $3\times3$ symmetric matrix with eigenvalues $\lambda_1\le\lambda_2\le\lambda_3$, every plane contains a unit vector orthogonal to the first eigenvector, where the Rayleigh quotient is $\ge\lambda_2$, and the plane of the first two eigenvectors achieves exactly $\lambda_2$ (the Courant–Fischer theorem).
+In words: test all $n$-dimensional subspaces $X$, record the worst (largest) energy in each, and take the best of these worst cases. *Matrix sanity check*: for a $3\times3$ symmetric matrix with eigenvalues $\lambda_1\le\lambda_2\le\lambda_3$, every plane contains a unit vector orthogonal to the first eigenvector, where the Rayleigh quotient is $\ge\lambda_2$, and the plane of the first two eigenvectors achieves exactly $\lambda_2$ (the Courant–Fischer theorem). For a diagonal matrix Lean checks both halves: every plane spanned by two independent vectors contains a non-zero vector with the quotient $\ge\lambda_2$, and on the plane of the first two eigenvectors the quotient is $\le\lambda_2$ (`QMSpectrum.courant_fischer_diag`). The general min-max theorem is not in Mathlib.
 
 *Proof idea (induction)*: restrict $H$ to the orthogonal complement of the first $m-1$ eigenvectors (an invariant subspace), apply the Ritz principle there, and note that every $m$-dimensional $X$ contains a unit vector orthogonal to those $m-1$ eigenvectors.
 
 Consequences used throughout the book:
 * **Test-space criterion**: if some $n$-dimensional $X$ has $\mu_n := \sup_{\psi\in X,\lVert\psi\rVert = 1}\langle\psi,H\psi\rangle<\inf\sigma_{ess}(H)$, then $H$ has at least $n$ eigenvalues there, and $\lambda_n\le\mu_n$.
-* **Monotonicity**: $A\le B$ implies $\lambda_j(A)\le\lambda_j(B)$ (given a mild domain condition).
+* **Monotonicity**: $A\le B$ implies $\lambda_j(A)\le\lambda_j(B)$ (given a mild domain condition). Lean checks the case $j = 1$ for linear maps on an inner product space: if $A\le B$ and $A\ge\alpha$, every eigenvalue of $B$ is $\ge\alpha$ (`QMSpectrum.ground_monotone`).
 * **Max-min form**: $\lambda_n = \sup_{\dim X = n-1}\ \inf_{\psi\in X^\perp,\ \lVert\psi\rVert = 1}\langle\psi,H\psi\rangle$. The printed formula takes $\dim X = n$, which would produce $\lambda_{n+1}$, so read it with $n-1$.
 * **Approximate eigenvalues**: if $\lVert(A-\lambda)\psi\rVert\le\varepsilon\lVert\psi\rVert$ for self-adjoint $A$, then $\sigma(A)\cap[\lambda-\varepsilon,\lambda+\varepsilon]\ne\emptyset$, because $\lVert(A-z)^{-1}\rVert\le1/\operatorname{dist}(z,\sigma(A))$.
 
@@ -486,10 +486,10 @@ Consequences used throughout the book:
 
 $$\int_{\mathbb{R}^d}\lvert\psi(x)\rvert^2\,e^{2\alpha\lvert x\rvert}\,dx<\infty\qquad\forall\,\alpha<\frac{\sqrt{2m\lvert E\rvert}}{\hbar}.$$
 
-In words: a bound state decays at least like $e^{-\alpha\lvert x\rvert}$, and the deeper the level lies below the threshold, the faster it decays. (The book states $\alpha<\sqrt{-E}$, i.e. in units with $\hbar^2/2m = 1$.) *Sanity check*: the hydrogen ground state $e^{-r/a_0}$, with $a_0 = \hbar^2/(me^2)$ and $E = -\frac{me^4}{2\hbar^2}$, has $\sqrt{2m\lvert E\rvert}/\hbar = 1/a_0$, so the theorem is sharp. The heuristic: where $V\approx0$, the equation $-\frac{\hbar^2}{2m}\psi'' = E\psi$ has the solutions $e^{\pm\sqrt{2m\lvert E\rvert}\,r/\hbar}$.
+In words: a bound state decays at least like $e^{-\alpha\lvert x\rvert}$, and the deeper the level lies below the threshold, the faster it decays. (The book states $\alpha<\sqrt{-E}$, i.e. in units with $\hbar^2/2m = 1$.) *Sanity check*: the hydrogen ground state $e^{-r/a_0}$, with $a_0 = \hbar^2/(me^2)$ and $E = -\frac{me^4}{2\hbar^2}$, has $\sqrt{2m\lvert E\rvert}/\hbar = 1/a_0$, so the theorem is sharp. The heuristic: where $V\approx0$, the equation $-\frac{\hbar^2}{2m}\psi'' = E\psi$ has the solutions $e^{\pm\sqrt{2m\lvert E\rvert}\,r/\hbar}$. Lean checks that $e^{-\kappa r}$ with $\kappa = \sqrt{2m\lvert E\rvert}/\hbar$ solves this equation (`QMSpectrum.free_decay`), and that $\kappa = 1/a_0$ for the ground energy of hydrogen (`QMSpectrum.decay_rate_sharp`).
 
 *Method: conjugation by an exponential weight* (an Agmon-type estimate):
-1. Conjugate: $H_f = e^fHe^{-f} = H - \frac{\hbar^2}{2m}\big(\lvert\nabla f\rvert^2 - \nabla f\cdot\nabla - \nabla\cdot\nabla f\big)$. The last two terms form an anti-self-adjoint operator, so they drop out of $\operatorname{Re}\langle\phi,H_f\phi\rangle$.
+1. Conjugate: $H_f = e^fHe^{-f} = H - \frac{\hbar^2}{2m}\big(\lvert\nabla f\rvert^2 - \nabla f\cdot\nabla - \nabla\cdot\nabla f\big)$. The last two terms form an anti-self-adjoint operator, so they drop out of $\operatorname{Re}\langle\phi,H_f\phi\rangle$. In one variable Lean checks the formula, $e^f\,(e^{-f}\phi)'' = \phi'' - (f''\phi + 2f'\phi') + f'^2\phi$ (`QMSpectrum.agmon_conjugation`).
 2. Far out, $V$ is tiny ($JHJ\ge-\epsilon J^2$ for a cutoff $J$ supported in $\lvert x\rvert\ge R$), hence $\operatorname{Re}\langle J\Phi,(H_f-E)J\Phi\rangle\ge\delta\lVert J\Phi\rVert^2$ with $\delta = -E-\epsilon-\frac{\hbar^2}{2m}\sup\lvert\nabla f\rvert^2>0$ as long as $\lvert\nabla f\rvert\le\alpha$.
 3. $\Phi = e^f\psi$ solves $(H_f-E)J\Phi = [H_f,J]\Phi$, and the commutator lives where $\nabla J\ne0$, a bounded shell. This bounds $\lVert J\Phi\rVert$ uniformly, and letting $f$ increase to $\alpha\sqrt{1+\lvert x\rvert^2}$ gives the claim.
 
@@ -501,19 +501,19 @@ Setting: $H = -\frac{\hbar^2}{2m}\Delta + V$ on $L^2(\mathbb{R}^3)$ with $V\to0$
 
 $$i[H,A] = -\frac{\hbar^2}{m}\Delta - x\cdot\nabla V\ \ge\ -\frac{\hbar^2}{m}\Delta \qquad\Longrightarrow\qquad \langle\psi,i[H,A]\psi\rangle\ \ge\ \frac{\hbar^2}{m}\lVert\nabla\psi\rVert^2>0,$$
 
-a contradiction. In words: dilating an eigenstate cannot change its energy to first order, yet for a repulsive potential every dilation outward strictly lowers the energy. (We put $\frac{1}{2\hbar}$ into $A$ so that it generates exactly this dilation group; the book's formula corresponds to $\hbar = 1$.)
+a contradiction. In words: dilating an eigenstate cannot change its energy to first order, yet for a repulsive potential every dilation outward strictly lowers the energy. (We put $\frac{1}{2\hbar}$ into $A$ so that it generates exactly this dilation group; the book's formula corresponds to $\hbar = 1$.) Lean checks the pieces in one variable: $(x\psi')'' = x\psi''' + 2\psi''$ and $x(V\psi)' - V\,x\psi' = xV'\psi$, which give the commutator (`QMSpectrum.dilation_commutator`); and the scaling form for the Coulomb potential: if $s^2T + sW$ is minimal at $s = 1$, then $2T + W = 0$ and the energy is $-T$ (`QMSpectrum.virial_coulomb`), which the trial function of §3.C satisfies at $\mu_*$ (`QMSpectrum.virial_hydrogen`).
 
 **Infinitely many: Coulomb.** The method is **dilated test functions with disjoint supports**. For $V = -q/\lvert x\rvert$ ($q>0$), pick a smooth unit-norm $u$ supported in the shell $1<\lvert x\rvert<2$ and dilate it: $u_n(x) = n^{-3/2}u(x/n)$, $n = 1,2,4,8,\dots$ These have disjoint supports, so they are orthonormal with $\langle u_m,Hu_n\rangle = 0$ for $m\ne n$, and scaling gives
 
 $$\langle u_n,Hu_n\rangle = \frac{1}{n^2}\,\frac{\hbar^2}{2m}\int\lvert\nabla u\rvert^2\,dy - \frac1n\,q\int\frac{\lvert u(y)\rvert^2}{\lvert y\rvert}\,dy\ <\ 0\qquad(n\gg1) .$$
 
-Kinetic energy scales like $n^{-2}$ and Coulomb energy like $n^{-1}$, so far from the nucleus the potential wins. Taking spans of more and more $u_n$ and applying the min-max principle gives infinitely many negative eigenvalues, without solving anything.
+Kinetic energy scales like $n^{-2}$ and Coulomb energy like $n^{-1}$, so far from the nucleus the potential wins. Taking spans of more and more $u_n$ and applying the min-max principle gives infinitely many negative eigenvalues, without solving anything. In numbers: $\frac{T}{n^2} - \frac{qW}{n} < 0$ exactly when $n > \frac{T}{qW}$ (`QMSpectrum.dilation_negative`), while $\frac{T}{n^2} - \frac{W}{n^3} > 0$ for $n > \frac{W}{T}$ (`QMSpectrum.dilation_cube_positive`).
 
 **The $\lvert x\rvert^{-2}$ borderline.** For $V = c\lvert x\rvert^{-\alpha}$ at large $\lvert x\rvert$ the same test shows: if $\alpha<2$ and $c<0$, there are infinitely many bound states. The threshold $\alpha = 2$ comes from **Hardy's inequality** (the uncertainty principle of Ch. 5), an inequality between quadratic forms on $L^2(\mathbb{R}^3)$:
 
 $$-\Delta\ \ge\ \frac{1}{4\lvert x\rvert^2},$$
 
-so kinetic energy dominates at infinity if $\alpha>2$, or if $\alpha = 2$ and $\frac{2m}{\hbar^2}c>-\frac14$.
+so kinetic energy dominates at infinity if $\alpha>2$, or if $\alpha = 2$ and $\frac{2m}{\hbar^2}c>-\frac14$. Lean checks where the constant comes from: on the power $\psi = r^s$ the radial Laplacian gives $-\big(\psi'' + \frac2r\psi'\big) = -s(s+1)\,r^{-2}\psi$ (`QMSpectrum.hardy_power`), and $-s(s+1)\le\frac14$ with equality only at $s = -\frac12$ (`QMSpectrum.hardy_extremal`); Hardy's inequality itself is not in Mathlib.
 
 **Finitely many for $\alpha>2$: the Birman–Schwinger principle.** Write $V = -U$ with $U\ge0$. For $\lambda<0$, the eigenvalue equation can be inverted (the homogeneous Lippmann–Schwinger equation), and with $v = U^{1/2}\varphi$:
 
@@ -527,9 +527,9 @@ With the explicit kernel $\big(-\frac{\hbar^2}{2m}\Delta-\lambda\big)^{-1}(x,y) 
 
 $$N_-(H)\ \le\ \Big(\frac{m}{2\pi\hbar^2}\Big)^2\iint_{\mathbb{R}^3\times\mathbb{R}^3}\frac{\lvert V(x)\rvert\,\lvert V(y)\rvert}{\lvert x-y\rvert^2}\,dx\,dy,$$
 
-which is finite when $V\sim\lvert x\rvert^{-\alpha}$ with $\alpha>2$.
+which is finite when $V\sim\lvert x\rvert^{-\alpha}$ with $\alpha>2$. For matrices Lean proves the equivalence of the Birman–Schwinger principle in both directions, with $U = W^2$ and $R = (H_0-\lambda)^{-1}$ (`QMSpectrum.birman_schwinger_matrix`, `QMSpectrum.birman_schwinger_converse`), and it checks that $u = e^{-\kappa r}/r$ solves $u'' + \frac2ru' = \kappa^2u$ for $r\ne0$, which is the kernel above away from the diagonal (`QMSpectrum.yukawa_kernel`).
 
-> ⚠️ **Common confusion**: the printed chain (8.22) contains a square root, $\#\{\nu_m>1\}\le\big(\sum\nu_m^2\big)^{1/2}$, which does not follow: $N$ eigenvalues slightly above $1$ give $\sum\nu_m^2\approx N$, not $N^2$. The correct elementary bound is $\#\{\nu_m>1\}\le\sum\nu_m^2$, as above. The conclusion (finitely many bound states for $\alpha>2$) is unaffected.
+> ⚠️ **Common confusion**: the printed chain (8.22) contains a square root, $\#\{\nu_m>1\}\le\big(\sum\nu_m^2\big)^{1/2}$, which does not follow: $N$ eigenvalues slightly above $1$ give $\sum\nu_m^2\approx N$, not $N^2$. The correct elementary bound is $\#\{\nu_m>1\}\le\sum\nu_m^2$, as above. The conclusion (finitely many bound states for $\alpha>2$) is unaffected. Lean proves the elementary bound for every finite family (`QMSpectrum.birman_schwinger_count`), gives four values $\nu_m = 1.1$ with $\big(\sum\nu_m^2\big)^{1/2} = 2.2 < 4$ against the printed one (`QMSpectrum.birman_schwinger_no_sqrt`), and derives that $\sum\nu_m^2 < 1$ leaves no $\nu_m > 1$ (`QMSpectrum.no_bound_state_weak`).
 
 > 💡 **Intuition**: a weak enough potential in 3D, with $\operatorname{tr}K(0)^2<1$, has **no** bound states at all, unlike in 1D, where §7.1 showed that every square well binds. Dimension matters.
 
@@ -587,7 +587,7 @@ $$\frac{\partial}{\partial t}S(k,t) = \frac{\lvert k\rvert^2}{2m} + V\Big(\frac{
 
 The free phase is corrected by the potential evaluated along the classical free path $x = kt/m$. For Coulomb, $V(kt/m)\propto1/t$, so the correction grows like $\log t$. With this modification asymptotic completeness holds again; for $0<\mu\le\frac12$ the modifier is more complicated.
 
-> 💡 **Intuition**: the dividing line $\mu = 1$ is whether the potential felt along a straight free path is integrable in time: $\int^\infty\lvert V(kt/m)\rvert\,dt<\infty$ iff $\mu>1$. Coulomb gives $\int^\infty dt/t = \infty$, a logarithmic divergence.
+> 💡 **Intuition**: the dividing line $\mu = 1$ is whether the potential felt along a straight free path is integrable in time: $\int^\infty\lvert V(kt/m)\rvert\,dt<\infty$ iff $\mu>1$. Coulomb gives $\int^\infty dt/t = \infty$, a logarithmic divergence. In Lean, as Mathlib's statements under our names: $t^{-\mu}$ is integrable on $(1,\infty)$ exactly when $\mu > 1$ (`QMSpectrum.short_range_iff`), $1/t$ is not (`QMSpectrum.coulomb_not_integrable`), and $\int_1^T dt/t = \ln T\to\infty$ (`QMSpectrum.coulomb_phase_log`).
 
 ### D. Cook's Method (Thm 9.2)
 
@@ -601,7 +601,7 @@ If the integrand is integrable on $[1,\infty)$, then $\Omega_t\varphi$ is a Cauc
 
 $$\big\lvert(e^{-iH_0t/\hbar}\varphi)(x)\big\rvert\ \le\ \Big(\frac{2\pi\hbar\lvert t\rvert}{m}\Big)^{-3/2}\int_{\mathbb{R}^3}\lvert\varphi(y)\rvert\,dy .$$
 
-A free wave packet spreads over a volume of order $t^3$, so its height drops like $t^{-3/2}$. Hence $\lVert Ve^{-iH_0s}\varphi\rVert\le C\,s^{-3/2}\lVert V\rVert_{L^2}\lVert\varphi\rVert_{L^1}$, which is integrable. A **density argument** finishes the proof: the limit exists on the dense subspace $L^1\cap L^2$, and since $\lVert\Omega_t\rVert = 1$ uniformly in $t$, it extends to all of $L^2$.
+A free wave packet spreads over a volume of order $t^3$, so its height drops like $t^{-3/2}$. Hence $\lVert Ve^{-iH_0s}\varphi\rVert\le C\,s^{-3/2}\lVert V\rVert_{L^2}\lVert\varphi\rVert_{L^1}$, which is integrable. A **density argument** finishes the proof: the limit exists on the dense subspace $L^1\cap L^2$, and since $\lVert\Omega_t\rVert = 1$ uniformly in $t$, it extends to all of $L^2$. Lean checks Cook's identity in any Banach algebra, that is for bounded $H$ and $H_0$: $\frac{d}{dt}\big(e^{tA}e^{tB}\big) = e^{tA}(A+B)\,e^{tB}$ and its integral form, which for $A = iH$, $B = -iH_0$ is the formula above (`QMSpectrum.cook_derivative`, `QMSpectrum.cook_integral`); and $\int_1^\infty s^{-3/2}\,ds = 2$ (`QMSpectrum.cook_integrable`). The dispersive estimate is not formalized.
 
 ### E. Completeness for Small Potentials (Thm 9.3)
 
@@ -611,9 +611,9 @@ A free wave packet spreads over a volume of order $t^3$, so its height drops lik
 
 $$e^{-isH}\psi = e^{-isH_0}\psi - i\int_0^s e^{-i(s-\tau)H_0}\,V\,e^{-i\tau H}\psi\,d\tau .$$
 
-It says: the true evolution is the free evolution plus the free propagation of everything the potential has done in the meantime.
+It says: the true evolution is the free evolution plus the free propagation of everything the potential has done in the meantime. For bounded $H_0$ and $V$ this is the identity of Cook's method with $A = iH_0$, $B = -iH$, multiplied from the left by $e^{-isH_0}$; Lean checks that identity (`QMSpectrum.cook_integral`), not the multiplication.
 
-1. **Decay bootstrap**: measure decay in the norm $\lVert f\rVert_{L^2+L^\infty} = \inf_{f = g+h}\big(\lVert g\rVert_{L^2}+\lVert h\rVert_{L^\infty}\big)$ and let $M(t) = \sup_{0\le s\le t}(1+s)^{3/2}\lVert e^{-isH}\psi\rVert_{L^2+L^\infty}$. The dispersive estimate and Hölder's inequality give $M(t)\le C\big[\lVert\psi\rVert_{L^1\cap L^2} + \lVert V\rVert_{L^1\cap L^\infty}M(t)\big]$. If $C\lVert V\rVert_{L^1\cap L^\infty}\le\frac12$, the last term can be absorbed, so $M(t)$ stays bounded: the *full* evolution decays like $(1+\lvert t\rvert)^{-3/2}$, just like the free one.
+1. **Decay bootstrap**: measure decay in the norm $\lVert f\rVert_{L^2+L^\infty} = \inf_{f = g+h}\big(\lVert g\rVert_{L^2}+\lVert h\rVert_{L^\infty}\big)$ and let $M(t) = \sup_{0\le s\le t}(1+s)^{3/2}\lVert e^{-isH}\psi\rVert_{L^2+L^\infty}$. The dispersive estimate and Hölder's inequality give $M(t)\le C\big[\lVert\psi\rVert_{L^1\cap L^2} + \lVert V\rVert_{L^1\cap L^\infty}M(t)\big]$. If $C\lVert V\rVert_{L^1\cap L^\infty}\le\frac12$, the last term can be absorbed, so $M(t)$ stays bounded: the *full* evolution decays like $(1+\lvert t\rvert)^{-3/2}$, just like the free one. The absorption step is checked in Lean: $M\le C(a + vM)$ with $M\ge0$ and $Cv\le\frac12$ gives $M\le 2Ca$ (`QMSpectrum.bootstrap`).
 2. **Cook's method in reverse**: $W(t) = e^{iH_0t}e^{-iHt}$ then converges to some $W_\pm$, with $\Omega_\pm W_\pm = 1$; hence $\Omega_\pm$ is onto, i.e. unitary.
 
 > 🎯 **Why a mathematician cares**: this is the standard template of dispersive PDE, used for nonlinear Schrödinger and wave equations too: Duhamel's formula, a dispersive decay estimate, and a bootstrap that closes an inequality for $M(t)$. The smallness assumption is what rules out bound states; the general short-range theorem, with bound states present, needs much deeper tools (see the book's literature notes).
@@ -626,7 +626,7 @@ In 1D one solves $-\frac{\hbar^2}{2m}\psi'' + V\psi = E\psi$ piecewise with plan
 
 $$\frac BA = \frac{\sqrt E-\sqrt{E-V_0}}{\sqrt E+\sqrt{E-V_0}},\qquad R(E) = \Big\lvert\frac BA\Big\rvert^2 = \frac{1}{V_0^2}\Big[2E-V_0-2\sqrt{E(E-V_0)}\Big]^2\ \approx\ 1-4\sqrt{\frac{E-V_0}{V_0}}\quad(E\downarrow V_0).$$
 
-$R(E)$ is the **reflection coefficient**, the fraction of the incoming wave that bounces back. Just above the step almost everything is reflected, whereas a classical particle would simply pass over the step.
+$R(E)$ is the **reflection coefficient**, the fraction of the incoming wave that bounces back. Just above the step almost everything is reflected, whereas a classical particle would simply pass over the step. Lean derives the step from the matching conditions, with the wave numbers $k_0$ on the left and $k_1$ on the right: $\frac BA = \frac{k_0-k_1}{k_0+k_1}$ and the transmitted amplitude $\frac{2k_0}{k_0+k_1}$ (`QMSpectrum.step_matching`), the conservation of flux $R + T = 1$ with $T = \frac{k_1}{k_0}\big(\frac{2k_0}{k_0+k_1}\big)^2$ (`QMSpectrum.step_flux`), the formula for $R(E)$ and $R(V_0) = 1$ (`QMSpectrum.step_reflection`, `QMSpectrum.step_threshold`), and for $E < V_0$ the ratio $\frac{k_0-iK}{k_0+iK}$ of modulus $1$ (`QMSpectrum.step_evanescent`, `QMSpectrum.step_total_reflection`).
 
 **Square well** (depth $V_0$, width $a$) at energy $E>0$, with a wave incoming from the left:
 
@@ -637,7 +637,7 @@ $$C(E) = \Big[\cos(\bar ka) - i\,\frac{\bar k^2+k^2}{2\bar kk}\sin(\bar ka)\Big]
 > * $C(E)$: transmitted amplitude; $T(E)$: **transmission coefficient**, with $0<T\le1$
 > * **resonances**: $T = 1$ exactly when $\sin(\bar ka) = 0$, i.e. $E_n = -V_0 + \frac{n^2\pi^2\hbar^2}{2ma^2}>0$
 
-At a resonance the well is perfectly transparent: an integer number of half-wavelengths fits inside it, and $E_n$ sits at a level of the infinite well of width $a$ measured from the bottom $-V_0$. Resonances are studied systematically later in the book ([lesson](qm_paths_semiclassics.html)).
+At a resonance the well is perfectly transparent: an integer number of half-wavelengths fits inside it, and $E_n$ sits at a level of the infinite well of width $a$ measured from the bottom $-V_0$. Resonances are studied systematically later in the book ([lesson](qm_paths_semiclassics.html)). Lean derives $C(E)$ from the four matching conditions at the two walls (`QMSpectrum.well_amplitude`, `QMSpectrum.well_amplitude_trig`), computes $\lvert C\rvert^2$ (`QMSpectrum.well_transmission`), and checks that $T = 1$ exactly when $\sin(\bar ka) = 0$ and that $\bar ka = n\pi$ gives $E_n$ (`QMSpectrum.well_resonance`, `QMSpectrum.resonance_energy`).
 
 > 🔗 **Math touch-points**: strong limits of unitary groups; intertwining operators and unitary equivalence; dispersive estimates and oscillatory integrals; the Duhamel (variation of constants) formula; bootstrap and continuity arguments; $L^p$ spaces and Hölder's inequality; generalized eigenfunction expansions; matching conditions for ODEs.
 
@@ -742,7 +742,7 @@ $$\sigma(A) = \{\lambda \in \mathbb{C} \mid (A - \lambda)^{-1} \notin \mathcal{B
 
 Овде $\mathcal{B}(\mathcal{H})$ означава ограничене операторе на $\mathcal{H}$. Речима: спектар је тамо где се $A-\lambda$ не може инвертовати са ограниченим инверзом; његов комплемент $\rho(A)$ је **резолвентни скуп**, а ограничени оператор $R(z)$ је **резолвента**. Спектар је увек **затворен** (теор. 6.3), а за самоадјунговано $A$ он је **реалан** (теор. 6.4).
 
-*Брза провера*: за $A = \operatorname{diag}(1,3)$ резолвента $\operatorname{diag}\big(\tfrac{1}{1-z}, \tfrac{1}{3-z}\big)$ експлодира тачно у $z = 1, 3$, па је спектар скуп сингуларитета резолвенте. У бесконачној димензији $A - \lambda$ може бити инјективан, а ипак неинвертибилан: инверз постоји, али је неограничен.
+*Брза провера*: за $A = \operatorname{diag}(1,3)$ резолвента $\operatorname{diag}\big(\tfrac{1}{1-z}, \tfrac{1}{3-z}\big)$ експлодира тачно у $z = 1, 3$, па је спектар скуп сингуларитета резолвенте. У бесконачној димензији $A - \lambda$ може бити инјективан, а ипак неинвертибилан: инверз постоји, али је неограничен. Lean проверава оба тврђења за ову матрицу: за $z \ne 1, 3$ горња дијагонална матрица је инверз матрице $A - z$ (`QMSpectrum.resolvent_diag`), а $\det(A - z) = 0$ тачно за $z = 1$ и $z = 3$ (`QMSpectrum.resolvent_diag_singular`).
 
 Стандардни примери (задатак 6.2) сви користе један трик, **Фуријеову дијагонализацију**: конјугација Фуријеовом трансформацијом $\mathcal{F}$ претвара диференцијални оператор у множење функцијом $f(k)$ ([ослонац](fourier_series_transform.html#rp-plancherel)), чији је инверз множење са $1/(f(k)-\lambda)$.
 
@@ -774,7 +774,7 @@ $$\operatorname{Prob}_\psi(A \in \Omega) = \langle \psi, \chi_\Omega(A)\psi \ran
 
 $$\chi_\Omega(A) \ne 0 \iff \Omega \cap \sigma(A) \ne \emptyset .$$
 
-Дакле, спектар је тачно скуп вредности које мерење опсервабле $A$ може да врати.
+Дакле, спектар је тачно скуп вредности које мерење опсервабле $A$ може да врати. Lean проверава два скаларна корака овог расуђивања: за сваку комплексну матрицу из $Av = \lambda v$ следи $(z - A)\big((z-\lambda)^{-1}v\big) = v$ (`QMSpectrum.resolvent_eigen`), а $\frac{1}{2\pi i}\oint (z-\lambda)^{-1}\,dz$ по кружници износи $1$ за $\lambda$ унутар ње и $0$ за $\lambda$ изван затвореног диска (`QMSpectrum.riesz_inside`, `QMSpectrum.riesz_outside`); сам интеграл са операторским вредностима није формализован.
 
 За суперпозицију $\psi = \sum_i a_i\psi_i$ ортонормираних сопствених вектора добија се $\operatorname{Prob}_\psi(A\in\Omega) = \sum_i \lvert a_i\rvert^2\operatorname{Prob}_{\psi_i}(A\in\Omega)$, па су коефицијенти $a_i$ амплитуде вероватноће. За $A = H$ спектар је скуп дозвољених енергија.
 
@@ -809,7 +809,7 @@ $$\lim_{T\to\infty}\frac{1}{T}\int_0^T \!\! \int_{\lvert x\rvert\le R}\lvert\psi
 
 1. **Локална компактност**: напишимо $\psi_t = (-\Delta+\lambda)^{-1}B\,\varphi_t$ са ограниченим оператором $B = (-\Delta+\lambda)(H+\lambda)^{-1}$ и $\varphi_t = (H+\lambda)\psi_t$. Локализована резолвента $\chi_\Omega(-\Delta+\lambda)^{-1}$ има квадратно интеграбилно језгро, тј. она је Хилберт–Шмитова.
 2. **Трик тензорског удвостручавања**: $\lvert\langle f,\varphi_t\rangle\rvert^2 = \langle f\otimes\bar f,\ e^{-itL/\hbar}(\varphi_0\otimes\bar\varphi_0)\rangle$ са $L = H\otimes 1 - 1\otimes H$, па квадратна величина постаје линеарна за нову еволуцију.
-3. **Временско усредњавање убија осцилације**: $\frac1T\int_0^T e^{-it\mu}\,dt = \frac{e^{-iT\mu}-1}{-iT\mu}\to 0$ за сваку фреквенцију $\mu\ne0$, а $\varphi_0\otimes\bar\varphi_0$ нема компоненту у језгру оператора $L$ када је $\varphi_0 \perp \mathcal{H}_b$.
+3. **Временско усредњавање убија осцилације**: $\frac1T\int_0^T e^{-it\mu}\,dt = \frac{e^{-iT\mu}-1}{-iT\mu}\to 0$ за сваку фреквенцију $\mu\ne0$, а $\varphi_0\otimes\bar\varphi_0$ нема компоненту у језгру оператора $L$ када је $\varphi_0 \perp \mathcal{H}_b$. Lean проверава три елементарне чињенице иза ове скице: фаза $e^{-i\lambda t}$ не мења модуо (`QMSpectrum.phase_modulus`), идентитет удвајања за векторе из $\mathbb{C}^n$ (`QMSpectrum.tensor_doubling`), и формулу за средњу вредност, њену границу $2/(\lvert\mu\rvert\,\lvert T\rvert)$ и њен лимес $0$ (`QMSpectrum.time_average`, `QMSpectrum.time_average_bound`, `QMSpectrum.time_average_tendsto`).
 
 > 🎯 **Зашто је ово занимљиво математичару**: ово је речник између **спектралног типа и понашања за дуга времена**. Дискретни спектар значи локализовано („везано“, „стабилно“) кретање; есенцијални спектар значи локално опадајуће кретање („расејање“). Корак усредњавања је исти механизам као у фон Нојмановој (von Neumann) средњој ергодичкој теореми. Приметите да „стабилно“ овде описује локализацију у простору, а не орбиталну стабилност у смислу динамичких система.
 
@@ -827,13 +827,13 @@ $$\lambda\in\sigma_{ess}(A) \iff \exists\,\psi_n:\ \ \lVert\psi_n\rVert = 1,\qua
 
 $$\psi_n(x) = n^{-3/2}\, f\big(\lvert x\rvert/n\big)\, e^{ik\cdot x/\hbar}, \qquad f\in C^\infty,\ \ f(r) = 0\ \ (r\le1) .$$
 
-Ово је раван талас са импулсом $k$ унутар све шире обвојнице гурнуте ка бесконачности. Сваки извод обвојнице доноси фактор $1/n$, па је $\lVert(H_0-\lambda)\psi_n\rVert = O(1/n)$.
+Ово је раван талас са импулсом $k$ унутар све шире обвојнице гурнуте ка бесконачности. Сваки извод обвојнице доноси фактор $1/n$, па је $\lVert(H_0-\lambda)\psi_n\rVert = O(1/n)$. У једној променљивој Lean проверава рачун: за $\psi = g\,e^{ikx}$ важи $-\psi'' - k^2\psi = -(g'' + 2ik\,g')\,e^{ikx}$, па остају само изводи обвојнице (`QMSpectrum.envelope_plane_wave`), а извод функције $f(x/n)$ је $f'(x/n)/n$ (`QMSpectrum.weyl_scale`).
 
 **Теорема 6.15 (Вејл–Жислин (Weyl–Zhislin)).** Ако је $V$ реално, непрекидно и ограничено одоздо, онда је $\sigma_{ess}(H)$ тачно скуп оних $\lambda$ које допуштају разливајући низ:
 
 $$\lambda\in\sigma_{ess}(H)\iff\exists\,\psi_n\in D(H):\ \ \lVert\psi_n\rVert = 1,\ \ \operatorname{supp}\psi_n\subset\{\lvert x\rvert\ge R_n\},\ R_n\to\infty,\ \ \lVert(H-\lambda)\psi_n\rVert\to0 .$$
 
-*Идеја доказа*: разливајући низ чини $\lVert(H-\lambda)^{-1}\rVert$ бесконачним, па је $\lambda\in\sigma(H)$, а $\lambda$ не може бити изолована сопствена вредност јер су коначно многе сопствене функције фиксиране $L^2$ функције, док $\psi_n$ бежи. Обрнуто, локална компактност ($\chi_\Omega(-\Delta+1)^{-1}$ има језгро $\chi_\Omega(x)\,C\,e^{-\lvert x-y\rvert}/\lvert x-y\rvert$) показује да низ Вејловог типа губи своју масу у сваком ограниченом скупу; одсецање остатка кошта само комутатор $[H,\chi] = -\frac{\hbar^2}{2m}\big(2\nabla\chi\cdot\nabla + \Delta\chi\big)$, који је мали за споро променљива одсецања. Ова **локализација са контролом комутатора** враћа се као IMS формула у поглављу о многочестичним системима ([страница HVZ](qm_many_body_hvz.html)).
+*Идеја доказа*: разливајући низ чини $\lVert(H-\lambda)^{-1}\rVert$ бесконачним, па је $\lambda\in\sigma(H)$, а $\lambda$ не може бити изолована сопствена вредност јер су коначно многе сопствене функције фиксиране $L^2$ функције, док $\psi_n$ бежи. Обрнуто, локална компактност ($\chi_\Omega(-\Delta+1)^{-1}$ има језгро $\chi_\Omega(x)\,C\,e^{-\lvert x-y\rvert}/\lvert x-y\rvert$) показује да низ Вејловог типа губи своју масу у сваком ограниченом скупу; одсецање остатка кошта само комутатор $[H,\chi] = -\frac{\hbar^2}{2m}\big(2\nabla\chi\cdot\nabla + \Delta\chi\big)$, који је мали за споро променљива одсецања. Ова **локализација са контролом комутатора** враћа се као IMS формула у поглављу о многочестичним системима ([страница HVZ](qm_many_body_hvz.html)). У једној променљивој комутатор је правило производа $(\chi\psi)'' = \chi\psi'' + 2\chi'\psi' + \chi''\psi$, које Lean проверава (`QMSpectrum.cutoff_commutator`).
 
 Две теореме покривају главне случајеве, **теорема 6.16** (опадајући потенцијали, лево) и **теорема 6.18** (конфинирајући потенцијали, десно), обе за непрекидно $V$:
 
@@ -861,7 +861,7 @@ $$V(x)\xrightarrow[\lvert x\rvert\to\infty]{}0 \ \Longrightarrow\ \sigma_{ess}(H
 
 $$\mathcal{L} = \{m_1s_1+m_2s_2+m_3s_3 \mid m_i\in\mathbb{Z}\}, \qquad V(x+s) = V(x)\ \ \forall s\in\mathcal{L}, \qquad T_sH = HT_s .$$
 
-Овде су $s_1,s_2,s_3$ линеарно независни вектори, а $T_sf(x) = f(x+s)$ су транслације решетке, комутирајућа фамилија унитарних оператора. Дијагонализујемо их *заједно са* $H$, тачно као што се циркулантна матрица дијагонализује дискретном Фуријеовом трансформацијом.
+Овде су $s_1,s_2,s_3$ линеарно независни вектори, а $T_sf(x) = f(x+s)$ су транслације решетке, комутирајућа фамилија унитарних оператора. Дијагонализујемо их *заједно са* $H$, тачно као што се циркулантна матрица дијагонализује дискретном Фуријеовом трансформацијом. Lean има коначну верзију: матрица која комутира са матрицом $T$ пресликава сваки сопствени потпростор матрице $T$ у самог себе (`QMSpectrum.bloch_translation`), сваки карактер коначне Абелове групе је сопствени вектор сваке циркулантне матрице (`DiscreteFourier.circulant_character`), а карактери групе $\mathbb{Z}/N$ су ортогонални (`DiscreteFourier.orthogonality`).
 
 **Блох–Флокеова трансформација (тврђење 6.23).** За квазиимпулс $k$ у ћелији $\Omega^*$ дуалне решетке,
 
@@ -883,7 +883,7 @@ $$\sigma(H) = \bigcup_{k\in\Omega^*}\sigma(H_k) = \bigcup_{n\ge1}\{\lambda_n(k) 
 
 Сваки $H_k$ живи на ограниченој ћелији, па по теор. 6.21 има дискретне сопствене вредности $\lambda_1(k)\le\lambda_2(k)\le\cdots$. Док $k$ варира, оне пребрисавају интервале, **зоне**, које су евентуално раздвојене **процепима**. Друга формула је **Блохова теорема**: сопствене функције су равни таласи модулисани периодичним функцијама.
 
-*Мали пример (празна решетка у 1D)*: узмимо $V\equiv0$, $\mathcal{L} = \mathbb{Z}$, $\Omega^* = [-\pi,\pi)$. Уврнути проблем $-\psi'' = \lambda\psi$ на $[0,1]$ са $\psi(x+1) = e^{ik}\psi(x)$ решавају функције $e^{i(k+2\pi n)x}$, $n\in\mathbb{Z}$, па је $\lambda_n(k) = (k+2\pi n)^2$: парабола $\xi^2$ „пресавијена“ у зону. Зоне се додирују и заједно попуњавају $[0,\infty)$, као што и морају за слободни лапласијан. Мали периодични $V$ типично раздваја гране тамо где се секу ($k = 0, \pm\pi$) и отвара процепе забрањених енергија, што је математички корен зонске теорије чврстих тела.
+*Мали пример (празна решетка у 1D)*: узмимо $V\equiv0$, $\mathcal{L} = \mathbb{Z}$, $\Omega^* = [-\pi,\pi)$. Уврнути проблем $-\psi'' = \lambda\psi$ на $[0,1]$ са $\psi(x+1) = e^{ik}\psi(x)$ решавају функције $e^{i(k+2\pi n)x}$, $n\in\mathbb{Z}$, па је $\lambda_n(k) = (k+2\pi n)^2$: парабола $\xi^2$ „пресавијена“ у зону. Зоне се додирују и заједно попуњавају $[0,\infty)$, као што и морају за слободни лапласијан. Мали периодични $V$ типично раздваја гране тамо где се секу ($k = 0, \pm\pi$) и отвара процепе забрањених енергија, што је математички корен зонске теорије чврстих тела. Lean проверава пример: $e^{i(k+2\pi n)x}$ решава $-\psi'' = (k+2\pi n)^2\psi$ уз $\psi(x+1) = e^{ik}\psi(x)$ (`QMSpectrum.empty_lattice`), а раван талас помножен периодичном функцијом задовољава уврнути услов (`QMSpectrum.bloch_twisted`). На решетки $\mathbb{Z}$ Блохов талас $e^{ikn}$ је сопствени вектор друге разлике $2u_n - u_{n+1} - u_{n-1}$ са сопственом вредношћу $2 - 2\cos k = 4\sin^2\frac k2$, и те вредности леже у $[0,4]$ (`QMSpectrum.bloch_band`).
 
 > 🎯 **Зашто је ово занимљиво математичару**: ово је хармонијска анализа на абелској групи $\mathcal{L}\cong\mathbb{Z}^3$. Њена дуална група (група карактера) је торус $\mathbb{R}^3/\mathcal{L}^*$, а $U$ је Фуријеова трансформација на $\mathcal{L}$ примењена по влакнима. Проблем са есенцијалним спектром на $\mathbb{R}^3$ своди се на *фамилију* проблема са дискретним спектром на компактној ћелији.
 
@@ -907,15 +907,15 @@ $$\sigma(L^2) \subset \{\hbar^2\, l(l+1) \mid l = 0,\tfrac12,1,\tfrac32,\dots\},
 2. $L_\pm = L_1\pm iL_2$ задовољавају $[L_3,L_\pm] = \pm\hbar L_\pm$, тј. $L_3L_\pm = L_\pm(L_3\pm\hbar)$: они **подижу или спуштају** $\mu$ за $\hbar$ не мењајући $\lambda$.
 3. $L^2\ge L_3^2$ намеће $\mu^2\le\lambda$, па лествица мора да се заустави у $\pm\mu_*$ са $L_+\varphi_{top} = 0$ и $L_-\varphi_{bottom} = 0$.
 4. Идентитет $L^2 = L_\pm L_\mp \mp\hbar L_3 + L_3^2$, израчунат на најнижем пречагу, даје $\lambda = \mu_*(\mu_*+\hbar)$; са $\mu_* = \hbar l$ ово је $\lambda = \hbar^2l(l+1)$.
-5. Пењање од $-\hbar l$ до $+\hbar l$ у корацима $\hbar$ захтева $2l\in\{0,1,2,\dots\}$ и даје $2l+1$ пречага.
+5. Пењање од $-\hbar l$ до $+\hbar l$ у корацима $\hbar$ захтева $2l\in\{0,1,2,\dots\}$ и даје $2l+1$ пречага. Lean проверава алгебру ових пет корака: у свакој комплексној алгебри релације дају $[L^2, L_3] = 0$ (`QMSpectrum.lsq_comm`), $[L_3, L_\pm] = \pm\hbar L_\pm$ (`QMSpectrum.angular_ladder`) и идентитет из корака 4 (`QMSpectrum.casimir_ladder`); оператор $X$ за који је $[N, X] = cX$ помера сопствену вредност оператора $N$ за $c$ (`QMSpectrum.shift_eigen`); за симетричне $L_1$, $L_2$ на простору са скаларним производом заједнички сопствени вектор има $\mu^2\le\lambda$ (`QMSpectrum.lsq_ge_l3sq`); најнижа пречага даје $\lambda = \hbar^2l(l+1)$ (`QMSpectrum.bottom_rung`); а за цео број $l\ge0$ има $2l+1$ целих бројева од $-l$ до $l$ (`QMSpectrum.rungs_count`). Сама теорема, са доменима неограничених оператора, није формализована.
 
 **Теорема 6.27 (орбитални момент импулса).** За $L = x\times p$ јављају се само **целобројни** $l$, јер је у сферним координатама $L_3 = -i\hbar\,\partial_\phi$, а сопствене функције $e^{im\phi}$ морају бити $2\pi$-периодичне, па је $m\in\mathbb{Z}$. Заједничке сопствене функције су **сферни хармоници**:
 
 $$L^2Y_l^m = \hbar^2 l(l+1)\,Y_l^m,\qquad L_3Y_l^m = \hbar m\,Y_l^m,\qquad Y_l^m(\theta,\phi) = c_{lm}\,P_l^{\lvert m\rvert}(\cos\theta)\,e^{im\phi},$$
 
-са $l = 0,1,2,\dots$, $m = -l,\dots,l$, и придруженим Лежандровим функцијама $P_l^k(u) = \frac{(1-u^2)^{k/2}}{2^l\, l!}\frac{d^{l+k}}{du^{l+k}}(u^2-1)^l$. Геометријски, $L^2 = -\hbar^2\Delta_{S^2}$, где је $\Delta_{S^2}$ Лаплас–Белтрамијев (Laplace–Beltrami) оператор округле јединичне сфере (задатак 6.30). Дакле, $Y_l^m$ су модови вибрација сфере, а спектар је дискретан јер је $S^2$ компактна.
+са $l = 0,1,2,\dots$, $m = -l,\dots,l$, и придруженим Лежандровим функцијама $P_l^k(u) = \frac{(1-u^2)^{k/2}}{2^l\, l!}\frac{d^{l+k}}{du^{l+k}}(u^2-1)^l$. Геометријски, $L^2 = -\hbar^2\Delta_{S^2}$, где је $\Delta_{S^2}$ Лаплас–Белтрамијев (Laplace–Beltrami) оператор округле јединичне сфере (задатак 6.30). Дакле, $Y_l^m$ су модови вибрација сфере, а спектар је дискретан јер је $S^2$ компактна. Lean проверава да је $e^{im\phi}$ $2\pi$-периодична тачно када је $m$ цео број (`QMSpectrum.azimuthal_periodic`), да $Y = \cos\theta$ задовољава $(\sin\theta\,Y')' = -2\sin\theta\,Y$, једначину сопствених вредности оператора $\Delta_{S^2}$ за $l = 1$ (`QMSpectrum.sphere_harmonic_one`), и да $P_2(u) = (3u^2-1)/2$ решава Лежандрову једначину $\big((1-u^2)P'\big)' = -6P$ (`QMSpectrum.legendre_two`).
 
-*Мали пример*: $l = 1$ даје три стања $m = -1, 0, 1$ (три „$p$-орбитале“ из хемије), сва са $L^2 = 2\hbar^2$. Полуцеле вредности које алгебра дозвољава, али које су искључене за $x\times p$, остварује **спин**; видети [спин–орбитну спрегу](spin_orbit_coupling.html).
+*Мали пример*: $l = 1$ даје три стања $m = -1, 0, 1$ (три „$p$-орбитале“ из хемије), сва са $L^2 = 2\hbar^2$. Полуцеле вредности које алгебра дозвољава, али које су искључене за $x\times p$, остварује **спин**; видети [спин–орбитну спрегу](spin_orbit_coupling.html). За три матрице $(J_k)_{ij} = -i\epsilon_{kij}$ (уз $\hbar = 1$) Lean проверава $[J_1, J_2] = iJ_3$ са цикличним пермутацијама (`QMSpectrum.spin_one_comm`), $J_1^2+J_2^2+J_3^2 = 2$ (`QMSpectrum.spin_one_casimir`), и три сопствена вектора матрице $J_3$ са $m = 1, 0, -1$, од којих највиши поништава $J_1 + iJ_2$ (`QMSpectrum.spin_one_rungs`).
 
 > 🔗 **Додирне тачке са математиком**: спектрална теорија неограничених оператора; комплексна анализа (Кошијева теорема и теорема о резидуумима, Лиувилова теорема); Фуријеова анализа и хармонијска анализа на решеткама; Хилберт–Шмитови и компактни оператори; ергодичко усредњавање; Лијева алгебра $\mathfrak{so}(3)$ и њене репрезентације; Лаплас–Белтрамијев оператор на $S^2$.
 
@@ -943,7 +943,7 @@ $$L^2Y_l^m = \hbar^2 l(l+1)\,Y_l^m,\qquad L_3Y_l^m = \hbar m\,Y_l^m,\qquad Y_l^m
 
 $$k\tan\frac{ak}{2} = K, \qquad k\cot\frac{ak}{2} = -K, \qquad k = \frac{\sqrt{2m(E+V_0)}}{\hbar},\quad K = \frac{\sqrt{-2mE}}{\hbar}.$$
 
-Овде је $k$ таласни број унутар јаме, а $K$ брзина опадања $e^{-K\lvert x\rvert}$ изван ње. *Провера на примеру*: ставимо $z = ak/2$ и $z_0 = \frac{a}{2\hbar}\sqrt{2mV_0}$; парна једначина постаје $\tan z = \sqrt{z_0^2-z^2}/z$. Лева страна расте од $0$, десна опада од $+\infty$, па се увек секу тачно једном: **свака 1D правоугаона јама, ма колико плитка, има везано стање**. Пребројавање пресека даје укупно $\lceil 2z_0/\pi\rceil$ везаних стања. У 3D ово не важи (§8.3).
+Овде је $k$ таласни број унутар јаме, а $K$ брзина опадања $e^{-K\lvert x\rvert}$ изван ње. *Провера на примеру*: ставимо $z = ak/2$ и $z_0 = \frac{a}{2\hbar}\sqrt{2mV_0}$; парна једначина постаје $\tan z = \sqrt{z_0^2-z^2}/z$. Лева страна расте од $0$, десна опада од $+\infty$, па се увек секу тачно једном: **свака 1D правоугаона јама, ма колико плитка, има везано стање**. Пребројавање пресека даје укупно $\lceil 2z_0/\pi\rceil$ везаних стања. У 3D ово не важи (§8.3). Lean проверава спајање за парно и за непарно решење (`QMSpectrum.well_even_matching`, `QMSpectrum.well_odd_matching`), релацију $k^2 + K^2 = 2mV_0/\hbar^2$ (`QMSpectrum.well_circle`), и, по теореми о међувредности, да $z\tan z = \sqrt{z_0^2 - z^2}$ има решење са $0 < z < \pi/2$ и $z < z_0$ за свако $z_0 > 0$ (`QMSpectrum.well_always_binds`); број $\lceil 2z_0/\pi\rceil$ није формализован.
 
 **Бесконачна кутија** $W = [0,L]^3$ са Дирихлеовим условима $\psi|_{\partial W} = 0$ (гранични случај $V_0\to\infty$ померене јаме $H+V_0$): **раздвајање променљивих**, $\psi = \prod_j\psi_j(x_j)$, цепа ПДЈ на три 1D проблема и даје
 
@@ -955,7 +955,7 @@ $$\psi_n(x) = \prod_{j=1}^3\sin\frac{\pi n_jx_j}{L},\qquad E_n = \frac{\hbar^2\p
 
 $$E_n = \frac{2\pi^2\hbar^2}{mL^2}\sum_{j=1}^3 n_j^2, \qquad n_j = 0,1,2,\dots,$$
 
-са константном функцијом као недегенерисаним основним стањем енергије $0$. У поређењу са кутијом, размак између нивоа је већи, а дегенерација виша.
+са константном функцијом као недегенерисаним основним стањем енергије $0$. У поређењу са кутијом, размак између нивоа је већи, а дегенерација виша. Lean проверава једнодимензионе чиниоце: $\sin(n\pi x/L)$ се анулира у $0$ и $L$ и има енергију $\frac{\hbar^2\pi^2n^2}{2mL^2}$ (`QMSpectrum.box_mode`), док је $\cos(2\pi nx/L)$ $L$-периодична са четири пута већом енергијом (`QMSpectrum.torus_mode`, `QMSpectrum.torus_four_box`); а $n_1^2+n_2^2+n_3^2 = 3$ важи само за $(1,1,1)$, док $n_1^2+n_2^2+n_3^2 = 6$ има три решења (`QMSpectrum.box_ground_unique`, `QMSpectrum.box_first_excited`).
 
 ### В. Сферна симетрија и атом водоника
 
@@ -967,13 +967,13 @@ $$-\hbar^2\Delta = -\hbar^2\Delta_r + \frac{L^2}{r^2}, \qquad \Delta_r = \frac{\
 
 $$\Big(\frac{\hbar^2}{2m}\Big[-\Delta_r + \frac{l(l+1)}{r^2}\Big] + V(r)\Big)R = ER,$$
 
-у којој $\frac{\hbar^2l(l+1)}{2mr^2}$ делује као одбојна **центрифугална баријера**.
+у којој $\frac{\hbar^2l(l+1)}{2mr^2}$ делује као одбојна **центрифугална баријера**. Lean проверава да степен $R = r^l$ решава $r^2R'' + 2rR' = l(l+1)R$, равнотежу радијалних извода и баријере близу координатног почетка (`QMSpectrum.centrifugal_power`).
 
 **Водонику сличан атом** (језгро наелектрисања $Ze$ фиксирано у координатном почетку):
 
 $$H = -\frac{\hbar^2}{2m}\Delta - \frac{e^2Z}{\lvert x\rvert}, \qquad E_n = -\frac{me^4Z^2}{2\hbar^2}\,\frac{1}{n^2}, \qquad n = 1,2,3,\dots$$
 
-По теор. 6.16 (проширеној на Кулонов случај), $\sigma_{ess}(H) = [0,\infty)$. **Метода степених редова** за радијалну ОДЈ (издвојимо понашање $\rho^l$ у $0$ и $e^{-\rho/2}$ у бесконачности, па захтевамо да се преостали ред прекине) показује да квадратно интеграбилна решења постоје само када је $n := \frac{e^2Z}{\hbar}\sqrt{\frac{m}{-2E}}$ цео број $\ge l+1$, при чему је $R_{nl}(r) = \rho^le^{-\rho/2}F_{nl}(\rho)$, $\rho = \frac{2me^2Z}{n\hbar^2}\,r$, а $F_{nl}$ полином.
+По теор. 6.16 (проширеној на Кулонов случај), $\sigma_{ess}(H) = [0,\infty)$. **Метода степених редова** за радијалну ОДЈ (издвојимо понашање $\rho^l$ у $0$ и $e^{-\rho/2}$ у бесконачности, па захтевамо да се преостали ред прекине) показује да квадратно интеграбилна решења постоје само када је $n := \frac{e^2Z}{\hbar}\sqrt{\frac{m}{-2E}}$ цео број $\ge l+1$, при чему је $R_{nl}(r) = \rho^le^{-\rho/2}F_{nl}(\rho)$, $\rho = \frac{2me^2Z}{n\hbar^2}\,r$, а $F_{nl}$ полином. Lean диференцирањем проверава три решења: $e^{-\mu r}$ са $\mu = me^2Z/\hbar^2$ решава радијалну једначину за $l = 0$ и $E = -\frac{me^4Z^2}{2\hbar^2}$ (`QMSpectrum.hydrogen_ground`), а у јединицама $\hbar = m = e = Z = 1$ функције $(2-r)e^{-r/2}$ ($l = 0$) и $re^{-r/2}$ ($l = 1$) решавају је за $E = -\frac18$ (`QMSpectrum.hydrogen_2s`, `QMSpectrum.hydrogen_2p`); решавање дефиниције броја $n$ по $E$ даје формулу за нивое (`QMSpectrum.hydrogen_level`), а $\sum_{l=0}^{n-1}(2l+1) = n^2$ (`QMSpectrum.hydrogen_degeneracy`). Прекидање степеног реда није формализовано.
 
 > 📌 **Индекс параметара**:
 > * $n$: главни квантни број; $l = 0,\dots,n-1$; $m_l = -l,\dots,l$ (индекс у $Y_l^{m_l}$)
@@ -981,7 +981,7 @@ $$H = -\frac{\hbar^2}{2m}\Delta - \frac{e^2Z}{\lvert x\rvert}, \qquad E_n = -\fr
 > * $\frac{me^4}{2\hbar^2}\approx 13.6\ \text{eV}$: Ридбергова (Rydberg) енергија, енергија јонизације водоника ($Z = 1$)
 > * $E_n\to0$: бесконачно много везаних стања која се нагомилавају на дну есенцијалног спектра
 
-Разлике $E_{n_i}-E_{n_f} = R\big(\frac{1}{n_f^2}-\frac{1}{n_i^2}\big)$ репродукују предквантну **Балмер–Ридбергову (Balmer–Rydberg) формулу** за спектралне линије. Дегенерација по $l$ својствена је потенцијалу $1/r$ (скривена симетрија коју генерише Рунге–Ленцов (Runge–Lenz) вектор); релативистички и спин–орбитни ефекти је делимично уклањају и стварају **фину структуру** на [страници о спин–орбитној спрези](spin_orbit_coupling.html). Бесконачно тешко језгро замењује се правим проблемом два тела у гл. 13.
+Разлике $E_{n_i}-E_{n_f} = R\big(\frac{1}{n_f^2}-\frac{1}{n_i^2}\big)$ репродукују предквантну **Балмер–Ридбергову (Balmer–Rydberg) формулу** за спектралне линије. Дегенерација по $l$ својствена је потенцијалу $1/r$ (скривена симетрија коју генерише Рунге–Ленцов (Runge–Lenz) вектор); релативистички и спин–орбитни ефекти је делимично уклањају и стварају **фину структуру** на [страници о спин–орбитној спрези](spin_orbit_coupling.html). Бесконачно тешко језгро замењује се правим проблемом два тела у гл. 13. Lean проверава алгебру разлика (`QMSpectrum.balmer`) и прву Балмерову линију, $\frac{1}{2^2}-\frac{1}{3^2} = \frac{5}{36}$ (`QMSpectrum.balmer_alpha`).
 
 ### Г. Хармонијски осцилатор
 
@@ -997,10 +997,10 @@ $$a_j = \frac{m\omega_jx_j + ip_j}{\sqrt{2m\hbar\omega_j}},\qquad a_j^* = \frac{
 > * $N_i = a_i^*a_i$: „оператор броја“, са сопственим вредностима $0,1,2,\dots$
 
 *Доказ*:
-1. **Позитивност**: $\langle\psi,N_i\psi\rangle = \lVert a_i\psi\rVert^2\ge0$, па је енергија најмање $\sum_i\frac12\hbar\omega_i$, са једнакошћу акко је $a_i\psi = 0$ за свако $i$.
-2. **Основно стање**: $a_i\psi = 0$ је ОДЈ првог реда $(m\omega_ix_i + \hbar\partial_{x_i})\psi = 0$, коју решава Гаусова функција $\psi_0(x) = \prod_i\big(\frac{m\omega_i}{\pi\hbar}\big)^{1/4}e^{-m\omega_ix_i^2/2\hbar}$.
+1. **Позитивност**: $\langle\psi,N_i\psi\rangle = \lVert a_i\psi\rVert^2\ge0$, па је енергија најмање $\sum_i\frac12\hbar\omega_i$, са једнакошћу акко је $a_i\psi = 0$ за свако $i$. У Lean-у: у свакој комплексној алгебри са $[x,p] = i\hbar$ важи $(m\omega x - ip)(m\omega x + ip) = m^2\omega^2x^2 + p^2 - m\omega\hbar$, што је факторизација оператора $H_{ho}$ у једном правцу (`QMSpectrum.oscillator_factorization`); ако је $a^*$ формално адјунгован оператору $a$ на простору са скаларним производом, онда је $\langle\psi, a^*a\psi\rangle = \lVert a\psi\rVert^2$ и свака сопствена вредност оператора $a^*a$ је $\ge0$ (`QMSpectrum.number_expect`, `QMSpectrum.number_nonneg`); а сопствена вредност $\nu$ оператора $N$ даје енергију $\hbar\omega\big(\nu+\frac12\big)$ (`QMSpectrum.oscillator_level`).
+2. **Основно стање**: $a_i\psi = 0$ је ОДЈ првог реда $(m\omega_ix_i + \hbar\partial_{x_i})\psi = 0$, коју решава Гаусова функција $\psi_0(x) = \prod_i\big(\frac{m\omega_i}{\pi\hbar}\big)^{1/4}e^{-m\omega_ix_i^2/2\hbar}$. Lean диференцирањем проверава, у једној променљивој, да Гаусова функција задовољава ову једначину и једначину сопствених вредности са $E = \frac12\hbar\omega$ (`QMSpectrum.gaussian_annihilated`, `QMSpectrum.gaussian_ground`), и да њен квадрат има интеграл $1$ (`QMSpectrum.gaussian_normalized`).
 3. **Побуђена стања**: $N_ia_i^* = a_i^*(N_i+1)$, па сваки $a_i^*$ пење за један пречаг, а $\psi_n = \prod_i\frac{1}{\sqrt{n_i!}}(a_i^*)^{n_i}\psi_0$ је нормирана сопствена функција (теор. 7.7).
-4. **Ништа друго**: $N_ia_i = a_i(N_i-1)$, па би узастопно спуштање сопственог вектора учинило $N_i$ негативним, осим ако се ланац не заврши у $\psi_0$; ово намеће целобројне сопствене вредности и сопствене векторе пропорционалне са $\psi_n$.
+4. **Ништа друго**: $N_ia_i = a_i(N_i-1)$, па би узастопно спуштање сопственог вектора учинило $N_i$ негативним, осим ако се ланац не заврши у $\psi_0$; ово намеће целобројне сопствене вредности и сопствене векторе пропорционалне са $\psi_n$. Lean доказује ову алгебру: у сваком прстену из $[a,a^*] = 1$ следи $Na^* = a^*(N+1)$ и $Na = a(N-1)$ (`QMSpectrum.number_raise`, `QMSpectrum.number_lower`), одатле померања сопственог вектора (`QMSpectrum.raise_eigen`, `QMSpectrum.lower_eigen`) и $\lVert a^*\psi\rVert^2 = \lVert a\psi\rVert^2 + \lVert\psi\rVert^2$ (`QMSpectrum.raise_norm`); а на сваком комплексном простору са скаларним производом на коме је $a^*$ формално адјунгован оператору $a$, свака сопствена вредност оператора $N$ је природан број (`QMSpectrum.number_spectrum_nat`). Прва два побуђена стања проверена су као функције: $x\,e^{-m\omega x^2/2\hbar}$ има $E = \frac32\hbar\omega$ (`QMSpectrum.hermite_one`), а за $\hbar = m = \omega = 1$ функција $(2x^2-1)e^{-x^2/2}$ има $E = \frac52$ (`QMSpectrum.hermite_two`). Потпуност система $\psi_n$ није формализована.
 
 > 🎯 **Зашто је ово занимљиво математичару**: функције $\psi_n$ чине ортонормирану базу, чиме се $L^2(\mathbb{R}^r)$ идентификује са **бозонским Фоковим (Fock) простором** (напомена 7.8), клицом друге квантизације ([лекција](qm_mean_field_fock.html)). **Репрезентација основног стања**, конјугација позитивним основним стањем $f\mapsto\psi_0^{-1}f$, пресликава $H_{ho}-E_0$ у диференцијални оператор на $L^2(\psi_0^2\,dx)$ који (за $\hbar = 1$, $2m = 1$) генерише **Орнстајн–Уленбеков (Ornstein–Uhlenbeck) процес** из теорије вероватноће (напомена 7.9).
 
@@ -1020,7 +1020,7 @@ $$\sigma(H_A) = \Big\{\hbar\omega_b\Big(n+\frac12\Big) \ \Big\vert\ n = 0,1,2,\d
 
 1. **Оператори лествице**: са $\nabla_A = \nabla - \frac{ie}{\hbar}A$ ставимо $\alpha = \hbar[(\nabla_A)_1 + i(\nabla_A)_2]$. Тада је $[\alpha,\alpha^*] = 2e\hbar b$ (комутатор *јесте* кривина $\operatorname{curl}A$) и $H_A = \frac{1}{2m}(\alpha^*\alpha + e\hbar b)$, прерушени осцилатор.
 2. **Холоморфне функције**: у симетричној калибрацији $A = \frac b2(-x_2,x_1)$, са $z = x_1+ix_2$ и $\bar\partial = \frac12(\partial_1+i\partial_2)$, добија се $\alpha = 2\hbar\bar\partial + \frac{be}{2}z$, и $\alpha\psi = 0$ акко је $e^{be\lvert z\rvert^2/4\hbar}\psi$ холоморфна.
-3. **Делимична Фуријеова трансформација**: у Ландауовој калибрацији $A = b(-x_2,0)$, Фуријеова трансформација по $x_1$ даје $\frac{1}{2m}p_2^2 + \frac{m\omega_b^2}{2}\big(x_2 + \frac{k_1}{eb}\big)^2$, осцилатор по $x_2$ чији је центар $-k_1/eb$ слободан параметар, што је извор бесконачне дегенерације.
+3. **Делимична Фуријеова трансформација**: у Ландауовој калибрацији $A = b(-x_2,0)$, Фуријеова трансформација по $x_1$ даје $\frac{1}{2m}p_2^2 + \frac{m\omega_b^2}{2}\big(x_2 + \frac{k_1}{eb}\big)^2$, осцилатор по $x_2$ чији је центар $-k_1/eb$ слободан параметар, што је извор бесконачне дегенерације. Lean проверава алгебру три методе: ако је $[\alpha,\alpha^*] = 2e\hbar b$ и $H_A = \frac{1}{2m}(\alpha^*\alpha + e\hbar b)$, онда $\alpha\psi = 0$ даје енергију $\frac12\hbar\omega_b$, а $\alpha^*$ подиже енергију за $\hbar\omega_b$ (`QMSpectrum.landau_ground`, `QMSpectrum.landau_shift`); функцију $e^{-be\lvert z\rvert^2/4\hbar}$ поништава $\hbar(\partial_1+i\partial_2) + \frac{be}{2}z$, а $(\partial_1+i\partial_2)z^k = 0$ за $k\ge1$ (`QMSpectrum.lll_gaussian`, `QMSpectrum.lll_monomial`); и $\frac{1}{2m}(k_1+ebx_2)^2 = \frac{m\omega_b^2}{2}\big(x_2+\frac{k_1}{eb}\big)^2$ (`QMSpectrum.landau_gauge_square`). Бесконачна вишеструкост није формализована.
 
 Метода 2 идентификује **најнижи Ландауов ниво** са простором холоморфних функција:
 
@@ -1028,7 +1028,7 @@ $$V_0 = \Big\{f(z)\,e^{-\lvert z\rvert^2/4\ell^2} \ :\ \bar\partial f = 0,\ f(z)
 
 Да би добила базу, књига користи **други пар оператора лествице** $\beta = 2\hbar\partial + \frac{be}{2}\bar z$, $\beta^* = -2\hbar\bar\partial + \frac{be}{2}z$, који комутира са $\alpha,\alpha^*$ и зато се креће *унутар* сваког нивоа: $(\beta^*)^k\psi_0\propto z^k\psi_0$. Функције $z^k e^{-\lvert z\rvert^2/4\ell^2}$, $k = 0,1,2,\dots$, чине ортогоналну базу простора $V_0$ и сопствене су функције оператора $L_3$ са сопственом вредношћу $\hbar k$; виши нивои су $V_n = (\alpha^*)^nV_0$. Овде је $\ell$ **магнетна дужина**.
 
-> 💡 **Интуиција**: Ландауови нивои су сопствене вредности, а ипак леже у **есенцијалном** спектру јер им је вишеструкост бесконачна. Сваки ниво садржи по једно стање по квантуму флукса, тј. $\frac{eb}{2\pi\hbar}$ стања по јединици површине, што је бројање у основи квантног Холовог (Hall) ефекта.
+> 💡 **Интуиција**: Ландауови нивои су сопствене вредности, а ипак леже у **есенцијалном** спектру јер им је вишеструкост бесконачна. Сваки ниво садржи по једно стање по квантуму флукса, тј. $\frac{eb}{2\pi\hbar}$ стања по јединици површине, што је бројање у основи квантног Холовог (Hall) ефекта. Симболима, $\frac{eb}{2\pi\hbar} = \frac{1}{2\pi\ell^2} = \frac{b}{\Phi_0}$ са квантом флукса $\Phi_0 = \frac{2\pi\hbar}{e}$ из §2.Ђ (`QMSpectrum.landau_density`).
 
 ### Ђ. Топологија ступа на сцену: флукс на торусу и Ахаронов–Бомов ефекат
 
@@ -1036,7 +1036,7 @@ $$V_0 = \Big\{f(z)\,e^{-\lvert z\rvert^2/4\ell^2} \ :\ \bar\partial f = 0,\ f(z)
 
 $$E_n(A) = \frac{1}{2m}\sum_{j=1}^2\Big(\frac{2\pi\hbar}{L_j}\Big)^2\Big(n_j - \frac{\Phi_j}{\Phi_0}\Big)^2,\qquad n_j\in\mathbb{Z},\qquad \Phi_j = A_jL_j,\qquad \Phi_0 = \frac{2\pi\hbar}{e}.$$
 
-Сопствене функције су и даље равни таласи $e^{2\pi i(n_1x_1/L_1+n_2x_2/L_2)}$, али је сваки импулс померен за $eA$. Калибрациона трансформација $e^{ieA\cdot x/\hbar}$ која уклања $A$ на $\mathbb{R}^2$ није периодична, па није дозвољена на торусу. Преживљавају **флуксеви** $\Phi_j = \oint_{\gamma_j}A$ око две неконтрактибилне петље $\gamma_j$ торуса, и они су битни само по модулу **квантума флукса** $\Phi_0$. Геометријски, $A$ је **равна конексија** на линијском раслојењу, а $e^{2\pi i\Phi_j/\Phi_0}$ су њене **холономије** (напомена 7.21).
+Сопствене функције су и даље равни таласи $e^{2\pi i(n_1x_1/L_1+n_2x_2/L_2)}$, али је сваки импулс померен за $eA$. Калибрациона трансформација $e^{ieA\cdot x/\hbar}$ која уклања $A$ на $\mathbb{R}^2$ није периодична, па није дозвољена на торусу. Преживљавају **флуксеви** $\Phi_j = \oint_{\gamma_j}A$ око две неконтрактибилне петље $\gamma_j$ торуса, и они су битни само по модулу **квантума флукса** $\Phi_0$. Геометријски, $A$ је **равна конексија** на линијском раслојењу, а $e^{2\pi i\Phi_j/\Phi_0}$ су њене **холономије** (напомена 7.21). У једној променљивој Lean проверава да је $e^{2\pi inx/L}$ сопствена функција оператора $-i\hbar\,\frac{d}{dx} - eA$ са сопственом вредношћу $\frac{2\pi\hbar n}{L} - eA$ (`QMSpectrum.plane_wave_momentum`), да је квадрат те сопствене вредности подељен са $2m$ сабирак у $E_n(A)$ (`QMSpectrum.torus_flux_level`), да $\Phi\to\Phi+\Phi_0$ само преименује $n\to n+1$ (`QMSpectrum.torus_flux_periodic`), и да је $e^{ieAx/\hbar}$ $L$-периодична тачно када је $AL$ целобројни умножак од $\Phi_0$ (`QMSpectrum.gauge_periodic_iff`).
 
 **Ахаронов–Бом (§7.6).** У равни узмимо радијални потенцијал $U(\lvert x\rvert)$ и
 
@@ -1048,7 +1048,7 @@ $$H_\alpha = \bigoplus_{\ell\in\mathbb{Z}}H_{\alpha,\ell},\qquad H_{\alpha,\ell}
 
 **Флукс помера ефективни момент импулса са $\ell$ на $\ell-\alpha$.** Отуда сопствене вредности (и подаци расејања) зависе од $\alpha$, иако је $B = 0$ свуда где честица може да буде. Зависност је **периодична**: $H_{\alpha+1}$ је унитарно еквивалентан са $H_\alpha$ (преименовање $\ell\to\ell+1$, тј. множење са $e^{i\theta}$), док се између тога сопствене вредности непрекидно померају, што се назива **спектрални ток**. Са више танких флуксева, $\alpha = (\alpha_1,\dots,\alpha_r)$ природно живи на торусу $\mathbb{T}^r = \mathbb{R}^r/\mathbb{Z}^r$.
 
-> 🎯 **Зашто је ово занимљиво математичару**: $\mathbb{R}^2\setminus\{0\}$ није просто повезан, па $A$ без ротора не мора бити градијент (де Рамова (de Rham) кохомологија на делу). Такви *тополошки векторски потенцијали* су равне конексије са опсервабилном холономијом $e^{ie\oint A/\hbar} = e^{2\pi i\alpha}$. Упоредите са [Гаус–Бонеом](gauss_bonnet.html) (Gauss–Bonnet): тамо паралелни пренос дуж петље ротира тангентни вектор за обухваћени интеграл Гаусове кривине; овде пренос дуж петље множи таласну функцију фазом $e^{ie\Phi/\hbar}$, где је $\Phi$ обухваћени магнетни флукс (интеграл кривине конексије $A$). Оба су „холономија = интеграл кривине“ преко Стоксове (Stokes) теореме ([ослонац](manifolds_differential_forms.html#rp-stokes)). Адијабатска верзија исте идеје је Беријева (Berry) фаза ([лекција](qm_born_oppenheimer_berry.html)).
+> 🎯 **Зашто је ово занимљиво математичару**: $\mathbb{R}^2\setminus\{0\}$ није просто повезан, па $A$ без ротора не мора бити градијент (де Рамова (de Rham) кохомологија на делу). Такви *тополошки векторски потенцијали* су равне конексије са опсервабилном холономијом $e^{ie\oint A/\hbar} = e^{2\pi i\alpha}$. Упоредите са [Гаус–Бонеом](gauss_bonnet.html) (Gauss–Bonnet): тамо паралелни пренос дуж петље ротира тангентни вектор за обухваћени интеграл Гаусове кривине; овде пренос дуж петље множи таласну функцију фазом $e^{ie\Phi/\hbar}$, где је $\Phi$ обухваћени магнетни флукс (интеграл кривине конексије $A$). Оба су „холономија = интеграл кривине“ преко Стоксове (Stokes) теореме ([ослонац](manifolds_differential_forms.html#rp-stokes)). Адијабатска верзија исте идеје је Беријева (Berry) фаза ([лекција](qm_born_oppenheimer_berry.html)). Lean проверава два рачуна за потенцијал соленоида: $\partial_1A_2 = \partial_2A_1$ изван координатног почетка (`QMSpectrum.ab_curl_zero`), и циркулацију $\alpha\Phi_0$ дуж кружнице било ког полупречника (`QMSpectrum.ab_flux`).
 
 ### Е. Линеаризовани Гинзбург–Ландау: Абрикосовљеве решетке
 
@@ -1073,7 +1073,7 @@ $$b\,\lvert\Omega\rvert = \int_\Omega\operatorname{curl}A = \oint_{\partial\Omeg
 
 $$\Theta(z+1) = \Theta(z),\qquad \Theta(z+\tau) = e^{-2\pi inz}e^{-i\pi n\tau}\,\Theta(z).$$
 
-Први услов даје Фуријеов ред $\Theta = \sum_kc_ke^{2\pi ikz}$, а други даје рекурзију $c_{k+n} = e^{i\pi n\tau}e^{2\pi ik\tau}c_k$. Дакле, $c_0,\dots,c_{n-1}$ су слободни, а решења чине $n$-димензиони простор **тета-функција**. За $n = 1$ ово је Абрикосовљево оригинално решење за решетку вртлога (у водећем реду).
+Први услов даје Фуријеов ред $\Theta = \sum_kc_ke^{2\pi ikz}$, а други даје рекурзију $c_{k+n} = e^{i\pi n\tau}e^{2\pi ik\tau}c_k$. Дакле, $c_0,\dots,c_{n-1}$ су слободни, а решења чине $n$-димензиони простор **тета-функција**. За $n = 1$ ово је Абрикосовљево оригинално решење за решетку вртлога (у водећем реду). Lean проверава нивое $(2k+1)b$ у овим јединицама (`QMSpectrum.gl_levels`), рекурзију члан по члан (`QMSpectrum.theta_term`), и за $n = 1$ да Јакобијева тета-функција из Mathlib-а $\sum_k e^{2\pi ikz + i\pi k^2\tau}$ задовољава оба услова (`QMSpectrum.abrikosov_theta`). Број решења за опште $n$ није формализован.
 
 > 🎯 **Зашто је ово занимљиво математичару**: калибрационо периодичне функције су сечења линијског раслојења над торусом $\mathbb{C}/\mathcal{L}$, а цео број флукса $n$ је његов степен (први Чернов (Chern) број). „Тачно $n$ решења“ поклапа се са Риман–Роховим (Riemann–Roch) бројањем холоморфних сечења линијског раслојења степена $n$ на елиптичкој кривој. Класификацију коцикала $g_s$ (§7.9) књига приписује А. Веју (A. Weil) и Р. Ганингу (R. Gunning).
 
@@ -1093,7 +1093,7 @@ $$H_{igas} = \sum_{j=1}^N\Big(-\frac{\hbar^2}{2m}\Delta_{x_j} + U(x_j)\Big),$$
 
 $$E^{(N)}_{igas}\ \sim\ -Z^2\sum_{k\le K}k^2\cdot\frac{1}{k^2} = -Z^2K\ \sim\ -Z^2N^{1/3}.$$
 
-За неутралан атом ($N = Z$) ово је реда $-Z^{7/3}$ уместо „бозонског“ $-Z^3$: **Паулијев принцип чини материју далеко слабије везаном**, а $Z^{7/3}$ је тачан ред за велико $Z$ (Томас–Фермијев (Thomas–Fermi) закон). Реалистичне оцене задржавају одбијање кроз средње поље и захтевају Либ–Тирингове (Lieb–Thirring) неједнакости.
+За неутралан атом ($N = Z$) ово је реда $-Z^{7/3}$ уместо „бозонског“ $-Z^3$: **Паулијев принцип чини материју далеко слабије везаном**, а $Z^{7/3}$ је тачан ред за велико $Z$ (Томас–Фермијев (Thomas–Fermi) закон). Реалистичне оцене задржавају одбијање кроз средње поље и захтевају Либ–Тирингове (Lieb–Thirring) неједнакости. Lean проверава пребројавање: $K^3\le 3\sum_{k\le K}k^2\le (K+1)^3$ (`QMSpectrum.shell_count`, `QMSpectrum.shell_bracket`), $\sum_{k\le K}k^2\cdot\frac{1}{k^2} = K$ (`QMSpectrum.shell_energy`), $Z^2\cdot Z^{1/3} = Z^{7/3}\le Z^3$ за $Z\ge1$ (`QMSpectrum.thomas_fermi_power`), и, за растуће нивое, $\sum_{j=1}^Ne_j\ge Ne_1$ (`QMSpectrum.fermi_above_bose`).
 
 > 🔗 **Додирне тачке са математиком**: раздвајање променљивих и Штурм–Лиувилове (Sturm–Liouville) ОДЈ; специјалне функције (сферни хармоници, Лежандрове функције, Гаусове функције, тета-функције); Лијеве алгебарске методе лествице; комплексна анализа (холоморфне функције, Фуријеови редови целих функција); теорија калибрационих поља, конексије и холономија; топологија простора који нису просто повезани; линијска раслојења и Чернови бројеви; тензорски производи и симетрични/антисиметрични потпростори; стохастички процеси (Орнстајн–Уленбек).
 
@@ -1117,7 +1117,7 @@ $$\inf_{\psi\in D(H),\ \lVert\psi\rVert = 1}\langle\psi,H\psi\rangle = \inf\sigm
 > * $\langle\psi,H\psi\rangle$: очекивана вредност (средња вредност) енергије у стању $\psi$; за $\lVert\psi\rVert = 1$ то је Рејлијев (Rayleigh) количник из линеарне алгебре
 > * $\inf\sigma(H)$: енергија основног стања ако је она сопствена вредност; иначе дно континуума
 
-*Идеје доказа*: (теор. 8.2) $\sigma(H)\subset[a,\infty)$ повлачи $H\ge a$, најпре за ограничено $H$ преко **Нојмановог (Neumann) реда** $(H+b)^{-1} = b^{-1}\sum_{j\ge0}(-H/b)^j$ (позитиван за $b>2\lVert H\rVert$) и идентитета $(H+c)^{-1} = (H+b)^{-1} + \int_c^b(H+\lambda)^{-2}d\lambda$, а затим за неограничено $H$ применом овога на резолвенту. (теор. 8.3) Обрнуто, ако је $z<\mu := \inf\langle\psi,H\psi\rangle$, развијање израза $\lVert(H-z)\psi\rVert^2$ даје $\lVert(H-z)\psi\rVert\ge(\mu-z)\lVert\psi\rVert$, па је $H-z$ инвертибилан. Условни минимизатор задовољава Ојлер–Лагранжеву (Euler–Lagrange) једначину $H\psi = \lambda\psi$, где је $\lambda$ Лагранжев множилац услова $\lVert\psi\rVert = 1$.
+*Идеје доказа*: (теор. 8.2) $\sigma(H)\subset[a,\infty)$ повлачи $H\ge a$, најпре за ограничено $H$ преко **Нојмановог (Neumann) реда** $(H+b)^{-1} = b^{-1}\sum_{j\ge0}(-H/b)^j$ (позитиван за $b>2\lVert H\rVert$) и идентитета $(H+c)^{-1} = (H+b)^{-1} + \int_c^b(H+\lambda)^{-2}d\lambda$, а затим за неограничено $H$ применом овога на резолвенту. (теор. 8.3) Обрнуто, ако је $z<\mu := \inf\langle\psi,H\psi\rangle$, развијање израза $\lVert(H-z)\psi\rVert^2$ даје $\lVert(H-z)\psi\rVert\ge(\mu-z)\lVert\psi\rVert$, па је $H-z$ инвертибилан. Условни минимизатор задовољава Ојлер–Лагранжеву (Euler–Lagrange) једначину $H\psi = \lambda\psi$, где је $\lambda$ Лагранжев множилац услова $\lVert\psi\rVert = 1$. У коначној димензији Lean има обе половине и минимизатор: ако су све сопствене вредности симетричног оператора $T$ $\ge\mu$, онда је $\langle x,Tx\rangle\ge\mu\lVert x\rVert^2$ (`QMSpectrum.ritz_spectral`); обрнуто, на сваком простору са скаларним производом таква граница приморава сваку сопствену вредност да буде $\ge\mu$ и даје $\lVert(T-z)\psi\rVert\ge(\mu-z)\lVert\psi\rVert$ (`QMSpectrum.rayleigh_eigen`, `QMSpectrum.ritz_eigen_lower`, `QMSpectrum.coercive_lower_bound`, `QMSpectrum.no_eigenvalue_below`); а инфимум Рејлијевог количника је сопствена вредност, што је теорема из Mathlib-а (`QMSpectrum.ritz_finite`). За неограничено $H$ теорема није формализована.
 
 ### В. Решен пример: водоник помоћу пробне функције
 
@@ -1125,7 +1125,7 @@ $$\inf_{\psi\in D(H),\ \lVert\psi\rVert = 1}\langle\psi,H\psi\rangle = \inf\sigm
 
 $$\langle\psi_\mu,H\psi_\mu\rangle = \frac{\hbar^2}{2m}\mu^2 - e^2\mu, \qquad \min_{\mu>0}\langle\psi_\mu,H\psi_\mu\rangle = -\frac{me^4}{2\hbar^2}\quad\Big(\mu_* = \frac{me^2}{\hbar^2}\Big).$$
 
-Кинетичка енергија расте као $\mu^2$ када се стање сабија, Кулонова енергија опада као $-e^2\mu$, а тачка равнотеже $\mu_*$ је реципрочни Боров (Bohr) радијус. Пошто је $-\frac{me^4}{2\hbar^2}<0 = \inf\sigma_{ess}(H)$, водоник има везано стање са $\lambda_1\le-\frac{me^4}{2\hbar^2}$. У комбинацији са границом из принципа неодређености $\lambda_1 > -\frac{2me^4}{\hbar^2}$ из гл. 5 ([лекција](qm_foundations.html)), ово одређује енергију основног стања до на фактор 4. Заправо, ова пробна функција је тачно основно стање, па је горња граница једнакост.
+Кинетичка енергија расте као $\mu^2$ када се стање сабија, Кулонова енергија опада као $-e^2\mu$, а тачка равнотеже $\mu_*$ је реципрочни Боров (Bohr) радијус. Пошто је $-\frac{me^4}{2\hbar^2}<0 = \inf\sigma_{ess}(H)$, водоник има везано стање са $\lambda_1\le-\frac{me^4}{2\hbar^2}$. У комбинацији са границом из принципа неодређености $\lambda_1 > -\frac{2me^4}{\hbar^2}$ из гл. 5 ([лекција](qm_foundations.html)), ово одређује енергију основног стања до на фактор 4. Заправо, ова пробна функција је тачно основно стање, па је горња граница једнакост. Lean проверава сваки број овог примера: два интеграла (`QMSpectrum.trial_integral_two`, `QMSpectrum.trial_integral_one`), нормирање и две енергије као радијалне интеграле (`QMSpectrum.trial_expectation`), минимум $-\frac{me^4}{2\hbar^2}$ у $\mu_*$ (`QMSpectrum.trial_energy_min`), чинилац $4$ (`QMSpectrum.ground_bracket`), и да $e^{-\mu_*r}$ решава радијалну једначину са овом енергијом (`QMSpectrum.hydrogen_ground`).
 
 ### Г. Минимакс принцип
 
@@ -1135,13 +1135,13 @@ $$\lambda_n = \inf_{\substack{X\subset D(H)\\ \dim X = n}}\ \ \max_{\substack{\p
 
 у том случају $\lambda_n$ је тачно $n$-та сопствена вредност (у растућем поретку).
 
-Речима: испитајте све $n$-димензионе потпросторе $X$, забележите најгору (највећу) енергију у сваком и узмите најбољи од тих најгорих случајева. *Провера на матрицама*: за симетричну матрицу $3\times3$ са сопственим вредностима $\lambda_1\le\lambda_2\le\lambda_3$, свака раван садржи јединични вектор ортогоналан на први сопствени вектор, на коме је Рејлијев количник $\ge\lambda_2$, а раван прва два сопствена вектора достиже тачно $\lambda_2$ (Курант–Фишерова (Courant–Fischer) теорема).
+Речима: испитајте све $n$-димензионе потпросторе $X$, забележите најгору (највећу) енергију у сваком и узмите најбољи од тих најгорих случајева. *Провера на матрицама*: за симетричну матрицу $3\times3$ са сопственим вредностима $\lambda_1\le\lambda_2\le\lambda_3$, свака раван садржи јединични вектор ортогоналан на први сопствени вектор, на коме је Рејлијев количник $\ge\lambda_2$, а раван прва два сопствена вектора достиже тачно $\lambda_2$ (Курант–Фишерова (Courant–Fischer) теорема). За дијагоналну матрицу Lean проверава обе половине: свака раван разапета са два независна вектора садржи ненула вектор са количником $\ge\lambda_2$, а на равни прва два сопствена вектора количник је $\le\lambda_2$ (`QMSpectrum.courant_fischer_diag`). Општа теорема о мин-максу није у Mathlib-у.
 
 *Идеја доказа (индукција)*: ограничимо $H$ на ортогонални комплемент првих $m-1$ сопствених вектора (инваријантни потпростор), тамо применимо Рицов принцип и приметимо да сваки $m$-димензиони $X$ садржи јединични вектор ортогоналан на тих $m-1$ сопствених вектора.
 
 Последице које се користе кроз целу књигу:
 * **Критеријум пробног простора**: ако неки $n$-димензиони $X$ има $\mu_n := \sup_{\psi\in X,\lVert\psi\rVert = 1}\langle\psi,H\psi\rangle<\inf\sigma_{ess}(H)$, онда $H$ тамо има бар $n$ сопствених вредности, и $\lambda_n\le\mu_n$.
-* **Монотоност**: $A\le B$ повлачи $\lambda_j(A)\le\lambda_j(B)$ (уз благ услов на домен).
+* **Монотоност**: $A\le B$ повлачи $\lambda_j(A)\le\lambda_j(B)$ (уз благ услов на домен). Lean проверава случај $j = 1$ за линеарна пресликавања на простору са скаларним производом: ако је $A\le B$ и $A\ge\alpha$, свака сопствена вредност оператора $B$ је $\ge\alpha$ (`QMSpectrum.ground_monotone`).
 * **Максимин облик**: $\lambda_n = \sup_{\dim X = n-1}\ \inf_{\psi\in X^\perp,\ \lVert\psi\rVert = 1}\langle\psi,H\psi\rangle$. Одштампана формула узима $\dim X = n$, што би дало $\lambda_{n+1}$, па је треба читати са $n-1$.
 * **Приближне сопствене вредности**: ако је $\lVert(A-\lambda)\psi\rVert\le\varepsilon\lVert\psi\rVert$ за самоадјунговано $A$, онда је $\sigma(A)\cap[\lambda-\varepsilon,\lambda+\varepsilon]\ne\emptyset$, јер је $\lVert(A-z)^{-1}\rVert\le1/\operatorname{dist}(z,\sigma(A))$.
 
@@ -1151,10 +1151,10 @@ $$\lambda_n = \inf_{\substack{X\subset D(H)\\ \dim X = n}}\ \ \max_{\substack{\p
 
 $$\int_{\mathbb{R}^d}\lvert\psi(x)\rvert^2\,e^{2\alpha\lvert x\rvert}\,dx<\infty\qquad\forall\,\alpha<\frac{\sqrt{2m\lvert E\rvert}}{\hbar}.$$
 
-Речима: везано стање опада бар као $e^{-\alpha\lvert x\rvert}$, и што дубље ниво лежи испод прага, то брже опада. (Књига наводи $\alpha<\sqrt{-E}$, тј. у јединицама са $\hbar^2/2m = 1$.) *Брза провера*: основно стање водоника $e^{-r/a_0}$, са $a_0 = \hbar^2/(me^2)$ и $E = -\frac{me^4}{2\hbar^2}$, има $\sqrt{2m\lvert E\rvert}/\hbar = 1/a_0$, па је теорема оштра. Хеуристика: тамо где је $V\approx0$, једначина $-\frac{\hbar^2}{2m}\psi'' = E\psi$ има решења $e^{\pm\sqrt{2m\lvert E\rvert}\,r/\hbar}$.
+Речима: везано стање опада бар као $e^{-\alpha\lvert x\rvert}$, и што дубље ниво лежи испод прага, то брже опада. (Књига наводи $\alpha<\sqrt{-E}$, тј. у јединицама са $\hbar^2/2m = 1$.) *Брза провера*: основно стање водоника $e^{-r/a_0}$, са $a_0 = \hbar^2/(me^2)$ и $E = -\frac{me^4}{2\hbar^2}$, има $\sqrt{2m\lvert E\rvert}/\hbar = 1/a_0$, па је теорема оштра. Хеуристика: тамо где је $V\approx0$, једначина $-\frac{\hbar^2}{2m}\psi'' = E\psi$ има решења $e^{\pm\sqrt{2m\lvert E\rvert}\,r/\hbar}$. Lean проверава да $e^{-\kappa r}$ са $\kappa = \sqrt{2m\lvert E\rvert}/\hbar$ решава ову једначину (`QMSpectrum.free_decay`), и да је $\kappa = 1/a_0$ за основну енергију водоника (`QMSpectrum.decay_rate_sharp`).
 
 *Метода: конјугација експоненцијалном тежином* (оцена Агмоновог (Agmon) типа):
-1. Конјугујмо: $H_f = e^fHe^{-f} = H - \frac{\hbar^2}{2m}\big(\lvert\nabla f\rvert^2 - \nabla f\cdot\nabla - \nabla\cdot\nabla f\big)$. Последња два члана чине антисамоадјунговани оператор, па испадају из $\operatorname{Re}\langle\phi,H_f\phi\rangle$.
+1. Конјугујмо: $H_f = e^fHe^{-f} = H - \frac{\hbar^2}{2m}\big(\lvert\nabla f\rvert^2 - \nabla f\cdot\nabla - \nabla\cdot\nabla f\big)$. Последња два члана чине антисамоадјунговани оператор, па испадају из $\operatorname{Re}\langle\phi,H_f\phi\rangle$. У једној променљивој Lean проверава формулу, $e^f\,(e^{-f}\phi)'' = \phi'' - (f''\phi + 2f'\phi') + f'^2\phi$ (`QMSpectrum.agmon_conjugation`).
 2. Далеко напољу $V$ је сићушно ($JHJ\ge-\epsilon J^2$ за одсецање $J$ са носачем у $\lvert x\rvert\ge R$), па је $\operatorname{Re}\langle J\Phi,(H_f-E)J\Phi\rangle\ge\delta\lVert J\Phi\rVert^2$ са $\delta = -E-\epsilon-\frac{\hbar^2}{2m}\sup\lvert\nabla f\rvert^2>0$ све док је $\lvert\nabla f\rvert\le\alpha$.
 3. $\Phi = e^f\psi$ решава $(H_f-E)J\Phi = [H_f,J]\Phi$, а комутатор живи тамо где је $\nabla J\ne0$, у ограниченој љусци. Ово униформно ограничава $\lVert J\Phi\rVert$, а пуштањем да $f$ расте до $\alpha\sqrt{1+\lvert x\rvert^2}$ добија се тврђење.
 
@@ -1166,19 +1166,19 @@ $$\int_{\mathbb{R}^d}\lvert\psi(x)\rvert^2\,e^{2\alpha\lvert x\rvert}\,dx<\infty
 
 $$i[H,A] = -\frac{\hbar^2}{m}\Delta - x\cdot\nabla V\ \ge\ -\frac{\hbar^2}{m}\Delta \qquad\Longrightarrow\qquad \langle\psi,i[H,A]\psi\rangle\ \ge\ \frac{\hbar^2}{m}\lVert\nabla\psi\rVert^2>0,$$
 
-што је контрадикција. Речима: дилатација сопственог стања не може да промени његову енергију у првом реду, а ипак за одбојни потенцијал свака дилатација ка споља строго снижава енергију. (Ставили смо $\frac{1}{2\hbar}$ у $A$ да би генерисао тачно ову групу дилатација; формула у књизи одговара случају $\hbar = 1$.)
+што је контрадикција. Речима: дилатација сопственог стања не може да промени његову енергију у првом реду, а ипак за одбојни потенцијал свака дилатација ка споља строго снижава енергију. (Ставили смо $\frac{1}{2\hbar}$ у $A$ да би генерисао тачно ову групу дилатација; формула у књизи одговара случају $\hbar = 1$.) Lean проверава делове у једној променљивој: $(x\psi')'' = x\psi''' + 2\psi''$ и $x(V\psi)' - V\,x\psi' = xV'\psi$, који дају комутатор (`QMSpectrum.dilation_commutator`); и облик са скалирањем за Кулонов потенцијал: ако је $s^2T + sW$ минимално у $s = 1$, онда је $2T + W = 0$ и енергија је $-T$ (`QMSpectrum.virial_coulomb`), што пробна функција из §3.В задовољава у $\mu_*$ (`QMSpectrum.virial_hydrogen`).
 
 **Бесконачно много: Кулон.** Метода: **дилатиране пробне функције са дисјунктним носачима**. За $V = -q/\lvert x\rvert$ ($q>0$) изаберимо глатку функцију $u$ јединичне норме са носачем у љусци $1<\lvert x\rvert<2$ и дилатирајмо је: $u_n(x) = n^{-3/2}u(x/n)$, $n = 1,2,4,8,\dots$ Оне имају дисјунктне носаче, па су ортонормиране са $\langle u_m,Hu_n\rangle = 0$ за $m\ne n$, а скалирање даје
 
 $$\langle u_n,Hu_n\rangle = \frac{1}{n^2}\,\frac{\hbar^2}{2m}\int\lvert\nabla u\rvert^2\,dy - \frac1n\,q\int\frac{\lvert u(y)\rvert^2}{\lvert y\rvert}\,dy\ <\ 0\qquad(n\gg1) .$$
 
-Кинетичка енергија се скалира као $n^{-2}$, а Кулонова као $n^{-1}$, па далеко од језгра побеђује потенцијал. Узимањем линеала све више функција $u_n$ и применом минимакс принципа добија се бесконачно много негативних сопствених вредности, без решавања било чега.
+Кинетичка енергија се скалира као $n^{-2}$, а Кулонова као $n^{-1}$, па далеко од језгра побеђује потенцијал. Узимањем линеала све више функција $u_n$ и применом минимакс принципа добија се бесконачно много негативних сопствених вредности, без решавања било чега. У бројевима: $\frac{T}{n^2} - \frac{qW}{n} < 0$ тачно када је $n > \frac{T}{qW}$ (`QMSpectrum.dilation_negative`), док је $\frac{T}{n^2} - \frac{W}{n^3} > 0$ за $n > \frac{W}{T}$ (`QMSpectrum.dilation_cube_positive`).
 
 **Гранични случај $\lvert x\rvert^{-2}$.** За $V = c\lvert x\rvert^{-\alpha}$ при великом $\lvert x\rvert$ исти тест показује: ако је $\alpha<2$ и $c<0$, постоји бесконачно много везаних стања. Праг $\alpha = 2$ потиче од **Хардијеве (Hardy) неједнакости** (принцип неодређености из гл. 5), неједнакости између квадратних форми на $L^2(\mathbb{R}^3)$:
 
 $$-\Delta\ \ge\ \frac{1}{4\lvert x\rvert^2},$$
 
-па кинетичка енергија доминира у бесконачности ако је $\alpha>2$, или ако је $\alpha = 2$ и $\frac{2m}{\hbar^2}c>-\frac14$.
+па кинетичка енергија доминира у бесконачности ако је $\alpha>2$, или ако је $\alpha = 2$ и $\frac{2m}{\hbar^2}c>-\frac14$. Lean проверава одакле долази константа: на степену $\psi = r^s$ радијални лапласијан даје $-\big(\psi'' + \frac2r\psi'\big) = -s(s+1)\,r^{-2}\psi$ (`QMSpectrum.hardy_power`), а $-s(s+1)\le\frac14$ са једнакошћу само за $s = -\frac12$ (`QMSpectrum.hardy_extremal`); сама Хардијева неједнакост није у Mathlib-у.
 
 **Коначно много за $\alpha>2$: Бирман–Швингеров (Birman–Schwinger) принцип.** Напишимо $V = -U$ са $U\ge0$. За $\lambda<0$ једначина за сопствене вредности може се инвертовати (хомогена Липман–Швингерова (Lippmann–Schwinger) једначина), а са $v = U^{1/2}\varphi$:
 
@@ -1192,9 +1192,9 @@ $$N_-(H) = \#\{m \mid \nu_m(0)>1\}\ \le\ \sum_m\nu_m(0)^2 = \operatorname{tr}K(0
 
 $$N_-(H)\ \le\ \Big(\frac{m}{2\pi\hbar^2}\Big)^2\iint_{\mathbb{R}^3\times\mathbb{R}^3}\frac{\lvert V(x)\rvert\,\lvert V(y)\rvert}{\lvert x-y\rvert^2}\,dx\,dy,$$
 
-која је коначна када је $V\sim\lvert x\rvert^{-\alpha}$ са $\alpha>2$.
+која је коначна када је $V\sim\lvert x\rvert^{-\alpha}$ са $\alpha>2$. За матрице Lean доказује еквиваленцију из Бирман–Швингеровог принципа у оба смера, са $U = W^2$ и $R = (H_0-\lambda)^{-1}$ (`QMSpectrum.birman_schwinger_matrix`, `QMSpectrum.birman_schwinger_converse`), и проверава да $u = e^{-\kappa r}/r$ решава $u'' + \frac2ru' = \kappa^2u$ за $r\ne0$, што је горње језгро изван дијагонале (`QMSpectrum.yukawa_kernel`).
 
-> ⚠️ **Честа забуна**: одштампани низ неједнакости (8.22) садржи квадратни корен, $\#\{\nu_m>1\}\le\big(\sum\nu_m^2\big)^{1/2}$, што не следи: $N$ сопствених вредности мало изнад $1$ дају $\sum\nu_m^2\approx N$, а не $N^2$. Исправна елементарна граница је $\#\{\nu_m>1\}\le\sum\nu_m^2$, као горе. Закључак (коначно много везаних стања за $\alpha>2$) остаје непромењен.
+> ⚠️ **Честа забуна**: одштампани низ неједнакости (8.22) садржи квадратни корен, $\#\{\nu_m>1\}\le\big(\sum\nu_m^2\big)^{1/2}$, што не следи: $N$ сопствених вредности мало изнад $1$ дају $\sum\nu_m^2\approx N$, а не $N^2$. Исправна елементарна граница је $\#\{\nu_m>1\}\le\sum\nu_m^2$, као горе. Закључак (коначно много везаних стања за $\alpha>2$) остаје непромењен. Lean доказује елементарну границу за сваку коначну фамилију (`QMSpectrum.birman_schwinger_count`), даје четири вредности $\nu_m = 1.1$ са $\big(\sum\nu_m^2\big)^{1/2} = 2.2 < 4$ против одштампане (`QMSpectrum.birman_schwinger_no_sqrt`), и изводи да уз $\sum\nu_m^2 < 1$ нема ниједног $\nu_m > 1$ (`QMSpectrum.no_bound_state_weak`).
 
 > 💡 **Интуиција**: довољно слаб потенцијал у 3D, са $\operatorname{tr}K(0)^2<1$, уопште **нема** везаних стања, за разлику од 1D, где је §7.1 показао да свака правоугаона јама везује. Димензија је битна.
 
@@ -1252,7 +1252,7 @@ $$\frac{\partial}{\partial t}S(k,t) = \frac{\lvert k\rvert^2}{2m} + V\Big(\frac{
 
 Слободна фаза коригује се потенцијалом израчунатим дуж класичне слободне путање $x = kt/m$. За Кулонов потенцијал је $V(kt/m)\propto1/t$, па корекција расте као $\log t$. Са овом модификацијом асимптотска потпуност поново важи; за $0<\mu\le\frac12$ модификатор је сложенији.
 
-> 💡 **Интуиција**: граница $\mu = 1$ одређена је тиме да ли је потенцијал који се осећа дуж праве слободне путање интеграбилан по времену: $\int^\infty\lvert V(kt/m)\rvert\,dt<\infty$ акко је $\mu>1$. Кулонов потенцијал даје $\int^\infty dt/t = \infty$, логаритамску дивергенцију.
+> 💡 **Интуиција**: граница $\mu = 1$ одређена је тиме да ли је потенцијал који се осећа дуж праве слободне путање интеграбилан по времену: $\int^\infty\lvert V(kt/m)\rvert\,dt<\infty$ акко је $\mu>1$. Кулонов потенцијал даје $\int^\infty dt/t = \infty$, логаритамску дивергенцију. У Lean-у, као тврђења из Mathlib-а под нашим именима: $t^{-\mu}$ је интеграбилна на $(1,\infty)$ тачно када је $\mu > 1$ (`QMSpectrum.short_range_iff`), $1/t$ није (`QMSpectrum.coulomb_not_integrable`), а $\int_1^T dt/t = \ln T\to\infty$ (`QMSpectrum.coulomb_phase_log`).
 
 ### Г. Кукова метода (теор. 9.2)
 
@@ -1266,7 +1266,7 @@ $$\Omega_t\varphi - \Omega_{t'}\varphi = i\int_{t'}^t e^{iHs}\,V\,e^{-iH_0s}\var
 
 $$\big\lvert(e^{-iH_0t/\hbar}\varphi)(x)\big\rvert\ \le\ \Big(\frac{2\pi\hbar\lvert t\rvert}{m}\Big)^{-3/2}\int_{\mathbb{R}^3}\lvert\varphi(y)\rvert\,dy .$$
 
-Слободни таласни пакет разлива се по запремини реда $t^3$, па његова висина опада као $t^{-3/2}$. Отуда је $\lVert Ve^{-iH_0s}\varphi\rVert\le C\,s^{-3/2}\lVert V\rVert_{L^2}\lVert\varphi\rVert_{L^1}$, што је интеграбилно. **Аргумент густине** завршава доказ: граница постоји на густом потпростору $L^1\cap L^2$, а пошто је $\lVert\Omega_t\rVert = 1$ униформно по $t$, она се продужава на цео $L^2$.
+Слободни таласни пакет разлива се по запремини реда $t^3$, па његова висина опада као $t^{-3/2}$. Отуда је $\lVert Ve^{-iH_0s}\varphi\rVert\le C\,s^{-3/2}\lVert V\rVert_{L^2}\lVert\varphi\rVert_{L^1}$, што је интеграбилно. **Аргумент густине** завршава доказ: граница постоји на густом потпростору $L^1\cap L^2$, а пошто је $\lVert\Omega_t\rVert = 1$ униформно по $t$, она се продужава на цео $L^2$. Lean проверава Куков идентитет у свакој Банаховој алгебри, то јест за ограничене $H$ и $H_0$: $\frac{d}{dt}\big(e^{tA}e^{tB}\big) = e^{tA}(A+B)\,e^{tB}$ и његов интегрални облик, који је за $A = iH$, $B = -iH_0$ горња формула (`QMSpectrum.cook_derivative`, `QMSpectrum.cook_integral`); и $\int_1^\infty s^{-3/2}\,ds = 2$ (`QMSpectrum.cook_integrable`). Дисперзивна оцена није формализована.
 
 ### Д. Потпуност за мале потенцијале (теор. 9.3)
 
@@ -1276,9 +1276,9 @@ $$\big\lvert(e^{-iH_0t/\hbar}\varphi)(x)\big\rvert\ \le\ \Big(\frac{2\pi\hbar\lv
 
 $$e^{-isH}\psi = e^{-isH_0}\psi - i\int_0^s e^{-i(s-\tau)H_0}\,V\,e^{-i\tau H}\psi\,d\tau .$$
 
-Она каже: права еволуција је слободна еволуција плус слободно простирање свега што је потенцијал у међувремену урадио.
+Она каже: права еволуција је слободна еволуција плус слободно простирање свега што је потенцијал у међувремену урадио. За ограничене $H_0$ и $V$ ово је идентитет из Кукове методе са $A = iH_0$, $B = -iH$, помножен слева са $e^{-isH_0}$; Lean проверава тај идентитет (`QMSpectrum.cook_integral`), не и множење.
 
-1. **Бутстреп за опадање**: мерите опадање у норми $\lVert f\rVert_{L^2+L^\infty} = \inf_{f = g+h}\big(\lVert g\rVert_{L^2}+\lVert h\rVert_{L^\infty}\big)$ и нека је $M(t) = \sup_{0\le s\le t}(1+s)^{3/2}\lVert e^{-isH}\psi\rVert_{L^2+L^\infty}$. Дисперзивна оцена и Хелдерова (Hölder) неједнакост дају $M(t)\le C\big[\lVert\psi\rVert_{L^1\cap L^2} + \lVert V\rVert_{L^1\cap L^\infty}M(t)\big]$. Ако је $C\lVert V\rVert_{L^1\cap L^\infty}\le\frac12$, последњи члан се може апсорбовати, па $M(t)$ остаје ограничено: *пуна* еволуција опада као $(1+\lvert t\rvert)^{-3/2}$, баш као слободна.
+1. **Бутстреп за опадање**: мерите опадање у норми $\lVert f\rVert_{L^2+L^\infty} = \inf_{f = g+h}\big(\lVert g\rVert_{L^2}+\lVert h\rVert_{L^\infty}\big)$ и нека је $M(t) = \sup_{0\le s\le t}(1+s)^{3/2}\lVert e^{-isH}\psi\rVert_{L^2+L^\infty}$. Дисперзивна оцена и Хелдерова (Hölder) неједнакост дају $M(t)\le C\big[\lVert\psi\rVert_{L^1\cap L^2} + \lVert V\rVert_{L^1\cap L^\infty}M(t)\big]$. Ако је $C\lVert V\rVert_{L^1\cap L^\infty}\le\frac12$, последњи члан се може апсорбовати, па $M(t)$ остаје ограничено: *пуна* еволуција опада као $(1+\lvert t\rvert)^{-3/2}$, баш као слободна. Корак апсорпције проверен је у Lean-у: $M\le C(a + vM)$ уз $M\ge0$ и $Cv\le\frac12$ даје $M\le 2Ca$ (`QMSpectrum.bootstrap`).
 2. **Кукова метода уназад**: $W(t) = e^{iH_0t}e^{-iHt}$ тада конвергира ка неком $W_\pm$, са $\Omega_\pm W_\pm = 1$; отуда је $\Omega_\pm$ сурјективан, тј. унитаран.
 
 > 🎯 **Зашто је ово занимљиво математичару**: ово је стандардни шаблон дисперзивних ПДЈ, који се користи и за нелинеарне Шредингерове и таласне једначине: Диамелова формула, дисперзивна оцена опадања и бутстреп који затвара неједнакост за $M(t)$. Претпоставка малености је оно што искључује везана стања; општа теорема за кратак домет, уз присутна везана стања, захтева много дубље алате (видети белешке о литератури у књизи).
@@ -1291,7 +1291,7 @@ $$e^{-isH}\psi = e^{-isH_0}\psi - i\int_0^s e^{-i(s-\tau)H_0}\,V\,e^{-i\tau H}\p
 
 $$\frac BA = \frac{\sqrt E-\sqrt{E-V_0}}{\sqrt E+\sqrt{E-V_0}},\qquad R(E) = \Big\lvert\frac BA\Big\rvert^2 = \frac{1}{V_0^2}\Big[2E-V_0-2\sqrt{E(E-V_0)}\Big]^2\ \approx\ 1-4\sqrt{\frac{E-V_0}{V_0}}\quad(E\downarrow V_0).$$
 
-$R(E)$ је **коефицијент рефлексије**, део долазећег таласа који се одбија назад. Тик изнад степенице скоро све се одбија, док би класична честица једноставно прешла преко степенице.
+$R(E)$ је **коефицијент рефлексије**, део долазећег таласа који се одбија назад. Тик изнад степенице скоро све се одбија, док би класична честица једноставно прешла преко степенице. Lean изводи степеницу из услова спајања, са таласним бројевима $k_0$ лево и $k_1$ десно: $\frac BA = \frac{k_0-k_1}{k_0+k_1}$ и пропуштену амплитуду $\frac{2k_0}{k_0+k_1}$ (`QMSpectrum.step_matching`), одржање флукса $R + T = 1$ са $T = \frac{k_1}{k_0}\big(\frac{2k_0}{k_0+k_1}\big)^2$ (`QMSpectrum.step_flux`), формулу за $R(E)$ и $R(V_0) = 1$ (`QMSpectrum.step_reflection`, `QMSpectrum.step_threshold`), а за $E < V_0$ количник $\frac{k_0-iK}{k_0+iK}$ модула $1$ (`QMSpectrum.step_evanescent`, `QMSpectrum.step_total_reflection`).
 
 **Правоугаона јама** (дубине $V_0$, ширине $a$) при енергији $E>0$, са таласом који долази слева:
 
@@ -1302,7 +1302,7 @@ $$C(E) = \Big[\cos(\bar ka) - i\,\frac{\bar k^2+k^2}{2\bar kk}\sin(\bar ka)\Big]
 > * $C(E)$: пропуштена амплитуда; $T(E)$: **коефицијент трансмисије**, са $0<T\le1$
 > * **резонанције**: $T = 1$ тачно када је $\sin(\bar ka) = 0$, тј. $E_n = -V_0 + \frac{n^2\pi^2\hbar^2}{2ma^2}>0$
 
-На резонанцији је јама потпуно провидна: у њу стаје цео број полуталасних дужина, а $E_n$ се поклапа са нивоом бесконачне јаме ширине $a$ мереним од дна $-V_0$. Резонанције се систематски проучавају касније у књизи ([лекција](qm_paths_semiclassics.html)).
+На резонанцији је јама потпуно провидна: у њу стаје цео број полуталасних дужина, а $E_n$ се поклапа са нивоом бесконачне јаме ширине $a$ мереним од дна $-V_0$. Резонанције се систематски проучавају касније у књизи ([лекција](qm_paths_semiclassics.html)). Lean изводи $C(E)$ из четири услова спајања на два зида (`QMSpectrum.well_amplitude`, `QMSpectrum.well_amplitude_trig`), рачуна $\lvert C\rvert^2$ (`QMSpectrum.well_transmission`), и проверава да је $T = 1$ тачно када је $\sin(\bar ka) = 0$ и да $\bar ka = n\pi$ даје $E_n$ (`QMSpectrum.well_resonance`, `QMSpectrum.resonance_energy`).
 
 > 🔗 **Додирне тачке са математиком**: јаке границе унитарних група; оператори преплитања и унитарна еквиваленција; дисперзивне оцене и осцилаторни интеграли; Диамелова формула (варијација констаната); бутстреп аргументи и аргументи непрекидности; $L^p$ простори и Хелдерова неједнакост; развоји по уопштеним сопственим функцијама; услови спајања за ОДЈ.
 

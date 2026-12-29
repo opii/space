@@ -44,3 +44,6 @@ import SpaceLean.DiscreteFourier
 import SpaceLean.Wavelets
 import SpaceLean.TensorExamples
 import SpaceLean.QMConcepts
+import SpaceLean.QMPerturbation
+import SpaceLean.QMFoundations
+import SpaceLean.QMSpectrum
