@@ -42,3 +42,5 @@ import SpaceLean.ReferencePoints
 import SpaceLean.Fourier
 import SpaceLean.DiscreteFourier
 import SpaceLean.Wavelets
+import SpaceLean.TensorExamples
+import SpaceLean.QMConcepts

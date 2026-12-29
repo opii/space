@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Concepts of Quantum Mechanics in Finite Dimension — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="qm_concepts.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🎯 The Concepts of Quantum Mechanics in Finite Dimension
+
+> 🧭 **[Quantum Mechanics](index.html#ch-quantum)** — every basic concept of Gustafson & Sigal stated first for matrices, where a computer checks it, with a pointer to the lesson where it lives in full generality. Start at the [map of the book](qm_map.html).
+
+> ⚓ **Rests on**: [RP · A mirror is an observable with two values](ehg_congruence_pencils_bundles.html#rp-mirror-observable) · [RP · Two mirrors make a motion](ehg_congruence_pencils_bundles.html#rp-two-mirrors) · [RP · A self-adjoint operator has an orthonormal basis of eigenvectors](normal_forms_jordan_schur.html#rp-spectral-theorem) · [RP · The exponential is the one solution of a linear system](linear_systems_matrix_exponential.html#rp-exponential-solution)
+
+Quantum mechanics is linear algebra with three physical rules: a state is a unit vector, an observable is a Hermitian matrix, and time is a unitary group. In the book these objects live in an infinite-dimensional space, and half of the work goes into domains and convergence. This lesson states each concept in $\mathbb{C}^n$, where nothing has to converge and Lean proves every line, computes it on the smallest examples (a spin, a pair of spins, a ladder of four levels), and then says exactly what changes when $n$ becomes infinite. The file [`QMConcepts.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMConcepts.lean) holds the proofs; in it $\hbar = 1$.
+
+## 🧰 0. Math You Will Meet Here
+* **The inner product of $\mathbb{C}^n$**: $\langle\varphi, \psi\rangle = \sum_i\overline{\varphi_i}\,\psi_i$, conjugate-linear in the first slot as in the book, and $\lVert\psi\rVert^2 = \langle\psi, \psi\rangle$.
+* **The adjoint**: $A^*$ is the conjugate transpose, $\langle\varphi, A\psi\rangle = \langle A^*\varphi, \psi\rangle$; $A$ is **Hermitian** if $A^* = A$ and $U$ is **unitary** if $U^*U = 1$.
+* **The commutator**: $[A, B] = AB - BA$; it is zero exactly when the order of the two does not matter.
+* **The trace**: $\operatorname{tr}A = \sum_iA_{ii}$, with $\operatorname{tr}(AB) = \operatorname{tr}(BA)$.
+* **The Cauchy–Schwarz inequality**: $\lvert\langle u, v\rangle\rvert \le \lVert u\rVert\,\lVert v\rVert$; the uncertainty principle is this line.
+* **The exponential of a matrix**: $e^{tA} = \sum_k\frac{t^kA^k}{k!}$, the one solution of $\dot Y = AY$, $Y(0) = 1$ ([lesson](linear_systems_matrix_exponential.html)).
+
+---
+
+## 📍 1. A State Is a Ray
+
+### A. Unit Vectors up to a Phase
+A **state** of a system with $n$ distinguishable outcomes is a unit vector of $\mathbb{C}^n$, and two unit vectors that differ by a phase are the same state (book §1.2–1.3, where $\mathbb{C}^n$ is $L^2(\mathbb{R}^3)$):
+
+$$\psi \in \mathbb{C}^n, \qquad \lVert\psi\rVert = 1, \qquad \psi \sim e^{i\alpha}\psi$$
+
+The set of states is therefore the set of complex lines through the origin, the projective space $\mathbb{CP}^{n-1}$ of [lesson](projective_geometry.html). The object that does not see the phase is the projection onto the line, the matrix with the entries $\psi_i\overline{\psi_j}$, called the **density matrix** of the state:
+
+$$\rho_\psi = \psi\,\psi^*, \qquad \rho_\psi^* = \rho_\psi, \qquad \rho_\psi^2 = \rho_\psi, \qquad \operatorname{tr}\rho_\psi = 1$$
+
+Lean: `QMConcepts.pure_phase`, `QMConcepts.pure_hermitian`, `QMConcepts.pure_idempotent`, `QMConcepts.pure_trace`.
+
+> 💡 **Intuition**: a state is a direction, not an arrow. Everything measurable is quadratic in $\psi$, one factor $\psi$ and one $\overline\psi$, so a common phase cancels.
+
+### B. The Qubit and the Bloch Sphere
+For $n = 2$ a unit vector has three real parameters and the phase removes one. What is left is a sphere:
+
+$$\psi = \begin{pmatrix}\cos\frac\theta2 \\ e^{i\varphi}\sin\frac\theta2\end{pmatrix}, \qquad \rho_\psi = \frac12\left(1 + v\cdot\sigma\right), \qquad v = \begin{pmatrix}\sin\theta\cos\varphi \\ \sin\theta\sin\varphi \\ \cos\theta\end{pmatrix}$$
+
+Here $v\cdot\sigma = v_1\sigma_x + v_2\sigma_y + v_3\sigma_z$ with the Pauli matrices of §6 (`QMConcepts.bloch_state`, `QMConcepts.bloch_eq`). The unit vector $v$ is the **Bloch vector**, and the sphere is named after Felix Bloch, who described nuclear magnetism by such a vector in 1946. The north pole is the state "up" $(1, 0)$, the south pole is "down" $(0, 1)$, and orthogonal states sit at opposite points.
+
+> 📌 **Parameter Index**:
+> * $\theta \in [0, \pi]$, $\varphi \in [0, 2\pi)$: the polar angle and the azimuth of $v$; the state uses the half angle $\frac\theta2$.
+> * $v_j = \operatorname{tr}(\rho\,\sigma_j)$: the mean of the spin along the axis $j$ (`QMConcepts.bloch_expect`).
+> * $\frac{1 + v_3}{2} = \cos^2\frac\theta2$: the probability of "up" along $z$ (`QMConcepts.bloch_prob_up`).
+
+> 💡 **Worked example**: $\psi = \left(\frac{\sqrt3}{2}, \frac i2\right)$ has $\cos\frac\theta2 = \frac{\sqrt3}{2}$ and $e^{i\varphi} = i$, so $\theta = 60^\circ$, $\varphi = 90^\circ$ and $v = (0,\ 0.866,\ 0.5)$. The probability of "up" is $\frac{1 + 0.5}{2} = 0.75$. **Sanity check**: it is $\lvert\psi_1\rvert^2 = \frac34$, and $\lvert\psi_2\rvert^2 = \frac14$ completes it to $1$.
+
+---
+
+## 🔭 2. An Observable Is a Hermitian Matrix
+
+### A. Outcomes Are Eigenvalues
+An **observable** is a Hermitian matrix $A$ (book §3.1–3.2). By [RP](normal_forms_jordan_schur.html#rp-spectral-theorem) it has an orthonormal basis of eigenvectors with real eigenvalues:
+
+$$A = U D\,U^*, \qquad A\,u_i = a_i\,u_i, \qquad a_i \in \mathbb{R}, \qquad \langle u_i, u_j\rangle = \delta_{ij}$$
+
+where the $u_i$ are the columns of the unitary $U$ and $D$ is the diagonal matrix of the $a_i$ (`NormalForms.spectral_hermitian`). The two halves that make the statement physical have two-line proofs: an eigenvalue of a symmetric operator is real, and eigenvectors with different eigenvalues are orthogonal (`QMConcepts.eigenvalue_real`, `QMConcepts.eigen_orthogonal`). The **possible outcomes** of a measurement of $A$ are its eigenvalues (book §6.2).
+
+### B. Born's Rule
+In the state $\psi$ the outcome $a_i$ occurs with the probability given by **Born's rule** (Max Born, 1926):
+
+$$\begin{gathered} p_i = \lvert\langle u_i, \psi\rangle\rvert^2, \qquad \sum_ip_i = \lVert\psi\rVert^2 = 1 \\[4pt] \langle A\rangle_\psi = \langle\psi, A\psi\rangle = \sum_ia_i\,p_i \end{gathered}$$
+
+The numbers $\langle u_i, \psi\rangle$ are the coordinates of $\psi$ in the eigenbasis, so the first equality is Pythagoras' theorem for a unitary change of basis (`QMConcepts.born_total`), and the second says that the **mean** $\langle\psi, A\psi\rangle$ is the weighted sum of the outcomes (`QMConcepts.expect_spectral`, `QMConcepts.born_rule`). The mean is real (`QMConcepts.expect_real`, `QMConcepts.expect_hermitian`), and it is a trace against the density matrix, $\langle A\rangle_\psi = \operatorname{tr}(A\rho_\psi)$ (`QMConcepts.expect_eq_trace`).
+
+### C. Variance
+The **variance** of $A$ in the state $\psi$ is the mean square deviation from the mean, and it is the squared length of one vector:
+
+$$(\Delta A)^2 = \langle A^2\rangle_\psi - \langle A\rangle_\psi^2 = \lVert\left(A - \langle A\rangle_\psi\right)\psi\rVert^2$$
+
+Lean: `QMConcepts.variance_eq`. So $\Delta A = 0$ exactly when $\psi$ is an eigenvector of $A$ (`QMConcepts.variance_eigen`, `QMConcepts.expect_eigen`): only in an eigenstate is the outcome certain.
+
+> 💡 **Intuition**: a Hermitian matrix is a list of real numbers attached to perpendicular directions. Measuring asks the state how much of it lies along each direction, and the squares of the answers are the odds.
+
+> 💡 **Worked example**: the $x$-component of a spin $1$ is $S_x = \frac{1}{\sqrt2}\begin{pmatrix}0 & 1 & 0 \\ 1 & 0 & 1 \\ 0 & 1 & 0\end{pmatrix}$, with the outcomes $-1, 0, 1$ and the eigenvectors $\frac12(1, -\sqrt2, 1)$, $\frac{1}{\sqrt2}(1, 0, -1)$, $\frac12(1, \sqrt2, 1)$. In the state $\psi = \frac{1}{\sqrt2}(1, 1, 0)$ Born's probabilities are $0.0214$, $0.25$, $0.7286$; the mean is $0.7286 - 0.0214 = 0.7071$ and the variance $0.75 - 0.5 = 0.25$. **Sanity check**: directly, $\langle\psi, S_x\psi\rangle = \frac{1}{\sqrt2} = 0.7071$, and the three probabilities add up to $1$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Outcomes with probabilities, and how sharp two observables can be</text>
+  <rect x="22.0" y="50.0" width="228.0" height="246.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <path d="M 44.00 246.00 L 236.00 246.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 44.00 205.50 L 236.00 205.50" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <path d="M 44.00 165.00 L 236.00 165.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <path d="M 44.00 124.50 L 236.00 124.50" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="41.0" y="169.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0.5</text>
+  <rect x="57.00" y="242.53" width="30.00" height="3.47" fill="#38bdf8" fill-opacity="0.55"/>
+  <path d="M 57.00 242.53 L 87.00 242.53" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="72.0" y="236.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0.021</text>
+  <text x="72.0" y="261.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">−1</text>
+  <rect x="125.00" y="205.50" width="30.00" height="40.50" fill="#38bdf8" fill-opacity="0.55"/>
+  <path d="M 125.00 205.50 L 155.00 205.50" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="140.0" y="199.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0.250</text>
+  <text x="140.0" y="261.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0</text>
+  <rect x="193.00" y="127.97" width="30.00" height="118.03" fill="#38bdf8" fill-opacity="0.55"/>
+  <path d="M 193.00 127.97 L 223.00 127.97" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="208.0" y="122.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0.729</text>
+  <text x="208.0" y="261.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <path d="M 154.08 95.34 L 222.08 95.34" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 154.08 91.34 L 154.08 99.34" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 222.08 91.34 L 222.08 99.34" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="188.08" cy="95.34" r="3.4" fill="#fbbf24"/>
+  <text x="148.1" y="86.3" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">mean 0.707 ± 0.5</text>
+  <text x="140.0" y="279.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">outcome of S<tspan dy="3.1" font-size="7.9">x</tspan><tspan dy="-3.1"> (spin 1)</tspan></text>
+  <text x="136.0" y="68.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">Born: p<tspan dy="3.1" font-size="7.9">i</tspan><tspan dy="-3.1"> = |⟨u</tspan><tspan dy="3.1" font-size="7.9">i</tspan><tspan dy="-3.1">, ψ⟩|</tspan><tspan dy="-4.6" font-size="7.9">2</tspan><tspan dy="4.6"></tspan></text>
+  <rect x="278.0" y="50.0" width="244.0" height="246.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <path d="M 306.00 246.00 L 508.00 246.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 306.00 246.00 L 306.00 84.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 306.00 165.00 L 508.00 165.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="302.0" y="169.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0.5</text>
+  <path d="M 306.00 84.00 L 508.00 84.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="302.0" y="88.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1.0</text>
+  <text x="306.0" y="261.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0</text>
+  <text x="407.0" y="261.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">90°</text>
+  <text x="508.0" y="261.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">180°</text>
+  <path d="M 306.00 84.00 L 307.12 84.02 L 308.24 84.10 L 309.37 84.22 L 310.49 84.39 L 311.61 84.62 L 312.73 84.89 L 313.86 85.21 L 314.98 85.58 L 316.10 85.99 L 317.22 86.46 L 318.34 86.98 L 319.47 87.54 L 320.59 88.15 L 321.71 88.81 L 322.83 89.52 L 323.96 90.28 L 325.08 91.08 L 326.20 91.93 L 327.32 92.83 L 328.44 93.77 L 329.57 94.76 L 330.69 95.80 L 331.81 96.88 L 332.93 98.01 L 334.06 99.18 L 335.18 100.40 L 336.30 101.66 L 337.42 102.96 L 338.54 104.31 L 339.67 105.70 L 340.79 107.14 L 341.91 108.62 L 343.03 110.14 L 344.16 111.70 L 345.28 113.30 L 346.40 114.94 L 347.52 116.62 L 348.64 118.34 L 349.77 120.10 L 350.89 121.90 L 352.01 123.74 L 353.13 125.61 L 354.26 127.52 L 355.38 129.47 L 356.50 131.45 L 357.62 133.47 L 358.74 135.52 L 359.87 137.60 L 360.99 139.72 L 362.11 141.87 L 363.23 144.05 L 364.36 146.26 L 365.48 148.51 L 366.60 150.78 L 367.72 153.08 L 368.84 155.41 L 369.97 157.77 L 371.09 160.15 L 372.21 162.56 L 373.33 165.00 L 374.46 167.46 L 375.58 169.95 L 376.70 172.45 L 377.82 174.98 L 378.94 177.54 L 380.07 180.11 L 381.19 182.70 L 382.31 185.31 L 383.43 187.94 L 384.56 190.59 L 385.68 193.26 L 386.80 195.94 L 387.92 198.64 L 389.04 201.35 L 390.17 204.07 L 391.29 206.81 L 392.41 209.56 L 393.53 212.32 L 394.66 215.09 L 395.78 217.87 L 396.90 220.66 L 398.02 223.45 L 399.14 226.26 L 400.27 229.07 L 401.39 231.88 L 402.51 234.70 L 403.63 237.52 L 404.76 240.35 L 405.88 243.17 L 407.00 246.00 L 408.12 243.17 L 409.24 240.35 L 410.37 237.52 L 411.49 234.70 L 412.61 231.88 L 413.73 229.07 L 414.86 226.26 L 415.98 223.45 L 417.10 220.66 L 418.22 217.87 L 419.34 215.09 L 420.47 212.32 L 421.59 209.56 L 422.71 206.81 L 423.83 204.07 L 424.96 201.35 L 426.08 198.64 L 427.20 195.94 L 428.32 193.26 L 429.44 190.59 L 430.57 187.94 L 431.69 185.31 L 432.81 182.70 L 433.93 180.11 L 435.06 177.54 L 436.18 174.98 L 437.30 172.45 L 438.42 169.95 L 439.54 167.46 L 440.67 165.00 L 441.79 162.56 L 442.91 160.15 L 444.03 157.77 L 445.16 155.41 L 446.28 153.08 L 447.40 150.78 L 448.52 148.51 L 449.64 146.26 L 450.77 144.05 L 451.89 141.87 L 453.01 139.72 L 454.13 137.60 L 455.26 135.52 L 456.38 133.47 L 457.50 131.45 L 458.62 129.47 L 459.74 127.52 L 460.87 125.61 L 461.99 123.74 L 463.11 121.90 L 464.23 120.10 L 465.36 118.34 L 466.48 116.62 L 467.60 114.94 L 468.72 113.30 L 469.84 111.70 L 470.97 110.14 L 472.09 108.62 L 473.21 107.14 L 474.33 105.70 L 475.46 104.31 L 476.58 102.96 L 477.70 101.66 L 478.82 100.40 L 479.94 99.18 L 481.07 98.01 L 482.19 96.88 L 483.31 95.80 L 484.43 94.76 L 485.56 93.77 L 486.68 92.83 L 487.80 91.93 L 488.92 91.08 L 490.04 90.28 L 491.17 89.52 L 492.29 88.81 L 493.41 88.15 L 494.53 87.54 L 495.66 86.98 L 496.78 86.46 L 497.90 85.99 L 499.02 85.58 L 500.14 85.21 L 501.27 84.89 L 502.39 84.62 L 503.51 84.39 L 504.63 84.22 L 505.76 84.10 L 506.88 84.02 L 508.00 84.00" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 306.00 84.00 L 307.12 84.02 L 308.24 84.10 L 309.37 84.22 L 310.49 84.39 L 311.61 84.62 L 312.73 84.89 L 313.86 85.21 L 314.98 85.58 L 316.10 85.99 L 317.22 86.46 L 318.34 86.98 L 319.47 87.54 L 320.59 88.15 L 321.71 88.81 L 322.83 89.52 L 323.96 90.28 L 325.08 91.08 L 326.20 91.93 L 327.32 92.83 L 328.44 93.77 L 329.57 94.76 L 330.69 95.80 L 331.81 96.88 L 332.93 98.01 L 334.06 99.18 L 335.18 100.40 L 336.30 101.66 L 337.42 102.96 L 338.54 104.31 L 339.67 105.70 L 340.79 107.14 L 341.91 108.62 L 343.03 110.14 L 344.16 111.70 L 345.28 113.30 L 346.40 114.94 L 347.52 116.62 L 348.64 118.34 L 349.77 120.10 L 350.89 121.90 L 352.01 123.74 L 353.13 125.61 L 354.26 127.52 L 355.38 129.47 L 356.50 131.45 L 357.62 133.47 L 358.74 135.52 L 359.87 137.60 L 360.99 139.72 L 362.11 141.87 L 363.23 144.05 L 364.36 146.26 L 365.48 148.51 L 366.60 150.78 L 367.72 153.08 L 368.84 155.41 L 369.97 157.77 L 371.09 160.15 L 372.21 162.56 L 373.33 165.00 L 374.46 167.46 L 375.58 169.95 L 376.70 172.45 L 377.82 174.98 L 378.94 177.54 L 380.07 180.11 L 381.19 182.70 L 382.31 185.31 L 383.43 187.94 L 384.56 190.59 L 385.68 193.26 L 386.80 195.94 L 387.92 198.64 L 389.04 201.35 L 390.17 204.07 L 391.29 206.81 L 392.41 209.56 L 393.53 212.32 L 394.66 215.09 L 395.78 217.87 L 396.90 220.66 L 398.02 223.45 L 399.14 226.26 L 400.27 229.07 L 401.39 231.88 L 402.51 234.70 L 403.63 237.52 L 404.76 240.35 L 405.88 243.17 L 407.00 246.00 L 408.12 243.17 L 409.24 240.35 L 410.37 237.52 L 411.49 234.70 L 412.61 231.88 L 413.73 229.07 L 414.86 226.26 L 415.98 223.45 L 417.10 220.66 L 418.22 217.87 L 419.34 215.09 L 420.47 212.32 L 421.59 209.56 L 422.71 206.81 L 423.83 204.07 L 424.96 201.35 L 426.08 198.64 L 427.20 195.94 L 428.32 193.26 L 429.44 190.59 L 430.57 187.94 L 431.69 185.31 L 432.81 182.70 L 433.93 180.11 L 435.06 177.54 L 436.18 174.98 L 437.30 172.45 L 438.42 169.95 L 439.54 167.46 L 440.67 165.00 L 441.79 162.56 L 442.91 160.15 L 444.03 157.77 L 445.16 155.41 L 446.28 153.08 L 447.40 150.78 L 448.52 148.51 L 449.64 146.26 L 450.77 144.05 L 451.89 141.87 L 453.01 139.72 L 454.13 137.60 L 455.26 135.52 L 456.38 133.47 L 457.50 131.45 L 458.62 129.47 L 459.74 127.52 L 460.87 125.61 L 461.99 123.74 L 463.11 121.90 L 464.23 120.10 L 465.36 118.34 L 466.48 116.62 L 467.60 114.94 L 468.72 113.30 L 469.84 111.70 L 470.97 110.14 L 472.09 108.62 L 473.21 107.14 L 474.33 105.70 L 475.46 104.31 L 476.58 102.96 L 477.70 101.66 L 478.82 100.40 L 479.94 99.18 L 481.07 98.01 L 482.19 96.88 L 483.31 95.80 L 484.43 94.76 L 485.56 93.77 L 486.68 92.83 L 487.80 91.93 L 488.92 91.08 L 490.04 90.28 L 491.17 89.52 L 492.29 88.81 L 493.41 88.15 L 494.53 87.54 L 495.66 86.98 L 496.78 86.46 L 497.90 85.99 L 499.02 85.58 L 500.14 85.21 L 501.27 84.89 L 502.39 84.62 L 503.51 84.39 L 504.63 84.22 L 505.76 84.10 L 506.88 84.02 L 508.00 84.00" fill="none" stroke="#fbbf24" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+  <path d="M 306.00 84.00 L 307.12 84.02 L 308.24 84.10 L 309.37 84.22 L 310.49 84.39 L 311.61 84.62 L 312.73 84.89 L 313.86 85.20 L 314.98 85.57 L 316.10 85.98 L 317.22 86.44 L 318.34 86.95 L 319.47 87.50 L 320.59 88.10 L 321.71 88.74 L 322.83 89.43 L 323.96 90.15 L 325.08 90.92 L 326.20 91.73 L 327.32 92.59 L 328.44 93.48 L 329.57 94.40 L 330.69 95.37 L 331.81 96.37 L 332.93 97.40 L 334.06 98.47 L 335.18 99.57 L 336.30 100.69 L 337.42 101.85 L 338.54 103.04 L 339.67 104.25 L 340.79 105.49 L 341.91 106.75 L 343.03 108.03 L 344.16 109.33 L 345.28 110.65 L 346.40 111.98 L 347.52 113.34 L 348.64 114.70 L 349.77 116.08 L 350.89 117.47 L 352.01 118.86 L 353.13 120.27 L 354.26 121.67 L 355.38 123.09 L 356.50 124.50 L 357.62 125.91 L 358.74 127.33 L 359.87 128.73 L 360.99 130.14 L 362.11 131.53 L 363.23 132.92 L 364.36 134.30 L 365.48 135.66 L 366.60 137.02 L 367.72 138.35 L 368.84 139.67 L 369.97 140.97 L 371.09 142.25 L 372.21 143.51 L 373.33 144.75 L 374.46 145.96 L 375.58 147.15 L 376.70 148.31 L 377.82 149.43 L 378.94 150.53 L 380.07 151.60 L 381.19 152.63 L 382.31 153.63 L 383.43 154.60 L 384.56 155.52 L 385.68 156.41 L 386.80 157.27 L 387.92 158.08 L 389.04 158.85 L 390.17 159.57 L 391.29 160.26 L 392.41 160.90 L 393.53 161.50 L 394.66 162.05 L 395.78 162.56 L 396.90 163.02 L 398.02 163.43 L 399.14 163.80 L 400.27 164.11 L 401.39 164.38 L 402.51 164.61 L 403.63 164.78 L 404.76 164.90 L 405.88 164.98 L 407.00 165.00 L 408.12 164.98 L 409.24 164.90 L 410.37 164.78 L 411.49 164.61 L 412.61 164.38 L 413.73 164.11 L 414.86 163.80 L 415.98 163.43 L 417.10 163.02 L 418.22 162.56 L 419.34 162.05 L 420.47 161.50 L 421.59 160.90 L 422.71 160.26 L 423.83 159.57 L 424.96 158.85 L 426.08 158.08 L 427.20 157.27 L 428.32 156.41 L 429.44 155.52 L 430.57 154.60 L 431.69 153.63 L 432.81 152.63 L 433.93 151.60 L 435.06 150.53 L 436.18 149.43 L 437.30 148.31 L 438.42 147.15 L 439.54 145.96 L 440.67 144.75 L 441.79 143.51 L 442.91 142.25 L 444.03 140.97 L 445.16 139.67 L 446.28 138.35 L 447.40 137.02 L 448.52 135.66 L 449.64 134.30 L 450.77 132.92 L 451.89 131.53 L 453.01 130.14 L 454.13 128.73 L 455.26 127.33 L 456.38 125.91 L 457.50 124.50 L 458.62 123.09 L 459.74 121.67 L 460.87 120.27 L 461.99 118.86 L 463.11 117.47 L 464.23 116.08 L 465.36 114.70 L 466.48 113.34 L 467.60 111.98 L 468.72 110.65 L 469.84 109.33 L 470.97 108.03 L 472.09 106.75 L 473.21 105.49 L 474.33 104.25 L 475.46 103.04 L 476.58 101.85 L 477.70 100.69 L 478.82 99.57 L 479.94 98.47 L 481.07 97.40 L 482.19 96.37 L 483.31 95.37 L 484.43 94.40 L 485.56 93.48 L 486.68 92.59 L 487.80 91.73 L 488.92 90.92 L 490.04 90.15 L 491.17 89.43 L 492.29 88.74 L 493.41 88.10 L 494.53 87.50 L 495.66 86.95 L 496.78 86.44 L 497.90 85.98 L 499.02 85.57 L 500.14 85.20 L 501.27 84.89 L 502.39 84.62 L 503.51 84.39 L 504.63 84.22 L 505.76 84.10 L 506.88 84.02 L 508.00 84.00" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 373.33 165.00 L 373.33 144.75" fill="none" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <circle cx="373.33" cy="144.75" r="3.4" fill="#f472b6"/>
+  <circle cx="373.33" cy="165.00" r="3.4" fill="#38bdf8"/>
+  <text x="380.3" y="138.8" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10">0.625</text>
+  <text x="366.3" y="169.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0.5</text>
+  <text x="407.0" y="187.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">φ = 45°</text>
+  <text x="312.0" y="213.6" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11">bound; φ = 0</text>
+  <text x="407.0" y="279.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">polar angle θ</text>
+  <text x="401.0" y="68.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">Δσ<tspan dy="3.1" font-size="7.9">x</tspan><tspan dy="-3.1"> Δσ</tspan><tspan dy="3.1" font-size="7.9">y</tspan><tspan dy="-3.1">  against  |⟨σ</tspan><tspan dy="3.1" font-size="7.9">z</tspan><tspan dy="-3.1">⟩|</tspan></text>
+</svg>
+</div>
+
+Left: the three outcomes of $S_x$ with their probabilities in the state of the example; the gold bar is the mean with one standard deviation to each side. Right: the product $\Delta\sigma_x\Delta\sigma_y$ against the bound of §3 along two meridians of the Bloch sphere.
+
+---
+
+## ⚖️ 3. Commutators and Uncertainty
+
+### A. Robertson's Inequality
+Two observables can both be certain only in a common eigenvector. The commutator measures how far they are from having one (book §5.1 proves the case of position and momentum by the same two lines):
+
+$$\Delta A\;\Delta B \ \ge\ \frac12\,\bigl\lvert\langle\psi, [A, B]\,\psi\rangle\bigr\rvert$$
+
+for Hermitian $A$, $B$ and a unit vector $\psi$. This is **Robertson's inequality** (H. P. Robertson, 1929; Heisenberg stated the principle in 1927, and Kennard proved the case of position and momentum in the same year).
+
+*Proof.* Put $u = (A - \langle A\rangle)\psi$ and $v = (B - \langle B\rangle)\psi$, so that $\lVert u\rVert = \Delta A$ and $\lVert v\rVert = \Delta B$ by §2.C. Constants commute with everything, and $A$, $B$ are Hermitian, so
+
+$$\begin{gathered} \langle\psi, [A, B]\,\psi\rangle = \langle u, v\rangle - \langle v, u\rangle = 2i\operatorname{Im}\langle u, v\rangle \\[4pt] \lvert\operatorname{Im}\langle u, v\rangle\rvert \le \lvert\langle u, v\rangle\rvert \le \lVert u\rVert\,\lVert v\rVert \end{gathered}$$
+
+The last step is the Cauchy–Schwarz inequality. $\blacksquare$
+
+Lean proves it for symmetric operators on any complex inner product space, with no assumption on the dimension or on boundedness, first with two arbitrary real shifts and then with the means (`QMConcepts.robertson_shift`, `QMConcepts.robertson`), and from it for Hermitian matrices of every size (`QMConcepts.robertson_matrix`).
+
+> 💡 **Intuition**: the mean of a commutator is twice the imaginary part of one inner product, and no inner product is larger than the product of the two lengths. The uncertainty principle is the Cauchy–Schwarz inequality read for two shifted vectors.
+
+### B. The Pauli Matrices
+For a spin, $[\sigma_x, \sigma_y] = 2i\sigma_z$ (`QMConcepts.pauli_comm`). In the state with the Bloch vector $v$ the variances and the mean of the commutator are (`QMConcepts.bloch_variance`, `QMConcepts.bloch_commutator`)
+
+$$(\Delta\sigma_x)^2 = 1 - v_1^2, \qquad (\Delta\sigma_y)^2 = 1 - v_2^2, \qquad \tfrac12\lvert\langle[\sigma_x, \sigma_y]\rangle\rvert = \lvert v_3\rvert$$
+
+so Robertson's inequality is a statement about points of the ball, and on the sphere the gap is explicit (`QMConcepts.pauli_uncertainty`, `QMConcepts.pauli_uncertainty_gap`):
+
+$$\left(1 - v_1^2\right)\left(1 - v_2^2\right) - v_3^2 = v_1^2\,v_2^2 \ \ge\ 0 \qquad (\lvert v\rvert = 1)$$
+
+Equality holds exactly on the two great circles $v_1 = 0$ and $v_2 = 0$.
+
+> 💡 **Worked example**: at $\theta = 60^\circ$, $\varphi = 45^\circ$ the Bloch vector is $(0.612,\ 0.612,\ 0.5)$, so $\Delta\sigma_x = \Delta\sigma_y = \sqrt{1 - 0.375} = 0.791$ and the product is $0.625$, above the bound $0.5$. **Sanity check**: $0.625^2 - 0.5^2 = 0.1406 = v_1^2v_2^2 = 0.375^2$. At $\varphi = 0$ the same polar angle gives $\Delta\sigma_x\Delta\sigma_y = 0.5\cdot1$, equality (the right half of the figure).
+
+---
+
+## ⏱️ 4. Dynamics Is a Unitary Group
+
+### A. Schrödinger's Equation and Its Propagator
+The energy is an observable $H$, the **Hamiltonian**, and it moves the state (book §2.1–2.3):
+
+$$i\hbar\,\dot\psi = H\psi, \qquad \psi(t) = U(t)\,\psi(0), \qquad U(t) = e^{-itH/\hbar}$$
+
+By [RP](linear_systems_matrix_exponential.html#rp-exponential-solution) the exponential is the one solution of this linear system (`QMConcepts.propagator_solves`, `QMConcepts.propagator_unique`). Because $H$ is Hermitian, the matrix $-iH$ is skew-Hermitian, and its exponential has three properties (`QMConcepts.propagator_group`, `QMConcepts.propagator_unitary`, `QMConcepts.propagator_generator`):
+
+$$U(s + t) = U(s)\,U(t), \qquad U(t)^*\,U(t) = 1, \qquad i\hbar\,\dot U(0) = H$$
+
+A unitary group, and the generator read off at $t = 0$: in finite dimension this is all of **Stone's theorem** (M. H. Stone, 1930 and 1932), which in a Hilbert space says that the strongly continuous unitary groups are exactly the $e^{-itH/\hbar}$ with $H$ self-adjoint.
+
+### B. Conservation of the Norm
+The total probability must stay $1$. It does, for any solution and without the exponential (`QMConcepts.norm_conserved`):
+
+$$\frac{d}{dt}\langle\psi, \psi\rangle = \frac{i}{\hbar}\left(\langle H\psi, \psi\rangle - \langle\psi, H\psi\rangle\right) = 0$$
+
+> 💡 **Intuition**: a Hermitian $H$ is what makes the two terms cancel. The symmetry of the energy is the conservation of probability; this is why the book starts its second chapter from $\frac{d}{dt}\lVert\psi\rVert^2 = 0$ and arrives at self-adjointness.
+
+### C. Larmor Precession
+A spin $\frac12$ with the magnetic moment $\gamma\,\frac\hbar2\,\sigma$ in a field $B$ along $z$ has $H = \frac{\hbar\omega}{2}\sigma_z$ with $\lvert\omega\rvert = \gamma B$. Since $\sigma_z^2 = 1$, the series for the exponential closes (`MatrixExp.exp_involution`, `QMConcepts.larmor_exp`):
+
+$$U(t) = \cos\frac{\omega t}{2} - i\sin\frac{\omega t}{2}\,\sigma_z = \begin{pmatrix}e^{-i\omega t/2} & 0 \\ 0 & e^{i\omega t/2}\end{pmatrix}$$
+
+and the density matrix $U\rho\,U^*$ is that of the Bloch vector turned about the $z$ axis by the angle $\omega t$ (`QMConcepts.larmor_precession`, `QMConcepts.larmor_bloch`):
+
+$$v(t) = \bigl(v_1\cos\omega t - v_2\sin\omega t,\ \ v_1\sin\omega t + v_2\cos\omega t,\ \ v_3\bigr)$$
+
+The spin **precesses** at the Larmor frequency $\frac{\omega}{2\pi}$. After one period $v$ is back, but $U = -1$ (`QMConcepts.larmor_full_turn`): the vector $\psi$ has changed sign, and the state, being a ray, has not.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Larmor precession on the Bloch sphere</text>
+  <circle cx="150.00" cy="168.00" r="104.00" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+  <path d="M 106.05 197.13 L 109.36 197.58 L 112.73 198.00 L 116.14 198.39 L 119.59 198.73 L 123.08 199.04 L 126.61 199.31 L 130.16 199.55 L 133.73 199.74 L 137.33 199.90 L 140.94 200.02 L 144.56 200.09 L 148.18 200.13 L 151.82 200.13 L 155.44 200.09 L 159.06 200.02 L 162.67 199.90 L 166.27 199.74 L 169.84 199.55 L 173.39 199.31 L 176.92 199.04 L 180.41 198.73 L 183.86 198.39 L 187.27 198.00 L 190.64 197.58 L 193.95 197.13 L 197.22 196.63 L 200.42 196.11 L 203.56 195.55 L 206.64 194.95 L 209.65 194.33 L 212.59 193.67 L 215.45 192.98 L 218.23 192.25 L 220.93 191.50 L 223.54 190.72 L 226.06 189.92 L 228.49 189.08 L 230.82 188.22 L 233.06 187.34 L 235.19 186.43 L 237.22 185.50 L 239.15 184.55 L 240.96 183.58 L 242.66 182.59 L 244.26 181.58 L 245.73 180.56 L 247.09 179.52 L 248.33 178.46 L 249.46 177.40 L 250.46 176.32 L 251.33 175.23 L 252.09 174.13 L 252.72 173.03 L 253.22 171.92 L 253.60 170.80 L 253.86 169.68 L 253.98 168.56 L 253.98 167.44" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 253.98 167.44 L 253.86 166.32 L 253.60 165.20 L 253.22 164.08 L 252.72 162.97 L 252.09 161.87 L 251.33 160.77 L 250.46 159.68 L 249.46 158.60 L 248.33 157.54 L 247.09 156.48 L 245.73 155.44 L 244.26 154.42 L 242.66 153.41 L 240.96 152.42 L 239.15 151.45 L 237.22 150.50 L 235.19 149.57 L 233.06 148.66 L 230.82 147.78 L 228.49 146.92 L 226.06 146.08 L 223.54 145.28 L 220.93 144.50 L 218.23 143.75 L 215.45 143.02 L 212.59 142.33 L 209.65 141.67 L 206.64 141.05 L 203.56 140.45 L 200.42 139.89 L 197.22 139.37 L 193.95 138.87 L 190.64 138.42 L 187.27 138.00 L 183.86 137.61 L 180.41 137.27 L 176.92 136.96 L 173.39 136.69 L 169.84 136.45 L 166.27 136.26 L 162.67 136.10 L 159.06 135.98 L 155.44 135.91 L 151.82 135.87 L 148.18 135.87 L 144.56 135.91 L 140.94 135.98 L 137.33 136.10 L 133.73 136.26 L 130.16 136.45 L 126.61 136.69 L 123.08 136.96 L 119.59 137.27 L 116.14 137.61 L 112.73 138.00 L 109.36 138.42 L 106.05 138.87 L 102.78 139.37 L 99.58 139.89 L 96.44 140.45 L 93.36 141.05 L 90.35 141.67 L 87.41 142.33 L 84.55 143.02 L 81.77 143.75 L 79.07 144.50 L 76.46 145.28 L 73.94 146.08 L 71.51 146.92 L 69.18 147.78 L 66.94 148.66 L 64.81 149.57 L 62.78 150.50 L 60.85 151.45 L 59.04 152.42 L 57.34 153.41 L 55.74 154.42 L 54.27 155.44 L 52.91 156.48 L 51.67 157.54 L 50.54 158.60 L 49.54 159.68 L 48.67 160.77 L 47.91 161.87 L 47.28 162.97 L 46.78 164.08 L 46.40 165.20 L 46.14 166.32 L 46.02 167.44 L 46.02 168.56" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4" stroke-opacity="0.55"/>
+  <path d="M 46.02 168.56 L 46.14 169.68 L 46.40 170.80 L 46.78 171.92 L 47.28 173.03 L 47.91 174.13 L 48.67 175.23 L 49.54 176.32 L 50.54 177.40 L 51.67 178.46 L 52.91 179.52 L 54.27 180.56 L 55.74 181.58 L 57.34 182.59 L 59.04 183.58 L 60.85 184.55 L 62.78 185.50 L 64.81 186.43 L 66.94 187.34 L 69.18 188.22 L 71.51 189.08 L 73.94 189.92 L 76.46 190.72 L 79.07 191.50 L 81.77 192.25 L 84.55 192.98 L 87.41 193.67 L 90.35 194.33 L 93.36 194.95 L 96.44 195.55 L 99.58 196.11 L 102.78 196.63 L 106.05 197.13" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 150.00 168.00 L 96.38 203.53" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.8"/>
+  <text x="91.5" y="210.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">x</text>
+  <path d="M 150.00 168.00 L 264.99 184.57" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.8"/>
+  <text x="275.4" y="190.1" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">y</text>
+  <path d="M 150.00 168.00 L 150.00 47.33" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.8"/>
+  <text x="150.0" y="40.4" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">z</text>
+  <path d="M 111.94 143.77 L 114.81 144.16 L 117.72 144.53 L 120.68 144.86 L 123.67 145.16 L 126.69 145.43 L 129.74 145.66 L 132.81 145.87 L 135.91 146.03 L 139.02 146.17 L 142.15 146.27 L 145.29 146.34 L 148.43 146.37 L 151.57 146.37 L 154.71 146.34 L 157.85 146.27 L 160.98 146.17 L 164.09 146.03 L 167.19 145.87 L 170.26 145.66 L 173.31 145.43 L 176.33 145.16 L 179.32 144.86 L 182.28 144.53 L 185.19 144.16 L 188.06 143.77 L 190.89 143.34 L 193.67 142.89 L 196.39 142.40 L 199.05 141.89 L 201.66 141.34 L 204.20 140.77 L 206.68 140.17 L 209.09 139.55 L 211.43 138.90 L 213.69 138.23 L 215.87 137.53 L 217.97 136.80 L 219.99 136.06 L 221.93 135.29 L 223.78 134.51 L 225.54 133.70 L 227.20 132.88 L 228.77 132.04 L 230.25 131.18 L 231.63 130.31 L 232.91 129.42 L 234.08 128.52 L 235.16 127.61 L 236.13 126.68 L 237.00 125.75 L 237.76 124.81 L 238.41 123.86 L 238.96 122.90 L 239.40 121.94 L 239.72 120.97 L 239.94 120.00 L 240.05 119.03 L 240.05 118.06 L 239.94 117.09 L 239.72 116.12 L 239.40 115.15 L 238.96 114.19 L 238.41 113.23" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 238.41 113.23 L 237.76 112.28 L 237.00 111.34 L 236.13 110.41 L 235.16 109.48 L 234.08 108.57 L 232.91 107.67 L 231.63 106.78 L 230.25 105.91 L 228.77 105.05 L 227.20 104.21 L 225.54 103.39 L 223.78 102.58 L 221.93 101.80 L 219.99 101.03 L 217.97 100.29 L 215.87 99.56 L 213.69 98.86 L 211.43 98.19 L 209.09 97.54 L 206.68 96.92 L 204.20 96.32 L 201.66 95.75 L 199.05 95.20 L 196.39 94.69 L 193.67 94.20 L 190.89 93.75 L 188.06 93.32 L 185.19 92.93 L 182.28 92.56 L 179.32 92.23 L 176.33 91.93 L 173.31 91.66 L 170.26 91.43 L 167.19 91.22 L 164.09 91.06 L 160.98 90.92 L 157.85 90.82 L 154.71 90.75 L 151.57 90.72 L 148.43 90.72 L 145.29 90.75 L 142.15 90.82 L 139.02 90.92 L 135.91 91.06 L 132.81 91.22 L 129.74 91.43 L 126.69 91.66 L 123.67 91.93 L 120.68 92.23 L 117.72 92.56 L 114.81 92.93 L 111.94 93.32 L 109.11 93.75 L 106.33 94.20 L 103.61 94.69 L 100.95 95.20 L 98.34 95.75 L 95.80 96.32 L 93.32 96.92 L 90.91 97.54 L 88.57 98.19 L 86.31 98.86 L 84.13 99.56 L 82.03 100.29 L 80.01 101.03 L 78.07 101.80 L 76.22 102.58 L 74.46 103.39 L 72.80 104.21 L 71.23 105.05 L 69.75 105.91 L 68.37 106.78 L 67.09 107.67 L 65.92 108.57 L 64.84 109.48 L 63.87 110.41 L 63.00 111.34 L 62.24 112.28 L 61.59 113.23 L 61.04 114.19" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4" stroke-opacity="0.55"/>
+  <path d="M 61.04 114.19 L 60.60 115.15 L 60.28 116.12 L 60.06 117.09 L 59.95 118.06 L 59.95 119.03 L 60.06 120.00 L 60.28 120.97 L 60.60 121.94 L 61.04 122.90 L 61.59 123.86 L 62.24 124.81 L 63.00 125.75 L 63.87 126.68 L 64.84 127.61 L 65.92 128.52 L 67.09 129.42 L 68.37 130.31 L 69.75 131.18 L 71.23 132.04 L 72.80 132.88 L 74.46 133.70 L 76.22 134.51 L 78.07 135.29 L 80.01 136.06 L 82.03 136.80 L 84.13 137.53 L 86.31 138.23 L 88.57 138.90 L 90.91 139.55 L 93.32 140.17 L 95.80 140.77 L 98.34 141.34 L 100.95 141.89 L 103.61 142.40 L 106.33 142.89 L 109.11 143.34 L 111.94 143.77" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 150.00 168.00 L 111.94 143.77" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="111.94" cy="143.77" r="4.5" fill="#fbbf24"/>
+  <circle cx="180.80" cy="144.70" r="3.2" fill="#f472b6"/>
+  <circle cx="231.63" cy="130.31" r="3.2" fill="#f472b6"/>
+  <circle cx="234.63" cy="109.03" r="3.2" fill="#f472b6" fill-opacity="0.5"/>
+  <circle cx="188.06" cy="93.32" r="3.2" fill="#f472b6" fill-opacity="0.5"/>
+  <circle cx="119.20" cy="92.39" r="3.2" fill="#f472b6" fill-opacity="0.5"/>
+  <circle cx="68.37" cy="106.78" r="3.2" fill="#f472b6" fill-opacity="0.5"/>
+  <circle cx="65.37" cy="128.06" r="3.2" fill="#f472b6"/>
+  <text x="103.9" y="159.8" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">v(0)</text>
+  <path d="M 150.00 168.00 L 150.00 118.55" fill="none" stroke="#fbbf24" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <text x="150.0" y="304.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">H = (ħω/2) σ<tspan dy="3.4" font-size="8.6">z</tspan><tspan dy="-3.4"></tspan></text>
+  <rect x="304.0" y="54.0" width="222.0" height="212.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <path d="M 318.00 155.00 L 516.00 155.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.7"/>
+  <path d="M 318.00 152.00 L 318.00 158.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <text x="318.0" y="242.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0</text>
+  <path d="M 417.00 152.00 L 417.00 158.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <text x="417.0" y="242.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">1</text>
+  <path d="M 516.00 152.00 L 516.00 158.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <text x="516.0" y="242.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">2</text>
+  <path d="M 318.00 226.00 L 516.00 226.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <path d="M 318.00 84.00 L 516.00 84.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="314.0" y="88.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1</text>
+  <text x="314.0" y="230.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">−1</text>
+  <path d="M 318.00 93.51 L 318.82 93.60 L 319.65 93.85 L 320.48 94.27 L 321.30 94.86 L 322.12 95.61 L 322.95 96.52 L 323.77 97.60 L 324.60 98.83 L 325.43 100.21 L 326.25 101.75 L 327.07 103.43 L 327.90 105.26 L 328.73 107.22 L 329.55 109.31 L 330.38 111.52 L 331.20 113.86 L 332.02 116.30 L 332.85 118.86 L 333.68 121.51 L 334.50 124.26 L 335.32 127.09 L 336.15 129.99 L 336.98 132.96 L 337.80 136.00 L 338.62 139.09 L 339.45 142.22 L 340.27 145.38 L 341.10 148.57 L 341.93 151.78 L 342.75 155.00 L 343.57 158.22 L 344.40 161.43 L 345.23 164.62 L 346.05 167.78 L 346.88 170.91 L 347.70 174.00 L 348.52 177.04 L 349.35 180.01 L 350.18 182.91 L 351.00 185.74 L 351.82 188.49 L 352.65 191.14 L 353.48 193.70 L 354.30 196.14 L 355.12 198.48 L 355.95 200.69 L 356.77 202.78 L 357.60 204.74 L 358.43 206.57 L 359.25 208.25 L 360.07 209.79 L 360.90 211.17 L 361.73 212.40 L 362.55 213.48 L 363.38 214.39 L 364.20 215.14 L 365.02 215.73 L 365.85 216.15 L 366.68 216.40 L 367.50 216.49 L 368.32 216.40 L 369.15 216.15 L 369.98 215.73 L 370.80 215.14 L 371.62 214.39 L 372.45 213.48 L 373.27 212.40 L 374.10 211.17 L 374.93 209.79 L 375.75 208.25 L 376.57 206.57 L 377.40 204.74 L 378.23 202.78 L 379.05 200.69 L 379.88 198.48 L 380.70 196.14 L 381.52 193.70 L 382.35 191.14 L 383.18 188.49 L 384.00 185.74 L 384.82 182.91 L 385.65 180.01 L 386.48 177.04 L 387.30 174.00 L 388.12 170.91 L 388.95 167.78 L 389.77 164.62 L 390.60 161.43 L 391.43 158.22 L 392.25 155.00 L 393.07 151.78 L 393.90 148.57 L 394.73 145.38 L 395.55 142.22 L 396.38 139.09 L 397.20 136.00 L 398.02 132.96 L 398.85 129.99 L 399.68 127.09 L 400.50 124.26 L 401.32 121.51 L 402.15 118.86 L 402.98 116.30 L 403.80 113.86 L 404.62 111.52 L 405.45 109.31 L 406.27 107.22 L 407.10 105.26 L 407.93 103.43 L 408.75 101.75 L 409.57 100.21 L 410.40 98.83 L 411.23 97.60 L 412.05 96.52 L 412.88 95.61 L 413.70 94.86 L 414.52 94.27 L 415.35 93.85 L 416.18 93.60 L 417.00 93.51 L 417.82 93.60 L 418.65 93.85 L 419.48 94.27 L 420.30 94.86 L 421.12 95.61 L 421.95 96.52 L 422.77 97.60 L 423.60 98.83 L 424.43 100.21 L 425.25 101.75 L 426.07 103.43 L 426.90 105.26 L 427.73 107.22 L 428.55 109.31 L 429.38 111.52 L 430.20 113.86 L 431.02 116.30 L 431.85 118.86 L 432.68 121.51 L 433.50 124.26 L 434.32 127.09 L 435.15 129.99 L 435.98 132.96 L 436.80 136.00 L 437.62 139.09 L 438.45 142.22 L 439.27 145.38 L 440.10 148.57 L 440.93 151.78 L 441.75 155.00 L 442.57 158.22 L 443.40 161.43 L 444.23 164.62 L 445.05 167.78 L 445.88 170.91 L 446.70 174.00 L 447.52 177.04 L 448.35 180.01 L 449.17 182.91 L 450.00 185.74 L 450.82 188.49 L 451.65 191.14 L 452.48 193.70 L 453.30 196.14 L 454.12 198.48 L 454.95 200.69 L 455.77 202.78 L 456.60 204.74 L 457.43 206.57 L 458.25 208.25 L 459.08 209.79 L 459.90 211.17 L 460.73 212.40 L 461.55 213.48 L 462.38 214.39 L 463.20 215.14 L 464.02 215.73 L 464.85 216.15 L 465.68 216.40 L 466.50 216.49 L 467.32 216.40 L 468.15 216.15 L 468.98 215.73 L 469.80 215.14 L 470.62 214.39 L 471.45 213.48 L 472.27 212.40 L 473.10 211.17 L 473.92 209.79 L 474.75 208.25 L 475.57 206.57 L 476.40 204.74 L 477.23 202.78 L 478.05 200.69 L 478.88 198.48 L 479.70 196.14 L 480.52 193.70 L 481.35 191.14 L 482.18 188.49 L 483.00 185.74 L 483.83 182.91 L 484.65 180.01 L 485.48 177.04 L 486.30 174.00 L 487.12 170.91 L 487.95 167.78 L 488.77 164.62 L 489.60 161.43 L 490.43 158.22 L 491.25 155.00 L 492.07 151.78 L 492.90 148.57 L 493.73 145.38 L 494.55 142.22 L 495.38 139.09 L 496.20 136.00 L 497.02 132.96 L 497.85 129.99 L 498.67 127.09 L 499.50 124.26 L 500.32 121.51 L 501.15 118.86 L 501.98 116.30 L 502.80 113.86 L 503.62 111.52 L 504.45 109.31 L 505.27 107.22 L 506.10 105.26 L 506.93 103.43 L 507.75 101.75 L 508.58 100.21 L 509.40 98.83 L 510.23 97.60 L 511.05 96.52 L 511.88 95.61 L 512.70 94.86 L 513.52 94.27 L 514.35 93.85 L 515.17 93.60 L 516.00 93.51" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 318.00 155.00 L 318.82 151.78 L 319.65 148.57 L 320.48 145.38 L 321.30 142.22 L 322.12 139.09 L 322.95 136.00 L 323.77 132.96 L 324.60 129.99 L 325.43 127.09 L 326.25 124.26 L 327.07 121.51 L 327.90 118.86 L 328.73 116.30 L 329.55 113.86 L 330.38 111.52 L 331.20 109.31 L 332.02 107.22 L 332.85 105.26 L 333.68 103.43 L 334.50 101.75 L 335.32 100.21 L 336.15 98.83 L 336.98 97.60 L 337.80 96.52 L 338.62 95.61 L 339.45 94.86 L 340.27 94.27 L 341.10 93.85 L 341.93 93.60 L 342.75 93.51 L 343.57 93.60 L 344.40 93.85 L 345.23 94.27 L 346.05 94.86 L 346.88 95.61 L 347.70 96.52 L 348.52 97.60 L 349.35 98.83 L 350.18 100.21 L 351.00 101.75 L 351.82 103.43 L 352.65 105.26 L 353.48 107.22 L 354.30 109.31 L 355.12 111.52 L 355.95 113.86 L 356.77 116.30 L 357.60 118.86 L 358.43 121.51 L 359.25 124.26 L 360.07 127.09 L 360.90 129.99 L 361.73 132.96 L 362.55 136.00 L 363.38 139.09 L 364.20 142.22 L 365.02 145.38 L 365.85 148.57 L 366.68 151.78 L 367.50 155.00 L 368.32 158.22 L 369.15 161.43 L 369.98 164.62 L 370.80 167.78 L 371.62 170.91 L 372.45 174.00 L 373.27 177.04 L 374.10 180.01 L 374.93 182.91 L 375.75 185.74 L 376.57 188.49 L 377.40 191.14 L 378.23 193.70 L 379.05 196.14 L 379.88 198.48 L 380.70 200.69 L 381.52 202.78 L 382.35 204.74 L 383.18 206.57 L 384.00 208.25 L 384.82 209.79 L 385.65 211.17 L 386.48 212.40 L 387.30 213.48 L 388.12 214.39 L 388.95 215.14 L 389.77 215.73 L 390.60 216.15 L 391.43 216.40 L 392.25 216.49 L 393.07 216.40 L 393.90 216.15 L 394.73 215.73 L 395.55 215.14 L 396.38 214.39 L 397.20 213.48 L 398.02 212.40 L 398.85 211.17 L 399.68 209.79 L 400.50 208.25 L 401.32 206.57 L 402.15 204.74 L 402.98 202.78 L 403.80 200.69 L 404.62 198.48 L 405.45 196.14 L 406.27 193.70 L 407.10 191.14 L 407.93 188.49 L 408.75 185.74 L 409.57 182.91 L 410.40 180.01 L 411.23 177.04 L 412.05 174.00 L 412.88 170.91 L 413.70 167.78 L 414.52 164.62 L 415.35 161.43 L 416.18 158.22 L 417.00 155.00 L 417.82 151.78 L 418.65 148.57 L 419.48 145.38 L 420.30 142.22 L 421.12 139.09 L 421.95 136.00 L 422.77 132.96 L 423.60 129.99 L 424.43 127.09 L 425.25 124.26 L 426.07 121.51 L 426.90 118.86 L 427.73 116.30 L 428.55 113.86 L 429.38 111.52 L 430.20 109.31 L 431.02 107.22 L 431.85 105.26 L 432.68 103.43 L 433.50 101.75 L 434.32 100.21 L 435.15 98.83 L 435.98 97.60 L 436.80 96.52 L 437.62 95.61 L 438.45 94.86 L 439.27 94.27 L 440.10 93.85 L 440.93 93.60 L 441.75 93.51 L 442.57 93.60 L 443.40 93.85 L 444.23 94.27 L 445.05 94.86 L 445.88 95.61 L 446.70 96.52 L 447.52 97.60 L 448.35 98.83 L 449.17 100.21 L 450.00 101.75 L 450.82 103.43 L 451.65 105.26 L 452.48 107.22 L 453.30 109.31 L 454.12 111.52 L 454.95 113.86 L 455.77 116.30 L 456.60 118.86 L 457.43 121.51 L 458.25 124.26 L 459.08 127.09 L 459.90 129.99 L 460.73 132.96 L 461.55 136.00 L 462.38 139.09 L 463.20 142.22 L 464.02 145.38 L 464.85 148.57 L 465.68 151.78 L 466.50 155.00 L 467.32 158.22 L 468.15 161.43 L 468.98 164.62 L 469.80 167.78 L 470.62 170.91 L 471.45 174.00 L 472.27 177.04 L 473.10 180.01 L 473.92 182.91 L 474.75 185.74 L 475.57 188.49 L 476.40 191.14 L 477.23 193.70 L 478.05 196.14 L 478.88 198.48 L 479.70 200.69 L 480.52 202.78 L 481.35 204.74 L 482.18 206.57 L 483.00 208.25 L 483.83 209.79 L 484.65 211.17 L 485.48 212.40 L 486.30 213.48 L 487.12 214.39 L 487.95 215.14 L 488.77 215.73 L 489.60 216.15 L 490.43 216.40 L 491.25 216.49 L 492.07 216.40 L 492.90 216.15 L 493.73 215.73 L 494.55 215.14 L 495.38 214.39 L 496.20 213.48 L 497.02 212.40 L 497.85 211.17 L 498.67 209.79 L 499.50 208.25 L 500.32 206.57 L 501.15 204.74 L 501.98 202.78 L 502.80 200.69 L 503.62 198.48 L 504.45 196.14 L 505.27 193.70 L 506.10 191.14 L 506.93 188.49 L 507.75 185.74 L 508.58 182.91 L 509.40 180.01 L 510.23 177.04 L 511.05 174.00 L 511.88 170.91 L 512.70 167.78 L 513.52 164.62 L 514.35 161.43 L 515.17 158.22 L 516.00 155.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 318.00 119.50 L 318.82 119.50 L 319.65 119.50 L 320.48 119.50 L 321.30 119.50 L 322.12 119.50 L 322.95 119.50 L 323.77 119.50 L 324.60 119.50 L 325.43 119.50 L 326.25 119.50 L 327.07 119.50 L 327.90 119.50 L 328.73 119.50 L 329.55 119.50 L 330.38 119.50 L 331.20 119.50 L 332.02 119.50 L 332.85 119.50 L 333.68 119.50 L 334.50 119.50 L 335.32 119.50 L 336.15 119.50 L 336.98 119.50 L 337.80 119.50 L 338.62 119.50 L 339.45 119.50 L 340.27 119.50 L 341.10 119.50 L 341.93 119.50 L 342.75 119.50 L 343.57 119.50 L 344.40 119.50 L 345.23 119.50 L 346.05 119.50 L 346.88 119.50 L 347.70 119.50 L 348.52 119.50 L 349.35 119.50 L 350.18 119.50 L 351.00 119.50 L 351.82 119.50 L 352.65 119.50 L 353.48 119.50 L 354.30 119.50 L 355.12 119.50 L 355.95 119.50 L 356.77 119.50 L 357.60 119.50 L 358.43 119.50 L 359.25 119.50 L 360.07 119.50 L 360.90 119.50 L 361.73 119.50 L 362.55 119.50 L 363.38 119.50 L 364.20 119.50 L 365.02 119.50 L 365.85 119.50 L 366.68 119.50 L 367.50 119.50 L 368.32 119.50 L 369.15 119.50 L 369.98 119.50 L 370.80 119.50 L 371.62 119.50 L 372.45 119.50 L 373.27 119.50 L 374.10 119.50 L 374.93 119.50 L 375.75 119.50 L 376.57 119.50 L 377.40 119.50 L 378.23 119.50 L 379.05 119.50 L 379.88 119.50 L 380.70 119.50 L 381.52 119.50 L 382.35 119.50 L 383.18 119.50 L 384.00 119.50 L 384.82 119.50 L 385.65 119.50 L 386.48 119.50 L 387.30 119.50 L 388.12 119.50 L 388.95 119.50 L 389.77 119.50 L 390.60 119.50 L 391.43 119.50 L 392.25 119.50 L 393.07 119.50 L 393.90 119.50 L 394.73 119.50 L 395.55 119.50 L 396.38 119.50 L 397.20 119.50 L 398.02 119.50 L 398.85 119.50 L 399.68 119.50 L 400.50 119.50 L 401.32 119.50 L 402.15 119.50 L 402.98 119.50 L 403.80 119.50 L 404.62 119.50 L 405.45 119.50 L 406.27 119.50 L 407.10 119.50 L 407.93 119.50 L 408.75 119.50 L 409.57 119.50 L 410.40 119.50 L 411.23 119.50 L 412.05 119.50 L 412.88 119.50 L 413.70 119.50 L 414.52 119.50 L 415.35 119.50 L 416.18 119.50 L 417.00 119.50 L 417.82 119.50 L 418.65 119.50 L 419.48 119.50 L 420.30 119.50 L 421.12 119.50 L 421.95 119.50 L 422.77 119.50 L 423.60 119.50 L 424.43 119.50 L 425.25 119.50 L 426.07 119.50 L 426.90 119.50 L 427.73 119.50 L 428.55 119.50 L 429.38 119.50 L 430.20 119.50 L 431.02 119.50 L 431.85 119.50 L 432.68 119.50 L 433.50 119.50 L 434.32 119.50 L 435.15 119.50 L 435.98 119.50 L 436.80 119.50 L 437.62 119.50 L 438.45 119.50 L 439.27 119.50 L 440.10 119.50 L 440.93 119.50 L 441.75 119.50 L 442.57 119.50 L 443.40 119.50 L 444.23 119.50 L 445.05 119.50 L 445.88 119.50 L 446.70 119.50 L 447.52 119.50 L 448.35 119.50 L 449.17 119.50 L 450.00 119.50 L 450.82 119.50 L 451.65 119.50 L 452.48 119.50 L 453.30 119.50 L 454.12 119.50 L 454.95 119.50 L 455.77 119.50 L 456.60 119.50 L 457.43 119.50 L 458.25 119.50 L 459.08 119.50 L 459.90 119.50 L 460.73 119.50 L 461.55 119.50 L 462.38 119.50 L 463.20 119.50 L 464.02 119.50 L 464.85 119.50 L 465.68 119.50 L 466.50 119.50 L 467.32 119.50 L 468.15 119.50 L 468.98 119.50 L 469.80 119.50 L 470.62 119.50 L 471.45 119.50 L 472.27 119.50 L 473.10 119.50 L 473.92 119.50 L 474.75 119.50 L 475.57 119.50 L 476.40 119.50 L 477.23 119.50 L 478.05 119.50 L 478.88 119.50 L 479.70 119.50 L 480.52 119.50 L 481.35 119.50 L 482.18 119.50 L 483.00 119.50 L 483.83 119.50 L 484.65 119.50 L 485.48 119.50 L 486.30 119.50 L 487.12 119.50 L 487.95 119.50 L 488.77 119.50 L 489.60 119.50 L 490.43 119.50 L 491.25 119.50 L 492.07 119.50 L 492.90 119.50 L 493.73 119.50 L 494.55 119.50 L 495.38 119.50 L 496.20 119.50 L 497.02 119.50 L 497.85 119.50 L 498.67 119.50 L 499.50 119.50 L 500.32 119.50 L 501.15 119.50 L 501.98 119.50 L 502.80 119.50 L 503.62 119.50 L 504.45 119.50 L 505.27 119.50 L 506.10 119.50 L 506.93 119.50 L 507.75 119.50 L 508.58 119.50 L 509.40 119.50 L 510.23 119.50 L 511.05 119.50 L 511.88 119.50 L 512.70 119.50 L 513.52 119.50 L 514.35 119.50 L 515.17 119.50 L 516.00 119.50" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="318.0" y="72.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11">⟨σ<tspan dy="3.1" font-size="7.9">x</tspan><tspan dy="-3.1">⟩</tspan></text>
+  <text x="359.6" y="72.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11">⟨σ<tspan dy="3.1" font-size="7.9">y</tspan><tspan dy="-3.1">⟩</tspan></text>
+  <text x="516.0" y="72.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">⟨σ<tspan dy="3.1" font-size="7.9">z</tspan><tspan dy="-3.1">⟩ = 0.5</tspan></text>
+  <text x="417.0" y="258.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">ωt / 2π</text>
+  <text x="415.0" y="46.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">the three means</text>
+  <text x="415.0" y="288.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">proton, 1.5 T: 63.87 MHz</text>
+  <text x="415.0" y="306.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">after one turn: v the same, ψ → −ψ</text>
+</svg>
+</div>
+
+Left: the Bloch sphere in a computed parallel projection, with the circle of a spin at the polar angle $60^\circ$ and eight positions computed from $U(t)$. Right: the three means over two periods.
+
+> 💡 **Worked example**: for a proton $\frac{\gamma}{2\pi} = 42.577\ \mathrm{MHz/T}$. In the field $1.5\ \mathrm{T}$ of a medical scanner the Larmor frequency is $63.87\ \mathrm{MHz}$, the period $15.66\ \mathrm{ns}$, and the gap between "up" and "down" is $\hbar\omega = 0.264\ \mathrm{\mu eV}$. A spin that starts at $v = (0.866,\ 0,\ 0.5)$ is at $(0,\ 0.866,\ 0.5)$ a quarter of a period later. **Sanity check**: $v_3 = 0.5$ and $\lvert v\rvert = 1$ do not change, and the radio wave that flips the spin has the photon energy $h\cdot63.87\ \mathrm{MHz}$, the same $0.264\ \mathrm{\mu eV}$.
+
+---
+
+## 🔄 5. Heisenberg's Picture and Conservation Laws
+
+### A. The Observables Move Instead
+The mean $\langle\psi(t), A\,\psi(t)\rangle$ can be read with the state fixed and the observable moving, $A(t) = U(t)^*A\,U(t)$ (book §3.3). It satisfies **Heisenberg's equation** (`QMConcepts.heisenberg`):
+
+$$\dot A(t) = \frac{i}{\hbar}\,[H, A(t)], \qquad \frac{d}{dt}\langle A\rangle_{\psi(t)} = \Bigl\langle\frac{i}{\hbar}[H, A]\Bigr\rangle_{\psi(t)}$$
+
+The second form holds for any solution of Schrödinger's equation with a symmetric $H$ and a bounded $A$, in any dimension (`QMConcepts.ehrenfest`).
+
+### B. What Commutes with the Energy Is Conserved
+If $[H, A] = 0$, then $A(t) = A$ and the mean of $A$ is constant (book §3.4; `QMConcepts.heisenberg_commute`, `QMConcepts.conserved_of_commute`). The energy itself is the first example (`QMConcepts.energy_conserved`). If a whole group of unitary symmetries $e^{isG}$ commutes with $H$, so does its generator $G$, and $G$ is the conserved observable: translations conserve momentum, rotations angular momentum. That is Noether's theorem in operators, [lesson](qm_foundations.html), §3.E.
+
+> 💡 **Worked example**: for $H = \frac{\hbar\omega}{2}\sigma_z$ Heisenberg's equation gives $\dot\sigma_x = \frac{i\omega}{2}[\sigma_z, \sigma_x] = -\omega\,\sigma_y$ and $\dot\sigma_y = \omega\,\sigma_x$, while $\dot\sigma_z = 0$. **Sanity check**: these are the derivatives of the precession of §4.C, $\dot v_1 = -\omega v_2$, $\dot v_2 = \omega v_1$, $\dot v_3 = 0$, and $v_3$ is the conserved energy in units of $\frac{\hbar\omega}{2}$.
+
+---
+
+## 🪞 6. Spin Is Two Mirrors
+
+The **Pauli matrices** (Wolfgang Pauli, 1927; book §4.4) are
+
+$$\sigma_x = \begin{pmatrix}0 & 1 \\ 1 & 0\end{pmatrix}, \qquad \sigma_y = \begin{pmatrix}0 & -i \\ i & 0\end{pmatrix}, \qquad \sigma_z = \begin{pmatrix}1 & 0 \\ 0 & -1\end{pmatrix}$$
+
+Each is Hermitian, squares to $1$, has trace $0$ and determinant $-1$, and two different ones anticommute (`QMConcepts.pauli_hermitian`, `Reflections.pauli_sq`, `QMConcepts.pauli_trace`, `QMConcepts.pauli_det`, `Reflections.pauli_anticomm`). A Hermitian matrix with $A^2 = 1$ is a mirror, and by [RP](ehg_congruence_pencils_bundles.html#rp-mirror-observable) a mirror is an observable with the two values $\pm1$: the spin along an axis, in units of $\frac\hbar2$ (`QMConcepts.pauli_eigen_z`, `QMConcepts.pauli_eigen_x`).
+
+For a unit vector $n$ the matrix $n\cdot\sigma$ acts on vectors $w\cdot\sigma$ as the mirror in the plane perpendicular to $n$, and two mirrors make a rotation ([RP](ehg_congruence_pencils_bundles.html#rp-two-mirrors); `Reflections.dotσ_sandwich`, `Reflections.dotσ_mul`):
+
+$$\begin{gathered} -(n\cdot\sigma)(w\cdot\sigma)(n\cdot\sigma) = \bigl(w - 2(n\cdot w)\,n\bigr)\cdot\sigma \\[4pt] (b\cdot\sigma)(a\cdot\sigma) = a\cdot b + i\,(b\times a)\cdot\sigma \end{gathered}$$
+
+Take $a$ along $x$ and $b$ at the angle $\frac{\omega t}{2}$ from it in the plane $xy$: the product is $\cos\frac{\omega t}{2} - i\sin\frac{\omega t}{2}\,\sigma_z$, the propagator of §4.C (`Reflections.mirrors_half_angle`). Two mirrors at the angle $\frac{\omega t}{2}$ turn space by $\omega t$; this is where the half angle of a spinor comes from. The normals $a$ and $-a$ belong to one and the same plane, and that mirror taken twice moves nothing, yet the matrix product is $-1$ (`Reflections.mirror_pair_neg`). So $U$ and $-U$ turn the Bloch vector alike (`QMConcepts.two_to_one`): the map $SU(2) \to SO(3)$ is two-to-one. The whole story, with the neutron experiment that sees the sign, is [lesson](reflections_spin_quantum_jumps.html), §2.
+
+> 💡 **Intuition**: a rotation is two mirrors, and the pair is determined only up to turning both normals to the other side. A spinor remembers the pair; the rotated vector does not.
+
+---
+
+## 🧶 7. Composite Systems
+
+### A. Tensor Products and Entanglement
+Two systems with the spaces $\mathbb{C}^m$ and $\mathbb{C}^k$ have together the space $\mathbb{C}^m\otimes\mathbb{C}^k$ of all coefficient tables $C = (C_{il})$ (book §4.5):
+
+$$\begin{gathered} \psi = \sum_{i, l}C_{il}\;e_i\otimes f_l, \qquad \sum_{i, l}\lvert C_{il}\rvert^2 = 1 \\[4pt] (A\otimes B)_{(i,l),(j,l')} = A_{ij}\,B_{ll'} \end{gathered}$$
+
+A **product state** $a\otimes b$ has $C_{il} = a_i\,b_l$, a table of rank one. A state that is not a product is **entangled** (the word is Schrödinger's, 1935). The **singlet** of two spins,
+
+$$\psi_s = \frac{1}{\sqrt2}\left(e_1\otimes e_2 - e_2\otimes e_1\right), \qquad C = \frac{1}{\sqrt2}\begin{pmatrix}0 & 1 \\ -1 & 0\end{pmatrix}$$
+
+is entangled because $\det C \ne 0$ (`QMConcepts.singlet_entangled`), and its two spins are perfectly anticorrelated along every axis used here: $\langle\sigma_z\otimes\sigma_z\rangle = \langle\sigma_x\otimes\sigma_x\rangle = -1$ (`QMConcepts.singlet_zz`, `QMConcepts.singlet_xx`).
+
+### B. The Partial Trace
+What does the first system look like alone? Its **reduced density matrix** is the one matrix that gives the right mean for every observable of the first system (book §19.1):
+
+$$\begin{gathered} \left(\operatorname{tr}_2\rho\right)_{ij} = \sum_l\rho_{(i,l),(j,l)} \\[4pt] \operatorname{tr}\bigl(\rho\,(A\otimes 1)\bigr) = \operatorname{tr}\bigl((\operatorname{tr}_2\rho)\,A\bigr) \end{gathered}$$
+
+Lean: `QMConcepts.ptrace_expect`, with `QMConcepts.trace_ptrace` and `QMConcepts.ptrace_kronecker` for $\operatorname{tr}_2(A\otimes B) = (\operatorname{tr}B)\,A$. For a pure state with the table $C$ the answer is one matrix product (`QMConcepts.ptrace_pure`, `QMConcepts.ptrace_product`):
+
+$$\operatorname{tr}_2\,\rho_\psi = C\,C^*, \qquad C_{il} = a_i\,b_l \ \Longrightarrow\ C\,C^* = \lVert b\rVert^2\;a\,a^*$$
+
+A product state has a pure part. The singlet does not: $CC^* = \frac12\cdot1$, the centre of the Bloch ball (`QMConcepts.singlet_reduced`, `QMConcepts.singlet_bloch`).
+
+### C. Density Matrices and Purity
+A general state is therefore a **density matrix**: $\rho \ge 0$ with $\operatorname{tr}\rho = 1$ (book §18.1; the notion is due to von Neumann and to Landau, 1927). Its **purity** $\operatorname{tr}\rho^2$ is $1$ exactly for a projection $\psi\psi^*$ and at least $\frac1n$. For a qubit every density matrix is a point of the Bloch ball (`QMConcepts.bloch_trace`, `QMConcepts.bloch_hermitian`, `QMConcepts.bloch_purity`, `QMConcepts.bloch_det`, `QMConcepts.bloch_pure`):
+
+$$\rho = \frac12\left(1 + v\cdot\sigma\right), \qquad \operatorname{tr}\rho^2 = \frac{1 + \lvert v\rvert^2}{2}, \qquad \det\rho = \frac{1 - \lvert v\rvert^2}{4}$$
+
+so $\rho \ge 0$ means $\lvert v\rvert \le 1$, the pure states are the sphere, and half of a singlet has the smallest purity, $\frac12$ (`QMConcepts.singlet_purity`). The entropy $-\operatorname{tr}\rho\ln\rho$, which measures the same mixing on another scale, and the dynamics of open systems are in [lesson](qm_statistics_open_systems.html).
+
+> 💡 **Intuition**: the whole can be known exactly while each part is as unknown as possible. A singlet is one definite vector, and each of its spins alone is a fair coin along every axis.
+
+> 💡 **Worked example**: for $\psi = \cos\beta\;e_1\otimes e_2 - \sin\beta\;e_2\otimes e_1$ with $\beta = 30^\circ$ the reduced matrix is $CC^* = \operatorname{diag}(0.75,\ 0.25)$ and the purity $0.75^2 + 0.25^2 = 0.625$. **Sanity check**: the Bloch vector is $(0, 0, 0.5)$ and $\frac{1 + 0.25}{2} = 0.625$; at $\beta = 45^\circ$ the state is the singlet and the purity falls to $0.5$.
+
+---
+
+## 🪜 8. Ladders, and the Door to Infinite Dimension
+
+### A. The Trace Forbids the Canonical Commutator
+The oscillator of the book (§7.4) is built on two operators with $[a, a^*] = 1$, and position and momentum satisfy $[x, p] = i\hbar$. No matrices do (`QMConcepts.trace_commutator`, `QMConcepts.no_ccr`, `QMConcepts.no_heisenberg`):
+
+$$\operatorname{tr}[A, B] = \operatorname{tr}(AB) - \operatorname{tr}(BA) = 0 \ \ne\ n = \operatorname{tr}1$$
+
+### B. The Ladder Cut to Four Levels
+The closest one can come is the **truncated ladder**: on the levels $e_0, \dots, e_3$ put $a\,e_k = \sqrt k\;e_{k-1}$. Then (`QMConcepts.raise4_eq`, `QMConcepts.ladder_number`, `QMConcepts.ladder_commutator`, `QMConcepts.ladder_step`)
+
+$$a = \begin{pmatrix}0 & 1 & 0 & 0 \\ 0 & 0 & \sqrt2 & 0 \\ 0 & 0 & 0 & \sqrt3 \\ 0 & 0 & 0 & 0\end{pmatrix}, \qquad \begin{gathered} a^*a = \operatorname{diag}(0, 1, 2, 3) \\[4pt] [a, a^*] = \operatorname{diag}(1, 1, 1, -3) \end{gathered}$$
+
+The **number matrix** $N = a^*a$ counts the level, $[N, a] = -a$ holds exactly, and $H = \hbar\omega\left(N + \frac12\right)$ has the equally spaced levels $\frac12, \frac32, \frac52, \frac72$ in units of $\hbar\omega$ (`QMConcepts.ladder_energy`). The commutator is the identity on the first three levels, and the last entry $-3$ is the price of the cut: it is what makes the trace zero. With $n$ levels it is $-(n - 1)$, pushed out to infinity as $n$ grows; the lowering matrix is nilpotent (`QMConcepts.ladder_nilpotent`), while the true $a$ is not.
+
+> 💡 **Intuition**: $[a, a^*] = 1$ needs a ladder with no top rung. Infinite dimension is not a technical luxury of quantum mechanics: the first commutation relation demands it.
+
+> 💡 **Worked example**: with $\hbar = 1$, $x = \frac{a + a^*}{\sqrt2}$ and $p = \frac{a - a^*}{i\sqrt2}$, the diagonal of $x^2$ is $\left(\frac12, \frac32, \frac52, \frac32\right)$ (`QMConcepts.ladder_x_sq_diag`), that of $p^2$ is the same, and $[x, p] = i\,[a, a^*]$. In the level $e_0$: $\Delta x\,\Delta p = \frac12$ and Robertson's bound is $\frac12\cdot1$, equality, as for the true ground state. **Sanity check**: in the top level $e_3$ the product is $\frac32$ and the bound is $\frac12\lvert-3\rvert = \frac32$: the inequality of §3 still holds, with equality, in the one place where the commutator is wrong.
+
+---
+
+## ♾️ 9. What Changes in Infinite Dimension
+
+The book works in $L^2(\mathbb{R}^d)$, and three things that were free for matrices have to be earned.
+
+* **Domains.** The operators $x$ and $p = -i\hbar\frac{d}{dx}$ are not defined on all of $L^2$, and cannot be: by the Hellinger–Toeplitz theorem a symmetric operator defined everywhere is bounded, and bounded operators cannot satisfy $[x, p] = i\hbar$. The second fact is Wielandt's argument: $[A, B] = 1$ gives $[A, B^k] = kB^{k-1}$, hence $k\,\lVert B^{k-1}\rVert \le 2\lVert A\rVert\,\lVert B\rVert\,\lVert B^{k-1}\rVert$ with $B^{k-1} \ne 0$ for every $k$, which is impossible. An observable is an operator together with its domain.
+* **Symmetric is not yet self-adjoint.** For matrices $\langle A\varphi, \psi\rangle = \langle\varphi, A\psi\rangle$ is the whole definition. In infinite dimension this only says that $A$ is *symmetric*; *self-adjoint* asks in addition that $A$ and $A^*$ have the same domain, and only then do the spectral theorem and Stone's theorem hold. The momentum on a half-line is symmetric and has no self-adjoint extension at all.
+* **Continuous spectrum.** The position operator has no eigenvector: $x\,\psi = \lambda\psi$ forces $\psi = 0$ in $L^2$. Its spectrum is the whole line, the sum $\sum_ia_ip_i$ becomes an integral against a spectral measure, and Born's rule gives probabilities of sets, not of points.
+
+The algebra of this lesson survives unchanged. Robertson's inequality, the conservation of the norm and the equation of motion of a mean were proved above for any inner product space, complete or not. Take for it a common domain that the operators map into itself, such as the smooth rapidly decreasing functions for $x$ and $p$, and the theorem of §3 with $[x, p] = i\hbar$ is Heisenberg's $\Delta x\,\Delta p \ge \frac\hbar2$.
+
+| In $\mathbb{C}^n$ (this lesson) | In the book | Where |
+| :--- | :--- | :--- |
+| unit vector up to a phase (§1) | $\psi \in L^2(\mathbb{R}^d)$, $\lVert\psi\rVert = 1$ | [§](qm_foundations.html), §1.B |
+| Hermitian matrix (§2) | self-adjoint operator with its domain | [§](qm_foundations.html), §2.C; [§](qm_math_toolbox.html), §1.E |
+| eigenvalues and Born's rule (§2) | spectrum, spectral projections | [§](qm_spectrum_scattering.html), §1.B–1.D; [§](qm_math_toolbox.html), §2.C–2.D |
+| Robertson's inequality (§3) | $\Delta x\,\Delta p \ge \frac\hbar2$, Hardy's refinement, stability of atoms | [§](qm_foundations.html), §5 |
+| $e^{-itH/\hbar}$ as a power series (§4) | Stone's theorem; the free propagator | [§](qm_foundations.html), §2.D–2.E; [§](qm_math_toolbox.html), §2.A |
+| Heisenberg's equation, conserved means (§5) | the same, with symmetries and currents | [§](qm_foundations.html), §3.D–3.F |
+| Pauli matrices as mirrors (§6) | spin and $SU(2) \to SO(3)$; spin in a field | [§](qm_foundations.html), §4.E; [§](spin_orbit_coupling.html) |
+| tensor product, partial trace (§7) | many particles; open systems | [§](qm_foundations.html), §4.F; [§](qm_statistics_open_systems.html), §4 |
+| density matrix of a qubit (§7) | trace-class operators, Gibbs states | [§](qm_statistics_open_systems.html), §1–2; [§](qm_math_toolbox.html), §3.A |
+| the ladder cut to four levels (§8) | the harmonic oscillator; Fock space | [§](qm_spectrum_scattering.html), §2.D; [§](qm_mean_field_fock.html), §2.B |
+
+---
+
+## ✅ 10. What Lean Checks
+The file [`QMConcepts.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMConcepts.lean) has eighty-five theorems. Three of them:
+
+```lean
+theorem robertson (A B : E →ₗ[ℂ] E) (hA : A.IsSymmetric) (hB : B.IsSymmetric) (ψ : E)
+    (hψ : ‖ψ‖ = 1) :
+    ‖⟪ψ, A (B ψ) - B (A ψ)⟫_ℂ‖ ^ 2 ≤
+      4 * ((⟪ψ, A (A ψ)⟫_ℂ).re - (⟪ψ, A ψ⟫_ℂ).re ^ 2) *
+        ((⟪ψ, B (B ψ)⟫_ℂ).re - (⟪ψ, B ψ⟫_ℂ).re ^ 2)
+
+theorem norm_conserved (H : E →ₗ[ℂ] E) (hH : H.IsSymmetric) (ψ : ℝ → E)
+    (hψ : ∀ t, HasDerivAt ψ (-(I • H (ψ t))) t) (t : ℝ) : ‖ψ t‖ = ‖ψ 0‖
+
+theorem no_ccr [Nonempty n] (A B : Matrix n n ℂ) : A * B - B * A ≠ 1
+```
+
+Here `E` is any complex inner product space and `⟪ψ, φ⟫_ℂ` its inner product. **Proved here**: the algebra of the Pauli matrices; real means and eigenvalues, orthogonal eigenvectors; Born's sums from a spectral decomposition; Robertson's inequality in any dimension; the conservation of the norm and of a commuting observable, and the equation of motion of a mean; the propagator as a unitary group with its generator, and Heisenberg's equation for matrices; the Bloch ball, the Larmor precession and the sign after a full turn; the partial trace, the reduced state $CC^*$ and the singlet; the trace argument and the truncated ladder. **Mathlib's theorems under our names**: the spectral theorem behind `QMConcepts.born_rule` (through `NormalForms.spectral_hermitian`), and the exponential of a matrix with its derivative. **Only cited**: that the outcomes of a measurement are the eigenvalues and occur with Born's probabilities (a physical postulate, not a theorem); Stone's theorem in a Hilbert space; the Hellinger–Toeplitz theorem as used in §9 (it is in Mathlib) and Wielandt's argument; everything about domains and continuous spectrum. The numbers of the worked examples are checked by the script of the figures.
+
+## 📊 11. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| State | $\lVert\psi\rVert = 1$, $\psi \sim e^{i\alpha}\psi$; $\rho_\psi = \psi\psi^*$ | a complex line; for a qubit a point of the Bloch sphere |
+| Observable | $A^* = A = UDU^*$ | real outcomes $a_i$ on perpendicular directions $u_i$ |
+| Born's rule | $p_i = \lvert\langle u_i, \psi\rangle\rvert^2$, $\langle A\rangle = \sum_ia_ip_i$ | odds of the outcomes, and their mean |
+| Variance | $(\Delta A)^2 = \lVert(A - \langle A\rangle)\psi\rVert^2$ | zero exactly in an eigenstate |
+| Robertson | $\Delta A\,\Delta B \ge \frac12\lvert\langle[A, B]\rangle\rvert$ | the Cauchy–Schwarz inequality for two shifted vectors |
+| Dynamics | $i\hbar\dot\psi = H\psi$, $U(t) = e^{-itH/\hbar}$ | a unitary group; $H$ is its generator |
+| Heisenberg | $\dot A = \frac{i}{\hbar}[H, A]$ | what commutes with $H$ is conserved |
+| Spin | $U = (b\cdot\sigma)(a\cdot\sigma)$, $\pm U \mapsto$ one rotation | two mirrors; half angles; $SU(2) \to SO(3)$ |
+| Reduced state | $\operatorname{tr}_2\rho_\psi = CC^*$ | the part of a pure whole can be mixed |
+| Purity | $\operatorname{tr}\rho^2 = \frac{1 + \lvert v\rvert^2}{2}$ | $1$ on the sphere, $\frac12$ at the centre |
+| Ladder | $\operatorname{tr}[a, a^*] = 0 \ne n$ | $[a, a^*] = 1$ needs infinitely many levels |
+
+## 🧪 12. Check Your Understanding
+* Find the Bloch vector of $\psi = \left(\frac35, \frac{4i}{5}\right)$ and the probability of "up" along $z$. — *$v_1 = 2\operatorname{Re}(\overline{\psi_1}\psi_2) = 0$, $v_2 = 2\operatorname{Im}(\overline{\psi_1}\psi_2) = 0.96$, $v_3 = \frac{9}{25} - \frac{16}{25} = -0.28$; the probability is $\frac{1 - 0.28}{2} = 0.36 = \lvert\psi_1\rvert^2$, and $0.96^2 + 0.28^2 = 1$.*
+* In the same state compute $\Delta\sigma_z\,\Delta\sigma_x$ and Robertson's bound from $[\sigma_z, \sigma_x] = 2i\sigma_y$. — *$\Delta\sigma_z = \sqrt{1 - 0.28^2} = 0.96$ and $\Delta\sigma_x = \sqrt{1 - 0} = 1$, so the product is $0.96$; the bound is $\lvert v_2\rvert = 0.96$. Equality, because $v_1 = 0$ (`QMConcepts.pauli_uncertainty_gap` with the axes renamed).*
+* A spin starts "up" and $H = \frac{\hbar\omega}{2}\sigma_x$. With which probability is it "down" at the time $t$, and when is that first $\frac12$? — *$U(t) = \cos\frac{\omega t}{2} - i\sin\frac{\omega t}{2}\,\sigma_x$ by §4.C with $\sigma_x^2 = 1$, so $U(t)\,e_1 = \left(\cos\frac{\omega t}{2}, -i\sin\frac{\omega t}{2}\right)$ and the probability is $\sin^2\frac{\omega t}{2}$; it is $\frac12$ at $\omega t = \frac\pi2$, a quarter of a period.*
+* Write the ladder cut to three levels and compute $[a, a^*]$. Why can the last entry not be $1$? — *$a\,e_1 = e_0$, $a\,e_2 = \sqrt2\,e_1$ gives $aa^* = \operatorname{diag}(1, 2, 0)$ and $a^*a = \operatorname{diag}(0, 1, 2)$, so $[a, a^*] = \operatorname{diag}(1, 1, -2)$. The trace of a commutator is $0$, and $1 + 1 + 1 = 3$ is not (`QMConcepts.no_ccr`).*
+* For $\psi = \frac{1}{\sqrt3}\left(e_1\otimes e_1 + e_1\otimes e_2 + e_2\otimes e_1\right)$ find the reduced density matrix and its purity. Is the state entangled? — *$C = \frac{1}{\sqrt3}\begin{pmatrix}1 & 1 \\ 1 & 0\end{pmatrix}$, so $CC^* = \frac13\begin{pmatrix}2 & 1 \\ 1 & 1\end{pmatrix}$ with the trace $1$ and the purity $\frac{4 + 1 + 1 + 1}{9} = 0.778$. It is less than $1$, and $\det C = -\frac13 \ne 0$: entangled.*
+* For $H = \frac{\hbar\omega}{2}\sigma_z$ compute $\ddot\sigma_x$ in Heisenberg's picture and read off the motion. — *$\dot\sigma_x = -\omega\sigma_y$ and $\dot\sigma_y = \omega\sigma_x$ give $\ddot\sigma_x = -\omega^2\sigma_x$: a harmonic oscillation at the frequency $\omega$, which is the precession of §4.C; $\sigma_z$ commutes with $H$ and stays.*
+
+> 🔷 **In Lean**: Mathlib has Hermitian matrices ([`Matrix.IsHermitian`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Hermitian.html#Matrix.IsHermitian)) with their spectral theorem ([`Matrix.IsHermitian.spectral_theorem`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Matrix/Spectrum.html#Matrix.IsHermitian.spectral_theorem)), the Cauchy–Schwarz inequality ([`norm_inner_le_norm`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Basic.html#norm_inner_le_norm)), the fact that the exponential of a skew-adjoint element is unitary ([`NormedSpace.exp_mem_unitary_of_mem_skewAdjoint`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Normed/Algebra/Exponential.html#NormedSpace.exp_mem_unitary_of_mem_skewAdjoint)), the Kronecker product of matrices ([`Matrix.kroneckerMap`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Kronecker.html#Matrix.kroneckerMap)) and $\operatorname{tr}(AB) = \operatorname{tr}(BA)$ ([`Matrix.trace_mul_comm`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Trace.html#Matrix.trace_mul_comm)). Not yet in Mathlib: the Pauli matrices, density matrices and the partial trace, the uncertainty inequality, Stone's theorem; all but the last are worked out for matrices in [`QMConcepts.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMConcepts.lean). See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Map of Quantum Mechanics (Gustafson & Sigal)](qm_map.html) (the five formulas this lesson proves for matrices) · [Foundations: States & Dynamics](qm_foundations.html) (the same concepts in $L^2$) · [The Mathematical Toolbox](qm_math_toolbox.html) (domains, spectrum, trace class, tensor products) · [Reflections, Spin & Quantum Jumps](reflections_spin_quantum_jumps.html) (Pauli matrices as mirrors, the sign of a full turn) · [Normal Forms: Diagonal, Triangular, Jordan](normal_forms_jordan_schur.html) (the spectral theorem) · [Linear Systems and the Exponential of a Matrix](linear_systems_matrix_exponential.html) (the propagator) · [Quantum Statistics & Open Systems](qm_statistics_open_systems.html) (density matrices, entropy, the partial trace in general) · [Spectrum, Bound States & Scattering](qm_spectrum_scattering.html) (the oscillator and its ladder) · [Projective Geometry](projective_geometry.html) (rays as points)
+
+> 📚 **Sources**: S. J. Gustafson, I. M. Sigal, *Mathematical Concepts of Quantum Mechanics*, 3rd ed., Springer, 2020, §1.2–1.3, §2.1–2.3, §3.1–3.4, §4.4–4.5, §5.1, §6.2, §7.4, §18.1, §19.1 · M. Born, *Zur Quantenmechanik der Stoßvorgänge*, Zeitschrift für Physik 37 (1926), 863–867 · W. Pauli, *Zur Quantenmechanik des magnetischen Elektrons*, Zeitschrift für Physik 43 (1927), 601–623 · H. P. Robertson, *The Uncertainty Principle*, Physical Review 34 (1929), 163–164 · M. H. Stone, *On one-parameter unitary groups in Hilbert space*, Annals of Mathematics 33 (1932), 643–648 · F. Bloch, *Nuclear induction*, Physical Review 70 (1946), 460–474 · H. Wielandt, *Über die Unbeschränktheit der Operatoren der Quantenmechanik*, Mathematische Annalen 121 (1949), 21
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🎯 Појмови квантне механике у коначној димензији
+
+> 🧭 **[Квантна механика](index.html#ch-quantum)** — сваки основни појам Густафсона и Сигала (Gustafson & Sigal) исказан најпре за матрице, где га проверава рачунар, са упутом на лекцију у којој живи у пуној општости. Почните од [мапе књиге](qm_map.html).
+
+> ⚓ **Ослања се на**: [ослонац · Огледало је опсервабла са две вредности](ehg_congruence_pencils_bundles.html#rp-mirror-observable) · [ослонац · Два огледала чине кретање](ehg_congruence_pencils_bundles.html#rp-two-mirrors) · [ослонац · Самоадјунгован оператор има ортонормирану базу сопствених вектора](normal_forms_jordan_schur.html#rp-spectral-theorem) · [ослонац · Експонент је једино решење линеарног система](linear_systems_matrix_exponential.html#rp-exponential-solution)
+
+Квантна механика је линеарна алгебра са три физичка правила: стање је јединични вектор, опсервабла је ермитска матрица, а време је унитарна група. У књизи ови објекти живе у бесконачнодимензионом простору, и пола посла одлази на домене и конвергенцију. Ова лекција сваки појам исказује у $\mathbb{C}^n$, где ништа не мора да конвергира и Lean доказује сваки ред, рачуна га на најмањим примерима (један спин, пар спинова, лествица од четири нивоа), а затим каже тачно шта се мења када $n$ постане бесконачно. Докази су у датотеци [`QMConcepts.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMConcepts.lean); у њој је $\hbar = 1$.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Скаларни производ у $\mathbb{C}^n$**: $\langle\varphi, \psi\rangle = \sum_i\overline{\varphi_i}\,\psi_i$, конјуговано линеаран по првом аргументу као у књизи, и $\lVert\psi\rVert^2 = \langle\psi, \psi\rangle$.
+* **Адјунгована матрица**: $A^*$ је конјуговано транспонована матрица, $\langle\varphi, A\psi\rangle = \langle A^*\varphi, \psi\rangle$; $A$ је **ермитска** ако је $A^* = A$, а $U$ је **унитарна** ако је $U^*U = 1$.
+* **Комутатор**: $[A, B] = AB - BA$; једнак је нули тачно онда када редослед два чиниоца није битан.
+* **Траг**: $\operatorname{tr}A = \sum_iA_{ii}$, при чему је $\operatorname{tr}(AB) = \operatorname{tr}(BA)$.
+* **Коши–Шварцова (Cauchy–Schwarz) неједнакост**: $\lvert\langle u, v\rangle\rvert \le \lVert u\rVert\,\lVert v\rVert$; принцип неодређености је овај ред.
+* **Експонент матрице**: $e^{tA} = \sum_k\frac{t^kA^k}{k!}$, једино решење система $\dot Y = AY$, $Y(0) = 1$ ([лекција](linear_systems_matrix_exponential.html)).
+
+---
+
+## 📍 1. Стање је зрак
+
+### А. Јединични вектори до на фазу
+**Стање** система са $n$ разлучивих исхода је јединични вектор простора $\mathbb{C}^n$, а два јединична вектора која се разликују за фазу су исто стање (књига, §1.2–1.3, где на месту $\mathbb{C}^n$ стоји $L^2(\mathbb{R}^3)$):
+
+$$\psi \in \mathbb{C}^n, \qquad \lVert\psi\rVert = 1, \qquad \psi \sim e^{i\alpha}\psi$$
+
+Скуп стања је зато скуп комплексних правих кроз координатни почетак, пројективни простор $\mathbb{CP}^{n-1}$ из [лекције](projective_geometry.html). Објекат који не види фазу је пројекција на ту праву, матрица са елементима $\psi_i\overline{\psi_j}$, која се зове **матрица густине** стања:
+
+$$\rho_\psi = \psi\,\psi^*, \qquad \rho_\psi^* = \rho_\psi, \qquad \rho_\psi^2 = \rho_\psi, \qquad \operatorname{tr}\rho_\psi = 1$$
+
+Lean: `QMConcepts.pure_phase`, `QMConcepts.pure_hermitian`, `QMConcepts.pure_idempotent`, `QMConcepts.pure_trace`.
+
+> 💡 **Интуиција**: стање је правац, а не стрелица. Све што се може измерити квадратно је по $\psi$, један чинилац $\psi$ и један $\overline\psi$, па се заједничка фаза скраћује.
+
+### Б. Кубит и Блохова сфера
+За $n = 2$ јединични вектор има три реална параметра, а фаза уклања један. Остаје сфера:
+
+$$\psi = \begin{pmatrix}\cos\frac\theta2 \\ e^{i\varphi}\sin\frac\theta2\end{pmatrix}, \qquad \rho_\psi = \frac12\left(1 + v\cdot\sigma\right), \qquad v = \begin{pmatrix}\sin\theta\cos\varphi \\ \sin\theta\sin\varphi \\ \cos\theta\end{pmatrix}$$
+
+Овде је $v\cdot\sigma = v_1\sigma_x + v_2\sigma_y + v_3\sigma_z$ са Паулијевим (Pauli) матрицама из §6 (`QMConcepts.bloch_state`, `QMConcepts.bloch_eq`). Јединични вектор $v$ је **Блохов вектор**, а сфера носи име Феликса Блоха (Felix Bloch), који је 1946. таквим вектором описао нуклеарни магнетизам. Северни пол је стање „горе“ $(1, 0)$, јужни пол је „доле“ $(0, 1)$, а ортогонална стања леже у супротним тачкама.
+
+> 📌 **Индекс параметара**:
+> * $\theta \in [0, \pi]$, $\varphi \in [0, 2\pi)$: поларни угао и азимут вектора $v$; стање користи половину угла $\frac\theta2$.
+> * $v_j = \operatorname{tr}(\rho\,\sigma_j)$: средња вредност спина дуж осе $j$ (`QMConcepts.bloch_expect`).
+> * $\frac{1 + v_3}{2} = \cos^2\frac\theta2$: вероватноћа стања „горе“ дуж $z$ (`QMConcepts.bloch_prob_up`).
+
+> 💡 **Решен пример**: $\psi = \left(\frac{\sqrt3}{2}, \frac i2\right)$ има $\cos\frac\theta2 = \frac{\sqrt3}{2}$ и $e^{i\varphi} = i$, па је $\theta = 60^\circ$, $\varphi = 90^\circ$ и $v = (0,\ 0.866,\ 0.5)$. Вероватноћа стања „горе“ је $\frac{1 + 0.5}{2} = 0.75$. **Провера**: то је $\lvert\psi_1\rvert^2 = \frac34$, а $\lvert\psi_2\rvert^2 = \frac14$ је допуњује до $1$.
+
+---
+
+## 🔭 2. Опсервабла је ермитска матрица
+
+### А. Исходи су сопствене вредности
+**Опсервабла** је ермитска матрица $A$ (књига, §3.1–3.2). По [ослонцу](normal_forms_jordan_schur.html#rp-spectral-theorem) она има ортонормирану базу сопствених вектора са реалним сопственим вредностима:
+
+$$A = U D\,U^*, \qquad A\,u_i = a_i\,u_i, \qquad a_i \in \mathbb{R}, \qquad \langle u_i, u_j\rangle = \delta_{ij}$$
+
+где су $u_i$ колоне унитарне матрице $U$, а $D$ је дијагонална матрица бројева $a_i$ (`NormalForms.spectral_hermitian`). Две половине које тврђењу дају физички смисао имају доказе од два реда: сопствена вредност симетричног оператора је реална, а сопствени вектори са различитим сопственим вредностима су ортогонални (`QMConcepts.eigenvalue_real`, `QMConcepts.eigen_orthogonal`). **Могући исходи** мерења опсервабле $A$ су њене сопствене вредности (књига, §6.2).
+
+### Б. Борново правило
+У стању $\psi$ исход $a_i$ јавља се са вероватноћом коју даје **Борново правило** (Макс Борн (Max Born), 1926):
+
+$$\begin{gathered} p_i = \lvert\langle u_i, \psi\rangle\rvert^2, \qquad \sum_ip_i = \lVert\psi\rVert^2 = 1 \\[4pt] \langle A\rangle_\psi = \langle\psi, A\psi\rangle = \sum_ia_i\,p_i \end{gathered}$$
+
+Бројеви $\langle u_i, \psi\rangle$ су координате вектора $\psi$ у сопственој бази, па је прва једнакост Питагорина теорема за унитарну промену базе (`QMConcepts.born_total`), а друга каже да је **средња вредност** $\langle\psi, A\psi\rangle$ тежински збир исхода (`QMConcepts.expect_spectral`, `QMConcepts.born_rule`). Средња вредност је реална (`QMConcepts.expect_real`, `QMConcepts.expect_hermitian`), и она је траг према матрици густине, $\langle A\rangle_\psi = \operatorname{tr}(A\rho_\psi)$ (`QMConcepts.expect_eq_trace`).
+
+### В. Варијанса
+**Варијанса** опсервабле $A$ у стању $\psi$ је средње квадратно одступање од средње вредности, и она је квадрат дужине једног вектора:
+
+$$(\Delta A)^2 = \langle A^2\rangle_\psi - \langle A\rangle_\psi^2 = \lVert\left(A - \langle A\rangle_\psi\right)\psi\rVert^2$$
+
+Lean: `QMConcepts.variance_eq`. Дакле $\Delta A = 0$ тачно онда када је $\psi$ сопствени вектор матрице $A$ (`QMConcepts.variance_eigen`, `QMConcepts.expect_eigen`): исход је известан само у сопственом стању.
+
+> 💡 **Интуиција**: ермитска матрица је списак реалних бројева придружених међусобно управним правцима. Мерење пита стање колико га има дуж сваког правца, а квадрати одговора су изгледи.
+
+> 💡 **Решен пример**: $x$-компонента спина $1$ је $S_x = \frac{1}{\sqrt2}\begin{pmatrix}0 & 1 & 0 \\ 1 & 0 & 1 \\ 0 & 1 & 0\end{pmatrix}$, са исходима $-1, 0, 1$ и сопственим векторима $\frac12(1, -\sqrt2, 1)$, $\frac{1}{\sqrt2}(1, 0, -1)$, $\frac12(1, \sqrt2, 1)$. У стању $\psi = \frac{1}{\sqrt2}(1, 1, 0)$ Борнове вероватноће су $0.0214$, $0.25$, $0.7286$; средња вредност је $0.7286 - 0.0214 = 0.7071$, а варијанса $0.75 - 0.5 = 0.25$. **Провера**: непосредно, $\langle\psi, S_x\psi\rangle = \frac{1}{\sqrt2} = 0.7071$, а три вероватноће у збиру дају $1$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Исходи са вероватноћама, и колико оштре могу бити две опсервабле</text>
+  <rect x="22.0" y="50.0" width="228.0" height="246.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <path d="M 44.00 246.00 L 236.00 246.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 44.00 205.50 L 236.00 205.50" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <path d="M 44.00 165.00 L 236.00 165.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <path d="M 44.00 124.50 L 236.00 124.50" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="41.0" y="169.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0,5</text>
+  <rect x="57.00" y="242.53" width="30.00" height="3.47" fill="#38bdf8" fill-opacity="0.55"/>
+  <path d="M 57.00 242.53 L 87.00 242.53" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="72.0" y="236.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0,021</text>
+  <text x="72.0" y="261.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">−1</text>
+  <rect x="125.00" y="205.50" width="30.00" height="40.50" fill="#38bdf8" fill-opacity="0.55"/>
+  <path d="M 125.00 205.50 L 155.00 205.50" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="140.0" y="199.5" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0,250</text>
+  <text x="140.0" y="261.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0</text>
+  <rect x="193.00" y="127.97" width="30.00" height="118.03" fill="#38bdf8" fill-opacity="0.55"/>
+  <path d="M 193.00 127.97 L 223.00 127.97" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="208.0" y="122.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0,729</text>
+  <text x="208.0" y="261.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <path d="M 154.08 95.34 L 222.08 95.34" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 154.08 91.34 L 154.08 99.34" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 222.08 91.34 L 222.08 99.34" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="188.08" cy="95.34" r="3.4" fill="#fbbf24"/>
+  <text x="148.1" y="86.3" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">средина 0,707 ± 0,5</text>
+  <text x="140.0" y="279.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">исход за S<tspan dy="3.1" font-size="7.9">x</tspan><tspan dy="-3.1"> (спин 1)</tspan></text>
+  <text x="136.0" y="68.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">Борн: p<tspan dy="3.1" font-size="7.9">i</tspan><tspan dy="-3.1"> = |⟨u</tspan><tspan dy="3.1" font-size="7.9">i</tspan><tspan dy="-3.1">, ψ⟩|</tspan><tspan dy="-4.6" font-size="7.9">2</tspan><tspan dy="4.6"></tspan></text>
+  <rect x="278.0" y="50.0" width="244.0" height="246.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <path d="M 306.00 246.00 L 508.00 246.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 306.00 246.00 L 306.00 84.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 306.00 165.00 L 508.00 165.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="302.0" y="169.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0,5</text>
+  <path d="M 306.00 84.00 L 508.00 84.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="302.0" y="88.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1,0</text>
+  <text x="306.0" y="261.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0</text>
+  <text x="407.0" y="261.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">90°</text>
+  <text x="508.0" y="261.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">180°</text>
+  <path d="M 306.00 84.00 L 307.12 84.02 L 308.24 84.10 L 309.37 84.22 L 310.49 84.39 L 311.61 84.62 L 312.73 84.89 L 313.86 85.21 L 314.98 85.58 L 316.10 85.99 L 317.22 86.46 L 318.34 86.98 L 319.47 87.54 L 320.59 88.15 L 321.71 88.81 L 322.83 89.52 L 323.96 90.28 L 325.08 91.08 L 326.20 91.93 L 327.32 92.83 L 328.44 93.77 L 329.57 94.76 L 330.69 95.80 L 331.81 96.88 L 332.93 98.01 L 334.06 99.18 L 335.18 100.40 L 336.30 101.66 L 337.42 102.96 L 338.54 104.31 L 339.67 105.70 L 340.79 107.14 L 341.91 108.62 L 343.03 110.14 L 344.16 111.70 L 345.28 113.30 L 346.40 114.94 L 347.52 116.62 L 348.64 118.34 L 349.77 120.10 L 350.89 121.90 L 352.01 123.74 L 353.13 125.61 L 354.26 127.52 L 355.38 129.47 L 356.50 131.45 L 357.62 133.47 L 358.74 135.52 L 359.87 137.60 L 360.99 139.72 L 362.11 141.87 L 363.23 144.05 L 364.36 146.26 L 365.48 148.51 L 366.60 150.78 L 367.72 153.08 L 368.84 155.41 L 369.97 157.77 L 371.09 160.15 L 372.21 162.56 L 373.33 165.00 L 374.46 167.46 L 375.58 169.95 L 376.70 172.45 L 377.82 174.98 L 378.94 177.54 L 380.07 180.11 L 381.19 182.70 L 382.31 185.31 L 383.43 187.94 L 384.56 190.59 L 385.68 193.26 L 386.80 195.94 L 387.92 198.64 L 389.04 201.35 L 390.17 204.07 L 391.29 206.81 L 392.41 209.56 L 393.53 212.32 L 394.66 215.09 L 395.78 217.87 L 396.90 220.66 L 398.02 223.45 L 399.14 226.26 L 400.27 229.07 L 401.39 231.88 L 402.51 234.70 L 403.63 237.52 L 404.76 240.35 L 405.88 243.17 L 407.00 246.00 L 408.12 243.17 L 409.24 240.35 L 410.37 237.52 L 411.49 234.70 L 412.61 231.88 L 413.73 229.07 L 414.86 226.26 L 415.98 223.45 L 417.10 220.66 L 418.22 217.87 L 419.34 215.09 L 420.47 212.32 L 421.59 209.56 L 422.71 206.81 L 423.83 204.07 L 424.96 201.35 L 426.08 198.64 L 427.20 195.94 L 428.32 193.26 L 429.44 190.59 L 430.57 187.94 L 431.69 185.31 L 432.81 182.70 L 433.93 180.11 L 435.06 177.54 L 436.18 174.98 L 437.30 172.45 L 438.42 169.95 L 439.54 167.46 L 440.67 165.00 L 441.79 162.56 L 442.91 160.15 L 444.03 157.77 L 445.16 155.41 L 446.28 153.08 L 447.40 150.78 L 448.52 148.51 L 449.64 146.26 L 450.77 144.05 L 451.89 141.87 L 453.01 139.72 L 454.13 137.60 L 455.26 135.52 L 456.38 133.47 L 457.50 131.45 L 458.62 129.47 L 459.74 127.52 L 460.87 125.61 L 461.99 123.74 L 463.11 121.90 L 464.23 120.10 L 465.36 118.34 L 466.48 116.62 L 467.60 114.94 L 468.72 113.30 L 469.84 111.70 L 470.97 110.14 L 472.09 108.62 L 473.21 107.14 L 474.33 105.70 L 475.46 104.31 L 476.58 102.96 L 477.70 101.66 L 478.82 100.40 L 479.94 99.18 L 481.07 98.01 L 482.19 96.88 L 483.31 95.80 L 484.43 94.76 L 485.56 93.77 L 486.68 92.83 L 487.80 91.93 L 488.92 91.08 L 490.04 90.28 L 491.17 89.52 L 492.29 88.81 L 493.41 88.15 L 494.53 87.54 L 495.66 86.98 L 496.78 86.46 L 497.90 85.99 L 499.02 85.58 L 500.14 85.21 L 501.27 84.89 L 502.39 84.62 L 503.51 84.39 L 504.63 84.22 L 505.76 84.10 L 506.88 84.02 L 508.00 84.00" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 306.00 84.00 L 307.12 84.02 L 308.24 84.10 L 309.37 84.22 L 310.49 84.39 L 311.61 84.62 L 312.73 84.89 L 313.86 85.21 L 314.98 85.58 L 316.10 85.99 L 317.22 86.46 L 318.34 86.98 L 319.47 87.54 L 320.59 88.15 L 321.71 88.81 L 322.83 89.52 L 323.96 90.28 L 325.08 91.08 L 326.20 91.93 L 327.32 92.83 L 328.44 93.77 L 329.57 94.76 L 330.69 95.80 L 331.81 96.88 L 332.93 98.01 L 334.06 99.18 L 335.18 100.40 L 336.30 101.66 L 337.42 102.96 L 338.54 104.31 L 339.67 105.70 L 340.79 107.14 L 341.91 108.62 L 343.03 110.14 L 344.16 111.70 L 345.28 113.30 L 346.40 114.94 L 347.52 116.62 L 348.64 118.34 L 349.77 120.10 L 350.89 121.90 L 352.01 123.74 L 353.13 125.61 L 354.26 127.52 L 355.38 129.47 L 356.50 131.45 L 357.62 133.47 L 358.74 135.52 L 359.87 137.60 L 360.99 139.72 L 362.11 141.87 L 363.23 144.05 L 364.36 146.26 L 365.48 148.51 L 366.60 150.78 L 367.72 153.08 L 368.84 155.41 L 369.97 157.77 L 371.09 160.15 L 372.21 162.56 L 373.33 165.00 L 374.46 167.46 L 375.58 169.95 L 376.70 172.45 L 377.82 174.98 L 378.94 177.54 L 380.07 180.11 L 381.19 182.70 L 382.31 185.31 L 383.43 187.94 L 384.56 190.59 L 385.68 193.26 L 386.80 195.94 L 387.92 198.64 L 389.04 201.35 L 390.17 204.07 L 391.29 206.81 L 392.41 209.56 L 393.53 212.32 L 394.66 215.09 L 395.78 217.87 L 396.90 220.66 L 398.02 223.45 L 399.14 226.26 L 400.27 229.07 L 401.39 231.88 L 402.51 234.70 L 403.63 237.52 L 404.76 240.35 L 405.88 243.17 L 407.00 246.00 L 408.12 243.17 L 409.24 240.35 L 410.37 237.52 L 411.49 234.70 L 412.61 231.88 L 413.73 229.07 L 414.86 226.26 L 415.98 223.45 L 417.10 220.66 L 418.22 217.87 L 419.34 215.09 L 420.47 212.32 L 421.59 209.56 L 422.71 206.81 L 423.83 204.07 L 424.96 201.35 L 426.08 198.64 L 427.20 195.94 L 428.32 193.26 L 429.44 190.59 L 430.57 187.94 L 431.69 185.31 L 432.81 182.70 L 433.93 180.11 L 435.06 177.54 L 436.18 174.98 L 437.30 172.45 L 438.42 169.95 L 439.54 167.46 L 440.67 165.00 L 441.79 162.56 L 442.91 160.15 L 444.03 157.77 L 445.16 155.41 L 446.28 153.08 L 447.40 150.78 L 448.52 148.51 L 449.64 146.26 L 450.77 144.05 L 451.89 141.87 L 453.01 139.72 L 454.13 137.60 L 455.26 135.52 L 456.38 133.47 L 457.50 131.45 L 458.62 129.47 L 459.74 127.52 L 460.87 125.61 L 461.99 123.74 L 463.11 121.90 L 464.23 120.10 L 465.36 118.34 L 466.48 116.62 L 467.60 114.94 L 468.72 113.30 L 469.84 111.70 L 470.97 110.14 L 472.09 108.62 L 473.21 107.14 L 474.33 105.70 L 475.46 104.31 L 476.58 102.96 L 477.70 101.66 L 478.82 100.40 L 479.94 99.18 L 481.07 98.01 L 482.19 96.88 L 483.31 95.80 L 484.43 94.76 L 485.56 93.77 L 486.68 92.83 L 487.80 91.93 L 488.92 91.08 L 490.04 90.28 L 491.17 89.52 L 492.29 88.81 L 493.41 88.15 L 494.53 87.54 L 495.66 86.98 L 496.78 86.46 L 497.90 85.99 L 499.02 85.58 L 500.14 85.21 L 501.27 84.89 L 502.39 84.62 L 503.51 84.39 L 504.63 84.22 L 505.76 84.10 L 506.88 84.02 L 508.00 84.00" fill="none" stroke="#fbbf24" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+  <path d="M 306.00 84.00 L 307.12 84.02 L 308.24 84.10 L 309.37 84.22 L 310.49 84.39 L 311.61 84.62 L 312.73 84.89 L 313.86 85.20 L 314.98 85.57 L 316.10 85.98 L 317.22 86.44 L 318.34 86.95 L 319.47 87.50 L 320.59 88.10 L 321.71 88.74 L 322.83 89.43 L 323.96 90.15 L 325.08 90.92 L 326.20 91.73 L 327.32 92.59 L 328.44 93.48 L 329.57 94.40 L 330.69 95.37 L 331.81 96.37 L 332.93 97.40 L 334.06 98.47 L 335.18 99.57 L 336.30 100.69 L 337.42 101.85 L 338.54 103.04 L 339.67 104.25 L 340.79 105.49 L 341.91 106.75 L 343.03 108.03 L 344.16 109.33 L 345.28 110.65 L 346.40 111.98 L 347.52 113.34 L 348.64 114.70 L 349.77 116.08 L 350.89 117.47 L 352.01 118.86 L 353.13 120.27 L 354.26 121.67 L 355.38 123.09 L 356.50 124.50 L 357.62 125.91 L 358.74 127.33 L 359.87 128.73 L 360.99 130.14 L 362.11 131.53 L 363.23 132.92 L 364.36 134.30 L 365.48 135.66 L 366.60 137.02 L 367.72 138.35 L 368.84 139.67 L 369.97 140.97 L 371.09 142.25 L 372.21 143.51 L 373.33 144.75 L 374.46 145.96 L 375.58 147.15 L 376.70 148.31 L 377.82 149.43 L 378.94 150.53 L 380.07 151.60 L 381.19 152.63 L 382.31 153.63 L 383.43 154.60 L 384.56 155.52 L 385.68 156.41 L 386.80 157.27 L 387.92 158.08 L 389.04 158.85 L 390.17 159.57 L 391.29 160.26 L 392.41 160.90 L 393.53 161.50 L 394.66 162.05 L 395.78 162.56 L 396.90 163.02 L 398.02 163.43 L 399.14 163.80 L 400.27 164.11 L 401.39 164.38 L 402.51 164.61 L 403.63 164.78 L 404.76 164.90 L 405.88 164.98 L 407.00 165.00 L 408.12 164.98 L 409.24 164.90 L 410.37 164.78 L 411.49 164.61 L 412.61 164.38 L 413.73 164.11 L 414.86 163.80 L 415.98 163.43 L 417.10 163.02 L 418.22 162.56 L 419.34 162.05 L 420.47 161.50 L 421.59 160.90 L 422.71 160.26 L 423.83 159.57 L 424.96 158.85 L 426.08 158.08 L 427.20 157.27 L 428.32 156.41 L 429.44 155.52 L 430.57 154.60 L 431.69 153.63 L 432.81 152.63 L 433.93 151.60 L 435.06 150.53 L 436.18 149.43 L 437.30 148.31 L 438.42 147.15 L 439.54 145.96 L 440.67 144.75 L 441.79 143.51 L 442.91 142.25 L 444.03 140.97 L 445.16 139.67 L 446.28 138.35 L 447.40 137.02 L 448.52 135.66 L 449.64 134.30 L 450.77 132.92 L 451.89 131.53 L 453.01 130.14 L 454.13 128.73 L 455.26 127.33 L 456.38 125.91 L 457.50 124.50 L 458.62 123.09 L 459.74 121.67 L 460.87 120.27 L 461.99 118.86 L 463.11 117.47 L 464.23 116.08 L 465.36 114.70 L 466.48 113.34 L 467.60 111.98 L 468.72 110.65 L 469.84 109.33 L 470.97 108.03 L 472.09 106.75 L 473.21 105.49 L 474.33 104.25 L 475.46 103.04 L 476.58 101.85 L 477.70 100.69 L 478.82 99.57 L 479.94 98.47 L 481.07 97.40 L 482.19 96.37 L 483.31 95.37 L 484.43 94.40 L 485.56 93.48 L 486.68 92.59 L 487.80 91.73 L 488.92 90.92 L 490.04 90.15 L 491.17 89.43 L 492.29 88.74 L 493.41 88.10 L 494.53 87.50 L 495.66 86.95 L 496.78 86.44 L 497.90 85.98 L 499.02 85.57 L 500.14 85.20 L 501.27 84.89 L 502.39 84.62 L 503.51 84.39 L 504.63 84.22 L 505.76 84.10 L 506.88 84.02 L 508.00 84.00" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 373.33 165.00 L 373.33 144.75" fill="none" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <circle cx="373.33" cy="144.75" r="3.4" fill="#f472b6"/>
+  <circle cx="373.33" cy="165.00" r="3.4" fill="#38bdf8"/>
+  <text x="380.3" y="138.8" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10">0,625</text>
+  <text x="366.3" y="169.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0,5</text>
+  <text x="407.0" y="187.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">φ = 45°</text>
+  <text x="312.0" y="213.6" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11">граница; φ = 0</text>
+  <text x="407.0" y="279.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">поларни угао θ</text>
+  <text x="401.0" y="68.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">Δσ<tspan dy="3.1" font-size="7.9">x</tspan><tspan dy="-3.1"> Δσ</tspan><tspan dy="3.1" font-size="7.9">y</tspan><tspan dy="-3.1">  према  |⟨σ</tspan><tspan dy="3.1" font-size="7.9">z</tspan><tspan dy="-3.1">⟩|</tspan></text>
+</svg>
+</div>
+
+Лево: три исхода опсервабле $S_x$ са њиховим вероватноћама у стању из примера; златна црта је средња вредност са по једном стандардном девијацијом на сваку страну. Десно: производ $\Delta\sigma_x\Delta\sigma_y$ наспрам границе из §3 дуж два меридијана Блохове сфере.
+
+---
+
+## ⚖️ 3. Комутатори и неодређеност
+
+### А. Робертсонова неједнакост
+Две опсервабле могу обе бити извесне само у заједничком сопственом вектору. Комутатор мери колико су далеко од тога да га имају (књига у §5.1 доказује случај положаја и импулса са иста два реда):
+
+$$\Delta A\;\Delta B \ \ge\ \frac12\,\bigl\lvert\langle\psi, [A, B]\,\psi\rangle\bigr\rvert$$
+
+за ермитске $A$, $B$ и јединични вектор $\psi$. То је **Робертсонова неједнакост** (Х. П. Робертсон (H. P. Robertson), 1929; Хајзенберг (Heisenberg) је принцип исказао 1927, а Кенард (Kennard) је исте године доказао случај положаја и импулса).
+
+*Доказ.* Ставимо $u = (A - \langle A\rangle)\psi$ и $v = (B - \langle B\rangle)\psi$, тако да је $\lVert u\rVert = \Delta A$ и $\lVert v\rVert = \Delta B$ по §2.В. Константе комутирају са свиме, а $A$, $B$ су ермитске, па је
+
+$$\begin{gathered} \langle\psi, [A, B]\,\psi\rangle = \langle u, v\rangle - \langle v, u\rangle = 2i\operatorname{Im}\langle u, v\rangle \\[4pt] \lvert\operatorname{Im}\langle u, v\rangle\rvert \le \lvert\langle u, v\rangle\rvert \le \lVert u\rVert\,\lVert v\rVert \end{gathered}$$
+
+Последњи корак је Коши–Шварцова неједнакост. $\blacksquare$
+
+Lean је доказује за симетричне операторе на произвољном комплексном простору са скаларним производом, без икакве претпоставке о димензији или о ограничености, најпре са два произвољна реална помака, а затим са средњим вредностима (`QMConcepts.robertson_shift`, `QMConcepts.robertson`), и из тога за ермитске матрице сваке величине (`QMConcepts.robertson_matrix`).
+
+> 💡 **Интуиција**: средња вредност комутатора је двоструки имагинарни део једног скаларног производа, а ниједан скаларни производ није већи од производа две дужине. Принцип неодређености је Коши–Шварцова неједнакост прочитана за два померена вектора.
+
+### Б. Паулијеве матрице
+За спин је $[\sigma_x, \sigma_y] = 2i\sigma_z$ (`QMConcepts.pauli_comm`). У стању са Блоховим вектором $v$ варијансе и средња вредност комутатора су (`QMConcepts.bloch_variance`, `QMConcepts.bloch_commutator`)
+
+$$(\Delta\sigma_x)^2 = 1 - v_1^2, \qquad (\Delta\sigma_y)^2 = 1 - v_2^2, \qquad \tfrac12\lvert\langle[\sigma_x, \sigma_y]\rangle\rvert = \lvert v_3\rvert$$
+
+па је Робертсонова неједнакост тврђење о тачкама лопте, а на сфери је разлика експлицитна (`QMConcepts.pauli_uncertainty`, `QMConcepts.pauli_uncertainty_gap`):
+
+$$\left(1 - v_1^2\right)\left(1 - v_2^2\right) - v_3^2 = v_1^2\,v_2^2 \ \ge\ 0 \qquad (\lvert v\rvert = 1)$$
+
+Једнакост важи тачно на два велика круга $v_1 = 0$ и $v_2 = 0$.
+
+> 💡 **Решен пример**: за $\theta = 60^\circ$, $\varphi = 45^\circ$ Блохов вектор је $(0.612,\ 0.612,\ 0.5)$, па је $\Delta\sigma_x = \Delta\sigma_y = \sqrt{1 - 0.375} = 0.791$, а производ је $0.625$, изнад границе $0.5$. **Провера**: $0.625^2 - 0.5^2 = 0.1406 = v_1^2v_2^2 = 0.375^2$. За $\varphi = 0$ исти поларни угао даје $\Delta\sigma_x\Delta\sigma_y = 0.5\cdot1$, једнакост (десна половина слике).
+
+---
+
+## ⏱️ 4. Динамика је унитарна група
+
+### А. Шредингерова једначина и њен пропагатор
+Енергија је опсервабла $H$, **хамилтонијан**, и она покреће стање (књига, §2.1–2.3):
+
+$$i\hbar\,\dot\psi = H\psi, \qquad \psi(t) = U(t)\,\psi(0), \qquad U(t) = e^{-itH/\hbar}$$
+
+По [ослонцу](linear_systems_matrix_exponential.html#rp-exponential-solution) експонент је једино решење овог линеарног система (`QMConcepts.propagator_solves`, `QMConcepts.propagator_unique`). Пошто је $H$ ермитска, матрица $-iH$ је антиермитска, и њен експонент има три својства (`QMConcepts.propagator_group`, `QMConcepts.propagator_unitary`, `QMConcepts.propagator_generator`):
+
+$$U(s + t) = U(s)\,U(t), \qquad U(t)^*\,U(t) = 1, \qquad i\hbar\,\dot U(0) = H$$
+
+Унитарна група, и генератор прочитан у $t = 0$: у коначној димензији то је цела **Стоунова теорема** (М. Х. Стоун (M. H. Stone), 1930. и 1932), која у Хилбертовом (Hilbert) простору каже да су јако непрекидне унитарне групе тачно $e^{-itH/\hbar}$ са самоадјунгованим $H$.
+
+### Б. Очување норме
+Укупна вероватноћа мора остати $1$. И остаје, за свако решење и без експонента (`QMConcepts.norm_conserved`):
+
+$$\frac{d}{dt}\langle\psi, \psi\rangle = \frac{i}{\hbar}\left(\langle H\psi, \psi\rangle - \langle\psi, H\psi\rangle\right) = 0$$
+
+> 💡 **Интуиција**: ермитска $H$ је оно због чега се два члана потиру. Симетрија енергије је очување вероватноће; зато књига своје друго поглавље почиње од $\frac{d}{dt}\lVert\psi\rVert^2 = 0$ и стиже до самоадјунгованости.
+
+### В. Ларморова прецесија
+Спин $\frac12$ са магнетним моментом $\gamma\,\frac\hbar2\,\sigma$ у пољу $B$ дуж $z$ има $H = \frac{\hbar\omega}{2}\sigma_z$ са $\lvert\omega\rvert = \gamma B$. Пошто је $\sigma_z^2 = 1$, ред за експонент се затвара (`MatrixExp.exp_involution`, `QMConcepts.larmor_exp`):
+
+$$U(t) = \cos\frac{\omega t}{2} - i\sin\frac{\omega t}{2}\,\sigma_z = \begin{pmatrix}e^{-i\omega t/2} & 0 \\ 0 & e^{i\omega t/2}\end{pmatrix}$$
+
+а матрица густине $U\rho\,U^*$ је матрица Блоховог вектора окренутог око осе $z$ за угао $\omega t$ (`QMConcepts.larmor_precession`, `QMConcepts.larmor_bloch`):
+
+$$v(t) = \bigl(v_1\cos\omega t - v_2\sin\omega t,\ \ v_1\sin\omega t + v_2\cos\omega t,\ \ v_3\bigr)$$
+
+Спин **прецесира** Ларморовом (Larmor) фреквенцијом $\frac{\omega}{2\pi}$. После једног периода $v$ се враћа, али је $U = -1$ (`QMConcepts.larmor_full_turn`): вектор $\psi$ је променио знак, а стање, будући да је зрак, није.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Ларморова прецесија на Блоховој сфери</text>
+  <circle cx="150.00" cy="168.00" r="104.00" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+  <path d="M 106.05 197.13 L 109.36 197.58 L 112.73 198.00 L 116.14 198.39 L 119.59 198.73 L 123.08 199.04 L 126.61 199.31 L 130.16 199.55 L 133.73 199.74 L 137.33 199.90 L 140.94 200.02 L 144.56 200.09 L 148.18 200.13 L 151.82 200.13 L 155.44 200.09 L 159.06 200.02 L 162.67 199.90 L 166.27 199.74 L 169.84 199.55 L 173.39 199.31 L 176.92 199.04 L 180.41 198.73 L 183.86 198.39 L 187.27 198.00 L 190.64 197.58 L 193.95 197.13 L 197.22 196.63 L 200.42 196.11 L 203.56 195.55 L 206.64 194.95 L 209.65 194.33 L 212.59 193.67 L 215.45 192.98 L 218.23 192.25 L 220.93 191.50 L 223.54 190.72 L 226.06 189.92 L 228.49 189.08 L 230.82 188.22 L 233.06 187.34 L 235.19 186.43 L 237.22 185.50 L 239.15 184.55 L 240.96 183.58 L 242.66 182.59 L 244.26 181.58 L 245.73 180.56 L 247.09 179.52 L 248.33 178.46 L 249.46 177.40 L 250.46 176.32 L 251.33 175.23 L 252.09 174.13 L 252.72 173.03 L 253.22 171.92 L 253.60 170.80 L 253.86 169.68 L 253.98 168.56 L 253.98 167.44" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 253.98 167.44 L 253.86 166.32 L 253.60 165.20 L 253.22 164.08 L 252.72 162.97 L 252.09 161.87 L 251.33 160.77 L 250.46 159.68 L 249.46 158.60 L 248.33 157.54 L 247.09 156.48 L 245.73 155.44 L 244.26 154.42 L 242.66 153.41 L 240.96 152.42 L 239.15 151.45 L 237.22 150.50 L 235.19 149.57 L 233.06 148.66 L 230.82 147.78 L 228.49 146.92 L 226.06 146.08 L 223.54 145.28 L 220.93 144.50 L 218.23 143.75 L 215.45 143.02 L 212.59 142.33 L 209.65 141.67 L 206.64 141.05 L 203.56 140.45 L 200.42 139.89 L 197.22 139.37 L 193.95 138.87 L 190.64 138.42 L 187.27 138.00 L 183.86 137.61 L 180.41 137.27 L 176.92 136.96 L 173.39 136.69 L 169.84 136.45 L 166.27 136.26 L 162.67 136.10 L 159.06 135.98 L 155.44 135.91 L 151.82 135.87 L 148.18 135.87 L 144.56 135.91 L 140.94 135.98 L 137.33 136.10 L 133.73 136.26 L 130.16 136.45 L 126.61 136.69 L 123.08 136.96 L 119.59 137.27 L 116.14 137.61 L 112.73 138.00 L 109.36 138.42 L 106.05 138.87 L 102.78 139.37 L 99.58 139.89 L 96.44 140.45 L 93.36 141.05 L 90.35 141.67 L 87.41 142.33 L 84.55 143.02 L 81.77 143.75 L 79.07 144.50 L 76.46 145.28 L 73.94 146.08 L 71.51 146.92 L 69.18 147.78 L 66.94 148.66 L 64.81 149.57 L 62.78 150.50 L 60.85 151.45 L 59.04 152.42 L 57.34 153.41 L 55.74 154.42 L 54.27 155.44 L 52.91 156.48 L 51.67 157.54 L 50.54 158.60 L 49.54 159.68 L 48.67 160.77 L 47.91 161.87 L 47.28 162.97 L 46.78 164.08 L 46.40 165.20 L 46.14 166.32 L 46.02 167.44 L 46.02 168.56" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4" stroke-opacity="0.55"/>
+  <path d="M 46.02 168.56 L 46.14 169.68 L 46.40 170.80 L 46.78 171.92 L 47.28 173.03 L 47.91 174.13 L 48.67 175.23 L 49.54 176.32 L 50.54 177.40 L 51.67 178.46 L 52.91 179.52 L 54.27 180.56 L 55.74 181.58 L 57.34 182.59 L 59.04 183.58 L 60.85 184.55 L 62.78 185.50 L 64.81 186.43 L 66.94 187.34 L 69.18 188.22 L 71.51 189.08 L 73.94 189.92 L 76.46 190.72 L 79.07 191.50 L 81.77 192.25 L 84.55 192.98 L 87.41 193.67 L 90.35 194.33 L 93.36 194.95 L 96.44 195.55 L 99.58 196.11 L 102.78 196.63 L 106.05 197.13" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 150.00 168.00 L 96.38 203.53" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.8"/>
+  <text x="91.5" y="210.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">x</text>
+  <path d="M 150.00 168.00 L 264.99 184.57" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.8"/>
+  <text x="275.4" y="190.1" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">y</text>
+  <path d="M 150.00 168.00 L 150.00 47.33" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.8"/>
+  <text x="150.0" y="40.4" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">z</text>
+  <path d="M 111.94 143.77 L 114.81 144.16 L 117.72 144.53 L 120.68 144.86 L 123.67 145.16 L 126.69 145.43 L 129.74 145.66 L 132.81 145.87 L 135.91 146.03 L 139.02 146.17 L 142.15 146.27 L 145.29 146.34 L 148.43 146.37 L 151.57 146.37 L 154.71 146.34 L 157.85 146.27 L 160.98 146.17 L 164.09 146.03 L 167.19 145.87 L 170.26 145.66 L 173.31 145.43 L 176.33 145.16 L 179.32 144.86 L 182.28 144.53 L 185.19 144.16 L 188.06 143.77 L 190.89 143.34 L 193.67 142.89 L 196.39 142.40 L 199.05 141.89 L 201.66 141.34 L 204.20 140.77 L 206.68 140.17 L 209.09 139.55 L 211.43 138.90 L 213.69 138.23 L 215.87 137.53 L 217.97 136.80 L 219.99 136.06 L 221.93 135.29 L 223.78 134.51 L 225.54 133.70 L 227.20 132.88 L 228.77 132.04 L 230.25 131.18 L 231.63 130.31 L 232.91 129.42 L 234.08 128.52 L 235.16 127.61 L 236.13 126.68 L 237.00 125.75 L 237.76 124.81 L 238.41 123.86 L 238.96 122.90 L 239.40 121.94 L 239.72 120.97 L 239.94 120.00 L 240.05 119.03 L 240.05 118.06 L 239.94 117.09 L 239.72 116.12 L 239.40 115.15 L 238.96 114.19 L 238.41 113.23" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 238.41 113.23 L 237.76 112.28 L 237.00 111.34 L 236.13 110.41 L 235.16 109.48 L 234.08 108.57 L 232.91 107.67 L 231.63 106.78 L 230.25 105.91 L 228.77 105.05 L 227.20 104.21 L 225.54 103.39 L 223.78 102.58 L 221.93 101.80 L 219.99 101.03 L 217.97 100.29 L 215.87 99.56 L 213.69 98.86 L 211.43 98.19 L 209.09 97.54 L 206.68 96.92 L 204.20 96.32 L 201.66 95.75 L 199.05 95.20 L 196.39 94.69 L 193.67 94.20 L 190.89 93.75 L 188.06 93.32 L 185.19 92.93 L 182.28 92.56 L 179.32 92.23 L 176.33 91.93 L 173.31 91.66 L 170.26 91.43 L 167.19 91.22 L 164.09 91.06 L 160.98 90.92 L 157.85 90.82 L 154.71 90.75 L 151.57 90.72 L 148.43 90.72 L 145.29 90.75 L 142.15 90.82 L 139.02 90.92 L 135.91 91.06 L 132.81 91.22 L 129.74 91.43 L 126.69 91.66 L 123.67 91.93 L 120.68 92.23 L 117.72 92.56 L 114.81 92.93 L 111.94 93.32 L 109.11 93.75 L 106.33 94.20 L 103.61 94.69 L 100.95 95.20 L 98.34 95.75 L 95.80 96.32 L 93.32 96.92 L 90.91 97.54 L 88.57 98.19 L 86.31 98.86 L 84.13 99.56 L 82.03 100.29 L 80.01 101.03 L 78.07 101.80 L 76.22 102.58 L 74.46 103.39 L 72.80 104.21 L 71.23 105.05 L 69.75 105.91 L 68.37 106.78 L 67.09 107.67 L 65.92 108.57 L 64.84 109.48 L 63.87 110.41 L 63.00 111.34 L 62.24 112.28 L 61.59 113.23 L 61.04 114.19" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4" stroke-opacity="0.55"/>
+  <path d="M 61.04 114.19 L 60.60 115.15 L 60.28 116.12 L 60.06 117.09 L 59.95 118.06 L 59.95 119.03 L 60.06 120.00 L 60.28 120.97 L 60.60 121.94 L 61.04 122.90 L 61.59 123.86 L 62.24 124.81 L 63.00 125.75 L 63.87 126.68 L 64.84 127.61 L 65.92 128.52 L 67.09 129.42 L 68.37 130.31 L 69.75 131.18 L 71.23 132.04 L 72.80 132.88 L 74.46 133.70 L 76.22 134.51 L 78.07 135.29 L 80.01 136.06 L 82.03 136.80 L 84.13 137.53 L 86.31 138.23 L 88.57 138.90 L 90.91 139.55 L 93.32 140.17 L 95.80 140.77 L 98.34 141.34 L 100.95 141.89 L 103.61 142.40 L 106.33 142.89 L 109.11 143.34 L 111.94 143.77" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 150.00 168.00 L 111.94 143.77" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="111.94" cy="143.77" r="4.5" fill="#fbbf24"/>
+  <circle cx="180.80" cy="144.70" r="3.2" fill="#f472b6"/>
+  <circle cx="231.63" cy="130.31" r="3.2" fill="#f472b6"/>
+  <circle cx="234.63" cy="109.03" r="3.2" fill="#f472b6" fill-opacity="0.5"/>
+  <circle cx="188.06" cy="93.32" r="3.2" fill="#f472b6" fill-opacity="0.5"/>
+  <circle cx="119.20" cy="92.39" r="3.2" fill="#f472b6" fill-opacity="0.5"/>
+  <circle cx="68.37" cy="106.78" r="3.2" fill="#f472b6" fill-opacity="0.5"/>
+  <circle cx="65.37" cy="128.06" r="3.2" fill="#f472b6"/>
+  <text x="103.9" y="159.8" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">v(0)</text>
+  <path d="M 150.00 168.00 L 150.00 118.55" fill="none" stroke="#fbbf24" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <text x="150.0" y="304.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">H = (ħω/2) σ<tspan dy="3.4" font-size="8.6">z</tspan><tspan dy="-3.4"></tspan></text>
+  <rect x="304.0" y="54.0" width="222.0" height="212.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <path d="M 318.00 155.00 L 516.00 155.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.7"/>
+  <path d="M 318.00 152.00 L 318.00 158.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <text x="318.0" y="242.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0</text>
+  <path d="M 417.00 152.00 L 417.00 158.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <text x="417.0" y="242.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">1</text>
+  <path d="M 516.00 152.00 L 516.00 158.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round"/>
+  <text x="516.0" y="242.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">2</text>
+  <path d="M 318.00 226.00 L 516.00 226.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <path d="M 318.00 84.00 L 516.00 84.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="314.0" y="88.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1</text>
+  <text x="314.0" y="230.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">−1</text>
+  <path d="M 318.00 93.51 L 318.82 93.60 L 319.65 93.85 L 320.48 94.27 L 321.30 94.86 L 322.12 95.61 L 322.95 96.52 L 323.77 97.60 L 324.60 98.83 L 325.43 100.21 L 326.25 101.75 L 327.07 103.43 L 327.90 105.26 L 328.73 107.22 L 329.55 109.31 L 330.38 111.52 L 331.20 113.86 L 332.02 116.30 L 332.85 118.86 L 333.68 121.51 L 334.50 124.26 L 335.32 127.09 L 336.15 129.99 L 336.98 132.96 L 337.80 136.00 L 338.62 139.09 L 339.45 142.22 L 340.27 145.38 L 341.10 148.57 L 341.93 151.78 L 342.75 155.00 L 343.57 158.22 L 344.40 161.43 L 345.23 164.62 L 346.05 167.78 L 346.88 170.91 L 347.70 174.00 L 348.52 177.04 L 349.35 180.01 L 350.18 182.91 L 351.00 185.74 L 351.82 188.49 L 352.65 191.14 L 353.48 193.70 L 354.30 196.14 L 355.12 198.48 L 355.95 200.69 L 356.77 202.78 L 357.60 204.74 L 358.43 206.57 L 359.25 208.25 L 360.07 209.79 L 360.90 211.17 L 361.73 212.40 L 362.55 213.48 L 363.38 214.39 L 364.20 215.14 L 365.02 215.73 L 365.85 216.15 L 366.68 216.40 L 367.50 216.49 L 368.32 216.40 L 369.15 216.15 L 369.98 215.73 L 370.80 215.14 L 371.62 214.39 L 372.45 213.48 L 373.27 212.40 L 374.10 211.17 L 374.93 209.79 L 375.75 208.25 L 376.57 206.57 L 377.40 204.74 L 378.23 202.78 L 379.05 200.69 L 379.88 198.48 L 380.70 196.14 L 381.52 193.70 L 382.35 191.14 L 383.18 188.49 L 384.00 185.74 L 384.82 182.91 L 385.65 180.01 L 386.48 177.04 L 387.30 174.00 L 388.12 170.91 L 388.95 167.78 L 389.77 164.62 L 390.60 161.43 L 391.43 158.22 L 392.25 155.00 L 393.07 151.78 L 393.90 148.57 L 394.73 145.38 L 395.55 142.22 L 396.38 139.09 L 397.20 136.00 L 398.02 132.96 L 398.85 129.99 L 399.68 127.09 L 400.50 124.26 L 401.32 121.51 L 402.15 118.86 L 402.98 116.30 L 403.80 113.86 L 404.62 111.52 L 405.45 109.31 L 406.27 107.22 L 407.10 105.26 L 407.93 103.43 L 408.75 101.75 L 409.57 100.21 L 410.40 98.83 L 411.23 97.60 L 412.05 96.52 L 412.88 95.61 L 413.70 94.86 L 414.52 94.27 L 415.35 93.85 L 416.18 93.60 L 417.00 93.51 L 417.82 93.60 L 418.65 93.85 L 419.48 94.27 L 420.30 94.86 L 421.12 95.61 L 421.95 96.52 L 422.77 97.60 L 423.60 98.83 L 424.43 100.21 L 425.25 101.75 L 426.07 103.43 L 426.90 105.26 L 427.73 107.22 L 428.55 109.31 L 429.38 111.52 L 430.20 113.86 L 431.02 116.30 L 431.85 118.86 L 432.68 121.51 L 433.50 124.26 L 434.32 127.09 L 435.15 129.99 L 435.98 132.96 L 436.80 136.00 L 437.62 139.09 L 438.45 142.22 L 439.27 145.38 L 440.10 148.57 L 440.93 151.78 L 441.75 155.00 L 442.57 158.22 L 443.40 161.43 L 444.23 164.62 L 445.05 167.78 L 445.88 170.91 L 446.70 174.00 L 447.52 177.04 L 448.35 180.01 L 449.17 182.91 L 450.00 185.74 L 450.82 188.49 L 451.65 191.14 L 452.48 193.70 L 453.30 196.14 L 454.12 198.48 L 454.95 200.69 L 455.77 202.78 L 456.60 204.74 L 457.43 206.57 L 458.25 208.25 L 459.08 209.79 L 459.90 211.17 L 460.73 212.40 L 461.55 213.48 L 462.38 214.39 L 463.20 215.14 L 464.02 215.73 L 464.85 216.15 L 465.68 216.40 L 466.50 216.49 L 467.32 216.40 L 468.15 216.15 L 468.98 215.73 L 469.80 215.14 L 470.62 214.39 L 471.45 213.48 L 472.27 212.40 L 473.10 211.17 L 473.92 209.79 L 474.75 208.25 L 475.57 206.57 L 476.40 204.74 L 477.23 202.78 L 478.05 200.69 L 478.88 198.48 L 479.70 196.14 L 480.52 193.70 L 481.35 191.14 L 482.18 188.49 L 483.00 185.74 L 483.83 182.91 L 484.65 180.01 L 485.48 177.04 L 486.30 174.00 L 487.12 170.91 L 487.95 167.78 L 488.77 164.62 L 489.60 161.43 L 490.43 158.22 L 491.25 155.00 L 492.07 151.78 L 492.90 148.57 L 493.73 145.38 L 494.55 142.22 L 495.38 139.09 L 496.20 136.00 L 497.02 132.96 L 497.85 129.99 L 498.67 127.09 L 499.50 124.26 L 500.32 121.51 L 501.15 118.86 L 501.98 116.30 L 502.80 113.86 L 503.62 111.52 L 504.45 109.31 L 505.27 107.22 L 506.10 105.26 L 506.93 103.43 L 507.75 101.75 L 508.58 100.21 L 509.40 98.83 L 510.23 97.60 L 511.05 96.52 L 511.88 95.61 L 512.70 94.86 L 513.52 94.27 L 514.35 93.85 L 515.17 93.60 L 516.00 93.51" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 318.00 155.00 L 318.82 151.78 L 319.65 148.57 L 320.48 145.38 L 321.30 142.22 L 322.12 139.09 L 322.95 136.00 L 323.77 132.96 L 324.60 129.99 L 325.43 127.09 L 326.25 124.26 L 327.07 121.51 L 327.90 118.86 L 328.73 116.30 L 329.55 113.86 L 330.38 111.52 L 331.20 109.31 L 332.02 107.22 L 332.85 105.26 L 333.68 103.43 L 334.50 101.75 L 335.32 100.21 L 336.15 98.83 L 336.98 97.60 L 337.80 96.52 L 338.62 95.61 L 339.45 94.86 L 340.27 94.27 L 341.10 93.85 L 341.93 93.60 L 342.75 93.51 L 343.57 93.60 L 344.40 93.85 L 345.23 94.27 L 346.05 94.86 L 346.88 95.61 L 347.70 96.52 L 348.52 97.60 L 349.35 98.83 L 350.18 100.21 L 351.00 101.75 L 351.82 103.43 L 352.65 105.26 L 353.48 107.22 L 354.30 109.31 L 355.12 111.52 L 355.95 113.86 L 356.77 116.30 L 357.60 118.86 L 358.43 121.51 L 359.25 124.26 L 360.07 127.09 L 360.90 129.99 L 361.73 132.96 L 362.55 136.00 L 363.38 139.09 L 364.20 142.22 L 365.02 145.38 L 365.85 148.57 L 366.68 151.78 L 367.50 155.00 L 368.32 158.22 L 369.15 161.43 L 369.98 164.62 L 370.80 167.78 L 371.62 170.91 L 372.45 174.00 L 373.27 177.04 L 374.10 180.01 L 374.93 182.91 L 375.75 185.74 L 376.57 188.49 L 377.40 191.14 L 378.23 193.70 L 379.05 196.14 L 379.88 198.48 L 380.70 200.69 L 381.52 202.78 L 382.35 204.74 L 383.18 206.57 L 384.00 208.25 L 384.82 209.79 L 385.65 211.17 L 386.48 212.40 L 387.30 213.48 L 388.12 214.39 L 388.95 215.14 L 389.77 215.73 L 390.60 216.15 L 391.43 216.40 L 392.25 216.49 L 393.07 216.40 L 393.90 216.15 L 394.73 215.73 L 395.55 215.14 L 396.38 214.39 L 397.20 213.48 L 398.02 212.40 L 398.85 211.17 L 399.68 209.79 L 400.50 208.25 L 401.32 206.57 L 402.15 204.74 L 402.98 202.78 L 403.80 200.69 L 404.62 198.48 L 405.45 196.14 L 406.27 193.70 L 407.10 191.14 L 407.93 188.49 L 408.75 185.74 L 409.57 182.91 L 410.40 180.01 L 411.23 177.04 L 412.05 174.00 L 412.88 170.91 L 413.70 167.78 L 414.52 164.62 L 415.35 161.43 L 416.18 158.22 L 417.00 155.00 L 417.82 151.78 L 418.65 148.57 L 419.48 145.38 L 420.30 142.22 L 421.12 139.09 L 421.95 136.00 L 422.77 132.96 L 423.60 129.99 L 424.43 127.09 L 425.25 124.26 L 426.07 121.51 L 426.90 118.86 L 427.73 116.30 L 428.55 113.86 L 429.38 111.52 L 430.20 109.31 L 431.02 107.22 L 431.85 105.26 L 432.68 103.43 L 433.50 101.75 L 434.32 100.21 L 435.15 98.83 L 435.98 97.60 L 436.80 96.52 L 437.62 95.61 L 438.45 94.86 L 439.27 94.27 L 440.10 93.85 L 440.93 93.60 L 441.75 93.51 L 442.57 93.60 L 443.40 93.85 L 444.23 94.27 L 445.05 94.86 L 445.88 95.61 L 446.70 96.52 L 447.52 97.60 L 448.35 98.83 L 449.17 100.21 L 450.00 101.75 L 450.82 103.43 L 451.65 105.26 L 452.48 107.22 L 453.30 109.31 L 454.12 111.52 L 454.95 113.86 L 455.77 116.30 L 456.60 118.86 L 457.43 121.51 L 458.25 124.26 L 459.08 127.09 L 459.90 129.99 L 460.73 132.96 L 461.55 136.00 L 462.38 139.09 L 463.20 142.22 L 464.02 145.38 L 464.85 148.57 L 465.68 151.78 L 466.50 155.00 L 467.32 158.22 L 468.15 161.43 L 468.98 164.62 L 469.80 167.78 L 470.62 170.91 L 471.45 174.00 L 472.27 177.04 L 473.10 180.01 L 473.92 182.91 L 474.75 185.74 L 475.57 188.49 L 476.40 191.14 L 477.23 193.70 L 478.05 196.14 L 478.88 198.48 L 479.70 200.69 L 480.52 202.78 L 481.35 204.74 L 482.18 206.57 L 483.00 208.25 L 483.83 209.79 L 484.65 211.17 L 485.48 212.40 L 486.30 213.48 L 487.12 214.39 L 487.95 215.14 L 488.77 215.73 L 489.60 216.15 L 490.43 216.40 L 491.25 216.49 L 492.07 216.40 L 492.90 216.15 L 493.73 215.73 L 494.55 215.14 L 495.38 214.39 L 496.20 213.48 L 497.02 212.40 L 497.85 211.17 L 498.67 209.79 L 499.50 208.25 L 500.32 206.57 L 501.15 204.74 L 501.98 202.78 L 502.80 200.69 L 503.62 198.48 L 504.45 196.14 L 505.27 193.70 L 506.10 191.14 L 506.93 188.49 L 507.75 185.74 L 508.58 182.91 L 509.40 180.01 L 510.23 177.04 L 511.05 174.00 L 511.88 170.91 L 512.70 167.78 L 513.52 164.62 L 514.35 161.43 L 515.17 158.22 L 516.00 155.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 318.00 119.50 L 318.82 119.50 L 319.65 119.50 L 320.48 119.50 L 321.30 119.50 L 322.12 119.50 L 322.95 119.50 L 323.77 119.50 L 324.60 119.50 L 325.43 119.50 L 326.25 119.50 L 327.07 119.50 L 327.90 119.50 L 328.73 119.50 L 329.55 119.50 L 330.38 119.50 L 331.20 119.50 L 332.02 119.50 L 332.85 119.50 L 333.68 119.50 L 334.50 119.50 L 335.32 119.50 L 336.15 119.50 L 336.98 119.50 L 337.80 119.50 L 338.62 119.50 L 339.45 119.50 L 340.27 119.50 L 341.10 119.50 L 341.93 119.50 L 342.75 119.50 L 343.57 119.50 L 344.40 119.50 L 345.23 119.50 L 346.05 119.50 L 346.88 119.50 L 347.70 119.50 L 348.52 119.50 L 349.35 119.50 L 350.18 119.50 L 351.00 119.50 L 351.82 119.50 L 352.65 119.50 L 353.48 119.50 L 354.30 119.50 L 355.12 119.50 L 355.95 119.50 L 356.77 119.50 L 357.60 119.50 L 358.43 119.50 L 359.25 119.50 L 360.07 119.50 L 360.90 119.50 L 361.73 119.50 L 362.55 119.50 L 363.38 119.50 L 364.20 119.50 L 365.02 119.50 L 365.85 119.50 L 366.68 119.50 L 367.50 119.50 L 368.32 119.50 L 369.15 119.50 L 369.98 119.50 L 370.80 119.50 L 371.62 119.50 L 372.45 119.50 L 373.27 119.50 L 374.10 119.50 L 374.93 119.50 L 375.75 119.50 L 376.57 119.50 L 377.40 119.50 L 378.23 119.50 L 379.05 119.50 L 379.88 119.50 L 380.70 119.50 L 381.52 119.50 L 382.35 119.50 L 383.18 119.50 L 384.00 119.50 L 384.82 119.50 L 385.65 119.50 L 386.48 119.50 L 387.30 119.50 L 388.12 119.50 L 388.95 119.50 L 389.77 119.50 L 390.60 119.50 L 391.43 119.50 L 392.25 119.50 L 393.07 119.50 L 393.90 119.50 L 394.73 119.50 L 395.55 119.50 L 396.38 119.50 L 397.20 119.50 L 398.02 119.50 L 398.85 119.50 L 399.68 119.50 L 400.50 119.50 L 401.32 119.50 L 402.15 119.50 L 402.98 119.50 L 403.80 119.50 L 404.62 119.50 L 405.45 119.50 L 406.27 119.50 L 407.10 119.50 L 407.93 119.50 L 408.75 119.50 L 409.57 119.50 L 410.40 119.50 L 411.23 119.50 L 412.05 119.50 L 412.88 119.50 L 413.70 119.50 L 414.52 119.50 L 415.35 119.50 L 416.18 119.50 L 417.00 119.50 L 417.82 119.50 L 418.65 119.50 L 419.48 119.50 L 420.30 119.50 L 421.12 119.50 L 421.95 119.50 L 422.77 119.50 L 423.60 119.50 L 424.43 119.50 L 425.25 119.50 L 426.07 119.50 L 426.90 119.50 L 427.73 119.50 L 428.55 119.50 L 429.38 119.50 L 430.20 119.50 L 431.02 119.50 L 431.85 119.50 L 432.68 119.50 L 433.50 119.50 L 434.32 119.50 L 435.15 119.50 L 435.98 119.50 L 436.80 119.50 L 437.62 119.50 L 438.45 119.50 L 439.27 119.50 L 440.10 119.50 L 440.93 119.50 L 441.75 119.50 L 442.57 119.50 L 443.40 119.50 L 444.23 119.50 L 445.05 119.50 L 445.88 119.50 L 446.70 119.50 L 447.52 119.50 L 448.35 119.50 L 449.17 119.50 L 450.00 119.50 L 450.82 119.50 L 451.65 119.50 L 452.48 119.50 L 453.30 119.50 L 454.12 119.50 L 454.95 119.50 L 455.77 119.50 L 456.60 119.50 L 457.43 119.50 L 458.25 119.50 L 459.08 119.50 L 459.90 119.50 L 460.73 119.50 L 461.55 119.50 L 462.38 119.50 L 463.20 119.50 L 464.02 119.50 L 464.85 119.50 L 465.68 119.50 L 466.50 119.50 L 467.32 119.50 L 468.15 119.50 L 468.98 119.50 L 469.80 119.50 L 470.62 119.50 L 471.45 119.50 L 472.27 119.50 L 473.10 119.50 L 473.92 119.50 L 474.75 119.50 L 475.57 119.50 L 476.40 119.50 L 477.23 119.50 L 478.05 119.50 L 478.88 119.50 L 479.70 119.50 L 480.52 119.50 L 481.35 119.50 L 482.18 119.50 L 483.00 119.50 L 483.83 119.50 L 484.65 119.50 L 485.48 119.50 L 486.30 119.50 L 487.12 119.50 L 487.95 119.50 L 488.77 119.50 L 489.60 119.50 L 490.43 119.50 L 491.25 119.50 L 492.07 119.50 L 492.90 119.50 L 493.73 119.50 L 494.55 119.50 L 495.38 119.50 L 496.20 119.50 L 497.02 119.50 L 497.85 119.50 L 498.67 119.50 L 499.50 119.50 L 500.32 119.50 L 501.15 119.50 L 501.98 119.50 L 502.80 119.50 L 503.62 119.50 L 504.45 119.50 L 505.27 119.50 L 506.10 119.50 L 506.93 119.50 L 507.75 119.50 L 508.58 119.50 L 509.40 119.50 L 510.23 119.50 L 511.05 119.50 L 511.88 119.50 L 512.70 119.50 L 513.52 119.50 L 514.35 119.50 L 515.17 119.50 L 516.00 119.50" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="318.0" y="72.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11">⟨σ<tspan dy="3.1" font-size="7.9">x</tspan><tspan dy="-3.1">⟩</tspan></text>
+  <text x="359.6" y="72.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11">⟨σ<tspan dy="3.1" font-size="7.9">y</tspan><tspan dy="-3.1">⟩</tspan></text>
+  <text x="516.0" y="72.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">⟨σ<tspan dy="3.1" font-size="7.9">z</tspan><tspan dy="-3.1">⟩ = 0,5</tspan></text>
+  <text x="417.0" y="258.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">ωt / 2π</text>
+  <text x="415.0" y="46.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">три средње вредности</text>
+  <text x="415.0" y="288.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">протон, 1,5 T: 63,87 MHz</text>
+  <text x="415.0" y="306.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">после једног обрта: v исто, ψ → −ψ</text>
+</svg>
+</div>
+
+Лево: Блохова сфера у израчунатој паралелној пројекцији, са кругом спина на поларном углу $60^\circ$ и осам положаја израчунатих из $U(t)$. Десно: три средње вредности током два периода.
+
+> 💡 **Решен пример**: за протон је $\frac{\gamma}{2\pi} = 42.577\ \mathrm{MHz/T}$. У пољу $1.5\ \mathrm{T}$ медицинског скенера Ларморова фреквенција је $63.87\ \mathrm{MHz}$, период $15.66\ \mathrm{ns}$, а размак између „горе“ и „доле“ је $\hbar\omega = 0.264\ \mathrm{\mu eV}$. Спин који полази из $v = (0.866,\ 0,\ 0.5)$ је четвртину периода касније у $(0,\ 0.866,\ 0.5)$. **Провера**: $v_3 = 0.5$ и $\lvert v\rvert = 1$ се не мењају, а радио-талас који преврће спин има енергију фотона $h\cdot63.87\ \mathrm{MHz}$, истих $0.264\ \mathrm{\mu eV}$.
+
+---
+
+## 🔄 5. Хајзенбергова слика и закони очувања
+
+### А. Уместо стања крећу се опсервабле
+Средња вредност $\langle\psi(t), A\,\psi(t)\rangle$ може се читати са непокретним стањем и опсерваблом која се креће, $A(t) = U(t)^*A\,U(t)$ (књига, §3.3). Она задовољава **Хајзенбергову једначину** (`QMConcepts.heisenberg`):
+
+$$\dot A(t) = \frac{i}{\hbar}\,[H, A(t)], \qquad \frac{d}{dt}\langle A\rangle_{\psi(t)} = \Bigl\langle\frac{i}{\hbar}[H, A]\Bigr\rangle_{\psi(t)}$$
+
+Други облик важи за свако решење Шредингерове (Schrödinger) једначине са симетричним $H$ и ограниченим $A$, у било којој димензији (`QMConcepts.ehrenfest`).
+
+### Б. Што комутира са енергијом, очувано је
+Ако је $[H, A] = 0$, онда је $A(t) = A$ и средња вредност опсервабле $A$ је константна (књига, §3.4; `QMConcepts.heisenberg_commute`, `QMConcepts.conserved_of_commute`). Сама енергија је први пример (`QMConcepts.energy_conserved`). Ако цела група унитарних симетрија $e^{isG}$ комутира са $H$, комутира и њен генератор $G$, и $G$ је очувана опсервабла: транслације чувају импулс, ротације момент импулса. То је Нетерина (Noether) теорема за операторе, [лекција](qm_foundations.html), §3.Д.
+
+> 💡 **Решен пример**: за $H = \frac{\hbar\omega}{2}\sigma_z$ Хајзенбергова једначина даје $\dot\sigma_x = \frac{i\omega}{2}[\sigma_z, \sigma_x] = -\omega\,\sigma_y$ и $\dot\sigma_y = \omega\,\sigma_x$, док је $\dot\sigma_z = 0$. **Провера**: то су изводи прецесије из §4.В, $\dot v_1 = -\omega v_2$, $\dot v_2 = \omega v_1$, $\dot v_3 = 0$, а $v_3$ је очувана енергија у јединицама $\frac{\hbar\omega}{2}$.
+
+---
+
+## 🪞 6. Спин су два огледала
+
+**Паулијеве матрице** (Волфганг Паули, 1927; књига, §4.4) су
+
+$$\sigma_x = \begin{pmatrix}0 & 1 \\ 1 & 0\end{pmatrix}, \qquad \sigma_y = \begin{pmatrix}0 & -i \\ i & 0\end{pmatrix}, \qquad \sigma_z = \begin{pmatrix}1 & 0 \\ 0 & -1\end{pmatrix}$$
+
+Свака је ермитска, квадрат јој је $1$, има траг $0$ и детерминанту $-1$, а две различите антикомутирају (`QMConcepts.pauli_hermitian`, `Reflections.pauli_sq`, `QMConcepts.pauli_trace`, `QMConcepts.pauli_det`, `Reflections.pauli_anticomm`). Ермитска матрица са $A^2 = 1$ је огледало, а по [ослонцу](ehg_congruence_pencils_bundles.html#rp-mirror-observable) огледало је опсервабла са две вредности $\pm1$: спин дуж осе, у јединицама $\frac\hbar2$ (`QMConcepts.pauli_eigen_z`, `QMConcepts.pauli_eigen_x`).
+
+За јединични вектор $n$ матрица $n\cdot\sigma$ делује на векторе $w\cdot\sigma$ као огледало у равни управној на $n$, а два огледала чине ротацију ([ослонац](ehg_congruence_pencils_bundles.html#rp-two-mirrors); `Reflections.dotσ_sandwich`, `Reflections.dotσ_mul`):
+
+$$\begin{gathered} -(n\cdot\sigma)(w\cdot\sigma)(n\cdot\sigma) = \bigl(w - 2(n\cdot w)\,n\bigr)\cdot\sigma \\[4pt] (b\cdot\sigma)(a\cdot\sigma) = a\cdot b + i\,(b\times a)\cdot\sigma \end{gathered}$$
+
+Узмимо $a$ дуж $x$, а $b$ под углом $\frac{\omega t}{2}$ од њега у равни $xy$: производ је $\cos\frac{\omega t}{2} - i\sin\frac{\omega t}{2}\,\sigma_z$, пропагатор из §4.В (`Reflections.mirrors_half_angle`). Два огледала под углом $\frac{\omega t}{2}$ окрећу простор за $\omega t$; одатле потиче половина угла код спинора. Нормале $a$ и $-a$ припадају једној те истој равни, и то огледало узето двапут не помера ништа, а ипак је производ матрица $-1$ (`Reflections.mirror_pair_neg`). Зато $U$ и $-U$ окрећу Блохов вектор једнако (`QMConcepts.two_to_one`): пресликавање $SU(2) \to SO(3)$ је два-на-један. Цела прича, са огледом са неутронима који види знак, је [лекција](reflections_spin_quantum_jumps.html), §2.
+
+> 💡 **Интуиција**: ротација су два огледала, а пар је одређен само до на окретање обе нормале на другу страну. Спинор памти пар; окренути вектор га не памти.
+
+---
+
+## 🧶 7. Сложени системи
+
+### А. Тензорски производи и преплетеност
+Два система са просторима $\mathbb{C}^m$ и $\mathbb{C}^k$ имају заједно простор $\mathbb{C}^m\otimes\mathbb{C}^k$ свих табела коефицијената $C = (C_{il})$ (књига, §4.5):
+
+$$\begin{gathered} \psi = \sum_{i, l}C_{il}\;e_i\otimes f_l, \qquad \sum_{i, l}\lvert C_{il}\rvert^2 = 1 \\[4pt] (A\otimes B)_{(i,l),(j,l')} = A_{ij}\,B_{ll'} \end{gathered}$$
+
+**Стање-производ** $a\otimes b$ има $C_{il} = a_i\,b_l$, табелу ранга један. Стање које није производ је **преплетено** (реч је Шредингерова, 1935). **Синглет** два спина,
+
+$$\psi_s = \frac{1}{\sqrt2}\left(e_1\otimes e_2 - e_2\otimes e_1\right), \qquad C = \frac{1}{\sqrt2}\begin{pmatrix}0 & 1 \\ -1 & 0\end{pmatrix}$$
+
+преплетен је јер је $\det C \ne 0$ (`QMConcepts.singlet_entangled`), а његова два спина су савршено антикорелисана дуж сваке осе која се овде користи: $\langle\sigma_z\otimes\sigma_z\rangle = \langle\sigma_x\otimes\sigma_x\rangle = -1$ (`QMConcepts.singlet_zz`, `QMConcepts.singlet_xx`).
+
+### Б. Парцијални траг
+Како изгледа први систем сам? Његова **редукована матрица густине** је једина матрица која даје праву средњу вредност за сваку опсерваблу првог система (књига, §19.1):
+
+$$\begin{gathered} \left(\operatorname{tr}_2\rho\right)_{ij} = \sum_l\rho_{(i,l),(j,l)} \\[4pt] \operatorname{tr}\bigl(\rho\,(A\otimes 1)\bigr) = \operatorname{tr}\bigl((\operatorname{tr}_2\rho)\,A\bigr) \end{gathered}$$
+
+Lean: `QMConcepts.ptrace_expect`, уз `QMConcepts.trace_ptrace` и `QMConcepts.ptrace_kronecker` за $\operatorname{tr}_2(A\otimes B) = (\operatorname{tr}B)\,A$. За чисто стање са табелом $C$ одговор је један производ матрица (`QMConcepts.ptrace_pure`, `QMConcepts.ptrace_product`):
+
+$$\operatorname{tr}_2\,\rho_\psi = C\,C^*, \qquad C_{il} = a_i\,b_l \ \Longrightarrow\ C\,C^* = \lVert b\rVert^2\;a\,a^*$$
+
+Стање-производ има чист део. Синглет нема: $CC^* = \frac12\cdot1$, центар Блохове лопте (`QMConcepts.singlet_reduced`, `QMConcepts.singlet_bloch`).
+
+### В. Матрице густине и чистоћа
+Опште стање је зато **матрица густине**: $\rho \ge 0$ са $\operatorname{tr}\rho = 1$ (књига, §18.1; појам потиче од фон Нојмана (von Neumann) и од Ландауа (Landau), 1927). Њена **чистоћа** $\operatorname{tr}\rho^2$ једнака је $1$ тачно за пројекцију $\psi\psi^*$, а најмање је $\frac1n$. За кубит је свака матрица густине тачка Блохове лопте (`QMConcepts.bloch_trace`, `QMConcepts.bloch_hermitian`, `QMConcepts.bloch_purity`, `QMConcepts.bloch_det`, `QMConcepts.bloch_pure`):
+
+$$\rho = \frac12\left(1 + v\cdot\sigma\right), \qquad \operatorname{tr}\rho^2 = \frac{1 + \lvert v\rvert^2}{2}, \qquad \det\rho = \frac{1 - \lvert v\rvert^2}{4}$$
+
+па $\rho \ge 0$ значи $\lvert v\rvert \le 1$, чиста стања су сфера, а половина синглета има најмању чистоћу, $\frac12$ (`QMConcepts.singlet_purity`). Ентропија $-\operatorname{tr}\rho\ln\rho$, која исто мешање мери на другој скали, и динамика отворених система су у [лекцији](qm_statistics_open_systems.html).
+
+> 💡 **Интуиција**: целина може бити позната тачно док је сваки део непознат колико је то могуће. Синглет је један одређен вектор, а сваки његов спин сам за себе је поштен новчић дуж сваке осе.
+
+> 💡 **Решен пример**: за $\psi = \cos\beta\;e_1\otimes e_2 - \sin\beta\;e_2\otimes e_1$ са $\beta = 30^\circ$ редукована матрица је $CC^* = \operatorname{diag}(0.75,\ 0.25)$, а чистоћа $0.75^2 + 0.25^2 = 0.625$. **Провера**: Блохов вектор је $(0, 0, 0.5)$ и $\frac{1 + 0.25}{2} = 0.625$; за $\beta = 45^\circ$ стање је синглет и чистоћа пада на $0.5$.
+
+---
+
+## 🪜 8. Лествице и врата ка бесконачној димензији
+
+### А. Траг забрањује канонски комутатор
+Осцилатор из књиге (§7.4) изграђен је на два оператора са $[a, a^*] = 1$, а положај и импулс задовољавају $[x, p] = i\hbar$. Никакве матрице то не чине (`QMConcepts.trace_commutator`, `QMConcepts.no_ccr`, `QMConcepts.no_heisenberg`):
+
+$$\operatorname{tr}[A, B] = \operatorname{tr}(AB) - \operatorname{tr}(BA) = 0 \ \ne\ n = \operatorname{tr}1$$
+
+### Б. Лествица одсечена на четири нивоа
+Најближе што се може прићи је **одсечена лествица**: на нивоима $e_0, \dots, e_3$ ставимо $a\,e_k = \sqrt k\;e_{k-1}$. Тада је (`QMConcepts.raise4_eq`, `QMConcepts.ladder_number`, `QMConcepts.ladder_commutator`, `QMConcepts.ladder_step`)
+
+$$a = \begin{pmatrix}0 & 1 & 0 & 0 \\ 0 & 0 & \sqrt2 & 0 \\ 0 & 0 & 0 & \sqrt3 \\ 0 & 0 & 0 & 0\end{pmatrix}, \qquad \begin{gathered} a^*a = \operatorname{diag}(0, 1, 2, 3) \\[4pt] [a, a^*] = \operatorname{diag}(1, 1, 1, -3) \end{gathered}$$
+
+**Матрица броја** $N = a^*a$ броји ниво, $[N, a] = -a$ важи тачно, а $H = \hbar\omega\left(N + \frac12\right)$ има једнако размакнуте нивое $\frac12, \frac32, \frac52, \frac72$ у јединицама $\hbar\omega$ (`QMConcepts.ladder_energy`). Комутатор је јединична матрица на прва три нивоа, а последњи елемент $-3$ је цена одсецања: он чини да траг буде нула. Са $n$ нивоа он је $-(n - 1)$, и одлази у бесконачност како $n$ расте; матрица спуштања је нилпотентна (`QMConcepts.ladder_nilpotent`), док прави $a$ није.
+
+> 💡 **Интуиција**: $[a, a^*] = 1$ тражи лествицу без највише пречке. Бесконачна димензија није технички луксуз квантне механике: захтева је прва комутациона релација.
+
+> 💡 **Решен пример**: са $\hbar = 1$, $x = \frac{a + a^*}{\sqrt2}$ и $p = \frac{a - a^*}{i\sqrt2}$, дијагонала матрице $x^2$ је $\left(\frac12, \frac32, \frac52, \frac32\right)$ (`QMConcepts.ladder_x_sq_diag`), дијагонала матрице $p^2$ је иста, и $[x, p] = i\,[a, a^*]$. На нивоу $e_0$: $\Delta x\,\Delta p = \frac12$, а Робертсонова граница је $\frac12\cdot1$, једнакост, као за право основно стање. **Провера**: на највишем нивоу $e_3$ производ је $\frac32$, а граница је $\frac12\lvert-3\rvert = \frac32$: неједнакост из §3 и даље важи, са једнакошћу, на једином месту где је комутатор погрешан.
+
+---
+
+## ♾️ 9. Шта се мења у бесконачној димензији
+
+Књига ради у $L^2(\mathbb{R}^d)$, и три ствари које су за матрице биле бесплатне морају се заслужити.
+
+* **Домени.** Оператори $x$ и $p = -i\hbar\frac{d}{dx}$ нису дефинисани на целом $L^2$, и не могу бити: по Хелингер–Теплицовој (Hellinger–Toeplitz) теореми симетричан оператор дефинисан свуда је ограничен, а ограничени оператори не могу задовољити $[x, p] = i\hbar$. Друга чињеница је Виландтов (Wielandt) аргумент: $[A, B] = 1$ даје $[A, B^k] = kB^{k-1}$, одакле је $k\,\lVert B^{k-1}\rVert \le 2\lVert A\rVert\,\lVert B\rVert\,\lVert B^{k-1}\rVert$ са $B^{k-1} \ne 0$ за свако $k$, што је немогуће. Опсервабла је оператор заједно са својим доменом.
+* **Симетричан још није самоадјунгован.** За матрице је $\langle A\varphi, \psi\rangle = \langle\varphi, A\psi\rangle$ цела дефиниција. У бесконачној димензији то каже само да је $A$ *симетричан*; *самоадјунгован* тражи још и да $A$ и $A^*$ имају исти домен, и тек тада важе спектрална теорема и Стоунова теорема. Импулс на полуправој је симетричан и нема ниједно самоадјунговано проширење.
+* **Непрекидни спектар.** Оператор положаја нема сопствени вектор: $x\,\psi = \lambda\psi$ повлачи $\psi = 0$ у $L^2$. Његов спектар је цела права, збир $\sum_ia_ip_i$ постаје интеграл по спектралној мери, а Борново правило даје вероватноће скупова, не тачака.
+
+Алгебра ове лекције остаје непромењена. Робертсонова неједнакост, очување норме и једначина кретања средње вредности доказани су горе за сваки простор са скаларним производом, био он потпун или не. Узмимо за њу заједнички домен који оператори пресликавају у њега самог, на пример глатке брзо опадајуће функције за $x$ и $p$, и теорема из §3 са $[x, p] = i\hbar$ је Хајзенбергово $\Delta x\,\Delta p \ge \frac\hbar2$.
+
+| У $\mathbb{C}^n$ (ова лекција) | У књизи | Где |
+| :--- | :--- | :--- |
+| јединични вектор до на фазу (§1) | $\psi \in L^2(\mathbb{R}^d)$, $\lVert\psi\rVert = 1$ | [§](qm_foundations.html), §1.Б |
+| ермитска матрица (§2) | самоадјунгован оператор са својим доменом | [§](qm_foundations.html), §2.В; [§](qm_math_toolbox.html), §1.Д |
+| сопствене вредности и Борново правило (§2) | спектар, спектралне пројекције | [§](qm_spectrum_scattering.html), §1.Б–1.Г; [§](qm_math_toolbox.html), §2.В–2.Г |
+| Робертсонова неједнакост (§3) | $\Delta x\,\Delta p \ge \frac\hbar2$, Хардијево (Hardy) побољшање, стабилност атома | [§](qm_foundations.html), §5 |
+| $e^{-itH/\hbar}$ као степени ред (§4) | Стоунова теорема; слободни пропагатор | [§](qm_foundations.html), §2.Г–2.Д; [§](qm_math_toolbox.html), §2.А |
+| Хајзенбергова једначина, очуване средње вредности (§5) | исто, са симетријама и струјама | [§](qm_foundations.html), §3.Г–3.Ђ |
+| Паулијеве матрице као огледала (§6) | спин и $SU(2) \to SO(3)$; спин у пољу | [§](qm_foundations.html), §4.Д; [§](spin_orbit_coupling.html) |
+| тензорски производ, парцијални траг (§7) | много честица; отворени системи | [§](qm_foundations.html), §4.Ђ; [§](qm_statistics_open_systems.html), §4 |
+| матрица густине кубита (§7) | оператори класе трага, Гибсова (Gibbs) стања | [§](qm_statistics_open_systems.html), §1–2; [§](qm_math_toolbox.html), §3.А |
+| лествица одсечена на четири нивоа (§8) | хармонијски осцилатор; Фоков (Fock) простор | [§](qm_spectrum_scattering.html), §2.Г; [§](qm_mean_field_fock.html), §2.Б |
+
+---
+
+## ✅ 10. Шта Lean проверава
+Датотека [`QMConcepts.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMConcepts.lean) има осамдесет пет теорема. Три од њих:
+
+```lean
+theorem robertson (A B : E →ₗ[ℂ] E) (hA : A.IsSymmetric) (hB : B.IsSymmetric) (ψ : E)
+    (hψ : ‖ψ‖ = 1) :
+    ‖⟪ψ, A (B ψ) - B (A ψ)⟫_ℂ‖ ^ 2 ≤
+      4 * ((⟪ψ, A (A ψ)⟫_ℂ).re - (⟪ψ, A ψ⟫_ℂ).re ^ 2) *
+        ((⟪ψ, B (B ψ)⟫_ℂ).re - (⟪ψ, B ψ⟫_ℂ).re ^ 2)
+
+theorem norm_conserved (H : E →ₗ[ℂ] E) (hH : H.IsSymmetric) (ψ : ℝ → E)
+    (hψ : ∀ t, HasDerivAt ψ (-(I • H (ψ t))) t) (t : ℝ) : ‖ψ t‖ = ‖ψ 0‖
+
+theorem no_ccr [Nonempty n] (A B : Matrix n n ℂ) : A * B - B * A ≠ 1
+```
+
+Овде је `E` произвољан комплексан простор са скаларним производом, а `⟪ψ, φ⟫_ℂ` његов скаларни производ. **Овде доказано**: алгебра Паулијевих матрица; реалне средње вредности и сопствене вредности, ортогонални сопствени вектори; Борнови збирови из спектралног разлагања; Робертсонова неједнакост у било којој димензији; очување норме и опсервабле која комутира, и једначина кретања средње вредности; пропагатор као унитарна група са својим генератором, и Хајзенбергова једначина за матрице; Блохова лопта, Ларморова прецесија и знак после пуног обрта; парцијални траг, редуковано стање $CC^*$ и синглет; аргумент трага и одсечена лествица. **Теореме Mathlib-а под нашим именима**: спектрална теорема иза `QMConcepts.born_rule` (преко `NormalForms.spectral_hermitian`), и експонент матрице са својим изводом. **Само наведено**: да су исходи мерења сопствене вредности и да се јављају са Борновим вероватноћама (физички постулат, а не теорема); Стоунова теорема у Хилбертовом простору; Хелингер–Теплицова теорема како је употребљена у §9 (она јесте у Mathlib-у) и Виландтов аргумент; све о доменима и непрекидном спектру. Бројеве решених примера проверава скрипта слика.
+
+## 📊 11. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Стање | $\lVert\psi\rVert = 1$, $\psi \sim e^{i\alpha}\psi$; $\rho_\psi = \psi\psi^*$ | комплексна права; за кубит тачка Блохове сфере |
+| Опсервабла | $A^* = A = UDU^*$ | реални исходи $a_i$ на међусобно управним правцима $u_i$ |
+| Борново правило | $p_i = \lvert\langle u_i, \psi\rangle\rvert^2$, $\langle A\rangle = \sum_ia_ip_i$ | изгледи исхода и њихова средња вредност |
+| Варијанса | $(\Delta A)^2 = \lVert(A - \langle A\rangle)\psi\rVert^2$ | нула тачно у сопственом стању |
+| Робертсон | $\Delta A\,\Delta B \ge \frac12\lvert\langle[A, B]\rangle\rvert$ | Коши–Шварцова неједнакост за два померена вектора |
+| Динамика | $i\hbar\dot\psi = H\psi$, $U(t) = e^{-itH/\hbar}$ | унитарна група; $H$ је њен генератор |
+| Хајзенберг | $\dot A = \frac{i}{\hbar}[H, A]$ | што комутира са $H$, очувано је |
+| Спин | $U = (b\cdot\sigma)(a\cdot\sigma)$, $\pm U \mapsto$ једна ротација | два огледала; половине углова; $SU(2) \to SO(3)$ |
+| Редуковано стање | $\operatorname{tr}_2\rho_\psi = CC^*$ | део чисте целине може бити мешан |
+| Чистоћа | $\operatorname{tr}\rho^2 = \frac{1 + \lvert v\rvert^2}{2}$ | $1$ на сфери, $\frac12$ у центру |
+| Лествица | $\operatorname{tr}[a, a^*] = 0 \ne n$ | $[a, a^*] = 1$ тражи бесконачно много нивоа |
+
+## 🧪 12. Проверите разумевање
+* Нађите Блохов вектор стања $\psi = \left(\frac35, \frac{4i}{5}\right)$ и вероватноћу стања „горе“ дуж $z$. — *$v_1 = 2\operatorname{Re}(\overline{\psi_1}\psi_2) = 0$, $v_2 = 2\operatorname{Im}(\overline{\psi_1}\psi_2) = 0.96$, $v_3 = \frac{9}{25} - \frac{16}{25} = -0.28$; вероватноћа је $\frac{1 - 0.28}{2} = 0.36 = \lvert\psi_1\rvert^2$, и $0.96^2 + 0.28^2 = 1$.*
+* У истом стању израчунајте $\Delta\sigma_z\,\Delta\sigma_x$ и Робертсонову границу из $[\sigma_z, \sigma_x] = 2i\sigma_y$. — *$\Delta\sigma_z = \sqrt{1 - 0.28^2} = 0.96$ и $\Delta\sigma_x = \sqrt{1 - 0} = 1$, па је производ $0.96$; граница је $\lvert v_2\rvert = 0.96$. Једнакост, јер је $v_1 = 0$ (`QMConcepts.pauli_uncertainty_gap` са преименованим осама).*
+* Спин полази из стања „горе“ и $H = \frac{\hbar\omega}{2}\sigma_x$. Са којом вероватноћом је „доле“ у тренутку $t$, и када је она први пут $\frac12$? — *$U(t) = \cos\frac{\omega t}{2} - i\sin\frac{\omega t}{2}\,\sigma_x$ по §4.В са $\sigma_x^2 = 1$, па је $U(t)\,e_1 = \left(\cos\frac{\omega t}{2}, -i\sin\frac{\omega t}{2}\right)$ и вероватноћа је $\sin^2\frac{\omega t}{2}$; она је $\frac12$ за $\omega t = \frac\pi2$, четвртина периода.*
+* Напишите лествицу одсечену на три нивоа и израчунајте $[a, a^*]$. Зашто последњи елемент не може бити $1$? — *$a\,e_1 = e_0$, $a\,e_2 = \sqrt2\,e_1$ даје $aa^* = \operatorname{diag}(1, 2, 0)$ и $a^*a = \operatorname{diag}(0, 1, 2)$, па је $[a, a^*] = \operatorname{diag}(1, 1, -2)$. Траг комутатора је $0$, а $1 + 1 + 1 = 3$ није (`QMConcepts.no_ccr`).*
+* За $\psi = \frac{1}{\sqrt3}\left(e_1\otimes e_1 + e_1\otimes e_2 + e_2\otimes e_1\right)$ нађите редуковану матрицу густине и њену чистоћу. Да ли је стање преплетено? — *$C = \frac{1}{\sqrt3}\begin{pmatrix}1 & 1 \\ 1 & 0\end{pmatrix}$, па је $CC^* = \frac13\begin{pmatrix}2 & 1 \\ 1 & 1\end{pmatrix}$ са трагом $1$ и чистоћом $\frac{4 + 1 + 1 + 1}{9} = 0.778$. Она је мања од $1$, и $\det C = -\frac13 \ne 0$: преплетено.*
+* За $H = \frac{\hbar\omega}{2}\sigma_z$ израчунајте $\ddot\sigma_x$ у Хајзенберговој слици и прочитајте кретање. — *$\dot\sigma_x = -\omega\sigma_y$ и $\dot\sigma_y = \omega\sigma_x$ дају $\ddot\sigma_x = -\omega^2\sigma_x$: хармонијско осциловање фреквенцијом $\omega$, а то је прецесија из §4.В; $\sigma_z$ комутира са $H$ и остаје.*
+
+> 🔷 **У Lean-у**: Mathlib има ермитске матрице ([`Matrix.IsHermitian`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Hermitian.html#Matrix.IsHermitian)) са њиховом спектралном теоремом ([`Matrix.IsHermitian.spectral_theorem`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Matrix/Spectrum.html#Matrix.IsHermitian.spectral_theorem)), Коши–Шварцову неједнакост ([`norm_inner_le_norm`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Basic.html#norm_inner_le_norm)), чињеницу да је експонент косоадјунгованог елемента унитаран ([`NormedSpace.exp_mem_unitary_of_mem_skewAdjoint`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Normed/Algebra/Exponential.html#NormedSpace.exp_mem_unitary_of_mem_skewAdjoint)), Кронекеров (Kronecker) производ матрица ([`Matrix.kroneckerMap`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Kronecker.html#Matrix.kroneckerMap)) и $\operatorname{tr}(AB) = \operatorname{tr}(BA)$ ([`Matrix.trace_mul_comm`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Trace.html#Matrix.trace_mul_comm)). Још није у Mathlib-у: Паулијеве матрице, матрице густине и парцијални траг, неједнакост неодређености, Стоунова теорема; све осим последње разрађено је за матрице у [`QMConcepts.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMConcepts.lean). Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Мапа квантне механике (Густафсон и Сигал)](qm_map.html) (пет формула које ова лекција доказује за матрице) · [Основе: стања и динамика](qm_foundations.html) (исти појмови у $L^2$) · [Математички алат](qm_math_toolbox.html) (домени, спектар, класа трага, тензорски производи) · [Рефлексије, спин и квантни скокови](reflections_spin_quantum_jumps.html) (Паулијеве матрице као огледала, знак пуног обрта) · [Нормалне форме: дијагонална, троугаона, Жорданова](normal_forms_jordan_schur.html) (спектрална теорема) · [Линеарни системи и експонент матрице](linear_systems_matrix_exponential.html) (пропагатор) · [Квантна статистика и отворени системи](qm_statistics_open_systems.html) (матрице густине, ентропија, парцијални траг у општем случају) · [Спектар, везана стања и расејање](qm_spectrum_scattering.html) (осцилатор и његова лествица) · [Пројективна геометрија](projective_geometry.html) (зраци као тачке)
+
+> 📚 **Извори**: S. J. Gustafson, I. M. Sigal, *Mathematical Concepts of Quantum Mechanics*, 3. изд., Springer, 2020, §1.2–1.3, §2.1–2.3, §3.1–3.4, §4.4–4.5, §5.1, §6.2, §7.4, §18.1, §19.1 · M. Born, *Zur Quantenmechanik der Stoßvorgänge*, Zeitschrift für Physik 37 (1926), 863–867 · W. Pauli, *Zur Quantenmechanik des magnetischen Elektrons*, Zeitschrift für Physik 43 (1927), 601–623 · H. P. Robertson, *The Uncertainty Principle*, Physical Review 34 (1929), 163–164 · M. H. Stone, *On one-parameter unitary groups in Hilbert space*, Annals of Mathematics 33 (1932), 643–648 · F. Bloch, *Nuclear induction*, Physical Review 70 (1946), 460–474 · H. Wielandt, *Über die Unbeschränktheit der Operatoren der Quantenmechanik*, Mathematische Annalen 121 (1949), 21
+</script>
+
+</body>
+</html>

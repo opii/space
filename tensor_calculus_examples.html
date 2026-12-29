@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tensor Calculus by Examples — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="tensor_calculus_examples.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🎡 Tensor Calculus by Examples: from Rotating Frames to Black Holes
+
+> 🧭 **[Special and General Relativity](index.html#ch-relativity)** — one recipe, metric → Christoffel symbols → geodesics → Riemann → Ricci → scalar, carried out in full on five spacetimes, each time with the same question: is this force an illusion of the coordinates, or true curvature?
+
+> ⚓ **Rests on**: [RP · Stationary action is the Euler–Lagrange equation](qm_math_toolbox.html#rp-euler-lagrange) · [RP · Curvature is the holonomy of a small loop](bundles_connection.html#rp-small-loop) · [RP · Jacobi's equation and the three models](ehg_exponential_map_curvatures.html#rp-jacobi-models) · [RP · The Ricci flow only rescales an Einstein metric](perelman_poincare.html#rp-ricci-einstein)
+
+A carousel pushes you outward, a rocket presses you into the seat, the Earth pulls you down, the universe expands, and a gravitational wave stretches a detector by a thousandth of a proton. In the language of [lesson](dg_covariant_riemann.html) all five are Christoffel symbols, and only three of them are curvature. This lesson is a collection of worked computations: the same six steps on a rotating frame, on an accelerated frame, on Schwarzschild's black hole, on the expanding universe and on a gravitational wave. Nothing is quoted without being computed, and every result is checked twice, by a script and in Lean.
+
+## 🧰 0. Math You Will Meet Here
+* **The metric** $g_{\mu\nu}$ of the signature $(-, +, +, +)$ and its inverse $g^{\mu\nu}$; the summation convention ([lesson](dg_covariant_riemann.html), §0; [lesson](lorentzian_geometry.html), §5).
+* **Christoffel symbols** $\Gamma^\lambda_{\mu\nu}$: first derivatives of the metric; they are not a tensor.
+* **The geodesic equation**: free motion, with the symbols in the role of forces.
+* **The Riemann tensor** $R^\rho{}_{\sigma\mu\nu}$, its contractions $R_{\mu\nu}$ and $R$, and Kretschmann's scalar.
+* **Jacobi's equation** of geodesic deviation: how two neighbouring free particles move apart.
+* **Ordinary calculus**: the product and quotient rules, $\cosh^2 - \sinh^2 = 1$, powers $t^p$.
+
+---
+
+## 🧾 1. The Recipe
+
+### A. Six Steps
+Let $g$ be a smooth, nondegenerate metric of the signature $(-, +, +, +)$, written in coordinates $x^\mu$. Its Levi-Civita connection exists and is unique ([lesson](lorentzian_geometry.html), §5.B), and everything below is computed from the functions $g_{\mu\nu}(x)$ alone. **Step 1**: the metric and its inverse. **Step 2**: the Christoffel symbols,
+
+$$\Gamma^\lambda_{\mu\nu} = \frac12\,g^{\lambda\sigma}\big(\partial_\mu g_{\sigma\nu} + \partial_\nu g_{\sigma\mu} - \partial_\sigma g_{\mu\nu}\big)$$
+
+**Step 3**: the geodesic equation, with the dot for the derivative by the proper time $\tau$,
+
+$$\ddot x^\lambda + \Gamma^\lambda_{\mu\nu}\,\dot x^\mu\dot x^\nu = 0$$
+
+**Step 4**: the Riemann tensor, with the sign and the order of indices of [lesson](dg_covariant_riemann.html), §5.B,
+
+$$R^\rho{}_{\sigma\mu\nu} = \partial_\mu\Gamma^\rho_{\nu\sigma} - \partial_\nu\Gamma^\rho_{\mu\sigma} + \Gamma^\rho_{\mu\lambda}\Gamma^\lambda_{\nu\sigma} - \Gamma^\rho_{\nu\lambda}\Gamma^\lambda_{\mu\sigma}$$
+
+**Steps 5 and 6**: the Ricci tensor, the scalar curvature and Kretschmann's scalar,
+
+$$R_{\sigma\nu} = R^\mu{}_{\sigma\mu\nu}, \qquad R = g^{\sigma\nu}R_{\sigma\nu}, \qquad K = R_{\alpha\beta\gamma\delta}\,R^{\alpha\beta\gamma\delta}$$
+
+> 📌 **Parameter Index**:
+> * $x^\mu$: the coordinates; here always $x^0 = t$ in seconds, so $g_{tt}$ carries the factor $c^2$
+> * $\partial_\mu = \partial/\partial x^\mu$; $g^{\lambda\sigma}$: the inverse matrix of $g_{\lambda\sigma}$
+> * $\Gamma^\lambda_{\mu\nu} = \Gamma^\lambda_{\nu\mu}$: forty functions in dimension four
+> * $R_{\rho\sigma\mu\nu} = g_{\rho\lambda}R^\lambda{}_{\sigma\mu\nu}$: twenty independent components in dimension four
+> * $K$: a scalar, the same number in every coordinate system
+
+One convention differs from [lesson](schwarzschild_kerr_relativity.html), which uses $x^0 = ct$: a component with an index $t$ here is $c$ times the component with the index $0$ there, for each such index. Scalars and components in an orthonormal frame do not notice the difference.
+
+### B. Three Shortcuts
+**The symbols from a Lagrangian.** By [RP](qm_math_toolbox.html#rp-euler-lagrange) the geodesics are the solutions of the Euler–Lagrange equations of $L = \frac12 g_{\mu\nu}\dot x^\mu\dot x^\nu$. Writing these equations and solving for $\ddot x^\lambda$ gives all the symbols at once, with no inverse matrix; §3 does it.
+
+**The coordinate time as the parameter.** With $v^\mu = \frac{dx^\mu}{dt}$, so that $v^t = 1$, the geodesic equation becomes
+
+$$\frac{d^2x^i}{dt^2} = -\Gamma^i_{\mu\nu}\,v^\mu v^\nu + \Gamma^t_{\mu\nu}\,v^\mu v^\nu\,v^i$$
+
+The last term is the price of a parameter that is not affine; it is absent when all $\Gamma^t_{\mu\nu}$ vanish.
+
+**Tides from the Riemann tensor.** Let two neighbouring free particles be, at one moment, at rest in the coordinates, with the separation $J$. Jacobi's equation of [lesson](dg_covariant_riemann.html), §6.D, is then
+
+$$\frac{D^2J^i}{d\tau^2} = -R^i{}_{tjt}\,J^j\,\dot t^{\,2}$$
+
+Here $\frac{D}{d\tau}$ is the covariant derivative along the world line; for the components of $J$ in an orthonormal frame carried parallel along it, this is the ordinary second derivative, written $\ddot J$ below. So the nine numbers $R^i{}_{tjt}$ are the **tidal matrix**. On a space of constant curvature this is the equation $J'' + KJ = 0$ of [RP](ehg_exponential_map_curvatures.html#rp-jacobi-models).
+
+> 💡 **Intuition**: the symbols $\Gamma$ are first derivatives of the metric and can be made zero at any one point by a choice of coordinates: that is free fall. The Riemann tensor is made of second derivatives and cannot. By [RP](bundles_connection.html#rp-small-loop) it is what a vector gains when carried around a small loop, and a loop does not care about coordinates.
+
+---
+
+## 🎠 2. Rotating Cylindrical Coordinates
+
+### A. The Metric
+In Minkowski space with the cylindrical coordinates $(t, r, \varphi', z)$ of an inertial frame, pass to the angle $\varphi = \varphi' - \omega t$ of a frame that turns with the constant angular velocity $\omega$. With $d\varphi' = d\varphi + \omega\,dt$ (`TensorExamples.rotating_metric`),
+
+$$ds^2 = -\big(c^2 - \omega^2r^2\big)\,dt^2 + 2\omega r^2\,dt\,d\varphi + dr^2 + r^2\,d\varphi^2 + dz^2$$
+
+This is Born's metric; [lesson](rotating_frames_torsion_crystals.html), §1, reads from it the Sagnac effect and Ehrenfest's curved disc. Here it goes through the recipe. The block $(t, \varphi)$ has the determinant $-c^2r^2$, and the inverse metric is (`TensorExamples.rotating_det`, `TensorExamples.rotating_inverse`)
+
+$$g^{tt} = -\frac{1}{c^2}, \qquad g^{t\varphi} = \frac{\omega}{c^2}, \qquad g^{\varphi\varphi} = \frac{1}{r^2} - \frac{\omega^2}{c^2}, \qquad g^{rr} = g^{zz} = 1$$
+
+### B. The Christoffel Symbols, Step by Step
+The metric depends only on $r$, so three derivatives carry everything:
+
+$$\partial_r g_{tt} = 2\omega^2 r, \qquad \partial_r g_{t\varphi} = 2\omega r, \qquad \partial_r g_{\varphi\varphi} = 2r$$
+
+First with the index down, $\Gamma_{\sigma,\mu\nu} = \frac12\big(\partial_\mu g_{\sigma\nu} + \partial_\nu g_{\sigma\mu} - \partial_\sigma g_{\mu\nu}\big)$. For $\sigma = r$ only the last term survives, and for $\sigma = t$ or $\varphi$ only a term with $\partial_r$:
+
+$$\begin{gathered} \Gamma_{r,tt} = -\omega^2 r, \qquad \Gamma_{r,t\varphi} = -\omega r, \qquad \Gamma_{r,\varphi\varphi} = -r, \\[4pt] \Gamma_{t,tr} = \omega^2 r, \qquad \Gamma_{\varphi,tr} = \Gamma_{t,r\varphi} = \omega r, \qquad \Gamma_{\varphi,r\varphi} = r \end{gathered}$$
+
+Now raise the index. Since $g^{rr} = 1$, the first three stay as they are. The others mix through the inverse block, for example
+
+$$\Gamma^\varphi_{tr} = g^{\varphi t}\,\Gamma_{t,tr} + g^{\varphi\varphi}\,\Gamma_{\varphi,tr} = \frac{\omega}{c^2}\,\omega^2 r + \Big(\frac{1}{r^2} - \frac{\omega^2}{c^2}\Big)\omega r = \frac{\omega}{r}$$
+
+$$\Gamma^t_{tr} = g^{tt}\,\Gamma_{t,tr} + g^{t\varphi}\,\Gamma_{\varphi,tr} = -\frac{\omega^2 r}{c^2} + \frac{\omega^2 r}{c^2} = 0$$
+
+and in the same way $\Gamma^\varphi_{r\varphi} = \frac1r$ and $\Gamma^t_{r\varphi} = 0$. The complete list of the symbols that are not zero (`TensorExamples.rotating_christoffel_r`, `TensorExamples.rotating_christoffel_phi`, `TensorExamples.rotating_christoffel_t`):
+
+$$\begin{gathered} \Gamma^r_{tt} = -\omega^2 r, \qquad \Gamma^r_{t\varphi} = -\omega r, \qquad \Gamma^r_{\varphi\varphi} = -r, \\[4pt] \Gamma^\varphi_{tr} = \frac{\omega}{r}, \qquad \Gamma^\varphi_{r\varphi} = \frac1r \end{gathered}$$
+
+Two things happened. The speed of light dropped out: these are exactly the symbols of Newton's mechanics in a rotating frame ([lesson](dg_covariant_riemann.html), §7.C, in Cartesian form). And no symbol has the upper index $t$, so $\ddot t = 0$: the coordinate time is an affine parameter.
+
+### C. Geodesics: Newton's Law with Two Extra Forces
+With $t$ as the parameter, the geodesic equation for $r$ and $\varphi$ is (`TensorExamples.rotating_geodesic_polar`)
+
+$$\begin{gathered} \ddot r = -\Gamma^r_{tt} - 2\Gamma^r_{t\varphi}\,\dot\varphi - \Gamma^r_{\varphi\varphi}\,\dot\varphi^2 = \omega^2 r + 2\omega r\dot\varphi + r\dot\varphi^2, \\[4pt] \ddot\varphi = -2\Gamma^\varphi_{tr}\,\dot r - 2\Gamma^\varphi_{r\varphi}\,\dot r\dot\varphi = -\frac{2\omega}{r}\,\dot r - \frac{2}{r}\,\dot r\dot\varphi \end{gathered}$$
+
+Each term has a name. $\Gamma^r_{tt}$ gives the **centrifugal** acceleration $\omega^2 r$. $\Gamma^r_{t\varphi}$ and $\Gamma^\varphi_{tr}$ give the two components of the **Coriolis** acceleration, $2\omega r\dot\varphi$ along the radius and $-2\omega\dot r$ across it. $\Gamma^r_{\varphi\varphi}$ and $\Gamma^\varphi_{r\varphi}$ are the symbols of polar coordinates, there even for $\omega = 0$. The right sides are $r(\dot\varphi + \omega)^2$ and $-\frac2r\dot r(\dot\varphi + \omega)$: the equations of a straight line in polar coordinates with the angle $\varphi + \omega t$. Lean checks it on the solutions: the line $(X_0 + Ut,\ Y_0 + Vt)$ of the inertial frame, written in the rotating frame, satisfies $\ddot x = \omega^2 x + 2\omega\dot y$ and $\ddot y = \omega^2 y - 2\omega\dot x$ (`TensorExamples.rotating_geodesic_x`, `TensorExamples.rotating_geodesic_y`), and these are the polar equations above (`TensorExamples.polar_cartesian_x`, `TensorExamples.polar_cartesian_y`).
+
+Along every geodesic two quantities are constant (`TensorExamples.jacobi_integral`, `TensorExamples.angular_momentum`):
+
+$$E = \frac12\big(\dot r^2 + r^2\dot\varphi^2\big) - \frac12\,\omega^2r^2, \qquad \ell = r^2\big(\dot\varphi + \omega\big)$$
+
+The centrifugal force has the potential $-\frac12\omega^2r^2$; the Coriolis force is perpendicular to the velocity and does no work.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">A free particle: straight in one frame, curved in the other</text>
+  <ellipse cx="140.00" cy="162.00" rx="100.00" ry="100.00" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-opacity="0.6"/>
+  <circle cx="140.00" cy="162.00" r="2.2" fill="#94a3b8"/>
+  <text x="140.0" y="50.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">inertial frame: Γ = 0</text>
+  <ellipse cx="400.00" cy="162.00" rx="100.00" ry="100.00" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-opacity="0.6"/>
+  <circle cx="400.00" cy="162.00" r="2.2" fill="#94a3b8"/>
+  <text x="400.0" y="50.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">rotating frame: Γ ≠ 0</text>
+  <path d="M 50.00 132.00 L 230.00 132.00" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="50.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <circle cx="80.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <circle cx="110.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <circle cx="140.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <circle cx="170.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <circle cx="200.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <circle cx="230.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <path d="M 218.00 132.00 L 225.00 132.00" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 232.00 132.00 L 225.00 135.15 L 225.00 128.85 L 232.00 132.00" fill="#38bdf8" stroke="#38bdf8" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 38.66 209.69 L 39.24 210.90 L 39.83 212.11 L 40.44 213.30 L 41.06 214.49 L 41.70 215.68 L 42.35 216.85 L 43.02 218.02 L 43.70 219.18 L 44.39 220.33 L 45.10 221.48 L 45.82 222.61 L 46.55 223.74 L 47.30 224.85 L 48.06 225.96 L 48.83 227.06 L 49.62 228.15 L 50.42 229.23 L 51.23 230.30 L 52.06 231.36 L 52.90 232.41 L 53.75 233.45 L 54.61 234.48 L 55.49 235.50 L 56.38 236.51 L 57.28 237.51 L 58.19 238.49 L 59.11 239.47 L 60.05 240.43 L 61.00 241.39 L 61.95 242.33" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 60.05 240.43 L 57.70 238.10" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M 61.95 242.33 L 55.80 240.01 L 59.61 236.18 L 61.95 242.33" fill="#fbbf24" stroke="#fbbf24" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="40.8" y="239.1" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">ω</text>
+  <path d="M 310.00 132.00 L 310.97 130.93 L 311.95 129.88 L 312.94 128.84 L 313.94 127.83 L 314.96 126.84 L 315.98 125.86 L 317.02 124.91 L 318.07 123.97 L 319.13 123.06 L 320.20 122.16 L 321.27 121.28 L 322.36 120.43 L 323.46 119.59 L 324.57 118.78 L 325.68 117.98 L 326.80 117.21 L 327.93 116.46 L 329.07 115.72 L 330.22 115.01 L 331.37 114.32 L 332.52 113.65 L 333.69 113.00 L 334.86 112.37 L 336.03 111.76 L 337.22 111.18 L 338.40 110.61 L 339.59 110.07 L 340.78 109.54 L 341.98 109.04 L 343.18 108.56 L 344.39 108.10 L 345.60 107.66 L 346.80 107.24 L 348.02 106.85 L 349.23 106.47 L 350.44 106.12 L 351.66 105.78 L 352.88 105.47 L 354.09 105.18 L 355.31 104.91 L 356.53 104.66 L 357.75 104.44 L 358.96 104.23 L 360.18 104.04 L 361.39 103.88 L 362.60 103.73 L 363.81 103.61 L 365.01 103.51 L 366.22 103.42 L 367.42 103.36 L 368.62 103.32 L 369.81 103.30 L 371.00 103.30 L 372.18 103.31 L 373.36 103.35 L 374.54 103.41 L 375.71 103.49 L 376.87 103.59 L 378.03 103.70 L 379.18 103.84 L 380.33 103.99 L 381.47 104.17 L 382.60 104.36 L 383.72 104.57 L 384.84 104.81 L 385.95 105.05 L 387.05 105.32 L 388.14 105.61 L 389.23 105.91 L 390.30 106.23 L 391.37 106.57 L 392.42 106.93 L 393.47 107.30 L 394.50 107.69 L 395.53 108.10 L 396.54 108.53 L 397.55 108.97 L 398.54 109.43 L 399.52 109.90 L 400.49 110.39 L 401.45 110.89 L 402.39 111.41 L 403.32 111.95 L 404.24 112.50 L 405.15 113.07 L 406.05 113.65 L 406.93 114.24 L 407.80 114.85 L 408.65 115.47 L 409.49 116.11 L 410.32 116.76 L 411.13 117.42 L 411.93 118.10 L 412.71 118.79 L 413.48 119.49 L 414.23 120.20 L 414.97 120.93 L 415.69 121.66 L 416.40 122.41 L 417.09 123.17 L 417.77 123.94 L 418.43 124.72 L 419.07 125.51 L 419.70 126.31 L 420.31 127.12 L 420.90 127.94 L 421.48 128.77 L 422.04 129.60 L 422.58 130.45 L 423.11 131.31 L 423.61 132.17 L 424.11 133.04 L 424.58 133.92 L 425.03 134.80 L 425.47 135.69 L 425.89 136.59 L 426.30 137.49 L 426.68 138.40 L 427.05 139.32 L 427.40 140.24 L 427.73 141.17 L 428.04 142.10 L 428.33 143.03 L 428.61 143.97 L 428.86 144.92 L 429.10 145.86 L 429.32 146.81 L 429.52 147.76 L 429.70 148.72 L 429.87 149.68 L 430.01 150.64 L 430.14 151.60 L 430.25 152.56 L 430.34 153.52 L 430.41 154.49 L 430.46 155.45 L 430.49 156.42 L 430.50 157.38 L 430.50 158.34 L 430.48 159.31 L 430.43 160.27 L 430.37 161.23 L 430.29 162.19 L 430.19 163.14 L 430.08 164.09 L 429.94 165.05 L 429.79 165.99 L 429.62 166.94 L 429.42 167.88 L 429.22 168.82 L 428.99 169.75 L 428.74 170.68 L 428.48 171.60 L 428.20 172.52 L 427.90 173.43 L 427.58 174.34 L 427.25 175.24 L 426.89 176.13 L 426.52 177.02 L 426.14 177.90 L 425.73 178.78 L 425.31 179.64 L 424.87 180.50 L 424.41 181.35 L 423.94 182.19 L 423.45 183.03 L 422.95 183.85 L 422.42 184.67 L 421.89 185.47 L 421.33 186.27 L 420.76 187.05 L 420.18 187.83 L 419.57 188.60 L 418.96 189.35 L 418.32 190.09 L 417.68 190.83 L 417.01 191.55 L 416.34 192.25 L 415.64 192.95 L 414.94 193.64 L 414.22 194.31 L 413.48 194.97 L 412.74 195.61 L 411.98 196.25 L 411.20 196.86 L 410.41 197.47 L 409.61 198.06 L 408.80 198.64 L 407.97 199.20 L 407.14 199.75 L 406.29 200.28 L 405.43 200.80 L 404.55 201.31 L 403.67 201.79 L 402.77 202.27 L 401.87 202.72 L 400.95 203.16 L 400.02 203.59 L 399.09 203.99 L 398.14 204.39 L 397.19 204.76 L 396.22 205.12 L 395.25 205.46 L 394.27 205.78 L 393.27 206.09 L 392.28 206.38 L 391.27 206.65 L 390.25 206.90 L 389.23 207.14 L 388.20 207.35 L 387.17 207.55 L 386.13 207.73 L 385.08 207.89 L 384.03 208.04 L 382.97 208.16 L 381.90 208.27 L 380.83 208.35 L 379.76 208.42 L 378.68 208.47 L 377.60 208.50 L 376.51 208.51 L 375.42 208.50 L 374.33 208.47 L 373.24 208.42 L 372.14 208.35 L 371.04 208.27 L 369.94 208.16 L 368.83 208.03 L 367.73 207.88 L 366.62 207.72 L 365.52 207.53 L 364.41 207.32 L 363.31 207.10 L 362.20 206.85 L 361.10 206.58 L 359.99 206.29 L 358.89 205.99 L 357.79 205.66 L 356.69 205.31 L 355.60 204.94 L 354.50 204.56 L 353.41 204.15 L 352.32 203.72 L 351.24 203.27 L 350.16 202.81 L 349.09 202.32 L 348.02 201.81 L 346.95 201.28 L 345.89 200.73 L 344.83 200.17 L 343.79 199.58 L 342.74 198.97 L 341.71 198.35 L 340.68 197.70 L 339.65 197.03 L 338.64 196.35 L 337.63 195.65 L 336.63 194.92 L 335.64 194.18 L 334.66 193.42 L 333.69 192.64 L 332.73 191.84 L 331.77 191.02 L 330.83 190.18 L 329.90 189.33 L 328.98 188.46 L 328.07 187.56 L 327.17 186.65 L 326.28 185.73 L 325.40 184.78 L 324.54 183.82 L 323.68 182.84 L 322.85 181.84 L 322.02 180.83 L 321.21 179.79 L 320.41 178.74 L 319.62 177.68 L 318.85 176.60 L 318.09 175.50 L 317.35 174.39 L 316.63 173.26 L 315.91 172.11 L 315.22 170.95 L 314.54 169.78 L 313.87 168.58 L 313.23 167.38 L 312.60 166.16 L 311.98 164.92 L 311.38 163.67 L 310.80 162.41 L 310.24 161.14 L 309.70 159.85 L 309.17 158.54 L 308.66 157.23 L 308.18 155.90 L 307.70 154.56 L 307.25 153.20 L 306.82 151.84 L 306.41 150.46 L 306.02 149.08" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="310.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <circle cx="367.42" cy="103.36" r="3.0" fill="#e2e8f0"/>
+  <circle cx="417.09" cy="123.17" r="3.0" fill="#e2e8f0"/>
+  <circle cx="429.22" cy="168.82" r="3.0" fill="#e2e8f0"/>
+  <circle cx="398.14" cy="204.39" r="3.0" fill="#e2e8f0"/>
+  <circle cx="344.83" cy="200.17" r="3.0" fill="#e2e8f0"/>
+  <circle cx="306.02" cy="149.08" r="3.0" fill="#e2e8f0"/>
+  <path d="M 337.22 111.18 L 321.79 98.69" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 317.12 94.91 L 323.49 96.59 L 320.09 100.79 L 317.12 94.91" fill="#fbbf24" stroke="#fbbf24" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 337.22 111.18 L 365.31 168.88" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 367.94 174.27 L 362.89 170.06 L 367.74 167.70 L 367.94 174.27" fill="#a855f7" stroke="#a855f7" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="292.0" y="288.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">centrifugal ω<tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0">r</tspan></text>
+  <text x="508.0" y="288.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">Coriolis 2ωv</text>
+  <text x="270.0" y="308.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">the same geodesic; the Riemann tensor is zero in both frames</text>
+</svg>
+</div>
+
+> 💡 **Worked example**: in the figure $\omega = 2$ and the particle starts at $(-0.9,\ 0.3)$ with the velocity $(1, 0)$ of the inertial frame. The script integrates the two equations above and lands on the rotated straight line to nine decimals. At $t = 0.15$ the particle is at $r = 0.808$ with the speed $2.193$ in the rotating frame: the centrifugal acceleration is $\omega^2r = 3.23$ and the Coriolis acceleration $2\omega v = 8.77$. **Sanity check**: $\ell = -0.3$ and $E = \frac12\cdot2.193^2 - \frac12\cdot4\cdot0.808^2 = 1.10$, the same as at the start, $\frac12 - \omega\ell = 1.1$.
+
+> 💡 **Intuition**: a body at rest in the inertial frame is seen on a circle, $\dot\varphi = -\omega$. It needs the acceleration $-\omega^2r$ towards the centre, and the symbols supply it: $\omega^2r - 2\omega^2r + \omega^2r = 0$ for $\ddot r$, with the Coriolis term twice the centrifugal one and opposite (`TensorExamples.rest_is_circle`).
+
+### D. The Riemann Tensor Is Zero
+Step 4, component by component. With $\partial_r\Gamma^r_{tt} = -\omega^2$, $\partial_r\Gamma^r_{t\varphi} = -\omega$, $\partial_r\Gamma^r_{\varphi\varphi} = -1$:
+
+$$\begin{gathered} R^r{}_{trt} = \partial_r\Gamma^r_{tt} - \Gamma^r_{t\varphi}\Gamma^\varphi_{rt} = -\omega^2 + \omega r\cdot\frac{\omega}{r} = 0, \\[4pt] R^r{}_{tr\varphi} = \partial_r\Gamma^r_{\varphi t} - \Gamma^r_{\varphi\varphi}\Gamma^\varphi_{rt} = -\omega + r\cdot\frac{\omega}{r} = 0, \\[4pt] R^r{}_{\varphi r\varphi} = \partial_r\Gamma^r_{\varphi\varphi} - \Gamma^r_{\varphi\varphi}\Gamma^\varphi_{r\varphi} = -1 + r\cdot\frac1r = 0 \end{gathered}$$
+
+The components with the upper index $\varphi$ vanish in the same way, $\partial_r\frac{\omega}{r} + \frac1r\cdot\frac{\omega}{r} = 0$ (`TensorExamples.rotating_riemann_zero`), and all others have no term at all. So $R^\rho{}_{\sigma\mu\nu} = 0$: by [RP](bundles_connection.html#rp-small-loop) a vector carried around any small loop returns unchanged. The centrifugal and Coriolis forces are symbols without curvature, and the change $\varphi' = \varphi + \omega t$ removes them everywhere at once. That is the exact meaning of "fictitious".
+
+### E. The Light Cylinder, and Numbers
+The coefficient $g_{tt} = -(c^2 - \omega^2r^2)$ vanishes at $r = \frac{c}{\omega}$, the **light cylinder** (`TensorExamples.light_cylinder`). Inside it a point at rest in the rotating frame has a timelike world line; outside it would move faster than light, so no body can stand still there (`TensorExamples.static_timelike`). The coordinates themselves stay good: the determinant is $-c^2r^2$ everywhere.
+
+> 💡 **Worked example**: the Earth turns with $\omega = 7.292\cdot10^{-5}$ s⁻¹. At the equator, $r = 6378$ km, the centrifugal symbol gives $\omega^2r = 0.0339$ m/s², $0.35\,\%$ of the weight, and the rim moves at $465$ m/s. An aircraft flying east at $250$ m/s gets, from $\Gamma^r_{t\varphi}$, the extra upward acceleration $2\omega v = 0.036$ m/s². The light cylinder of the Earth is at $\frac{c}{\omega} = 4.11\cdot10^{12}$ m, or $27.5$ astronomical units, near the orbit of Neptune. A laboratory centrifuge at $15\,000$ turns per minute has $\omega = 1571$ s⁻¹: at $r = 8$ cm that is $\omega^2r = 1.97\cdot10^5$ m/s², about $20\,000$ times the weight, with the rim at $126$ m/s and the light cylinder at $191$ km. **Sanity check**: a satellite hangs at rest in the rotating frame where the centrifugal term balances gravity, $\omega^2r = \frac{GM}{r^2}$, so $r = \big(GM/\omega^2\big)^{1/3} = 42\,164$ km, the geostationary orbit.
+
+---
+
+## 🚀 3. Rindler's Frame: Uniform Acceleration
+
+### A. The Metric and Its Two Symbols
+An observer with the constant proper acceleration $g$ moves on a hyperbola of the Minkowski plane ([lesson](lorentzian_geometry.html), §4.B; `TensorExamples.rindler_observer`). Coordinates $(t, x)$ in which this observer rests at $x = 0$ and $t$ is the time of the observer's own clock are a form of the coordinates named after Wolfgang Rindler:
+
+$$cT = \Big(x + \frac{c^2}{g}\Big)\sinh\frac{gt}{c}, \qquad X = \Big(x + \frac{c^2}{g}\Big)\cosh\frac{gt}{c}$$
+
+Substitution into $-c^2dT^2 + dX^2$ gives (`TensorExamples.rindler_embedding`, `TensorExamples.rindler_radius`)
+
+$$ds^2 = -N(x)^2\,c^2dt^2 + dx^2 + dy^2 + dz^2, \qquad N(x) = 1 + \frac{gx}{c^2}$$
+
+Take the first shortcut of §1.B. The Lagrangian is $L = \frac12\big(-N^2c^2\,\dot t^{\,2} + \dot x^2\big)$, and its two Euler–Lagrange equations are
+
+$$\ddot x + c^2NN'\,\dot t^{\,2} = 0, \qquad \frac{d}{d\tau}\big(N^2\,\dot t\big) = 0 \ \Longrightarrow\ \ddot t + \frac{2N'}{N}\,\dot x\,\dot t = 0$$
+
+With $N' = \frac{g}{c^2}$ the symbols can be read off (`TensorExamples.rindler_christoffel`):
+
+$$\Gamma^x_{tt} = g\,N = g\Big(1 + \frac{gx}{c^2}\Big), \qquad \Gamma^t_{tx} = \frac{g}{c^2N}$$
+
+At the observer $\Gamma^x_{tt} = g$ (`TensorExamples.rindler_newton`): a body released at rest starts with $\ddot x = -g$. This is "gravity" in a rocket.
+
+### B. No Curvature, a Horizon, and Clocks
+Only two components of the Riemann tensor have any term (`TensorExamples.rindler_riemann_zero`):
+
+$$\begin{gathered} R^x{}_{txt} = \partial_x\Gamma^x_{tt} - \Gamma^x_{tt}\Gamma^t_{xt} = \frac{g^2}{c^2} - gN\cdot\frac{g}{c^2N} = 0, \\[4pt] R^t{}_{xtx} = -\partial_x\Gamma^t_{tx} - \big(\Gamma^t_{tx}\big)^2 = \frac{g^2}{c^4N^2} - \frac{g^2}{c^4N^2} = 0 \end{gathered}$$
+
+Uniform gravity is a symbol without curvature, as it must be: the space is Minkowski's. The metric degenerates where $N = 0$, at $x = -\frac{c^2}{g}$ (`TensorExamples.rindler_horizon`): this is the horizon of the accelerated observer, the null line of [lesson](lorentzian_geometry.html), §4.B, and a fault of the coordinates, not of the space. A clock at rest at the height $h$ has $d\tau = N(h)\,dt$: it runs faster than the clock at $x = 0$ by the fraction $\frac{gh}{c^2}$ (`TensorExamples.rindler_redshift`).
+
+Free fall has a closed form. A particle at rest in the inertial frame has $X$ constant, so $N(t) = \frac{N_0}{\cosh(gt/c)}$, and this solves the geodesic equation with the non-affine term of §1.B (`TensorExamples.freefall_deriv`, `TensorExamples.freefall_deriv2`, `TensorExamples.rindler_freefall`):
+
+$$\begin{gathered} \frac{d^2x}{dt^2} = -\Gamma^x_{tt} + 2\,\Gamma^t_{tx}\Big(\frac{dx}{dt}\Big)^2, \\[4pt] x(t) = \frac{c^2}{g}\Big(\frac{1}{\cosh(gt/c)} - 1\Big) = -\frac{gt^2}{2} + \dots \end{gathered}$$
+
+> 💡 **Worked example**: for $g = 9.81$ m/s² the horizon is $\frac{c^2}{g} = 9.17\cdot10^{15}$ m, or $0.97$ light years, below the floor. Two clocks $22.5$ m apart in height differ by $\frac{gh}{c^2} = 2.46\cdot10^{-15}$; by the principle of equivalence the same holds at rest on the Earth, and Pound and Rebka measured it in 1960 over that height. After one second of fall $\frac{gt}{c} = 3.3\cdot10^{-8}$, and the exact $x(t)$ differs from $-\frac12gt^2$ by the fraction $\frac{5}{12}\big(\frac{gt}{c}\big)^2 = 4.5\cdot10^{-16}$. **Sanity check**: $\frac{1}{\cosh s} = 1 - \frac{s^2}{2} + \frac{5s^4}{24} - \dots$, so the first term is Galileo's.
+
+> 💡 **Intuition**: the rotating frame and the rocket show the same thing from two sides. $\Gamma^r_{tt} = -\omega^2r$ pushes out, $\Gamma^x_{tt} = g$ pulls down, and both have zero curvature: one change of coordinates removes the force from the whole space.
+
+---
+
+## 🕳️ 4. Schwarzschild: the First True Curvature
+
+### A. A Reminder in Two Dimensions
+The recipe was first run in [lesson](dg_covariant_riemann.html) on three surfaces:
+
+| Surface | Metric | Symbols | Curvature |
+| :--- | :--- | :--- | :--- |
+| plane, polar ([§](dg_covariant_riemann.html), §3.D, §6.A) | $dr^2 + r^2d\theta^2$ | $\Gamma^r_{\theta\theta} = -r$, $\Gamma^\theta_{r\theta} = \frac1r$ | $0$ |
+| sphere of radius $a$ ([§](dg_covariant_riemann.html), §3.E, §6.B) | $a^2\big(d\theta^2 + \sin^2\theta\,d\varphi^2\big)$ | $\Gamma^\theta_{\varphi\varphi} = -\sin\theta\cos\theta$, $\Gamma^\varphi_{\theta\varphi} = \cot\theta$ | $\frac{1}{a^2}$ |
+| hyperbolic plane ([§](dg_covariant_riemann.html), §6.C) | $\frac{dx^2 + dy^2}{y^2}$ | $\Gamma^x_{xy} = -\frac1y$, $\Gamma^y_{xx} = \frac1y$, $\Gamma^y_{yy} = -\frac1y$ | $-1$ |
+
+The symbols of the plane and of the sphere return below, inside a metric of dimension four.
+
+### B. The Nine Symbols and Newton's Law
+Outside a spherical mass $M$ the metric is ([lesson](schwarzschild_kerr_relativity.html), §2)
+
+$$\begin{gathered} ds^2 = -A\,c^2dt^2 + \frac{dr^2}{A} + r^2\big(d\theta^2 + \sin^2\theta\,d\varphi^2\big), \\[4pt] A(r) = 1 - \frac{r_s}{r}, \qquad r_s = \frac{2GM}{c^2} \end{gathered}$$
+
+It is diagonal, so $\Gamma^\lambda_{\mu\nu}$ needs only $g^{\lambda\lambda}$. With $A' = \frac{r_s}{r^2}$, the symbols that are not zero are
+
+$$\begin{gathered} \Gamma^r_{tt} = \frac{c^2}{2}\,AA', \qquad \Gamma^t_{tr} = \frac{A'}{2A}, \qquad \Gamma^r_{rr} = -\frac{A'}{2A}, \\[4pt] \Gamma^r_{\theta\theta} = -rA, \qquad \Gamma^r_{\varphi\varphi} = -rA\sin^2\theta, \qquad \Gamma^\theta_{r\theta} = \Gamma^\varphi_{r\varphi} = \frac1r, \\[4pt] \Gamma^\theta_{\varphi\varphi} = -\sin\theta\cos\theta, \qquad \Gamma^\varphi_{\theta\varphi} = \cot\theta \end{gathered}$$
+
+The last two are those of the sphere, and $\Gamma^r_{\theta\theta}$, $\Gamma^\theta_{r\theta}$ those of the plane, with one factor $A$. The first one is gravity (`TensorExamples.schw_newton`):
+
+$$\Gamma^r_{tt} = \frac{GM}{r^2}\Big(1 - \frac{r_s}{r}\Big)$$
+
+For a body momentarily at rest $\dot t^{\,2} = \frac1A$, and the geodesic equation gives $\ddot r = -\Gamma^r_{tt}\,\dot t^{\,2} = -\frac{GM}{r^2}$, Newton's value without any correction (`TensorExamples.schw_static_acceleration`).
+
+> 💡 **Worked example**: for the Earth, $GM = 3.986\cdot10^{14}$ m³/s² and $r = 6371$ km give $\Gamma^r_{tt} = 9.82$ m/s², with the relativistic factor $\frac{r_s}{r} = 1.4\cdot10^{-9}$, since $r_s = 8.87$ mm. For the Sun, $GM = 1.327\cdot10^{20}$ m³/s² and $r = 6.957\cdot10^8$ m give $274$ m/s² and $\frac{r_s}{r} = 4.2\cdot10^{-6}$. **Sanity check**: $\frac{274}{9.82} = 27.9$, the known ratio of the two surface gravities.
+
+### C. The Tidal Components
+Now the step that the two frames of §2 and §3 failed. With $\Gamma^r_{rr} = -\Gamma^t_{tr}$ (`TensorExamples.S_r_tt_deriv`, `TensorExamples.schw_riemann_rtrt`, `TensorExamples.schw_riemann_ptpt`):
+
+$$\begin{gathered} R^r{}_{trt} = \partial_r\Gamma^r_{tt} + \Gamma^r_{tt}\big(\Gamma^r_{rr} - \Gamma^t_{tr}\big) = \frac{c^2}{2}\,AA'' = -\frac{2GM}{r^3}\,A, \\[4pt] R^\theta{}_{t\theta t} = R^\varphi{}_{t\varphi t} = \Gamma^\theta_{\theta r}\,\Gamma^r_{tt} = \frac{c^2}{2r}\,AA' = +\frac{GM}{r^3}\,A \end{gathered}$$
+
+Put them into the tidal equation of §1.B with $\dot t^{\,2} = \frac1A$. For a diagonal metric a component $R^i{}_{tit}$ is the same in the coordinate basis and in the orthonormal frame along the axes, and the factor $A$ cancels:
+
+$$\ddot J^r = +\frac{2GM}{r^3}\,J^r, \qquad \ddot J^\theta = -\frac{GM}{r^3}\,J^\theta, \qquad \ddot J^\varphi = -\frac{GM}{r^3}\,J^\varphi$$
+
+These are Newton's tides: a stretch along the radius, a squeeze across it. In the orthonormal frame of a static observer the same components are $-2\kappa$ and $+\kappa$ with $\kappa = \frac{r_s}{2r^3}$ (`TensorExamples.schw_tidal_frame`), the values of [lesson](schwarzschild_kerr_relativity.html), §5.
+
+### D. Ricci Is Zero, Kretschmann Is Not
+The time component of the Ricci tensor is the sum of the three tidal components, the trace of the tidal matrix (`TensorExamples.schw_ricci_tt`):
+
+$$R_{tt} = R^r{}_{trt} + R^\theta{}_{t\theta t} + R^\varphi{}_{t\varphi t} = \frac{GM}{r^3}\,A\,\big(-2 + 1 + 1\big) = 0$$
+
+For any $A$ the other two are $R_{rr} = -\frac{1}{A}\big(\frac{A''}{2} + \frac{A'}{r}\big)$ and $R_{\theta\theta} = 1 - A - rA'$, the second computed in Lean from the symbols, the sphere's $\cot\theta$ included (`TensorExamples.schw_ricci_theta`). All three vanish for $A = 1 - \frac{r_s}{r}$ (`TensorExamples.schw_ricci_flat`), so $R_{\mu\nu} = 0$ and $R = 0$. By [RP](perelman_poincare.html#rp-ricci-einstein) this is a metric that the Ricci flow does not move. It is not flat: the six sectional curvatures $2\kappa, 2\kappa, -\kappa, -\kappa, -\kappa, -\kappa$ give the scalar introduced by Erich Kretschmann in 1915 (`TensorExamples.schw_kretschmann`):
+
+$$K = R_{\alpha\beta\gamma\delta}\,R^{\alpha\beta\gamma\delta} = 48\,\kappa^2 = \frac{48\,G^2M^2}{c^4\,r^6}$$
+
+> 💡 **Worked example**: at the surface of the Earth the tide is $\frac{2GM}{r^3} = 3.08\cdot10^{-6}$ s⁻²: the head and the feet of a person $2$ m tall are pulled apart by $6.2\cdot10^{-6}$ m/s². There $K = 1.41\cdot10^{-44}$ m⁻⁴, and at the surface of the Sun $K = 9.2\cdot10^{-46}$ m⁻⁴: spacetime is more curved at the Earth, $15$ times in $K$. **Sanity check**: at the surface of a ball of the mean density $\rho$, $\kappa = \frac{4\pi G\rho}{3c^2}$ does not depend on the size (`TensorExamples.schw_density`), and the densities $5513$ and $1410$ kg/m³ give $\big(\frac{5513}{1410}\big)^2 = 15.3$.
+
+> 💡 **Intuition**: $\Gamma^r_{tt}$ is what a scale measures and can be removed by falling freely. The tide cannot: no change of coordinates brings $K \ne 0$ to zero.
+
+---
+
+## 🌌 5. The Flat Expanding Universe
+
+### A. Symbols and Curvature
+Let space be flat and let all distances grow with one factor $a(t) > 0$:
+
+$$ds^2 = -c^2dt^2 + a(t)^2\big(dx^2 + dy^2 + dz^2\big)$$
+
+Only $\partial_t g_{xx} = 2a\dot a$ and its two copies are not zero, so
+
+$$\Gamma^t_{xx} = \Gamma^t_{yy} = \Gamma^t_{zz} = \frac{a\dot a}{c^2}, \qquad \Gamma^x_{tx} = \Gamma^y_{ty} = \Gamma^z_{tz} = \frac{\dot a}{a}$$
+
+All $\Gamma^i_{tt}$ vanish: a galaxy at rest in these coordinates is in free fall. The curvature (`TensorExamples.flrw_riemann_txtx`, `TensorExamples.flrw_riemann_xtxt`):
+
+$$\begin{gathered} R^x{}_{txt} = -\partial_t\Gamma^x_{tx} - \big(\Gamma^x_{tx}\big)^2 = -\frac{\ddot a}{a}, \\[4pt] R^t{}_{xtx} = \partial_t\Gamma^t_{xx} - \Gamma^t_{xx}\Gamma^x_{tx} = \frac{a\ddot a}{c^2}, \qquad R^y{}_{xyx} = \Gamma^y_{yt}\,\Gamma^t_{xx} = \frac{\dot a^2}{c^2} \end{gathered}$$
+
+The first is a tidal component: $\ddot J = \frac{\ddot a}{a}J$, exactly what the proper distance $J = a(t)\,\Delta x$ of two galaxies satisfies. Contracting (`TensorExamples.flrw_ricci_tt`, `TensorExamples.flrw_ricci_xx`, `TensorExamples.flrw_scalar`):
+
+$$R_{tt} = -\frac{3\ddot a}{a}, \qquad R_{xx} = \frac{a\ddot a + 2\dot a^2}{c^2}, \qquad R = \frac{6}{c^2}\Big(\frac{\ddot a}{a} + \frac{\dot a^2}{a^2}\Big)$$
+
+### B. Friedmann's Equation
+Einstein's tensor $G_{\mu\nu} = R_{\mu\nu} - \frac12Rg_{\mu\nu}$ has the components (`TensorExamples.flrw_einstein_tt`, `TensorExamples.flrw_einstein_xx`)
+
+$$G_{tt} = \frac{3\dot a^2}{a^2}, \qquad G_{xx} = -\frac{2a\ddot a + \dot a^2}{c^2}$$
+
+Matter at rest with the mass density $\rho$ and the pressure $p$ has $T_{tt} = \rho c^4$ and $T_{xx} = p\,a^2$. Einstein's equation $G_{\mu\nu} = \frac{8\pi G}{c^4}T_{\mu\nu}$ then reads, with $H = \frac{\dot a}{a}$ (`TensorExamples.friedmann`),
+
+$$H^2 = \frac{8\pi G}{3}\,\rho, \qquad \frac{2\ddot a}{a} + H^2 = -\frac{8\pi G}{c^2}\,p$$
+
+The first is the equation of Alexander Friedmann (1922), here without the term of spatial curvature. For dust, $p = 0$, the second is solved by $a = t^{2/3}$, the model of Einstein and de Sitter (1932) (`TensorExamples.matter_hubble`, `TensorExamples.matter_acceleration`, `TensorExamples.matter_pressure_zero`, `TensorExamples.matter_density`, `TensorExamples.matter_scalar`):
+
+$$H = \frac{2}{3t}, \qquad \frac{\ddot a}{a} = -\frac{2}{9t^2}, \qquad \rho = \frac{1}{6\pi G\,t^2}, \qquad R = \frac{4}{3c^2t^2}$$
+
+> 💡 **Worked example**: take $H = 70$ km/s per megaparsec, $2.27\cdot10^{-18}$ s⁻¹. Friedmann's equation gives $\rho = \frac{3H^2}{8\pi G} = 9.2\cdot10^{-27}$ kg/m³, the mass of $5.5$ protons in a cubic metre. In the dust model the age is $t = \frac{2}{3H} = 9.3$ billion years, less than the $13.8$ billion of today's standard model, which also has a cosmological constant. The scalar curvature is $R = \frac{3H^2}{c^2} = 1.7\cdot10^{-52}$ m⁻², a length $R^{-1/2}$ of $8.1$ billion light years. **Sanity check**: $\frac{2\ddot a}{a} + H^2 = -\frac{4}{9t^2} + \frac{4}{9t^2} = 0$, no pressure.
+
+> 💡 **Intuition**: space is flat here, spacetime is not. The curvature sits in the planes that contain the direction of time, and $R_{\mu\nu} \ne 0$ because matter is everywhere: this is curvature of the Ricci kind, the opposite case to Schwarzschild's vacuum.
+
+---
+
+## 🌊 6. A Weak Gravitational Wave
+
+### A. The Metric and One Component
+Far from its source a wave of the polarization $+$ that travels along $z$ is, in the transverse traceless gauge,
+
+$$\begin{gathered} ds^2 = -c^2dt^2 + (1 + h)\,dx^2 + (1 - h)\,dy^2 + dz^2, \\[4pt] h = h\Big(t - \frac{z}{c}\Big), \qquad \lvert h\rvert \ll 1 \end{gathered}$$
+
+Again all $\Gamma^i_{tt}$ vanish: a free particle at rest in these coordinates stays at rest. The symbols that enter the tide are $\Gamma^x_{tx} = \frac{\dot h}{2(1 + h)}$ and $\Gamma^y_{ty} = -\frac{\dot h}{2(1 - h)}$, and the recipe gives, with no approximation (`TensorExamples.wave_G_deriv`, `TensorExamples.wave_riemann_txtx`),
+
+$$R_{txtx} = g_{xx}\Big(-\partial_t\Gamma^x_{tx} - \big(\Gamma^x_{tx}\big)^2\Big) = -\frac12\,\ddot h + \frac{\dot h^2}{4(1 + h)}$$
+
+The second term is of the second order and is at most $\frac12\dot h^2$ for $\lvert h\rvert \le \frac12$ (`TensorExamples.wave_riemann_linear`). To the first order
+
+$$R_{txtx} = -\frac12\,\ddot h, \qquad R_{tyty} = +\frac12\,\ddot h$$
+
+with the dot for $\partial_t$, $t$ in seconds. The sum $R_{tt} = R^x{}_{txt} + R^y{}_{tyt}$ has no term of the first order (`TensorExamples.wave_ricci_tt`): the wave is a vacuum solution, like Schwarzschild's, and the profile $h = \varepsilon\sin\Omega\big(t - \frac zc\big)$ solves the wave equation $\partial_t^2h = c^2\partial_z^2h$ (`TensorExamples.wave_equation`).
+
+### B. Two Free Particles
+The tidal equation of §1.B is now
+
+$$\ddot J^x = +\frac12\,\ddot h\,J^x, \qquad \ddot J^y = -\frac12\,\ddot h\,J^y, \qquad \ddot J^z = 0$$
+
+and to the first order its solution is $J^x = L\big(1 + \frac h2\big)$, $J^y = L\big(1 - \frac h2\big)$ (`TensorExamples.wave_deviation`). The same follows from the metric: two particles at rest at the coordinate distance $L$ along $x$ are $\sqrt{1 + h}\,L$ apart, between $\big(1 + \frac h2 - \frac{h^2}{2}\big)L$ and $\big(1 + \frac h2\big)L$ (`TensorExamples.wave_length`). The coordinates do not move; the distance does.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">True curvature: a ring of free particles is deformed</text>
+  <text x="140.0" y="50.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">Schwarzschild: the tide</text>
+  <ellipse cx="140.00" cy="160.00" rx="52.00" ry="52.00" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-dasharray="4 3"/>
+  <ellipse cx="140.00" cy="160.00" rx="46.82" ry="62.89" fill="none" stroke="#38bdf8" stroke-width="2.0"/>
+  <circle cx="186.82" cy="160.00" r="2.6" fill="#e2e8f0"/>
+  <circle cx="180.55" cy="128.55" r="2.6" fill="#e2e8f0"/>
+  <circle cx="163.41" cy="105.54" r="2.6" fill="#e2e8f0"/>
+  <circle cx="140.00" cy="97.11" r="2.6" fill="#e2e8f0"/>
+  <circle cx="116.59" cy="105.54" r="2.6" fill="#e2e8f0"/>
+  <circle cx="99.45" cy="128.55" r="2.6" fill="#e2e8f0"/>
+  <circle cx="93.18" cy="160.00" r="2.6" fill="#e2e8f0"/>
+  <circle cx="99.45" cy="191.45" r="2.6" fill="#e2e8f0"/>
+  <circle cx="116.59" cy="214.46" r="2.6" fill="#e2e8f0"/>
+  <circle cx="140.00" cy="222.89" r="2.6" fill="#e2e8f0"/>
+  <circle cx="163.41" cy="214.46" r="2.6" fill="#e2e8f0"/>
+  <circle cx="180.55" cy="191.45" r="2.6" fill="#e2e8f0"/>
+  <path d="M 140.00 94.11 L 140.00 76.11" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 140.00 70.11 L 142.70 76.11 L 137.30 76.11 L 140.00 70.11" fill="#fbbf24" stroke="#fbbf24" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 140.00 225.89 L 140.00 243.89" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 140.00 249.89 L 137.30 243.89 L 142.70 243.89 L 140.00 249.89" fill="#fbbf24" stroke="#fbbf24" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 63.18 160.00 L 81.18 160.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 87.18 160.00 L 81.18 162.70 L 81.18 157.30 L 87.18 160.00" fill="#f472b6" stroke="#f472b6" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 216.82 160.00 L 198.82 160.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 192.82 160.00 L 198.82 157.30 L 198.82 162.70 L 192.82 160.00" fill="#f472b6" stroke="#f472b6" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="148.0" y="83.1" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">+2κ</text>
+  <text x="220.8" y="164.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">−κ</text>
+  <text x="148.0" y="246.9" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">towards the mass</text>
+  <text x="140.0" y="284.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">2κ − κ − κ = 0</text>
+  <text x="400.0" y="50.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">gravitational wave, +</text>
+  <ellipse cx="400.00" cy="160.00" rx="52.00" ry="52.00" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-dasharray="4 3"/>
+  <ellipse cx="400.00" cy="160.00" rx="41.60" ry="62.40" fill="none" stroke="#a855f7" stroke-width="1.4" stroke-dasharray="2 4"/>
+  <ellipse cx="400.00" cy="160.00" rx="62.40" ry="41.60" fill="none" stroke="#a855f7" stroke-width="2.0"/>
+  <circle cx="462.40" cy="160.00" r="2.6" fill="#e2e8f0"/>
+  <circle cx="454.04" cy="139.20" r="2.6" fill="#e2e8f0"/>
+  <circle cx="431.20" cy="123.97" r="2.6" fill="#e2e8f0"/>
+  <circle cx="400.00" cy="118.40" r="2.6" fill="#e2e8f0"/>
+  <circle cx="368.80" cy="123.97" r="2.6" fill="#e2e8f0"/>
+  <circle cx="345.96" cy="139.20" r="2.6" fill="#e2e8f0"/>
+  <circle cx="337.60" cy="160.00" r="2.6" fill="#e2e8f0"/>
+  <circle cx="345.96" cy="180.80" r="2.6" fill="#e2e8f0"/>
+  <circle cx="368.80" cy="196.03" r="2.6" fill="#e2e8f0"/>
+  <circle cx="400.00" cy="201.60" r="2.6" fill="#e2e8f0"/>
+  <circle cx="431.20" cy="196.03" r="2.6" fill="#e2e8f0"/>
+  <circle cx="454.04" cy="180.80" r="2.6" fill="#e2e8f0"/>
+  <path d="M 465.40 160.00 L 483.40 160.00" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 489.40 160.00 L 483.40 162.70 L 483.40 157.30 L 489.40 160.00" fill="#fbbf24" stroke="#fbbf24" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 334.60 160.00 L 316.60 160.00" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 310.60 160.00 L 316.60 157.30 L 316.60 162.70 L 310.60 160.00" fill="#fbbf24" stroke="#fbbf24" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 400.00 69.60 L 400.00 87.60" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 400.00 93.60 L 397.30 87.60 L 402.70 87.60 L 400.00 93.60" fill="#f472b6" stroke="#f472b6" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 400.00 250.40 L 400.00 232.40" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 400.00 226.40 L 402.70 232.40 L 397.30 232.40 L 400.00 226.40" fill="#f472b6" stroke="#f472b6" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="470.4" y="150.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">+½ḧ</text>
+  <text x="408.0" y="83.6" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">−½ḧ</text>
+  <text x="400.0" y="284.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">½ḧ − ½ḧ + 0 = 0</text>
+  <text x="270.0" y="306.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">the sum over the three axes is zero: the Ricci tensor vanishes</text>
+</svg>
+</div>
+
+> 💡 **Worked example**: on 14 September 2015 the two LIGO detectors, with arms of $4$ km, recorded the wave GW150914 with the peak strain $h = 1.0\cdot10^{-21}$. An arm changed its length by $\frac12hL = 2\cdot10^{-18}$ m, about $\frac{1}{420}$ of the radius of a proton. At $100$ Hz the component is $\lvert R_{txtx}\rvert = \frac12(2\pi\cdot100)^2h = 2.0\cdot10^{-16}$ s⁻², and the two ends of an arm are accelerated relative to each other by $7.9\cdot10^{-13}$ m/s². **Sanity check**: the tide of the Earth at its surface, $3.08\cdot10^{-6}$ s⁻², is $1.6\cdot10^{10}$ times larger; the wave is found because it oscillates, not because it is strong.
+
+> 💡 **Intuition**: the trace of the tidal matrix is zero in both panels of the figure, $2 - 1 - 1$ for the black hole and $\frac12 - \frac12 + 0$ for the wave: the vacuum can deform a ring of particles, never shrink it.
+
+---
+
+## 🪞 7. Coordinate Illusion or True Curvature?
+
+| Example | Symbols | Riemann | Ricci | Scalar that decides | Verdict |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| rotating frame (§2) | $\Gamma^r_{tt} = -\omega^2r$ and four more | $0$ | $0$ | $K = 0$ | illusion: removed by $\varphi' = \varphi + \omega t$ |
+| Rindler's frame (§3) | $\Gamma^x_{tt} = gN$, $\Gamma^t_{tx}$ | $0$ | $0$ | $K = 0$ | illusion: removed by $T$, $X$ |
+| plane, polar (§4.A) | $\Gamma^r_{\theta\theta}$, $\Gamma^\theta_{r\theta}$ | $0$ | $0$ | $0$ | illusion |
+| sphere (§4.A) | $\Gamma^\theta_{\varphi\varphi}$, $\Gamma^\varphi_{\theta\varphi}$ | $\ne 0$ | $\frac{1}{a^2}g$ | $R = \frac{2}{a^2}$ | true |
+| Schwarzschild (§4) | nine | $\ne 0$ | $0$ | $K = \frac{48G^2M^2}{c^4r^6}$ | true, vacuum |
+| expanding universe (§5) | $\Gamma^t_{xx}$, $\Gamma^x_{tx}$ | $\ne 0$ | $\ne 0$ | $R = \frac{6}{c^2}\big(\frac{\ddot a}{a} + H^2\big)$ | true, with matter |
+| gravitational wave (§6) | $\Gamma^x_{tx}$, $\Gamma^t_{xx}$ and others | $\ne 0$ | $0$ to the first order | none: $R = 0$ to the first order, $K = 0$ to the second | true, and no scalar sees it |
+
+The last row is a warning. A scalar that is not zero proves curvature, but scalars that vanish do not prove flatness: the curvature of a plane wave is a nilpotent matrix on two-planes ([lesson](rotating_frames_torsion_crystals.html), §2.C; [lesson](normal_forms_jordan_schur.html), §6). The test that never fails is the tensor itself: $R^\rho{}_{\sigma\mu\nu} = 0$ in one coordinate system means zero in all, and then, by [RP](bundles_connection.html#rp-small-loop), no loop turns a vector.
+
+> 💡 **Intuition**: three levels of the same metric. $g$ can be made the Minkowski form at a point, $\Gamma$ can be made zero at a point, and the Riemann tensor cannot be touched. Physics that survives free fall lives at the third level.
+
+---
+
+## ✅ 8. What Lean Checks
+
+The file [`TensorExamples.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/TensorExamples.lean) compiles without `sorry`. Mathlib has no Christoffel symbols and no curvature tensor of a metric yet, so the symbols are written there as explicit real functions; Lean checks their derivatives and the algebra of each step. Five of its statements, without the proofs:
+
+```lean
+theorem rotating_riemann_zero (ω : ℝ) {r : ℝ} (hr : r ≠ 0) :
+    deriv (G_r_tt ω) r - G_r_tp ω r * G_p_tr ω r = 0
+      ∧ deriv (G_r_tp ω) r - G_r_pp r * G_p_tr ω r = 0
+      ∧ deriv G_r_pp r - G_r_pp r * G_p_rp r = 0
+      ∧ deriv (G_p_tr ω) r + G_p_rp r * G_p_tr ω r = 0
+      ∧ deriv G_p_rp r + G_p_rp r ^ 2 = 0
+theorem rotating_geodesic_x (ω X₀ Y₀ U V t : ℝ) :
+    HasDerivAt (rotXdot ω X₀ Y₀ U V)
+      (ω ^ 2 * rotX ω X₀ Y₀ U V t + 2 * ω * rotYdot ω X₀ Y₀ U V t) t
+theorem schw_riemann_rtrt (c rs : ℝ) {r : ℝ} (hr : r ≠ 0) (hA : A rs r ≠ 0) :
+    deriv (S_r_tt c rs) r
+        + S_r_tt c rs r * (-(rs / r ^ 2 / (2 * A rs r)) - rs / r ^ 2 / (2 * A rs r))
+      = -(c ^ 2 * rs * A rs r / r ^ 3)
+theorem matter_hubble {t : ℝ} (ht : 0 < t) :
+    2 / 3 * t ^ (2 / 3 - 1 : ℝ) / t ^ (2 / 3 : ℝ) = 2 / (3 * t)
+theorem wave_riemann_linear {h h1 h2 : ℝ} (hh : |h| ≤ 1 / 2) :
+    |(-h2 / 2 + h1 ^ 2 / (4 * (1 + h))) - -h2 / 2| ≤ h1 ^ 2 / 2
+```
+
+Here `G_r_tt`, `G_r_tp`, `G_r_pp`, `G_p_tr`, `G_p_rp` are the five symbols of §2.B, `S_r_tt` is $\Gamma^r_{tt}$ of §4.B, and `rotX`, `rotY` are the coordinates of a straight line seen from the rotating frame. The file reuses `Schwarzschild.kretschmann` and `Lorentz.accel_worldline`. What Lean does not check: that these functions are the Christoffel symbols of the metrics in the sense of a connection on a manifold. That link is made by the script of the figures, which recomputes the symbols, the Riemann and Ricci tensors and the scalars of all five metrics by automatic differentiation and compares them with the formulas of this page.
+
+---
+
+## 📊 9. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Christoffel symbols | $\Gamma^\lambda_{\mu\nu} = \frac12g^{\lambda\sigma}\big(\partial_\mu g_{\sigma\nu} + \partial_\nu g_{\sigma\mu} - \partial_\sigma g_{\mu\nu}\big)$ | forces of the coordinates; zero at a point in free fall |
+| Tidal matrix | $\frac{D^2J^i}{d\tau^2} = -R^i{}_{tjt}\,J^j\,\dot t^{\,2}$ | what free fall cannot remove |
+| Centrifugal force | $\Gamma^r_{tt} = -\omega^2r$ | a symbol of the rotating frame |
+| Coriolis force | $\Gamma^r_{t\varphi} = -\omega r$, $\Gamma^\varphi_{tr} = \frac{\omega}{r}$ | the mixed term $2\omega r^2\,dt\,d\varphi$ |
+| Light cylinder | $r = \frac{c}{\omega}$ | where $g_{tt} = 0$: no rest beyond it |
+| Rocket "gravity" | $\Gamma^x_{tt} = g\big(1 + \frac{gx}{c^2}\big)$ | zero curvature, horizon at $x = -\frac{c^2}{g}$ |
+| Newton's law | $\Gamma^r_{tt} = \frac{GM}{r^2}\big(1 - \frac{r_s}{r}\big)$ | weight is a symbol |
+| Schwarzschild's tide | $R^r{}_{trt} = -\frac{2GM}{r^3}A$, $R^\theta{}_{t\theta t} = \frac{GM}{r^3}A$ | trace zero: $R_{\mu\nu} = 0$ |
+| Kretschmann's scalar | $K = \frac{48G^2M^2}{c^4r^6}$ | curvature that no coordinates remove |
+| Friedmann's equation | $H^2 = \frac{8\pi G}{3}\rho$ | the component $tt$ of Einstein's equation |
+| Dust universe | $a = t^{2/3}$, $H = \frac{2}{3t}$, $R = \frac{4}{3c^2t^2}$ | Ricci curvature from matter |
+| Gravitational wave | $R_{txtx} = -\frac12\ddot h$, $\Delta L = \frac12hL$ | curvature with all scalars zero |
+
+## 🧪 10. Check Your Understanding
+* In the rotating frame a bead is forced to move on the circle $r = r_0$ with $\dot\varphi = -2\omega$. What does the geodesic equation give for $\ddot r$, and which real force is needed? — *$\ddot r = \omega^2r_0 + 2\omega r_0(-2\omega) + r_0(2\omega)^2 = \omega^2r_0$, not zero, so the bead needs the inward force $m\omega^2r_0$: in the inertial frame it circles with the angular velocity $-\omega$.*
+* A pulsar turns once in $33$ ms. Where is its light cylinder? — *$\frac{c}{\omega} = \frac{cP}{2\pi} = \frac{2.998\cdot10^8\cdot0.033}{6.283} = 1.57\cdot10^6$ m, about $1570$ km (`TensorExamples.light_cylinder`).*
+* In Rindler's frame with $g = 9.81$ m/s², at which height does a clock run twice as fast as at $x = 0$, and what is $\Gamma^x_{tt}$ there? — *$N = 2$ at $x = \frac{c^2}{g} = 0.97$ light years; there $\Gamma^x_{tt} = gN = 2g$, while the proper acceleration of an observer at rest there, $\frac{g}{N}$, is only $\frac g2$.*
+* How does Kretschmann's scalar at the horizon depend on the mass? Compare the Sun's mass with Sagittarius A*, $r_s = 1.27\cdot10^{10}$ m. — *At $r = r_s$, $K = \frac{12}{r_s^4}$, proportional to $M^{-4}$: $1.6\cdot10^{-13}$ m⁻⁴ for $r_s = 2.95$ km and $4.6\cdot10^{-40}$ m⁻⁴ for Sagittarius A*, smaller by the factor $3.4\cdot10^{26}$. Large black holes have gentle horizons.*
+* For radiation $a = t^{1/2}$. Find $H$, $\frac{\ddot a}{a}$, the scalar curvature and $\rho$. — *$H = \frac{1}{2t}$ and $\frac{\ddot a}{a} = -\frac{1}{4t^2}$, so $R = \frac{6}{c^2}\big(-\frac{1}{4t^2} + \frac{1}{4t^2}\big) = 0$, although the Riemann tensor is not zero; $\rho = \frac{3H^2}{8\pi G} = \frac{3}{32\pi Gt^2}$.*
+* A wave with $h = 10^{-20}$ crosses a detector with arms of $2.5\cdot10^9$ m. By how much does an arm change, and do the mirrors move in the coordinates of §6? — *$\Delta L = \frac12hL = 1.25\cdot10^{-11}$ m, $12.5$ picometres. The mirrors stay at fixed coordinates, since $\Gamma^i_{tt} = 0$; the proper distance $\sqrt{1 + h}\,L$ changes (`TensorExamples.wave_length`).*
+
+> 🔷 **In Lean**: Mathlib has the Levi-Civita connection of a Riemannian metric ([`CovariantDerivative.IsLeviCivitaConnection`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection)) with Koszul's formula ([`CovariantDerivative.IsLeviCivitaConnection.apply_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection.apply_eq)), of which the formula for $\Gamma^\lambda_{\mu\nu}$ is the coordinate form; the computations of this page use its rules of differentiation, such as the product rule ([`HasDerivAt.mul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/Deriv/Mul.html#HasDerivAt.mul)) and the derivative of a real power ([`Real.hasDerivAt_rpow_const`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Pow/Deriv.html#Real.hasDerivAt_rpow_const)). This site's [`TensorExamples.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/TensorExamples.lean) checks the symbols and the curvature components of the five examples as real functions. Not yet in Mathlib: Christoffel symbols, the Riemann and Ricci tensors of a connection, geodesics of a connection, Lorentzian metrics, hence Einstein's and Friedmann's equations as theorems about a metric. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Covariant Derivative, Parallel Transport & the Riemann Tensor](dg_covariant_riemann.html) (the recipe, the three surfaces, the Coriolis force in Newton's space-time) · [Rotating Coordinates, Off-Diagonal Curvature, Torsion & Crystal Defects](rotating_frames_torsion_crystals.html) (Born's metric, Sagnac, Ehrenfest, the nilpotent curvature of a wave) · [Lorentzian Geometry](lorentzian_geometry.html) (the accelerated clock and its horizon) · [Schwarzschild and Kerr](schwarzschild_kerr_relativity.html) (Einstein's equation, orbits, light, the tide in an orthonormal frame) · [Pulsars & Kerr Observables](pulsars_kerr_observables.html) (rotation that is not an illusion) · [Local Curvature & Quantum Gravity](local_curvature_quantum_gravity.html) (tides in numbers, the volume of a small ball) · [The Exponential Map and Curvatures](ehg_exponential_map_curvatures.html) (Jacobi's equation) · [Bundles with a Connection](bundles_connection.html) (curvature as the holonomy of a small loop) · [Perelman and the Ricci Flow](perelman_poincare.html) (Ricci-flat metrics as fixed points) · [Normal Forms](normal_forms_jordan_schur.html) (Petrov's types) · [Lagrangian Mechanics](lagrangian_mechanics_inertia.html) (geodesics as Euler–Lagrange equations) · [Force Fields as Curvature](force_fields_curvature_relativity.html) (forces and curvature)
+
+> 📚 **Sources**: M. Born, *Die Theorie des starren Elektrons in der Kinematik des Relativitätsprinzips*, Annalen der Physik 30 (1909), 1–56 · E. Kretschmann, *Über die prinzipielle Bestimmbarkeit der berechtigten Bezugssysteme beliebiger Relativitätstheorien*, Annalen der Physik 48 (1915), 907–942 and 943–982 · A. Friedmann, *Über die Krümmung des Raumes*, Zeitschrift für Physik 10 (1922), 377–386 · A. Einstein, W. de Sitter, *On the relation between the expansion and the mean density of the universe*, Proceedings of the National Academy of Sciences 18 (1932) · R. V. Pound, G. A. Rebka, *Apparent weight of photons*, Physical Review Letters 4 (1960), 337 · W. Rindler, *Kruskal space and the uniformly accelerated frame*, American Journal of Physics 34 (1966), 1174–1178 · B. P. Abbott et al. (LIGO Scientific Collaboration and Virgo Collaboration), *Observation of gravitational waves from a binary black hole merger*, Physical Review Letters 116 (2016), 061102 · C. W. Misner, K. S. Thorne, J. A. Wheeler, *Gravitation*, W. H. Freeman, 1973
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🎡 Тензорски рачун кроз примере: од ротирајућих система до црних рупа
+
+> 🧭 **[Специјална и општа релативност](index.html#ch-relativity)** — један рецепт, метрика → Кристофелови (Christoffel) симболи → геодезијске линије → Риман (Riemann) → Ричи (Ricci) → скалар, спроведен до краја на пет простор-времена, сваки пут са истим питањем: да ли је ова сила привид координата или права кривина?
+
+> ⚓ **Ослања се на**: [ослонац · Стационарно дејство је Ојлер–Лагранжева једначина](qm_math_toolbox.html#rp-euler-lagrange) · [ослонац · Кривина је холономија мале петље](bundles_connection.html#rp-small-loop) · [ослонац · Јакобијева једначина и три модела](ehg_exponential_map_curvatures.html#rp-jacobi-models) · [ослонац · Ричијев ток само мења размеру Ајнштајнове метрике](perelman_poincare.html#rp-ricci-einstein)
+
+Вртешка вас гура ка споља, ракета вас притиска у седиште, Земља вас вуче наниже, свемир се шири, а гравитациони талас растеже детектор за хиљадити део протона. На језику [лекције](dg_covariant_riemann.html) свих пет су Кристофелови симболи, а само три од њих су кривина. Ова лекција је збирка решених рачуна: истих шест корака на ротирајућем систему, на убрзаном систему, на Шварцшилдовој (Schwarzschild) црној рупи, на свемиру који се шири и на гравитационом таласу. Ништа се не наводи а да није израчунато, и сваки резултат је проверен двапут, скриптом и у Lean-у.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Метрика** $g_{\mu\nu}$ сигнатуре $(-, +, +, +)$ и њен инверз $g^{\mu\nu}$; конвенција о сабирању ([лекција](dg_covariant_riemann.html), §0; [лекција](lorentzian_geometry.html), §5).
+* **Кристофелови симболи** $\Gamma^\lambda_{\mu\nu}$: први изводи метрике; они нису тензор.
+* **Једначина геодезијске линије**: слободно кретање, са симболима у улози сила.
+* **Риманов тензор** $R^\rho{}_{\sigma\mu\nu}$, његове контракције $R_{\mu\nu}$ и $R$, и Кречманов (Kretschmann) скалар.
+* **Јакобијева (Jacobi) једначина** девијације геодезијских линија: како се две суседне слободне честице размичу.
+* **Обичан рачун**: правила за извод производа и количника, $\cosh^2 - \sinh^2 = 1$, степени $t^p$.
+
+---
+
+## 🧾 1. Рецепт
+
+### А. Шест корака
+Нека је $g$ глатка, недегенерисана метрика сигнатуре $(-, +, +, +)$, записана у координатама $x^\mu$. Њена Леви-Чивитина (Levi-Civita) конексија постоји и јединствена је ([лекција](lorentzian_geometry.html), §5.Б), и све што следи рачуна се само из функција $g_{\mu\nu}(x)$. **Корак 1**: метрика и њен инверз. **Корак 2**: Кристофелови симболи,
+
+$$\Gamma^\lambda_{\mu\nu} = \frac12\,g^{\lambda\sigma}\big(\partial_\mu g_{\sigma\nu} + \partial_\nu g_{\sigma\mu} - \partial_\sigma g_{\mu\nu}\big)$$
+
+**Корак 3**: једначина геодезијске линије, са тачком за извод по сопственом времену $\tau$,
+
+$$\ddot x^\lambda + \Gamma^\lambda_{\mu\nu}\,\dot x^\mu\dot x^\nu = 0$$
+
+**Корак 4**: Риманов тензор, са знаком и редоследом индекса из [лекције](dg_covariant_riemann.html), §5.Б,
+
+$$R^\rho{}_{\sigma\mu\nu} = \partial_\mu\Gamma^\rho_{\nu\sigma} - \partial_\nu\Gamma^\rho_{\mu\sigma} + \Gamma^\rho_{\mu\lambda}\Gamma^\lambda_{\nu\sigma} - \Gamma^\rho_{\nu\lambda}\Gamma^\lambda_{\mu\sigma}$$
+
+**Кораци 5 и 6**: Ричијев тензор, скаларна кривина и Кречманов скалар,
+
+$$R_{\sigma\nu} = R^\mu{}_{\sigma\mu\nu}, \qquad R = g^{\sigma\nu}R_{\sigma\nu}, \qquad K = R_{\alpha\beta\gamma\delta}\,R^{\alpha\beta\gamma\delta}$$
+
+> 📌 **Индекс параметара**:
+> * $x^\mu$: координате; овде је увек $x^0 = t$ у секундама, па $g_{tt}$ носи чинилац $c^2$
+> * $\partial_\mu = \partial/\partial x^\mu$; $g^{\lambda\sigma}$: инверзна матрица матрице $g_{\lambda\sigma}$
+> * $\Gamma^\lambda_{\mu\nu} = \Gamma^\lambda_{\nu\mu}$: четрдесет функција у димензији четири
+> * $R_{\rho\sigma\mu\nu} = g_{\rho\lambda}R^\lambda{}_{\sigma\mu\nu}$: двадесет независних компоненти у димензији четири
+> * $K$: скалар, исти број у сваком координатном систему
+
+Једна конвенција се разликује од [лекције](schwarzschild_kerr_relativity.html), која користи $x^0 = ct$: компонента са индексом $t$ овде је $c$ пута компонента са индексом $0$ тамо, за сваки такав индекс. Скалари и компоненте у ортонормираном реперу не примећују разлику.
+
+### Б. Три пречице
+**Симболи из лагранжијана.** По [ослонцу](qm_math_toolbox.html#rp-euler-lagrange) геодезијске линије су решења Ојлер–Лагранжевих (Euler, Lagrange) једначина за $L = \frac12 g_{\mu\nu}\dot x^\mu\dot x^\nu$. Када се те једначине запишу и реше по $\ddot x^\lambda$, добијају се сви симболи одједном, без инверзне матрице; тако ради §3.
+
+**Координатно време као параметар.** Са $v^\mu = \frac{dx^\mu}{dt}$, тако да је $v^t = 1$, једначина геодезијске линије постаје
+
+$$\frac{d^2x^i}{dt^2} = -\Gamma^i_{\mu\nu}\,v^\mu v^\nu + \Gamma^t_{\mu\nu}\,v^\mu v^\nu\,v^i$$
+
+Последњи члан је цена параметра који није афин; њега нема када су сви $\Gamma^t_{\mu\nu}$ једнаки нули.
+
+**Плима из Римановог тензора.** Нека две суседне слободне честице у једном тренутку мирују у координатама, на растојању $J$. Јакобијева једначина из [лекције](dg_covariant_riemann.html), §6.Г, тада је
+
+$$\frac{D^2J^i}{d\tau^2} = -R^i{}_{tjt}\,J^j\,\dot t^{\,2}$$
+
+Овде је $\frac{D}{d\tau}$ коваријантни извод дуж светске линије; за компоненте вектора $J$ у ортонормираном реперу који се паралелно преноси дуж ње то је обичан други извод, у наставку записан као $\ddot J$. Тако је девет бројева $R^i{}_{tjt}$ **плимска матрица**. На простору константне кривине то је једначина $J'' + KJ = 0$ из [ослонца](ehg_exponential_map_curvatures.html#rp-jacobi-models).
+
+> 💡 **Интуиција**: симболи $\Gamma$ су први изводи метрике и избором координата могу се учинити нулом у било којој једној тачки: то је слободан пад. Риманов тензор је сачињен од других извода и то не допушта. По [ослонцу](bundles_connection.html#rp-small-loop) он је оно што вектор добије када се пренесе око мале петље, а петља не мари за координате.
+
+---
+
+## 🎠 2. Ротирајуће цилиндричне координате
+
+### А. Метрика
+У простору Минковског (Minkowski) са цилиндричним координатама $(t, r, \varphi', z)$ инерцијалног система пређимо на угао $\varphi = \varphi' - \omega t$ система који се обрће константном угаоном брзином $\omega$. Са $d\varphi' = d\varphi + \omega\,dt$ (`TensorExamples.rotating_metric`),
+
+$$ds^2 = -\big(c^2 - \omega^2r^2\big)\,dt^2 + 2\omega r^2\,dt\,d\varphi + dr^2 + r^2\,d\varphi^2 + dz^2$$
+
+Ово је Борнова (Born) метрика; [лекција](rotating_frames_torsion_crystals.html), §1, из ње чита Сањаков (Sagnac) ефекат и Еренфестов (Ehrenfest) закривљени диск. Овде она пролази кроз рецепт. Блок $(t, \varphi)$ има детерминанту $-c^2r^2$, а инверзна метрика је (`TensorExamples.rotating_det`, `TensorExamples.rotating_inverse`)
+
+$$g^{tt} = -\frac{1}{c^2}, \qquad g^{t\varphi} = \frac{\omega}{c^2}, \qquad g^{\varphi\varphi} = \frac{1}{r^2} - \frac{\omega^2}{c^2}, \qquad g^{rr} = g^{zz} = 1$$
+
+### Б. Кристофелови симболи, корак по корак
+Метрика зависи само од $r$, па три извода носе све:
+
+$$\partial_r g_{tt} = 2\omega^2 r, \qquad \partial_r g_{t\varphi} = 2\omega r, \qquad \partial_r g_{\varphi\varphi} = 2r$$
+
+Најпре са спуштеним индексом, $\Gamma_{\sigma,\mu\nu} = \frac12\big(\partial_\mu g_{\sigma\nu} + \partial_\nu g_{\sigma\mu} - \partial_\sigma g_{\mu\nu}\big)$. За $\sigma = r$ преживљава само последњи члан, а за $\sigma = t$ или $\varphi$ само члан са $\partial_r$:
+
+$$\begin{gathered} \Gamma_{r,tt} = -\omega^2 r, \qquad \Gamma_{r,t\varphi} = -\omega r, \qquad \Gamma_{r,\varphi\varphi} = -r, \\[4pt] \Gamma_{t,tr} = \omega^2 r, \qquad \Gamma_{\varphi,tr} = \Gamma_{t,r\varphi} = \omega r, \qquad \Gamma_{\varphi,r\varphi} = r \end{gathered}$$
+
+Сада подигнимо индекс. Пошто је $g^{rr} = 1$, прва три остају каква јесу. Остали се мешају кроз инверзни блок, на пример
+
+$$\Gamma^\varphi_{tr} = g^{\varphi t}\,\Gamma_{t,tr} + g^{\varphi\varphi}\,\Gamma_{\varphi,tr} = \frac{\omega}{c^2}\,\omega^2 r + \Big(\frac{1}{r^2} - \frac{\omega^2}{c^2}\Big)\omega r = \frac{\omega}{r}$$
+
+$$\Gamma^t_{tr} = g^{tt}\,\Gamma_{t,tr} + g^{t\varphi}\,\Gamma_{\varphi,tr} = -\frac{\omega^2 r}{c^2} + \frac{\omega^2 r}{c^2} = 0$$
+
+и на исти начин $\Gamma^\varphi_{r\varphi} = \frac1r$ и $\Gamma^t_{r\varphi} = 0$. Потпун списак симбола који нису нула (`TensorExamples.rotating_christoffel_r`, `TensorExamples.rotating_christoffel_phi`, `TensorExamples.rotating_christoffel_t`):
+
+$$\begin{gathered} \Gamma^r_{tt} = -\omega^2 r, \qquad \Gamma^r_{t\varphi} = -\omega r, \qquad \Gamma^r_{\varphi\varphi} = -r, \\[4pt] \Gamma^\varphi_{tr} = \frac{\omega}{r}, \qquad \Gamma^\varphi_{r\varphi} = \frac1r \end{gathered}$$
+
+Десиле су се две ствари. Брзина светлости је испала: ово су тачно симболи Њутнове (Newton) механике у ротирајућем систему ([лекција](dg_covariant_riemann.html), §7.В, у Декартовом облику). И ниједан симбол нема горњи индекс $t$, па је $\ddot t = 0$: координатно време је афин параметар.
+
+### В. Геодезијске линије: Њутнов закон са две додатне силе
+Са $t$ као параметром, једначина геодезијске линије за $r$ и $\varphi$ је (`TensorExamples.rotating_geodesic_polar`)
+
+$$\begin{gathered} \ddot r = -\Gamma^r_{tt} - 2\Gamma^r_{t\varphi}\,\dot\varphi - \Gamma^r_{\varphi\varphi}\,\dot\varphi^2 = \omega^2 r + 2\omega r\dot\varphi + r\dot\varphi^2, \\[4pt] \ddot\varphi = -2\Gamma^\varphi_{tr}\,\dot r - 2\Gamma^\varphi_{r\varphi}\,\dot r\dot\varphi = -\frac{2\omega}{r}\,\dot r - \frac{2}{r}\,\dot r\dot\varphi \end{gathered}$$
+
+Сваки члан има име. $\Gamma^r_{tt}$ даје **центрифугално** убрзање $\omega^2 r$. $\Gamma^r_{t\varphi}$ и $\Gamma^\varphi_{tr}$ дају две компоненте **Кориолисовог** (Coriolis) убрзања, $2\omega r\dot\varphi$ дуж полупречника и $-2\omega\dot r$ попреко на њега. $\Gamma^r_{\varphi\varphi}$ и $\Gamma^\varphi_{r\varphi}$ су симболи поларних координата, присутни и за $\omega = 0$. Десне стране су $r(\dot\varphi + \omega)^2$ и $-\frac2r\dot r(\dot\varphi + \omega)$: једначине праве у поларним координатама са углом $\varphi + \omega t$. Lean то проверава на решењима: права $(X_0 + Ut,\ Y_0 + Vt)$ инерцијалног система, записана у ротирајућем систему, задовољава $\ddot x = \omega^2 x + 2\omega\dot y$ и $\ddot y = \omega^2 y - 2\omega\dot x$ (`TensorExamples.rotating_geodesic_x`, `TensorExamples.rotating_geodesic_y`), а то су горње поларне једначине (`TensorExamples.polar_cartesian_x`, `TensorExamples.polar_cartesian_y`).
+
+Дуж сваке геодезијске линије две величине су константне (`TensorExamples.jacobi_integral`, `TensorExamples.angular_momentum`):
+
+$$E = \frac12\big(\dot r^2 + r^2\dot\varphi^2\big) - \frac12\,\omega^2r^2, \qquad \ell = r^2\big(\dot\varphi + \omega\big)$$
+
+Центрифугална сила има потенцијал $-\frac12\omega^2r^2$; Кориолисова сила је нормална на брзину и не врши рад.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Слободна честица: права у једном систему, крива у другом</text>
+  <ellipse cx="140.00" cy="162.00" rx="100.00" ry="100.00" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-opacity="0.6"/>
+  <circle cx="140.00" cy="162.00" r="2.2" fill="#94a3b8"/>
+  <text x="140.0" y="50.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">инерцијални систем: Γ = 0</text>
+  <ellipse cx="400.00" cy="162.00" rx="100.00" ry="100.00" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-opacity="0.6"/>
+  <circle cx="400.00" cy="162.00" r="2.2" fill="#94a3b8"/>
+  <text x="400.0" y="50.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">ротирајући систем: Γ ≠ 0</text>
+  <path d="M 50.00 132.00 L 230.00 132.00" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="50.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <circle cx="80.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <circle cx="110.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <circle cx="140.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <circle cx="170.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <circle cx="200.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <circle cx="230.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <path d="M 218.00 132.00 L 225.00 132.00" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 232.00 132.00 L 225.00 135.15 L 225.00 128.85 L 232.00 132.00" fill="#38bdf8" stroke="#38bdf8" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 38.66 209.69 L 39.24 210.90 L 39.83 212.11 L 40.44 213.30 L 41.06 214.49 L 41.70 215.68 L 42.35 216.85 L 43.02 218.02 L 43.70 219.18 L 44.39 220.33 L 45.10 221.48 L 45.82 222.61 L 46.55 223.74 L 47.30 224.85 L 48.06 225.96 L 48.83 227.06 L 49.62 228.15 L 50.42 229.23 L 51.23 230.30 L 52.06 231.36 L 52.90 232.41 L 53.75 233.45 L 54.61 234.48 L 55.49 235.50 L 56.38 236.51 L 57.28 237.51 L 58.19 238.49 L 59.11 239.47 L 60.05 240.43 L 61.00 241.39 L 61.95 242.33" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 60.05 240.43 L 57.70 238.10" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M 61.95 242.33 L 55.80 240.01 L 59.61 236.18 L 61.95 242.33" fill="#fbbf24" stroke="#fbbf24" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="40.8" y="239.1" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">ω</text>
+  <path d="M 310.00 132.00 L 310.97 130.93 L 311.95 129.88 L 312.94 128.84 L 313.94 127.83 L 314.96 126.84 L 315.98 125.86 L 317.02 124.91 L 318.07 123.97 L 319.13 123.06 L 320.20 122.16 L 321.27 121.28 L 322.36 120.43 L 323.46 119.59 L 324.57 118.78 L 325.68 117.98 L 326.80 117.21 L 327.93 116.46 L 329.07 115.72 L 330.22 115.01 L 331.37 114.32 L 332.52 113.65 L 333.69 113.00 L 334.86 112.37 L 336.03 111.76 L 337.22 111.18 L 338.40 110.61 L 339.59 110.07 L 340.78 109.54 L 341.98 109.04 L 343.18 108.56 L 344.39 108.10 L 345.60 107.66 L 346.80 107.24 L 348.02 106.85 L 349.23 106.47 L 350.44 106.12 L 351.66 105.78 L 352.88 105.47 L 354.09 105.18 L 355.31 104.91 L 356.53 104.66 L 357.75 104.44 L 358.96 104.23 L 360.18 104.04 L 361.39 103.88 L 362.60 103.73 L 363.81 103.61 L 365.01 103.51 L 366.22 103.42 L 367.42 103.36 L 368.62 103.32 L 369.81 103.30 L 371.00 103.30 L 372.18 103.31 L 373.36 103.35 L 374.54 103.41 L 375.71 103.49 L 376.87 103.59 L 378.03 103.70 L 379.18 103.84 L 380.33 103.99 L 381.47 104.17 L 382.60 104.36 L 383.72 104.57 L 384.84 104.81 L 385.95 105.05 L 387.05 105.32 L 388.14 105.61 L 389.23 105.91 L 390.30 106.23 L 391.37 106.57 L 392.42 106.93 L 393.47 107.30 L 394.50 107.69 L 395.53 108.10 L 396.54 108.53 L 397.55 108.97 L 398.54 109.43 L 399.52 109.90 L 400.49 110.39 L 401.45 110.89 L 402.39 111.41 L 403.32 111.95 L 404.24 112.50 L 405.15 113.07 L 406.05 113.65 L 406.93 114.24 L 407.80 114.85 L 408.65 115.47 L 409.49 116.11 L 410.32 116.76 L 411.13 117.42 L 411.93 118.10 L 412.71 118.79 L 413.48 119.49 L 414.23 120.20 L 414.97 120.93 L 415.69 121.66 L 416.40 122.41 L 417.09 123.17 L 417.77 123.94 L 418.43 124.72 L 419.07 125.51 L 419.70 126.31 L 420.31 127.12 L 420.90 127.94 L 421.48 128.77 L 422.04 129.60 L 422.58 130.45 L 423.11 131.31 L 423.61 132.17 L 424.11 133.04 L 424.58 133.92 L 425.03 134.80 L 425.47 135.69 L 425.89 136.59 L 426.30 137.49 L 426.68 138.40 L 427.05 139.32 L 427.40 140.24 L 427.73 141.17 L 428.04 142.10 L 428.33 143.03 L 428.61 143.97 L 428.86 144.92 L 429.10 145.86 L 429.32 146.81 L 429.52 147.76 L 429.70 148.72 L 429.87 149.68 L 430.01 150.64 L 430.14 151.60 L 430.25 152.56 L 430.34 153.52 L 430.41 154.49 L 430.46 155.45 L 430.49 156.42 L 430.50 157.38 L 430.50 158.34 L 430.48 159.31 L 430.43 160.27 L 430.37 161.23 L 430.29 162.19 L 430.19 163.14 L 430.08 164.09 L 429.94 165.05 L 429.79 165.99 L 429.62 166.94 L 429.42 167.88 L 429.22 168.82 L 428.99 169.75 L 428.74 170.68 L 428.48 171.60 L 428.20 172.52 L 427.90 173.43 L 427.58 174.34 L 427.25 175.24 L 426.89 176.13 L 426.52 177.02 L 426.14 177.90 L 425.73 178.78 L 425.31 179.64 L 424.87 180.50 L 424.41 181.35 L 423.94 182.19 L 423.45 183.03 L 422.95 183.85 L 422.42 184.67 L 421.89 185.47 L 421.33 186.27 L 420.76 187.05 L 420.18 187.83 L 419.57 188.60 L 418.96 189.35 L 418.32 190.09 L 417.68 190.83 L 417.01 191.55 L 416.34 192.25 L 415.64 192.95 L 414.94 193.64 L 414.22 194.31 L 413.48 194.97 L 412.74 195.61 L 411.98 196.25 L 411.20 196.86 L 410.41 197.47 L 409.61 198.06 L 408.80 198.64 L 407.97 199.20 L 407.14 199.75 L 406.29 200.28 L 405.43 200.80 L 404.55 201.31 L 403.67 201.79 L 402.77 202.27 L 401.87 202.72 L 400.95 203.16 L 400.02 203.59 L 399.09 203.99 L 398.14 204.39 L 397.19 204.76 L 396.22 205.12 L 395.25 205.46 L 394.27 205.78 L 393.27 206.09 L 392.28 206.38 L 391.27 206.65 L 390.25 206.90 L 389.23 207.14 L 388.20 207.35 L 387.17 207.55 L 386.13 207.73 L 385.08 207.89 L 384.03 208.04 L 382.97 208.16 L 381.90 208.27 L 380.83 208.35 L 379.76 208.42 L 378.68 208.47 L 377.60 208.50 L 376.51 208.51 L 375.42 208.50 L 374.33 208.47 L 373.24 208.42 L 372.14 208.35 L 371.04 208.27 L 369.94 208.16 L 368.83 208.03 L 367.73 207.88 L 366.62 207.72 L 365.52 207.53 L 364.41 207.32 L 363.31 207.10 L 362.20 206.85 L 361.10 206.58 L 359.99 206.29 L 358.89 205.99 L 357.79 205.66 L 356.69 205.31 L 355.60 204.94 L 354.50 204.56 L 353.41 204.15 L 352.32 203.72 L 351.24 203.27 L 350.16 202.81 L 349.09 202.32 L 348.02 201.81 L 346.95 201.28 L 345.89 200.73 L 344.83 200.17 L 343.79 199.58 L 342.74 198.97 L 341.71 198.35 L 340.68 197.70 L 339.65 197.03 L 338.64 196.35 L 337.63 195.65 L 336.63 194.92 L 335.64 194.18 L 334.66 193.42 L 333.69 192.64 L 332.73 191.84 L 331.77 191.02 L 330.83 190.18 L 329.90 189.33 L 328.98 188.46 L 328.07 187.56 L 327.17 186.65 L 326.28 185.73 L 325.40 184.78 L 324.54 183.82 L 323.68 182.84 L 322.85 181.84 L 322.02 180.83 L 321.21 179.79 L 320.41 178.74 L 319.62 177.68 L 318.85 176.60 L 318.09 175.50 L 317.35 174.39 L 316.63 173.26 L 315.91 172.11 L 315.22 170.95 L 314.54 169.78 L 313.87 168.58 L 313.23 167.38 L 312.60 166.16 L 311.98 164.92 L 311.38 163.67 L 310.80 162.41 L 310.24 161.14 L 309.70 159.85 L 309.17 158.54 L 308.66 157.23 L 308.18 155.90 L 307.70 154.56 L 307.25 153.20 L 306.82 151.84 L 306.41 150.46 L 306.02 149.08" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="310.00" cy="132.00" r="3.0" fill="#e2e8f0"/>
+  <circle cx="367.42" cy="103.36" r="3.0" fill="#e2e8f0"/>
+  <circle cx="417.09" cy="123.17" r="3.0" fill="#e2e8f0"/>
+  <circle cx="429.22" cy="168.82" r="3.0" fill="#e2e8f0"/>
+  <circle cx="398.14" cy="204.39" r="3.0" fill="#e2e8f0"/>
+  <circle cx="344.83" cy="200.17" r="3.0" fill="#e2e8f0"/>
+  <circle cx="306.02" cy="149.08" r="3.0" fill="#e2e8f0"/>
+  <path d="M 337.22 111.18 L 321.79 98.69" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 317.12 94.91 L 323.49 96.59 L 320.09 100.79 L 317.12 94.91" fill="#fbbf24" stroke="#fbbf24" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 337.22 111.18 L 365.31 168.88" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 367.94 174.27 L 362.89 170.06 L 367.74 167.70 L 367.94 174.27" fill="#a855f7" stroke="#a855f7" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="292.0" y="288.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">центрифугално ω<tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0">r</tspan></text>
+  <text x="508.0" y="288.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">Кориолисово 2ωv</text>
+  <text x="270.0" y="308.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">иста геодезијска; Риманов тензор је нула у оба система</text>
+</svg>
+</div>
+
+> 💡 **Решен пример**: на слици је $\omega = 2$ и честица полази из $(-0.9,\ 0.3)$ са брзином $(1, 0)$ инерцијалног система. Скрипта интеграли две горње једначине и пада на заротирану праву са тачношћу од девет децимала. У $t = 0.15$ честица је на $r = 0.808$ са брзином $2.193$ у ротирајућем систему: центрифугално убрзање је $\omega^2r = 3.23$, а Кориолисово убрзање $2\omega v = 8.77$. **Провера**: $\ell = -0.3$ и $E = \frac12\cdot2.193^2 - \frac12\cdot4\cdot0.808^2 = 1.10$, исто као на почетку, $\frac12 - \omega\ell = 1.1$.
+
+> 💡 **Интуиција**: тело које мирује у инерцијалном систему види се на кружници, $\dot\varphi = -\omega$. Њему је потребно убрзање $-\omega^2r$ ка центру, и симболи га обезбеђују: $\omega^2r - 2\omega^2r + \omega^2r = 0$ за $\ddot r$, при чему је Кориолисов члан двапут већи од центрифугалног и супротан му (`TensorExamples.rest_is_circle`).
+
+### Г. Риманов тензор је нула
+Корак 4, компонента по компонента. Са $\partial_r\Gamma^r_{tt} = -\omega^2$, $\partial_r\Gamma^r_{t\varphi} = -\omega$, $\partial_r\Gamma^r_{\varphi\varphi} = -1$:
+
+$$\begin{gathered} R^r{}_{trt} = \partial_r\Gamma^r_{tt} - \Gamma^r_{t\varphi}\Gamma^\varphi_{rt} = -\omega^2 + \omega r\cdot\frac{\omega}{r} = 0, \\[4pt] R^r{}_{tr\varphi} = \partial_r\Gamma^r_{\varphi t} - \Gamma^r_{\varphi\varphi}\Gamma^\varphi_{rt} = -\omega + r\cdot\frac{\omega}{r} = 0, \\[4pt] R^r{}_{\varphi r\varphi} = \partial_r\Gamma^r_{\varphi\varphi} - \Gamma^r_{\varphi\varphi}\Gamma^\varphi_{r\varphi} = -1 + r\cdot\frac1r = 0 \end{gathered}$$
+
+Компоненте са горњим индексом $\varphi$ ишчезавају на исти начин, $\partial_r\frac{\omega}{r} + \frac1r\cdot\frac{\omega}{r} = 0$ (`TensorExamples.rotating_riemann_zero`), а све остале немају ниједан члан. Дакле $R^\rho{}_{\sigma\mu\nu} = 0$: по [ослонцу](bundles_connection.html#rp-small-loop) вектор пренет око било које мале петље враћа се непромењен. Центрифугална и Кориолисова сила су симболи без кривине, и смена $\varphi' = \varphi + \omega t$ уклања их свуда одједном. То је тачно значење речи „фиктивна“.
+
+### Д. Светлосни цилиндар и бројеви
+Коефицијент $g_{tt} = -(c^2 - \omega^2r^2)$ ишчезава на $r = \frac{c}{\omega}$, на **светлосном цилиндру** (`TensorExamples.light_cylinder`). Унутар њега тачка која мирује у ротирајућем систему има светску линију временског типа; изван њега кретала би се брже од светлости, па тамо ниједно тело не може да мирује (`TensorExamples.static_timelike`). Саме координате остају добре: детерминанта је свуда $-c^2r^2$.
+
+> 💡 **Решен пример**: Земља се обрће са $\omega = 7.292\cdot10^{-5}$ s⁻¹. На екватору, $r = 6378$ km, центрифугални симбол даје $\omega^2r = 0.0339$ m/s², $0.35\,\%$ тежине, а обод се креће брзином $465$ m/s. Авион који лети на исток брзином $250$ m/s добија, из $\Gamma^r_{t\varphi}$, додатно убрзање навише $2\omega v = 0.036$ m/s². Светлосни цилиндар Земље је на $\frac{c}{\omega} = 4.11\cdot10^{12}$ m, или $27.5$ астрономских јединица, близу Нептунове орбите. Лабораторијска центрифуга на $15\,000$ обртаја у минуту има $\omega = 1571$ s⁻¹: на $r = 8$ cm то је $\omega^2r = 1.97\cdot10^5$ m/s², око $20\,000$ пута више од тежине, са ободом на $126$ m/s и светлосним цилиндром на $191$ km. **Провера**: сателит виси у миру у ротирајућем систему тамо где центрифугални члан уравнотежује гравитацију, $\omega^2r = \frac{GM}{r^2}$, па је $r = \big(GM/\omega^2\big)^{1/3} = 42\,164$ km, геостационарна орбита.
+
+---
+
+## 🚀 3. Риндлеров систем: равномерно убрзање
+
+### А. Метрика и њена два симбола
+Посматрач са константним сопственим убрзањем $g$ креће се по хиперболи равни Минковског ([лекција](lorentzian_geometry.html), §4.Б; `TensorExamples.rindler_observer`). Координате $(t, x)$ у којима тај посматрач мирује у $x = 0$, а $t$ је време његовог сопственог сата, један су облик координата названих по Волфгангу Риндлеру (Wolfgang Rindler):
+
+$$cT = \Big(x + \frac{c^2}{g}\Big)\sinh\frac{gt}{c}, \qquad X = \Big(x + \frac{c^2}{g}\Big)\cosh\frac{gt}{c}$$
+
+Смена у $-c^2dT^2 + dX^2$ даје (`TensorExamples.rindler_embedding`, `TensorExamples.rindler_radius`)
+
+$$ds^2 = -N(x)^2\,c^2dt^2 + dx^2 + dy^2 + dz^2, \qquad N(x) = 1 + \frac{gx}{c^2}$$
+
+Узмимо прву пречицу из §1.Б. Лагранжијан је $L = \frac12\big(-N^2c^2\,\dot t^{\,2} + \dot x^2\big)$, а његове две Ојлер–Лагранжеве једначине су
+
+$$\ddot x + c^2NN'\,\dot t^{\,2} = 0, \qquad \frac{d}{d\tau}\big(N^2\,\dot t\big) = 0 \ \Longrightarrow\ \ddot t + \frac{2N'}{N}\,\dot x\,\dot t = 0$$
+
+Са $N' = \frac{g}{c^2}$ симболи се могу прочитати (`TensorExamples.rindler_christoffel`):
+
+$$\Gamma^x_{tt} = g\,N = g\Big(1 + \frac{gx}{c^2}\Big), \qquad \Gamma^t_{tx} = \frac{g}{c^2N}$$
+
+Код посматрача је $\Gamma^x_{tt} = g$ (`TensorExamples.rindler_newton`): тело пуштено из мира полази са $\ddot x = -g$. То је „гравитација“ у ракети.
+
+### Б. Без кривине, хоризонт и сатови
+Само две компоненте Римановог тензора имају иједан члан (`TensorExamples.rindler_riemann_zero`):
+
+$$\begin{gathered} R^x{}_{txt} = \partial_x\Gamma^x_{tt} - \Gamma^x_{tt}\Gamma^t_{xt} = \frac{g^2}{c^2} - gN\cdot\frac{g}{c^2N} = 0, \\[4pt] R^t{}_{xtx} = -\partial_x\Gamma^t_{tx} - \big(\Gamma^t_{tx}\big)^2 = \frac{g^2}{c^4N^2} - \frac{g^2}{c^4N^2} = 0 \end{gathered}$$
+
+Равномерна гравитација је симбол без кривине, како и мора бити: простор је простор Минковског. Метрика се дегенерише тамо где је $N = 0$, на $x = -\frac{c^2}{g}$ (`TensorExamples.rindler_horizon`): то је хоризонт убрзаног посматрача, нулта права из [лекције](lorentzian_geometry.html), §4.Б, и мана координата, а не простора. Сат који мирује на висини $h$ има $d\tau = N(h)\,dt$: он иде брже од сата у $x = 0$ за удео $\frac{gh}{c^2}$ (`TensorExamples.rindler_redshift`).
+
+Слободан пад има затворен облик. Честица која мирује у инерцијалном систему има константно $X$, па је $N(t) = \frac{N_0}{\cosh(gt/c)}$, и то решава једначину геодезијске линије са неафиним чланом из §1.Б (`TensorExamples.freefall_deriv`, `TensorExamples.freefall_deriv2`, `TensorExamples.rindler_freefall`):
+
+$$\begin{gathered} \frac{d^2x}{dt^2} = -\Gamma^x_{tt} + 2\,\Gamma^t_{tx}\Big(\frac{dx}{dt}\Big)^2, \\[4pt] x(t) = \frac{c^2}{g}\Big(\frac{1}{\cosh(gt/c)} - 1\Big) = -\frac{gt^2}{2} + \dots \end{gathered}$$
+
+> 💡 **Решен пример**: за $g = 9.81$ m/s² хоризонт је $\frac{c^2}{g} = 9.17\cdot10^{15}$ m, или $0.97$ светлосних година, испод пода. Два сата на висинском размаку од $22.5$ m разликују се за $\frac{gh}{c^2} = 2.46\cdot10^{-15}$; по принципу еквиваленције исто важи у миру на Земљи, а Паунд (Pound) и Ребка (Rebka) су то измерили 1960. на тој висини. После једне секунде пада $\frac{gt}{c} = 3.3\cdot10^{-8}$, а тачно $x(t)$ разликује се од $-\frac12gt^2$ за удео $\frac{5}{12}\big(\frac{gt}{c}\big)^2 = 4.5\cdot10^{-16}$. **Провера**: $\frac{1}{\cosh s} = 1 - \frac{s^2}{2} + \frac{5s^4}{24} - \dots$, па је први члан Галилејев (Galilei).
+
+> 💡 **Интуиција**: ротирајући систем и ракета показују исту ствар са две стране. $\Gamma^r_{tt} = -\omega^2r$ гура ка споља, $\Gamma^x_{tt} = g$ вуче наниже, и обе имају кривину нула: једна смена координата уклања силу из целог простора.
+
+---
+
+## 🕳️ 4. Шварцшилд: прва права кривина
+
+### А. Подсетник у две димензије
+Рецепт је први пут спроведен у [лекцији](dg_covariant_riemann.html) на три површи:
+
+| Површ | Метрика | Симболи | Кривина |
+| :--- | :--- | :--- | :--- |
+| раван, поларне координате ([§](dg_covariant_riemann.html), §3.Г, §6.А) | $dr^2 + r^2d\theta^2$ | $\Gamma^r_{\theta\theta} = -r$, $\Gamma^\theta_{r\theta} = \frac1r$ | $0$ |
+| сфера полупречника $a$ ([§](dg_covariant_riemann.html), §3.Д, §6.Б) | $a^2\big(d\theta^2 + \sin^2\theta\,d\varphi^2\big)$ | $\Gamma^\theta_{\varphi\varphi} = -\sin\theta\cos\theta$, $\Gamma^\varphi_{\theta\varphi} = \cot\theta$ | $\frac{1}{a^2}$ |
+| хиперболичка раван ([§](dg_covariant_riemann.html), §6.В) | $\frac{dx^2 + dy^2}{y^2}$ | $\Gamma^x_{xy} = -\frac1y$, $\Gamma^y_{xx} = \frac1y$, $\Gamma^y_{yy} = -\frac1y$ | $-1$ |
+
+Симболи равни и сфере враћају се у наставку, унутар метрике димензије четири.
+
+### Б. Девет симбола и Њутнов закон
+Изван сферне масе $M$ метрика је ([лекција](schwarzschild_kerr_relativity.html), §2)
+
+$$\begin{gathered} ds^2 = -A\,c^2dt^2 + \frac{dr^2}{A} + r^2\big(d\theta^2 + \sin^2\theta\,d\varphi^2\big), \\[4pt] A(r) = 1 - \frac{r_s}{r}, \qquad r_s = \frac{2GM}{c^2} \end{gathered}$$
+
+Она је дијагонална, па је за $\Gamma^\lambda_{\mu\nu}$ потребно само $g^{\lambda\lambda}$. Са $A' = \frac{r_s}{r^2}$, симболи који нису нула су
+
+$$\begin{gathered} \Gamma^r_{tt} = \frac{c^2}{2}\,AA', \qquad \Gamma^t_{tr} = \frac{A'}{2A}, \qquad \Gamma^r_{rr} = -\frac{A'}{2A}, \\[4pt] \Gamma^r_{\theta\theta} = -rA, \qquad \Gamma^r_{\varphi\varphi} = -rA\sin^2\theta, \qquad \Gamma^\theta_{r\theta} = \Gamma^\varphi_{r\varphi} = \frac1r, \\[4pt] \Gamma^\theta_{\varphi\varphi} = -\sin\theta\cos\theta, \qquad \Gamma^\varphi_{\theta\varphi} = \cot\theta \end{gathered}$$
+
+Последња два су симболи сфере, а $\Gamma^r_{\theta\theta}$, $\Gamma^\theta_{r\theta}$ симболи равни, са једним чиниоцем $A$. Први је гравитација (`TensorExamples.schw_newton`):
+
+$$\Gamma^r_{tt} = \frac{GM}{r^2}\Big(1 - \frac{r_s}{r}\Big)$$
+
+За тело које тренутно мирује $\dot t^{\,2} = \frac1A$, и једначина геодезијске линије даје $\ddot r = -\Gamma^r_{tt}\,\dot t^{\,2} = -\frac{GM}{r^2}$, Њутнову вредност без икакве поправке (`TensorExamples.schw_static_acceleration`).
+
+> 💡 **Решен пример**: за Земљу, $GM = 3.986\cdot10^{14}$ m³/s² и $r = 6371$ km дају $\Gamma^r_{tt} = 9.82$ m/s², са релативистичким чиниоцем $\frac{r_s}{r} = 1.4\cdot10^{-9}$, јер је $r_s = 8.87$ mm. За Сунце, $GM = 1.327\cdot10^{20}$ m³/s² и $r = 6.957\cdot10^8$ m дају $274$ m/s² и $\frac{r_s}{r} = 4.2\cdot10^{-6}$. **Провера**: $\frac{274}{9.82} = 27.9$, познати однос две површинске гравитације.
+
+### В. Плимске компоненте
+Сада корак на коме су два система из §2 и §3 пала. Са $\Gamma^r_{rr} = -\Gamma^t_{tr}$ (`TensorExamples.S_r_tt_deriv`, `TensorExamples.schw_riemann_rtrt`, `TensorExamples.schw_riemann_ptpt`):
+
+$$\begin{gathered} R^r{}_{trt} = \partial_r\Gamma^r_{tt} + \Gamma^r_{tt}\big(\Gamma^r_{rr} - \Gamma^t_{tr}\big) = \frac{c^2}{2}\,AA'' = -\frac{2GM}{r^3}\,A, \\[4pt] R^\theta{}_{t\theta t} = R^\varphi{}_{t\varphi t} = \Gamma^\theta_{\theta r}\,\Gamma^r_{tt} = \frac{c^2}{2r}\,AA' = +\frac{GM}{r^3}\,A \end{gathered}$$
+
+Уврстимо их у плимску једначину из §1.Б са $\dot t^{\,2} = \frac1A$. За дијагоналну метрику компонента $R^i{}_{tit}$ иста је у координатној бази и у ортонормираном реперу дуж оса, и чинилац $A$ се скраћује:
+
+$$\ddot J^r = +\frac{2GM}{r^3}\,J^r, \qquad \ddot J^\theta = -\frac{GM}{r^3}\,J^\theta, \qquad \ddot J^\varphi = -\frac{GM}{r^3}\,J^\varphi$$
+
+То су Њутнове плиме: истезање дуж полупречника, сабијање попреко на њега. У ортонормираном реперу статичког посматрача исте компоненте су $-2\kappa$ и $+\kappa$ са $\kappa = \frac{r_s}{2r^3}$ (`TensorExamples.schw_tidal_frame`), вредности из [лекције](schwarzschild_kerr_relativity.html), §5.
+
+### Г. Ричи је нула, Кречман није
+Временска компонента Ричијевог тензора је збир три плимске компоненте, траг плимске матрице (`TensorExamples.schw_ricci_tt`):
+
+$$R_{tt} = R^r{}_{trt} + R^\theta{}_{t\theta t} + R^\varphi{}_{t\varphi t} = \frac{GM}{r^3}\,A\,\big(-2 + 1 + 1\big) = 0$$
+
+За било које $A$ друге две су $R_{rr} = -\frac{1}{A}\big(\frac{A''}{2} + \frac{A'}{r}\big)$ и $R_{\theta\theta} = 1 - A - rA'$, при чему је друга израчуната у Lean-у из симбола, укључујући $\cot\theta$ сфере (`TensorExamples.schw_ricci_theta`). Све три ишчезавају за $A = 1 - \frac{r_s}{r}$ (`TensorExamples.schw_ricci_flat`), па је $R_{\mu\nu} = 0$ и $R = 0$. По [ослонцу](perelman_poincare.html#rp-ricci-einstein) ово је метрика коју Ричијев ток не помера. Она није равна: шест секционих кривина $2\kappa, 2\kappa, -\kappa, -\kappa, -\kappa, -\kappa$ даје скалар који је 1915. увео Ерих Кречман (Erich Kretschmann) (`TensorExamples.schw_kretschmann`):
+
+$$K = R_{\alpha\beta\gamma\delta}\,R^{\alpha\beta\gamma\delta} = 48\,\kappa^2 = \frac{48\,G^2M^2}{c^4\,r^6}$$
+
+> 💡 **Решен пример**: на површини Земље плима је $\frac{2GM}{r^3} = 3.08\cdot10^{-6}$ s⁻²: глава и стопала особе високе $2$ m развлаче се убрзањем $6.2\cdot10^{-6}$ m/s². Тамо је $K = 1.41\cdot10^{-44}$ m⁻⁴, а на површини Сунца $K = 9.2\cdot10^{-46}$ m⁻⁴: простор-време је закривљеније код Земље, $15$ пута у $K$. **Провера**: на површини лопте средње густине $\rho$, $\kappa = \frac{4\pi G\rho}{3c^2}$ не зависи од величине (`TensorExamples.schw_density`), а густине $5513$ и $1410$ kg/m³ дају $\big(\frac{5513}{1410}\big)^2 = 15.3$.
+
+> 💡 **Интуиција**: $\Gamma^r_{tt}$ је оно што вага мери и може се уклонити слободним падом. Плима не може: ниједна смена координата не доводи $K \ne 0$ на нулу.
+
+---
+
+## 🌌 5. Равни свемир који се шири
+
+### А. Симболи и кривина
+Нека је простор раван и нека сва растојања расту једним чиниоцем $a(t) > 0$:
+
+$$ds^2 = -c^2dt^2 + a(t)^2\big(dx^2 + dy^2 + dz^2\big)$$
+
+Само $\partial_t g_{xx} = 2a\dot a$ и његове две копије нису нула, па је
+
+$$\Gamma^t_{xx} = \Gamma^t_{yy} = \Gamma^t_{zz} = \frac{a\dot a}{c^2}, \qquad \Gamma^x_{tx} = \Gamma^y_{ty} = \Gamma^z_{tz} = \frac{\dot a}{a}$$
+
+Сви $\Gamma^i_{tt}$ ишчезавају: галаксија која мирује у овим координатама је у слободном паду. Кривина (`TensorExamples.flrw_riemann_txtx`, `TensorExamples.flrw_riemann_xtxt`):
+
+$$\begin{gathered} R^x{}_{txt} = -\partial_t\Gamma^x_{tx} - \big(\Gamma^x_{tx}\big)^2 = -\frac{\ddot a}{a}, \\[4pt] R^t{}_{xtx} = \partial_t\Gamma^t_{xx} - \Gamma^t_{xx}\Gamma^x_{tx} = \frac{a\ddot a}{c^2}, \qquad R^y{}_{xyx} = \Gamma^y_{yt}\,\Gamma^t_{xx} = \frac{\dot a^2}{c^2} \end{gathered}$$
+
+Прва је плимска компонента: $\ddot J = \frac{\ddot a}{a}J$, тачно оно што задовољава сопствено растојање $J = a(t)\,\Delta x$ две галаксије. Контракцијом (`TensorExamples.flrw_ricci_tt`, `TensorExamples.flrw_ricci_xx`, `TensorExamples.flrw_scalar`):
+
+$$R_{tt} = -\frac{3\ddot a}{a}, \qquad R_{xx} = \frac{a\ddot a + 2\dot a^2}{c^2}, \qquad R = \frac{6}{c^2}\Big(\frac{\ddot a}{a} + \frac{\dot a^2}{a^2}\Big)$$
+
+### Б. Фридманова једначина
+Ајнштајнов (Einstein) тензор $G_{\mu\nu} = R_{\mu\nu} - \frac12Rg_{\mu\nu}$ има компоненте (`TensorExamples.flrw_einstein_tt`, `TensorExamples.flrw_einstein_xx`)
+
+$$G_{tt} = \frac{3\dot a^2}{a^2}, \qquad G_{xx} = -\frac{2a\ddot a + \dot a^2}{c^2}$$
+
+Материја у миру са густином масе $\rho$ и притиском $p$ има $T_{tt} = \rho c^4$ и $T_{xx} = p\,a^2$. Ајнштајнова једначина $G_{\mu\nu} = \frac{8\pi G}{c^4}T_{\mu\nu}$ тада гласи, са $H = \frac{\dot a}{a}$ (`TensorExamples.friedmann`),
+
+$$H^2 = \frac{8\pi G}{3}\,\rho, \qquad \frac{2\ddot a}{a} + H^2 = -\frac{8\pi G}{c^2}\,p$$
+
+Прва је једначина Александра Фридмана (Alexander Friedmann) (1922), овде без члана просторне кривине. За прашину, $p = 0$, другу решава $a = t^{2/3}$, модел Ајнштајна и де Ситера (de Sitter) (1932) (`TensorExamples.matter_hubble`, `TensorExamples.matter_acceleration`, `TensorExamples.matter_pressure_zero`, `TensorExamples.matter_density`, `TensorExamples.matter_scalar`):
+
+$$H = \frac{2}{3t}, \qquad \frac{\ddot a}{a} = -\frac{2}{9t^2}, \qquad \rho = \frac{1}{6\pi G\,t^2}, \qquad R = \frac{4}{3c^2t^2}$$
+
+> 💡 **Решен пример**: узмимо $H = 70$ km/s по мегапарсеку, $2.27\cdot10^{-18}$ s⁻¹. Фридманова једначина даје $\rho = \frac{3H^2}{8\pi G} = 9.2\cdot10^{-27}$ kg/m³, масу од $5.5$ протона у кубном метру. У моделу прашине старост је $t = \frac{2}{3H} = 9.3$ милијарди година, мање од $13.8$ милијарди данашњег стандардног модела, који има и космолошку константу. Скаларна кривина је $R = \frac{3H^2}{c^2} = 1.7\cdot10^{-52}$ m⁻², дужина $R^{-1/2}$ од $8.1$ милијарди светлосних година. **Провера**: $\frac{2\ddot a}{a} + H^2 = -\frac{4}{9t^2} + \frac{4}{9t^2} = 0$, без притиска.
+
+> 💡 **Интуиција**: простор је овде раван, простор-време није. Кривина седи у равнима које садрже правац времена, и $R_{\mu\nu} \ne 0$ зато што је материја свуда: то је кривина Ричијеве врсте, случај супротан Шварцшилдовом вакууму.
+
+---
+
+## 🌊 6. Слаб гравитациони талас
+
+### А. Метрика и једна компонента
+Далеко од свог извора талас поларизације $+$ који путује дуж $z$ је, у трансверзалној калибрацији без трага,
+
+$$\begin{gathered} ds^2 = -c^2dt^2 + (1 + h)\,dx^2 + (1 - h)\,dy^2 + dz^2, \\[4pt] h = h\Big(t - \frac{z}{c}\Big), \qquad \lvert h\rvert \ll 1 \end{gathered}$$
+
+Опет сви $\Gamma^i_{tt}$ ишчезавају: слободна честица која мирује у овим координатама остаје у миру. Симболи који улазе у плиму су $\Gamma^x_{tx} = \frac{\dot h}{2(1 + h)}$ и $\Gamma^y_{ty} = -\frac{\dot h}{2(1 - h)}$, и рецепт даје, без икакве апроксимације (`TensorExamples.wave_G_deriv`, `TensorExamples.wave_riemann_txtx`),
+
+$$R_{txtx} = g_{xx}\Big(-\partial_t\Gamma^x_{tx} - \big(\Gamma^x_{tx}\big)^2\Big) = -\frac12\,\ddot h + \frac{\dot h^2}{4(1 + h)}$$
+
+Други члан је другог реда и износи највише $\frac12\dot h^2$ за $\lvert h\rvert \le \frac12$ (`TensorExamples.wave_riemann_linear`). До првог реда
+
+$$R_{txtx} = -\frac12\,\ddot h, \qquad R_{tyty} = +\frac12\,\ddot h$$
+
+са тачком за $\partial_t$, $t$ у секундама. Збир $R_{tt} = R^x{}_{txt} + R^y{}_{tyt}$ нема члан првог реда (`TensorExamples.wave_ricci_tt`): талас је вакуумско решење, као Шварцшилдово, а профил $h = \varepsilon\sin\Omega\big(t - \frac zc\big)$ решава таласну једначину $\partial_t^2h = c^2\partial_z^2h$ (`TensorExamples.wave_equation`).
+
+### Б. Две слободне честице
+Плимска једначина из §1.Б сада је
+
+$$\ddot J^x = +\frac12\,\ddot h\,J^x, \qquad \ddot J^y = -\frac12\,\ddot h\,J^y, \qquad \ddot J^z = 0$$
+
+и до првог реда њено решење је $J^x = L\big(1 + \frac h2\big)$, $J^y = L\big(1 - \frac h2\big)$ (`TensorExamples.wave_deviation`). Исто следи из метрике: две честице које мирују на координатном растојању $L$ дуж $x$ удаљене су $\sqrt{1 + h}\,L$, између $\big(1 + \frac h2 - \frac{h^2}{2}\big)L$ и $\big(1 + \frac h2\big)L$ (`TensorExamples.wave_length`). Координате се не померају; растојање се помера.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Права кривина: прстен слободних честица се деформише</text>
+  <text x="140.0" y="50.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">Шварцшилд: плима</text>
+  <ellipse cx="140.00" cy="160.00" rx="52.00" ry="52.00" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-dasharray="4 3"/>
+  <ellipse cx="140.00" cy="160.00" rx="46.82" ry="62.89" fill="none" stroke="#38bdf8" stroke-width="2.0"/>
+  <circle cx="186.82" cy="160.00" r="2.6" fill="#e2e8f0"/>
+  <circle cx="180.55" cy="128.55" r="2.6" fill="#e2e8f0"/>
+  <circle cx="163.41" cy="105.54" r="2.6" fill="#e2e8f0"/>
+  <circle cx="140.00" cy="97.11" r="2.6" fill="#e2e8f0"/>
+  <circle cx="116.59" cy="105.54" r="2.6" fill="#e2e8f0"/>
+  <circle cx="99.45" cy="128.55" r="2.6" fill="#e2e8f0"/>
+  <circle cx="93.18" cy="160.00" r="2.6" fill="#e2e8f0"/>
+  <circle cx="99.45" cy="191.45" r="2.6" fill="#e2e8f0"/>
+  <circle cx="116.59" cy="214.46" r="2.6" fill="#e2e8f0"/>
+  <circle cx="140.00" cy="222.89" r="2.6" fill="#e2e8f0"/>
+  <circle cx="163.41" cy="214.46" r="2.6" fill="#e2e8f0"/>
+  <circle cx="180.55" cy="191.45" r="2.6" fill="#e2e8f0"/>
+  <path d="M 140.00 94.11 L 140.00 76.11" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 140.00 70.11 L 142.70 76.11 L 137.30 76.11 L 140.00 70.11" fill="#fbbf24" stroke="#fbbf24" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 140.00 225.89 L 140.00 243.89" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 140.00 249.89 L 137.30 243.89 L 142.70 243.89 L 140.00 249.89" fill="#fbbf24" stroke="#fbbf24" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 63.18 160.00 L 81.18 160.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 87.18 160.00 L 81.18 162.70 L 81.18 157.30 L 87.18 160.00" fill="#f472b6" stroke="#f472b6" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 216.82 160.00 L 198.82 160.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 192.82 160.00 L 198.82 157.30 L 198.82 162.70 L 192.82 160.00" fill="#f472b6" stroke="#f472b6" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="148.0" y="83.1" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">+2κ</text>
+  <text x="220.8" y="164.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">−κ</text>
+  <text x="148.0" y="246.9" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">ка маси</text>
+  <text x="140.0" y="284.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">2κ − κ − κ = 0</text>
+  <text x="400.0" y="50.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">гравитациони талас, +</text>
+  <ellipse cx="400.00" cy="160.00" rx="52.00" ry="52.00" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-dasharray="4 3"/>
+  <ellipse cx="400.00" cy="160.00" rx="41.60" ry="62.40" fill="none" stroke="#a855f7" stroke-width="1.4" stroke-dasharray="2 4"/>
+  <ellipse cx="400.00" cy="160.00" rx="62.40" ry="41.60" fill="none" stroke="#a855f7" stroke-width="2.0"/>
+  <circle cx="462.40" cy="160.00" r="2.6" fill="#e2e8f0"/>
+  <circle cx="454.04" cy="139.20" r="2.6" fill="#e2e8f0"/>
+  <circle cx="431.20" cy="123.97" r="2.6" fill="#e2e8f0"/>
+  <circle cx="400.00" cy="118.40" r="2.6" fill="#e2e8f0"/>
+  <circle cx="368.80" cy="123.97" r="2.6" fill="#e2e8f0"/>
+  <circle cx="345.96" cy="139.20" r="2.6" fill="#e2e8f0"/>
+  <circle cx="337.60" cy="160.00" r="2.6" fill="#e2e8f0"/>
+  <circle cx="345.96" cy="180.80" r="2.6" fill="#e2e8f0"/>
+  <circle cx="368.80" cy="196.03" r="2.6" fill="#e2e8f0"/>
+  <circle cx="400.00" cy="201.60" r="2.6" fill="#e2e8f0"/>
+  <circle cx="431.20" cy="196.03" r="2.6" fill="#e2e8f0"/>
+  <circle cx="454.04" cy="180.80" r="2.6" fill="#e2e8f0"/>
+  <path d="M 465.40 160.00 L 483.40 160.00" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 489.40 160.00 L 483.40 162.70 L 483.40 157.30 L 489.40 160.00" fill="#fbbf24" stroke="#fbbf24" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 334.60 160.00 L 316.60 160.00" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 310.60 160.00 L 316.60 157.30 L 316.60 162.70 L 310.60 160.00" fill="#fbbf24" stroke="#fbbf24" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 400.00 69.60 L 400.00 87.60" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 400.00 93.60 L 397.30 87.60 L 402.70 87.60 L 400.00 93.60" fill="#f472b6" stroke="#f472b6" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 400.00 250.40 L 400.00 232.40" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 400.00 226.40 L 402.70 232.40 L 397.30 232.40 L 400.00 226.40" fill="#f472b6" stroke="#f472b6" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="470.4" y="150.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">+½ḧ</text>
+  <text x="408.0" y="83.6" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">−½ḧ</text>
+  <text x="400.0" y="284.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">½ḧ − ½ḧ + 0 = 0</text>
+  <text x="270.0" y="306.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">збир по три осе је нула: Ричијев тензор ишчезава</text>
+</svg>
+</div>
+
+> 💡 **Решен пример**: 14. септембра 2015. два детектора LIGO, са крацима од $4$ km, забележила су талас GW150914 са највећом деформацијом $h = 1.0\cdot10^{-21}$. Крак је променио дужину за $\frac12hL = 2\cdot10^{-18}$ m, око $\frac{1}{420}$ полупречника протона. На $100$ Hz компонента је $\lvert R_{txtx}\rvert = \frac12(2\pi\cdot100)^2h = 2.0\cdot10^{-16}$ s⁻², а два краја крака убрзавају се један у односу на други за $7.9\cdot10^{-13}$ m/s². **Провера**: плима Земље на њеној површини, $3.08\cdot10^{-6}$ s⁻², већа је $1.6\cdot10^{10}$ пута; талас се налази зато што осцилује, а не зато што је јак.
+
+> 💡 **Интуиција**: траг плимске матрице је нула на оба панела слике, $2 - 1 - 1$ за црну рупу и $\frac12 - \frac12 + 0$ за талас: вакуум може да деформише прстен честица, никада да га скупи.
+
+---
+
+## 🪞 7. Привид координата или права кривина?
+
+| Пример | Симболи | Риман | Ричи | Скалар који одлучује | Закључак |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| ротирајући систем (§2) | $\Gamma^r_{tt} = -\omega^2r$ и још четири | $0$ | $0$ | $K = 0$ | привид: уклања га $\varphi' = \varphi + \omega t$ |
+| Риндлеров систем (§3) | $\Gamma^x_{tt} = gN$, $\Gamma^t_{tx}$ | $0$ | $0$ | $K = 0$ | привид: уклањају га $T$, $X$ |
+| раван, поларне координате (§4.А) | $\Gamma^r_{\theta\theta}$, $\Gamma^\theta_{r\theta}$ | $0$ | $0$ | $0$ | привид |
+| сфера (§4.А) | $\Gamma^\theta_{\varphi\varphi}$, $\Gamma^\varphi_{\theta\varphi}$ | $\ne 0$ | $\frac{1}{a^2}g$ | $R = \frac{2}{a^2}$ | права |
+| Шварцшилд (§4) | девет | $\ne 0$ | $0$ | $K = \frac{48G^2M^2}{c^4r^6}$ | права, вакуум |
+| свемир који се шири (§5) | $\Gamma^t_{xx}$, $\Gamma^x_{tx}$ | $\ne 0$ | $\ne 0$ | $R = \frac{6}{c^2}\big(\frac{\ddot a}{a} + H^2\big)$ | права, са материјом |
+| гравитациони талас (§6) | $\Gamma^x_{tx}$, $\Gamma^t_{xx}$ и други | $\ne 0$ | $0$ до првог реда | ниједан: $R = 0$ до првог реда, $K = 0$ до другог | права, и ниједан скалар је не види |
+
+Последњи ред је упозорење. Скалар који није нула доказује кривину, али скалари који ишчезавају не доказују равност: кривина равног таласа је нилпотентна матрица на 2-равнима ([лекција](rotating_frames_torsion_crystals.html), §2.В; [лекција](normal_forms_jordan_schur.html), §6). Тест који никада не затаји је сам тензор: $R^\rho{}_{\sigma\mu\nu} = 0$ у једном координатном систему значи нулу у свима, и тада, по [ослонцу](bundles_connection.html#rp-small-loop), ниједна петља не окреће вектор.
+
+> 💡 **Интуиција**: три нивоа исте метрике. $g$ се у тачки може довести на форму Минковског, $\Gamma$ се у тачки може учинити нулом, а Риманов тензор се не може дирнути. Физика која преживи слободан пад живи на трећем нивоу.
+
+---
+
+## ✅ 8. Шта Lean проверава
+
+Датотека [`TensorExamples.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/TensorExamples.lean) компајлира се без `sorry`. Mathlib још нема Кристофелове симболе ни тензор кривине метрике, па су симболи тамо записани као експлицитне реалне функције; Lean проверава њихове изводе и алгебру сваког корака. Пет њених тврђења, без доказа:
+
+```lean
+theorem rotating_riemann_zero (ω : ℝ) {r : ℝ} (hr : r ≠ 0) :
+    deriv (G_r_tt ω) r - G_r_tp ω r * G_p_tr ω r = 0
+      ∧ deriv (G_r_tp ω) r - G_r_pp r * G_p_tr ω r = 0
+      ∧ deriv G_r_pp r - G_r_pp r * G_p_rp r = 0
+      ∧ deriv (G_p_tr ω) r + G_p_rp r * G_p_tr ω r = 0
+      ∧ deriv G_p_rp r + G_p_rp r ^ 2 = 0
+theorem rotating_geodesic_x (ω X₀ Y₀ U V t : ℝ) :
+    HasDerivAt (rotXdot ω X₀ Y₀ U V)
+      (ω ^ 2 * rotX ω X₀ Y₀ U V t + 2 * ω * rotYdot ω X₀ Y₀ U V t) t
+theorem schw_riemann_rtrt (c rs : ℝ) {r : ℝ} (hr : r ≠ 0) (hA : A rs r ≠ 0) :
+    deriv (S_r_tt c rs) r
+        + S_r_tt c rs r * (-(rs / r ^ 2 / (2 * A rs r)) - rs / r ^ 2 / (2 * A rs r))
+      = -(c ^ 2 * rs * A rs r / r ^ 3)
+theorem matter_hubble {t : ℝ} (ht : 0 < t) :
+    2 / 3 * t ^ (2 / 3 - 1 : ℝ) / t ^ (2 / 3 : ℝ) = 2 / (3 * t)
+theorem wave_riemann_linear {h h1 h2 : ℝ} (hh : |h| ≤ 1 / 2) :
+    |(-h2 / 2 + h1 ^ 2 / (4 * (1 + h))) - -h2 / 2| ≤ h1 ^ 2 / 2
+```
+
+Овде су `G_r_tt`, `G_r_tp`, `G_r_pp`, `G_p_tr`, `G_p_rp` пет симбола из §2.Б, `S_r_tt` је $\Gamma^r_{tt}$ из §4.Б, а `rotX`, `rotY` су координате праве виђене из ротирајућег система. Датотека поново користи `Schwarzschild.kretschmann` и `Lorentz.accel_worldline`. Шта Lean не проверава: да су ове функције Кристофелови симболи тих метрика у смислу конексије на многострукости. Ту везу прави скрипта слика, која аутоматским диференцирањем изнова рачуна симболе, Риманов и Ричијев тензор и скаларе свих пет метрика и пореди их са формулама ове странице.
+
+---
+
+## 📊 9. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Кристофелови симболи | $\Gamma^\lambda_{\mu\nu} = \frac12g^{\lambda\sigma}\big(\partial_\mu g_{\sigma\nu} + \partial_\nu g_{\sigma\mu} - \partial_\sigma g_{\mu\nu}\big)$ | силе координата; нула у тачки у слободном паду |
+| Плимска матрица | $\frac{D^2J^i}{d\tau^2} = -R^i{}_{tjt}\,J^j\,\dot t^{\,2}$ | оно што слободан пад не може да уклони |
+| Центрифугална сила | $\Gamma^r_{tt} = -\omega^2r$ | симбол ротирајућег система |
+| Кориолисова сила | $\Gamma^r_{t\varphi} = -\omega r$, $\Gamma^\varphi_{tr} = \frac{\omega}{r}$ | мешовити члан $2\omega r^2\,dt\,d\varphi$ |
+| Светлосни цилиндар | $r = \frac{c}{\omega}$ | тамо где је $g_{tt} = 0$: изван њега нема мировања |
+| „Гравитација“ у ракети | $\Gamma^x_{tt} = g\big(1 + \frac{gx}{c^2}\big)$ | кривина нула, хоризонт на $x = -\frac{c^2}{g}$ |
+| Њутнов закон | $\Gamma^r_{tt} = \frac{GM}{r^2}\big(1 - \frac{r_s}{r}\big)$ | тежина је симбол |
+| Шварцшилдова плима | $R^r{}_{trt} = -\frac{2GM}{r^3}A$, $R^\theta{}_{t\theta t} = \frac{GM}{r^3}A$ | траг нула: $R_{\mu\nu} = 0$ |
+| Кречманов скалар | $K = \frac{48G^2M^2}{c^4r^6}$ | кривина коју ниједне координате не уклањају |
+| Фридманова једначина | $H^2 = \frac{8\pi G}{3}\rho$ | компонента $tt$ Ајнштајнове једначине |
+| Свемир прашине | $a = t^{2/3}$, $H = \frac{2}{3t}$, $R = \frac{4}{3c^2t^2}$ | Ричијева кривина од материје |
+| Гравитациони талас | $R_{txtx} = -\frac12\ddot h$, $\Delta L = \frac12hL$ | кривина са свим скаларима једнаким нули |
+
+## 🧪 10. Проверите разумевање
+* У ротирајућем систему куглица је принуђена да се креће по кружници $r = r_0$ са $\dot\varphi = -2\omega$. Шта једначина геодезијске линије даје за $\ddot r$, и која је стварна сила потребна? — *$\ddot r = \omega^2r_0 + 2\omega r_0(-2\omega) + r_0(2\omega)^2 = \omega^2r_0$, што није нула, па је куглици потребна сила $m\omega^2r_0$ ка центру: у инерцијалном систему она кружи угаоном брзином $-\omega$.*
+* Пулсар се обрне једном за $33$ ms. Где је његов светлосни цилиндар? — *$\frac{c}{\omega} = \frac{cP}{2\pi} = \frac{2.998\cdot10^8\cdot0.033}{6.283} = 1.57\cdot10^6$ m, око $1570$ km (`TensorExamples.light_cylinder`).*
+* У Риндлеровом систему са $g = 9.81$ m/s², на којој висини сат иде двапут брже него у $x = 0$, и колики је тамо $\Gamma^x_{tt}$? — *$N = 2$ на $x = \frac{c^2}{g} = 0.97$ светлосних година; тамо је $\Gamma^x_{tt} = gN = 2g$, док је сопствено убрзање посматрача који тамо мирује, $\frac{g}{N}$, само $\frac g2$.*
+* Како Кречманов скалар на хоризонту зависи од масе? Упоредите масу Сунца са Стрелцем A*, $r_s = 1.27\cdot10^{10}$ m. — *На $r = r_s$ је $K = \frac{12}{r_s^4}$, сразмерно са $M^{-4}$: $1.6\cdot10^{-13}$ m⁻⁴ за $r_s = 2.95$ km и $4.6\cdot10^{-40}$ m⁻⁴ за Стрелца A*, мање за чинилац $3.4\cdot10^{26}$. Велике црне рупе имају благе хоризонте.*
+* За зрачење је $a = t^{1/2}$. Нађите $H$, $\frac{\ddot a}{a}$, скаларну кривину и $\rho$. — *$H = \frac{1}{2t}$ и $\frac{\ddot a}{a} = -\frac{1}{4t^2}$, па је $R = \frac{6}{c^2}\big(-\frac{1}{4t^2} + \frac{1}{4t^2}\big) = 0$, иако Риманов тензор није нула; $\rho = \frac{3H^2}{8\pi G} = \frac{3}{32\pi Gt^2}$.*
+* Талас са $h = 10^{-20}$ прелази преко детектора са крацима од $2.5\cdot10^9$ m. За колико се крак промени, и да ли се огледала померају у координатама из §6? — *$\Delta L = \frac12hL = 1.25\cdot10^{-11}$ m, $12.5$ пикометара. Огледала остају на сталним координатама, јер је $\Gamma^i_{tt} = 0$; мења се сопствено растојање $\sqrt{1 + h}\,L$ (`TensorExamples.wave_length`).*
+
+> 🔷 **У Lean-у**: Mathlib има Леви-Чивитину конексију Риманове метрике ([`CovariantDerivative.IsLeviCivitaConnection`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection)) са Кошуловом (Koszul) формулом ([`CovariantDerivative.IsLeviCivitaConnection.apply_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection.apply_eq)), чији је координатни облик формула за $\Gamma^\lambda_{\mu\nu}$; рачуни ове странице користе његова правила диференцирања, као што су правило производа ([`HasDerivAt.mul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/Deriv/Mul.html#HasDerivAt.mul)) и извод реалног степена ([`Real.hasDerivAt_rpow_const`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Pow/Deriv.html#Real.hasDerivAt_rpow_const)). [`TensorExamples.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/TensorExamples.lean) овог сајта проверава симболе и компоненте кривине пет примера као реалне функције. Још није у Mathlib-у: Кристофелови симболи, Риманов и Ричијев тензор конексије, геодезијске линије конексије, Лоренцове метрике, па тиме ни Ајнштајнова и Фридманова једначина као теореме о метрици. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Коваријантни извод и Риманов тензор](dg_covariant_riemann.html) (рецепт, три површи, Кориолисова сила у Њутновом простор-времену) · [Ротирајуће координате, торзија и кристали](rotating_frames_torsion_crystals.html) (Борнова метрика, Сањак, Еренфест, нилпотентна кривина таласа) · [Лоренцова геометрија](lorentzian_geometry.html) (убрзани сат и његов хоризонт) · [Шварцшилд и Кер: Ајнштајнова једначина, орбите и светлост](schwarzschild_kerr_relativity.html) (Ајнштајнова једначина, орбите, светлост, плима у ортонормираном реперу) · [Пулсари и Керове опсервабле](pulsars_kerr_observables.html) (ротација која није привид) · [ε-лопта: локална кривина, кванти и гравитација](local_curvature_quantum_gravity.html) (плиме у бројевима, запремина мале лопте) · [Експоненцијално пресликавање и K ∈ {0, −1, +1}](ehg_exponential_map_curvatures.html) (Јакобијева једначина) · [Раслојења са конексијом](bundles_connection.html) (кривина као холономија мале петље) · [Ричијев ток и Поенкареова хипотеза](perelman_poincare.html) (Ричи-равне метрике као непокретне тачке) · [Нормалне форме: дијагонална, троугаона, Жорданова](normal_forms_jordan_schur.html) (Петровљеви типови) · [Лагранжева механика: најмање дејство, симетрија и чигра](lagrangian_mechanics_inertia.html) (геодезијске линије као Ојлер–Лагранжеве једначине) · [Поља сила као кривина: орбите, фокусирање и Калуца–Клајн](force_fields_curvature_relativity.html) (силе и кривина)
+
+> 📚 **Извори**: M. Born, *Die Theorie des starren Elektrons in der Kinematik des Relativitätsprinzips*, Annalen der Physik 30 (1909), 1–56 · E. Kretschmann, *Über die prinzipielle Bestimmbarkeit der berechtigten Bezugssysteme beliebiger Relativitätstheorien*, Annalen der Physik 48 (1915), 907–942 и 943–982 · A. Friedmann, *Über die Krümmung des Raumes*, Zeitschrift für Physik 10 (1922), 377–386 · A. Einstein, W. de Sitter, *On the relation between the expansion and the mean density of the universe*, Proceedings of the National Academy of Sciences 18 (1932) · R. V. Pound, G. A. Rebka, *Apparent weight of photons*, Physical Review Letters 4 (1960), 337 · W. Rindler, *Kruskal space and the uniformly accelerated frame*, American Journal of Physics 34 (1966), 1174–1178 · B. P. Abbott et al. (LIGO Scientific Collaboration and Virgo Collaboration), *Observation of gravitational waves from a binary black hole merger*, Physical Review Letters 116 (2016), 061102 · C. W. Misner, K. S. Thorne, J. A. Wheeler, *Gravitation*, W. H. Freeman, 1973
+</script>
+
+</body>
+</html>
