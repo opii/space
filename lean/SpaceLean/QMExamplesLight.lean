@@ -326,8 +326,10 @@ theorem gamow_factor {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1) :
 /-- **§3.A, the exponent in terms of the velocity.** With `Q = μv²/2` and `b = 2Zk/Q`
 (`k = e²/4πε₀`), the prefactor `(2/ħ) √(2μQ) b` of the barrier factor is `8Zk/(ħv)`, that is
 `8Zαc/v`. -/
-theorem gamow_prefactor {μ v Z k ħ : ℝ} (hμ : 0 < μ) (hv : 0 < v) (hħ : 0 < ħ) :
-    2 / ħ * √(2 * μ * (μ * v ^ 2 / 2)) * (2 * Z * k / (μ * v ^ 2 / 2)) = 8 * Z * k / (ħ * v) := by
+theorem gamow_prefactor {μ v Z k ħ : ℝ}
+    (hμ : 0 < μ) (hv : 0 < v) (hħ : 0 < ħ) :
+    2 / ħ * √(2 * μ * (μ * v ^ 2 / 2)) * (2 * Z * k / (μ * v ^ 2 / 2))
+      = 8 * Z * k / (ħ * v) := by
   have e : 2 * μ * (μ * v ^ 2 / 2) = (μ * v) ^ 2 := by ring
   rw [e, Real.sqrt_sq (by positivity)]
   field_simp
@@ -337,7 +339,8 @@ theorem gamow_prefactor {μ v Z k ħ : ℝ} (hμ : 0 < μ) (hv : 0 < v) (hħ : 0
 `87.99` (uranium-238) differ by `55.70`, and `e^{55.70}` lies between `1.5 · 10²⁴` and
 `1.6 · 10²⁴`: this factor separates the two tunnelling probabilities. -/
 theorem gamow_orders :
-    (1.5e24 : ℝ) < Real.exp (87.99 - 32.29) ∧ Real.exp (87.99 - 32.29) < 1.6e24 := by
+    (1.5e24 : ℝ) < Real.exp (87.99 - 32.29) ∧
+      Real.exp (87.99 - 32.29) < 1.6e24 := by
   have hlo := Real.exp_one_gt_d9
   have hhi := Real.exp_one_lt_d9
   have h55 : Real.exp 55 = Real.exp 1 ^ 55 := by
@@ -1052,7 +1055,8 @@ theorem poisson_factorial_moment (s : ℝ) :
 mean `s` (`QMFock.poisson_mean`), and its variance is `s` too: `∑ (n - s)² e^{-s} sⁿ/n! = s`. The
 spread of the count is `√s`. -/
 theorem poisson_variance (s : ℝ) :
-    HasSum (fun n : ℕ => ((n : ℝ) - s) ^ 2 * (Real.exp (-s) * (s ^ n / n.factorial))) s := by
+    HasSum (fun n : ℕ =>
+      ((n : ℝ) - s) ^ 2 * (Real.exp (-s) * (s ^ n / n.factorial))) s := by
   have h2 := poisson_factorial_moment s
   have h1 := (QMFock.poisson_mean s).mul_left (1 - 2 * s)
   have h0 := (QMFock.poisson_total s).mul_left (s ^ 2)

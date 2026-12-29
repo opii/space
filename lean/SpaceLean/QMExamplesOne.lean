@@ -474,7 +474,8 @@ theorem gaussian_trial_numbers :
 `z cos z + κa sin z = 0` (that is `k cot ka = -κ`). There is one exactly when `z₀ > π/2`
 (for the existence: the intermediate value theorem on `[π/2, min(z₀, π)]`). -/
 theorem well3d_binds_iff {z₀ : ℝ} (h : 0 < z₀) :
-    (∃ z, 0 < z ∧ z < z₀ ∧ z * cos z + sin z * √(z₀ ^ 2 - z ^ 2) = 0) ↔ π / 2 < z₀ := by
+    (∃ z, 0 < z ∧ z < z₀ ∧
+      z * cos z + sin z * √(z₀ ^ 2 - z ^ 2) = 0) ↔ π / 2 < z₀ := by
   have hpi := Real.pi_pos
   constructor
   · rintro ⟨z, hz0, hzz, hz⟩
