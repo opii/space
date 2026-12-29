@@ -29,6 +29,9 @@ informal); answer in Serbian. The owner likes light, modern UI and dislikes dark
 - Renderer: marked **15.0.12** (pinned) + KaTeX **0.16.8**. `$…$` / `$$…$$` math and whole `<svg>…</svg>` blocks are
   parked before marked runs, so Markdown never touches them. Put every `$$` block on its own line(s) with a blank line
   before and after. Never use `$` for currency without checking the page still renders.
+- The text column is narrowest on a screen 1280 px wide, 648 px, because the contents panel on the right appears there
+  (766 px on a screen of 1440 px). A wider formula or code block scrolls sideways, so break a long formula into rows
+  (`\begin{gathered} … \\[4pt] … \end{gathered}`, or `aligned`) and keep code lines within 78 characters.
 - The book has two parts and a bridge between them: see "Textbook architecture" below. The home page draws every
   chapter under the anchor `#ch-<id>` (`index.html#ch-connections`); the 🧭 line of a lesson links there, and so does
   the chapter label above its title. The old parts I–VI are gone: nothing in the text says "Part IV" any more.
@@ -240,6 +243,10 @@ blockquote lines, table rows, blank lines); math **byte-identical**; `###` lette
 the original in parentheses at first mention (Риман (Riemann)); quotation marks „…“; paper/book titles stay in Latin
 script; decimal comma in prose, never inside math. Do not add or drop sentences — merge any extra explanation into an
 existing line.
+A name has **one spelling in the whole Serbian text** (unified on 2026-12-29 at the owner's word), so look for it in
+`work/sr/` before transcribing it. The forms that had wavered: Поасон, Вајл (Weyl) but Веј (Weil), Питајевски, Бријуен,
+Волис, Чебишов, Фајнман, Хоџ, Коксетер, Биркхоф, Вилант, Мопертуи, Дијамел, Дједоне, Пјизе, Детурк, Семјуел,
+Дерезињски, Маркес, Невеш, неермитски; „ван Винтер (van Winter)“ is not declined.
 
 ## Adding a page — checklist
 1. Choose the slug: lower case, words joined by `_`, no number, unique, not `index` (a lesson of a guided reading
