@@ -280,6 +280,9 @@
         { file: 'qm_statistics_open_systems.html', chapter: 'quantum', emoji: '🌡️', hue: 10,
           en: 'Quantum Statistics & Open Systems', sr: 'Квантна статистика и отворени системи',
           keys: { en: 'Density matrices · Gibbs states · Lindblad', sr: 'Матрице густине · Гибсова стања · Линдблад' } },
+        { file: 'qm_examples_tunnelling_heat_light.html', chapter: 'quantum', emoji: '📡', hue: 140,
+          en: 'Quantum Mechanics by Examples: Tunnelling, Heat, Qubits and Light', sr: 'Квантна механика кроз примере: тунеловање, топлота, кубити и светлост',
+          keys: { en: 'solved examples · neutron above a mirror · Airy function · alpha decay · Gamow · half-life · Z boson · resonance width · superconducting qubit · nuclear magnetic resonance · black-body radiation · Wien · Stefan–Boltzmann · cosmic microwave background · decoherence · T1 and T2 · shot noise · spontaneous emission · Lamb shift', sr: 'решени примери · неутрон изнад огледала · Еријева функција · алфа-распад · Гамов · време полураспада · Z бозон · ширина резонанције · суперпроводни кубит · нуклеарна магнетна резонанца · зрачење црног тела · Вин · Штефан–Болцман · космичко микроталасно позадинско зрачење · декохеренција · T1 и T2 · шум сачме · спонтана емисија · Лембов помак' } },
         // fields
         { file: 'qm_photons_qed_rg.html', chapter: 'fields', emoji: '💡', hue: 55,
           en: 'Photons, QED & Renormalization', sr: 'Фотони, QED и ренормализација',
