@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Mechanics by Examples: Atoms, Molecules and Many Bodies — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="qm_examples_atoms_many_body.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🔦 Quantum Mechanics by Examples: Atoms, Molecules and Many Bodies
+
+> 🧭 **[Quantum Mechanics](index.html#ch-quantum)** — ten computations, from the two electrons of helium to the electrons of a copper wire, each carried through to a number with its unit. Start at the [map of the book](qm_map.html).
+
+> ⚓ **Rests on**: [RP · A self-adjoint operator has an orthonormal basis of eigenvectors](normal_forms_jordan_schur.html#rp-spectral-theorem) · [RP · Two nearby mirrors of a moving projection](qm_math_toolbox.html#rp-moving-projection) · [RP · Holonomy is the enclosed curvature](mirrors_transport_lie_riemann.html#rp-holonomy-curvature) · [RP · Stationary action is the Euler–Lagrange equation](qm_math_toolbox.html#rp-euler-lagrange)
+
+With one electron Schrödinger's equation can be solved; with two it cannot, and yet the energy of helium is known to many digits. The difference is made by theorems that turn an unsolvable equation into a computable bound: a trial function, a threshold, a first-order matrix, a small parameter. Gustafson and Sigal prove these theorems. Here we go on to the numbers: for each example we name the theorem, compute, and compare with a measurement or with a second computation.
+
+## 🧰 0. Math You Will Meet Here
+* **The Rayleigh quotient** $\frac{\langle\psi, H\psi\rangle}{\langle\psi, \psi\rangle}$: never below the lowest point of the spectrum.
+* **The essential spectrum** and its lower edge $\Sigma$: the energy at which the system can fall apart ([lesson](qm_atoms_perturbation.html), §1.D).
+* **Radial integrals** $\int_0^\infty r^n e^{-pr}\,dr = \frac{n!}{p^{n+1}}$; nothing harder is integrated here.
+* **A symmetric matrix and its eigenvectors**: four states of hydrogen in an electric field.
+* **A connection and its holonomy**: the phase that a spin brings back from a slow journey.
+* **The value** $\zeta\big(\tfrac32\big) = 2.612375$ of the zeta function, taken here as given.
+
+---
+
+## 🧾 1. The Recipe
+
+### A. Four Steps
+**Step 1**: write the operator, and say what the model leaves out. **Step 2**: name the theorem that gives its spectrum, a bound for it, or its propagator. **Step 3**: put in numbers, with units. **Step 4**: check, against a measurement or against a second computation. The theorems belong to the book; the numbers, unless a sentence says otherwise, are ours.
+
+The tool of the first two examples is the **variational principle** (Thm 8.1 of the book). Let $H$ be self-adjoint and bounded below, with the essential spectrum beginning at $\Sigma$. Then for every $\psi \ne 0$ in the domain of $H$
+
+$$\inf\sigma(H) \le \frac{\langle\psi, H\psi\rangle}{\langle\psi, \psi\rangle}$$
+
+and if the quotient is below $\Sigma$ for some $\psi$, then $\inf\sigma(H)$ is an eigenvalue. The second statement is stronger than it looks: one good guess proves that a bound state exists.
+
+### B. Units
+For atoms we use **atomic units**: lengths in Bohr radii, energies in hartrees, $\hbar = m_e = e = 1$.
+
+> 📌 **Parameter Index**:
+> * $a_0 = 0.529177$ Å: the Bohr radius; $E_h = 27.2114$ eV: the hartree, twice the binding energy of hydrogen with a fixed nucleus
+> * $\mu_B = \frac{e\hbar}{2m_e} = 5.78838\cdot10^{-5}$ eV/T: the Bohr magneton
+> * $hc = 1239.84$ eV·nm: a photon of the wavelength $\lambda$ has the energy $\frac{hc}{\lambda}$
+> * $k_B = 8.61733\cdot10^{-5}$ eV/K: from energies to temperatures
+> * $\hbar = 6.58212\cdot10^{-16}$ eV·s: from energies to rates
+> * $\frac{E_h}{e a_0} = 5.14221\cdot10^{11}$ V/m: the electric field inside an atom
+
+> 💡 **Intuition**: the last line tells you in advance which laboratory fields are small. To an atom, ten million volts per metre are two hundred-thousandths of the field in which its electron lives.
+
+## 🎈 2. Two Electrons
+
+### A. Example 1: Helium in Four Steps
+**Problem**: how much energy does it take to remove both electrons from helium? With the nucleus held fixed at the origin, and with spin left out,
+
+$$H = -\frac12\Delta_1 - \frac12\Delta_2 - \frac{Z}{r_1} - \frac{Z}{r_2} + \frac{1}{\lvert x_1 - x_2\rvert}, \qquad Z = 2$$
+
+The theorem of Hunziker, van Winter and Zhislin (Thm 10.2; [lesson](qm_atoms_perturbation.html), §1.D) places the edge of the continuum at the energy of the ion that stays when one electron leaves: $\Sigma = -\frac{Z^2}{2} = -2$ hartree, the ground state of the ion He⁺. Now four steps towards the answer.
+
+**Step one: no repulsion.** Each electron has the energy $-\frac{Z^2}{2}$, together $-4$ hartree, or $-108.85$ eV.
+
+**Step two: first order.** Keep the function $e^{-2r_1 - 2r_2}$ and add the mean of the repulsion, $\frac58 Z = \frac54$: the energy is $-2.75$ hartree, $-74.83$ eV.
+
+**Step three: one exponent.** Let the exponent be free. For $e^{-\zeta(r_1 + r_2)}$
+
+$$E(\zeta) = \zeta^2 - 2Z\zeta + \frac58\zeta \;\ge\; -\Big(Z - \frac{5}{16}\Big)^2$$
+
+with equality at $\zeta = Z - \frac{5}{16}$. For helium $\zeta = \frac{27}{16}$ and $E = -\big(\frac{27}{16}\big)^2 = -2.84766$ hartree, $-77.49$ eV (`QMExamplesAtoms.one_exponent_min`).
+
+> 💡 **Intuition**: the best exponent is not $2$ but $1.69$. Each electron hides $\frac{5}{16}$ of a unit of the nuclear charge from the other (screening).
+
+**Step four: two exponents.** Let one electron sit closer to the nucleus than the other, and, since they are identical, symmetrize:
+
+$$\psi = e^{-ar_1 - br_2} + e^{-br_1 - ar_2}$$
+
+At $a = 2.183$, $b = 1.189$ the formula of §2.B gives $-2.87566$ hartree, $-78.25$ eV.
+
+**The measurement.** The two ionization energies of helium are $24.587389$ eV and $54.417766$ eV. Their sum is $79.005155$ eV, so the measured energy is $-2.90339$ hartree, below all our bounds, as it must be, and above $-4$ (`QMExamplesAtoms.helium_ladder`). All bounds from the second step on lie below $\Sigma = -2$, so each of them proves that the helium atom exists.
+
+> 💡 **Worked example**: measure progress from the threshold. The second electron is bound by $24.5874$ eV $= 0.9036$ hartree. First order finds $83.0\,\%$ of it, one exponent $93.8\,\%$, two exponents $96.9\,\%$. **Sanity check**: at the minimum the virial theorem must hold, the kinetic energy being $-E$; the script finds the kinetic energy $2.8757$.
+
+The missing three per cent lie in the way the electrons avoid each other, which a function without the distance $\lvert x_1 - x_2\rvert$ describes badly. The exact ground energy of our model is $-2.903724$ hartree, and the measured atom differs from it in the fourth decimal, because its nucleus moves and its electrons are slightly relativistic.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Variational staircases: helium and the ion H<tspan dy="-5.9" font-size="10.1">−</tspan><tspan dy="5.9"></tspan></text>
+  <rect x="14.0" y="48.0" width="126.0" height="230.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <text x="77.0" y="64.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">helium</text>
+  <rect x="22.00" y="78.00" width="110.00" height="19.39" fill="#fbbf24" fill-opacity="0.1"/>
+  <text x="128.0" y="91.4" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="9" text-anchor="end">continuum</text>
+  <path d="M 22.00 97.39 L 132.00 97.39" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <text x="26.0" y="110.4" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">−2 threshold</text>
+  <path d="M 26.00 252.49 L 66.00 252.49" fill="none" stroke="#94a3b8" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 26.00 155.55 L 66.00 155.55" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 26.00 163.12 L 66.00 163.12" fill="none" stroke="#a855f7" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 26.00 165.30 L 66.00 165.30" fill="none" stroke="#f472b6" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 26.00 167.45 L 66.00 167.45" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="26.0" y="245.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10">−4 no repulsion</text>
+  <rect x="158.0" y="48.0" width="184.0" height="230.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <text x="250.0" y="64.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">helium, magnified</text>
+  <path d="M 68.00 153.22 L 158.00 78.00" fill="none" stroke="#94a3b8" stroke-width="0.7" stroke-linecap="round" stroke-dasharray="2 3" stroke-opacity="0.8"/>
+  <path d="M 68.00 169.51 L 158.00 268.00" fill="none" stroke="#94a3b8" stroke-width="0.7" stroke-linecap="round" stroke-dasharray="2 3" stroke-opacity="0.8"/>
+  <path d="M 166.00 105.14 L 206.00 105.14" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="213.0" y="109.1" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10">−2.7500  first order</text>
+  <path d="M 166.00 193.50 L 206.00 193.50" fill="none" stroke="#a855f7" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="213.0" y="197.5" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10">−2.8477  one exponent</text>
+  <path d="M 166.00 218.84 L 206.00 218.84" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="213.0" y="222.8" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10">−2.8757  two exponents</text>
+  <path d="M 166.00 243.92 L 206.00 243.92" fill="none" stroke="#e2e8f0" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="213.0" y="247.9" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10">−2.9034  measured</text>
+  <rect x="360.0" y="48.0" width="166.0" height="230.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <text x="443.0" y="64.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">the ion H<tspan dy="-4.6" font-size="7.9">−</tspan><tspan dy="4.6"></tspan></text>
+  <rect x="368.00" y="78.00" width="150.00" height="98.90" fill="#fbbf24" fill-opacity="0.1"/>
+  <path d="M 368.00 176.90 L 518.00 176.90" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <text x="401.0" y="189.9" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">−0.5000  threshold</text>
+  <text x="514.0" y="91.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="9" text-anchor="end">continuum</text>
+  <path d="M 368.00 105.74 L 396.00 105.74" fill="none" stroke="#a855f7" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="401.0" y="109.7" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10">−0.4727  one exponent</text>
+  <path d="M 368.00 211.53 L 396.00 211.53" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="401.0" y="215.5" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10">−0.5133  two exponents</text>
+  <path d="M 368.00 249.04 L 396.00 249.04" fill="none" stroke="#e2e8f0" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="401.0" y="253.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10">−0.5277  measured</text>
+  <text x="270.0" y="302.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">energies in hartrees; dashed gold: the threshold of the continuum (HVZ)</text>
+</svg>
+</div>
+
+### B. The Integrals, and One Closed Formula
+Everything above comes from three integrals of the orbitals $e^{-pr}$, $e^{-qr}$, and one repulsion integral:
+
+$$\begin{gathered} \int e^{-(p+q)r}\,d^3x = \frac{8\pi}{(p+q)^3}, \qquad \int \frac{e^{-(p+q)r}}{r}\,d^3x = \frac{4\pi}{(p+q)^2}, \\[4pt] \frac12\int \nabla e^{-pr}\cdot\nabla e^{-qr}\,d^3x = \frac{pq}{2}\cdot\frac{8\pi}{(p+q)^3} \\[4pt] \iint \frac{e^{-2pr_1}\,e^{-2qr_2}}{\lvert x_1 - x_2\rvert}\,d^3x_1\,d^3x_2 = \frac{\pi^2\,(p^2 + 3pq + q^2)}{p^2q^2(p+q)^3} \end{gathered}$$
+
+The first two are moments of an exponential (`QMExamplesAtoms.slater_integrals`), the third is $\frac{pq}{2}$ times the first (`QMExamplesAtoms.orbital_gradient`). The last uses Newton's theorem: a spherical shell acts outside itself as if its charge were at the centre, and inside itself it only adds a constant. So the potential of one cloud is elementary (`QMExamplesAtoms.cloud_potential`), and its mean over the other cloud is again a sum of moments (`QMExamplesAtoms.repulsion_integral`).
+
+Put together, the energy of the symmetric function of step four is, for every nuclear charge $Z$,
+
+$$\begin{gathered} E(a, b) = \frac{D + S\,X}{1 + S}, \qquad S = \frac{64\,a^3b^3}{(a+b)^6}, \qquad X = ab - Z(a+b) + \frac{5}{16}(a+b) \\[4pt] D = \frac{a^2 + b^2}{2} - Z(a+b) + \frac{ab\,(a^2 + 3ab + b^2)}{(a+b)^3} \end{gathered}$$
+
+> 📌 **Parameter Index**:
+> * $D$: the energy of one product $e^{-ar_1 - br_2}$: kinetic energy, attraction, repulsion
+> * $S \le 1$: the overlap of the product with its swap, equal to $1$ for $a = b$ (`QMExamplesAtoms.overlap_le_one`)
+> * $X$: the exchange energy, per unit of overlap
+
+That this really is the Rayleigh quotient assembled from the integrals is `QMExamplesAtoms.twoExp_rayleigh`. **Sanity check**: for $a = b = \zeta$ we have $S = 1$, and the formula returns the parabola $\zeta^2 - 2Z\zeta + \frac58\zeta$ of step three (`QMExamplesAtoms.twoExp_diag`).
+
+### C. Example 2: The Ion H⁻, Where the Guess Decides Existence
+**Problem**: can a proton hold two electrons? Zhislin's theorem (Thm 10.3; [lesson](qm_atoms_perturbation.html), §1.E) promises bound states when $N < Z + 1$. Here $N = 2$ and $Z = 1$, so it is silent. We need a trial function whose energy is below the threshold $\Sigma = -\frac12$.
+
+**One exponent fails.** The minimum is $-\big(\frac{11}{16}\big)^2 = -0.47266$, *above* the threshold (`QMExamplesAtoms.hydride_one_exponent`). This says only that the guess was poor.
+
+**Two exponents succeed.** With Chandrasekhar's values of 1944, $a = 1.03925$ and $b = 0.28309$,
+
+$$E(a, b) = -0.51330 < -\frac12 = \Sigma$$
+
+so by the variational principle the ion H⁻ has a bound state (`QMExamplesAtoms.hydride_two_exponents`). It is in fact the only one below the threshold ([lesson](qm_many_body_hvz.html), §8).
+
+> 💡 **Intuition**: look at the exponents. One electron stays at the mean distance $1.44\,a_0$, almost as in hydrogen; the other wanders at $5.30\,a_0$. A function that insists on two equal orbitals cannot describe such a couple.
+
+**The number.** The binding is $0.0133$ hartree, $0.362$ eV. The measured electron affinity of hydrogen is $0.754195$ eV, so we have found $48\,\%$ of it (`QMExamplesAtoms.hydride_binding`): enough for existence, poor as a prediction. The measured value fixes the longest wavelength of light that can tear the electron away,
+
+$$\lambda = \frac{hc}{0.754195\ \text{eV}} = 1644\ \text{nm}$$
+
+**Sanity check**: this is in the infrared, so all visible light can be absorbed by H⁻. Wildt proposed in 1939 that this weakly bound ion makes the atmosphere of the Sun opaque; the surface we see is the depth from which H⁻ lets the light escape.
+
+## 🧲 3. An Atom in a Field
+
+### A. Example 3: Reading a Magnetic Field from a Spectral Line
+**Problem**: by how much does a magnetic field shift a spectral line? In a uniform field $B$ along the third axis, and without spin, the perturbation of an atom with one electron is (§11.2 of the book; [lesson](qm_atoms_perturbation.html), §2.E)
+
+$$W = \frac{\mu_B}{\hbar}\,B\,L_3 + \frac{e^2B^2}{8m_e}\,(x_1^2 + x_2^2)$$
+
+The first term moves a state with $L_3 = \hbar m$ by $\mu_B B\,m$. One tesla is worth $\frac{\mu_B}{h} = 13.9962$ GHz, or $0.67171$ K on the scale of temperature (`QMExamplesAtoms.zeeman_units`). A line between two states without spin splits into three, and its wavelength moves by
+
+$$\Delta\lambda = \frac{\lambda^2\,\mu_B B}{hc}$$
+
+to first order (the exact shift is `QMExamplesAtoms.zeeman_wavelength`).
+
+> 💡 **Worked example**: in 1908 Hale found split lines in the light of sunspots and estimated fields of $2600$ to $2900$ gauss, about $0.3$ T. For a line at $500$ nm the shift is $0.011672$ nm per tesla, so at $0.3$ T it is $0.0035$ nm (`QMExamplesAtoms.zeeman_wavelength_number`). To see it, a spectrograph must separate one part in $143\,000$. **Sanity check**: modern measurements of the dark centres of spots give $0.2$ to $0.4$ T.
+
+**When is the quadratic term important?** For the ground state of hydrogen $\langle r^2\rangle = 3a_0^2$, and the quadratic shift is $\frac{e^2a_0^2}{4m_e}B^2 = 1.23\cdot10^{-10}\ \text{eV/T}^2\cdot B^2$. It would equal the size $\mu_BB$ of the linear one at
+
+$$B = \frac{2\hbar}{e\,a_0^2} = 4.70\cdot10^5\ \text{T}$$
+
+(`QMExamplesAtoms.critical_field`, `QMExamplesAtoms.critical_field_number`). At $10$ T the ratio of the two is $2.1\cdot10^{-5}$, and first-order theory is safe.
+
+### B. Example 4: Stark's Matrix with Two Nonzero Numbers
+**Problem**: what does an electric field $\mathcal{E}$ along the third axis do to the level $n = 2$ of hydrogen? The perturbation is $W = e\mathcal{E}z$, and the level holds four states (spin apart): $\psi_{200}$, $\psi_{210}$, $\psi_{211}$, $\psi_{21,-1}$. The book treats the splitting of a degenerate level by the Feshbach–Schur map (§11.1; [lesson](qm_atoms_perturbation.html), §2.C–D): to first order one diagonalizes $W$ inside the level.
+
+Almost all sixteen entries vanish. The function $z$ is odd, so it connects only states of opposite parity; it is invariant under rotations about the axis, so it connects only states with the same $m$. What is left is one number,
+
+$$\langle\psi_{200}, z\,\psi_{210}\rangle = \frac{1}{24}\int_0^\infty (2r^4 - r^5)\,e^{-r}\,dr\cdot a_0 = \frac{48 - 120}{24}\,a_0 = -3a_0$$
+
+(`QMExamplesAtoms.stark_radial`). By [RP](normal_forms_jordan_schur.html#rp-spectral-theorem) the symmetric matrix has an orthonormal basis of eigenvectors, and here they can be guessed (`QMExamplesAtoms.stark_levels`):
+
+$$\frac{\psi_{200} \mp \psi_{210}}{\sqrt2}: \quad \Delta E = \pm3\,e\,a_0\,\mathcal{E}, \qquad\qquad \psi_{21,\pm1}: \quad \Delta E = 0$$
+
+> 💡 **Intuition**: the shift is linear in the field, as if the atom had a permanent dipole. It has one because $2s$ and $2p$ have the same energy: a mixture of the two, with its charge pushed to one side, costs nothing, and the field merely chooses between the two sides.
+
+In the field $10^7$ V/m the shift is $1.5875$ meV, or $384$ GHz (`QMExamplesAtoms.stark_numbers`). **Sanity check**: it is tiny beside the distance to the next level, $E_3 - E_2 = 1.89$ eV, so first order is reasonable; and it is $35$ times the fine-structure interval of the state $2p$ ([lesson](spin_orbit_coupling.html), §4), so we were allowed to ignore spin.
+
+**The ground state** has no partner. Its first-order shift is zero by parity, and the second order is $\Delta E = -\frac12\alpha\,\mathcal{E}^2$, a sum over all excited states and the continuum. The sum can be avoided. In atomic units the function $g(r)\cos\theta$ with $g = \big(r + \frac{r^2}{2}\big)e^{-r}$ solves
+
+$$(H_0 - E_1)\,g\cos\theta = z\,e^{-r}$$
+
+which is a check by two differentiations (`QMExamplesAtoms.dalgarno_lewis`; the method is that of Dalgarno and Lewis). One more radial integral then gives
+
+$$\Delta E = -\frac13\Big(\langle r^2\rangle + \frac12\langle r^3\rangle\Big)\mathcal{E}^2 = -\frac94\,\mathcal{E}^2, \qquad \alpha = \frac92\,a_0^3 = 0.667\ \text{Å}^3$$
+
+(`QMExamplesAtoms.polarizability`). At $10^7$ V/m this is $-2.315\cdot10^{-8}$ eV, almost seventy thousand times less than the shift of the level $n = 2$.
+
+**What the theorem does not cover.** Theorem 11.2 needs an isolated eigenvalue and a perturbation controlled by $H_0$. The potential $e\mathcal{E}z$ is unbounded below, and far away on one side it always wins: the electron can tunnel out, the continuum fills the whole line, and the eigenvalues turn into resonances (the book mentions this in §17.1). Our numbers are the first terms of an expansion, and they describe where the resonances sit.
+
+### C. Example 5: The Width of a Line
+**Problem**: how sharp is the first line of hydrogen? The state $2p$ decays to $1s$ and emits the photon Lyman $\alpha$, of $10.1988$ eV. The golden rule ([lesson](qm_atoms_perturbation.html), §2.F) gives a decaying state a complex energy $E - \frac{i\Gamma}{2}$ and the survival probability $e^{-\Gamma t/\hbar}$. We take the tabulated rate, $A = 6.2648\cdot10^8$ per second, and ask what it means:
+
+$$\tau = \frac1A = 1.596\ \text{ns}, \qquad \Gamma = \frac{\hbar}{\tau} = 4.124\cdot10^{-7}\ \text{eV}, \qquad \frac{\Gamma}{h} = 99.7\ \text{MHz}$$
+
+(`QMExamplesAtoms.width_lifetime`). The line has the shape of Lorentz, $\frac{(\Gamma/2)^2}{x^2 + (\Gamma/2)^2}$ at the distance $x$ from its centre, and $\Gamma$ is exactly its full width at half height (`QMExamplesAtoms.lorentzian_half_width`).
+
+> 💡 **Intuition**: a state that lives for a time $\tau$ is a note that lasts for a time $\tau$, and a short note has no exact pitch. This is Fourier's uncertainty ([lesson](fourier_series_transform.html)), not a defect of the instrument.
+
+**Sanity check**: the width is $4.04\cdot10^{-8}$ of the energy, so the level is well defined. The fine-structure interval of $2p$ is $110$ widths, and even the Lamb shift, $1057.8$ MHz, is $10.6$ widths: both can be seen, the second only with care.
+
+The other end of the spectrum is a threshold. A photon can free the electron only if $\hbar\omega > 13.598435$ eV, the measured ionization energy, that is for wavelengths below $91.175$ nm (`QMExamplesAtoms.lyman_limit`). **Sanity check**: Rydberg's formula with the reduced mass gives $91.176$ nm; the small rest is mostly relativity.
+
+## 🎻 4. A Molecule and a Slow Field
+
+### A. Example 6: HCl, One Small Parameter and Three Scales of Energy
+**Problem**: from the infrared spectrum of hydrogen chloride, find the length of the molecule, and test the approximation behind the answer. Born and Oppenheimer clamp the nuclei, solve for the electrons, and let the nuclei move in the electronic energy as in a potential (§12.1–12.2, Thm 12.1; [lesson](qm_born_oppenheimer_berry.html), §3.D). Near the minimum, at the distance $r$, this gives a rotor and an oscillator with the reduced mass $\mu$:
+
+$$E = \hbar\omega\Big(v + \frac12\Big) + hcB\,J(J+1), \qquad B = \frac{h}{8\pi^2c\,\mu\,r^2}$$
+
+For the isotope of chlorine of mass $35$ the reduced mass is $\mu = 0.97959$ unified mass units (`QMExamplesAtoms.hcl_reduced_mass`), and the measured constants are $B = 10.59341$ and $\frac{\omega}{2\pi c} = 2990.946$ per centimetre.
+
+**The bond.** Solving for $r$ gives $r = 1.27455$ Å $= 2.4086\,a_0$ (`QMExamplesAtoms.hcl_bond`): a length of a tenth of a nanometre, read from the spacing of spectral lines.
+
+**The scales.** The small parameter ([lesson](many_particle_born_oppenheimer.html), §3.C) is the fourth root of the ratio of masses,
+
+$$\varepsilon = \Big(\frac{m_e}{\mu}\Big)^{1/4} = 0.15383, \qquad \varepsilon^2E_h = 0.644\ \text{eV}, \qquad \varepsilon^4E_h = 15.2\ \text{meV}$$
+
+(`QMExamplesAtoms.hcl_epsilon`). Vibrations live on the second scale, rotations on the third:
+
+$$\begin{gathered} \hbar\omega = \varepsilon^2\sqrt{k}\;E_h = 0.37083\ \text{eV}, \qquad k = 0.3316 \\[4pt] 2hcB = \varepsilon^4\Big(\frac{a_0}{r}\Big)^2E_h = 2.627\ \text{meV}, \qquad \Big(\frac{a_0}{r}\Big)^2 = 0.172 \end{gathered}$$
+
+The stiffness $k$ of the bond, in atomic units, is read from the measured frequency, so the first line is not a prediction. What it shows is that $k$ is a number of the order of one, as the approximation assumes; the second line is an identity (`QMExamplesAtoms.hcl_rotation_scale`). The vibrational quantum is $141$ times the rotational one (`QMExamplesAtoms.hcl_quanta`), and that is why each vibrational line carries a comb of rotational ones.
+
+**Sanity check: change the nucleus, keep the curve.** Heavy hydrogen has the same charge, so the electronic energy is the same function of $r$; only $\mu$ changes, and the ratio of its old value to the new one is $0.51438$. The rotational constant must change by this factor and the frequency by its square root (`Molecule.isotope`). For DCl this predicts $B = 5.4490$ and $\frac{\omega}{2\pi c} = 2145.1$ per centimetre (`QMExamplesAtoms.isotope_dcl`). The measured values are $5.4488$ and $2145.2$.
+
+> 💡 **Intuition**: the agreement to four digits is the real test of Born and Oppenheimer. Two molecules with different masses vibrate and rotate in one and the same potential, made by electrons that never noticed the mass of the nucleus.
+
+### B. Example 7: A Spin on a Cone, Berry's Phase and Its Error
+**Problem**: a neutron sits in a field of constant size whose direction $n(t)$ goes once round a cone of the half-angle $\theta$, with the angular velocity $\Omega$. What phase does its spin bring back, and how slow is slow? The operator is
+
+$$H(t) = \frac{\hbar\omega_L}{2}\;n(t)\cdot\sigma$$
+
+with the Larmor frequency $\omega_L$. The magnetic moment of the neutron points against its spin, hence the plus sign: the state along the field is the upper one, with the energy $+\frac{\hbar\omega_L}{2}$.
+
+By the adiabatic theorem (§12.5; [lesson](qm_born_oppenheimer_berry.html), §6.B) a spin that starts along the field follows it. The generator of this transport is the commutator $[\dot P, P]$ of the moving projection, by [RP](qm_math_toolbox.html#rp-moving-projection). Besides the dynamical phase $-\frac{\omega_LT}{2}$, the state gains after one lap the phase of Berry (§12.6),
+
+$$\gamma = -\pi(1 - \cos\theta) = -\frac12 A, \qquad A = 2\pi(1 - \cos\theta)$$
+
+where $A$ is the solid angle of the cone: the area that the direction encloses on the unit sphere. A tangent vector carried round the same circle turns by the whole area, by [RP](mirrors_transport_lie_riemann.html#rp-holonomy-curvature); a spinor turns by half. For $\theta = 60°$ we have $A = \pi$ and $\gamma = -\frac\pi2$; on the equator $\gamma = -\pi$, a change of sign (`QMExamplesAtoms.cone_phase`).
+
+**The exact answer.** In the frame that turns with the field the operator is constant. In units of $\omega_L$, with $x = \frac{\Omega}{\omega_L}$, the spin sees the field $(\sin\theta, 0, \cos\theta - x)$ (`QMExamplesAtoms.effective_field`), and the state that returns to itself has the phase
+
+$$\pi - \frac{\pi}{x}\sqrt{1 - 2x\cos\theta + x^2} = -\frac{\pi}{x} + \pi(1 + \cos\theta) - \delta, \qquad 0 \le \delta \le \frac{\pi x\sin^2\theta}{2(1 - x\cos\theta)}$$
+
+The first term is the dynamical phase, the second is Berry's up to a full turn, and $\delta$ is the price of finite speed (`QMExamplesAtoms.lap_phase`).
+
+> 💡 **Worked example**: take our own choice of numbers, a field of $1$ mT that goes round the cone of $60°$ in $1$ ms. The neutron has $\frac{\omega_L}{2\pi} = 29.16$ kHz, so $x = 0.0343$: the spin turns twenty-nine times while the field turns once. The dynamical phase has the size $91.62$ rad, Berry's phase is $-1.571$ rad, and the error is $\delta = 0.0411$ rad, $2.6\,\%$ of it (`QMExamplesAtoms.neutron_numbers`). **Sanity check**: the bound allows $0.0411$ too; and $\delta$ shrinks in proportion to $x$, while Berry's phase does not depend on the speed at all.
+
+Experiments with neutrons did see it: Bitter and Dubbers in 1987, with a beam in a twisted field, and Richardson and others in 1988, with stored ultracold neutrons.
+
+## ❄️ 5. Many Bosons
+
+### A. Example 8: Condensation in Helium and in a Thin Gas
+**Problem**: at which temperature does an ideal gas of bosons begin to pile up in its lowest state? In the volume limit the excited states can hold only a bounded density of particles, $\zeta\big(\frac32\big)\lambda^{-3}$, where $\lambda = \frac{h}{\sqrt{2\pi mk_BT}}$ is the thermal wavelength. When the density $n$ exceeds it, the rest must go to the ground state (§20.7.1 of the book; [lesson](qm_mean_field_fock.html), §2.I). Hence
+
+$$T_c = \frac{2\pi\hbar^2}{mk_B}\Big(\frac{n}{\zeta(3/2)}\Big)^{2/3}, \qquad \frac{n_0}{n} = 1 - \Big(\frac{T}{T_c}\Big)^{3/2} \quad (T \le T_c)$$
+
+(`QMFock.critical_temperature`, `QMFock.condensate_fraction`). At half the critical temperature the condensed fraction is $0.6464$ (`QMExamplesAtoms.condensed_half`).
+
+> 💡 **Intuition**: at $T_c$ the thermal wavelength is $\zeta\big(\frac32\big)^{1/3} = 1.377$ mean distances between the atoms, whatever the gas (`QMExamplesAtoms.thermal_wavelength_ratio`). Condensation begins when the waves of neighbouring atoms overlap.
+
+**Liquid helium.** With $145$ kg/m³ there are $2.1816\cdot10^{28}$ atoms per cubic metre, and $T_c = 3.134$ K (`QMExamplesAtoms.helium_tc`). London made this estimate in 1938, about $3.1$ K, and compared it with the temperature at which helium becomes superfluid, measured as $2.1768$ K. The ideal value is $1.44$ times too high. For a liquid, whose atoms touch, this is a strong hint, not a derivation: the formula contains no interaction, and the book makes the same reservation.
+
+**A thin gas.** For rubidium of mass $87$ at $10^{20}$ atoms per cubic metre, a density of our choice, $T_c = 398.3$ nK (`QMExamplesAtoms.rubidium_tc`), with the thermal wavelength $0.2967$ μm. **Sanity check**: since $T_c \propto \frac{n^{2/3}}{m}$ (`QMExamplesAtoms.tc_scaling`), the ratio of the two temperatures must be $3.624\cdot10^5$ from the densities times $21.71$ from the masses, together $7.87\cdot10^6$; and $3.134$ K divided by $398.3$ nK is that number. Condensates of dilute gases, first made with rubidium in 1995, are usually held in traps, where the density is not uniform and the formula is a different one, so we do not compare.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Bose–Einstein condensation of the ideal gas</text>
+  <rect x="18.0" y="50.0" width="250.0" height="234.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <text x="144.0" y="68.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">condensed fraction n<tspan dy="3.1" font-size="7.9">0</tspan><tspan dy="-3.1">/n</tspan></text>
+  <path d="M 52.00 244.00 L 256.00 244.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 52.00 244.00 L 52.00 74.40" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 52.00 244.00 L 52.00 248.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="52.0" y="260.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0</text>
+  <path d="M 130.46 244.00 L 130.46 248.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="130.5" y="260.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0.5</text>
+  <path d="M 208.92 244.00 L 208.92 248.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="208.9" y="260.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">1</text>
+  <path d="M 48.00 164.00 L 52.00 164.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="45.0" y="168.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0.5</text>
+  <path d="M 48.00 84.00 L 52.00 84.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="45.0" y="88.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1</text>
+  <text x="256.0" y="274.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">T / T<tspan dy="2.9" font-size="7.6">c</tspan><tspan dy="-2.9"></tspan></text>
+  <path d="M 208.92 244.00 L 208.92 84.00" fill="none" stroke="#94a3b8" stroke-width="0.6" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.7"/>
+  <path d="M 52.00 84.00 L 52.78 84.06 L 53.57 84.16 L 54.35 84.29 L 55.14 84.45 L 55.92 84.63 L 56.71 84.83 L 57.49 85.05 L 58.28 85.28 L 59.06 85.53 L 59.85 85.79 L 60.63 86.06 L 61.42 86.35 L 62.20 86.65 L 62.98 86.96 L 63.77 87.29 L 64.55 87.62 L 65.34 87.97 L 66.12 88.32 L 66.91 88.68 L 67.69 89.06 L 68.48 89.44 L 69.26 89.84 L 70.05 90.24 L 70.83 90.65 L 71.62 91.07 L 72.40 91.50 L 73.18 91.94 L 73.97 92.38 L 74.75 92.83 L 75.54 93.30 L 76.32 93.76 L 77.11 94.24 L 77.89 94.72 L 78.68 95.21 L 79.46 95.71 L 80.25 96.22 L 81.03 96.73 L 81.82 97.25 L 82.60 97.78 L 83.38 98.31 L 84.17 98.85 L 84.95 99.40 L 85.74 99.95 L 86.52 100.51 L 87.31 101.08 L 88.09 101.65 L 88.88 102.23 L 89.66 102.81 L 90.45 103.40 L 91.23 104.00 L 92.02 104.60 L 92.80 105.21 L 93.58 105.83 L 94.37 106.45 L 95.15 107.07 L 95.94 107.71 L 96.72 108.34 L 97.51 108.99 L 98.29 109.64 L 99.08 110.29 L 99.86 110.95 L 100.65 111.62 L 101.43 112.29 L 102.22 112.96 L 103.00 113.64 L 103.78 114.33 L 104.57 115.02 L 105.35 115.72 L 106.14 116.42 L 106.92 117.13 L 107.71 117.84 L 108.49 118.56 L 109.28 119.28 L 110.06 120.01 L 110.85 120.74 L 111.63 121.48 L 112.42 122.22 L 113.20 122.97 L 113.98 123.72 L 114.77 124.48 L 115.55 125.24 L 116.34 126.00 L 117.12 126.78 L 117.91 127.55 L 118.69 128.33 L 119.48 129.12 L 120.26 129.90 L 121.05 130.70 L 121.83 131.50 L 122.62 132.30 L 123.40 133.11 L 124.18 133.92 L 124.97 134.73 L 125.75 135.55 L 126.54 136.38 L 127.32 137.21 L 128.11 138.04 L 128.89 138.88 L 129.68 139.72 L 130.46 140.57 L 131.25 141.42 L 132.03 142.27 L 132.82 143.13 L 133.60 144.00 L 134.38 144.86 L 135.17 145.74 L 135.95 146.61 L 136.74 147.49 L 137.52 148.37 L 138.31 149.26 L 139.09 150.15 L 139.88 151.05 L 140.66 151.95 L 141.45 152.85 L 142.23 153.76 L 143.02 154.67 L 143.80 155.59 L 144.58 156.51 L 145.37 157.43 L 146.15 158.36 L 146.94 159.29 L 147.72 160.23 L 148.51 161.17 L 149.29 162.11 L 150.08 163.06 L 150.86 164.01 L 151.65 164.96 L 152.43 165.92 L 153.22 166.88 L 154.00 167.85 L 154.78 168.82 L 155.57 169.79 L 156.35 170.77 L 157.14 171.75 L 157.92 172.73 L 158.71 173.72 L 159.49 174.71 L 160.28 175.71 L 161.06 176.70 L 161.85 177.71 L 162.63 178.71 L 163.42 179.72 L 164.20 180.73 L 164.98 181.75 L 165.77 182.77 L 166.55 183.79 L 167.34 184.82 L 168.12 185.85 L 168.91 186.89 L 169.69 187.92 L 170.48 188.96 L 171.26 190.01 L 172.05 191.06 L 172.83 192.11 L 173.62 193.16 L 174.40 194.22 L 175.18 195.28 L 175.97 196.35 L 176.75 197.42 L 177.54 198.49 L 178.32 199.56 L 179.11 200.64 L 179.89 201.72 L 180.68 202.81 L 181.46 203.89 L 182.25 204.99 L 183.03 206.08 L 183.82 207.18 L 184.60 208.28 L 185.38 209.39 L 186.17 210.49 L 186.95 211.60 L 187.74 212.72 L 188.52 213.84 L 189.31 214.96 L 190.09 216.08 L 190.88 217.21 L 191.66 218.34 L 192.45 219.47 L 193.23 220.61 L 194.02 221.75 L 194.80 222.89 L 195.58 224.04 L 196.37 225.19 L 197.15 226.34 L 197.94 227.50 L 198.72 228.66 L 199.51 229.82 L 200.29 230.98 L 201.08 232.15 L 201.86 233.32 L 202.65 234.50 L 203.43 235.67 L 204.22 236.85 L 205.00 238.04 L 205.78 239.22 L 206.57 240.41 L 207.35 241.61 L 208.14 242.80 L 208.92 244.00 L 209.71 244.00 L 210.49 244.00 L 211.28 244.00 L 212.06 244.00 L 212.85 244.00 L 213.63 244.00 L 214.42 244.00 L 215.20 244.00 L 215.98 244.00 L 216.77 244.00 L 217.55 244.00 L 218.34 244.00 L 219.12 244.00 L 219.91 244.00 L 220.69 244.00 L 221.48 244.00 L 222.26 244.00 L 223.05 244.00 L 223.83 244.00 L 224.62 244.00 L 225.40 244.00 L 226.18 244.00 L 226.97 244.00 L 227.75 244.00 L 228.54 244.00 L 229.32 244.00 L 230.11 244.00 L 230.89 244.00 L 231.68 244.00 L 232.46 244.00 L 233.25 244.00 L 234.03 244.00 L 234.82 244.00 L 235.60 244.00 L 236.38 244.00 L 237.17 244.00 L 237.95 244.00 L 238.74 244.00 L 239.52 244.00 L 240.31 244.00 L 241.09 244.00 L 241.88 244.00 L 242.66 244.00 L 243.45 244.00 L 244.23 244.00 L 245.02 244.00 L 245.80 244.00 L 246.58 244.00 L 247.37 244.00 L 248.15 244.00 L 248.94 244.00 L 249.72 244.00 L 250.51 244.00 L 251.29 244.00 L 252.08 244.00 L 252.86 244.00 L 253.65 244.00 L 254.43 244.00 L 255.22 244.00 L 256.00 244.00" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 160.98 244.00 L 160.98 176.60" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="4 3"/>
+  <circle cx="160.98" cy="176.60" r="3.4" fill="#f472b6"/>
+  <text x="152.0" y="216.8" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">He-4:  0.69 T<tspan dy="2.9" font-size="7.6">c</tspan><tspan dy="-2.9"></tspan></text>
+  <circle cx="130.46" cy="140.57" r="3.8" fill="#fbbf24"/>
+  <text x="139.5" y="135.6" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5">T<tspan dy="2.9" font-size="7.6">c</tspan><tspan dy="-2.9">/2:  0.646</tspan></text>
+  <rect x="290.0" y="50.0" width="232.0" height="234.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <text x="407.0" y="68.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">T<tspan dy="3.1" font-size="7.9">c</tspan><tspan dy="-3.1"> against the density</tspan></text>
+  <path d="M 330.00 244.00 L 508.00 244.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 330.00 244.00 L 330.00 84.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 330.00 244.00 L 330.00 248.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="330.0" y="260.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">10<tspan dy="-4.2" font-size="7.2">18</tspan><tspan dy="4.2"></tspan></text>
+  <path d="M 389.33 244.00 L 389.33 248.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="389.3" y="260.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">10<tspan dy="-4.2" font-size="7.2">22</tspan><tspan dy="4.2"></tspan></text>
+  <path d="M 448.67 244.00 L 448.67 248.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="448.7" y="260.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">10<tspan dy="-4.2" font-size="7.2">26</tspan><tspan dy="4.2"></tspan></text>
+  <path d="M 508.00 244.00 L 508.00 248.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="508.0" y="260.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">10<tspan dy="-4.2" font-size="7.2">30</tspan><tspan dy="4.2"></tspan></text>
+  <path d="M 326.00 213.52 L 330.00 213.52" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 330.00 213.52 L 508.00 213.52" fill="none" stroke="#94a3b8" stroke-width="0.4" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="323.0" y="217.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1 μK</text>
+  <path d="M 326.00 167.81 L 330.00 167.81" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 330.00 167.81 L 508.00 167.81" fill="none" stroke="#94a3b8" stroke-width="0.4" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="323.0" y="171.8" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1 mK</text>
+  <path d="M 326.00 122.10 L 330.00 122.10" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 330.00 122.10 L 508.00 122.10" fill="none" stroke="#94a3b8" stroke-width="0.4" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="323.0" y="126.1" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1 K</text>
+  <text x="508.0" y="274.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">density n (m<tspan dy="-4.4" font-size="7.6">−3</tspan><tspan dy="4.4">)</tspan></text>
+  <path d="M 330.00 219.56 L 508.00 97.66" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 330.00 239.93 L 508.00 118.03" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="483.36" cy="114.53" r="3.8" fill="#fbbf24"/>
+  <circle cx="483.36" cy="116.95" r="3.2" fill="none" stroke="#f472b6" stroke-width="1.4"/>
+  <circle cx="359.67" cy="219.62" r="3.8" fill="#fbbf24"/>
+  <text x="475.4" y="106.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">3.13 K</text>
+  <text x="502.0" y="92.5" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">measured 2.18 K</text>
+  <text x="367.7" y="233.6" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5">398 nK</text>
+  <text x="377.5" y="178.1" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">He-4</text>
+  <text x="442.7" y="178.7" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5">Rb-87</text>
+  <text x="270.0" y="304.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">pink: the measured λ point of helium, 2.177 K, on the scale of the ideal 3.134 K</text>
+</svg>
+</div>
+
+### B. Example 9: The Condensate as One Nonlinear Wave
+**Problem**: how stiff is such a condensate, and how fast is sound in it? At low temperature, with weak interactions, all $N$ atoms share one wave function $\psi$, normalized by $\int\lvert\psi\rvert^2 = N$. Its energy is the functional of Gross and Pitaevskii (§14.1; [lesson](qm_mean_field_fock.html), §1.C and §1.F)
+
+$$E(\psi) = \int\Big(\frac{\hbar^2}{2m}\lvert\nabla\psi\rvert^2 + \frac g2\lvert\psi\rvert^4\Big)d^3x, \qquad g = \frac{4\pi\hbar^2a}{m}$$
+
+where $a$ is the scattering length: from far away, a slow atom sees every other atom as a hard ball of the radius $a$. A minimum under the constraint satisfies the Euler–Lagrange equation, as in [RP](qm_math_toolbox.html#rp-euler-lagrange), with a multiplier $\mu$ for the number of atoms:
+
+$$-\frac{\hbar^2}{2m}\Delta\psi + g\lvert\psi\rvert^2\psi = \mu\psi$$
+
+For the uniform state of density $n$ this gives $\mu = gn$. The pressure is $\frac{gn^2}{2}$, and its derivative by the mass density $mn$ is $c^2$, the square of the speed of sound (`QMExamplesAtoms.gp_pressure_sound`). Balancing the two terms on the left gives the **healing length** $\xi$, over which the condensate recovers from a wall or a vortex:
+
+$$\mu = gn, \qquad c = \sqrt{\frac{gn}{m}}, \qquad \xi = \frac{1}{\sqrt{8\pi na}}, \qquad \frac{mc\,\xi}{\hbar} = \frac{1}{\sqrt2}$$
+
+The last equation is a check with no numbers in it (`QMExamplesAtoms.gp_lengths`).
+
+> 💡 **Worked example**: rubidium has $a$ of about $100$ Bohr radii, $5.292$ nm. At $n = 10^{20}$ per cubic metre $\frac{\mu}{k_B} = 37.12$ nK, $\xi = 0.2742$ μm and $c = 1.884$ mm/s (`QMExamplesAtoms.gp_numbers`): less than two millimetres in a second. **Sanity check**: $\frac{\mu}{k_BT_c} = 2an^{1/3}\zeta\big(\frac32\big)^{2/3} = 0.0932$ (`QMExamplesAtoms.gp_over_tc`, `QMExamplesAtoms.gp_over_tc_number`), so the interaction is a small correction to the thermal energy at $T_c$, as we assumed in §5.A.
+
+**How far the theorem goes.** The replacement of the true forces by one number $a$ needs a thin gas, $na^3 \ll 1$; here $na^3 = 1.48\cdot10^{-5}$. The theorem of Lieb and Seiringer, which the book states in §14.2, is about a trapped gas at $T = 0$ in the limit of many particles with $Na$ held fixed. Our uniform gas with a finite $a$ is an application of the equation, not of the theorem.
+
+## 🔌 6. Many Fermions
+
+### A. Example 10: The Electrons of Copper
+**Problem**: how fast do the electrons move in a cold copper wire? The model is crude: one free electron per atom, no lattice, no repulsion. But the electrons are fermions, and at most two of them, with opposite spins, may share an orbital (§7.8 of the book; [lesson](qm_mean_field_fock.html), §2.G). So at $T = 0$ they fill a ball of the radius $k_F$ in the space of wave vectors, where each orbital takes the volume $\frac{(2\pi)^3}{V}$:
+
+$$n = 2\cdot\frac{\frac{4\pi}{3}k_F^3}{(2\pi)^3} = \frac{k_F^3}{3\pi^2}, \qquad E_F = \frac{\hbar^2}{2m_e}\,(3\pi^2n)^{2/3}, \qquad \langle E\rangle = \frac35E_F$$
+
+(`QMExamplesAtoms.fermi_count`, `QMExamplesAtoms.fermi_mean_energy`). Copper has the density $8.96$ g/cm³ and the molar mass $63.546$ g/mol, hence $n = 8.491\cdot10^{28}$ per cubic metre (`QMExamplesAtoms.copper_density`), and
+
+$$\begin{gathered} k_F = 1.360\cdot10^{10}\ \text{m}^{-1}, \qquad E_F = 7.045\ \text{eV}, \\[4pt] v_F = 1.574\cdot10^6\ \text{m/s}, \qquad T_F = \frac{E_F}{k_B} = 81\,750\ \text{K} \end{gathered}$$
+
+(`QMExamplesAtoms.copper_fermi_energy`, `QMExamplesAtoms.copper_fermi_scales`). **Sanity check**: the usual table has the density $8.47\cdot10^{28}$ and $7.00$ eV; our formula gives $7.03$ eV for that density, so what is left is rounding. The velocity is $\frac{1}{190}$ of the speed of light, so leaving out relativity was allowed.
+
+> 💡 **Intuition**: the wire is cold, but its electrons are not at rest: at absolute zero their mean energy is still $4.23$ eV, because the slow places are taken. Room temperature, $300$ K, is $0.37\,\%$ of $T_F$, so heat can stir only a thin skin of the ball.
+
+> 💡 **Intuition**: compare the two formulas $E_F$ and $k_BT_c$. Both are $\frac{\hbar^2n^{2/3}}{m}$ times a number: it is the only energy that can be built from a mass, a density and $\hbar$. Cooled below this scale, bosons gather in one state, and fermions fill a ball.
+
+---
+
+## ✅ 7. What Lean Checks
+The file [`QMExamplesAtoms.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMExamplesAtoms.lean) checks most formulas and numbers of this page. A number is stated between two decimals, for example the energy that proves the existence of H⁻:
+
+```lean
+theorem hydride_two_exponents :
+    twoExp 1 1.03925 0.28309 < -(1 / 2) ∧
+      (-0.51331 : ℝ) < twoExp 1 1.03925 0.28309 ∧
+      twoExp 1 1.03925 0.28309 < -0.51330
+theorem nonadiabatic_bound (c x : ℝ) (hc : c ^ 2 ≤ 1) (hx : 0 < 1 - x * c) :
+    1 - x * c ≤ Real.sqrt (1 - 2 * x * c + x ^ 2) ∧
+      Real.sqrt (1 - 2 * x * c + x ^ 2)
+        ≤ 1 - x * c + x ^ 2 * (1 - c ^ 2) / (2 * (1 - x * c))
+```
+
+Here `twoExp Z a b` is the function $E(a, b)$ of §2.B, and the second theorem is the estimate behind the error $\delta$ of §4.B. The radial integrals of §2 and §3 are proved as integrals, not quoted. What Lean does not check: the operators themselves. That a trial energy below $\Sigma$ gives an eigenvalue, that $\Sigma$ is the energy of the ion, the theorem of Born and Oppenheimer, the adiabatic theorem and the limit of Gross and Pitaevskii are theorems of the book. The numbers are computed a second time by the script of the figures, which also finds the phase of §4.B by integrating Schrödinger's equation step by step.
+
+## 📊 8. Summary Table
+
+| Example | Formula | Computed | Measured |
+| :--- | :--- | :--- | :--- |
+| Helium, two exponents | $E = \frac{D + SX}{1 + S}$ | $-78.25$ eV | $-79.005$ eV |
+| The ion H⁻ | $E(a, b) < -\frac12$ | bound by $0.362$ eV | bound by $0.754$ eV |
+| Zeeman | $\Delta\lambda = \frac{\lambda^2\mu_BB}{hc}$ | $0.0035$ nm at $0.3$ T | the fields of sunspots, $0.2$ to $0.4$ T |
+| Stark, $n = 2$ | $\Delta E = \pm3ea_0\mathcal{E}$ | $1.5875$ meV at $10^7$ V/m | not compared |
+| Width of Lyman $\alpha$ | $\Gamma = \frac{\hbar}{\tau}$ | $99.7$ MHz | the rate is an input |
+| HCl and DCl | $B \propto \frac1\mu$, $\omega \propto \frac{1}{\sqrt\mu}$ | $5.4490$ and $2145.1$ per cm | $5.4488$ and $2145.2$ per cm |
+| Spin on a cone | $\gamma = -\pi(1 - \cos\theta)$ | $-\frac\pi2$ at $60°$ | the phase was seen in 1987 and 1988 |
+| Condensation of helium | $T_c \propto \frac{n^{2/3}}{m}$ | $3.134$ K, ideal gas | $2.1768$ K |
+| Rubidium condensate | $\xi = \frac{1}{\sqrt{8\pi na}}$ | $0.2742$ μm, $c = 1.884$ mm/s | not compared |
+| Copper | $E_F = \frac{\hbar^2}{2m_e}(3\pi^2n)^{2/3}$ | $7.045$ eV | $7.00$ eV in the table, same model |
+
+## 🧪 9. Check Your Understanding
+* The ion Li⁺ has two electrons and $Z = 3$. Find the best energy with one exponent and compare it with the threshold. — *$-\big(3 - \frac{5}{16}\big)^2 = -\big(\frac{43}{16}\big)^2 = -7.2227$ hartree, or $-196.5$ eV. The threshold is $-\frac{Z^2}{2} = -4.5$ hartree, far above, so the ion is bound.*
+* By how many gigahertz does a field of $2$ T move a state with $m = 1$, spin apart? — *$2\cdot13.9962 = 28.0$ GHz: microwaves.*
+* The electric field in §3.B is reduced ten times, to $10^6$ V/m. What happens to the shift of the level $n = 2$ and to that of the ground state? — *The first is linear, so it falls ten times, to $38.4$ GHz; the second is quadratic and falls a hundred times.*
+* An excited state lives $10$ ns. How wide is its line? — *$\Gamma = \frac{\hbar}{\tau} = 6.58\cdot10^{-8}$ eV, or $\frac{1}{2\pi\tau} = 15.9$ MHz.*
+* A gas of rubidium has $T_c = 398.3$ nK. It is compressed until the density is eight times larger. What is $T_c$ now, and which fraction is condensed at $0.8\,T_c$? — *$8^{2/3} = 4$, so $T_c = 1593$ nK. The fraction is $1 - 0.8^{3/2} = 0.284$, at every density.*
+* Sodium has $2.65\cdot10^{28}$ conduction electrons per cubic metre. Find its Fermi energy from that of copper. — *$E_F \propto n^{2/3}$, and $\big(\frac{2.65}{8.491}\big)^{2/3} = 0.460$, so $E_F = 0.460\cdot7.045 = 3.24$ eV, the value in the tables.*
+
+> 🔷 **In Lean**: Mathlib has the finite-dimensional spectral theorem used in §3.B ([`Matrix.IsHermitian.spectral_theorem`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Matrix/Spectrum.html#Matrix.IsHermitian.spectral_theorem)), the variational principle for a bounded self-adjoint operator whose Rayleigh quotient attains its minimum ([`IsSelfAdjoint.hasEigenvector_of_isMinOn`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Rayleigh.html#IsSelfAdjoint.hasEigenvector_of_isMinOn)) and the radial integrals as values of the gamma function ([`Real.integral_rpow_mul_exp_neg_mul_Ioi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gamma/Basic.html#Real.integral_rpow_mul_exp_neg_mul_Ioi)). This site's [`QMExamplesAtoms.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMExamplesAtoms.lean) checks the integrals, the bounds and the numbers of the ten examples. Not yet in Mathlib: the essential spectrum and the theorem of Hunziker, van Winter and Zhislin, the adiabatic theorem and Berry phases, the Gross–Pitaevskii equation. See the [Lean map](lean_concept_map.html).
+
+> 📚 **Sources**: S. J. Gustafson, I. M. Sigal, *Mathematical Concepts of Quantum Mechanics*, Springer (the theorems, by the sections named in the text) · ionization energies of H, He, He⁺, the levels and the rate of Lyman α: NIST Atomic Spectra Database · the exact energy of the helium model: J. S. Sims, S. A. Hagstrom (NIST) · S. Chandrasekhar, *Some Remarks on the Negative Hydrogen Ion and its Absorption Coefficient*, Astrophysical Journal 100 (1944), 176 · R. Wildt, Astrophysical Journal 89 (1939), 295 and 90 (1939), 611 · electron affinity of hydrogen: K. R. Lykke, K. K. Murray, W. C. Lineberger, Physical Review A 43 (1991), 6104 · G. E. Hale, *On the Probable Existence of a Magnetic Field in Sun-Spots*, Astrophysical Journal 28 (1908), 315 · fields of sunspots: S. A. Murray, arXiv:1301.5601 · Lamb shift: S. R. Lundeen, F. M. Pipkin, Physical Review Letters 46 (1981), 232 · constants of HCl and DCl: K. P. Huber, G. Herzberg, in the NIST Chemistry WebBook · T. Bitter, D. Dubbers, Physical Review Letters 59 (1987), 251 · D. J. Richardson et al., Physical Review Letters 61 (1988), 2030 · F. London, Nature 141 (1938), 643 and Physical Review 54 (1938), 947; his $3.1$ K after S. Balibar, arXiv:physics/0611119 · density and λ point of helium: R. J. Donnelly, C. F. Barenghi, Journal of Physical and Chemical Reference Data 27 (1998), 1217 · M. H. Anderson et al., Science 269 (1995), 198 · scattering length of rubidium: M. Egorov et al., arXiv:1204.1591 · Fermi energies: the table after N. W. Ashcroft and N. D. Mermin at HyperPhysics
+
+> 🔗 **Connections on this site**: [One Particle](qm_examples_one_particle.html) (the first collection of examples) · [Atoms and Perturbation Theory](qm_atoms_perturbation.html) (thresholds, Zhislin's theorem, the Feshbach–Schur map, the golden rule) · [Born–Oppenheimer and Berry](qm_born_oppenheimer_berry.html) (the theorems behind §4) · [Many Bodies and HVZ](qm_many_body_hvz.html) (why the threshold is the energy of the ion) · [Mean Field and Fock Space](qm_mean_field_fock.html) (condensation, Gross–Pitaevskii, Pauli's principle) · [Many-Particle Systems](many_particle_born_oppenheimer.html) (the hydrogen molecular ion in numbers, isotopes) · [Spin–Orbit Coupling](spin_orbit_coupling.html) (the fine structure of hydrogen in numbers) · [Parallel Transport](mirrors_transport_lie_riemann.html) (holonomy on the sphere)
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🔦 Квантна механика кроз примере: атоми, молекули и много тела
+
+> 🧭 **[Квантна механика](index.html#ch-quantum)** — десет рачуна, од два електрона хелијума до електрона бакарне жице, сваки доведен до броја са јединицом. Почните од [мапе књиге](qm_map.html).
+
+> ⚓ **Ослања се на**: [ослонац · Самоадјунгован оператор има ортонормирану базу сопствених вектора](normal_forms_jordan_schur.html#rp-spectral-theorem) · [ослонац · Два блиска огледала покретног пројектора](qm_math_toolbox.html#rp-moving-projection) · [ослонац · Холономија је обухваћена кривина](mirrors_transport_lie_riemann.html#rp-holonomy-curvature) · [ослонац · Стационарно дејство је Ојлер–Лагранжева једначина](qm_math_toolbox.html#rp-euler-lagrange)
+
+За један електрон Шредингерова (Schrödinger) једначина може да се реши, за два не може, а ипак је енергија хелијума позната на много децимала. Разлику праве теореме које нерешиву једначину претварају у границу која може да се израчуна: пробна функција, праг, матрица првог реда, мали параметар. Те теореме доказују Густафсон и Сигал (Gustafson & Sigal). Овде идемо даље, до бројева: у сваком примеру именујемо теорему, рачунамо и резултат поредимо са мерењем или са другим рачуном.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Рејлијев (Rayleigh) количник** $\frac{\langle\psi, H\psi\rangle}{\langle\psi, \psi\rangle}$: никада није испод најниже тачке спектра.
+* **Есенцијални спектар** и његова доња ивица $\Sigma$: енергија при којој систем може да се распадне ([лекција](qm_atoms_perturbation.html), §1.Г).
+* **Радијални интеграли** $\int_0^\infty r^n e^{-pr}\,dr = \frac{n!}{p^{n+1}}$; тежих интеграла овде нема.
+* **Симетрична матрица и њени сопствени вектори**: четири стања водоника у електричном пољу.
+* **Конексија и њена холономија**: фаза коју спин донесе са спорог путовања.
+* **Вредност зета функције** $\zeta\big(\tfrac32\big) = 2.612375$, коју овде узимамо као дату.
+
+---
+
+## 🧾 1. Рецепт
+
+### А. Четири корака
+**Корак 1**: запишите оператор и реците шта модел изоставља. **Корак 2**: наведите теорему која даје његов спектар, границу за спектар или његов пропагатор. **Корак 3**: уврстите бројеве, са јединицама. **Корак 4**: проверите резултат, према мерењу или према другом рачуну. Теореме припадају књизи; бројеви су наши, осим где је речено другачије.
+
+Оруђе за прва два примера је **варијациони принцип** (теорема 8.1 књиге). Нека је $H$ самоадјунгован оператор ограничен одоздо, чији есенцијални спектар почиње у $\Sigma$. Тада за свако $\psi \ne 0$ из домена оператора $H$ важи
+
+$$\inf\sigma(H) \le \frac{\langle\psi, H\psi\rangle}{\langle\psi, \psi\rangle}$$
+
+а ако је количник испод $\Sigma$ за неко $\psi$, онда је $\inf\sigma(H)$ сопствена вредност. Друго тврђење је јаче него што изгледа: једна добро погођена функција доказује да везано стање постоји.
+
+### Б. Јединице
+За атоме користимо **атомске јединице**: дужине у Боровим (Bohr) полупречницима, енергије у хартријима, $\hbar = m_e = e = 1$.
+
+> 📌 **Индекс параметара**:
+> * $a_0 = 0.529177$ Å: Боров полупречник; $E_h = 27.2114$ eV: хартри, двострука енергија везе водоника са непокретним језгром
+> * $\mu_B = \frac{e\hbar}{2m_e} = 5.78838\cdot10^{-5}$ eV/T: Боров магнетон
+> * $hc = 1239.84$ eV·nm: фотон таласне дужине $\lambda$ има енергију $\frac{hc}{\lambda}$
+> * $k_B = 8.61733\cdot10^{-5}$ eV/K: претвара енергије у температуре
+> * $\hbar = 6.58212\cdot10^{-16}$ eV·s: претвара енергије у брзине прелаза
+> * $\frac{E_h}{e a_0} = 5.14221\cdot10^{11}$ V/m: електрично поље унутар атома
+
+> 💡 **Интуиција**: последњи ред унапред каже која су лабораторијска поља мала. За атом је десет милиона волти по метру тек два стохиљадита дела поља у коме живи његов електрон.
+
+## 🎈 2. Два електрона
+
+### А. Пример 1: хелијум у четири корака
+**Задатак**: колико је енергије потребно да се атому хелијума одузму оба електрона? Са језгром учвршћеним у координатном почетку, и без спина,
+
+$$H = -\frac12\Delta_1 - \frac12\Delta_2 - \frac{Z}{r_1} - \frac{Z}{r_2} + \frac{1}{\lvert x_1 - x_2\rvert}, \qquad Z = 2$$
+
+Теорема коју су доказали Хунцикер, ван Винтер и Жислин (Hunziker, van Winter, Zhislin; теорема 10.2; [лекција](qm_atoms_perturbation.html), §1.Г) ставља ивицу континуума на енергију јона који остаје када један електрон оде: $\Sigma = -\frac{Z^2}{2} = -2$ хартрија, основно стање јона He⁺. Сада четири корака ка одговору.
+
+**Први корак: без одбијања.** Сваки електрон има енергију $-\frac{Z^2}{2}$, оба заједно $-4$ хартрија, односно $-108.85$ eV.
+
+**Други корак: први ред.** Задржимо функцију $e^{-2r_1 - 2r_2}$ и додајмо средњу вредност одбијања, $\frac58 Z = \frac54$: енергија је $-2.75$ хартрија, $-74.83$ eV.
+
+**Трећи корак: један експонент.** Нека експонент буде слободан. За $e^{-\zeta(r_1 + r_2)}$ је
+
+$$E(\zeta) = \zeta^2 - 2Z\zeta + \frac58\zeta \;\ge\; -\Big(Z - \frac{5}{16}\Big)^2$$
+
+са једнакошћу за $\zeta = Z - \frac{5}{16}$. За хелијум је $\zeta = \frac{27}{16}$ и $E = -\big(\frac{27}{16}\big)^2 = -2.84766$ хартрија, $-77.49$ eV (`QMExamplesAtoms.one_exponent_min`).
+
+> 💡 **Интуиција**: најбољи експонент није $2$ него $1.69$. Сваки електрон заклања од другог $\frac{5}{16}$ јединице наелектрисања језгра (екранирање).
+
+**Четврти корак: два експонента.** Нека један електрон буде ближи језгру од другог, а пошто су идентични, симетризујмо:
+
+$$\psi = e^{-ar_1 - br_2} + e^{-br_1 - ar_2}$$
+
+За $a = 2.183$ и $b = 1.189$ формула из §2.Б даје $-2.87566$ хартрија, $-78.25$ eV.
+
+**Мерење.** Две енергије јонизације хелијума су $24.587389$ eV и $54.417766$ eV. Њихов збир је $79.005155$ eV, па је измерена енергија $-2.90339$ хартрија, испод свих наших граница, као што и мора бити, и изнад $-4$ (`QMExamplesAtoms.helium_ladder`). Све границе од другог корака надаље леже испод $\Sigma = -2$, па свака од њих доказује да атом хелијума постоји.
+
+> 💡 **Решен пример**: напредак меримо од прага. Енергија везе другог електрона је $24.5874$ eV $= 0.9036$ хартрија. Први ред налази $83.0\,\%$ те енергије, један експонент $93.8\,\%$, два експонента $96.9\,\%$. **Провера**: у минимуму мора да важи виријална теорема, по којој је кинетичка енергија $-E$; скрипта за кинетичку енергију налази $2.8757$.
+
+Три процента која недостају крију се у томе како електрони избегавају један другог, а то лоше описује функција у којој нема растојања $\lvert x_1 - x_2\rvert$. Тачна енергија основног стања нашег модела је $-2.903724$ хартрија, а измерени атом се од ње разликује у четвртој децимали, јер му се језгро креће, а електрони су помало релативистички.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Варијационе степенице: хелијум и јон H<tspan dy="-5.9" font-size="10.1">−</tspan><tspan dy="5.9"></tspan></text>
+  <rect x="14.0" y="48.0" width="126.0" height="230.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <text x="77.0" y="64.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">хелијум</text>
+  <rect x="22.00" y="78.00" width="110.00" height="19.39" fill="#fbbf24" fill-opacity="0.1"/>
+  <text x="128.0" y="91.4" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="9" text-anchor="end">континуум</text>
+  <path d="M 22.00 97.39 L 132.00 97.39" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <text x="26.0" y="110.4" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">−2 праг</text>
+  <path d="M 26.00 252.49 L 66.00 252.49" fill="none" stroke="#94a3b8" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 26.00 155.55 L 66.00 155.55" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 26.00 163.12 L 66.00 163.12" fill="none" stroke="#a855f7" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 26.00 165.30 L 66.00 165.30" fill="none" stroke="#f472b6" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 26.00 167.45 L 66.00 167.45" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="26.0" y="245.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10">−4 без одбијања</text>
+  <rect x="158.0" y="48.0" width="184.0" height="230.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <text x="250.0" y="64.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">хелијум, увећано</text>
+  <path d="M 68.00 153.22 L 158.00 78.00" fill="none" stroke="#94a3b8" stroke-width="0.7" stroke-linecap="round" stroke-dasharray="2 3" stroke-opacity="0.8"/>
+  <path d="M 68.00 169.51 L 158.00 268.00" fill="none" stroke="#94a3b8" stroke-width="0.7" stroke-linecap="round" stroke-dasharray="2 3" stroke-opacity="0.8"/>
+  <path d="M 166.00 105.14 L 206.00 105.14" fill="none" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="213.0" y="109.1" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10">−2,7500  први ред</text>
+  <path d="M 166.00 193.50 L 206.00 193.50" fill="none" stroke="#a855f7" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="213.0" y="197.5" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10">−2,8477  један експонент</text>
+  <path d="M 166.00 218.84 L 206.00 218.84" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="213.0" y="222.8" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10">−2,8757  два експонента</text>
+  <path d="M 166.00 243.92 L 206.00 243.92" fill="none" stroke="#e2e8f0" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="213.0" y="247.9" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10">−2,9034  измерено</text>
+  <rect x="360.0" y="48.0" width="166.0" height="230.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <text x="443.0" y="64.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">јон H<tspan dy="-4.6" font-size="7.9">−</tspan><tspan dy="4.6"></tspan></text>
+  <rect x="368.00" y="78.00" width="150.00" height="98.90" fill="#fbbf24" fill-opacity="0.1"/>
+  <path d="M 368.00 176.90 L 518.00 176.90" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <text x="401.0" y="189.9" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">−0,5000  праг</text>
+  <text x="514.0" y="91.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="9" text-anchor="end">континуум</text>
+  <path d="M 368.00 105.74 L 396.00 105.74" fill="none" stroke="#a855f7" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="401.0" y="109.7" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10">−0,4727  један експонент</text>
+  <path d="M 368.00 211.53 L 396.00 211.53" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="401.0" y="215.5" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10">−0,5133  два експонента</text>
+  <path d="M 368.00 249.04 L 396.00 249.04" fill="none" stroke="#e2e8f0" stroke-width="2.0" stroke-linecap="round"/>
+  <text x="401.0" y="253.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10">−0,5277  измерено</text>
+  <text x="270.0" y="302.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">енергије у хартријима; златно испрекидано: праг континуума (HVZ)</text>
+</svg>
+</div>
+
+### Б. Интеграли и једна затворена формула
+Све горе израчунато следи из три интеграла са орбиталама $e^{-pr}$ и $e^{-qr}$ и из једног интеграла одбијања:
+
+$$\begin{gathered} \int e^{-(p+q)r}\,d^3x = \frac{8\pi}{(p+q)^3}, \qquad \int \frac{e^{-(p+q)r}}{r}\,d^3x = \frac{4\pi}{(p+q)^2}, \\[4pt] \frac12\int \nabla e^{-pr}\cdot\nabla e^{-qr}\,d^3x = \frac{pq}{2}\cdot\frac{8\pi}{(p+q)^3} \\[4pt] \iint \frac{e^{-2pr_1}\,e^{-2qr_2}}{\lvert x_1 - x_2\rvert}\,d^3x_1\,d^3x_2 = \frac{\pi^2\,(p^2 + 3pq + q^2)}{p^2q^2(p+q)^3} \end{gathered}$$
+
+Прва два су моменти експоненцијалне функције (`QMExamplesAtoms.slater_integrals`), трећи је $\frac{pq}{2}$ пута први (`QMExamplesAtoms.orbital_gradient`). За последњи служи Њутнова (Newton) теорема: сферна љуска споља делује као да јој је наелектрисање у центру, а унутра само додаје константу. Зато је потенцијал једног облака елементарна функција (`QMExamplesAtoms.cloud_potential`), а његова средња вредност по другом облаку опет је збир момената (`QMExamplesAtoms.repulsion_integral`).
+
+Када се све састави, енергија симетричне функције из четвртог корака је, за свако наелектрисање језгра $Z$,
+
+$$\begin{gathered} E(a, b) = \frac{D + S\,X}{1 + S}, \qquad S = \frac{64\,a^3b^3}{(a+b)^6}, \qquad X = ab - Z(a+b) + \frac{5}{16}(a+b) \\[4pt] D = \frac{a^2 + b^2}{2} - Z(a+b) + \frac{ab\,(a^2 + 3ab + b^2)}{(a+b)^3} \end{gathered}$$
+
+> 📌 **Индекс параметара**:
+> * $D$: енергија једног производа $e^{-ar_1 - br_2}$: кинетичка енергија, привлачење, одбијање
+> * $S \le 1$: преклапање производа са производом у коме су електрони замењени, једнако $1$ за $a = b$ (`QMExamplesAtoms.overlap_le_one`)
+> * $X$: енергија измене, по јединици преклапања
+
+Да је то заиста Рејлијев количник састављен од ових интеграла, доказује `QMExamplesAtoms.twoExp_rayleigh`. **Провера**: за $a = b = \zeta$ је $S = 1$, и формула враћа параболу $\zeta^2 - 2Z\zeta + \frac58\zeta$ из трећег корака (`QMExamplesAtoms.twoExp_diag`).
+
+### В. Пример 2: јон H⁻, где пробна функција одлучује о постојању
+**Задатак**: може ли протон да задржи два електрона? Жислинова теорема (теорема 10.3; [лекција](qm_atoms_perturbation.html), §1.Д) обећава везана стања када је $N < Z + 1$. Овде је $N = 2$ и $Z = 1$, па теорема ћути. Потребна нам је пробна функција чија је енергија испод прага $\Sigma = -\frac12$.
+
+**Један експонент није довољан.** Минимум је $-\big(\frac{11}{16}\big)^2 = -0.47266$, *изнад* прага (`QMExamplesAtoms.hydride_one_exponent`). То говори само да је пробна функција била лоше изабрана.
+
+**Два експонента су довољна.** Са Чандрасекаровим (Chandrasekhar) вредностима из 1944. године, $a = 1.03925$ и $b = 0.28309$, добија се
+
+$$E(a, b) = -0.51330 < -\frac12 = \Sigma$$
+
+па по варијационом принципу јон H⁻ има везано стање (`QMExamplesAtoms.hydride_two_exponents`). Оно је заправо једино испод прага ([лекција](qm_many_body_hvz.html), §8).
+
+> 💡 **Интуиција**: погледајте експоненте. Један електрон остаје на средњем растојању $1.44\,a_0$, готово као у водонику; други лута на растојању $5.30\,a_0$. Функција која тражи две једнаке орбитале не може да опише такав пар.
+
+**Број.** Енергија везе је $0.0133$ хартрија, $0.362$ eV. Измерени електронски афинитет водоника је $0.754195$ eV, па смо нашли $48\,\%$ те вредности (`QMExamplesAtoms.hydride_binding`): довољно за постојање, слабо као предвиђање. Измерена вредност одређује највећу таласну дужину светлости која може да откине тај електрон,
+
+$$\lambda = \frac{hc}{0.754195\ \text{eV}} = 1644\ \text{nm}$$
+
+**Провера**: то је у инфрацрвеном подручју, па H⁻ може да апсорбује сву видљиву светлост. Вилт (Wildt) је 1939. претпоставио да управо овај слабо везани јон чини Сунчеву атмосферу непрозирном; површина коју видимо је дубина са које H⁻ пушта светлост да изађе.
+
+## 🧲 3. Атом у пољу
+
+### А. Пример 3: магнетно поље прочитано из спектралне линије
+**Задатак**: за колико магнетно поље помера спектралну линију? У хомогеном пољу $B$ дуж треће осе, и без спина, пертурбација атома са једним електроном је (§11.2 књиге; [лекција](qm_atoms_perturbation.html), §2.Д)
+
+$$W = \frac{\mu_B}{\hbar}\,B\,L_3 + \frac{e^2B^2}{8m_e}\,(x_1^2 + x_2^2)$$
+
+Први члан помера стање са $L_3 = \hbar m$ за $\mu_B B\,m$. Један тесла вреди $\frac{\mu_B}{h} = 13.9962$ GHz, односно $0.67171$ K на температурској скали (`QMExamplesAtoms.zeeman_units`). Линија између два стања без спина цепа се на три, а таласна дужина јој се помера за
+
+$$\Delta\lambda = \frac{\lambda^2\,\mu_B B}{hc}$$
+
+у првом реду (тачан помак даје `QMExamplesAtoms.zeeman_wavelength`).
+
+> 💡 **Решен пример**: Хејл (Hale) је 1908. нашао расцепљене линије у светлости Сунчевих пега и проценио поља на $2600$ до $2900$ гауса, око $0.3$ T. За линију на $500$ nm помак је $0.011672$ nm по тесли, па у пољу од $0.3$ T износи $0.0035$ nm (`QMExamplesAtoms.zeeman_wavelength_number`). Да би се то видело, спектрограф мора да разазна разлику од једног дела у $143\,000$. **Провера**: савремена мерења тамних средишта пега дају од $0.2$ до $0.4$ T.
+
+**Када је квадратни члан важан?** За основно стање водоника је $\langle r^2\rangle = 3a_0^2$, а квадратни помак је $\frac{e^2a_0^2}{4m_e}B^2 = 1.23\cdot10^{-10}\ \text{eV/T}^2\cdot B^2$. Он би достигао величину $\mu_BB$ линеарног помака у пољу
+
+$$B = \frac{2\hbar}{e\,a_0^2} = 4.70\cdot10^5\ \text{T}$$
+
+(`QMExamplesAtoms.critical_field`, `QMExamplesAtoms.critical_field_number`). На $10$ T однос та два помака је $2.1\cdot10^{-5}$, па је теорија првог реда поуздана.
+
+### Б. Пример 4: Штаркова (Stark) матрица са два броја различита од нуле
+**Задатак**: шта електрично поље $\mathcal{E}$ дуж треће осе чини нивоу $n = 2$ водоника? Пертурбација је $W = e\mathcal{E}z$, а ниво садржи четири стања (не рачунајући спин): $\psi_{200}$, $\psi_{210}$, $\psi_{211}$, $\psi_{21,-1}$. Цепање дегенерисаног нивоа књига обрађује Фешбах–Шуровим (Feshbach–Schur) пресликавањем (§11.1; [лекција](qm_atoms_perturbation.html), §2.В–Г): у првом реду се $W$ дијагонализује унутар нивоа.
+
+Од шеснаест елемената матрице готово сви су једнаки нули. Функција $z$ је непарна, па повезује само стања супротне парности; инваријантна је на ротације око осе, па повезује само стања са истим $m$. Остаје један број,
+
+$$\langle\psi_{200}, z\,\psi_{210}\rangle = \frac{1}{24}\int_0^\infty (2r^4 - r^5)\,e^{-r}\,dr\cdot a_0 = \frac{48 - 120}{24}\,a_0 = -3a_0$$
+
+(`QMExamplesAtoms.stark_radial`). По [ослонцу](normal_forms_jordan_schur.html#rp-spectral-theorem) симетрична матрица има ортонормирану базу сопствених вектора, а овде се они могу погодити (`QMExamplesAtoms.stark_levels`):
+
+$$\frac{\psi_{200} \mp \psi_{210}}{\sqrt2}: \quad \Delta E = \pm3\,e\,a_0\,\mathcal{E}, \qquad\qquad \psi_{21,\pm1}: \quad \Delta E = 0$$
+
+> 💡 **Интуиција**: помак је линеаран по пољу, као да атом има сталан дипол. Он га и има, јер $2s$ и $2p$ имају исту енергију: мешавина та два стања, са наелектрисањем помереним на једну страну, не кошта ништа, а поље само бира између две стране.
+
+У пољу $10^7$ V/m помак је $1.5875$ meV, односно $384$ GHz (`QMExamplesAtoms.stark_numbers`). **Провера**: он је сићушан према растојању до следећег нивоа, $E_3 - E_2 = 1.89$ eV, па је рачун у првом реду оправдан; а $35$ пута је већи од интервала фине структуре стања $2p$ ([лекција](spin_orbit_coupling.html), §4), па смо спин смели да занемаримо.
+
+**Основно стање** нема партнера. Његов помак првог реда је нула због парности, а помак другог реда је $\Delta E = -\frac12\alpha\,\mathcal{E}^2$, збир по свим побуђеним стањима и континууму. Тај збир може да се избегне. У атомским јединицама функција $g(r)\cos\theta$ са $g = \big(r + \frac{r^2}{2}\big)e^{-r}$ решава једначину
+
+$$(H_0 - E_1)\,g\cos\theta = z\,e^{-r}$$
+
+што се проверава са два диференцирања (`QMExamplesAtoms.dalgarno_lewis`; метод потиче од Далгарна и Луиса (Dalgarno, Lewis)). Још један радијални интеграл тада даје
+
+$$\Delta E = -\frac13\Big(\langle r^2\rangle + \frac12\langle r^3\rangle\Big)\mathcal{E}^2 = -\frac94\,\mathcal{E}^2, \qquad \alpha = \frac92\,a_0^3 = 0.667\ \text{Å}^3$$
+
+(`QMExamplesAtoms.polarizability`). У пољу $10^7$ V/m то је $-2.315\cdot10^{-8}$ eV, готово седамдесет хиљада пута мање од помака нивоа $n = 2$.
+
+**Шта теорема не покрива.** Теорема 11.2 захтева изоловану сопствену вредност и пертурбацију коју контролише $H_0$. Потенцијал $e\mathcal{E}z$ није ограничен одоздо и далеко на једној страни увек побеђује: електрон може да тунелује напоље, континуум испуњава целу праву, а сопствене вредности прелазе у резонанције (књига то помиње у §17.1). Наши бројеви су први чланови једног развоја и говоре где те резонанције леже.
+
+### В. Пример 5: ширина линије
+**Задатак**: колико је оштра прва линија водоника? Стање $2p$ прелази у $1s$ и емитује фотон Лајманове (Lyman) линије $\alpha$, енергије $10.1988$ eV. Златно правило ([лекција](qm_atoms_perturbation.html), §2.Ђ) стању које се распада даје комплексну енергију $E - \frac{i\Gamma}{2}$ и вероватноћу преживљавања $e^{-\Gamma t/\hbar}$. Узимамо брзину прелаза из таблица, $A = 6.2648\cdot10^8$ у секунди, и питамо шта она значи:
+
+$$\tau = \frac1A = 1.596\ \text{ns}, \qquad \Gamma = \frac{\hbar}{\tau} = 4.124\cdot10^{-7}\ \text{eV}, \qquad \frac{\Gamma}{h} = 99.7\ \text{MHz}$$
+
+(`QMExamplesAtoms.width_lifetime`). Линија има облик Лоренцове (Lorentz) криве, $\frac{(\Gamma/2)^2}{x^2 + (\Gamma/2)^2}$ на растојању $x$ од свог средишта, а $\Gamma$ је тачно њена пуна ширина на половини висине (`QMExamplesAtoms.lorentzian_half_width`).
+
+> 💡 **Интуиција**: стање са временом живота $\tau$ је тон који траје $\tau$, а кратак тон нема тачно одређену висину. То је Фуријеова (Fourier) неодређеност ([лекција](fourier_series_transform.html)), а не мана инструмента.
+
+**Провера**: ширина износи $4.04\cdot10^{-8}$ енергије, па је ниво добро одређен. У интервал фине структуре стања $2p$ стаје $110$ ширина, а чак и у Лембов (Lamb) помак, $1057.8$ MHz, стаје $10.6$ ширина: оба могу да се виде, други само уз пажњу.
+
+Други крај спектра је праг. Фотон може да ослободи електрон само ако је $\hbar\omega > 13.598435$ eV, што је измерена енергија јонизације, то јест за таласне дужине испод $91.175$ nm (`QMExamplesAtoms.lyman_limit`). **Провера**: Ридбергова (Rydberg) формула са редукованом масом даје $91.176$ nm; мали остатак је углавном релативистичка поправка.
+
+## 🎻 4. Молекул и споро поље
+
+### А. Пример 6: HCl, један мали параметар и три скале енергије
+**Задатак**: из инфрацрвеног спектра хлороводоника нађите дужину молекула и проверите апроксимацију на којој одговор почива. Борн и Опенхајмер (Born, Oppenheimer) учврсте језгра, реше једначину за електроне, па пусте језгра да се крећу у електронској енергији као у потенцијалу (§12.1–12.2, теорема 12.1; [лекција](qm_born_oppenheimer_berry.html), §3.Г). Близу минимума, на растојању $r$, то даје ротатор и осцилатор са редукованом масом $\mu$:
+
+$$E = \hbar\omega\Big(v + \frac12\Big) + hcB\,J(J+1), \qquad B = \frac{h}{8\pi^2c\,\mu\,r^2}$$
+
+За изотоп хлора масеног броја $35$ редукована маса је $\mu = 0.97959$ унифицираних јединица атомске масе (`QMExamplesAtoms.hcl_reduced_mass`), а измерене константе су $B = 10.59341$ и $\frac{\omega}{2\pi c} = 2990.946$ по центиметру.
+
+**Веза.** Решавањем по $r$ добија се $r = 1.27455$ Å $= 2.4086\,a_0$ (`QMExamplesAtoms.hcl_bond`): дужина од десетог дела нанометра, прочитана из размака спектралних линија.
+
+**Скале.** Мали параметар ([лекција](many_particle_born_oppenheimer.html), §3.В) је четврти корен из односа маса,
+
+$$\varepsilon = \Big(\frac{m_e}{\mu}\Big)^{1/4} = 0.15383, \qquad \varepsilon^2E_h = 0.644\ \text{eV}, \qquad \varepsilon^4E_h = 15.2\ \text{meV}$$
+
+(`QMExamplesAtoms.hcl_epsilon`). Вибрације живе на другој скали, ротације на трећој:
+
+$$\begin{gathered} \hbar\omega = \varepsilon^2\sqrt{k}\;E_h = 0.37083\ \text{eV}, \qquad k = 0.3316 \\[4pt] 2hcB = \varepsilon^4\Big(\frac{a_0}{r}\Big)^2E_h = 2.627\ \text{meV}, \qquad \Big(\frac{a_0}{r}\Big)^2 = 0.172 \end{gathered}$$
+
+Крутост везе $k$, у атомским јединицама, прочитана је из измерене фреквенције, па горњи ред није предвиђање. Он показује да је $k$ број реда величине један, као што апроксимација и претпоставља; доњи ред је идентитет (`QMExamplesAtoms.hcl_rotation_scale`). Квант вибрације је $141$ пута већи од кванта ротације (`QMExamplesAtoms.hcl_quanta`), и зато свака вибрациона линија носи чешаљ ротационих линија.
+
+**Провера: променимо језгро, задржимо криву.** Тешки водоник има исто наелектрисање, па је електронска енергија иста функција од $r$; мења се само $\mu$, а однос старе и нове вредности је $0.51438$. Ротациона константа мора да се промени за тај чинилац, а фреквенција за његов квадратни корен (`Molecule.isotope`). За DCl то предвиђа $B = 5.4490$ и $\frac{\omega}{2\pi c} = 2145.1$ по центиметру (`QMExamplesAtoms.isotope_dcl`). Измерене вредности су $5.4488$ и $2145.2$.
+
+> 💡 **Интуиција**: слагање на четири цифре је прави испит за Борна и Опенхајмера. Два молекула различитих маса вибрирају и ротирају у једном те истом потенцијалу, а направили су га електрони који масу језгра нису ни приметили.
+
+### Б. Пример 7: спин на конусу, Беријева (Berry) фаза и њена грешка
+**Задатак**: неутрон се налази у пољу сталне јачине, чији правац $n(t)$ једном обиђе конус полуугла $\theta$, угаоном брзином $\Omega$. Коју фазу његов спин донесе назад, и колико споро је довољно споро? Оператор је
+
+$$H(t) = \frac{\hbar\omega_L}{2}\;n(t)\cdot\sigma$$
+
+са Ларморовом (Larmor) фреквенцијом $\omega_L$. Магнетни момент неутрона усмерен је супротно од његовог спина, отуда знак плус: стање дуж поља је горње, са енергијом $+\frac{\hbar\omega_L}{2}$.
+
+По адијабатској теореми (§12.5; [лекција](qm_born_oppenheimer_berry.html), §6.Б) спин који је на почетку усмерен дуж поља прати поље. Генератор тог преноса је комутатор $[\dot P, P]$ покретног пројектора, по [ослонцу](qm_math_toolbox.html#rp-moving-projection). Поред динамичке фазе $-\frac{\omega_LT}{2}$, стање после једног обиласка добија и Беријеву фазу (§12.6),
+
+$$\gamma = -\pi(1 - \cos\theta) = -\frac12 A, \qquad A = 2\pi(1 - \cos\theta)$$
+
+где је $A$ просторни угао конуса: површина коју правац поља обухвати на јединичној сфери. Тангентни вектор ношен око исте кружнице окрене се за целу ту површину, по [ослонцу](mirrors_transport_lie_riemann.html#rp-holonomy-curvature); спинор се окрене за њену половину. За $\theta = 60°$ је $A = \pi$ и $\gamma = -\frac\pi2$; на екватору је $\gamma = -\pi$, промена знака (`QMExamplesAtoms.cone_phase`).
+
+**Тачан одговор.** У систему који се окреће заједно са пољем оператор је константан. У јединицама $\omega_L$, уз $x = \frac{\Omega}{\omega_L}$, спин види поље $(\sin\theta, 0, \cos\theta - x)$ (`QMExamplesAtoms.effective_field`), а стање које се враћа у себе има фазу
+
+$$\pi - \frac{\pi}{x}\sqrt{1 - 2x\cos\theta + x^2} = -\frac{\pi}{x} + \pi(1 + \cos\theta) - \delta, \qquad 0 \le \delta \le \frac{\pi x\sin^2\theta}{2(1 - x\cos\theta)}$$
+
+Први члан је динамичка фаза, други је Беријева фаза до на пун обрт, а $\delta$ је цена коначне брзине (`QMExamplesAtoms.lap_phase`).
+
+> 💡 **Решен пример**: нека поље од $1$ mT обиђе конус од $60°$ за $1$ ms; бројеве смо изабрали сами. За неутрон је $\frac{\omega_L}{2\pi} = 29.16$ kHz, па је $x = 0.0343$: спин се окрене двадесет девет пута док се поље окрене једном. Динамичка фаза је величине $91.62$ rad, Беријева фаза је $-1.571$ rad, а грешка је $\delta = 0.0411$ rad, то јест $2.6\,\%$ Беријеве фазе (`QMExamplesAtoms.neutron_numbers`). **Провера**: и горња граница даје $0.0411$; а $\delta$ опада сразмерно са $x$, док Беријева фаза уопште не зависи од брзине.
+
+Ту фазу су у експериментима са неутронима заиста видели Битер и Дуберс (Bitter, Dubbers) 1987, са снопом у увијеном пољу, и Ричардсон (Richardson) са сарадницима 1988, са ускладиштеним ултрахладним неутронима.
+
+## ❄️ 5. Много бозона
+
+### А. Пример 8: кондензација у хелијуму и у разређеном гасу
+**Задатак**: на којој температури идеални гас бозона почиње да се гомила у свом најнижем стању? У граници бесконачне запремине побуђена стања могу да приме само ограничену густину честица, $\zeta\big(\frac32\big)\lambda^{-3}$, где је $\lambda = \frac{h}{\sqrt{2\pi mk_BT}}$ топлотна таласна дужина. Када је густина $n$ већа од те, остатак мора да оде у основно стање (§20.7.1 књиге; [лекција](qm_mean_field_fock.html), §2.З). Отуда
+
+$$T_c = \frac{2\pi\hbar^2}{mk_B}\Big(\frac{n}{\zeta(3/2)}\Big)^{2/3}, \qquad \frac{n_0}{n} = 1 - \Big(\frac{T}{T_c}\Big)^{3/2} \quad (T \le T_c)$$
+
+(`QMFock.critical_temperature`, `QMFock.condensate_fraction`). На половини критичне температуре кондензовани удео је $0.6464$ (`QMExamplesAtoms.condensed_half`).
+
+> 💡 **Интуиција**: на $T_c$ топлотна таласна дужина износи $\zeta\big(\frac32\big)^{1/3} = 1.377$ средњих растојања између атома, који год гас био (`QMExamplesAtoms.thermal_wavelength_ratio`). Кондензација почиње када се таласи суседних атома преклопе.
+
+**Течни хелијум.** При густини од $145$ kg/m³ у кубном метру има $2.1816\cdot10^{28}$ атома, па је $T_c = 3.134$ K (`QMExamplesAtoms.helium_tc`). Лондон (London) је 1938. дошао до те процене, око $3.1$ K, и упоредио ју је са температуром на којој хелијум постаје суперфлуидан, чија је измерена вредност $2.1768$ K. Вредност за идеални гас је $1.44$ пута већа од измерене. За течност, чији се атоми додирују, то је јак наговештај, а не извођење: у формули нема интеракције, а и књига се ограђује на исти начин.
+
+**Разређени гас.** За рубидијум масеног броја $87$ са $10^{20}$ атома у кубном метру, густином коју смо сами изабрали, добија се $T_c = 398.3$ nK (`QMExamplesAtoms.rubidium_tc`), уз топлотну таласну дужину $0.2967$ μm. **Провера**: пошто је $T_c \propto \frac{n^{2/3}}{m}$ (`QMExamplesAtoms.tc_scaling`), однос две температуре мора бити $3.624\cdot10^5$ због густина пута $21.71$ због маса, заједно $7.87\cdot10^6$; а $3.134$ K подељено са $398.3$ nK управо је тај број. Кондензати разређених гасова, први пут направљени 1995. од рубидијума, обично се држе у замкама, где густина није хомогена и важи друга формула, па их не поредимо.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Бозе–Ајнштајнова кондензација идеалног гаса</text>
+  <rect x="18.0" y="50.0" width="250.0" height="234.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <text x="144.0" y="68.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">кондензовани удео n<tspan dy="3.1" font-size="7.9">0</tspan><tspan dy="-3.1">/n</tspan></text>
+  <path d="M 52.00 244.00 L 256.00 244.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 52.00 244.00 L 52.00 74.40" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 52.00 244.00 L 52.00 248.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="52.0" y="260.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0</text>
+  <path d="M 130.46 244.00 L 130.46 248.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="130.5" y="260.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0,5</text>
+  <path d="M 208.92 244.00 L 208.92 248.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="208.9" y="260.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">1</text>
+  <path d="M 48.00 164.00 L 52.00 164.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="45.0" y="168.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0,5</text>
+  <path d="M 48.00 84.00 L 52.00 84.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="45.0" y="88.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1</text>
+  <text x="256.0" y="274.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">T / T<tspan dy="2.9" font-size="7.6">c</tspan><tspan dy="-2.9"></tspan></text>
+  <path d="M 208.92 244.00 L 208.92 84.00" fill="none" stroke="#94a3b8" stroke-width="0.6" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.7"/>
+  <path d="M 52.00 84.00 L 52.78 84.06 L 53.57 84.16 L 54.35 84.29 L 55.14 84.45 L 55.92 84.63 L 56.71 84.83 L 57.49 85.05 L 58.28 85.28 L 59.06 85.53 L 59.85 85.79 L 60.63 86.06 L 61.42 86.35 L 62.20 86.65 L 62.98 86.96 L 63.77 87.29 L 64.55 87.62 L 65.34 87.97 L 66.12 88.32 L 66.91 88.68 L 67.69 89.06 L 68.48 89.44 L 69.26 89.84 L 70.05 90.24 L 70.83 90.65 L 71.62 91.07 L 72.40 91.50 L 73.18 91.94 L 73.97 92.38 L 74.75 92.83 L 75.54 93.30 L 76.32 93.76 L 77.11 94.24 L 77.89 94.72 L 78.68 95.21 L 79.46 95.71 L 80.25 96.22 L 81.03 96.73 L 81.82 97.25 L 82.60 97.78 L 83.38 98.31 L 84.17 98.85 L 84.95 99.40 L 85.74 99.95 L 86.52 100.51 L 87.31 101.08 L 88.09 101.65 L 88.88 102.23 L 89.66 102.81 L 90.45 103.40 L 91.23 104.00 L 92.02 104.60 L 92.80 105.21 L 93.58 105.83 L 94.37 106.45 L 95.15 107.07 L 95.94 107.71 L 96.72 108.34 L 97.51 108.99 L 98.29 109.64 L 99.08 110.29 L 99.86 110.95 L 100.65 111.62 L 101.43 112.29 L 102.22 112.96 L 103.00 113.64 L 103.78 114.33 L 104.57 115.02 L 105.35 115.72 L 106.14 116.42 L 106.92 117.13 L 107.71 117.84 L 108.49 118.56 L 109.28 119.28 L 110.06 120.01 L 110.85 120.74 L 111.63 121.48 L 112.42 122.22 L 113.20 122.97 L 113.98 123.72 L 114.77 124.48 L 115.55 125.24 L 116.34 126.00 L 117.12 126.78 L 117.91 127.55 L 118.69 128.33 L 119.48 129.12 L 120.26 129.90 L 121.05 130.70 L 121.83 131.50 L 122.62 132.30 L 123.40 133.11 L 124.18 133.92 L 124.97 134.73 L 125.75 135.55 L 126.54 136.38 L 127.32 137.21 L 128.11 138.04 L 128.89 138.88 L 129.68 139.72 L 130.46 140.57 L 131.25 141.42 L 132.03 142.27 L 132.82 143.13 L 133.60 144.00 L 134.38 144.86 L 135.17 145.74 L 135.95 146.61 L 136.74 147.49 L 137.52 148.37 L 138.31 149.26 L 139.09 150.15 L 139.88 151.05 L 140.66 151.95 L 141.45 152.85 L 142.23 153.76 L 143.02 154.67 L 143.80 155.59 L 144.58 156.51 L 145.37 157.43 L 146.15 158.36 L 146.94 159.29 L 147.72 160.23 L 148.51 161.17 L 149.29 162.11 L 150.08 163.06 L 150.86 164.01 L 151.65 164.96 L 152.43 165.92 L 153.22 166.88 L 154.00 167.85 L 154.78 168.82 L 155.57 169.79 L 156.35 170.77 L 157.14 171.75 L 157.92 172.73 L 158.71 173.72 L 159.49 174.71 L 160.28 175.71 L 161.06 176.70 L 161.85 177.71 L 162.63 178.71 L 163.42 179.72 L 164.20 180.73 L 164.98 181.75 L 165.77 182.77 L 166.55 183.79 L 167.34 184.82 L 168.12 185.85 L 168.91 186.89 L 169.69 187.92 L 170.48 188.96 L 171.26 190.01 L 172.05 191.06 L 172.83 192.11 L 173.62 193.16 L 174.40 194.22 L 175.18 195.28 L 175.97 196.35 L 176.75 197.42 L 177.54 198.49 L 178.32 199.56 L 179.11 200.64 L 179.89 201.72 L 180.68 202.81 L 181.46 203.89 L 182.25 204.99 L 183.03 206.08 L 183.82 207.18 L 184.60 208.28 L 185.38 209.39 L 186.17 210.49 L 186.95 211.60 L 187.74 212.72 L 188.52 213.84 L 189.31 214.96 L 190.09 216.08 L 190.88 217.21 L 191.66 218.34 L 192.45 219.47 L 193.23 220.61 L 194.02 221.75 L 194.80 222.89 L 195.58 224.04 L 196.37 225.19 L 197.15 226.34 L 197.94 227.50 L 198.72 228.66 L 199.51 229.82 L 200.29 230.98 L 201.08 232.15 L 201.86 233.32 L 202.65 234.50 L 203.43 235.67 L 204.22 236.85 L 205.00 238.04 L 205.78 239.22 L 206.57 240.41 L 207.35 241.61 L 208.14 242.80 L 208.92 244.00 L 209.71 244.00 L 210.49 244.00 L 211.28 244.00 L 212.06 244.00 L 212.85 244.00 L 213.63 244.00 L 214.42 244.00 L 215.20 244.00 L 215.98 244.00 L 216.77 244.00 L 217.55 244.00 L 218.34 244.00 L 219.12 244.00 L 219.91 244.00 L 220.69 244.00 L 221.48 244.00 L 222.26 244.00 L 223.05 244.00 L 223.83 244.00 L 224.62 244.00 L 225.40 244.00 L 226.18 244.00 L 226.97 244.00 L 227.75 244.00 L 228.54 244.00 L 229.32 244.00 L 230.11 244.00 L 230.89 244.00 L 231.68 244.00 L 232.46 244.00 L 233.25 244.00 L 234.03 244.00 L 234.82 244.00 L 235.60 244.00 L 236.38 244.00 L 237.17 244.00 L 237.95 244.00 L 238.74 244.00 L 239.52 244.00 L 240.31 244.00 L 241.09 244.00 L 241.88 244.00 L 242.66 244.00 L 243.45 244.00 L 244.23 244.00 L 245.02 244.00 L 245.80 244.00 L 246.58 244.00 L 247.37 244.00 L 248.15 244.00 L 248.94 244.00 L 249.72 244.00 L 250.51 244.00 L 251.29 244.00 L 252.08 244.00 L 252.86 244.00 L 253.65 244.00 L 254.43 244.00 L 255.22 244.00 L 256.00 244.00" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 160.98 244.00 L 160.98 176.60" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="4 3"/>
+  <circle cx="160.98" cy="176.60" r="3.4" fill="#f472b6"/>
+  <text x="152.0" y="216.8" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">He-4:  0,69 T<tspan dy="2.9" font-size="7.6">c</tspan><tspan dy="-2.9"></tspan></text>
+  <circle cx="130.46" cy="140.57" r="3.8" fill="#fbbf24"/>
+  <text x="139.5" y="135.6" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5">T<tspan dy="2.9" font-size="7.6">c</tspan><tspan dy="-2.9">/2:  0,646</tspan></text>
+  <rect x="290.0" y="50.0" width="232.0" height="234.0" rx="8" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-opacity="0.45"/>
+  <text x="407.0" y="68.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">T<tspan dy="3.1" font-size="7.9">c</tspan><tspan dy="-3.1"> према густини</tspan></text>
+  <path d="M 330.00 244.00 L 508.00 244.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 330.00 244.00 L 330.00 84.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 330.00 244.00 L 330.00 248.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="330.0" y="260.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">10<tspan dy="-4.2" font-size="7.2">18</tspan><tspan dy="4.2"></tspan></text>
+  <path d="M 389.33 244.00 L 389.33 248.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="389.3" y="260.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">10<tspan dy="-4.2" font-size="7.2">22</tspan><tspan dy="4.2"></tspan></text>
+  <path d="M 448.67 244.00 L 448.67 248.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="448.7" y="260.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">10<tspan dy="-4.2" font-size="7.2">26</tspan><tspan dy="4.2"></tspan></text>
+  <path d="M 508.00 244.00 L 508.00 248.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="508.0" y="260.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">10<tspan dy="-4.2" font-size="7.2">30</tspan><tspan dy="4.2"></tspan></text>
+  <path d="M 326.00 213.52 L 330.00 213.52" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 330.00 213.52 L 508.00 213.52" fill="none" stroke="#94a3b8" stroke-width="0.4" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="323.0" y="217.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1 μK</text>
+  <path d="M 326.00 167.81 L 330.00 167.81" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 330.00 167.81 L 508.00 167.81" fill="none" stroke="#94a3b8" stroke-width="0.4" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="323.0" y="171.8" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1 mK</text>
+  <path d="M 326.00 122.10 L 330.00 122.10" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 330.00 122.10 L 508.00 122.10" fill="none" stroke="#94a3b8" stroke-width="0.4" stroke-linecap="round" stroke-dasharray="2 5" stroke-opacity="0.5"/>
+  <text x="323.0" y="126.1" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1 K</text>
+  <text x="508.0" y="274.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">густина n (m<tspan dy="-4.4" font-size="7.6">−3</tspan><tspan dy="4.4">)</tspan></text>
+  <path d="M 330.00 219.56 L 508.00 97.66" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 330.00 239.93 L 508.00 118.03" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="483.36" cy="114.53" r="3.8" fill="#fbbf24"/>
+  <circle cx="483.36" cy="116.95" r="3.2" fill="none" stroke="#f472b6" stroke-width="1.4"/>
+  <circle cx="359.67" cy="219.62" r="3.8" fill="#fbbf24"/>
+  <text x="475.4" y="106.5" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">3,13 K</text>
+  <text x="502.0" y="92.5" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">измерено 2,18 K</text>
+  <text x="367.7" y="233.6" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5">398 nK</text>
+  <text x="377.5" y="178.1" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">He-4</text>
+  <text x="442.7" y="178.7" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5">Rb-87</text>
+  <text x="270.0" y="304.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">ружичасто: измерена λ-тачка хелијума, 2,177 K, на скали идеалних 3,134 K</text>
+</svg>
+</div>
+
+### Б. Пример 9: кондензат као један нелинеаран талас
+**Задатак**: колико је такав кондензат крут, и колико је звук у њему брз? На ниској температури, уз слабу интеракцију, свих $N$ атома дели једну таласну функцију $\psi$, нормирану условом $\int\lvert\psi\rvert^2 = N$. Њена енергија је функционал Гроса и Питајевског (Gross, Pitaevskii; §14.1; [лекција](qm_mean_field_fock.html), §1.В и §1.Ђ)
+
+$$E(\psi) = \int\Big(\frac{\hbar^2}{2m}\lvert\nabla\psi\rvert^2 + \frac g2\lvert\psi\rvert^4\Big)d^3x, \qquad g = \frac{4\pi\hbar^2a}{m}$$
+
+где је $a$ дужина расејања: спор атом остале атоме издалека види као тврде кугле полупречника $a$. Минимум уз тај услов задовољава Ојлер–Лагранжеву (Euler–Lagrange) једначину, као у [ослонцу](qm_math_toolbox.html#rp-euler-lagrange), са множиоцем $\mu$ за број атома:
+
+$$-\frac{\hbar^2}{2m}\Delta\psi + g\lvert\psi\rvert^2\psi = \mu\psi$$
+
+За хомогено стање густине $n$ то даје $\mu = gn$. Притисак је $\frac{gn^2}{2}$, а његов извод по густини масе $mn$ је $c^2$, квадрат брзине звука (`QMExamplesAtoms.gp_pressure_sound`). Изједначавањем два члана на левој страни добија се **дужина зацељења** (healing length) $\xi$, на којој се кондензат опоравља од зида или вртлога:
+
+$$\mu = gn, \qquad c = \sqrt{\frac{gn}{m}}, \qquad \xi = \frac{1}{\sqrt{8\pi na}}, \qquad \frac{mc\,\xi}{\hbar} = \frac{1}{\sqrt2}$$
+
+Последња једначина је провера без уврштавања бројева (`QMExamplesAtoms.gp_lengths`).
+
+> 💡 **Решен пример**: за рубидијум је $a$ око $100$ Борових полупречника, то јест $5.292$ nm. За $n = 10^{20}$ у кубном метру је $\frac{\mu}{k_B} = 37.12$ nK, $\xi = 0.2742$ μm и $c = 1.884$ mm/s (`QMExamplesAtoms.gp_numbers`): мање од два милиметра у секунди. **Провера**: $\frac{\mu}{k_BT_c} = 2an^{1/3}\zeta\big(\frac32\big)^{2/3} = 0.0932$ (`QMExamplesAtoms.gp_over_tc`, `QMExamplesAtoms.gp_over_tc_number`), па је интеракција мала поправка топлотне енергије на $T_c$, као што смо у §5.А и претпоставили.
+
+**Докле теорема сеже.** Замена правих сила једним бројем $a$ захтева разређен гас, $na^3 \ll 1$; овде је $na^3 = 1.48\cdot10^{-5}$. Теорема Либа и Зајрингера (Lieb, Seiringer), коју књига исказује у §14.2, говори о гасу у замци на $T = 0$, у граници великог броја честица уз непромењено $Na$. Наш хомогени гас са коначним $a$ је примена једначине, а не теореме.
+
+## 🔌 6. Много фермиона
+
+### А. Пример 10: електрони бакра
+**Задатак**: колико се брзо крећу електрони у хладној бакарној жици? Модел је груб: један слободан електрон по атому, без решетке, без одбијања. Али електрони су фермиони, и највише два, са супротним спиновима, смеју да деле једну орбиталу (§7.8 књиге; [лекција](qm_mean_field_fock.html), §2.Е). Зато на $T = 0$ испуњавају лопту полупречника $k_F$ у простору таласних вектора, у коме свака орбитала заузима запремину $\frac{(2\pi)^3}{V}$:
+
+$$n = 2\cdot\frac{\frac{4\pi}{3}k_F^3}{(2\pi)^3} = \frac{k_F^3}{3\pi^2}, \qquad E_F = \frac{\hbar^2}{2m_e}\,(3\pi^2n)^{2/3}, \qquad \langle E\rangle = \frac35E_F$$
+
+(`QMExamplesAtoms.fermi_count`, `QMExamplesAtoms.fermi_mean_energy`). Бакар има густину $8.96$ g/cm³ и моларну масу $63.546$ g/mol, па је $n = 8.491\cdot10^{28}$ по кубном метру (`QMExamplesAtoms.copper_density`), и
+
+$$\begin{gathered} k_F = 1.360\cdot10^{10}\ \text{m}^{-1}, \qquad E_F = 7.045\ \text{eV}, \\[4pt] v_F = 1.574\cdot10^6\ \text{m/s}, \qquad T_F = \frac{E_F}{k_B} = 81\,750\ \text{K} \end{gathered}$$
+
+(`QMExamplesAtoms.copper_fermi_energy`, `QMExamplesAtoms.copper_fermi_scales`). **Провера**: у уобичајеној табели стоје густина $8.47\cdot10^{28}$ и $7.00$ eV; наша формула за ту густину даје $7.03$ eV, па је преостала разлика ствар заокруживања. Брзина је $\frac{1}{190}$ брзине светлости, па смо релативност смели да изоставимо.
+
+> 💡 **Интуиција**: жица је хладна, али њени електрони не мирују: на апсолутној нули средња енергија им је и даље $4.23$ eV, јер су спора места заузета. Собна температура, $300$ K, износи $0.37\,\%$ од $T_F$, па топлота може да узбурка само танак слој уз површину лопте.
+
+> 💡 **Интуиција**: упоредите две формуле, за $E_F$ и за $k_BT_c$. Обе су производ израза $\frac{\hbar^2n^{2/3}}{m}$ и неког броја: то је једина енергија која може да се састави од масе, густине и $\hbar$. Охлађени испод те скале, бозони се скупе у једно стање, а фермиони испуне лопту.
+
+---
+
+## ✅ 7. Шта Lean проверава
+Датотека [`QMExamplesAtoms.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMExamplesAtoms.lean) проверава већину формула и бројева ове странице. Сваки број је ухваћен између две децималне вредности, на пример енергија која доказује да H⁻ постоји:
+
+```lean
+theorem hydride_two_exponents :
+    twoExp 1 1.03925 0.28309 < -(1 / 2) ∧
+      (-0.51331 : ℝ) < twoExp 1 1.03925 0.28309 ∧
+      twoExp 1 1.03925 0.28309 < -0.51330
+theorem nonadiabatic_bound (c x : ℝ) (hc : c ^ 2 ≤ 1) (hx : 0 < 1 - x * c) :
+    1 - x * c ≤ Real.sqrt (1 - 2 * x * c + x ^ 2) ∧
+      Real.sqrt (1 - 2 * x * c + x ^ 2)
+        ≤ 1 - x * c + x ^ 2 * (1 - c ^ 2) / (2 * (1 - x * c))
+```
+
+Овде је `twoExp Z a b` функција $E(a, b)$ из §2.Б, а друга теорема је оцена која стоји иза грешке $\delta$ из §4.Б. Радијални интеграли из §2 и §3 доказани су као интеграли, а не преузети. Шта Lean не проверава: саме операторе. Да пробна енергија испод $\Sigma$ даје сопствену вредност и да је $\Sigma$ енергија јона, као и теорема Борна и Опенхајмера, адијабатска теорема и Грос–Питајевскијева граница, све су то теореме из књиге. Бројеве по други пут рачуна скрипта за слике, која и фазу из §4.Б налази тако што Шредингерову једначину решава корак по корак.
+
+## 📊 8. Збирна табела
+
+| Пример | Формула | Израчунато | Измерено |
+| :--- | :--- | :--- | :--- |
+| Хелијум, два експонента | $E = \frac{D + SX}{1 + S}$ | $-78.25$ eV | $-79.005$ eV |
+| Јон H⁻ | $E(a, b) < -\frac12$ | енергија везе $0.362$ eV | енергија везе $0.754$ eV |
+| Земанов (Zeeman) ефекат | $\Delta\lambda = \frac{\lambda^2\mu_BB}{hc}$ | $0.0035$ nm на $0.3$ T | поља Сунчевих пега, од $0.2$ до $0.4$ T |
+| Штарков ефекат, $n = 2$ | $\Delta E = \pm3ea_0\mathcal{E}$ | $1.5875$ meV на $10^7$ V/m | није поређено |
+| Ширина Лајманове линије $\alpha$ | $\Gamma = \frac{\hbar}{\tau}$ | $99.7$ MHz | брзина прелаза је улазни податак |
+| HCl и DCl | $B \propto \frac1\mu$, $\omega \propto \frac{1}{\sqrt\mu}$ | $5.4490$ и $2145.1$ по cm | $5.4488$ и $2145.2$ по cm |
+| Спин на конусу | $\gamma = -\pi(1 - \cos\theta)$ | $-\frac\pi2$ за $60°$ | фаза је виђена 1987. и 1988. |
+| Кондензација хелијума | $T_c \propto \frac{n^{2/3}}{m}$ | $3.134$ K, идеални гас | $2.1768$ K |
+| Кондензат рубидијума | $\xi = \frac{1}{\sqrt{8\pi na}}$ | $0.2742$ μm, $c = 1.884$ mm/s | није поређено |
+| Бакар | $E_F = \frac{\hbar^2}{2m_e}(3\pi^2n)^{2/3}$ | $7.045$ eV | $7.00$ eV у табели, исти модел |
+
+## 🧪 9. Проверите разумевање
+* Јон Li⁺ има два електрона и $Z = 3$. Нађите најбољу енергију са једним експонентом и упоредите је са прагом. — *$-\big(3 - \frac{5}{16}\big)^2 = -\big(\frac{43}{16}\big)^2 = -7.2227$ хартрија, односно $-196.5$ eV. Праг је $-\frac{Z^2}{2} = -4.5$ хартрија, далеко изнад, па је јон везан.*
+* За колико гигахерца поље од $2$ T помера стање са $m = 1$, не рачунајући спин? — *$2\cdot13.9962 = 28.0$ GHz: микроталаси.*
+* Електрично поље из §3.Б смањено је десет пута, на $10^6$ V/m. Шта се дешава са помаком нивоа $n = 2$, а шта са помаком основног стања? — *Први је линеаран, па се смањује десет пута, на $38.4$ GHz; други је квадратан, па се смањује сто пута.*
+* Побуђено стање живи $10$ ns. Колико је широка његова линија? — *$\Gamma = \frac{\hbar}{\tau} = 6.58\cdot10^{-8}$ eV, односно $\frac{1}{2\pi\tau} = 15.9$ MHz.*
+* Гас рубидијума има $T_c = 398.3$ nK. Сабијемо га док му густина не порасте осам пута. Колико је сада $T_c$, и који је удео кондензован на $0.8\,T_c$? — *$8^{2/3} = 4$, па је $T_c = 1593$ nK. Удео је $1 - 0.8^{3/2} = 0.284$, при свакој густини.*
+* Натријум има $2.65\cdot10^{28}$ проводних електрона у кубном метру. Нађите његову Фермијеву (Fermi) енергију из Фермијеве енергије бакра. — *$E_F \propto n^{2/3}$, а $\big(\frac{2.65}{8.491}\big)^{2/3} = 0.460$, па је $E_F = 0.460\cdot7.045 = 3.24$ eV, што је и вредност из табела.*
+
+> 🔷 **У Lean-у**: Mathlib има спектралну теорему у коначној димензији, коришћену у §3.Б ([`Matrix.IsHermitian.spectral_theorem`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Matrix/Spectrum.html#Matrix.IsHermitian.spectral_theorem)), варијациони принцип за ограничен самоадјунгован оператор чији Рејлијев количник достиже минимум ([`IsSelfAdjoint.hasEigenvector_of_isMinOn`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Rayleigh.html#IsSelfAdjoint.hasEigenvector_of_isMinOn)) и радијалне интеграле као вредности гама-функције ([`Real.integral_rpow_mul_exp_neg_mul_Ioi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gamma/Basic.html#Real.integral_rpow_mul_exp_neg_mul_Ioi)). [`QMExamplesAtoms.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMExamplesAtoms.lean) овог сајта проверава интеграле, границе и бројеве десет примера. Још није у Mathlib-у: есенцијални спектар и теорема коју су доказали Хунцикер, ван Винтер и Жислин, адијабатска теорема и Беријеве фазе, Грос–Питајевскијева једначина. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 📚 **Извори**: S. J. Gustafson, I. M. Sigal, *Mathematical Concepts of Quantum Mechanics*, Springer (теореме, по одељцима наведеним у тексту) · енергије јонизације за H, He и He⁺, нивои и брзина прелаза Лајманове линије α: NIST Atomic Spectra Database · тачна енергија модела хелијума: J. S. Sims, S. A. Hagstrom (NIST) · S. Chandrasekhar, *Some Remarks on the Negative Hydrogen Ion and its Absorption Coefficient*, Astrophysical Journal 100 (1944), 176 · R. Wildt, Astrophysical Journal 89 (1939), 295 и 90 (1939), 611 · електронски афинитет водоника: K. R. Lykke, K. K. Murray, W. C. Lineberger, Physical Review A 43 (1991), 6104 · G. E. Hale, *On the Probable Existence of a Magnetic Field in Sun-Spots*, Astrophysical Journal 28 (1908), 315 · поља Сунчевих пега: S. A. Murray, arXiv:1301.5601 · Лембов помак: S. R. Lundeen, F. M. Pipkin, Physical Review Letters 46 (1981), 232 · константе за HCl и DCl: K. P. Huber, G. Herzberg, у бази NIST Chemistry WebBook · T. Bitter, D. Dubbers, Physical Review Letters 59 (1987), 251 · D. J. Richardson et al., Physical Review Letters 61 (1988), 2030 · F. London, Nature 141 (1938), 643 и Physical Review 54 (1938), 947; његових $3.1$ K према S. Balibar, arXiv:physics/0611119 · густина и λ-тачка хелијума: R. J. Donnelly, C. F. Barenghi, Journal of Physical and Chemical Reference Data 27 (1998), 1217 · M. H. Anderson et al., Science 269 (1995), 198 · дужина расејања рубидијума: M. Egorov et al., arXiv:1204.1591 · Фермијеве енергије: табела према N. W. Ashcroft и N. D. Mermin, на сајту HyperPhysics
+
+> 🔗 **Везе на овом сајту**: [Једна честица](qm_examples_one_particle.html) (прва збирка примера) · [Атоми, молекули и Фешбах–Шур](qm_atoms_perturbation.html) (прагови, Жислинова теорема, Фешбах–Шурово пресликавање, златно правило) · [Борн–Опенхајмер и Беријева фаза](qm_born_oppenheimer_berry.html) (теореме иза §4) · [Системи више честица и HVZ](qm_many_body_hvz.html) (зашто је праг енергија јона) · [Средња поља и Фоков простор](qm_mean_field_fock.html) (кондензација, Грос–Питајевскијева једначина, Паулијев (Pauli) принцип) · [Више честица и Борн–Опенхајмер](many_particle_born_oppenheimer.html) (молекулски јон водоника у бројевима, изотопи) · [Спин–орбитна спрега](spin_orbit_coupling.html) (фина структура водоника у бројевима) · [Пребројте огледала: пренос и кривина](mirrors_transport_lie_riemann.html) (холономија на сфери)
+</script>
+
+</body>
+</html>

@@ -54,3 +54,4 @@ import SpaceLean.QMFields
 import SpaceLean.QMSemiclassics
 import SpaceLean.QMStatistics
 import SpaceLean.QMExamplesOne
+import SpaceLean.QMExamplesAtoms
