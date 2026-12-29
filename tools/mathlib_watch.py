@@ -109,6 +109,9 @@ WATCH = [
     ("The Trotter product formula, stationary phase, Laplace's method, the Feynman path integral", [],
      r'(Trotter|StationaryPhase|LaplaceMethod|PathIntegral|FeynmanKac|WienerMeasure)',
      r'trotter|stationary phase|path integral'),
+    # the three collections of quantum examples (no pull request is known, 2026-12-29)
+    ('Schrödinger operators with explicit potentials: Landau levels, periodic potentials (Bloch, Floquet), the Airy function', [],
+     r'(SchrodingerOperator|LandauLevel|Floquet|AiryFunction|Airy)', r'schrödinger operators|landau level|bloch and floquet|airy'),
 ]
 
 

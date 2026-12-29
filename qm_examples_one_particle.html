@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Mechanics by Examples: One Particle — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="qm_examples_one_particle.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🚇 Quantum Mechanics by Examples: One Particle
+
+> 🧭 **[Quantum Mechanics](index.html#ch-quantum)** — eleven problems with one particle, from a spreading electron to the bands of a crystal, each carried through to a number with its unit. Start at the [map of the book](qm_map.html).
+
+> ⚓ **Rests on**: [RP · A self-adjoint operator has an orthonormal basis of eigenvectors](normal_forms_jordan_schur.html#rp-spectral-theorem) · [RP · The exponential is the one solution of a linear system](linear_systems_matrix_exponential.html#rp-exponential-solution) · [RP · The Fourier transform is unitary and turns the derivative into a multiplication](fourier_series_transform.html#rp-plancherel) · [RP · A symmetry conserves its momentum; on a circle the momentum is an integer](qm_math_toolbox.html#rp-noether-momentum) · [RP · Curvature is the holonomy of a small loop](bundles_connection.html#rp-small-loop)
+
+How long does an electron stay where you put it? How deep must a nuclear well be to hold a neutron? Why does a microscope that feels a current through empty space see single atoms? The book of Gustafson and Sigal proves the theorems behind these questions and stops there. This lesson takes the theorems and puts in masses, lengths and voltages: eleven problems, every one ending in electronvolts, nanometres or seconds, and every result compared with a limit, a second method or a measurement.
+
+## 🧰 0. Math You Will Meet Here
+* **The Fourier transform**: free motion only turns the phases of the waves ([lesson](fourier_series_transform.html), §2).
+* **Eigenvalues with boundary conditions**: a second-order equation on an interval, solved by sines.
+* **Rayleigh's quotient**: the energy of any trial state lies above the ground energy ([lesson](qm_spectrum_scattering.html), §3.B).
+* **Matching**: at a jump of the potential, $\psi$ and $\psi'$ stay continuous; this gives linear equations for the amplitudes.
+* **Hyperbolic functions**: $\sin(i\theta) = i\sinh\theta$ leads from a wave to a decaying tail.
+* **The intermediate value theorem**: it finds the roots of equations that have no solution in closed form.
+
+---
+
+## 🗺️ 1. The Recipe and the Units
+
+### A. Four Steps
+
+Every problem below runs through the same four steps:
+
+1. **Operator**: write $H = -\frac{\hbar^2}{2m}\Delta + V$ with its boundary conditions.
+2. **Spectrum or propagator**: solve $H\psi = E\psi$, or compute $e^{-iHt/\hbar}\psi_0$.
+3. **Numbers**: put in $m$, $V$ and the lengths.
+4. **Check**: a limit, a second method, or a measured value.
+
+In finite dimension two theorems do all of step 2: $H$ has an orthonormal basis of eigenvectors with real eigenvalues, by [RP](normal_forms_jordan_schur.html#rp-spectral-theorem), and $e^{-iHt/\hbar}\psi_0$ is the one solution of Schrödinger's equation, by [RP](linear_systems_matrix_exponential.html#rp-exponential-solution). For a differential operator the same roles are played by the theorems of the book on self-adjoint operators ([lesson](qm_foundations.html), §2), and the spectrum may be a set of points, a half-line or a row of bands. We shall meet all three.
+
+> 💡 **Intuition**: confinement makes levels, freedom makes a continuum, periodicity makes bands.
+
+### B. A Box of Units
+
+Atoms are small in joules and metres, so we count in electronvolts and nanometres. Three constants are enough for most of the page:
+
+$$\hbar = 6.58212\cdot10^{-16}\ \text{eV}\,\text{s}, \qquad \frac{\hbar^2}{2m_e} = 0.0380998\ \text{eV}\,\text{nm}^2, \qquad hc = 1239.842\ \text{eV}\,\text{nm}$$
+
+The second converts a length into an energy: an electron whose wave changes over $a$ has a kinetic energy of the order $\frac{\hbar^2}{2m_ea^2}$. The third converts an energy into the wavelength of light, $\lambda = \frac{hc}{E}$. They follow from the CODATA values of $h$, $c$, $e$ and $m_e$ (`QMExamplesOne.hbar_eV`, `QMExamplesOne.kinetic_constant`, `QMExamplesOne.hc_value`).
+
+**Sanity check**: at the Bohr radius $a_0 = 0.0529177$ nm the kinetic scale is $\frac{0.0380998}{0.0529177^2} = 13.6057$ eV, Rydberg's energy.
+
+> 📌 **Parameter Index**: $m_e$ — mass of the electron; $\mu$ — reduced mass; $k = \frac{\sqrt{2mE}}{\hbar}$ — wave number; $\kappa$ — rate of decay where $E < V$; $k_B$ — Boltzmann's constant, with $k_BT = 25.852$ meV at $300$ K; $\Phi_0 = \frac he$ — quantum of flux.
+
+---
+
+## 📦 2. Free Motion and the Box
+
+### A. Example 1: How Long Does a Packet Stay Together?
+
+**Problem**: an electron is known to within $\sigma_0 = 0.1$ nm, about the size of an atom, and then nothing holds it. When has its packet doubled its width?
+
+The free propagator ([lesson](qm_foundations.html), §2.E; book §2.4) multiplies each wave $e^{ikx}$ by $e^{-i\hbar k^2t/(2m)}$; this is legitimate because the Fourier transform is unitary and turns $\Delta$ into a multiplication, [RP](fourier_series_transform.html#rp-plancherel). A Gaussian stays a Gaussian, with a complex width:
+
+$$\lvert\psi(x, t)\rvert^2 \propto e^{-x^2/(2\sigma(t)^2)}, \qquad \sigma(t) = \sigma_0\sqrt{1 + \frac{t^2}{\tau^2}}, \qquad \tau = \frac{2m\sigma_0^2}{\hbar}$$
+
+The width doubles when $1 + \frac{t^2}{\tau^2} = 4$, that is at $t = \sqrt3\,\tau$ (`QMExamplesOne.packet_modulus`, `QMExamplesOne.packetWidth_doubles`). For the electron, and for a grain of dust of one microgram known to within a micrometre:
+
+| Particle | $\sigma_0$ | $\tau$ | Time to double, $\sqrt3\,\tau$ |
+| :--- | :--- | :--- | :--- |
+| electron | $0.1$ nm | $1.7276\cdot10^{-16}$ s | $2.9923\cdot10^{-16}$ s |
+| grain of $10^{-9}$ kg | $1$ μm | $1.8965\cdot10^{13}$ s | $3.285\cdot10^{13}$ s, about $1.04$ million years |
+
+One formula covers both; only $m\sigma_0^2$ differs, by a factor of $10^{29}$ (`QMExamplesOne.packet_times`).
+
+> 💡 **Intuition**: a narrow packet is a crowd of different velocities. The narrower you make it, the wider the spread of speeds, and the faster the crowd disperses.
+
+**Sanity check**: the spread of the velocities is $\Delta v = \frac{\hbar}{2m\sigma_0} = 5.788\cdot10^5$ m/s, so after $1$ fs the crowd should be $\Delta v\,t = 0.5788$ nm wide; the exact width is $0.5874$ nm. In general $\Delta v\,t \le \sigma(t) \le \sigma_0 + \Delta v\,t$ (`QMExamplesOne.packetWidth_ballistic`, `QMExamplesOne.packet_velocity`). The peak of $\lvert\psi\rvert$ also stays below the bound for the decay in time that the book derives from the propagator, and approaches it as $t$ grows (`QMExamplesOne.packet_below_dispersive`).
+
+### B. Example 2: A Box, and the Colour of a Quantum Well
+
+**Problem**: an electron is shut in a box of length $L$ with impenetrable walls. What light lifts it from the first level to the second?
+
+The levels ([lesson](qm_spectrum_scattering.html), §2.B; book §7.1; `QMSpectrum.box_mode`) are
+
+$$E_n = \frac{\pi^2\hbar^2}{2mL^2}\,n^2 = \frac{h^2}{8mL^2}\,n^2, \qquad E_2 - E_1 = 3E_1$$
+
+For $L = 1$ nm and a free electron, $E_1 = 0.376030$ eV, the gap is $1.12809$ eV and the light has $\lambda = \frac{hc}{3E_1} = 1099.1$ nm, in the near infrared.
+
+Such boxes are manufactured. A layer of gallium arsenide between layers of another semiconductor confines electrons in one direction, and in the crystal an electron moves as if its mass were about $0.067\,m_e$, a measured value for low temperature. With infinite walls and a layer of $10$ nm:
+
+$$E_1 = \frac{0.376030\ \text{eV}\,\text{nm}^2}{0.067\cdot(10\ \text{nm})^2} = 56.12\ \text{meV}, \qquad E_2 - E_1 = 168.37\ \text{meV}, \qquad \lambda = 7.364\ \mu\text{m}$$
+
+(`QMExamplesOne.box_constant`, `QMExamplesOne.box_numbers`). The infinite walls are our assumption. With walls of $0.25$ eV and the same mass everywhere, another model, the first level falls to $32.8$ meV: the wave leaks into the walls, and the box is in effect wider.
+
+> 💡 **Intuition**: the colour is set by the size. When the box shrinks to half, the energies grow four times; this is why quantum dots of one material shine in different colours. (Moungi G. Bawendi, Louis E. Brus and Aleksey Yekimov received the Nobel Prize in Chemistry 2023 for quantum dots.)
+
+**Sanity check**: in the ground state $\Delta x\,\Delta p = \hbar\sqrt{\frac{\pi^2}{12} - \frac12} = 0.568\,\hbar$, a little above Heisenberg's limit $\frac12\hbar$, as it must be for a state that is not Gaussian (`QMExamplesOne.box_uncertainty`; [lesson](qm_concepts.html), §3.A).
+
+---
+
+## 🎻 3. The Oscillator and Hydrogen
+
+### A. Example 3: The Trembling of Carbon Monoxide
+
+**Problem**: the infrared band of carbon monoxide lies at the wave number $2143.27\ \text{cm}^{-1}$. How large is the vibration that never stops, and is the molecule excited at room temperature?
+
+The levels of the oscillator ([lesson](qm_spectrum_scattering.html), §2.D; book §7.4; `QMSpectrum.oscillator_level`) are equally spaced, so we read the band as one step $\hbar\omega$; $\mu$ is the reduced mass of the two atoms:
+
+$$E_n = \hbar\omega\left(n + \tfrac12\right), \qquad \hbar\omega = 0.265732\ \text{eV}, \qquad \mu = \frac{12\cdot15.9949}{27.9949}\ \text{u} = 6.8562\ \text{u}$$
+
+Even in the ground state the energy is $\frac12\hbar\omega = 0.1329$ eV. A classical oscillator with this energy would turn back at the distance $x_0$ where $\frac12\mu\omega^2x_0^2 = \frac12\hbar\omega$ (`QMExamplesOne.oscillator_turning_point`):
+
+$$x_0 = \sqrt{\frac{\hbar}{\mu\omega}} = 0.0479\ \text{Å}, \qquad \mu\omega^2 = 1856\ \text{N/m}$$
+
+This is $4.25\,\%$ of the bond length $1.128323$ Å (`QMExamplesOne.co_numbers`, `QMExamplesOne.co_amplitude`). The spring constant is one of everyday life: such a spring gives way by a centimetre under nineteen newtons.
+
+At $300$ K the ratio of the populations of the first two levels is $e^{-\hbar\omega/(k_BT)} = e^{-10.279} = 3.43\cdot10^{-5}$ (`QMExamplesOne.co_boltzmann`): about three molecules in a hundred thousand vibrate more than they must.
+
+> 💡 **Intuition**: heat comes in lumps of $k_BT$, about $0.026$ eV, and the first rung is ten lumps high. The vibration is frozen, so carbon monoxide at room temperature stores almost no heat in it.
+
+**Sanity check**: a real bond is not an exact parabola. Spectroscopists fit $\omega_e = 2169.81\ \text{cm}^{-1}$ with the correction $\omega_ex_e = 13.29\ \text{cm}^{-1}$, and the first step $\omega_e - 2\omega_ex_e = 2143.24\ \text{cm}^{-1}$ is the band we started from. By reading the band as a harmonic step we took the frequency at the bottom of the well $1.2\,\%$ too low.
+
+### B. Example 4: Weighing a Nucleus with a Prism
+
+**Problem**: hydrogen and deuterium have the same charge and the same single electron. Why do their spectral lines differ, and by how much?
+
+In the levels of hydrogen ([lesson](qm_spectrum_scattering.html), §2.C; book §7.3; `QMSpectrum.hydrogen_level`) the mass must be the reduced mass of the electron and the nucleus ([lesson](qm_many_body_hvz.html), §3.A). With $r = \frac{m_e}{M}$ this divides Rydberg's constant by $1 + r$ and so stretches every wavelength:
+
+$$\frac1\lambda = \frac{R_\infty}{1 + r}\left(\frac1{n^2} - \frac1{m^2}\right), \qquad \lambda = (1 + r)\,\lambda_\infty$$
+
+| Line | Transition | Computed, in vacuum |
+| :--- | :--- | :--- |
+| Lyman $\alpha$ of hydrogen | $2 \to 1$ | $121.568$ nm |
+| Balmer $\alpha$ of hydrogen | $3 \to 2$ | $656.470$ nm |
+| Balmer $\alpha$ of deuterium | $3 \to 2$ | $656.291$ nm |
+
+$$\lambda_H - \lambda_D = \lambda_\infty\left(\frac{m_e}{m_p} - \frac{m_e}{m_d}\right) = 0.1786\ \text{nm}$$
+
+(`QMExamplesOne.rydberg_wavelength`, `QMExamplesOne.hydrogen_lines`, `QMExamplesOne.isotope_shift`). With this shift Harold Urey, Ferdinand Brickwedde and George Murphy found deuterium at the end of 1931, as a faint companion beside the strong lines of ordinary hydrogen; Urey received the Nobel Prize in Chemistry for 1934.
+
+> 💡 **Intuition**: the nucleus is not nailed down, it answers the electron with a tiny swing. A heavier nucleus swings less, the atom is bound a little more strongly, and the line moves towards the blue.
+
+**Sanity check**: Lyman $\alpha$ is measured at $121.567$ nm; our value is larger by $1.2$ parts in $10^5$. Balmer $\alpha$ is really a group of close lines, the fine structure, which this formula does not contain ([lesson](spin_orbit_coupling.html)). The strongest of them lies at $656.466$ nm, not at $656.470$. But for one and the same component the tables give the shift $0.1786$ nm between the isotopes ($0.1785$ nm in air), which is our number: the fine structure drops out of the difference.
+
+---
+
+## 🎯 4. Trial States and a Nucleus
+
+### A. Example 5: How Good Is a Wrong Guess?
+
+**Problem**: take a Gaussian $e^{-\beta r^2}$ for the ground state of hydrogen. It is wrong at the nucleus, where the true state has a cusp, and wrong far away. How wrong is its energy?
+
+By Ritz's principle ([lesson](qm_spectrum_scattering.html), §3.B; book §8.1) every trial state gives an upper bound. In atomic units (energy in hartrees, $27.2114$ eV) the kinetic and the potential energy of the Gaussian are the two terms of
+
+$$E(\beta) = \frac32\,\beta - 2\sqrt{\frac{2\beta}{\pi}}, \qquad \beta = \frac{8}{9\pi} = 0.2829, \qquad E_{\min} = -\frac{4}{3\pi} = -0.4244$$
+
+This is $-11.549$ eV, against the exact $-\frac12$ or $-13.6057$ eV: the guess finds $84.88\,\%$ of the binding energy (`QMExamplesOne.gaussian_trial_min`, `QMExamplesOne.gaussian_trial_numbers`). The book uses the family $e^{-\mu\lvert x\rvert}$, which contains the true ground state and therefore hits the exact value (`QMSpectrum.hydrogen_ground`).
+
+> 💡 **Intuition**: near a minimum the ground is flat. An error of the first order in the state is an error of only the second order in the energy, so a rough guess is forgiven.
+
+**Sanity check**: at the minimum the kinetic energy $\frac32\beta = \frac{4}{3\pi}$ is exactly minus the total energy, as the virial theorem demands of a Coulomb system.
+
+### B. Example 6: The Least Depth That Holds a Neutron
+
+**Problem**: a proton and a neutron attract each other at short distance only. Model the force by a spherical well of the radius $a = 2$ fm and the depth $V$. How deep must it be to bind them at all, and how deep to give the measured binding energy of the deuteron, $2.2246$ MeV?
+
+The book bounds the number of bound states ([lesson](qm_spectrum_scattering.html), §3.F; book §8.3) but computes neither this well nor the deuteron; the numbers are ours. For a state without angular momentum $u = r\psi$ satisfies the equation on a line, with $u(0) = 0$. Put $z = ka$ inside and $z_0 = \frac{a\sqrt{2\mu V}}{\hbar}$; matching to the decaying tail outside gives the first equation, which has a root $0 < z < z_0$ exactly under the second condition
+
+$$z\cot z = -\sqrt{z_0^2 - z^2}, \qquad\qquad z_0 > \frac{\pi}{2} \iff V > \frac{\pi^2\hbar^2}{8\mu a^2}$$
+
+(`QMExamplesOne.well3d_binds_iff`, `QMExamplesOne.well3d_critical_depth`). With $\frac{\hbar^2}{2\mu} = 41.47\ \text{MeV}\,\text{fm}^2$ the critical depth is $25.58$ MeV. If the binding energy is to be $2.2246$ MeV, the root is $z = 1.820$ and the depth $V = 36.57$ MeV; there $z_0 = 1.878$ lies between $\frac{\pi}{2}$ and $\pi$ (`QMExamplesOne.deuteron_numbers`, `QMExamplesOne.deuteron_depth`).
+
+> 💡 **Intuition**: on a line every well binds, however shallow (`QMSpectrum.well_always_binds`). In space the wave $u$ must start from zero at the centre, and the well has to be deep enough to turn it downwards before the edge.
+
+**Sanity check**: the depth is only $1.43$ times the critical one, and the binding is $6\,\%$ of the depth, so the state should barely hold. It does: the tail falls off over $\frac1\kappa = 4.32$ fm, twice the radius of the well, and $64\,\%$ of the probability lies outside, where a classical particle could never be.
+
+---
+
+## 🧱 5. Steps and Barriers
+
+### A. Example 7: Through the Wall
+
+**Problem**: which part of a wave gets past a step, and which part through a wall? A **step** first. An electron with the energy $E = 2V_0$ runs into a step of the height $V_0$. Classically it always passes. The reflection coefficient ([lesson](qm_spectrum_scattering.html), §4.F; book §9.4) is
+
+$$R = \left(\frac{k_0 - k_1}{k_0 + k_1}\right)^2 = \left(\frac{\sqrt2 - 1}{\sqrt2 + 1}\right)^2 = 17 - 12\sqrt2 = 2.94\,\%$$
+
+and $R + T = 1$ (`QMExamplesOne.step_double`, `QMSpectrum.step_flux`).
+
+Now a **barrier** of the height $V_0 = 5$ eV and the width $a = 0.5$ nm, and an electron with $E = 2.5$ eV. The book computes the transmission of a square well. Turning the well upside down makes the wave number inside imaginary, $i\kappa$, and the same matching gives
+
+$$T = \left[1 + \frac{V_0^2\sinh^2\kappa a}{4E(V_0 - E)}\right]^{-1}, \qquad \kappa = \frac{\sqrt{2m(V_0 - E)}}{\hbar}$$
+
+Here $\kappa = 8.100\ \text{nm}^{-1}$, $\kappa a = 4.050$, and
+
+$$T = \frac{1}{\cosh^2\kappa a} = 1.213\cdot10^{-3}$$
+
+One electron in about eight hundred gets through (`QMExamplesOne.barrier_amplitude`, `QMExamplesOne.barrier_transmission`, `QMExamplesOne.barrier_numbers`). For a thick barrier only the decaying exponential matters:
+
+$$T \approx T_0 = \frac{16E(V_0 - E)}{V_0^2}\,e^{-2\kappa a}$$
+
+**Sanity check**: here $T_0 = 1.214\cdot10^{-3}$, too large by $0.06\,\%$. The exact $T$ always lies between $\frac{T_0}{(1 + x)^2}$ and $\frac{T_0}{(1 - x)^2}$ with $x = e^{-2\kappa a}$ (`QMExamplesOne.barrier_thick`).
+
+**A microscope made of this formula.** In the scanning tunnelling microscope of Gerd Binnig and Heinrich Rohrer (1981; Nobel Prize 1986) a metal tip hovers over a surface, and electrons cross the gap. For electrons at the top of the filled levels the height of the barrier above their energy is the work function $W$, for metals a few electronvolts; let us say $4.5$ eV, a typical value that we assume. Then
+
+$$\kappa = 0.5123\,\sqrt{4.5}\ \text{Å}^{-1} = 1.087\ \text{Å}^{-1}, \qquad e^{2\kappa\,\cdot\,1\,\text{Å}} = 8.79$$
+
+When the tip rises by one ångström, less than the size of an atom, the current falls about nine times (`QMExamplesOne.stm_decay`); the rule of the laboratories is one power of ten per ångström.
+
+> 💡 **Intuition**: an exponential is a magnifying glass. A tenth of an ångström closer raises the current by $24\,\%$, and that much is easy to measure.
+
+### B. Example 8: Energies at Which the Wall Is Transparent
+
+**Problem**: at which energies does the whole wave pass? Above the top of the same barrier a classical particle always passes. A wave usually does not:
+
+$$T = \left[1 + \frac{V_0^2\sin^2\bar ka}{4E(E - V_0)}\right]^{-1}, \qquad \bar k = \frac{\sqrt{2m(E - V_0)}}{\hbar}$$
+
+The transmission is complete exactly when $\sin\bar ka = 0$, that is, when a whole number of half-waves fits into the barrier:
+
+$$E = V_0 + \frac{n^2\pi^2\hbar^2}{2ma^2} = 6.504, \quad 11.016, \quad 18.537\ \text{eV} \qquad (n = 1, 2, 3)$$
+
+(`QMExamplesOne.barrier_above_transmission`, `QMExamplesOne.barrier_resonance`, `QMExamplesOne.barrier_resonance_energy`, `QMExamplesOne.resonance_numbers`). For the well the book has the same condition with $-V_0$ in place of $V_0$ ([lesson](qm_spectrum_scattering.html), §4.F).
+
+> 💡 **Intuition**: the waves reflected at the front and at the back wall cancel, as in the coating on a camera lens. The excess energies $1.504\,n^2$ eV are the levels of a box as wide as the barrier.
+
+**Sanity check**: exactly at the top both formulas have the same limit, $T = 0.109$: the electron has enough energy and is still turned back nine times in ten. Half-way between the resonances, $\bar ka = \frac{3\pi}{2}$ and $\frac{5\pi}{2}$, the transmission is $0.819$ and $0.956$ (`QMExamplesOne.barrier_between`). The waves on the curve die out, and at high energy classical mechanics returns.
+
+The figure shows the transmission of this one barrier below its top and above it.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="24.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">An electron meets a barrier of 5 eV and 0.5 nm: the transmission T</text>
+  <text x="152.0" y="48.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">below the top: logarithmic scale</text>
+  <path d="M 52.00 266.00 L 252.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 52.00 266.00 L 52.00 66.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 52.00 66.00 L 252.00 66.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="47.0" y="70.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1</text>
+  <path d="M 52.00 132.67 L 252.00 132.67" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="47.0" y="136.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">10<tspan dy="-4.2" font-size="7.2">−2</tspan><tspan dy="4.2"></tspan></text>
+  <path d="M 52.00 199.33 L 252.00 199.33" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="47.0" y="203.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">10<tspan dy="-4.2" font-size="7.2">−4</tspan><tspan dy="4.2"></tspan></text>
+  <text x="47.0" y="270.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">10<tspan dy="-4.2" font-size="7.2">−6</tspan><tspan dy="4.2"></tspan></text>
+  <path d="M 52.00 266.00 L 52.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="52.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0</text>
+  <path d="M 92.00 266.00 L 92.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="92.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">1</text>
+  <path d="M 132.00 266.00 L 132.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="132.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">2</text>
+  <path d="M 172.00 266.00 L 172.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="172.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">3</text>
+  <path d="M 212.00 266.00 L 212.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="212.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">4</text>
+  <path d="M 252.00 266.00 L 252.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="252.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">5</text>
+  <path d="M 54.00 257.68 L 54.66 253.33 L 55.32 249.89 L 55.98 247.04 L 56.64 244.59 L 57.30 242.44 L 57.96 240.51 L 58.62 238.76 L 59.28 237.16 L 59.94 235.67 L 60.60 234.28 L 61.26 232.98 L 61.92 231.76 L 62.58 230.59 L 63.24 229.49 L 63.90 228.43 L 64.56 227.42 L 65.22 226.44 L 65.88 225.51 L 66.54 224.60 L 67.20 223.73 L 67.86 222.88 L 68.52 222.05 L 69.18 221.25 L 69.84 220.47 L 70.50 219.71 L 71.16 218.97 L 71.82 218.24 L 72.48 217.54 L 73.14 216.84 L 73.80 216.16 L 74.46 215.49 L 75.12 214.83 L 75.78 214.19 L 76.44 213.56 L 77.10 212.93 L 77.76 212.32 L 78.42 211.71 L 79.08 211.12 L 79.74 210.53 L 80.40 209.95 L 81.06 209.38 L 81.72 208.81 L 82.38 208.25 L 83.04 207.70 L 83.70 207.16 L 84.36 206.62 L 85.02 206.08 L 85.68 205.55 L 86.34 205.03 L 87.00 204.51 L 87.66 204.00 L 88.32 203.49 L 88.98 202.98 L 89.64 202.48 L 90.30 201.98 L 90.96 201.49 L 91.62 201.00 L 92.28 200.52 L 92.94 200.04 L 93.60 199.56 L 94.26 199.08 L 94.92 198.61 L 95.58 198.14 L 96.24 197.68 L 96.90 197.21 L 97.56 196.75 L 98.22 196.29 L 98.88 195.84 L 99.54 195.39 L 100.20 194.93 L 100.86 194.49 L 101.52 194.04 L 102.18 193.60 L 102.84 193.15 L 103.50 192.72 L 104.16 192.28 L 104.82 191.84 L 105.48 191.41 L 106.14 190.98 L 106.80 190.54 L 107.46 190.12 L 108.12 189.69 L 108.78 189.26 L 109.44 188.84 L 110.10 188.42 L 110.76 188.00 L 111.42 187.58 L 112.08 187.16 L 112.74 186.74 L 113.40 186.32 L 114.06 185.91 L 114.72 185.50 L 115.38 185.08 L 116.04 184.67 L 116.70 184.26 L 117.36 183.85 L 118.02 183.44 L 118.68 183.04 L 119.34 182.63 L 120.00 182.23 L 120.66 181.82 L 121.32 181.42 L 121.98 181.01 L 122.64 180.61 L 123.30 180.21 L 123.96 179.81 L 124.62 179.41 L 125.28 179.01 L 125.94 178.61 L 126.60 178.22 L 127.26 177.82 L 127.92 177.42 L 128.58 177.03 L 129.24 176.63 L 129.90 176.24 L 130.56 175.84 L 131.22 175.45 L 131.88 175.06 L 132.54 174.66 L 133.20 174.27 L 133.86 173.88 L 134.52 173.49 L 135.18 173.10 L 135.84 172.71 L 136.50 172.31 L 137.16 171.92 L 137.82 171.53 L 138.48 171.15 L 139.14 170.76 L 139.80 170.37 L 140.46 169.98 L 141.12 169.59 L 141.78 169.20 L 142.44 168.81 L 143.10 168.43 L 143.76 168.04 L 144.42 167.65 L 145.08 167.26 L 145.74 166.88 L 146.40 166.49 L 147.06 166.10 L 147.72 165.71 L 148.38 165.33 L 149.04 164.94 L 149.70 164.55 L 150.36 164.17 L 151.02 163.78 L 151.68 163.39 L 152.34 163.01 L 153.00 162.62 L 153.66 162.23 L 154.32 161.85 L 154.98 161.46 L 155.64 161.07 L 156.30 160.69 L 156.96 160.30 L 157.62 159.91 L 158.28 159.52 L 158.94 159.14 L 159.60 158.75 L 160.26 158.36 L 160.92 157.97 L 161.58 157.59 L 162.24 157.20 L 162.90 156.81 L 163.56 156.42 L 164.22 156.03 L 164.88 155.64 L 165.54 155.25 L 166.20 154.86 L 166.86 154.47 L 167.52 154.08 L 168.18 153.69 L 168.84 153.30 L 169.50 152.91 L 170.16 152.52 L 170.82 152.13 L 171.48 151.74 L 172.14 151.34 L 172.80 150.95 L 173.46 150.56 L 174.12 150.16 L 174.78 149.77 L 175.44 149.38 L 176.10 148.98 L 176.76 148.59 L 177.42 148.19 L 178.08 147.80 L 178.74 147.40 L 179.40 147.00 L 180.06 146.61 L 180.72 146.21 L 181.38 145.81 L 182.04 145.41 L 182.70 145.01 L 183.36 144.61 L 184.02 144.21 L 184.68 143.81 L 185.34 143.41 L 186.00 143.01 L 186.66 142.61 L 187.32 142.20 L 187.98 141.80 L 188.64 141.39 L 189.30 140.99 L 189.96 140.58 L 190.62 140.18 L 191.28 139.77 L 191.94 139.36 L 192.60 138.96 L 193.26 138.55 L 193.92 138.14 L 194.58 137.73 L 195.24 137.32 L 195.90 136.90 L 196.56 136.49 L 197.22 136.08 L 197.88 135.66 L 198.54 135.25 L 199.20 134.83 L 199.86 134.42 L 200.52 134.00 L 201.18 133.58 L 201.84 133.16 L 202.50 132.74 L 203.16 132.32 L 203.82 131.90 L 204.48 131.48 L 205.14 131.06 L 205.80 130.63 L 206.46 130.21 L 207.12 129.78 L 207.78 129.36 L 208.44 128.93 L 209.10 128.50 L 209.76 128.07 L 210.42 127.64 L 211.08 127.21 L 211.74 126.78 L 212.40 126.34 L 213.06 125.91 L 213.72 125.47 L 214.38 125.04 L 215.04 124.60 L 215.70 124.16 L 216.36 123.72 L 217.02 123.28 L 217.68 122.84 L 218.34 122.39 L 219.00 121.95 L 219.66 121.51 L 220.32 121.06 L 220.98 120.61 L 221.64 120.16 L 222.30 119.71 L 222.96 119.26 L 223.62 118.81 L 224.28 118.36 L 224.94 117.90 L 225.60 117.44 L 226.26 116.99 L 226.92 116.53 L 227.58 116.07 L 228.24 115.61 L 228.90 115.15 L 229.56 114.68 L 230.22 114.22 L 230.88 113.75 L 231.54 113.28 L 232.20 112.81 L 232.86 112.34 L 233.52 111.87 L 234.18 111.40 L 234.84 110.93 L 235.50 110.45 L 236.16 109.97 L 236.82 109.49 L 237.48 109.02 L 238.14 108.53 L 238.80 108.05 L 239.46 107.57 L 240.12 107.08 L 240.78 106.60 L 241.44 106.11 L 242.10 105.62 L 242.76 105.13 L 243.42 104.64 L 244.08 104.14 L 244.74 103.65 L 245.40 103.15 L 246.06 102.66 L 246.72 102.16 L 247.38 101.66 L 248.04 101.16 L 248.70 100.66 L 249.36 100.15 L 250.02 99.65 L 250.68 99.14 L 251.34 98.64 L 252.00 98.13" fill="none" stroke="#f472b6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 54.00 257.68 L 54.66 253.33 L 55.32 249.89 L 55.98 247.04 L 56.64 244.59 L 57.30 242.44 L 57.96 240.51 L 58.62 238.76 L 59.28 237.16 L 59.94 235.67 L 60.60 234.28 L 61.26 232.98 L 61.92 231.76 L 62.58 230.59 L 63.24 229.49 L 63.90 228.43 L 64.56 227.42 L 65.22 226.44 L 65.88 225.51 L 66.54 224.60 L 67.20 223.73 L 67.86 222.88 L 68.52 222.05 L 69.18 221.25 L 69.84 220.47 L 70.50 219.71 L 71.16 218.97 L 71.82 218.24 L 72.48 217.54 L 73.14 216.84 L 73.80 216.16 L 74.46 215.49 L 75.12 214.83 L 75.78 214.19 L 76.44 213.56 L 77.10 212.93 L 77.76 212.32 L 78.42 211.71 L 79.08 211.12 L 79.74 210.53 L 80.40 209.95 L 81.06 209.38 L 81.72 208.81 L 82.38 208.25 L 83.04 207.70 L 83.70 207.16 L 84.36 206.62 L 85.02 206.08 L 85.68 205.55 L 86.34 205.03 L 87.00 204.51 L 87.66 204.00 L 88.32 203.49 L 88.98 202.98 L 89.64 202.48 L 90.30 201.98 L 90.96 201.49 L 91.62 201.00 L 92.28 200.52 L 92.94 200.04 L 93.60 199.56 L 94.26 199.08 L 94.92 198.61 L 95.58 198.14 L 96.24 197.67 L 96.90 197.21 L 97.56 196.75 L 98.22 196.29 L 98.88 195.84 L 99.54 195.38 L 100.20 194.93 L 100.86 194.49 L 101.52 194.04 L 102.18 193.60 L 102.84 193.15 L 103.50 192.71 L 104.16 192.28 L 104.82 191.84 L 105.48 191.41 L 106.14 190.97 L 106.80 190.54 L 107.46 190.12 L 108.12 189.69 L 108.78 189.26 L 109.44 188.84 L 110.10 188.42 L 110.76 187.99 L 111.42 187.57 L 112.08 187.16 L 112.74 186.74 L 113.40 186.32 L 114.06 185.91 L 114.72 185.49 L 115.38 185.08 L 116.04 184.67 L 116.70 184.26 L 117.36 183.85 L 118.02 183.44 L 118.68 183.04 L 119.34 182.63 L 120.00 182.22 L 120.66 181.82 L 121.32 181.42 L 121.98 181.01 L 122.64 180.61 L 123.30 180.21 L 123.96 179.81 L 124.62 179.41 L 125.28 179.01 L 125.94 178.61 L 126.60 178.21 L 127.26 177.82 L 127.92 177.42 L 128.58 177.02 L 129.24 176.63 L 129.90 176.23 L 130.56 175.84 L 131.22 175.45 L 131.88 175.05 L 132.54 174.66 L 133.20 174.27 L 133.86 173.87 L 134.52 173.48 L 135.18 173.09 L 135.84 172.70 L 136.50 172.31 L 137.16 171.92 L 137.82 171.53 L 138.48 171.14 L 139.14 170.75 L 139.80 170.36 L 140.46 169.97 L 141.12 169.58 L 141.78 169.20 L 142.44 168.81 L 143.10 168.42 L 143.76 168.03 L 144.42 167.64 L 145.08 167.26 L 145.74 166.87 L 146.40 166.48 L 147.06 166.09 L 147.72 165.71 L 148.38 165.32 L 149.04 164.93 L 149.70 164.55 L 150.36 164.16 L 151.02 163.77 L 151.68 163.38 L 152.34 163.00 L 153.00 162.61 L 153.66 162.22 L 154.32 161.84 L 154.98 161.45 L 155.64 161.06 L 156.30 160.68 L 156.96 160.29 L 157.62 159.90 L 158.28 159.51 L 158.94 159.12 L 159.60 158.74 L 160.26 158.35 L 160.92 157.96 L 161.58 157.57 L 162.24 157.18 L 162.90 156.79 L 163.56 156.41 L 164.22 156.02 L 164.88 155.63 L 165.54 155.24 L 166.20 154.85 L 166.86 154.46 L 167.52 154.07 L 168.18 153.68 L 168.84 153.29 L 169.50 152.89 L 170.16 152.50 L 170.82 152.11 L 171.48 151.72 L 172.14 151.32 L 172.80 150.93 L 173.46 150.54 L 174.12 150.14 L 174.78 149.75 L 175.44 149.36 L 176.10 148.96 L 176.76 148.56 L 177.42 148.17 L 178.08 147.77 L 178.74 147.38 L 179.40 146.98 L 180.06 146.58 L 180.72 146.18 L 181.38 145.78 L 182.04 145.38 L 182.70 144.98 L 183.36 144.58 L 184.02 144.18 L 184.68 143.78 L 185.34 143.38 L 186.00 142.98 L 186.66 142.57 L 187.32 142.17 L 187.98 141.77 L 188.64 141.36 L 189.30 140.96 L 189.96 140.55 L 190.62 140.14 L 191.28 139.73 L 191.94 139.33 L 192.60 138.92 L 193.26 138.51 L 193.92 138.10 L 194.58 137.69 L 195.24 137.27 L 195.90 136.86 L 196.56 136.45 L 197.22 136.04 L 197.88 135.62 L 198.54 135.21 L 199.20 134.79 L 199.86 134.37 L 200.52 133.95 L 201.18 133.54 L 201.84 133.12 L 202.50 132.70 L 203.16 132.28 L 203.82 131.85 L 204.48 131.43 L 205.14 131.01 L 205.80 130.58 L 206.46 130.16 L 207.12 129.73 L 207.78 129.31 L 208.44 128.88 L 209.10 128.45 L 209.76 128.02 L 210.42 127.59 L 211.08 127.16 L 211.74 126.73 L 212.40 126.30 L 213.06 125.86 L 213.72 125.43 L 214.38 124.99 L 215.04 124.56 L 215.70 124.12 L 216.36 123.68 L 217.02 123.24 L 217.68 122.80 L 218.34 122.36 L 219.00 121.92 L 219.66 121.48 L 220.32 121.04 L 220.98 120.59 L 221.64 120.15 L 222.30 119.71 L 222.96 119.26 L 223.62 118.82 L 224.28 118.37 L 224.94 117.92 L 225.60 117.48 L 226.26 117.03 L 226.92 116.59 L 227.58 116.14 L 228.24 115.69 L 228.90 115.25 L 229.56 114.80 L 230.22 114.36 L 230.88 113.91 L 231.54 113.47 L 232.20 113.03 L 232.86 112.59 L 233.52 112.15 L 234.18 111.72 L 234.84 111.29 L 235.50 110.86 L 236.16 110.44 L 236.82 110.02 L 237.48 109.61 L 238.14 109.20 L 238.80 108.80 L 239.46 108.42 L 240.12 108.04 L 240.78 107.68 L 241.44 107.33 L 242.10 107.01 L 242.76 106.71 L 243.42 106.43 L 244.08 106.19 L 244.74 106.00 L 245.40 105.86 L 246.06 105.79 L 246.72 105.81 L 247.38 105.95 L 248.04 106.27 L 248.70 106.82 L 249.36 107.76 L 250.02 109.32 L 250.68 112.11 L 251.34 118.15" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <circle cx="152.00" cy="163.21" r="3.6" fill="#fbbf24"/>
+  <text x="161.0" y="179.2" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5">T = 1.213·10<tspan dy="-4.4" font-size="7.6">−3</tspan><tspan dy="4.4"></tspan></text>
+  <text x="161.0" y="193.2" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">at 2.5 eV</text>
+  <path d="M 64.00 78.00 L 86.00 78.00" fill="none" stroke="#f472b6" stroke-width="2.8" stroke-linecap="round"/>
+  <text x="92.0" y="82.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5">exact</text>
+  <path d="M 64.00 94.00 L 86.00 94.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <text x="92.0" y="98.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5">thick barrier</text>
+  <text x="152.0" y="300.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">E (eV)</text>
+  <text x="416.0" y="48.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">above the top: linear scale</text>
+  <path d="M 312.00 266.00 L 520.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 312.00 266.00 L 312.00 88.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 312.00 177.00 L 520.00 177.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <path d="M 312.00 88.00 L 520.00 88.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="307.0" y="270.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0</text>
+  <text x="307.0" y="181.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0.5</text>
+  <text x="307.0" y="92.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1</text>
+  <path d="M 312.00 266.00 L 312.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="312.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">5</text>
+  <path d="M 381.33 266.00 L 381.33 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="381.3" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">10</text>
+  <path d="M 450.67 266.00 L 450.67 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="450.7" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">15</text>
+  <path d="M 520.00 266.00 L 520.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="520.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">20</text>
+  <path d="M 312.00 246.66 L 312.35 245.60 L 312.69 244.48 L 313.04 243.29 L 313.39 242.04 L 313.73 240.72 L 314.08 239.31 L 314.43 237.83 L 314.77 236.27 L 315.12 234.61 L 315.47 232.87 L 315.81 231.02 L 316.16 229.08 L 316.51 227.03 L 316.85 224.87 L 317.20 222.59 L 317.55 220.20 L 317.89 217.69 L 318.24 215.05 L 318.59 212.28 L 318.93 209.38 L 319.28 206.35 L 319.63 203.19 L 319.97 199.89 L 320.32 196.47 L 320.67 192.91 L 321.01 189.23 L 321.36 185.43 L 321.71 181.51 L 322.05 177.49 L 322.40 173.38 L 322.75 169.18 L 323.09 164.91 L 323.44 160.59 L 323.79 156.23 L 324.13 151.85 L 324.48 147.48 L 324.83 143.12 L 325.17 138.81 L 325.52 134.57 L 325.87 130.42 L 326.21 126.38 L 326.56 122.47 L 326.91 118.72 L 327.25 115.14 L 327.60 111.75 L 327.95 108.56 L 328.29 105.60 L 328.64 102.86 L 328.99 100.35 L 329.33 98.09 L 329.68 96.07 L 330.03 94.29 L 330.37 92.75 L 330.72 91.45 L 331.07 90.37 L 331.41 89.50 L 331.76 88.85 L 332.11 88.39 L 332.45 88.11 L 332.80 88.00 L 333.15 88.05 L 333.49 88.25 L 333.84 88.57 L 334.19 89.01 L 334.53 89.56 L 334.88 90.20 L 335.23 90.92 L 335.57 91.71 L 335.92 92.56 L 336.27 93.46 L 336.61 94.40 L 336.96 95.37 L 337.31 96.37 L 337.65 97.38 L 338.00 98.41 L 338.35 99.44 L 338.69 100.47 L 339.04 101.50 L 339.39 102.52 L 339.73 103.53 L 340.08 104.52 L 340.43 105.50 L 340.77 106.46 L 341.12 107.39 L 341.47 108.30 L 341.81 109.19 L 342.16 110.05 L 342.51 110.88 L 342.85 111.68 L 343.20 112.46 L 343.55 113.21 L 343.89 113.92 L 344.24 114.61 L 344.59 115.26 L 344.93 115.89 L 345.28 116.48 L 345.63 117.05 L 345.97 117.58 L 346.32 118.09 L 346.67 118.57 L 347.01 119.01 L 347.36 119.43 L 347.71 119.82 L 348.05 120.19 L 348.40 120.52 L 348.75 120.83 L 349.09 121.11 L 349.44 121.37 L 349.79 121.60 L 350.13 121.80 L 350.48 121.98 L 350.83 122.14 L 351.17 122.27 L 351.52 122.38 L 351.87 122.47 L 352.21 122.53 L 352.56 122.58 L 352.91 122.60 L 353.25 122.60 L 353.60 122.58 L 353.95 122.55 L 354.29 122.49 L 354.64 122.41 L 354.99 122.32 L 355.33 122.21 L 355.68 122.08 L 356.03 121.94 L 356.37 121.77 L 356.72 121.60 L 357.07 121.41 L 357.41 121.20 L 357.76 120.98 L 358.11 120.74 L 358.45 120.49 L 358.80 120.23 L 359.15 119.96 L 359.49 119.67 L 359.84 119.37 L 360.19 119.06 L 360.53 118.74 L 360.88 118.41 L 361.23 118.07 L 361.57 117.72 L 361.92 117.36 L 362.27 116.99 L 362.61 116.61 L 362.96 116.22 L 363.31 115.83 L 363.65 115.43 L 364.00 115.02 L 364.35 114.61 L 364.69 114.19 L 365.04 113.77 L 365.39 113.34 L 365.73 112.90 L 366.08 112.46 L 366.43 112.02 L 366.77 111.57 L 367.12 111.12 L 367.47 110.67 L 367.81 110.21 L 368.16 109.75 L 368.51 109.29 L 368.85 108.83 L 369.20 108.37 L 369.55 107.91 L 369.89 107.45 L 370.24 106.98 L 370.59 106.52 L 370.93 106.06 L 371.28 105.60 L 371.63 105.14 L 371.97 104.68 L 372.32 104.23 L 372.67 103.77 L 373.01 103.32 L 373.36 102.87 L 373.71 102.43 L 374.05 101.99 L 374.40 101.55 L 374.75 101.12 L 375.09 100.69 L 375.44 100.27 L 375.79 99.85 L 376.13 99.43 L 376.48 99.02 L 376.83 98.62 L 377.17 98.22 L 377.52 97.83 L 377.87 97.45 L 378.21 97.07 L 378.56 96.70 L 378.91 96.33 L 379.25 95.97 L 379.60 95.62 L 379.95 95.28 L 380.29 94.94 L 380.64 94.61 L 380.99 94.29 L 381.33 93.98 L 381.68 93.67 L 382.03 93.37 L 382.37 93.08 L 382.72 92.80 L 383.07 92.53 L 383.41 92.26 L 383.76 92.00 L 384.11 91.75 L 384.45 91.51 L 384.80 91.28 L 385.15 91.06 L 385.49 90.84 L 385.84 90.63 L 386.19 90.44 L 386.53 90.25 L 386.88 90.06 L 387.23 89.89 L 387.57 89.72 L 387.92 89.57 L 388.27 89.42 L 388.61 89.28 L 388.96 89.14 L 389.31 89.02 L 389.65 88.90 L 390.00 88.79 L 390.35 88.69 L 390.69 88.59 L 391.04 88.51 L 391.39 88.43 L 391.73 88.35 L 392.08 88.29 L 392.43 88.23 L 392.77 88.18 L 393.12 88.13 L 393.47 88.10 L 393.81 88.06 L 394.16 88.04 L 394.51 88.02 L 394.85 88.01 L 395.20 88.00 L 395.55 88.00 L 395.89 88.01 L 396.24 88.02 L 396.59 88.03 L 396.93 88.05 L 397.28 88.08 L 397.63 88.11 L 397.97 88.14 L 398.32 88.18 L 398.67 88.23 L 399.01 88.28 L 399.36 88.33 L 399.71 88.39 L 400.05 88.45 L 400.40 88.51 L 400.75 88.58 L 401.09 88.65 L 401.44 88.73 L 401.79 88.81 L 402.13 88.89 L 402.48 88.97 L 402.83 89.06 L 403.17 89.15 L 403.52 89.24 L 403.87 89.33 L 404.21 89.43 L 404.56 89.53 L 404.91 89.63 L 405.25 89.73 L 405.60 89.83 L 405.95 89.94 L 406.29 90.05 L 406.64 90.15 L 406.99 90.26 L 407.33 90.37 L 407.68 90.48 L 408.03 90.59 L 408.37 90.70 L 408.72 90.82 L 409.07 90.93 L 409.41 91.04 L 409.76 91.16 L 410.11 91.27 L 410.45 91.38 L 410.80 91.50 L 411.15 91.61 L 411.49 91.73 L 411.84 91.84 L 412.19 91.95 L 412.53 92.06 L 412.88 92.18 L 413.23 92.29 L 413.57 92.40 L 413.92 92.51 L 414.27 92.62 L 414.61 92.72 L 414.96 92.83 L 415.31 92.94 L 415.65 93.04 L 416.00 93.15 L 416.35 93.25 L 416.69 93.35 L 417.04 93.45 L 417.39 93.55 L 417.73 93.65 L 418.08 93.74 L 418.43 93.84 L 418.77 93.93 L 419.12 94.02 L 419.47 94.11 L 419.81 94.20 L 420.16 94.29 L 420.51 94.37 L 420.85 94.46 L 421.20 94.54 L 421.55 94.62 L 421.89 94.70 L 422.24 94.77 L 422.59 94.85 L 422.93 94.92 L 423.28 94.99 L 423.63 95.06 L 423.97 95.12 L 424.32 95.19 L 424.67 95.25 L 425.01 95.31 L 425.36 95.37 L 425.71 95.43 L 426.05 95.48 L 426.40 95.54 L 426.75 95.59 L 427.09 95.63 L 427.44 95.68 L 427.79 95.73 L 428.13 95.77 L 428.48 95.81 L 428.83 95.85 L 429.17 95.88 L 429.52 95.92 L 429.87 95.95 L 430.21 95.98 L 430.56 96.01 L 430.91 96.04 L 431.25 96.06 L 431.60 96.08 L 431.95 96.10 L 432.29 96.12 L 432.64 96.14 L 432.99 96.15 L 433.33 96.16 L 433.68 96.17 L 434.03 96.18 L 434.37 96.19 L 434.72 96.19 L 435.07 96.20 L 435.41 96.20 L 435.76 96.20 L 436.11 96.20 L 436.45 96.19 L 436.80 96.18 L 437.15 96.18 L 437.49 96.17 L 437.84 96.16 L 438.19 96.14 L 438.53 96.13 L 438.88 96.11 L 439.23 96.09 L 439.57 96.07 L 439.92 96.05 L 440.27 96.03 L 440.61 96.00 L 440.96 95.98 L 441.31 95.95 L 441.65 95.92 L 442.00 95.89 L 442.35 95.86 L 442.69 95.82 L 443.04 95.79 L 443.39 95.75 L 443.73 95.71 L 444.08 95.67 L 444.43 95.63 L 444.77 95.59 L 445.12 95.55 L 445.47 95.50 L 445.81 95.46 L 446.16 95.41 L 446.51 95.36 L 446.85 95.32 L 447.20 95.27 L 447.55 95.21 L 447.89 95.16 L 448.24 95.11 L 448.59 95.06 L 448.93 95.00 L 449.28 94.94 L 449.63 94.89 L 449.97 94.83 L 450.32 94.77 L 450.67 94.71 L 451.01 94.65 L 451.36 94.59 L 451.71 94.53 L 452.05 94.47 L 452.40 94.40 L 452.75 94.34 L 453.09 94.28 L 453.44 94.21 L 453.79 94.14 L 454.13 94.08 L 454.48 94.01 L 454.83 93.94 L 455.17 93.88 L 455.52 93.81 L 455.87 93.74 L 456.21 93.67 L 456.56 93.60 L 456.91 93.53 L 457.25 93.46 L 457.60 93.39 L 457.95 93.32 L 458.29 93.25 L 458.64 93.18 L 458.99 93.11 L 459.33 93.04 L 459.68 92.97 L 460.03 92.90 L 460.37 92.82 L 460.72 92.75 L 461.07 92.68 L 461.41 92.61 L 461.76 92.54 L 462.11 92.46 L 462.45 92.39 L 462.80 92.32 L 463.15 92.25 L 463.49 92.18 L 463.84 92.11 L 464.19 92.04 L 464.53 91.97 L 464.88 91.89 L 465.23 91.82 L 465.57 91.75 L 465.92 91.68 L 466.27 91.61 L 466.61 91.54 L 466.96 91.48 L 467.31 91.41 L 467.65 91.34 L 468.00 91.27 L 468.35 91.20 L 468.69 91.14 L 469.04 91.07 L 469.39 91.00 L 469.73 90.94 L 470.08 90.87 L 470.43 90.81 L 470.77 90.74 L 471.12 90.68 L 471.47 90.62 L 471.81 90.55 L 472.16 90.49 L 472.51 90.43 L 472.85 90.37 L 473.20 90.31 L 473.55 90.25 L 473.89 90.19 L 474.24 90.13 L 474.59 90.07 L 474.93 90.02 L 475.28 89.96 L 475.63 89.90 L 475.97 89.85 L 476.32 89.79 L 476.67 89.74 L 477.01 89.69 L 477.36 89.64 L 477.71 89.58 L 478.05 89.53 L 478.40 89.48 L 478.75 89.43 L 479.09 89.39 L 479.44 89.34 L 479.79 89.29 L 480.13 89.25 L 480.48 89.20 L 480.83 89.16 L 481.17 89.11 L 481.52 89.07 L 481.87 89.03 L 482.21 88.99 L 482.56 88.95 L 482.91 88.91 L 483.25 88.87 L 483.60 88.83 L 483.95 88.80 L 484.29 88.76 L 484.64 88.72 L 484.99 88.69 L 485.33 88.66 L 485.68 88.62 L 486.03 88.59 L 486.37 88.56 L 486.72 88.53 L 487.07 88.50 L 487.41 88.47 L 487.76 88.45 L 488.11 88.42 L 488.45 88.39 L 488.80 88.37 L 489.15 88.35 L 489.49 88.32 L 489.84 88.30 L 490.19 88.28 L 490.53 88.26 L 490.88 88.24 L 491.23 88.22 L 491.57 88.20 L 491.92 88.18 L 492.27 88.17 L 492.61 88.15 L 492.96 88.14 L 493.31 88.12 L 493.65 88.11 L 494.00 88.10 L 494.35 88.09 L 494.69 88.07 L 495.04 88.06 L 495.39 88.05 L 495.73 88.05 L 496.08 88.04 L 496.43 88.03 L 496.77 88.02 L 497.12 88.02 L 497.47 88.01 L 497.81 88.01 L 498.16 88.01 L 498.51 88.00 L 498.85 88.00 L 499.20 88.00 L 499.55 88.00 L 499.89 88.00 L 500.24 88.00 L 500.59 88.00 L 500.93 88.00 L 501.28 88.01 L 501.63 88.01 L 501.97 88.01 L 502.32 88.02 L 502.67 88.02 L 503.01 88.03 L 503.36 88.04 L 503.71 88.04 L 504.05 88.05 L 504.40 88.06 L 504.75 88.07 L 505.09 88.08 L 505.44 88.09 L 505.79 88.10 L 506.13 88.11 L 506.48 88.12 L 506.83 88.13 L 507.17 88.14 L 507.52 88.15 L 507.87 88.17 L 508.21 88.18 L 508.56 88.19 L 508.91 88.21 L 509.25 88.22 L 509.60 88.24 L 509.95 88.25 L 510.29 88.27 L 510.64 88.29 L 510.99 88.30 L 511.33 88.32 L 511.68 88.34 L 512.03 88.36 L 512.37 88.37 L 512.72 88.39 L 513.07 88.41 L 513.41 88.43 L 513.76 88.45 L 514.11 88.47 L 514.45 88.49 L 514.80 88.51 L 515.15 88.53 L 515.49 88.55 L 515.84 88.57 L 516.19 88.59 L 516.53 88.61 L 516.88 88.64 L 517.23 88.66 L 517.57 88.68 L 517.92 88.70 L 518.27 88.72 L 518.61 88.75 L 518.96 88.77 L 519.31 88.79 L 519.65 88.81 L 520.00 88.84" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="332.86" cy="88.00" r="3.4" fill="#fbbf24"/>
+  <text x="332.9" y="79.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">6.50</text>
+  <circle cx="395.43" cy="88.00" r="3.4" fill="#fbbf24"/>
+  <text x="395.4" y="79.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">11.02</text>
+  <circle cx="499.71" cy="88.00" r="3.4" fill="#fbbf24"/>
+  <text x="499.7" y="79.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">18.54</text>
+  <circle cx="312.00" cy="246.66" r="3.2" fill="#e2e8f0"/>
+  <text x="321.0" y="250.7" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10">T(5 eV) = 0.109</text>
+  <text x="358.9" y="135.1" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0.82</text>
+  <text x="442.4" y="110.9" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0.96</text>
+  <text x="428.0" y="198.4" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">T = 1 at E = 5 + n<tspan dy="-4.4" font-size="7.6">2</tspan><tspan dy="4.4">·1.504 eV</tspan></text>
+  <text x="416.0" y="300.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">E (eV)</text>
+</svg>
+</div>
+
+---
+
+## 🧲 6. A Magnetic Field
+
+### A. Example 9: Landau Levels in a Crystal
+
+**Problem**: electrons in a thin layer of gallium arsenide are placed in a perpendicular field of $10$ T. What are their levels, and how many electrons fit into one?
+
+The motion in a plane across a constant field is an oscillator in disguise ([lesson](qm_spectrum_scattering.html), §2.E; book §7.5). With $n_B$ for the number of states of one level per unit of area:
+
+$$E_n = \hbar\omega_c\left(n + \tfrac12\right), \qquad \omega_c = \frac{eB}{m}, \qquad n_B = \frac{eB}{h} = \frac{1}{2\pi\ell^2}, \qquad \ell = \sqrt{\frac{\hbar}{eB}}$$
+
+(`QMSpectrum.landau_density`). For a free electron $\hbar\omega_c = 0.1158$ meV per tesla. The light mass $0.067\,m_e$ makes it $1.728$ meV per tesla, hence at $10$ T:
+
+$$\hbar\omega_c = 17.28\ \text{meV} = k_B\cdot200.5\ \text{K}, \qquad n_B = 2.418\cdot10^{15}\ \text{m}^{-2}, \qquad \ell = 8.113\ \text{nm}$$
+
+(`QMExamplesOne.cyclotron_numbers`, `QMExamplesOne.landau_numbers`). At the temperature of liquid helium the steps are far higher than $k_BT$, and the levels stand apart. The book says that each level has infinite multiplicity, because its plane is infinite; per unit of area the number is finite, and it counts one state (for each spin) per quantum of flux.
+
+**What a voltmeter sees.** If the electrons fill exactly $\nu$ levels, their density is $n_s = \frac{\nu eB}{h}$, and the classical Hall resistance $\frac{B}{n_se}$ becomes
+
+$$R_H = \frac{h}{\nu e^2} = \frac{25812.807\ \Omega}{\nu}$$
+
+The field, the material and the size of the sample have cancelled (`QMExamplesOne.hall_resistance`). In 1980 Klaus von Klitzing found these values as flat plateaus; the Nobel Prize followed in 1985. Our line of algebra explains the values and not the plateaus: why the resistance stays put while the field changes needs disorder and topology ([lesson](qm_born_oppenheimer_berry.html), §7.D), which are beyond this page.
+
+> 💡 **Intuition**: the field cuts the plane into tiles of the area $2\pi\ell^2$, each crossed by one quantum of flux. Each tile seats one electron per level.
+
+**Sanity check**: at $10$ T a tile has $413.6\ \text{nm}^2$, and $413.6\ \text{nm}^2\cdot10$ T is $4.136\cdot10^{-15}$ Wb, which is $\frac he$.
+
+### B. Example 10: A Ring That Feels a Field It Does Not Touch
+
+**Problem**: an electron lives on a ring of the radius $R = 0.5$ μm. A solenoid passes through the hole, and on the ring itself there is no field. Does the electron notice?
+
+Its momentum around the ring is quantized, by [RP](qm_math_toolbox.html#rp-noether-momentum), and the vector potential shifts it by the flux $\Phi$ through the hole ([lesson](qm_spectrum_scattering.html), §2.F; book §7.6; `QMSpectrum.torus_flux_level`):
+
+$$E_n = \frac{\hbar^2}{2mR^2}\left(n - \frac{\Phi}{\Phi_0}\right)^2, \quad n \in \mathbb{Z}, \qquad \Phi_0 = \frac he = 4.1357\cdot10^{-15}\ \text{Wb}$$
+
+Raising the flux by $\Phi_0$ renames $n$ as $n + 1$ and changes nothing (`QMExamplesOne.ring_period`): the whole spectrum is periodic. For our ring one period corresponds to a field whose average over the disc is
+
+$$B = \frac{\Phi_0}{\pi R^2} = 5.266\ \text{mT}, \qquad \frac{\hbar^2}{2mR^2} = 1.524\cdot10^{-7}\ \text{eV} = k_B\cdot1.77\ \text{mK}$$
+
+(`QMExamplesOne.flux_numbers`, with the mass of a free electron). The field is modest, but the energies are tiny.
+
+> 💡 **Intuition**: around the loop the wave collects the phase $2\pi\frac{\Phi}{\Phi_0}$, which is the holonomy of the connection $A$; by [RP](bundles_connection.html#rp-small-loop) it is the curvature enclosed, wherever inside the loop it sits. A phase of a full turn is no phase.
+
+**Sanity check**: for $\lvert\Phi\rvert \le \frac12\Phi_0$ the ground state is $n = 0$ (`QMExamplesOne.ring_ground`). At half a quantum the levels $n = 0$ and $n = 1$ meet at a quarter of the energy scale, $3.81\cdot10^{-8}$ eV, and beyond it $n = 1$ takes over.
+
+Yakir Aharonov and David Bohm drew attention to the effect in 1959; Robert Chambers saw it with electron beams in 1960, and Akira Tonomura and coworkers in 1986 with a magnet shielded so that no field reached the electrons.
+
+---
+
+## 🎹 7. Many Barriers in a Row: Bands
+
+### A. Example 11: The Comb of Kronig and Penney
+
+**Problem**: what happens to the levels when the barrier is repeated for ever? The book proves that the spectrum of a periodic operator consists of bands ([lesson](qm_spectrum_scattering.html), §1.G; book §6.6) without computing one. The classical computable example is due to Ralph Kronig and William Penney (1931); in the limit of infinitely thin walls it is a comb of spikes at the distance $a$, $V = g\sum_n\delta(x - na)$.
+
+Between the spikes $\psi$ is a combination of $e^{\pm iqx}$ with $E = \frac{\hbar^2q^2}{2m}$. At a spike $\psi$ is continuous and $\psi'$ jumps by $\frac{2P}{a}\psi$, where $P = \frac{mga}{\hbar^2}$ is a pure number. By Bloch's theorem $\psi(x + a) = e^{ika}\psi(x)$ (`QMSpectrum.bloch_twisted`). Two linear equations for two amplitudes have a non-zero solution only if the determinant vanishes, and this is the condition
+
+$$\cos ka = f(qa), \qquad f(x) = \cos x + P\,\frac{\sin x}{x}$$
+
+(`QMExamplesOne.comb_determinant`). The left side lies between $-1$ and $1$, the right side need not. **Bands** are the energies with $\lvert f(qa)\rvert \le 1$; where $\lvert f\rvert > 1$ no wave can travel, and there is a **gap**.
+
+One edge of every band is explicit. At $qa = n\pi$ the sine vanishes and $f(n\pi) = (-1)^n$ for every $P$ (`QMExamplesOne.comb_band_tops`): for $P > 0$ the tops of the bands are the levels of a box of the length $a$. The bottoms are the roots of $\tan\frac x2 = \frac Px$ or $\cot\frac x2 = -\frac Px$ (the second factors in `QMExamplesOne.comb_edges`).
+
+> 💡 **Intuition**: at the energies of the box the wave has a node at every spike, so it does not feel the comb at all.
+
+### B. Numbers and Limits
+
+Take $a = 0.5$ nm and $P = \frac{3\pi}{2}$, a value chosen because then $f\left(\frac{3\pi}{2}\right) = -1$ exactly and the second band begins at $qa = \frac{3\pi}{2}$ (`QMExamplesOne.comb_second_band_bottom`). With $\frac{\hbar^2}{2ma^2} = 0.152399$ eV:
+
+| Band | $qa$ from–to | Energy | Gap above it |
+| :--- | :--- | :--- | :--- |
+| 1 | $2.2505$ – $\pi$ | $0.772$ – $1.504$ eV | $1.880$ eV |
+| 2 | $\frac{3\pi}{2}$ – $2\pi$ | $3.384$ – $6.016$ eV | $2.364$ eV |
+| 3 | $7.4154$ – $3\pi$ | $8.380$ – $13.537$ eV | |
+
+(`QMExamplesOne.comb_numbers`, `QMExamplesOne.comb_first_edge` for the first two bands and the gap between them.) The model is one-dimensional and its $P$ is our choice, so these are not the bands of a particular crystal; but the size, a few electronvolts, is that of real ones.
+
+The figure draws $f(qa)$; a band is wherever the curve runs between the lines $-1$ and $1$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="24.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">The comb of Kronig and Penney, P = 3π/2: a band wherever |f(qa)| ≤ 1</text>
+  <rect x="152.14" y="40.00" width="41.23" height="196.00" fill="#38bdf8" fill-opacity="0.16"/>
+  <text x="172.8" y="53.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">band 1</text>
+  <rect x="266.06" y="40.00" width="72.69" height="196.00" fill="#38bdf8" fill-opacity="0.16"/>
+  <text x="302.4" y="53.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">band 2</text>
+  <rect x="391.14" y="40.00" width="92.98" height="196.00" fill="#38bdf8" fill-opacity="0.16"/>
+  <text x="437.6" y="53.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">band 3</text>
+  <text x="229.7" y="53.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">gap</text>
+  <text x="364.9" y="53.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">gap</text>
+  <path d="M 48.00 236.00 L 520.00 236.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 48.00 236.00 L 48.00 40.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 48.00 165.44 L 520.00 165.44" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-opacity="0.5"/>
+  <path d="M 48.00 126.24 L 520.00 126.24" fill="none" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="5 4" stroke-opacity="0.75"/>
+  <text x="43.0" y="130.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">+1</text>
+  <path d="M 48.00 204.64 L 520.00 204.64" fill="none" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="5 4" stroke-opacity="0.75"/>
+  <text x="43.0" y="208.6" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">−1</text>
+  <text x="43.0" y="169.4" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0</text>
+  <path d="M 48.00 236.00 L 48.00 240.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="48.0" y="252.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">0</text>
+  <path d="M 193.38 236.00 L 193.38 240.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="193.4" y="252.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">π</text>
+  <path d="M 338.75 236.00 L 338.75 240.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="338.8" y="252.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">2π</text>
+  <path d="M 484.13 236.00 L 484.13 240.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="484.1" y="252.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">3π</text>
+  <text x="520.0" y="252.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">qa</text>
+  <path d="M 117.48 40.00 L 118.06 41.40 L 118.63 42.80 L 119.21 44.21 L 119.78 45.62 L 120.36 47.03 L 120.93 48.45 L 121.51 49.87 L 122.08 51.29 L 122.66 52.72 L 123.23 54.15 L 123.81 55.58 L 124.38 57.02 L 124.96 58.45 L 125.53 59.89 L 126.11 61.33 L 126.68 62.78 L 127.26 64.22 L 127.83 65.67 L 128.41 67.12 L 128.98 68.57 L 129.56 70.02 L 130.13 71.47 L 130.71 72.93 L 131.28 74.38 L 131.86 75.83 L 132.43 77.29 L 133.01 78.74 L 133.58 80.20 L 134.16 81.65 L 134.73 83.11 L 135.31 84.56 L 135.88 86.02 L 136.46 87.47 L 137.03 88.92 L 137.61 90.37 L 138.18 91.82 L 138.76 93.27 L 139.33 94.72 L 139.91 96.16 L 140.48 97.61 L 141.06 99.05 L 141.63 100.49 L 142.21 101.92 L 142.78 103.36 L 143.36 104.79 L 143.93 106.22 L 144.51 107.65 L 145.08 109.07 L 145.66 110.49 L 146.23 111.91 L 146.81 113.32 L 147.39 114.73 L 147.96 116.14 L 148.54 117.54 L 149.11 118.94 L 149.69 120.34 L 150.26 121.73 L 150.84 123.11 L 151.41 124.49 L 151.99 125.87 L 152.56 127.24 L 153.14 128.61 L 153.71 129.97 L 154.29 131.32 L 154.86 132.67 L 155.44 134.02 L 156.01 135.36 L 156.59 136.69 L 157.16 138.02 L 157.74 139.34 L 158.31 140.65 L 158.89 141.96 L 159.46 143.27 L 160.04 144.56 L 160.61 145.85 L 161.19 147.13 L 161.76 148.41 L 162.34 149.67 L 162.91 150.93 L 163.49 152.19 L 164.06 153.43 L 164.64 154.67 L 165.21 155.90 L 165.79 157.13 L 166.36 158.34 L 166.94 159.55 L 167.51 160.74 L 168.09 161.94 L 168.66 163.12 L 169.24 164.29 L 169.81 165.45 L 170.39 166.61 L 170.96 167.76 L 171.54 168.90 L 172.11 170.03 L 172.69 171.15 L 173.26 172.26 L 173.84 173.36 L 174.41 174.45 L 174.99 175.53 L 175.56 176.61 L 176.14 177.67 L 176.71 178.72 L 177.29 179.77 L 177.86 180.80 L 178.44 181.82 L 179.01 182.84 L 179.59 183.84 L 180.16 184.83 L 180.74 185.81 L 181.31 186.79 L 181.89 187.75 L 182.46 188.70 L 183.04 189.64 L 183.61 190.57 L 184.19 191.49 L 184.76 192.39 L 185.34 193.29 L 185.91 194.18 L 186.49 195.05 L 187.06 195.91 L 187.64 196.77 L 188.21 197.61 L 188.79 198.44 L 189.36 199.25 L 189.94 200.06 L 190.51 200.86 L 191.09 201.64 L 191.66 202.41 L 192.24 203.17 L 192.81 203.92 L 193.39 204.65 L 193.96 205.38 L 194.54 206.09 L 195.11 206.79 L 195.69 207.48 L 196.26 208.16 L 196.84 208.82 L 197.41 209.47 L 197.99 210.12 L 198.56 210.74 L 199.14 211.36 L 199.71 211.96 L 200.29 212.56 L 200.86 213.14 L 201.44 213.70 L 202.01 214.26 L 202.59 214.80 L 203.16 215.33 L 203.74 215.85 L 204.31 216.35 L 204.89 216.85 L 205.46 217.33 L 206.04 217.80 L 206.61 218.25 L 207.19 218.70 L 207.76 219.13 L 208.34 219.55 L 208.91 219.95 L 209.49 220.35 L 210.06 220.73 L 210.64 221.10 L 211.21 221.46 L 211.79 221.80 L 212.36 222.13 L 212.94 222.45 L 213.51 222.76 L 214.09 223.05 L 214.66 223.34 L 215.24 223.61 L 215.81 223.86 L 216.39 224.11 L 216.96 224.34 L 217.54 224.56 L 218.11 224.77 L 218.69 224.97 L 219.26 225.15 L 219.84 225.32 L 220.41 225.48 L 220.99 225.63 L 221.56 225.77 L 222.14 225.89 L 222.71 226.00 L 223.29 226.10 L 223.86 226.19 L 224.44 226.27 L 225.01 226.33 L 225.59 226.39 L 226.16 226.43 L 226.74 226.46 L 227.31 226.47 L 227.89 226.48 L 228.46 226.47 L 229.04 226.46 L 229.61 226.43 L 230.19 226.39 L 230.76 226.34 L 231.34 226.27 L 231.91 226.20 L 232.49 226.12 L 233.06 226.02 L 233.64 225.91 L 234.21 225.79 L 234.79 225.67 L 235.36 225.53 L 235.94 225.38 L 236.51 225.21 L 237.09 225.04 L 237.66 224.86 L 238.24 224.67 L 238.81 224.47 L 239.39 224.25 L 239.96 224.03 L 240.54 223.79 L 241.11 223.55 L 241.69 223.30 L 242.26 223.03 L 242.84 222.76 L 243.41 222.48 L 243.99 222.18 L 244.56 221.88 L 245.14 221.57 L 245.71 221.25 L 246.29 220.92 L 246.86 220.58 L 247.44 220.23 L 248.01 219.87 L 248.59 219.51 L 249.16 219.13 L 249.74 218.75 L 250.31 218.35 L 250.89 217.95 L 251.46 217.54 L 252.04 217.12 L 252.61 216.70 L 253.19 216.26 L 253.76 215.82 L 254.34 215.37 L 254.91 214.91 L 255.49 214.45 L 256.06 213.97 L 256.64 213.49 L 257.21 213.00 L 257.79 212.51 L 258.36 212.01 L 258.94 211.50 L 259.51 210.98 L 260.09 210.46 L 260.66 209.93 L 261.24 209.39 L 261.81 208.84 L 262.39 208.30 L 262.96 207.74 L 263.54 207.18 L 264.11 206.61 L 264.69 206.03 L 265.26 205.45 L 265.84 204.87 L 266.41 204.28 L 266.99 203.68 L 267.56 203.08 L 268.14 202.47 L 268.71 201.86 L 269.29 201.24 L 269.86 200.62 L 270.44 200.00 L 271.01 199.36 L 271.59 198.73 L 272.17 198.09 L 272.74 197.44 L 273.32 196.80 L 273.89 196.14 L 274.47 195.49 L 275.04 194.83 L 275.62 194.16 L 276.19 193.50 L 276.77 192.83 L 277.34 192.15 L 277.92 191.48 L 278.49 190.80 L 279.07 190.11 L 279.64 189.43 L 280.22 188.74 L 280.79 188.05 L 281.37 187.36 L 281.94 186.66 L 282.52 185.97 L 283.09 185.27 L 283.67 184.57 L 284.24 183.86 L 284.82 183.16 L 285.39 182.45 L 285.97 181.75 L 286.54 181.04 L 287.12 180.33 L 287.69 179.62 L 288.27 178.91 L 288.84 178.19 L 289.42 177.48 L 289.99 176.77 L 290.57 176.05 L 291.14 175.34 L 291.72 174.63 L 292.29 173.91 L 292.87 173.20 L 293.44 172.49 L 294.02 171.77 L 294.59 171.06 L 295.17 170.35 L 295.74 169.64 L 296.32 168.93 L 296.89 168.22 L 297.47 167.51 L 298.04 166.80 L 298.62 166.09 L 299.19 165.39 L 299.77 164.69 L 300.34 163.98 L 300.92 163.29 L 301.49 162.59 L 302.07 161.89 L 302.64 161.20 L 303.22 160.51 L 303.79 159.82 L 304.37 159.13 L 304.94 158.45 L 305.52 157.77 L 306.09 157.09 L 306.67 156.41 L 307.24 155.74 L 307.82 155.07 L 308.39 154.40 L 308.97 153.74 L 309.54 153.08 L 310.12 152.43 L 310.69 151.77 L 311.27 151.12 L 311.84 150.48 L 312.42 149.84 L 312.99 149.20 L 313.57 148.57 L 314.14 147.94 L 314.72 147.32 L 315.29 146.70 L 315.87 146.08 L 316.44 145.47 L 317.02 144.87 L 317.59 144.27 L 318.17 143.67 L 318.74 143.08 L 319.32 142.49 L 319.89 141.91 L 320.47 141.34 L 321.04 140.77 L 321.62 140.20 L 322.19 139.64 L 322.77 139.09 L 323.34 138.54 L 323.92 138.00 L 324.49 137.46 L 325.07 136.93 L 325.64 136.41 L 326.22 135.89 L 326.79 135.38 L 327.37 134.87 L 327.94 134.37 L 328.52 133.88 L 329.09 133.39 L 329.67 132.91 L 330.24 132.44 L 330.82 131.97 L 331.39 131.51 L 331.97 131.06 L 332.54 130.61 L 333.12 130.17 L 333.69 129.74 L 334.27 129.31 L 334.84 128.89 L 335.42 128.48 L 335.99 128.08 L 336.57 127.68 L 337.14 127.29 L 337.72 126.91 L 338.29 126.53 L 338.87 126.17 L 339.44 125.81 L 340.02 125.45 L 340.59 125.11 L 341.17 124.77 L 341.74 124.44 L 342.32 124.12 L 342.89 123.81 L 343.47 123.50 L 344.04 123.20 L 344.62 122.91 L 345.19 122.63 L 345.77 122.35 L 346.34 122.09 L 346.92 121.83 L 347.49 121.58 L 348.07 121.33 L 348.64 121.10 L 349.22 120.87 L 349.79 120.66 L 350.37 120.45 L 350.94 120.24 L 351.52 120.05 L 352.09 119.87 L 352.67 119.69 L 353.24 119.52 L 353.82 119.36 L 354.39 119.21 L 354.97 119.06 L 355.54 118.93 L 356.12 118.80 L 356.69 118.68 L 357.27 118.57 L 357.84 118.47 L 358.42 118.37 L 358.99 118.29 L 359.57 118.21 L 360.14 118.14 L 360.72 118.08 L 361.29 118.03 L 361.87 117.98 L 362.44 117.95 L 363.02 117.92 L 363.59 117.90 L 364.17 117.89 L 364.74 117.89 L 365.32 117.89 L 365.89 117.91 L 366.47 117.93 L 367.04 117.96 L 367.62 118.00 L 368.19 118.05 L 368.77 118.10 L 369.34 118.17 L 369.92 118.24 L 370.49 118.32 L 371.07 118.40 L 371.64 118.50 L 372.22 118.60 L 372.79 118.72 L 373.37 118.84 L 373.94 118.96 L 374.52 119.10 L 375.09 119.24 L 375.67 119.39 L 376.24 119.55 L 376.82 119.72 L 377.39 119.89 L 377.97 120.08 L 378.54 120.27 L 379.12 120.46 L 379.69 120.67 L 380.27 120.88 L 380.84 121.10 L 381.42 121.33 L 381.99 121.56 L 382.57 121.80 L 383.14 122.05 L 383.72 122.31 L 384.29 122.57 L 384.87 122.84 L 385.44 123.12 L 386.02 123.41 L 386.59 123.70 L 387.17 124.00 L 387.74 124.30 L 388.32 124.61 L 388.89 124.93 L 389.47 125.26 L 390.04 125.59 L 390.62 125.93 L 391.19 126.27 L 391.77 126.62 L 392.34 126.98 L 392.92 127.34 L 393.49 127.71 L 394.07 128.09 L 394.64 128.47 L 395.22 128.86 L 395.80 129.25 L 396.37 129.65 L 396.95 130.06 L 397.52 130.47 L 398.10 130.88 L 398.67 131.31 L 399.25 131.73 L 399.82 132.17 L 400.40 132.60 L 400.97 133.05 L 401.55 133.49 L 402.12 133.95 L 402.70 134.41 L 403.27 134.87 L 403.85 135.34 L 404.42 135.81 L 405.00 136.29 L 405.57 136.77 L 406.15 137.25 L 406.72 137.74 L 407.30 138.24 L 407.87 138.74 L 408.45 139.24 L 409.02 139.75 L 409.60 140.26 L 410.17 140.77 L 410.75 141.29 L 411.32 141.81 L 411.90 142.34 L 412.47 142.87 L 413.05 143.40 L 413.62 143.93 L 414.20 144.47 L 414.77 145.01 L 415.35 145.56 L 415.92 146.11 L 416.50 146.66 L 417.07 147.21 L 417.65 147.76 L 418.22 148.32 L 418.80 148.88 L 419.37 149.45 L 419.95 150.01 L 420.52 150.58 L 421.10 151.15 L 421.67 151.72 L 422.25 152.29 L 422.82 152.87 L 423.40 153.44 L 423.97 154.02 L 424.55 154.60 L 425.12 155.18 L 425.70 155.76 L 426.27 156.34 L 426.85 156.93 L 427.42 157.51 L 428.00 158.10 L 428.57 158.68 L 429.15 159.27 L 429.72 159.86 L 430.30 160.45 L 430.87 161.04 L 431.45 161.62 L 432.02 162.21 L 432.60 162.80 L 433.17 163.39 L 433.75 163.98 L 434.32 164.57 L 434.90 165.16 L 435.47 165.74 L 436.05 166.33 L 436.62 166.92 L 437.20 167.50 L 437.77 168.09 L 438.35 168.67 L 438.92 169.25 L 439.50 169.84 L 440.07 170.42 L 440.65 171.00 L 441.22 171.57 L 441.80 172.15 L 442.37 172.73 L 442.95 173.30 L 443.52 173.87 L 444.10 174.44 L 444.67 175.01 L 445.25 175.57 L 445.82 176.14 L 446.40 176.70 L 446.97 177.26 L 447.55 177.81 L 448.12 178.37 L 448.70 178.92 L 449.27 179.47 L 449.85 180.01 L 450.42 180.55 L 451.00 181.09 L 451.57 181.63 L 452.15 182.16 L 452.72 182.70 L 453.30 183.22 L 453.87 183.75 L 454.45 184.27 L 455.02 184.78 L 455.60 185.30 L 456.17 185.81 L 456.75 186.31 L 457.32 186.81 L 457.90 187.31 L 458.47 187.81 L 459.05 188.30 L 459.62 188.78 L 460.20 189.26 L 460.77 189.74 L 461.35 190.21 L 461.92 190.68 L 462.50 191.14 L 463.07 191.60 L 463.65 192.06 L 464.22 192.51 L 464.80 192.95 L 465.37 193.39 L 465.95 193.82 L 466.52 194.25 L 467.10 194.68 L 467.67 195.10 L 468.25 195.51 L 468.82 195.92 L 469.40 196.32 L 469.97 196.72 L 470.55 197.11 L 471.12 197.50 L 471.70 197.88 L 472.27 198.26 L 472.85 198.63 L 473.42 198.99 L 474.00 199.35 L 474.57 199.70 L 475.15 200.05 L 475.72 200.39 L 476.30 200.72 L 476.87 201.05 L 477.45 201.37 L 478.02 201.69 L 478.60 201.99 L 479.17 202.30 L 479.75 202.59 L 480.32 202.88 L 480.90 203.17 L 481.47 203.45 L 482.05 203.72 L 482.62 203.98 L 483.20 204.24 L 483.77 204.49 L 484.35 204.73 L 484.92 204.97 L 485.50 205.20 L 486.07 205.43 L 486.65 205.64 L 487.22 205.85 L 487.80 206.06 L 488.37 206.25 L 488.95 206.44 L 489.52 206.63 L 490.10 206.80 L 490.67 206.97 L 491.25 207.13 L 491.82 207.29 L 492.40 207.44 L 492.97 207.58 L 493.55 207.71 L 494.12 207.84 L 494.70 207.96 L 495.27 208.07 L 495.85 208.17 L 496.42 208.27 L 497.00 208.36 L 497.57 208.44 L 498.15 208.52 L 498.72 208.59 L 499.30 208.65 L 499.87 208.71 L 500.45 208.75 L 501.02 208.79 L 501.60 208.83 L 502.17 208.85 L 502.75 208.87 L 503.32 208.88 L 503.90 208.89 L 504.47 208.88 L 505.05 208.87 L 505.62 208.85 L 506.20 208.83 L 506.77 208.80 L 507.35 208.76 L 507.92 208.71 L 508.50 208.66 L 509.07 208.60 L 509.65 208.53 L 510.22 208.45 L 510.80 208.37 L 511.37 208.28 L 511.95 208.19 L 512.52 208.08 L 513.10 207.97 L 513.67 207.86 L 514.25 207.73 L 514.82 207.60 L 515.40 207.46 L 515.97 207.32 L 516.55 207.17 L 517.12 207.01 L 517.70 206.84 L 518.27 206.67 L 518.85 206.49 L 519.42 206.31 L 520.00 206.11" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="307.1" y="71.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">f(qa) = cos qa + P sin(qa)/(qa)</text>
+  <text x="55.0" y="178.8" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10">f(0) = 1 + P</text>
+  <text x="55.0" y="191.8" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10">= 5.71</text>
+  <circle cx="152.14" cy="126.24" r="3.4" fill="#fbbf24"/>
+  <text x="158.1" y="119.2" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">2.2505</text>
+  <circle cx="266.06" cy="204.64" r="3.4" fill="#fbbf24"/>
+  <text x="272.1" y="218.6" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">3π/2</text>
+  <circle cx="391.14" cy="126.24" r="3.4" fill="#fbbf24"/>
+  <text x="397.1" y="119.2" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">7.4154</text>
+  <circle cx="193.38" cy="204.64" r="3.2" fill="#e2e8f0"/>
+  <circle cx="338.75" cy="126.24" r="3.2" fill="#e2e8f0"/>
+  <circle cx="484.13" cy="204.64" r="3.2" fill="#e2e8f0"/>
+  <text x="48.0" y="274.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10">a = 0.5 nm:</text>
+  <text x="172.8" y="274.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0.77–1.50 eV</text>
+  <text x="302.4" y="274.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">3.38–6.02 eV</text>
+  <text x="437.6" y="274.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">8.38–13.54 eV</text>
+  <text x="270.0" y="298.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">white: the tops, qa = nπ, the levels of a box of width a;  gold: the bottoms</text>
+</svg>
+</div>
+
+> 💡 **Intuition**: one box has levels. Many boxes with leaky walls share them, and each level is smeared into a band; the leakier the wall, the wider the band. That is why the bands grow wider upwards.
+
+**Sanity check**: two limits. For $P \to 0$ the condition is $\cos ka = \cos qa$, the free particle, and the gaps close. For $P \to \infty$ a point of a band satisfies $\lvert\sin qa\rvert \le \frac{2qa}{P} \to 0$ (`QMExamplesOne.comb_band_narrow`): the bands shrink to the levels of separate boxes. Free motion and the box of §2 are the two ends of one family.
+
+---
+
+## ✅ 8. What Lean Checks
+
+The file [`QMExamplesOne.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMExamplesOne.lean) has fifty theorems and compiles without `sorry`. Two of them, in their exact words:
+
+```lean
+theorem well3d_binds_iff {z₀ : ℝ} (h : 0 < z₀) :
+    (∃ z, 0 < z ∧ z < z₀ ∧ z * cos z + sin z * √(z₀ ^ 2 - z ^ 2) = 0) ↔ π / 2 < z₀
+
+theorem comb_band_narrow {P x : ℝ} (hP : 0 < P) (hx : 0 < x)
+    (h : |cos x + P * sin x / x| ≤ 1) :
+    |sin x| ≤ 2 * x / P
+```
+
+* **Checked**: the algebra of matching, the minimum of the trial energy, the equations for bound states and band edges, and the arithmetic, as inequalities between which the numbers of the text lie.
+* **Cited from the book**: the theorems about unbounded operators, which say that these numbers are the spectrum.
+* **Cited from measurements**: the masses, the constants, the band of carbon monoxide, the binding energy of the deuteron. A proof cannot know them.
+
+---
+
+## 📊 9. Summary Table
+
+| Problem | Formula | Number |
+| :--- | :--- | :--- |
+| Spreading electron, $0.1$ nm | $t = \sqrt3\,\frac{2m\sigma_0^2}{\hbar}$ | $2.99\cdot10^{-16}$ s |
+| Box of $1$ nm; well of $10$ nm | $E_2 - E_1 = \frac{3h^2}{8mL^2}$ | $1.128$ eV; $168.4$ meV |
+| Zero-point vibration of carbon monoxide | $x_0 = \sqrt{\hbar/(\mu\omega)}$ | $0.0479$ Å |
+| Hydrogen against deuterium | $\lambda_\infty\left(\frac{m_e}{m_p} - \frac{m_e}{m_d}\right)$ | $0.1786$ nm |
+| Gaussian guess for hydrogen | $-\frac{4}{3\pi}$ hartree | $-11.549$ eV |
+| Deuteron, well of $2$ fm | $z\cot z = -\sqrt{z_0^2 - z^2}$ | $36.57$ MeV deep |
+| Tunnelling, $5$ eV and $0.5$ nm | $1/\cosh^2\kappa a$ | $1.213\cdot10^{-3}$ |
+| Transparent barrier | $V_0 + \frac{n^2\pi^2\hbar^2}{2ma^2}$ | $6.504$ eV |
+| Landau levels, $10$ T | $\frac{\hbar eB}{m}$ | $17.28$ meV |
+| Ring of $0.5$ μm | $\frac{h}{e\pi R^2}$ | $5.266$ mT |
+| Comb with $P = \frac{3\pi}{2}$ | $\lvert f(qa)\rvert \le 1$ | first gap $1.880$ eV |
+
+---
+
+## 🧪 10. Check Your Understanding
+* An electron is localized to $1$ nm instead of $0.1$ nm. When does its packet double? — *$\tau$ grows with $\sigma_0^2$, a hundred times: $t = 2.99\cdot10^{-14}$ s, thirty femtoseconds.*
+* The layer of gallium arsenide is made half as thick, $5$ nm, with infinite walls. Find the first transition and its wavelength. — *Energies grow four times: $4\cdot168.37 = 673.5$ meV and $\lambda = 1.84$ μm. The second level would lie at $898$ meV, far above walls of $0.25$ eV, so here the model of infinite walls fails.*
+* By how much does Lyman $\alpha$ differ between hydrogen and deuterium? — *The relative shift is the same for all lines, $5.446\cdot10^{-4} - 2.724\cdot10^{-4} = 2.722\cdot10^{-4}$; of $121.5$ nm this is $0.0331$ nm.*
+* The nuclear well has the radius $1.5$ fm instead of $2$ fm. What is the least depth that binds? — *The critical depth goes as $\frac{1}{a^2}$: $25.58\cdot\frac{16}{9} = 45.5$ MeV. A smaller well must be deeper.*
+* The tip of the microscope moves away by half an ångström, with $W = 4.5$ eV. What happens to the current? — *It falls by the factor $\sqrt{8.79} = 2.96$, since the exponent is halved.*
+* Which density of electrons (one spin only) fills exactly two Landau levels at $5$ T, and what is the Hall resistance? — *$n_s = \frac{2\cdot5\,e}{h} = 2.418\cdot10^{15}\ \text{m}^{-2}$, the same density as one level at $10$ T; $R_H = \frac{25812.807}{2} = 12906.4\ \Omega$.*
+
+> 🔷 **In Lean**: the proofs of this page rest on Mathlib's intermediate value theorem ([`intermediate_value_Icc`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/Order/IntermediateValue.html#intermediate_value_Icc)), which gives the root of the nuclear well and the edge of the first band, and on proved decimals of $\pi$ ([`Real.pi_gt_d6`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Real/Pi/Bounds.html#Real.pi_gt_d6)). This site's [`QMExamplesOne.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMExamplesOne.lean) checks the formulas and the numbers. Not yet in Mathlib: Schrödinger operators and their spectra, Landau levels, the theory of Bloch and Floquet for periodic operators. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Mathematical Foundations](qm_foundations.html) (self-adjoint operators, the free propagator) · [Spectrum and Scattering](qm_spectrum_scattering.html) (the theorems behind most examples) · [The Concepts](qm_concepts.html) (state, observable, uncertainty) · [Fourier Series and the Transform](fourier_series_transform.html) (the spreading packet again) · [The Discrete Fourier Transform](discrete_fourier_fft.html) (the Brillouin zone) · [Normal Modes](normal_modes_small_oscillations.html) (molecules as oscillators, the gap in a chain of atoms) · [Spin–Orbit Coupling](spin_orbit_coupling.html) (the fine structure we left out) · [Many Bodies](qm_many_body_hvz.html) (the reduced mass) · [Paths and Semiclassics](qm_paths_semiclassics.html) (tunnelling from the action) · [Bundles with a Connection](bundles_connection.html) (the phase as holonomy)
+
+> 📚 **Sources**: S. J. Gustafson, I. M. Sigal, *Mathematical Concepts of Quantum Mechanics*, Springer (book chapters 2 and 6–9, and 13 for the reduced mass) · CODATA 2022 values of the fundamental constants · NIST Atomic Spectra Database (lines of hydrogen and deuterium) · NIST Chemistry WebBook, after K. P. Huber, G. Herzberg (constants of carbon monoxide), and the HITRAN data in the SSHADE database (its infrared band) · S. Lounis, *Theory of Scanning Tunneling Microscopy*, arXiv:1404.0961 (one power of ten per ångström) · I. Vurgaftman, J. R. Meyer, L. R. Ram-Mohan, Journal of Applied Physics 89 (2001), 5815 (gallium arsenide) · H. C. Urey, F. G. Brickwedde, G. M. Murphy, Physical Review 39 (1932), 164–165, and 40 (1932), 1–15 · R. de L. Kronig, W. G. Penney, *Quantum mechanics of electrons in crystal lattices*, Proceedings of the Royal Society A 130 (1931), 499–513 · Y. Aharonov, D. Bohm, Physical Review 115 (1959), 485–491 · R. G. Chambers, Physical Review Letters 5 (1960), 3–5 · K. von Klitzing, G. Dorda, M. Pepper, Physical Review Letters 45 (1980), 494–497 · A. Tonomura et al., Physical Review Letters 56 (1986), 792–795
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🚇 Квантна механика кроз примере: једна честица
+
+> 🧭 **[Квантна механика](index.html#ch-quantum)** — једанаест задатака о једној честици, од електронског пакета који се шири до зона у кристалу, сваки доведен до броја са јединицом. Почните од [мапе књиге](qm_map.html).
+
+> ⚓ **Ослања се на**: [ослонац · Самоадјунгован оператор има ортонормирану базу сопствених вектора](normal_forms_jordan_schur.html#rp-spectral-theorem) · [ослонац · Експонент је једино решење линеарног система](linear_systems_matrix_exponential.html#rp-exponential-solution) · [ослонац · Фуријеова трансформација је унитарна и претвара извод у множење](fourier_series_transform.html#rp-plancherel) · [ослонац · Симетрија чува свој импулс; на кружници је импулс цео број](qm_math_toolbox.html#rp-noether-momentum) · [ослонац · Кривина је холономија мале петље](bundles_connection.html#rp-small-loop)
+
+Колико дуго електрон остаје тамо где га ставите? Колико дубока мора бити нуклеарна јама да би задржала неутрон? Зашто микроскоп који осећа струју кроз празан простор види појединачне атоме? Књига Густафсона и Сигала (Gustafson, Sigal) доказује теореме које стоје иза ових питања и ту се зауставља. Ова лекција узима те теореме и у њих уврштава масе, дужине и напоне: једанаест задатака, сваки са резултатом у електронволтима, нанометрима или секундама, и сваки резултат упоређен са граничним случајем, другом методом или мерењем.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Фуријеова (Fourier) трансформација**: слободно кретање само окреће фазе таласа ([лекција](fourier_series_transform.html), §2).
+* **Сопствене вредности са граничним условима**: једначина другог реда на интервалу, коју решавају синуси.
+* **Рејлијев (Rayleigh) количник**: енергија сваког пробног стања лежи изнад енергије основног стања ([лекција](qm_spectrum_scattering.html), §3.Б).
+* **Спајање**: тамо где потенцијал скаче, $\psi$ и $\psi'$ остају непрекидне; то даје линеарне једначине за амплитуде.
+* **Хиперболичке функције**: $\sin(i\theta) = i\sinh\theta$ води од таласа до репа који опада.
+* **Теорема о међувредности**: њоме се налазе корени једначина које немају решење у затвореном облику.
+
+---
+
+## 🗺️ 1. Рецепт и јединице
+
+### А. Четири корака
+
+Сваки задатак у наставку пролази кроз иста четири корака:
+
+1. **Оператор**: запишите $H = -\frac{\hbar^2}{2m}\Delta + V$ са граничним условима.
+2. **Спектар или пропагатор**: решите $H\psi = E\psi$ или израчунајте $e^{-iHt/\hbar}\psi_0$.
+3. **Бројеви**: уврстите $m$, $V$ и дужине.
+4. **Провера**: гранични случај, друга метода или измерена вредност.
+
+У коначној димензији две теореме обављају цео други корак: $H$ има ортонормирану базу сопствених вектора са реалним сопственим вредностима, по [ослонцу](normal_forms_jordan_schur.html#rp-spectral-theorem), а $e^{-iHt/\hbar}\psi_0$ је једино решење Шредингерове (Schrödinger) једначине, по [ослонцу](linear_systems_matrix_exponential.html#rp-exponential-solution). За диференцијални оператор исте улоге играју теореме о самоадјунгованим операторима из књиге ([лекција](qm_foundations.html), §2), а спектар може бити скуп тачака, полуправа или низ зона. Срешћемо сва три случаја.
+
+> 💡 **Интуиција**: затвореност даје нивое, слобода даје континуум, периодичност даје зоне.
+
+### Б. Кутија са јединицама
+
+У џулима и метрима атоми су мали, па рачунамо у електронволтима и нанометрима. За већи део странице довољне су три константе:
+
+$$\hbar = 6.58212\cdot10^{-16}\ \text{eV}\,\text{s}, \qquad \frac{\hbar^2}{2m_e} = 0.0380998\ \text{eV}\,\text{nm}^2, \qquad hc = 1239.842\ \text{eV}\,\text{nm}$$
+
+Друга претвара дужину у енергију: електрон чији се талас мења на дужини $a$ има кинетичку енергију реда $\frac{\hbar^2}{2m_ea^2}$. Трећа претвара енергију у таласну дужину светлости, $\lambda = \frac{hc}{E}$. Све три следе из вредности CODATA за $h$, $c$, $e$ и $m_e$ (`QMExamplesOne.hbar_eV`, `QMExamplesOne.kinetic_constant`, `QMExamplesOne.hc_value`).
+
+**Провера**: за Боров (Bohr) радијус $a_0 = 0.0529177$ nm кинетичка скала је $\frac{0.0380998}{0.0529177^2} = 13.6057$ eV, а то је Ридбергова (Rydberg) енергија.
+
+> 📌 **Индекс параметара**: $m_e$ — маса електрона; $\mu$ — редукована маса; $k = \frac{\sqrt{2mE}}{\hbar}$ — таласни број; $\kappa$ — брзина опадања тамо где је $E < V$; $k_B$ — Болцманова (Boltzmann) константа, при чему је $k_BT = 25.852$ meV на $300$ K; $\Phi_0 = \frac he$ — квант флукса.
+
+---
+
+## 📦 2. Слободно кретање и кутија
+
+### А. Пример 1: колико дуго пакет остаје на окупу?
+
+**Задатак**: положај електрона познат је до на $\sigma_0 = 0.1$ nm, што је отприлике величина атома, а онда је електрон препуштен самом себи. Када ће се ширина његовог пакета удвостручити?
+
+Слободни пропагатор ([лекција](qm_foundations.html), §2.Д; књига, §2.4) множи сваки талас $e^{ikx}$ чиниоцем $e^{-i\hbar k^2t/(2m)}$; то је оправдано јер је Фуријеова трансформација унитарна и претвара $\Delta$ у множење, по [ослонцу](fourier_series_transform.html#rp-plancherel). Гаусова (Gauss) функција остаје Гаусова, са комплексном ширином:
+
+$$\lvert\psi(x, t)\rvert^2 \propto e^{-x^2/(2\sigma(t)^2)}, \qquad \sigma(t) = \sigma_0\sqrt{1 + \frac{t^2}{\tau^2}}, \qquad \tau = \frac{2m\sigma_0^2}{\hbar}$$
+
+Ширина се удвостручи када је $1 + \frac{t^2}{\tau^2} = 4$, то јест у тренутку $t = \sqrt3\,\tau$ (`QMExamplesOne.packet_modulus`, `QMExamplesOne.packetWidth_doubles`). За електрон, и за зрнце прашине од једног микрограма чији је положај познат до на један микрометар:
+
+| Честица | $\sigma_0$ | $\tau$ | Време удвостручења, $\sqrt3\,\tau$ |
+| :--- | :--- | :--- | :--- |
+| електрон | $0.1$ nm | $1.7276\cdot10^{-16}$ s | $2.9923\cdot10^{-16}$ s |
+| зрнце од $10^{-9}$ kg | $1$ μm | $1.8965\cdot10^{13}$ s | $3.285\cdot10^{13}$ s, око $1.04$ милиона година |
+
+Једна формула покрива оба случаја; разликује се само $m\sigma_0^2$, и то $10^{29}$ пута (`QMExamplesOne.packet_times`).
+
+> 💡 **Интуиција**: узак пакет је гомила различитих брзина. Што га више сузите, то је распон брзина већи и гомила се брже разилази.
+
+**Провера**: расипање брзина је $\Delta v = \frac{\hbar}{2m\sigma_0} = 5.788\cdot10^5$ m/s, па би после $1$ fs гомила требало да буде широка $\Delta v\,t = 0.5788$ nm; тачна ширина је $0.5874$ nm. У општем случају је $\Delta v\,t \le \sigma(t) \le \sigma_0 + \Delta v\,t$ (`QMExamplesOne.packetWidth_ballistic`, `QMExamplesOne.packet_velocity`). И највећа вредност функције $\lvert\psi\rvert$ остаје испод границе за опадање у времену коју књига изводи из пропагатора, а приближава јој се како $t$ расте (`QMExamplesOne.packet_below_dispersive`).
+
+### Б. Пример 2: кутија и боја квантне јаме
+
+**Задатак**: електрон је затворен у кутију дужине $L$ са непробојним зидовима. Која га светлост подиже са првог нивоа на други?
+
+Нивои ([лекција](qm_spectrum_scattering.html), §2.Б; књига, §7.1; `QMSpectrum.box_mode`) су
+
+$$E_n = \frac{\pi^2\hbar^2}{2mL^2}\,n^2 = \frac{h^2}{8mL^2}\,n^2, \qquad E_2 - E_1 = 3E_1$$
+
+За $L = 1$ nm и слободан електрон је $E_1 = 0.376030$ eV, размак је $1.12809$ eV, а светлост има $\lambda = \frac{hc}{3E_1} = 1099.1$ nm и лежи у блиској инфрацрвеној области.
+
+Такве кутије се производе. Слој галијум-арсенида између слојева другог полупроводника ограничава кретање електрона у једном правцу, а у кристалу се електрон креће као да му је маса око $0.067\,m_e$; та вредност је измерена на ниској температури. Са бесконачним зидовима и слојем од $10$ nm:
+
+$$E_1 = \frac{0.376030\ \text{eV}\,\text{nm}^2}{0.067\cdot(10\ \text{nm})^2} = 56.12\ \text{meV}, \qquad E_2 - E_1 = 168.37\ \text{meV}, \qquad \lambda = 7.364\ \mu\text{m}$$
+
+(`QMExamplesOne.box_constant`, `QMExamplesOne.box_numbers`). Бесконачни зидови су наша претпоставка. Са зидовима од $0.25$ eV и истом масом свуда, а то је већ други модел, први ниво пада на $32.8$ meV: талас залази у зидове, па је кутија практично шира.
+
+> 💡 **Интуиција**: боју одређује величина. Када се кутија преполови, енергије порасту четири пута; зато квантне тачке од истог материјала сијају различитим бојама. (Мунги Г. Бавенди (Moungi G. Bawendi), Луис Е. Брус (Louis E. Brus) и Алексеј Јекимов (Aleksey Yekimov) добили су Нобелову награду за хемију 2023. за квантне тачке.)
+
+**Провера**: у основном стању је $\Delta x\,\Delta p = \hbar\sqrt{\frac{\pi^2}{12} - \frac12} = 0.568\,\hbar$, мало изнад Хајзенбергове (Heisenberg) границе $\frac12\hbar$, како и мора бити за стање које није Гаусово (`QMExamplesOne.box_uncertainty`; [лекција](qm_concepts.html), §3.А).
+
+---
+
+## 🎻 3. Осцилатор и водоник
+
+### А. Пример 3: треперење угљен-моноксида
+
+**Задатак**: инфрацрвена трака угљен-моноксида лежи на таласном броју $2143.27\ \text{cm}^{-1}$. Колика је вибрација која никада не престаје и да ли је молекул на собној температури побуђен?
+
+Нивои осцилатора ([лекција](qm_spectrum_scattering.html), §2.Г; књига, §7.4; `QMSpectrum.oscillator_level`) једнако су размакнути, па траку читамо као један корак $\hbar\omega$; при томе је $\mu$ редукована маса два атома:
+
+$$E_n = \hbar\omega\left(n + \tfrac12\right), \qquad \hbar\omega = 0.265732\ \text{eV}, \qquad \mu = \frac{12\cdot15.9949}{27.9949}\ \text{u} = 6.8562\ \text{u}$$
+
+Чак и у основном стању енергија је $\frac12\hbar\omega = 0.1329$ eV. Класични осцилатор са том енергијом зауставио би се и кренуо назад на растојању $x_0$, тамо где је $\frac12\mu\omega^2x_0^2 = \frac12\hbar\omega$ (`QMExamplesOne.oscillator_turning_point`):
+
+$$x_0 = \sqrt{\frac{\hbar}{\mu\omega}} = 0.0479\ \text{Å}, \qquad \mu\omega^2 = 1856\ \text{N/m}$$
+
+То је $4.25\,\%$ дужине везе, која износи $1.128323$ Å (`QMExamplesOne.co_numbers`, `QMExamplesOne.co_amplitude`). Константа опруге је као у свакодневном животу: таква опруга попусти за један центиметар под силом од деветнаест њутна.
+
+На $300$ K однос насељености прва два нивоа је $e^{-\hbar\omega/(k_BT)} = e^{-10.279} = 3.43\cdot10^{-5}$ (`QMExamplesOne.co_boltzmann`): отприлике три молекула од сто хиљада вибрирају више него што морају.
+
+> 💡 **Интуиција**: топлота долази у порцијама од $k_BT$, око $0.026$ eV, а прва пречка лествице је на висини од десет порција. Вибрација је замрзнута, па угљен-моноксид на собној температури у њој не чува готово нимало топлоте.
+
+**Провера**: стварна веза није тачно парабола. Када спектроскописти формулу прилагоде мерењима, добију $\omega_e = 2169.81\ \text{cm}^{-1}$ са поправком $\omega_ex_e = 13.29\ \text{cm}^{-1}$, а први корак $\omega_e - 2\omega_ex_e = 2143.24\ \text{cm}^{-1}$ је трака од које смо пошли. Пошто смо траку прочитали као хармонијски корак, фреквенцију на дну јаме потценили смо за $1.2\,\%$.
+
+### Б. Пример 4: вагање језгра призмом
+
+**Задатак**: водоник и деутеријум имају исто наелектрисање језгра и по један електрон. Зашто се њихове спектралне линије разликују, и колико?
+
+У нивоима водоника ([лекција](qm_spectrum_scattering.html), §2.В; књига, §7.3; `QMSpectrum.hydrogen_level`) маса мора бити редукована маса електрона и језгра ([лекција](qm_many_body_hvz.html), §3.А). Уз $r = \frac{m_e}{M}$ тиме се Ридбергова константа дели са $1 + r$, па се свака таласна дужина истеже:
+
+$$\frac1\lambda = \frac{R_\infty}{1 + r}\left(\frac1{n^2} - \frac1{m^2}\right), \qquad \lambda = (1 + r)\,\lambda_\infty$$
+
+| Линија | Прелаз | Израчунато, у вакууму |
+| :--- | :--- | :--- |
+| Лајманова (Lyman) $\alpha$ водоника | $2 \to 1$ | $121.568$ nm |
+| Балмерова (Balmer) $\alpha$ водоника | $3 \to 2$ | $656.470$ nm |
+| Балмерова $\alpha$ деутеријума | $3 \to 2$ | $656.291$ nm |
+
+$$\lambda_H - \lambda_D = \lambda_\infty\left(\frac{m_e}{m_p} - \frac{m_e}{m_d}\right) = 0.1786\ \text{nm}$$
+
+(`QMExamplesOne.rydberg_wavelength`, `QMExamplesOne.hydrogen_lines`, `QMExamplesOne.isotope_shift`). По том помаку су Харолд Јури (Harold Urey), Фердинанд Брикведе (Ferdinand Brickwedde) и Џорџ Мерфи (George Murphy) крајем 1931. открили деутеријум, као слабог пратиоца поред јаких линија обичног водоника; Јури је добио Нобелову награду за хемију за 1934. годину.
+
+> 💡 **Интуиција**: језгро није приковано, оно електрону одговара сићушним њихањем. Теже језгро се мање њише, атом је мало јаче везан, а линија се помера ка плавом.
+
+**Провера**: Лајманова линија $\alpha$ измерена је на $121.567$ nm; наша вредност је већа за $1.2$ дела на $10^5$. Балмерова линија $\alpha$ заправо је група блиских линија, фина структура, коју ова формула не садржи ([лекција](spin_orbit_coupling.html)). Најјача од њих лежи на $656.466$ nm, а не на $656.470$. Али таблице за једну те исту компоненту дају помак $0.1786$ nm између изотопа ($0.1785$ nm у ваздуху), а то је наш број: у разлици се фина структура поништава.
+
+---
+
+## 🎯 4. Пробна стања и једно језгро
+
+### А. Пример 5: колико вреди погрешна претпоставка?
+
+**Задатак**: узмимо Гаусову функцију $e^{-\beta r^2}$ за основно стање водоника. Она греши код језгра, где право стање има шиљак, а греши и далеко од њега. Колико греши њена енергија?
+
+По Рицовом (Ritz) принципу ([лекција](qm_spectrum_scattering.html), §3.Б; књига, §8.1) свако пробно стање даје горњу границу. У атомским јединицама (енергија у хартријима, један хартри је $27.2114$ eV) кинетичка и потенцијална енергија Гаусове функције су два члана израза
+
+$$E(\beta) = \frac32\,\beta - 2\sqrt{\frac{2\beta}{\pi}}, \qquad \beta = \frac{8}{9\pi} = 0.2829, \qquad E_{\min} = -\frac{4}{3\pi} = -0.4244$$
+
+То је $-11.549$ eV, а тачна вредност је $-\frac12$, то јест $-13.6057$ eV: претпоставка даје $84.88\,\%$ енергије везе (`QMExamplesOne.gaussian_trial_min`, `QMExamplesOne.gaussian_trial_numbers`). Књига користи фамилију $e^{-\mu\lvert x\rvert}$, која садржи право основно стање и зато погађа тачну вредност (`QMSpectrum.hydrogen_ground`).
+
+> 💡 **Интуиција**: близу минимума тло је равно. Грешка првог реда у стању је грешка тек другог реда у енергији, па нам се груба претпоставка опрашта.
+
+**Провера**: у минимуму је кинетичка енергија $\frac32\beta = \frac{4}{3\pi}$ тачно једнака укупној енергији са супротним знаком, како виријална теорема захтева за Кулонов (Coulomb) систем.
+
+### Б. Пример 6: најмања дубина која држи неутрон
+
+**Задатак**: протон и неутрон се привлаче само на малом растојању. Представимо силу сферном јамом полупречника $a = 2$ fm и дубине $V$. Колико дубока јама мора бити да би их уопште везала, а колико да би дала измерену енергију везе деутерона, $2.2246$ MeV?
+
+Књига даје границу за број везаних стања ([лекција](qm_spectrum_scattering.html), §3.Ђ; књига, §8.3), али не рачуна ни ову јаму ни деутерон; бројеви су наши. За стање без момента импулса функција $u = r\psi$ задовољава једначину на правој, уз $u(0) = 0$. Ставимо $z = ka$ унутар јаме и $z_0 = \frac{a\sqrt{2\mu V}}{\hbar}$; спајање са репом који изван ње опада даје прву једначину, а она има корен $0 < z < z_0$ тачно када важи други услов:
+
+$$z\cot z = -\sqrt{z_0^2 - z^2}, \qquad\qquad z_0 > \frac{\pi}{2} \iff V > \frac{\pi^2\hbar^2}{8\mu a^2}$$
+
+(`QMExamplesOne.well3d_binds_iff`, `QMExamplesOne.well3d_critical_depth`). Уз $\frac{\hbar^2}{2\mu} = 41.47\ \text{MeV}\,\text{fm}^2$ критична дубина је $25.58$ MeV. Ако енергија везе треба да буде $2.2246$ MeV, корен је $z = 1.820$, а дубина $V = 36.57$ MeV; при томе $z_0 = 1.878$ лежи између $\frac{\pi}{2}$ и $\pi$ (`QMExamplesOne.deuteron_numbers`, `QMExamplesOne.deuteron_depth`).
+
+> 💡 **Интуиција**: на правој свака јама везује, ма колико била плитка (`QMSpectrum.well_always_binds`). У простору талас $u$ мора да крене од нуле у центру, па јама мора бити довољно дубока да га пре ивице савије наниже.
+
+**Провера**: дубина је свега $1.43$ пута већа од критичне, а енергија везе је $6\,\%$ дубине, па би стање требало једва да се држи. Тако и јесте: реп опада на дужини $\frac1\kappa = 4.32$ fm, двоструко већој од полупречника јаме, а $64\,\%$ вероватноће лежи изван јаме, где класична честица никада не би могла да се нађе.
+
+---
+
+## 🧱 5. Степенице и баријере
+
+### А. Пример 7: кроз зид
+
+**Задатак**: који део таласа прелази степеницу, а који пролази кроз зид? Најпре **потенцијална степеница**. Електрон са енергијом $E = 2V_0$ налеће на степеницу висине $V_0$. Класично он увек пролази. Коефицијент рефлексије ([лекција](qm_spectrum_scattering.html), §4.Ђ; књига, §9.4) је
+
+$$R = \left(\frac{k_0 - k_1}{k_0 + k_1}\right)^2 = \left(\frac{\sqrt2 - 1}{\sqrt2 + 1}\right)^2 = 17 - 12\sqrt2 = 2.94\,\%$$
+
+и важи $R + T = 1$ (`QMExamplesOne.step_double`, `QMSpectrum.step_flux`).
+
+Сада **баријера** висине $V_0 = 5$ eV и ширине $a = 0.5$ nm, и електрон са $E = 2.5$ eV. Књига рачуна трансмисију правоугаоне јаме. Када јаму преврнемо наопачке, таласни број унутар ње постаје имагинаран, $i\kappa$, и исто спајање даје
+
+$$T = \left[1 + \frac{V_0^2\sinh^2\kappa a}{4E(V_0 - E)}\right]^{-1}, \qquad \kappa = \frac{\sqrt{2m(V_0 - E)}}{\hbar}$$
+
+Овде је $\kappa = 8.100\ \text{nm}^{-1}$ и $\kappa a = 4.050$, па је
+
+$$T = \frac{1}{\cosh^2\kappa a} = 1.213\cdot10^{-3}$$
+
+Пролази отприлике један електрон од осам стотина (`QMExamplesOne.barrier_amplitude`, `QMExamplesOne.barrier_transmission`, `QMExamplesOne.barrier_numbers`). За дебелу баријеру битна је само опадајућа експоненцијала:
+
+$$T \approx T_0 = \frac{16E(V_0 - E)}{V_0^2}\,e^{-2\kappa a}$$
+
+**Провера**: овде је $T_0 = 1.214\cdot10^{-3}$, што је за $0.06\,\%$ превише. Тачна вредност $T$ увек лежи између $\frac{T_0}{(1 + x)^2}$ и $\frac{T_0}{(1 - x)^2}$, где је $x = e^{-2\kappa a}$ (`QMExamplesOne.barrier_thick`).
+
+**Микроскоп направљен од ове формуле.** У скенирајућем тунелском микроскопу Герда Бинига (Gerd Binnig) и Хајнриха Рорера (Heinrich Rohrer) (1981; Нобелова награда 1986) метални врх лебди изнад површине, а електрони прелазе зазор. За електроне на највишим попуњеним нивоима висина баријере изнад њихове енергије је излазни рад $W$, код метала неколико електронволти; узмимо $4.5$ eV, типичну вредност коју претпостављамо. Тада је
+
+$$\kappa = 0.5123\,\sqrt{4.5}\ \text{Å}^{-1} = 1.087\ \text{Å}^{-1}, \qquad e^{2\kappa\,\cdot\,1\,\text{Å}} = 8.79$$
+
+Када се врх подигне за један ангстрем, што је мање од величине атома, струја опадне око девет пута (`QMExamplesOne.stm_decay`); лабораторијско правило гласи: један ред величине по ангстрему.
+
+> 💡 **Интуиција**: експоненцијална функција је лупа. Када се врх приближи за десети део ангстрема, струја порасте за $24\,\%$, а толико је лако измерити.
+
+### Б. Пример 8: енергије на којима је зид провидан
+
+**Задатак**: на којим енергијама пролази цео талас? Изнад врха исте баријере класична честица увек пролази. Талас обично не пролази цео:
+
+$$T = \left[1 + \frac{V_0^2\sin^2\bar ka}{4E(E - V_0)}\right]^{-1}, \qquad \bar k = \frac{\sqrt{2m(E - V_0)}}{\hbar}$$
+
+Трансмисија је потпуна тачно када је $\sin\bar ka = 0$, то јест када у баријеру стаје цео број полуталасних дужина:
+
+$$E = V_0 + \frac{n^2\pi^2\hbar^2}{2ma^2} = 6.504, \quad 11.016, \quad 18.537\ \text{eV} \qquad (n = 1, 2, 3)$$
+
+(`QMExamplesOne.barrier_above_transmission`, `QMExamplesOne.barrier_resonance`, `QMExamplesOne.barrier_resonance_energy`, `QMExamplesOne.resonance_numbers`). За јаму књига има исти услов, са $-V_0$ уместо $V_0$ ([лекција](qm_spectrum_scattering.html), §4.Ђ).
+
+> 💡 **Интуиција**: таласи одбијени од предњег и од задњег зида поништавају се, као код премаза на објективу фотоапарата. Вишкови енергије $1.504\,n^2$ eV су нивои кутије широке колико и баријера.
+
+**Провера**: тачно на врху обе формуле имају исту граничну вредност, $T = 0.109$: електрон има довољно енергије, а ипак се девет пута од десет одбије. На пола пута између резонанција, за $\bar ka = \frac{3\pi}{2}$ и $\frac{5\pi}{2}$, трансмисија је $0.819$ и $0.956$ (`QMExamplesOne.barrier_between`). Таласи на кривој се смирују, а на високим енергијама враћа се класична механика.
+
+Слика приказује трансмисију ове једне баријере испод њеног врха и изнад њега.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="24.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">Електрон наилази на баријеру од 5 eV и 0,5 nm: трансмисија T</text>
+  <text x="152.0" y="48.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">испод врха: логаритамска скала</text>
+  <path d="M 52.00 266.00 L 252.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 52.00 266.00 L 52.00 66.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 52.00 66.00 L 252.00 66.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="47.0" y="70.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1</text>
+  <path d="M 52.00 132.67 L 252.00 132.67" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="47.0" y="136.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">10<tspan dy="-4.2" font-size="7.2">−2</tspan><tspan dy="4.2"></tspan></text>
+  <path d="M 52.00 199.33 L 252.00 199.33" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="47.0" y="203.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">10<tspan dy="-4.2" font-size="7.2">−4</tspan><tspan dy="4.2"></tspan></text>
+  <text x="47.0" y="270.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">10<tspan dy="-4.2" font-size="7.2">−6</tspan><tspan dy="4.2"></tspan></text>
+  <path d="M 52.00 266.00 L 52.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="52.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0</text>
+  <path d="M 92.00 266.00 L 92.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="92.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">1</text>
+  <path d="M 132.00 266.00 L 132.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="132.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">2</text>
+  <path d="M 172.00 266.00 L 172.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="172.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">3</text>
+  <path d="M 212.00 266.00 L 212.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="212.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">4</text>
+  <path d="M 252.00 266.00 L 252.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="252.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">5</text>
+  <path d="M 54.00 257.68 L 54.66 253.33 L 55.32 249.89 L 55.98 247.04 L 56.64 244.59 L 57.30 242.44 L 57.96 240.51 L 58.62 238.76 L 59.28 237.16 L 59.94 235.67 L 60.60 234.28 L 61.26 232.98 L 61.92 231.76 L 62.58 230.59 L 63.24 229.49 L 63.90 228.43 L 64.56 227.42 L 65.22 226.44 L 65.88 225.51 L 66.54 224.60 L 67.20 223.73 L 67.86 222.88 L 68.52 222.05 L 69.18 221.25 L 69.84 220.47 L 70.50 219.71 L 71.16 218.97 L 71.82 218.24 L 72.48 217.54 L 73.14 216.84 L 73.80 216.16 L 74.46 215.49 L 75.12 214.83 L 75.78 214.19 L 76.44 213.56 L 77.10 212.93 L 77.76 212.32 L 78.42 211.71 L 79.08 211.12 L 79.74 210.53 L 80.40 209.95 L 81.06 209.38 L 81.72 208.81 L 82.38 208.25 L 83.04 207.70 L 83.70 207.16 L 84.36 206.62 L 85.02 206.08 L 85.68 205.55 L 86.34 205.03 L 87.00 204.51 L 87.66 204.00 L 88.32 203.49 L 88.98 202.98 L 89.64 202.48 L 90.30 201.98 L 90.96 201.49 L 91.62 201.00 L 92.28 200.52 L 92.94 200.04 L 93.60 199.56 L 94.26 199.08 L 94.92 198.61 L 95.58 198.14 L 96.24 197.68 L 96.90 197.21 L 97.56 196.75 L 98.22 196.29 L 98.88 195.84 L 99.54 195.39 L 100.20 194.93 L 100.86 194.49 L 101.52 194.04 L 102.18 193.60 L 102.84 193.15 L 103.50 192.72 L 104.16 192.28 L 104.82 191.84 L 105.48 191.41 L 106.14 190.98 L 106.80 190.54 L 107.46 190.12 L 108.12 189.69 L 108.78 189.26 L 109.44 188.84 L 110.10 188.42 L 110.76 188.00 L 111.42 187.58 L 112.08 187.16 L 112.74 186.74 L 113.40 186.32 L 114.06 185.91 L 114.72 185.50 L 115.38 185.08 L 116.04 184.67 L 116.70 184.26 L 117.36 183.85 L 118.02 183.44 L 118.68 183.04 L 119.34 182.63 L 120.00 182.23 L 120.66 181.82 L 121.32 181.42 L 121.98 181.01 L 122.64 180.61 L 123.30 180.21 L 123.96 179.81 L 124.62 179.41 L 125.28 179.01 L 125.94 178.61 L 126.60 178.22 L 127.26 177.82 L 127.92 177.42 L 128.58 177.03 L 129.24 176.63 L 129.90 176.24 L 130.56 175.84 L 131.22 175.45 L 131.88 175.06 L 132.54 174.66 L 133.20 174.27 L 133.86 173.88 L 134.52 173.49 L 135.18 173.10 L 135.84 172.71 L 136.50 172.31 L 137.16 171.92 L 137.82 171.53 L 138.48 171.15 L 139.14 170.76 L 139.80 170.37 L 140.46 169.98 L 141.12 169.59 L 141.78 169.20 L 142.44 168.81 L 143.10 168.43 L 143.76 168.04 L 144.42 167.65 L 145.08 167.26 L 145.74 166.88 L 146.40 166.49 L 147.06 166.10 L 147.72 165.71 L 148.38 165.33 L 149.04 164.94 L 149.70 164.55 L 150.36 164.17 L 151.02 163.78 L 151.68 163.39 L 152.34 163.01 L 153.00 162.62 L 153.66 162.23 L 154.32 161.85 L 154.98 161.46 L 155.64 161.07 L 156.30 160.69 L 156.96 160.30 L 157.62 159.91 L 158.28 159.52 L 158.94 159.14 L 159.60 158.75 L 160.26 158.36 L 160.92 157.97 L 161.58 157.59 L 162.24 157.20 L 162.90 156.81 L 163.56 156.42 L 164.22 156.03 L 164.88 155.64 L 165.54 155.25 L 166.20 154.86 L 166.86 154.47 L 167.52 154.08 L 168.18 153.69 L 168.84 153.30 L 169.50 152.91 L 170.16 152.52 L 170.82 152.13 L 171.48 151.74 L 172.14 151.34 L 172.80 150.95 L 173.46 150.56 L 174.12 150.16 L 174.78 149.77 L 175.44 149.38 L 176.10 148.98 L 176.76 148.59 L 177.42 148.19 L 178.08 147.80 L 178.74 147.40 L 179.40 147.00 L 180.06 146.61 L 180.72 146.21 L 181.38 145.81 L 182.04 145.41 L 182.70 145.01 L 183.36 144.61 L 184.02 144.21 L 184.68 143.81 L 185.34 143.41 L 186.00 143.01 L 186.66 142.61 L 187.32 142.20 L 187.98 141.80 L 188.64 141.39 L 189.30 140.99 L 189.96 140.58 L 190.62 140.18 L 191.28 139.77 L 191.94 139.36 L 192.60 138.96 L 193.26 138.55 L 193.92 138.14 L 194.58 137.73 L 195.24 137.32 L 195.90 136.90 L 196.56 136.49 L 197.22 136.08 L 197.88 135.66 L 198.54 135.25 L 199.20 134.83 L 199.86 134.42 L 200.52 134.00 L 201.18 133.58 L 201.84 133.16 L 202.50 132.74 L 203.16 132.32 L 203.82 131.90 L 204.48 131.48 L 205.14 131.06 L 205.80 130.63 L 206.46 130.21 L 207.12 129.78 L 207.78 129.36 L 208.44 128.93 L 209.10 128.50 L 209.76 128.07 L 210.42 127.64 L 211.08 127.21 L 211.74 126.78 L 212.40 126.34 L 213.06 125.91 L 213.72 125.47 L 214.38 125.04 L 215.04 124.60 L 215.70 124.16 L 216.36 123.72 L 217.02 123.28 L 217.68 122.84 L 218.34 122.39 L 219.00 121.95 L 219.66 121.51 L 220.32 121.06 L 220.98 120.61 L 221.64 120.16 L 222.30 119.71 L 222.96 119.26 L 223.62 118.81 L 224.28 118.36 L 224.94 117.90 L 225.60 117.44 L 226.26 116.99 L 226.92 116.53 L 227.58 116.07 L 228.24 115.61 L 228.90 115.15 L 229.56 114.68 L 230.22 114.22 L 230.88 113.75 L 231.54 113.28 L 232.20 112.81 L 232.86 112.34 L 233.52 111.87 L 234.18 111.40 L 234.84 110.93 L 235.50 110.45 L 236.16 109.97 L 236.82 109.49 L 237.48 109.02 L 238.14 108.53 L 238.80 108.05 L 239.46 107.57 L 240.12 107.08 L 240.78 106.60 L 241.44 106.11 L 242.10 105.62 L 242.76 105.13 L 243.42 104.64 L 244.08 104.14 L 244.74 103.65 L 245.40 103.15 L 246.06 102.66 L 246.72 102.16 L 247.38 101.66 L 248.04 101.16 L 248.70 100.66 L 249.36 100.15 L 250.02 99.65 L 250.68 99.14 L 251.34 98.64 L 252.00 98.13" fill="none" stroke="#f472b6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 54.00 257.68 L 54.66 253.33 L 55.32 249.89 L 55.98 247.04 L 56.64 244.59 L 57.30 242.44 L 57.96 240.51 L 58.62 238.76 L 59.28 237.16 L 59.94 235.67 L 60.60 234.28 L 61.26 232.98 L 61.92 231.76 L 62.58 230.59 L 63.24 229.49 L 63.90 228.43 L 64.56 227.42 L 65.22 226.44 L 65.88 225.51 L 66.54 224.60 L 67.20 223.73 L 67.86 222.88 L 68.52 222.05 L 69.18 221.25 L 69.84 220.47 L 70.50 219.71 L 71.16 218.97 L 71.82 218.24 L 72.48 217.54 L 73.14 216.84 L 73.80 216.16 L 74.46 215.49 L 75.12 214.83 L 75.78 214.19 L 76.44 213.56 L 77.10 212.93 L 77.76 212.32 L 78.42 211.71 L 79.08 211.12 L 79.74 210.53 L 80.40 209.95 L 81.06 209.38 L 81.72 208.81 L 82.38 208.25 L 83.04 207.70 L 83.70 207.16 L 84.36 206.62 L 85.02 206.08 L 85.68 205.55 L 86.34 205.03 L 87.00 204.51 L 87.66 204.00 L 88.32 203.49 L 88.98 202.98 L 89.64 202.48 L 90.30 201.98 L 90.96 201.49 L 91.62 201.00 L 92.28 200.52 L 92.94 200.04 L 93.60 199.56 L 94.26 199.08 L 94.92 198.61 L 95.58 198.14 L 96.24 197.67 L 96.90 197.21 L 97.56 196.75 L 98.22 196.29 L 98.88 195.84 L 99.54 195.38 L 100.20 194.93 L 100.86 194.49 L 101.52 194.04 L 102.18 193.60 L 102.84 193.15 L 103.50 192.71 L 104.16 192.28 L 104.82 191.84 L 105.48 191.41 L 106.14 190.97 L 106.80 190.54 L 107.46 190.12 L 108.12 189.69 L 108.78 189.26 L 109.44 188.84 L 110.10 188.42 L 110.76 187.99 L 111.42 187.57 L 112.08 187.16 L 112.74 186.74 L 113.40 186.32 L 114.06 185.91 L 114.72 185.49 L 115.38 185.08 L 116.04 184.67 L 116.70 184.26 L 117.36 183.85 L 118.02 183.44 L 118.68 183.04 L 119.34 182.63 L 120.00 182.22 L 120.66 181.82 L 121.32 181.42 L 121.98 181.01 L 122.64 180.61 L 123.30 180.21 L 123.96 179.81 L 124.62 179.41 L 125.28 179.01 L 125.94 178.61 L 126.60 178.21 L 127.26 177.82 L 127.92 177.42 L 128.58 177.02 L 129.24 176.63 L 129.90 176.23 L 130.56 175.84 L 131.22 175.45 L 131.88 175.05 L 132.54 174.66 L 133.20 174.27 L 133.86 173.87 L 134.52 173.48 L 135.18 173.09 L 135.84 172.70 L 136.50 172.31 L 137.16 171.92 L 137.82 171.53 L 138.48 171.14 L 139.14 170.75 L 139.80 170.36 L 140.46 169.97 L 141.12 169.58 L 141.78 169.20 L 142.44 168.81 L 143.10 168.42 L 143.76 168.03 L 144.42 167.64 L 145.08 167.26 L 145.74 166.87 L 146.40 166.48 L 147.06 166.09 L 147.72 165.71 L 148.38 165.32 L 149.04 164.93 L 149.70 164.55 L 150.36 164.16 L 151.02 163.77 L 151.68 163.38 L 152.34 163.00 L 153.00 162.61 L 153.66 162.22 L 154.32 161.84 L 154.98 161.45 L 155.64 161.06 L 156.30 160.68 L 156.96 160.29 L 157.62 159.90 L 158.28 159.51 L 158.94 159.12 L 159.60 158.74 L 160.26 158.35 L 160.92 157.96 L 161.58 157.57 L 162.24 157.18 L 162.90 156.79 L 163.56 156.41 L 164.22 156.02 L 164.88 155.63 L 165.54 155.24 L 166.20 154.85 L 166.86 154.46 L 167.52 154.07 L 168.18 153.68 L 168.84 153.29 L 169.50 152.89 L 170.16 152.50 L 170.82 152.11 L 171.48 151.72 L 172.14 151.32 L 172.80 150.93 L 173.46 150.54 L 174.12 150.14 L 174.78 149.75 L 175.44 149.36 L 176.10 148.96 L 176.76 148.56 L 177.42 148.17 L 178.08 147.77 L 178.74 147.38 L 179.40 146.98 L 180.06 146.58 L 180.72 146.18 L 181.38 145.78 L 182.04 145.38 L 182.70 144.98 L 183.36 144.58 L 184.02 144.18 L 184.68 143.78 L 185.34 143.38 L 186.00 142.98 L 186.66 142.57 L 187.32 142.17 L 187.98 141.77 L 188.64 141.36 L 189.30 140.96 L 189.96 140.55 L 190.62 140.14 L 191.28 139.73 L 191.94 139.33 L 192.60 138.92 L 193.26 138.51 L 193.92 138.10 L 194.58 137.69 L 195.24 137.27 L 195.90 136.86 L 196.56 136.45 L 197.22 136.04 L 197.88 135.62 L 198.54 135.21 L 199.20 134.79 L 199.86 134.37 L 200.52 133.95 L 201.18 133.54 L 201.84 133.12 L 202.50 132.70 L 203.16 132.28 L 203.82 131.85 L 204.48 131.43 L 205.14 131.01 L 205.80 130.58 L 206.46 130.16 L 207.12 129.73 L 207.78 129.31 L 208.44 128.88 L 209.10 128.45 L 209.76 128.02 L 210.42 127.59 L 211.08 127.16 L 211.74 126.73 L 212.40 126.30 L 213.06 125.86 L 213.72 125.43 L 214.38 124.99 L 215.04 124.56 L 215.70 124.12 L 216.36 123.68 L 217.02 123.24 L 217.68 122.80 L 218.34 122.36 L 219.00 121.92 L 219.66 121.48 L 220.32 121.04 L 220.98 120.59 L 221.64 120.15 L 222.30 119.71 L 222.96 119.26 L 223.62 118.82 L 224.28 118.37 L 224.94 117.92 L 225.60 117.48 L 226.26 117.03 L 226.92 116.59 L 227.58 116.14 L 228.24 115.69 L 228.90 115.25 L 229.56 114.80 L 230.22 114.36 L 230.88 113.91 L 231.54 113.47 L 232.20 113.03 L 232.86 112.59 L 233.52 112.15 L 234.18 111.72 L 234.84 111.29 L 235.50 110.86 L 236.16 110.44 L 236.82 110.02 L 237.48 109.61 L 238.14 109.20 L 238.80 108.80 L 239.46 108.42 L 240.12 108.04 L 240.78 107.68 L 241.44 107.33 L 242.10 107.01 L 242.76 106.71 L 243.42 106.43 L 244.08 106.19 L 244.74 106.00 L 245.40 105.86 L 246.06 105.79 L 246.72 105.81 L 247.38 105.95 L 248.04 106.27 L 248.70 106.82 L 249.36 107.76 L 250.02 109.32 L 250.68 112.11 L 251.34 118.15" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <circle cx="152.00" cy="163.21" r="3.6" fill="#fbbf24"/>
+  <text x="161.0" y="179.2" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5">T = 1,213·10<tspan dy="-4.4" font-size="7.6">−3</tspan><tspan dy="4.4"></tspan></text>
+  <text x="161.0" y="193.2" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">при 2,5 eV</text>
+  <path d="M 64.00 78.00 L 86.00 78.00" fill="none" stroke="#f472b6" stroke-width="2.8" stroke-linecap="round"/>
+  <text x="92.0" y="82.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5">тачно</text>
+  <path d="M 64.00 94.00 L 86.00 94.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <text x="92.0" y="98.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5">дебела баријера</text>
+  <text x="152.0" y="300.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">E (eV)</text>
+  <text x="416.0" y="48.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">изнад врха: линеарна скала</text>
+  <path d="M 312.00 266.00 L 520.00 266.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 312.00 266.00 L 312.00 88.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 312.00 177.00 L 520.00 177.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <path d="M 312.00 88.00 L 520.00 88.00" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.6"/>
+  <text x="307.0" y="270.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0</text>
+  <text x="307.0" y="181.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0,5</text>
+  <text x="307.0" y="92.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">1</text>
+  <path d="M 312.00 266.00 L 312.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="312.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">5</text>
+  <path d="M 381.33 266.00 L 381.33 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="381.3" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">10</text>
+  <path d="M 450.67 266.00 L 450.67 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="450.7" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">15</text>
+  <path d="M 520.00 266.00 L 520.00 270.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="520.0" y="282.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">20</text>
+  <path d="M 312.00 246.66 L 312.35 245.60 L 312.69 244.48 L 313.04 243.29 L 313.39 242.04 L 313.73 240.72 L 314.08 239.31 L 314.43 237.83 L 314.77 236.27 L 315.12 234.61 L 315.47 232.87 L 315.81 231.02 L 316.16 229.08 L 316.51 227.03 L 316.85 224.87 L 317.20 222.59 L 317.55 220.20 L 317.89 217.69 L 318.24 215.05 L 318.59 212.28 L 318.93 209.38 L 319.28 206.35 L 319.63 203.19 L 319.97 199.89 L 320.32 196.47 L 320.67 192.91 L 321.01 189.23 L 321.36 185.43 L 321.71 181.51 L 322.05 177.49 L 322.40 173.38 L 322.75 169.18 L 323.09 164.91 L 323.44 160.59 L 323.79 156.23 L 324.13 151.85 L 324.48 147.48 L 324.83 143.12 L 325.17 138.81 L 325.52 134.57 L 325.87 130.42 L 326.21 126.38 L 326.56 122.47 L 326.91 118.72 L 327.25 115.14 L 327.60 111.75 L 327.95 108.56 L 328.29 105.60 L 328.64 102.86 L 328.99 100.35 L 329.33 98.09 L 329.68 96.07 L 330.03 94.29 L 330.37 92.75 L 330.72 91.45 L 331.07 90.37 L 331.41 89.50 L 331.76 88.85 L 332.11 88.39 L 332.45 88.11 L 332.80 88.00 L 333.15 88.05 L 333.49 88.25 L 333.84 88.57 L 334.19 89.01 L 334.53 89.56 L 334.88 90.20 L 335.23 90.92 L 335.57 91.71 L 335.92 92.56 L 336.27 93.46 L 336.61 94.40 L 336.96 95.37 L 337.31 96.37 L 337.65 97.38 L 338.00 98.41 L 338.35 99.44 L 338.69 100.47 L 339.04 101.50 L 339.39 102.52 L 339.73 103.53 L 340.08 104.52 L 340.43 105.50 L 340.77 106.46 L 341.12 107.39 L 341.47 108.30 L 341.81 109.19 L 342.16 110.05 L 342.51 110.88 L 342.85 111.68 L 343.20 112.46 L 343.55 113.21 L 343.89 113.92 L 344.24 114.61 L 344.59 115.26 L 344.93 115.89 L 345.28 116.48 L 345.63 117.05 L 345.97 117.58 L 346.32 118.09 L 346.67 118.57 L 347.01 119.01 L 347.36 119.43 L 347.71 119.82 L 348.05 120.19 L 348.40 120.52 L 348.75 120.83 L 349.09 121.11 L 349.44 121.37 L 349.79 121.60 L 350.13 121.80 L 350.48 121.98 L 350.83 122.14 L 351.17 122.27 L 351.52 122.38 L 351.87 122.47 L 352.21 122.53 L 352.56 122.58 L 352.91 122.60 L 353.25 122.60 L 353.60 122.58 L 353.95 122.55 L 354.29 122.49 L 354.64 122.41 L 354.99 122.32 L 355.33 122.21 L 355.68 122.08 L 356.03 121.94 L 356.37 121.77 L 356.72 121.60 L 357.07 121.41 L 357.41 121.20 L 357.76 120.98 L 358.11 120.74 L 358.45 120.49 L 358.80 120.23 L 359.15 119.96 L 359.49 119.67 L 359.84 119.37 L 360.19 119.06 L 360.53 118.74 L 360.88 118.41 L 361.23 118.07 L 361.57 117.72 L 361.92 117.36 L 362.27 116.99 L 362.61 116.61 L 362.96 116.22 L 363.31 115.83 L 363.65 115.43 L 364.00 115.02 L 364.35 114.61 L 364.69 114.19 L 365.04 113.77 L 365.39 113.34 L 365.73 112.90 L 366.08 112.46 L 366.43 112.02 L 366.77 111.57 L 367.12 111.12 L 367.47 110.67 L 367.81 110.21 L 368.16 109.75 L 368.51 109.29 L 368.85 108.83 L 369.20 108.37 L 369.55 107.91 L 369.89 107.45 L 370.24 106.98 L 370.59 106.52 L 370.93 106.06 L 371.28 105.60 L 371.63 105.14 L 371.97 104.68 L 372.32 104.23 L 372.67 103.77 L 373.01 103.32 L 373.36 102.87 L 373.71 102.43 L 374.05 101.99 L 374.40 101.55 L 374.75 101.12 L 375.09 100.69 L 375.44 100.27 L 375.79 99.85 L 376.13 99.43 L 376.48 99.02 L 376.83 98.62 L 377.17 98.22 L 377.52 97.83 L 377.87 97.45 L 378.21 97.07 L 378.56 96.70 L 378.91 96.33 L 379.25 95.97 L 379.60 95.62 L 379.95 95.28 L 380.29 94.94 L 380.64 94.61 L 380.99 94.29 L 381.33 93.98 L 381.68 93.67 L 382.03 93.37 L 382.37 93.08 L 382.72 92.80 L 383.07 92.53 L 383.41 92.26 L 383.76 92.00 L 384.11 91.75 L 384.45 91.51 L 384.80 91.28 L 385.15 91.06 L 385.49 90.84 L 385.84 90.63 L 386.19 90.44 L 386.53 90.25 L 386.88 90.06 L 387.23 89.89 L 387.57 89.72 L 387.92 89.57 L 388.27 89.42 L 388.61 89.28 L 388.96 89.14 L 389.31 89.02 L 389.65 88.90 L 390.00 88.79 L 390.35 88.69 L 390.69 88.59 L 391.04 88.51 L 391.39 88.43 L 391.73 88.35 L 392.08 88.29 L 392.43 88.23 L 392.77 88.18 L 393.12 88.13 L 393.47 88.10 L 393.81 88.06 L 394.16 88.04 L 394.51 88.02 L 394.85 88.01 L 395.20 88.00 L 395.55 88.00 L 395.89 88.01 L 396.24 88.02 L 396.59 88.03 L 396.93 88.05 L 397.28 88.08 L 397.63 88.11 L 397.97 88.14 L 398.32 88.18 L 398.67 88.23 L 399.01 88.28 L 399.36 88.33 L 399.71 88.39 L 400.05 88.45 L 400.40 88.51 L 400.75 88.58 L 401.09 88.65 L 401.44 88.73 L 401.79 88.81 L 402.13 88.89 L 402.48 88.97 L 402.83 89.06 L 403.17 89.15 L 403.52 89.24 L 403.87 89.33 L 404.21 89.43 L 404.56 89.53 L 404.91 89.63 L 405.25 89.73 L 405.60 89.83 L 405.95 89.94 L 406.29 90.05 L 406.64 90.15 L 406.99 90.26 L 407.33 90.37 L 407.68 90.48 L 408.03 90.59 L 408.37 90.70 L 408.72 90.82 L 409.07 90.93 L 409.41 91.04 L 409.76 91.16 L 410.11 91.27 L 410.45 91.38 L 410.80 91.50 L 411.15 91.61 L 411.49 91.73 L 411.84 91.84 L 412.19 91.95 L 412.53 92.06 L 412.88 92.18 L 413.23 92.29 L 413.57 92.40 L 413.92 92.51 L 414.27 92.62 L 414.61 92.72 L 414.96 92.83 L 415.31 92.94 L 415.65 93.04 L 416.00 93.15 L 416.35 93.25 L 416.69 93.35 L 417.04 93.45 L 417.39 93.55 L 417.73 93.65 L 418.08 93.74 L 418.43 93.84 L 418.77 93.93 L 419.12 94.02 L 419.47 94.11 L 419.81 94.20 L 420.16 94.29 L 420.51 94.37 L 420.85 94.46 L 421.20 94.54 L 421.55 94.62 L 421.89 94.70 L 422.24 94.77 L 422.59 94.85 L 422.93 94.92 L 423.28 94.99 L 423.63 95.06 L 423.97 95.12 L 424.32 95.19 L 424.67 95.25 L 425.01 95.31 L 425.36 95.37 L 425.71 95.43 L 426.05 95.48 L 426.40 95.54 L 426.75 95.59 L 427.09 95.63 L 427.44 95.68 L 427.79 95.73 L 428.13 95.77 L 428.48 95.81 L 428.83 95.85 L 429.17 95.88 L 429.52 95.92 L 429.87 95.95 L 430.21 95.98 L 430.56 96.01 L 430.91 96.04 L 431.25 96.06 L 431.60 96.08 L 431.95 96.10 L 432.29 96.12 L 432.64 96.14 L 432.99 96.15 L 433.33 96.16 L 433.68 96.17 L 434.03 96.18 L 434.37 96.19 L 434.72 96.19 L 435.07 96.20 L 435.41 96.20 L 435.76 96.20 L 436.11 96.20 L 436.45 96.19 L 436.80 96.18 L 437.15 96.18 L 437.49 96.17 L 437.84 96.16 L 438.19 96.14 L 438.53 96.13 L 438.88 96.11 L 439.23 96.09 L 439.57 96.07 L 439.92 96.05 L 440.27 96.03 L 440.61 96.00 L 440.96 95.98 L 441.31 95.95 L 441.65 95.92 L 442.00 95.89 L 442.35 95.86 L 442.69 95.82 L 443.04 95.79 L 443.39 95.75 L 443.73 95.71 L 444.08 95.67 L 444.43 95.63 L 444.77 95.59 L 445.12 95.55 L 445.47 95.50 L 445.81 95.46 L 446.16 95.41 L 446.51 95.36 L 446.85 95.32 L 447.20 95.27 L 447.55 95.21 L 447.89 95.16 L 448.24 95.11 L 448.59 95.06 L 448.93 95.00 L 449.28 94.94 L 449.63 94.89 L 449.97 94.83 L 450.32 94.77 L 450.67 94.71 L 451.01 94.65 L 451.36 94.59 L 451.71 94.53 L 452.05 94.47 L 452.40 94.40 L 452.75 94.34 L 453.09 94.28 L 453.44 94.21 L 453.79 94.14 L 454.13 94.08 L 454.48 94.01 L 454.83 93.94 L 455.17 93.88 L 455.52 93.81 L 455.87 93.74 L 456.21 93.67 L 456.56 93.60 L 456.91 93.53 L 457.25 93.46 L 457.60 93.39 L 457.95 93.32 L 458.29 93.25 L 458.64 93.18 L 458.99 93.11 L 459.33 93.04 L 459.68 92.97 L 460.03 92.90 L 460.37 92.82 L 460.72 92.75 L 461.07 92.68 L 461.41 92.61 L 461.76 92.54 L 462.11 92.46 L 462.45 92.39 L 462.80 92.32 L 463.15 92.25 L 463.49 92.18 L 463.84 92.11 L 464.19 92.04 L 464.53 91.97 L 464.88 91.89 L 465.23 91.82 L 465.57 91.75 L 465.92 91.68 L 466.27 91.61 L 466.61 91.54 L 466.96 91.48 L 467.31 91.41 L 467.65 91.34 L 468.00 91.27 L 468.35 91.20 L 468.69 91.14 L 469.04 91.07 L 469.39 91.00 L 469.73 90.94 L 470.08 90.87 L 470.43 90.81 L 470.77 90.74 L 471.12 90.68 L 471.47 90.62 L 471.81 90.55 L 472.16 90.49 L 472.51 90.43 L 472.85 90.37 L 473.20 90.31 L 473.55 90.25 L 473.89 90.19 L 474.24 90.13 L 474.59 90.07 L 474.93 90.02 L 475.28 89.96 L 475.63 89.90 L 475.97 89.85 L 476.32 89.79 L 476.67 89.74 L 477.01 89.69 L 477.36 89.64 L 477.71 89.58 L 478.05 89.53 L 478.40 89.48 L 478.75 89.43 L 479.09 89.39 L 479.44 89.34 L 479.79 89.29 L 480.13 89.25 L 480.48 89.20 L 480.83 89.16 L 481.17 89.11 L 481.52 89.07 L 481.87 89.03 L 482.21 88.99 L 482.56 88.95 L 482.91 88.91 L 483.25 88.87 L 483.60 88.83 L 483.95 88.80 L 484.29 88.76 L 484.64 88.72 L 484.99 88.69 L 485.33 88.66 L 485.68 88.62 L 486.03 88.59 L 486.37 88.56 L 486.72 88.53 L 487.07 88.50 L 487.41 88.47 L 487.76 88.45 L 488.11 88.42 L 488.45 88.39 L 488.80 88.37 L 489.15 88.35 L 489.49 88.32 L 489.84 88.30 L 490.19 88.28 L 490.53 88.26 L 490.88 88.24 L 491.23 88.22 L 491.57 88.20 L 491.92 88.18 L 492.27 88.17 L 492.61 88.15 L 492.96 88.14 L 493.31 88.12 L 493.65 88.11 L 494.00 88.10 L 494.35 88.09 L 494.69 88.07 L 495.04 88.06 L 495.39 88.05 L 495.73 88.05 L 496.08 88.04 L 496.43 88.03 L 496.77 88.02 L 497.12 88.02 L 497.47 88.01 L 497.81 88.01 L 498.16 88.01 L 498.51 88.00 L 498.85 88.00 L 499.20 88.00 L 499.55 88.00 L 499.89 88.00 L 500.24 88.00 L 500.59 88.00 L 500.93 88.00 L 501.28 88.01 L 501.63 88.01 L 501.97 88.01 L 502.32 88.02 L 502.67 88.02 L 503.01 88.03 L 503.36 88.04 L 503.71 88.04 L 504.05 88.05 L 504.40 88.06 L 504.75 88.07 L 505.09 88.08 L 505.44 88.09 L 505.79 88.10 L 506.13 88.11 L 506.48 88.12 L 506.83 88.13 L 507.17 88.14 L 507.52 88.15 L 507.87 88.17 L 508.21 88.18 L 508.56 88.19 L 508.91 88.21 L 509.25 88.22 L 509.60 88.24 L 509.95 88.25 L 510.29 88.27 L 510.64 88.29 L 510.99 88.30 L 511.33 88.32 L 511.68 88.34 L 512.03 88.36 L 512.37 88.37 L 512.72 88.39 L 513.07 88.41 L 513.41 88.43 L 513.76 88.45 L 514.11 88.47 L 514.45 88.49 L 514.80 88.51 L 515.15 88.53 L 515.49 88.55 L 515.84 88.57 L 516.19 88.59 L 516.53 88.61 L 516.88 88.64 L 517.23 88.66 L 517.57 88.68 L 517.92 88.70 L 518.27 88.72 L 518.61 88.75 L 518.96 88.77 L 519.31 88.79 L 519.65 88.81 L 520.00 88.84" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="332.86" cy="88.00" r="3.4" fill="#fbbf24"/>
+  <text x="332.9" y="79.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">6,50</text>
+  <circle cx="395.43" cy="88.00" r="3.4" fill="#fbbf24"/>
+  <text x="395.4" y="79.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">11,02</text>
+  <circle cx="499.71" cy="88.00" r="3.4" fill="#fbbf24"/>
+  <text x="499.7" y="79.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">18,54</text>
+  <circle cx="312.00" cy="246.66" r="3.2" fill="#e2e8f0"/>
+  <text x="321.0" y="250.7" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10">T(5 eV) = 0,109</text>
+  <text x="358.9" y="135.1" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0,82</text>
+  <text x="442.4" y="110.9" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0,96</text>
+  <text x="428.0" y="198.4" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">T = 1 за E = 5 + n<tspan dy="-4.4" font-size="7.6">2</tspan><tspan dy="4.4">·1,504 eV</tspan></text>
+  <text x="416.0" y="300.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">E (eV)</text>
+</svg>
+</div>
+
+---
+
+## 🧲 6. Магнетно поље
+
+### А. Пример 9: Ландауови (Landau) нивои у кристалу
+
+**Задатак**: електрони у танком слоју галијум-арсенида стављени су у поље од $10$ T, нормално на слој. Који су њихови нивои и колико електрона стаје у један ниво?
+
+Кретање у равни нормалној на константно поље је прерушени осцилатор ([лекција](qm_spectrum_scattering.html), §2.Д; књига, §7.5). Означимо са $n_B$ број стања једног нивоа по јединици површине:
+
+$$E_n = \hbar\omega_c\left(n + \tfrac12\right), \qquad \omega_c = \frac{eB}{m}, \qquad n_B = \frac{eB}{h} = \frac{1}{2\pi\ell^2}, \qquad \ell = \sqrt{\frac{\hbar}{eB}}$$
+
+(`QMSpectrum.landau_density`). За слободан електрон је $\hbar\omega_c = 0.1158$ meV по тесли. Мала маса $0.067\,m_e$ подиже то на $1.728$ meV по тесли, па је на $10$ T:
+
+$$\hbar\omega_c = 17.28\ \text{meV} = k_B\cdot200.5\ \text{K}, \qquad n_B = 2.418\cdot10^{15}\ \text{m}^{-2}, \qquad \ell = 8.113\ \text{nm}$$
+
+(`QMExamplesOne.cyclotron_numbers`, `QMExamplesOne.landau_numbers`). На температури течног хелијума ти кораци су далеко већи од $k_BT$, па су нивои јасно раздвојени. Књига каже да сваки ниво има бесконачну вишеструкост, јер је њена раван бесконачна; по јединици површине број је коначан: једно стање (за сваки спин) по кванту флукса.
+
+**Шта види волтметар.** Ако електрони попуњавају тачно $\nu$ нивоа, њихова густина је $n_s = \frac{\nu eB}{h}$, а класична Холова (Hall) отпорност $\frac{B}{n_se}$ постаје
+
+$$R_H = \frac{h}{\nu e^2} = \frac{25812.807\ \Omega}{\nu}$$
+
+Поље, материјал и величина узорка су се скратили (`QMExamplesOne.hall_resistance`). Клаус фон Клицинг (Klaus von Klitzing) је 1980. нашао ове вредности као равне платое; Нобелова награда је уследила 1985. Наш ред алгебре објашњава вредности, али не и платое: да би се објаснило зашто отпорност мирује док се поље мења, потребни су неуређеност и топологија ([лекција](qm_born_oppenheimer_berry.html), §7.Г), а то превазилази ову страницу.
+
+> 💡 **Интуиција**: поље сече раван на плочице површине $2\pi\ell^2$, а кроз сваку пролази један квант флукса. На свакој плочици има места за један електрон по нивоу.
+
+**Провера**: на $10$ T плочица има $413.6\ \text{nm}^2$, а $413.6\ \text{nm}^2\cdot10$ T је $4.136\cdot10^{-15}$ Wb, што је $\frac he$.
+
+### Б. Пример 10: прстен који осећа поље које не додирује
+
+**Задатак**: електрон живи на прстену полупречника $R = 0.5$ μm. Кроз отвор пролази соленоид, а на самом прстену поља нема. Да ли електрон то примећује?
+
+Његов импулс дуж прстена је квантован, по [ослонцу](qm_math_toolbox.html#rp-noether-momentum), а векторски потенцијал га помера за флукс $\Phi$ кроз отвор ([лекција](qm_spectrum_scattering.html), §2.Ђ; књига, §7.6; `QMSpectrum.torus_flux_level`):
+
+$$E_n = \frac{\hbar^2}{2mR^2}\left(n - \frac{\Phi}{\Phi_0}\right)^2, \quad n \in \mathbb{Z}, \qquad \Phi_0 = \frac he = 4.1357\cdot10^{-15}\ \text{Wb}$$
+
+Када се флукс повећа за $\Phi_0$, број $n$ постаје $n + 1$ и ништа се не мења (`QMExamplesOne.ring_period`): цео спектар је периодичан. За наш прстен један период одговара пољу чија је средња вредност по диску
+
+$$B = \frac{\Phi_0}{\pi R^2} = 5.266\ \text{mT}, \qquad \frac{\hbar^2}{2mR^2} = 1.524\cdot10^{-7}\ \text{eV} = k_B\cdot1.77\ \text{mK}$$
+
+(`QMExamplesOne.flux_numbers`, са масом слободног електрона). Поље је скромно, али су енергије сићушне.
+
+> 💡 **Интуиција**: дуж петље талас скупи фазу $2\pi\frac{\Phi}{\Phi_0}$, а то је холономија конексије $A$; по [ослонцу](bundles_connection.html#rp-small-loop) она је једнака обухваћеној кривини, ма где се та кривина унутар петље налазила. Фаза од једног пуног обрта није никаква фаза.
+
+**Провера**: за $\lvert\Phi\rvert \le \frac12\Phi_0$ основно стање је $n = 0$ (`QMExamplesOne.ring_ground`). На половини кванта нивои $n = 0$ и $n = 1$ састају се на четвртини енергијске скале, $3.81\cdot10^{-8}$ eV, а даље улогу основног стања преузима $n = 1$.
+
+Јакир Ахаронов (Yakir Aharonov) и Дејвид Бом (David Bohm) скренули су пажњу на овај ефекат 1959; Роберт Чејмберс (Robert Chambers) опазио га је 1960. помоћу електронских снопова, а Акира Тономура (Akira Tonomura) са сарадницима 1986. помоћу магнета заклоњеног тако да никакво поље није допирало до електрона.
+
+---
+
+## 🎹 7. Много баријера у низу: зоне
+
+### А. Пример 11: чешаљ Кронига и Пенија
+
+**Задатак**: шта се дешава са нивоима када се баријера понавља унедоглед? Књига доказује да се спектар периодичног оператора састоји од зона ([лекција](qm_spectrum_scattering.html), §1.Е; књига, §6.6), али ниједну не рачуна. Класичан пример у коме се зоне могу израчунати потиче од Ралфа Кронига (Ralph Kronig) и Вилијама Пенија (William Penney) (1931); у граници бесконачно танких зидова то је чешаљ чији су зупци на растојању $a$, $V = g\sum_n\delta(x - na)$.
+
+Између зубаца $\psi$ је комбинација таласа $e^{\pm iqx}$, уз $E = \frac{\hbar^2q^2}{2m}$. На зупцу је $\psi$ непрекидна, а $\psi'$ скаче за $\frac{2P}{a}\psi$, где је $P = \frac{mga}{\hbar^2}$ бездимензиони број. По Блоховој (Bloch) теореми је $\psi(x + a) = e^{ika}\psi(x)$ (`QMSpectrum.bloch_twisted`). Две линеарне једначине за две амплитуде имају решење различито од нуле само ако је детерминанта једнака нули, а то је услов
+
+$$\cos ka = f(qa), \qquad f(x) = \cos x + P\,\frac{\sin x}{x}$$
+
+(`QMExamplesOne.comb_determinant`). Лева страна лежи између $-1$ и $1$, а десна не мора. **Зоне** су енергије за које је $\lvert f(qa)\rvert \le 1$; тамо где је $\lvert f\rvert > 1$, ниједан талас не може да путује, и ту је **процеп**.
+
+Једну ивицу сваке зоне знамо експлицитно. За $qa = n\pi$ синус је једнак нули, па је $f(n\pi) = (-1)^n$ за свако $P$ (`QMExamplesOne.comb_band_tops`): када је $P > 0$, врхови зона су нивои кутије дужине $a$. Дна зона су корени једначине $\tan\frac x2 = \frac Px$ или $\cot\frac x2 = -\frac Px$ (други чиниоци у `QMExamplesOne.comb_edges`).
+
+> 💡 **Интуиција**: на енергијама кутије талас има чвор на сваком зупцу, па чешаљ уопште не осећа.
+
+### Б. Бројеви и гранични случајеви
+
+Узмимо $a = 0.5$ nm и $P = \frac{3\pi}{2}$; та вредност је изабрана зато што је тада тачно $f\left(\frac{3\pi}{2}\right) = -1$, па друга зона почиње на $qa = \frac{3\pi}{2}$ (`QMExamplesOne.comb_second_band_bottom`). Уз $\frac{\hbar^2}{2ma^2} = 0.152399$ eV:
+
+| Зона | $qa$ од–до | Енергија | Процеп изнад ње |
+| :--- | :--- | :--- | :--- |
+| 1 | $2.2505$ – $\pi$ | $0.772$ – $1.504$ eV | $1.880$ eV |
+| 2 | $\frac{3\pi}{2}$ – $2\pi$ | $3.384$ – $6.016$ eV | $2.364$ eV |
+| 3 | $7.4154$ – $3\pi$ | $8.380$ – $13.537$ eV | |
+
+(`QMExamplesOne.comb_numbers`, `QMExamplesOne.comb_first_edge` за прве две зоне и процеп између њих.) Модел има само једну димензију, а $P$ смо изабрали сами, па ово нису зоне неког одређеног кристала; али је њихова величина, неколико електронволти, иста као код стварних зона.
+
+Слика приказује $f(qa)$; зона је свуда где крива пролази између правих $-1$ и $1$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="24.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">Чешаљ Кронига и Пенија, P = 3π/2: зона свуда где је |f(qa)| ≤ 1</text>
+  <rect x="152.14" y="40.00" width="41.23" height="196.00" fill="#38bdf8" fill-opacity="0.16"/>
+  <text x="172.8" y="53.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">зона 1</text>
+  <rect x="266.06" y="40.00" width="72.69" height="196.00" fill="#38bdf8" fill-opacity="0.16"/>
+  <text x="302.4" y="53.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">зона 2</text>
+  <rect x="391.14" y="40.00" width="92.98" height="196.00" fill="#38bdf8" fill-opacity="0.16"/>
+  <text x="437.6" y="53.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">зона 3</text>
+  <text x="229.7" y="53.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">процеп</text>
+  <text x="364.9" y="53.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">процеп</text>
+  <path d="M 48.00 236.00 L 520.00 236.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 48.00 236.00 L 48.00 40.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 48.00 165.44 L 520.00 165.44" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-linecap="round" stroke-opacity="0.5"/>
+  <path d="M 48.00 126.24 L 520.00 126.24" fill="none" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="5 4" stroke-opacity="0.75"/>
+  <text x="43.0" y="130.2" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">+1</text>
+  <path d="M 48.00 204.64 L 520.00 204.64" fill="none" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="5 4" stroke-opacity="0.75"/>
+  <text x="43.0" y="208.6" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">−1</text>
+  <text x="43.0" y="169.4" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="end">0</text>
+  <path d="M 48.00 236.00 L 48.00 240.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="48.0" y="252.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">0</text>
+  <path d="M 193.38 236.00 L 193.38 240.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="193.4" y="252.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">π</text>
+  <path d="M 338.75 236.00 L 338.75 240.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="338.8" y="252.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">2π</text>
+  <path d="M 484.13 236.00 L 484.13 240.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="484.1" y="252.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">3π</text>
+  <text x="520.0" y="252.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">qa</text>
+  <path d="M 117.48 40.00 L 118.06 41.40 L 118.63 42.80 L 119.21 44.21 L 119.78 45.62 L 120.36 47.03 L 120.93 48.45 L 121.51 49.87 L 122.08 51.29 L 122.66 52.72 L 123.23 54.15 L 123.81 55.58 L 124.38 57.02 L 124.96 58.45 L 125.53 59.89 L 126.11 61.33 L 126.68 62.78 L 127.26 64.22 L 127.83 65.67 L 128.41 67.12 L 128.98 68.57 L 129.56 70.02 L 130.13 71.47 L 130.71 72.93 L 131.28 74.38 L 131.86 75.83 L 132.43 77.29 L 133.01 78.74 L 133.58 80.20 L 134.16 81.65 L 134.73 83.11 L 135.31 84.56 L 135.88 86.02 L 136.46 87.47 L 137.03 88.92 L 137.61 90.37 L 138.18 91.82 L 138.76 93.27 L 139.33 94.72 L 139.91 96.16 L 140.48 97.61 L 141.06 99.05 L 141.63 100.49 L 142.21 101.92 L 142.78 103.36 L 143.36 104.79 L 143.93 106.22 L 144.51 107.65 L 145.08 109.07 L 145.66 110.49 L 146.23 111.91 L 146.81 113.32 L 147.39 114.73 L 147.96 116.14 L 148.54 117.54 L 149.11 118.94 L 149.69 120.34 L 150.26 121.73 L 150.84 123.11 L 151.41 124.49 L 151.99 125.87 L 152.56 127.24 L 153.14 128.61 L 153.71 129.97 L 154.29 131.32 L 154.86 132.67 L 155.44 134.02 L 156.01 135.36 L 156.59 136.69 L 157.16 138.02 L 157.74 139.34 L 158.31 140.65 L 158.89 141.96 L 159.46 143.27 L 160.04 144.56 L 160.61 145.85 L 161.19 147.13 L 161.76 148.41 L 162.34 149.67 L 162.91 150.93 L 163.49 152.19 L 164.06 153.43 L 164.64 154.67 L 165.21 155.90 L 165.79 157.13 L 166.36 158.34 L 166.94 159.55 L 167.51 160.74 L 168.09 161.94 L 168.66 163.12 L 169.24 164.29 L 169.81 165.45 L 170.39 166.61 L 170.96 167.76 L 171.54 168.90 L 172.11 170.03 L 172.69 171.15 L 173.26 172.26 L 173.84 173.36 L 174.41 174.45 L 174.99 175.53 L 175.56 176.61 L 176.14 177.67 L 176.71 178.72 L 177.29 179.77 L 177.86 180.80 L 178.44 181.82 L 179.01 182.84 L 179.59 183.84 L 180.16 184.83 L 180.74 185.81 L 181.31 186.79 L 181.89 187.75 L 182.46 188.70 L 183.04 189.64 L 183.61 190.57 L 184.19 191.49 L 184.76 192.39 L 185.34 193.29 L 185.91 194.18 L 186.49 195.05 L 187.06 195.91 L 187.64 196.77 L 188.21 197.61 L 188.79 198.44 L 189.36 199.25 L 189.94 200.06 L 190.51 200.86 L 191.09 201.64 L 191.66 202.41 L 192.24 203.17 L 192.81 203.92 L 193.39 204.65 L 193.96 205.38 L 194.54 206.09 L 195.11 206.79 L 195.69 207.48 L 196.26 208.16 L 196.84 208.82 L 197.41 209.47 L 197.99 210.12 L 198.56 210.74 L 199.14 211.36 L 199.71 211.96 L 200.29 212.56 L 200.86 213.14 L 201.44 213.70 L 202.01 214.26 L 202.59 214.80 L 203.16 215.33 L 203.74 215.85 L 204.31 216.35 L 204.89 216.85 L 205.46 217.33 L 206.04 217.80 L 206.61 218.25 L 207.19 218.70 L 207.76 219.13 L 208.34 219.55 L 208.91 219.95 L 209.49 220.35 L 210.06 220.73 L 210.64 221.10 L 211.21 221.46 L 211.79 221.80 L 212.36 222.13 L 212.94 222.45 L 213.51 222.76 L 214.09 223.05 L 214.66 223.34 L 215.24 223.61 L 215.81 223.86 L 216.39 224.11 L 216.96 224.34 L 217.54 224.56 L 218.11 224.77 L 218.69 224.97 L 219.26 225.15 L 219.84 225.32 L 220.41 225.48 L 220.99 225.63 L 221.56 225.77 L 222.14 225.89 L 222.71 226.00 L 223.29 226.10 L 223.86 226.19 L 224.44 226.27 L 225.01 226.33 L 225.59 226.39 L 226.16 226.43 L 226.74 226.46 L 227.31 226.47 L 227.89 226.48 L 228.46 226.47 L 229.04 226.46 L 229.61 226.43 L 230.19 226.39 L 230.76 226.34 L 231.34 226.27 L 231.91 226.20 L 232.49 226.12 L 233.06 226.02 L 233.64 225.91 L 234.21 225.79 L 234.79 225.67 L 235.36 225.53 L 235.94 225.38 L 236.51 225.21 L 237.09 225.04 L 237.66 224.86 L 238.24 224.67 L 238.81 224.47 L 239.39 224.25 L 239.96 224.03 L 240.54 223.79 L 241.11 223.55 L 241.69 223.30 L 242.26 223.03 L 242.84 222.76 L 243.41 222.48 L 243.99 222.18 L 244.56 221.88 L 245.14 221.57 L 245.71 221.25 L 246.29 220.92 L 246.86 220.58 L 247.44 220.23 L 248.01 219.87 L 248.59 219.51 L 249.16 219.13 L 249.74 218.75 L 250.31 218.35 L 250.89 217.95 L 251.46 217.54 L 252.04 217.12 L 252.61 216.70 L 253.19 216.26 L 253.76 215.82 L 254.34 215.37 L 254.91 214.91 L 255.49 214.45 L 256.06 213.97 L 256.64 213.49 L 257.21 213.00 L 257.79 212.51 L 258.36 212.01 L 258.94 211.50 L 259.51 210.98 L 260.09 210.46 L 260.66 209.93 L 261.24 209.39 L 261.81 208.84 L 262.39 208.30 L 262.96 207.74 L 263.54 207.18 L 264.11 206.61 L 264.69 206.03 L 265.26 205.45 L 265.84 204.87 L 266.41 204.28 L 266.99 203.68 L 267.56 203.08 L 268.14 202.47 L 268.71 201.86 L 269.29 201.24 L 269.86 200.62 L 270.44 200.00 L 271.01 199.36 L 271.59 198.73 L 272.17 198.09 L 272.74 197.44 L 273.32 196.80 L 273.89 196.14 L 274.47 195.49 L 275.04 194.83 L 275.62 194.16 L 276.19 193.50 L 276.77 192.83 L 277.34 192.15 L 277.92 191.48 L 278.49 190.80 L 279.07 190.11 L 279.64 189.43 L 280.22 188.74 L 280.79 188.05 L 281.37 187.36 L 281.94 186.66 L 282.52 185.97 L 283.09 185.27 L 283.67 184.57 L 284.24 183.86 L 284.82 183.16 L 285.39 182.45 L 285.97 181.75 L 286.54 181.04 L 287.12 180.33 L 287.69 179.62 L 288.27 178.91 L 288.84 178.19 L 289.42 177.48 L 289.99 176.77 L 290.57 176.05 L 291.14 175.34 L 291.72 174.63 L 292.29 173.91 L 292.87 173.20 L 293.44 172.49 L 294.02 171.77 L 294.59 171.06 L 295.17 170.35 L 295.74 169.64 L 296.32 168.93 L 296.89 168.22 L 297.47 167.51 L 298.04 166.80 L 298.62 166.09 L 299.19 165.39 L 299.77 164.69 L 300.34 163.98 L 300.92 163.29 L 301.49 162.59 L 302.07 161.89 L 302.64 161.20 L 303.22 160.51 L 303.79 159.82 L 304.37 159.13 L 304.94 158.45 L 305.52 157.77 L 306.09 157.09 L 306.67 156.41 L 307.24 155.74 L 307.82 155.07 L 308.39 154.40 L 308.97 153.74 L 309.54 153.08 L 310.12 152.43 L 310.69 151.77 L 311.27 151.12 L 311.84 150.48 L 312.42 149.84 L 312.99 149.20 L 313.57 148.57 L 314.14 147.94 L 314.72 147.32 L 315.29 146.70 L 315.87 146.08 L 316.44 145.47 L 317.02 144.87 L 317.59 144.27 L 318.17 143.67 L 318.74 143.08 L 319.32 142.49 L 319.89 141.91 L 320.47 141.34 L 321.04 140.77 L 321.62 140.20 L 322.19 139.64 L 322.77 139.09 L 323.34 138.54 L 323.92 138.00 L 324.49 137.46 L 325.07 136.93 L 325.64 136.41 L 326.22 135.89 L 326.79 135.38 L 327.37 134.87 L 327.94 134.37 L 328.52 133.88 L 329.09 133.39 L 329.67 132.91 L 330.24 132.44 L 330.82 131.97 L 331.39 131.51 L 331.97 131.06 L 332.54 130.61 L 333.12 130.17 L 333.69 129.74 L 334.27 129.31 L 334.84 128.89 L 335.42 128.48 L 335.99 128.08 L 336.57 127.68 L 337.14 127.29 L 337.72 126.91 L 338.29 126.53 L 338.87 126.17 L 339.44 125.81 L 340.02 125.45 L 340.59 125.11 L 341.17 124.77 L 341.74 124.44 L 342.32 124.12 L 342.89 123.81 L 343.47 123.50 L 344.04 123.20 L 344.62 122.91 L 345.19 122.63 L 345.77 122.35 L 346.34 122.09 L 346.92 121.83 L 347.49 121.58 L 348.07 121.33 L 348.64 121.10 L 349.22 120.87 L 349.79 120.66 L 350.37 120.45 L 350.94 120.24 L 351.52 120.05 L 352.09 119.87 L 352.67 119.69 L 353.24 119.52 L 353.82 119.36 L 354.39 119.21 L 354.97 119.06 L 355.54 118.93 L 356.12 118.80 L 356.69 118.68 L 357.27 118.57 L 357.84 118.47 L 358.42 118.37 L 358.99 118.29 L 359.57 118.21 L 360.14 118.14 L 360.72 118.08 L 361.29 118.03 L 361.87 117.98 L 362.44 117.95 L 363.02 117.92 L 363.59 117.90 L 364.17 117.89 L 364.74 117.89 L 365.32 117.89 L 365.89 117.91 L 366.47 117.93 L 367.04 117.96 L 367.62 118.00 L 368.19 118.05 L 368.77 118.10 L 369.34 118.17 L 369.92 118.24 L 370.49 118.32 L 371.07 118.40 L 371.64 118.50 L 372.22 118.60 L 372.79 118.72 L 373.37 118.84 L 373.94 118.96 L 374.52 119.10 L 375.09 119.24 L 375.67 119.39 L 376.24 119.55 L 376.82 119.72 L 377.39 119.89 L 377.97 120.08 L 378.54 120.27 L 379.12 120.46 L 379.69 120.67 L 380.27 120.88 L 380.84 121.10 L 381.42 121.33 L 381.99 121.56 L 382.57 121.80 L 383.14 122.05 L 383.72 122.31 L 384.29 122.57 L 384.87 122.84 L 385.44 123.12 L 386.02 123.41 L 386.59 123.70 L 387.17 124.00 L 387.74 124.30 L 388.32 124.61 L 388.89 124.93 L 389.47 125.26 L 390.04 125.59 L 390.62 125.93 L 391.19 126.27 L 391.77 126.62 L 392.34 126.98 L 392.92 127.34 L 393.49 127.71 L 394.07 128.09 L 394.64 128.47 L 395.22 128.86 L 395.80 129.25 L 396.37 129.65 L 396.95 130.06 L 397.52 130.47 L 398.10 130.88 L 398.67 131.31 L 399.25 131.73 L 399.82 132.17 L 400.40 132.60 L 400.97 133.05 L 401.55 133.49 L 402.12 133.95 L 402.70 134.41 L 403.27 134.87 L 403.85 135.34 L 404.42 135.81 L 405.00 136.29 L 405.57 136.77 L 406.15 137.25 L 406.72 137.74 L 407.30 138.24 L 407.87 138.74 L 408.45 139.24 L 409.02 139.75 L 409.60 140.26 L 410.17 140.77 L 410.75 141.29 L 411.32 141.81 L 411.90 142.34 L 412.47 142.87 L 413.05 143.40 L 413.62 143.93 L 414.20 144.47 L 414.77 145.01 L 415.35 145.56 L 415.92 146.11 L 416.50 146.66 L 417.07 147.21 L 417.65 147.76 L 418.22 148.32 L 418.80 148.88 L 419.37 149.45 L 419.95 150.01 L 420.52 150.58 L 421.10 151.15 L 421.67 151.72 L 422.25 152.29 L 422.82 152.87 L 423.40 153.44 L 423.97 154.02 L 424.55 154.60 L 425.12 155.18 L 425.70 155.76 L 426.27 156.34 L 426.85 156.93 L 427.42 157.51 L 428.00 158.10 L 428.57 158.68 L 429.15 159.27 L 429.72 159.86 L 430.30 160.45 L 430.87 161.04 L 431.45 161.62 L 432.02 162.21 L 432.60 162.80 L 433.17 163.39 L 433.75 163.98 L 434.32 164.57 L 434.90 165.16 L 435.47 165.74 L 436.05 166.33 L 436.62 166.92 L 437.20 167.50 L 437.77 168.09 L 438.35 168.67 L 438.92 169.25 L 439.50 169.84 L 440.07 170.42 L 440.65 171.00 L 441.22 171.57 L 441.80 172.15 L 442.37 172.73 L 442.95 173.30 L 443.52 173.87 L 444.10 174.44 L 444.67 175.01 L 445.25 175.57 L 445.82 176.14 L 446.40 176.70 L 446.97 177.26 L 447.55 177.81 L 448.12 178.37 L 448.70 178.92 L 449.27 179.47 L 449.85 180.01 L 450.42 180.55 L 451.00 181.09 L 451.57 181.63 L 452.15 182.16 L 452.72 182.70 L 453.30 183.22 L 453.87 183.75 L 454.45 184.27 L 455.02 184.78 L 455.60 185.30 L 456.17 185.81 L 456.75 186.31 L 457.32 186.81 L 457.90 187.31 L 458.47 187.81 L 459.05 188.30 L 459.62 188.78 L 460.20 189.26 L 460.77 189.74 L 461.35 190.21 L 461.92 190.68 L 462.50 191.14 L 463.07 191.60 L 463.65 192.06 L 464.22 192.51 L 464.80 192.95 L 465.37 193.39 L 465.95 193.82 L 466.52 194.25 L 467.10 194.68 L 467.67 195.10 L 468.25 195.51 L 468.82 195.92 L 469.40 196.32 L 469.97 196.72 L 470.55 197.11 L 471.12 197.50 L 471.70 197.88 L 472.27 198.26 L 472.85 198.63 L 473.42 198.99 L 474.00 199.35 L 474.57 199.70 L 475.15 200.05 L 475.72 200.39 L 476.30 200.72 L 476.87 201.05 L 477.45 201.37 L 478.02 201.69 L 478.60 201.99 L 479.17 202.30 L 479.75 202.59 L 480.32 202.88 L 480.90 203.17 L 481.47 203.45 L 482.05 203.72 L 482.62 203.98 L 483.20 204.24 L 483.77 204.49 L 484.35 204.73 L 484.92 204.97 L 485.50 205.20 L 486.07 205.43 L 486.65 205.64 L 487.22 205.85 L 487.80 206.06 L 488.37 206.25 L 488.95 206.44 L 489.52 206.63 L 490.10 206.80 L 490.67 206.97 L 491.25 207.13 L 491.82 207.29 L 492.40 207.44 L 492.97 207.58 L 493.55 207.71 L 494.12 207.84 L 494.70 207.96 L 495.27 208.07 L 495.85 208.17 L 496.42 208.27 L 497.00 208.36 L 497.57 208.44 L 498.15 208.52 L 498.72 208.59 L 499.30 208.65 L 499.87 208.71 L 500.45 208.75 L 501.02 208.79 L 501.60 208.83 L 502.17 208.85 L 502.75 208.87 L 503.32 208.88 L 503.90 208.89 L 504.47 208.88 L 505.05 208.87 L 505.62 208.85 L 506.20 208.83 L 506.77 208.80 L 507.35 208.76 L 507.92 208.71 L 508.50 208.66 L 509.07 208.60 L 509.65 208.53 L 510.22 208.45 L 510.80 208.37 L 511.37 208.28 L 511.95 208.19 L 512.52 208.08 L 513.10 207.97 L 513.67 207.86 L 514.25 207.73 L 514.82 207.60 L 515.40 207.46 L 515.97 207.32 L 516.55 207.17 L 517.12 207.01 L 517.70 206.84 L 518.27 206.67 L 518.85 206.49 L 519.42 206.31 L 520.00 206.11" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="307.1" y="71.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">f(qa) = cos qa + P sin(qa)/(qa)</text>
+  <text x="55.0" y="178.8" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10">f(0) = 1 + P</text>
+  <text x="55.0" y="191.8" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10">= 5,71</text>
+  <circle cx="152.14" cy="126.24" r="3.4" fill="#fbbf24"/>
+  <text x="158.1" y="119.2" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">2,2505</text>
+  <circle cx="266.06" cy="204.64" r="3.4" fill="#fbbf24"/>
+  <text x="272.1" y="218.6" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">3π/2</text>
+  <circle cx="391.14" cy="126.24" r="3.4" fill="#fbbf24"/>
+  <text x="397.1" y="119.2" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10">7,4154</text>
+  <circle cx="193.38" cy="204.64" r="3.2" fill="#e2e8f0"/>
+  <circle cx="338.75" cy="126.24" r="3.2" fill="#e2e8f0"/>
+  <circle cx="484.13" cy="204.64" r="3.2" fill="#e2e8f0"/>
+  <text x="48.0" y="274.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10">a = 0,5 nm:</text>
+  <text x="172.8" y="274.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0,77–1,50 eV</text>
+  <text x="302.4" y="274.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">3,38–6,02 eV</text>
+  <text x="437.6" y="274.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">8,38–13,54 eV</text>
+  <text x="270.0" y="298.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">бело: врхови, qa = nπ, нивои кутије ширине a;  златно: дна зона</text>
+</svg>
+</div>
+
+> 💡 **Интуиција**: једна кутија има нивое. Много кутија са пропусним зидовима дели те нивое међу собом, па се сваки ниво размаже у зону; што је зид пропуснији, то је зона шира. Зато су зоне на већим енергијама све шире.
+
+**Провера**: два гранична случаја. За $P \to 0$ услов је $\cos ka = \cos qa$, слободна честица, и процепи се затварају. За $P \to \infty$ тачка зоне задовољава $\lvert\sin qa\rvert \le \frac{2qa}{P} \to 0$ (`QMExamplesOne.comb_band_narrow`): зоне се скупљају на нивое одвојених кутија. Слободно кретање и кутија из §2 су два краја једне фамилије.
+
+---
+
+## ✅ 8. Шта Lean проверава
+
+Датотека [`QMExamplesOne.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMExamplesOne.lean) има педесет теорема и компајлира се без `sorry`. Две од њих, дословно:
+
+```lean
+theorem well3d_binds_iff {z₀ : ℝ} (h : 0 < z₀) :
+    (∃ z, 0 < z ∧ z < z₀ ∧ z * cos z + sin z * √(z₀ ^ 2 - z ^ 2) = 0) ↔ π / 2 < z₀
+
+theorem comb_band_narrow {P x : ℝ} (hP : 0 < P) (hx : 0 < x)
+    (h : |cos x + P * sin x / x| ≤ 1) :
+    |sin x| ≤ 2 * x / P
+```
+
+* **Проверено**: алгебра спајања, минимум пробне енергије, једначине за везана стања и ивице зона, и аритметика, у облику неједнакости између којих леже бројеви из текста.
+* **Наведено из књиге**: теореме о неограниченим операторима, које кажу да су ови бројеви спектар.
+* **Преузето из мерења**: масе, константе, трака угљен-моноксида, енергија везе деутерона. Доказ их не може знати.
+
+---
+
+## 📊 9. Збирна табела
+
+| Задатак | Формула | Број |
+| :--- | :--- | :--- |
+| Ширење електронског пакета, $0.1$ nm | $t = \sqrt3\,\frac{2m\sigma_0^2}{\hbar}$ | $2.99\cdot10^{-16}$ s |
+| Кутија од $1$ nm; јама од $10$ nm | $E_2 - E_1 = \frac{3h^2}{8mL^2}$ | $1.128$ eV; $168.4$ meV |
+| Нулта вибрација угљен-моноксида | $x_0 = \sqrt{\hbar/(\mu\omega)}$ | $0.0479$ Å |
+| Водоник наспрам деутеријума | $\lambda_\infty\left(\frac{m_e}{m_p} - \frac{m_e}{m_d}\right)$ | $0.1786$ nm |
+| Гаусова претпоставка за водоник | $-\frac{4}{3\pi}$ хартрија | $-11.549$ eV |
+| Деутерон, јама од $2$ fm | $z\cot z = -\sqrt{z_0^2 - z^2}$ | дубина $36.57$ MeV |
+| Тунеловање, $5$ eV и $0.5$ nm | $1/\cosh^2\kappa a$ | $1.213\cdot10^{-3}$ |
+| Провидна баријера | $V_0 + \frac{n^2\pi^2\hbar^2}{2ma^2}$ | $6.504$ eV |
+| Ландауови нивои, $10$ T | $\frac{\hbar eB}{m}$ | $17.28$ meV |
+| Прстен од $0.5$ μm | $\frac{h}{e\pi R^2}$ | $5.266$ mT |
+| Чешаљ са $P = \frac{3\pi}{2}$ | $\lvert f(qa)\rvert \le 1$ | први процеп $1.880$ eV |
+
+---
+
+## 🧪 10. Проверите разумевање
+* Електрон је локализован на $1$ nm уместо на $0.1$ nm. Када ће се ширина његовог пакета удвостручити? — *$\tau$ расте као $\sigma_0^2$, дакле сто пута: $t = 2.99\cdot10^{-14}$ s, тридесет фемтосекунди.*
+* Слој галијум-арсенида је упола тањи, $5$ nm, са бесконачним зидовима. Нађите први прелаз и његову таласну дужину. — *Енергије порасту четири пута: $4\cdot168.37 = 673.5$ meV и $\lambda = 1.84$ μm. Други ниво би лежао на $898$ meV, далеко изнад зидова од $0.25$ eV, па модел бесконачних зидова овде не важи.*
+* Колико се Лајманова линија $\alpha$ разликује код водоника и деутеријума? — *Релативни помак је исти за све линије, $5.446\cdot10^{-4} - 2.724\cdot10^{-4} = 2.722\cdot10^{-4}$; од $121.5$ nm то је $0.0331$ nm.*
+* Нуклеарна јама има полупречник $1.5$ fm уместо $2$ fm. Која је најмања дубина која везује? — *Критична дубина је сразмерна са $\frac{1}{a^2}$: $25.58\cdot\frac{16}{9} = 45.5$ MeV. Мања јама мора бити дубља.*
+* Врх микроскопа се удаљи за пола ангстрема, уз $W = 4.5$ eV. Шта се дешава са струјом? — *Опадне $\sqrt{8.79} = 2.96$ пута, јер је експонент преполовљен.*
+* Која густина електрона (само један спин) попуњава тачно два Ландауова нивоа на $5$ T, и колика је Холова отпорност? — *$n_s = \frac{2\cdot5\,e}{h} = 2.418\cdot10^{15}\ \text{m}^{-2}$, иста густина као за један ниво на $10$ T; $R_H = \frac{25812.807}{2} = 12906.4\ \Omega$.*
+
+> 🔷 **У Lean-у**: докази ове странице почивају на Mathlib-овој теореми о међувредности ([`intermediate_value_Icc`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/Order/IntermediateValue.html#intermediate_value_Icc)), која даје корен за нуклеарну јаму и ивицу прве зоне, и на доказаним децималама броја $\pi$ ([`Real.pi_gt_d6`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Real/Pi/Bounds.html#Real.pi_gt_d6)). [`QMExamplesOne.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMExamplesOne.lean) овог сајта проверава формуле и бројеве. Још није у Mathlib-у: Шредингерови оператори и њихови спектри, Ландауови нивои, Блох–Флокеова (Bloch, Floquet) теорија периодичних оператора. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Основе: стања и динамика](qm_foundations.html) (самоадјунговани оператори, слободни пропагатор) · [Спектар, везана стања и расејање](qm_spectrum_scattering.html) (теореме иза већине примера) · [Појмови квантне механике у коначној димензији](qm_concepts.html) (стање, опсервабла, неодређеност) · [Фуријеови редови и Фуријеова трансформација](fourier_series_transform.html) (пакет који се шири, још једном) · [Дискретна Фуријеова трансформација, FFT и одабирање](discrete_fourier_fft.html) (Бријуенова (Brillouin) зона) · [Мала колебања и нормални модови](normal_modes_small_oscillations.html) (молекули као осцилатори, процеп у ланцу атома) · [Спин–орбитна спрега](spin_orbit_coupling.html) (фина структура коју смо изоставили) · [Системи више честица и HVZ](qm_many_body_hvz.html) (редукована маса) · [Интеграли по путањама и семикласика](qm_paths_semiclassics.html) (тунеловање из дејства) · [Раслојења са конексијом](bundles_connection.html) (фаза као холономија)
+
+> 📚 **Извори**: S. J. Gustafson, I. M. Sigal, *Mathematical Concepts of Quantum Mechanics*, Springer (поглавља 2 и 6–9 књиге, и 13 за редуковану масу) · вредности CODATA 2022 основних константи · NIST Atomic Spectra Database (линије водоника и деутеријума) · NIST Chemistry WebBook, према K. P. Huber, G. Herzberg (константе угљен-моноксида), и подаци HITRAN у бази SSHADE (његова инфрацрвена трака) · S. Lounis, *Theory of Scanning Tunneling Microscopy*, arXiv:1404.0961 (један ред величине по ангстрему) · I. Vurgaftman, J. R. Meyer, L. R. Ram-Mohan, Journal of Applied Physics 89 (2001), 5815 (галијум-арсенид) · H. C. Urey, F. G. Brickwedde, G. M. Murphy, Physical Review 39 (1932), 164–165, и 40 (1932), 1–15 · R. de L. Kronig, W. G. Penney, *Quantum mechanics of electrons in crystal lattices*, Proceedings of the Royal Society A 130 (1931), 499–513 · Y. Aharonov, D. Bohm, Physical Review 115 (1959), 485–491 · R. G. Chambers, Physical Review Letters 5 (1960), 3–5 · K. von Klitzing, G. Dorda, M. Pepper, Physical Review Letters 45 (1980), 494–497 · A. Tonomura et al., Physical Review Letters 56 (1986), 792–795
+</script>
+
+</body>
+</html>
