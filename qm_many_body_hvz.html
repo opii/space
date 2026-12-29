@@ -78,16 +78,16 @@ If every $V_{ij} \in L^2(\mathbb{R}^3) + L^\infty(\mathbb{R}^3)$ — a square-in
 
 $$\frac{1}{\lvert y\rvert} = \underbrace{\frac{e^{-\lvert y\rvert}}{\lvert y\rvert}}_{\in L^2(\mathbb{R}^3)} + \underbrace{\frac{1 - e^{-\lvert y\rvert}}{\lvert y\rvert}}_{\in L^\infty(\mathbb{R}^3)}$$
 
-The singular part near $0$ is square-integrable in three dimensions ($\int_0^1 r^{-2}\,r^2\,dr < \infty$), and the slowly decaying tail is bounded.
+The singular part near $0$ is square-integrable in three dimensions ($\int_0^1 r^{-2}\,r^2\,dr < \infty$), and the slowly decaying tail is bounded. Lean checks the split for $r\ne0$ (`QMManyBody.coulomb_split`), that the tail satisfies $0\le\frac{1-e^{-r}}{r}\le1$ for $r>0$ (`QMManyBody.coulomb_tail_bounded`), and that the radial integral of the singular part is $\int_0^\infty\big(\frac{e^{-r}}{r}\big)^2r^2\,dr=\frac12$ (`QMManyBody.coulomb_singular_square_integrable`).
 
 ### C. Three Obstacles
 1. **Identical particles** — the wavefunction must be symmetric or antisymmetric (see [lesson](many_particle_born_oppenheimer.html)).
-2. **Translation invariance** — shifting all particles together changes nothing, so the spectrum of $H_n$ is **purely continuous**; the centre of mass must be removed (§3). By [RP](qm_math_toolbox.html#rp-noether-momentum) this symmetry conserves the total momentum, the quantity that §3 separates.
+2. **Translation invariance** — shifting all particles together changes nothing, so the spectrum of $H_n$ is **purely continuous**; the centre of mass must be removed (§3). By [RP](qm_math_toolbox.html#rp-noether-momentum) this symmetry conserves the total momentum, the quantity that §3 separates. Lean checks the invariance for any sum of pair potentials of differences: $\sum_{i,j}V_{ij}\big((x_i+h)-(x_j+h)\big)=\sum_{i,j}V_{ij}(x_i-x_j)$ (`QMManyBody.potential_translation_invariant`).
 3. **$V$ does not vanish at infinity in all directions.** Send $x \to \infty$ along the plane $x_1 = x_2$: particles 1 and 2 stay together while particle 3 runs away, and
 
 $$V(x) \to V_{12}(0) \neq 0$$
 
-Configuration space has "valleys" running off to infinity along the **collision planes** $x_i = x_j$. This single geometric fact is responsible for almost everything that makes many-body spectra different from one-body spectra.
+Configuration space has "valleys" running off to infinity along the **collision planes** $x_i = x_j$. This single geometric fact is responsible for almost everything that makes many-body spectra different from one-body spectra. Lean checks the limit on a line: if $V_{13}$ and $V_{23}$ vanish at infinity, then along $x_1=x_2=0$, $x_3=s\to\infty$ the sum of the three pair potentials tends to $V_{12}(0)$ (`QMManyBody.valley_limit`).
 
 ---
 
@@ -98,7 +98,7 @@ Change variables to relative position and centre of mass:
 
 $$y = x_1 - x_2, \qquad z = \frac{m_1 x_1 + m_2 x_2}{m_1 + m_2} \quad\Longrightarrow\quad H_2 \cong \frac{1}{2\mu}p_y^2 + V(y) \;+\; \frac{1}{2M}p_z^2$$
 
-with **reduced mass** $\mu = \frac{m_1 m_2}{m_1 + m_2}$ and **total mass** $M = m_1 + m_2$. In tensor-product form $H_2 \cong H \otimes 1 + 1 \otimes H_{\text{CM}}$: a one-body problem for the relative motion, plus a free particle for the centre of mass. (For hydrogen this is why spectroscopic lines contain $\mu$, not $m_e$.)
+with **reduced mass** $\mu = \frac{m_1 m_2}{m_1 + m_2}$ and **total mass** $M = m_1 + m_2$. In tensor-product form $H_2 \cong H \otimes 1 + 1 \otimes H_{\text{CM}}$: a one-body problem for the relative motion, plus a free particle for the centre of mass. (For hydrogen this is why spectroscopic lines contain $\mu$, not $m_e$.) Lean checks the splitting three times: for momenta in any real inner product space, $\frac{\lvert p_1\rvert^2}{2m_1}+\frac{\lvert p_2\rvert^2}{2m_2}=\frac{\lvert p_1+p_2\rvert^2}{2M}+\frac{\lvert p\rvert^2}{2\mu}$ with $p=\frac{m_2p_1-m_1p_2}{M}$ (`QMManyBody.two_body_kinetic`); for the second derivatives of a product $g(y)h(z)$ in one dimension, where the mixed terms cancel and $\frac{1}{m_1}\partial_1^2+\frac{1}{m_2}\partial_2^2$ gives $\frac{1}{\mu}g''h+\frac{1}{M}gh''$ (`QMManyBody.two_body_laplacian`); and for the mass-weighted form, $m_1\lvert x_1\rvert^2+m_2\lvert x_2\rvert^2=\mu\lvert y\rvert^2+M\lvert z\rvert^2$ (`QMManyBody.two_body_form`), with the inverse change $x_1=z+\frac{m_2}{M}y$, $x_2=z-\frac{m_1}{M}y$ (`QMManyBody.two_body_inverse`). Also checked: $\frac1\mu=\frac1{m_1}+\frac1{m_2}$, $\mu$ is smaller than both masses and equals $\frac{m_1}{2}$ for equal masses (`QMManyBody.reduced_mass`), and for hydrogen with $m_p/m_e=1836.15267$ the ratio $\mu/m_e$ lies between $0.999455$ and $0.999456$ (`QMManyBody.hydrogen_reduced_mass`).
 
 ### B. The Mass-Weighted Geometry
 For $n$ bodies, give $\mathbb{R}^{3n}$ the inner product
@@ -109,14 +109,14 @@ and split it into two orthogonal subspaces:
 
 $$X = \Big\{x : \sum_i m_i x_i = 0\Big\} \ \text{(internal motion)}, \qquad X^\perp = \{x : x_1 = \dots = x_n\} \ \text{(centre-of-mass motion)}$$
 
-> 💡 **Intuition**: in this metric the classical kinetic energy is $\frac{1}{2}\sum_i m_i\lvert\dot x_i\rvert^2 = \frac{1}{2}\langle \dot x, \dot x\rangle$ — the whole system behaves like **one particle of mass 1** in $\mathbb{R}^{3n}$ (compare the kinetic-energy metric in [lesson](lagrangian_mechanics_inertia.html)). Laplacians in this metric automatically carry the right masses: $\Delta = \sum_j \frac{1}{m_j}\Delta_{x_j}$.
+> 💡 **Intuition**: in this metric the classical kinetic energy is $\frac{1}{2}\sum_i m_i\lvert\dot x_i\rvert^2 = \frac{1}{2}\langle \dot x, \dot x\rangle$ — the whole system behaves like **one particle of mass 1** in $\mathbb{R}^{3n}$ (compare the kinetic-energy metric in [lesson](lagrangian_mechanics_inertia.html)). Laplacians in this metric automatically carry the right masses: $\Delta = \sum_j \frac{1}{m_j}\Delta_{x_j}$. Lean checks the change of scale behind this, for positive masses: with $q_i=\sqrt{m_i}\,x_i$ and $\pi_i=p_i/\sqrt{m_i}$, $\sum_im_i\lvert x_i\rvert^2=\sum_i\lvert q_i\rvert^2$ and $\sum_i\frac{\lvert p_i\rvert^2}{2m_i}=\frac12\sum_i\lvert\pi_i\rvert^2$ (`QMManyBody.mass_one`).
 
 ### C. The Separation Formula
-Since $V$ depends only on differences $x_i - x_j$, it is unchanged by the projection $\pi_X$ onto $X$: $V(x) = V(\pi_X x)$. Together with $\Delta = \Delta_X \otimes 1 + 1 \otimes \Delta_{X^\perp}$ this gives
+Since $V$ depends only on differences $x_i - x_j$, it is unchanged by the projection $\pi_X$ onto $X$: $V(x) = V(\pi_X x)$. Together with $\Delta = \Delta_X \otimes 1 + 1 \otimes \Delta_{X^\perp}$ this gives Lean checks this projection in any real inner product space, with the centre of mass $\bar x=\frac1M\sum_im_ix_i$, $M=\sum_im_i\ne0$: the differences of the projected positions $x_i-\bar x$ are the differences of the positions (`QMManyBody.potential_projection`), the projected configuration satisfies $\sum_im_i(x_i-\bar x)=0$ (`QMManyBody.cm_projection_internal`), a decomposition $x_i=u_i+c$ with $\sum_im_iu_i=0$ forces $c=\bar x$ (`QMManyBody.cm_unique`), and $\bar x$ is the nearest constant configuration: $\sum_im_i\lvert x_i-c\rvert^2=\sum_im_i\lvert x_i-\bar x\rvert^2+M\lvert c-\bar x\rvert^2$ (`QMManyBody.cm_nearest`, from `QMManyBody.steiner`).
 
 $$H_n = H \otimes 1_{X^\perp} + 1_X \otimes T_{\text{CM}}, \qquad H = -\frac{\hbar^2}{2}\Delta_X + V(x) \ \text{ on } L^2(X), \qquad T_{\text{CM}} = -\frac{\hbar^2}{2}\Delta_{X^\perp}$$
 
-$H$ — the Hamiltonian **in the centre-of-mass frame** — is the main object of many-body theory. From now on "spectrum" means the spectrum of $H$.
+$H$ — the Hamiltonian **in the centre-of-mass frame** — is the main object of many-body theory. From now on "spectrum" means the spectrum of $H$. The geometric half of the formula is checked in Lean: the two subspaces are orthogonal in the mass-weighted inner product (`QMManyBody.cm_orthogonal`), the norm splits as $\sum_im_i\lvert x_i\rvert^2=M\lvert\bar x\rvert^2+\sum_im_i\lvert x_i-\bar x\rvert^2$ (`QMManyBody.cm_decomposition`), and the internal part depends only on differences, $\sum_{i,j}m_im_j\lvert x_i-x_j\rvert^2=2M\sum_im_i\lvert x_i-\bar x\rvert^2$ (`QMManyBody.internal_norm_pairs`); the tensor product of the two $L^2$ spaces is not formalized.
 
 ---
 
@@ -127,7 +127,7 @@ A **cluster decomposition** $a = \{C_1, \dots, C_s\}$ is a partition of the part
 
 $$V_a(x) = \sum_{(ij) \subset a} V_{ij}(x_i - x_j), \qquad I_a(x) = \sum_{(ij) \not\subset a} V_{ij}(x_i - x_j), \qquad H = H_a + I_a$$
 
-where $H_a = -\frac{\hbar^2}{2}\Delta_X + V_a$ describes the clusters as **non-interacting** subsystems. Here $(ij) \subset a$ means "$i$ and $j$ lie in the same cluster".
+where $H_a = -\frac{\hbar^2}{2}\Delta_X + V_a$ describes the clusters as **non-interacting** subsystems. Here $(ij) \subset a$ means "$i$ and $j$ lie in the same cluster". Lean checks the bookkeeping: every sum over pairs splits into the pairs inside a cluster and the pairs between two clusters (`QMManyBody.cluster_split`).
 
 ### B. Example: Three Particles
 For $n = 3$ there are five decompositions — the partitions of $\{1, 2, 3\}$:
@@ -142,10 +142,10 @@ For $n = 3$ there are five decompositions — the partitions of $\{1, 2, 3\}$:
     #(a) = 3              {(1)(2)(3)}                everything apart
 ```
 
-The number of break-ups grows fast (Bell numbers): $5$ for three particles, $15$ for four, $52$ for five, $115\,975$ for ten. Each one is a possible "way to fall apart".
+The number of break-ups grows fast (Bell numbers): $5$ for three particles, $15$ for four, $52$ for five, $115\,975$ for ten. Each one is a possible "way to fall apart". Lean confirms the numbers with Mathlib's Bell numbers: $B_3=5$, $B_4=15$, $B_5=52$ (`QMManyBody.bell_small`) and $B_{10}=115\,975$ (`QMManyBody.bell_ten`); it counts the five partitions of a set of three elements directly (`QMManyBody.finpartition_three`) and sorts the break-ups by the number of clusters, $1+3+1$ and $1+7+6+1$ (`QMManyBody.bell_by_clusters`). Break-ups into exactly two clusters number $2^{n-1}-1$, as a Stirling number (`QMManyBody.stirling_two`) and by counting subsets with their complements (`QMManyBody.two_cluster_count`).
 
 ### C. Why $H_a$ Has Only Continuous Spectrum
-If $\#(a) > 1$, $H_a$ commutes with translations that move the clusters **rigidly relative to each other** (shifts $h$ with $h_i = h_j$ whenever $i, j$ are in the same cluster). Clusters that don't interact move freely, and free motion has continuous spectrum: $\sigma(H_a) = [\Sigma_a, \infty)$ with $\Sigma_a = \inf\sigma(H_a)$.
+If $\#(a) > 1$, $H_a$ commutes with translations that move the clusters **rigidly relative to each other** (shifts $h$ with $h_i = h_j$ whenever $i, j$ are in the same cluster). Clusters that don't interact move freely, and free motion has continuous spectrum: $\sigma(H_a) = [\Sigma_a, \infty)$ with $\Sigma_a = \inf\sigma(H_a)$. Lean checks the two algebraic steps: the potential inside the clusters is unchanged by such shifts (`QMManyBody.cluster_translation`), and if the internal energies have a least element $\Sigma_a$, the sums of an internal energy and a kinetic energy $t\ge0$ fill exactly $[\Sigma_a,\infty)$ (`QMManyBody.cluster_spectrum`); the spectrum of the operator itself is not formalized.
 
 ---
 
@@ -167,23 +167,23 @@ In words: **the continuous spectrum starts exactly at the cheapest way to break 
 
 $$\lVert (H - \lambda)T_{sh}\psi \rVert \le \underbrace{\lVert (H_a - \lambda)\psi \rVert}_{\text{small}} + \underbrace{\lVert I_a\, T_{sh}\psi \rVert}_{\to 0 \text{ as } s \to \infty}$$
 
-because $H_a$ commutes with $T_{sh}$ and the inter-cluster forces vanish when clusters are far apart. So every energy of a broken-up system is an energy of the full system: $\sigma(H_a) \subset \sigma(H)$, hence $[\Sigma, \infty) \subset \sigma(H)$. Since $T_{sh}\psi$ escapes to infinity, these energies are in the **essential** spectrum.
+because $H_a$ commutes with $T_{sh}$ and the inter-cluster forces vanish when clusters are far apart. So every energy of a broken-up system is an energy of the full system: $\sigma(H_a) \subset \sigma(H)$, hence $[\Sigma, \infty) \subset \sigma(H)$. Since $T_{sh}\psi$ escapes to infinity, these energies are in the **essential** spectrum. Lean checks the displayed inequality for linear maps on any complex normed space, with $T$ commuting with $H_a$ and preserving the norm (`QMManyBody.weyl_shift`), and its consequence: if $\lVert I_aT_k\psi\rVert\to0$, then for every $\delta>0$ eventually $\lVert(H-\lambda)T_k\psi\rVert<\lVert(H_a-\lambda)\psi\rVert+\delta$ (`QMManyBody.weyl_shift_eventually`). Weyl's criterion and the essential spectrum are not in Mathlib.
 
 ### C. Proof, Step 2: Geometric Partition of Unity ($\sigma_{\text{ess}}(H) \subset [\Sigma, \infty)$)
-Cover the "sphere at infinity" of $X$ by regions $S_a$, one for each break-up $a$ with $\#(a) \ge 2$, in which the clusters of $a$ are far apart: $\lvert x_j - x_k\rvert \ge \varepsilon\lvert x\rvert$ whenever $j, k$ are in different clusters. Choose smooth functions $j_a$ supported there, homogeneous of degree $0$ for $\lvert x\rvert \ge 1$, with $\sum_a j_a^2 = 1$. The **IMS localization formula** (Ismagilov, Morgan, Simon, Sigal) states
+Cover the "sphere at infinity" of $X$ by regions $S_a$, one for each break-up $a$ with $\#(a) \ge 2$, in which the clusters of $a$ are far apart: $\lvert x_j - x_k\rvert \ge \varepsilon\lvert x\rvert$ whenever $j, k$ are in different clusters. Choose smooth functions $j_a$ supported there, homogeneous of degree $0$ for $\lvert x\rvert \ge 1$, with $\sum_a j_a^2 = 1$. The **IMS localization formula** (Ismagilov, Morgan, Simon, Sigal) states Lean checks why these regions cover infinity: for positive masses, with $\bar x$ the centre of mass and $M$ the total mass, some pair satisfies $M\lvert x_i-x_j\rvert^2\ge2\sum_km_k\lvert x_k-\bar x\rvert^2$, so far out two particles are far apart (`QMManyBody.far_pair`); and that $j_a=\chi_a\big/\sqrt{\sum_b\chi_b^2}$ gives $\sum_aj_a^2=1$ (`QMManyBody.normalize_partition`). The formula below is checked as an identity in any ring and in one dimension (`QMPerturbation.ims_ring`, `QMPerturbation.ims_one_dim`).
 
 $$H = \sum_{\#(a) \ge 2} j_a\,H\,j_a \;-\; \frac{\hbar^2}{2}\sum_{\#(a) \ge 2} \lvert\nabla j_a\rvert^2$$
 
-It follows from the double commutator $[j, [j, H]] = -\hbar^2\lvert\nabla j\rvert^2$ — only the kinetic energy fails to commute with multiplication by $j$. On the support of $j_a$ the inter-cluster potential is small, and $\lvert\nabla j_a\rvert^2 \lesssim \lvert x\rvert^{-2}$, so
+It follows from the double commutator $[j, [j, H]] = -\hbar^2\lvert\nabla j\rvert^2$ — only the kinetic energy fails to commute with multiplication by $j$. On the support of $j_a$ the inter-cluster potential is small, and $\lvert\nabla j_a\rvert^2 \lesssim \lvert x\rvert^{-2}$, so Lean checks the double commutator in one dimension, $j^2Hf-2jH(jf)+H(j^2f)=-\hbar^2j'^2f$ for $H=-\frac{\hbar^2}{2}\frac{d^2}{dx^2}$ (`QMManyBody.double_commutator_one_dim`), and the decay of the gradient in any normed space: if $j(ty)=j(y)$ for all $y$, then $\nabla j(tx)=\frac1t\nabla j(x)$ (`QMManyBody.homogeneous_gradient`).
 
 $$H = \sum_{\#(a) \ge 2} j_a\,H_a\,j_a + K, \qquad K(x) \to 0 \text{ as } \lvert x\rvert \to \infty$$
 
-A perturbation that vanishes at infinity does not change the essential spectrum, and each $j_a H_a j_a \ge \Sigma_a j_a^2 \ge \Sigma j_a^2$. Summing gives $\sum_a j_a H_a j_a \ge \Sigma$, hence $\sigma_{\text{ess}}(H) \subset [\Sigma, \infty)$. ∎
+A perturbation that vanishes at infinity does not change the essential spectrum, and each $j_a H_a j_a \ge \Sigma_a j_a^2 \ge \Sigma j_a^2$. Summing gives $\sum_a j_a H_a j_a \ge \Sigma$, hence $\sigma_{\text{ess}}(H) \subset [\Sigma, \infty)$. ∎ Lean checks the summation for symmetric linear maps $J_a$ on a real inner product space: if $\sum_aJ_a^2=1$ and $\langle u,H_au\rangle\ge\Sigma_a\lvert u\rvert^2$ with $\Sigma_a\ge\Sigma$, then $\sum_a\langle v,J_aH_aJ_av\rangle\ge\Sigma\lvert v\rvert^2$ (`QMManyBody.localization_lower_bound`); that a perturbation vanishing at infinity keeps the essential spectrum is not formalized.
 
 > 💡 **Intuition**: the partition of unity is an **atlas** of the region at infinity — each chart is a "channel" in which the system looks like a particular set of independent fragments. Locally the energy is that of the fragments; gluing the charts costs only $O(\lvert x\rvert^{-2})$.
 
 ### D. The Geometry for Three Particles on a Line
-After removing the centre of mass, three particles on a line live in the plane $X \cong \mathbb{R}^2$. The three collision lines $x_i = x_j$ pass through the origin:
+After removing the centre of mass, three particles on a line live in the plane $X \cong \mathbb{R}^2$. The three collision lines $x_i = x_j$ pass through the origin: Lean checks this plane in formulas. In Jacobi coordinates $y_1=x_1-x_2$, $y_2=x_3-\frac{m_1x_1+m_2x_2}{m_1+m_2}$, with the centre of mass $z$ and $M=m_1+m_2+m_3$, $\sum_im_ix_i^2=\frac{m_1m_2}{m_1+m_2}y_1^2+\frac{(m_1+m_2)m_3}{M}y_2^2+Mz^2$ (`QMManyBody.jacobi_three`). The angle $\theta$ between the lines $x_1=x_2$ and $x_2=x_3$ in the mass-weighted metric has $\tan^2\theta=\frac{m_2M}{m_1m_3}$ (`QMManyBody.collision_angle`); for equal masses the lines meet at $60^\circ$ (`QMManyBody.collision_angle_equal`), and for any positive masses the three angles add up to $\pi$ (`QMManyBody.collision_angles_sum`).
 
 ```
         3 PARTICLES ON A LINE, CENTRE OF MASS REMOVED:  X ≅ ℝ²
@@ -215,14 +215,14 @@ Each decomposition $a$ splits $X$ again, into motion **inside** the clusters and
 
 $$X = X^a \oplus X_a, \qquad H_a = H^a \otimes 1 + 1 \otimes T_a$$
 
-with $X^a = \{x \in X : \sum_{j \in C_i} m_j x_j = 0 \ \forall i\}$ (every cluster at rest at its own centre of mass) and $X_a = \{x \in X : x_i = x_j \text{ if } (ij) \subset a\}$ (each cluster a single point). $H^a$ is the internal Hamiltonian of the clusters; $T_a$ the free kinetic energy of their centres of mass.
+with $X^a = \{x \in X : \sum_{j \in C_i} m_j x_j = 0 \ \forall i\}$ (every cluster at rest at its own centre of mass) and $X_a = \{x \in X : x_i = x_j \text{ if } (ij) \subset a\}$ (each cluster a single point). $H^a$ is the internal Hamiltonian of the clusters; $T_a$ the free kinetic energy of their centres of mass. Lean checks the orthogonal splitting behind this for positive masses: with $M_k$ the mass and $\bar x_k$ the centre of mass of cluster $k$, and $k(i)$ the cluster of particle $i$, $\sum_im_i\lvert x_i\rvert^2=\sum_kM_k\lvert\bar x_k\rvert^2+\sum_im_i\lvert x_i-\bar x_{k(i)}\rvert^2$ (`QMManyBody.cluster_form`). In a finite model the spectra of the two terms add: for diagonal matrices $A\otimes1+1\otimes B$ is diagonal with the entries $a_i+b_j$ (`QMManyBody.kronecker_sum_diagonal`), and for any matrices a product of eigenvectors is an eigenvector with the sum of the eigenvalues (`QMPerturbation.spectra_add`).
 
 ### B. Thresholds: a Staircase of Continua
 Applying HVZ inductively to every subsystem gives the full picture:
 
 $$\sigma_{\text{ess}}(H) = \bigcup_{\lambda \in \tau(H)} [\lambda, \infty), \qquad \tau(H) = \bigcup_{\#(a) \ge 2} \sigma_d(H^a) \;\cup\; \{0\}$$
 
-In words: every bound-state energy of every proper subsystem is a **threshold**, and from each threshold a branch of continuous spectrum starts — the energy at which the system can break into those particular bound fragments, with the excess as kinetic energy of the fragments.
+In words: every bound-state energy of every proper subsystem is a **threshold**, and from each threshold a branch of continuous spectrum starts — the energy at which the system can break into those particular bound fragments, with the excess as kinetic energy of the fragments. Lean checks the step about sets: if the set of thresholds $\tau$ has a least element $\Sigma$, then $\bigcup_{\lambda\in\tau}[\lambda,\infty)=[\Sigma,\infty)$ (`QMManyBody.staircase_union`).
 
 ### C. Worked Example: Helium
 Treat the nucleus as infinitely heavy (the setting of the book's Chapter 10) and use Hartree units. The cheapest break-up is $\text{He}^+(1s) + e^-$, with energy $-Z^2/2 = -2$:
@@ -241,7 +241,7 @@ Treat the nucleus as infinitely heavy (the setting of the book's Chapter 10) and
           └──────────────────────────────────────────────────►
 ```
 
-The thresholds are the hydrogen-like levels of $\text{He}^+$, $-2/n^2$, accumulating at $0$. The doubly excited state $2s^2$ lies **inside** the continuum: it is not a true bound state but an auto-ionizing **resonance** (see the [resonances page](qm_paths_semiclassics.html)). The ionization energy $-2 - (-2.904) \approx 0.904$ Hartree $\approx 24.6$ eV is the measured value.
+The thresholds are the hydrogen-like levels of $\text{He}^+$, $-2/n^2$, accumulating at $0$. The doubly excited state $2s^2$ lies **inside** the continuum: it is not a true bound state but an auto-ionizing **resonance** (see the [resonances page](qm_paths_semiclassics.html)). The ionization energy $-2 - (-2.904) \approx 0.904$ Hartree $\approx 24.6$ eV is the measured value. Lean checks the numbers: $-\frac{Z^2}{2n^2}=-\frac{2}{n^2}$ for $Z=2$, with the first two values $-2$ and $-0.5$ (`QMManyBody.helium_thresholds`); such a series increases strictly, stays negative and tends to $0$ (`QMManyBody.rydberg_series`); the levels of the picture are ordered as drawn, with $-0.78$ between the first two thresholds (`QMManyBody.helium_staircase`); and $0.904\cdot27.2114$ lies between $24.59$ and $24.61$ (`QMManyBody.helium_ionization`).
 
 ---
 
@@ -252,50 +252,50 @@ If $H\Psi = E\Psi$ with $E < \Sigma$ (a bound state below the threshold), then
 
 $$\int_X \lvert\Psi(x)\rvert^2\, e^{2\alpha\lvert x\rvert}\,dx < \infty \qquad \text{for every } \alpha < \frac{\sqrt{2(\Sigma - E)}}{\hbar}$$
 
-with $\lvert x\rvert$ measured in the mass-weighted metric. In words: **a bound state decays exponentially, and the rate is set by its distance to the threshold.** Sanity check — hydrogen ($\hbar = m = 1$): $E = -\frac{1}{2}$, $\Sigma = 0$, so $\alpha < 1$, matching the ground state $e^{-r}$.
+with $\lvert x\rvert$ measured in the mass-weighted metric. In words: **a bound state decays exponentially, and the rate is set by its distance to the threshold.** Sanity check — hydrogen ($\hbar = m = 1$): $E = -\frac{1}{2}$, $\Sigma = 0$, so $\alpha < 1$, matching the ground state $e^{-r}$. Lean checks the sanity check from both sides: $\sqrt{2(\Sigma-E)}=1$ for these values (`QMManyBody.decay_rate_units`), the radial integral $\int_0^\infty r^2e^{-2r}e^{2\alpha r}\,dr$ equals $\frac{1}{4(1-\alpha)^3}$ for $\alpha<1$ (`QMPerturbation.decay_integral`), and its integrand is not integrable for $\alpha\ge1$ (`QMManyBody.decay_integral_diverges`).
 
-> 💡 **Intuition**: far out, the system must "borrow" at least $\Sigma - E$ of energy to break up — the classically forbidden region. As in tunnelling, the wavefunction there decays like $e^{-\sqrt{2(\Sigma - E)}\,\lvert x\rvert/\hbar}$. Weakly bound states ($E$ just below $\Sigma$) are therefore **huge** — Rydberg atoms, halo nuclei, Efimov molecules.
+> 💡 **Intuition**: far out, the system must "borrow" at least $\Sigma - E$ of energy to break up — the classically forbidden region. As in tunnelling, the wavefunction there decays like $e^{-\sqrt{2(\Sigma - E)}\,\lvert x\rvert/\hbar}$. Weakly bound states ($E$ just below $\Sigma$) are therefore **huge** — Rydberg atoms, halo nuclei, Efimov molecules. In Lean: with $\kappa=\sqrt{2(\Sigma-E)}$ and $\hbar=1$, the function $u=e^{-\kappa r}$ solves $-\frac12u''+\Sigma u=Eu$ (`QMManyBody.tunnel_solution`).
 
 ### B. Method: Conjugating by an Exponential Weight
 Put $\Phi = e^{f}\Psi$ with a weight $f \approx \alpha\lvert x\rvert$. Then $\Phi$ solves $(H_f - E)\Phi = 0$, where
 
 $$H_f := e^{f} H e^{-f} = H - \frac{\hbar^2}{2}\Big(\lvert\nabla_X f\rvert^2 - \nabla_X f \cdot \nabla_X - \nabla_X \cdot \nabla_X f\Big)$$
 
-The bracket's last two terms form an anti-self-adjoint operator, so they drop out of the real part of $\langle J\Phi, (H_f - E) J\Phi\rangle$ for a cutoff $J$ living far out. The HVZ localization gives $JHJ \ge (\Sigma - o(1))J^2$ there, hence the positivity
+The bracket's last two terms form an anti-self-adjoint operator, so they drop out of the real part of $\langle J\Phi, (H_f - E) J\Phi\rangle$ for a cutoff $J$ living far out. The HVZ localization gives $JHJ \ge (\Sigma - o(1))J^2$ there, hence the positivity Lean checks the formula in one dimension for any weight $f$: $e^{f}\big(-(e^{-f}u)''\big)=-u''-f'^2u+\big(f'u'+(f'u)'\big)$ (`QMManyBody.conjugation_general_weight`; the case $f=\alpha x$ is `QMPerturbation.conjugation_one_dim`), and that $u\cdot\big(f'u'+(f'u)'\big)=(f'u^2)'$ is a total derivative, which is why this term drops out (`QMManyBody.antisymmetric_total_derivative`).
 
 $$\operatorname{Re}\langle J\Phi, (H_f - E)J\Phi\rangle \;\ge\; \Big(\Sigma - E - \frac{\hbar^2\alpha^2}{2} - o(1)\Big)\lVert J\Phi\rVert^2$$
 
-which stays positive exactly when $\alpha < \sqrt{2(\Sigma - E)}/\hbar$. Since $(H_f - E)J\Phi = [H_f, J]\Phi$ lives only on a bounded shell, this bounds $\lVert J\Phi\rVert$, uniformly as the weights approach $\alpha\lvert x\rvert$. This **Agmon / Combes–Thomas** trick is a standard tool of spectral theory.
+which stays positive exactly when $\alpha < \sqrt{2(\Sigma - E)}/\hbar$. Since $(H_f - E)J\Phi = [H_f, J]\Phi$ lives only on a bounded shell, this bounds $\lVert J\Phi\rVert$, uniformly as the weights approach $\alpha\lvert x\rvert$. This **Agmon / Combes–Thomas** trick is a standard tool of spectral theory. Lean checks the equivalence for $\alpha\ge0$: $\Sigma-E-\frac{\hbar^2\alpha^2}{2}>0$ exactly when $\alpha<\sqrt{2(\Sigma-E)}/\hbar$ (`QMManyBody.agmon_rate_iff`); the theorem itself is not formalized.
 
 ---
 
 ## ♾️ 8. How Many Bound States? (§13.7)
 
 ### A. Two Bodies: Range Decides
-For $n = 2$ (Section 8.3), a potential decaying **faster** than $\lvert x\rvert^{-2}$ has finitely many bound states, while a long-range **attractive** tail like Coulomb $-1/\lvert x\rvert$ produces infinitely many (the hydrogen series $-\frac{1}{2n^2}$). The borderline $\lvert x\rvert^{-2}$ is the decay at which potential and kinetic energy scale the same way.
+For $n = 2$ (Section 8.3), a potential decaying **faster** than $\lvert x\rvert^{-2}$ has finitely many bound states, while a long-range **attractive** tail like Coulomb $-1/\lvert x\rvert$ produces infinitely many (the hydrogen series $-\frac{1}{2n^2}$). The borderline $\lvert x\rvert^{-2}$ is the decay at which potential and kinetic energy scale the same way. Lean checks the border in the radial equation: $u=\sqrt r$ solves $-u''-\frac{1}{4r^2}u=0$ (`QMManyBody.hardy_critical`), while for a stronger attraction $u=\sqrt r\cos(\nu\ln r)$ solves $-u''-\frac{\nu^2+1/4}{r^2}u=0$ and has the infinitely many zeros $r=e^{(2k+1)\pi/(2\nu)}$ (`QMManyBody.inverse_square_oscillation`).
 
 ### B. Many Bodies: the Threshold Decides (Zhislin's Argument)
 For $n > 2$ the decay of the inter-cluster potentials alone does not decide; the **nature of the threshold** $\Sigma$ does. Suppose the cheapest break-up is into two clusters with opposite total charges, so far apart they attract like $-q/\lvert x_a\rvert$ with $q > 0$. Build trial states from the fragments' ground state $\Psi^a$ and spread-out functions of the inter-cluster distance:
 
 $$\varphi_k(x) = \Psi^a(x^a)\,f_k(x_a), \qquad f_k(x_a) = k^{-3/2} f(x_a/k), \qquad k = 1, 2, 4, 8, \dots$$
 
-Dilating by $k$ scales the kinetic energy like $k^{-2}$ and the Coulomb attraction like $k^{-1}$, so
+Dilating by $k$ scales the kinetic energy like $k^{-2}$ and the Coulomb attraction like $k^{-1}$, so Lean checks the three scalings for radial integrals with $f_k(r)^2=k^{-3}f(r/k)^2$: the norm $\int_0^\infty f_k^2r^2\,dr$ does not depend on $k$, the kinetic integral $\int_0^\infty f_k'^2r^2\,dr$ gets the factor $k^{-2}$ and the Coulomb integral $\int_0^\infty f_k^2r\,dr$ the factor $k^{-1}$ (`QMManyBody.dilation_scaling`, from `QMManyBody.dilation_moment`).
 
 $$\langle \varphi_k, (H - \Sigma)\varphi_k \rangle \;\le\; -\frac{c_1\,q}{k} + \frac{c_2}{k^2} \;<\; 0 \qquad \text{for large } k$$
 
-The $\varphi_k$ have disjoint supports, hence are orthogonal and do not "talk" to each other through $H$. By the **min-max principle**, $H$ has infinitely many eigenvalues below $\Sigma$. This is why neutral atoms and positive ions (cheapest break-up: ion + electron) have infinite Rydberg series.
+The $\varphi_k$ have disjoint supports, hence are orthogonal and do not "talk" to each other through $H$. By the **min-max principle**, $H$ has infinitely many eigenvalues below $\Sigma$. This is why neutral atoms and positive ions (cheapest break-up: ion + electron) have infinite Rydberg series. Lean checks three steps: along $k=2^j$ the bound $-\frac{c_1q}{k}+\frac{c_2}{k^2}$ is negative from some $j$ on (`QMManyBody.dyadic_negative`); if $f$ vanishes outside $[1,2)$, then $f(r/2^i)f(r/2^j)=0$ for $i<j$ (`QMManyBody.dyadic_trial_orthogonal`); and in finite dimension a trial vector with $\operatorname{Re}\langle v,Tv\rangle<c\lvert v\rvert^2$ forces an eigenvalue of the symmetric operator $T$ below $c$ (`QMManyBody.trial_state_eigenvalue`). The min-max principle for infinitely many eigenvalues is not in Mathlib.
 
 ### C. Contrasts That Show the Threshold Matters
 * $\text{H}^-$ (a proton and two electrons) breaks up into a **neutral** H atom plus an electron — no Coulomb tail between the fragments — and it has **exactly one** bound state (Hill 1977).
-* **Efimov effect**: three particles with only **short-range** forces, but tuned so that a two-body system sits exactly at a zero-energy resonance, have **infinitely many** three-body bound states, with energies accumulating at $0$ geometrically (ratio about $515$ for identical bosons).
-* **How many electrons can an atom hold?** Lieb (1984): fewer than $2Z + 1$. That the true maximum is only about $Z + 1$ or $Z + 2$ (the *ionization conjecture*) is still open — see the [atoms page](qm_atoms_perturbation.html).
+* **Efimov effect**: three particles with only **short-range** forces, but tuned so that a two-body system sits exactly at a zero-energy resonance, have **infinitely many** three-body bound states, with energies accumulating at $0$ geometrically (ratio about $515$ for identical bosons). Lean checks only the arithmetic: the lengths of successive states grow by the factor $22.7$, and $22.7^2=515.29$ (`QMManyBody.efimov_ratio`).
+* **How many electrons can an atom hold?** Lieb (1984): fewer than $2Z + 1$. That the true maximum is only about $Z + 1$ or $Z + 2$ (the *ionization conjecture*) is still open — see the [atoms page](qm_atoms_perturbation.html). In Lean: $N<2Z+1$ means $N\le2Z$, so $Z=1$ allows two electrons and not three (`QMManyBody.lieb_bound`).
 
 ---
 
 ## 🎱 9. Scattering Channels & Asymptotic Completeness (§13.8)
 
 ### A. Channels
-Unlike one-body scattering, a many-body state can leave in many different **channels**: a channel $(a, m)$ is a break-up $a$ together with a bound state $\psi^{a,m}$ of the internal Hamiltonian $H^a$ (energy $E^{a,m}$). In it the fragments are bound and their centres of mass move freely:
+Unlike one-body scattering, a many-body state can leave in many different **channels**: a channel $(a, m)$ is a break-up $a$ together with a bound state $\psi^{a,m}$ of the internal Hamiltonian $H^a$ (energy $E^{a,m}$). In it the fragments are bound and their centres of mass move freely: Lean checks that the energies $E+\frac{k^2}{2m}$ of such a channel, an internal energy plus the kinetic energy of a free motion, fill exactly $[E,\infty)$ (`QMManyBody.channel_spectrum`).
 
 $$\mathcal{H}_{a,m} = \psi^{a,m} \otimes L^2(X_a), \qquad H_{a,m} = E^{a,m} + T_a$$
 
@@ -306,7 +306,7 @@ For each channel, compare the true evolution with the channel evolution:
 
 $$\Omega^+_{a,m} = \operatorname*{s-lim}_{t \to \infty} e^{iHt/\hbar}\,e^{-iH_{a,m}t/\hbar}$$
 
-If $\Omega^+_{a,m}$ exists, the state $\psi = \Omega^+_{a,m}(\psi^{a,m} \otimes f)$ behaves for large $t$ exactly like bound fragments flying apart freely: $e^{-iHt/\hbar}\psi - e^{-iH_{a,m}t/\hbar}(\psi^{a,m} \otimes f) \to 0$. Different channels give **orthogonal** sets of outgoing states.
+If $\Omega^+_{a,m}$ exists, the state $\psi = \Omega^+_{a,m}(\psi^{a,m} \otimes f)$ behaves for large $t$ exactly like bound fragments flying apart freely: $e^{-iHt/\hbar}\psi - e^{-iH_{a,m}t/\hbar}(\psi^{a,m} \otimes f) \to 0$. Different channels give **orthogonal** sets of outgoing states. Lean checks two consequences of the definition for continuous linear maps on a normed space: if $A(s+t)=A(s)A(t)$, $B(s+t)=B(t)B(s)$ and $A(t)B(t)v\to\Omega v$ for every $v$, then $A(s)\,\Omega\,B(s)=\Omega$, the intertwining property (`QMManyBody.wave_operator_intertwines`); and a strong limit of norm-preserving maps preserves the norm (`QMManyBody.strong_limit_isometry`). The existence of the limit is not formalized.
 
 ### C. Asymptotic Completeness
 Suppose the inter-cluster potentials decay like
@@ -317,7 +317,7 @@ For **short-range** systems ($\mu > 1$) the wave operators exist and are complet
 
 $$L^2(X) = \bigoplus_{(a, m)} \operatorname{Ran}\Omega^+_{a,m}$$
 
-In words: **every state eventually ends up as a superposition of bound states and bound fragments flying apart** — nothing else can happen. (The bound states of $H$ itself are the channel with $\#(a) = 1$.) Proved by Sigal & Soffer (1987), with later proofs by Graf and others. For **long-range** forces ($\mu \le 1$, e.g. Coulomb between charged fragments) the free channel motion must be corrected by a slowly varying phase, because the fragments are never truly free; with that modification completeness has been proved for $\mu$ not too small.
+In words: **every state eventually ends up as a superposition of bound states and bound fragments flying apart** — nothing else can happen. (The bound states of $H$ itself are the channel with $\#(a) = 1$.) Proved by Sigal & Soffer (1987), with later proofs by Graf and others. For **long-range** forces ($\mu \le 1$, e.g. Coulomb between charged fragments) the free channel motion must be corrected by a slowly varying phase, because the fragments are never truly free; with that modification completeness has been proved for $\mu$ not too small. The border $\mu=1$ is where an integral stops converging: Lean confirms that $t^{-\mu}$ is integrable on $(1,\infty)$ exactly when $\mu>1$, with $\int_1^\infty t^{-\mu}\,dt=\frac{1}{\mu-1}$ (`QMManyBody.cook_integrability`, from Mathlib's theorems); asymptotic completeness itself is not formalized.
 
 > 🔗 **Math touch-points**: spectral theory of self-adjoint operators, geometry of subspace arrangements, partitions of unity, variational methods, strong operator limits, propagation estimates.
 
@@ -340,7 +340,7 @@ In words: **every state eventually ends up as a superposition of bound states an
 
 ## 🧪 11. Check Your Understanding
 
-* Why does $H_n$ (before removing the centre of mass) have no eigenvalues at all? — *Because $H_n = H \otimes 1 + 1 \otimes T_{\text{CM}}$ and the free centre-of-mass operator $T_{\text{CM}}$ has no eigenvalues (plane waves are not normalizable), so neither does $H_n$.*
+* Why does $H_n$ (before removing the centre of mass) have no eigenvalues at all? — *Because $H_n = H \otimes 1 + 1 \otimes T_{\text{CM}}$ and the free centre-of-mass operator $T_{\text{CM}}$ has no eigenvalues (plane waves are not normalizable), so neither does $H_n$.* Lean checks the remark in parentheses: $\lvert e^{ikx}\rvert^2=1$ is not integrable over the line (`QMManyBody.plane_wave_not_normalizable`).
 * What is $\Sigma$ for the hydrogen atom with an infinitely heavy proton? — *The only break-up is "electron far away", so $\Sigma = 0$.*
 * Why does the potential not decay in all directions of configuration space? — *Along a collision plane $x_i = x_j$ the pair $(ij)$ stays together and $V_{ij}(0)$ remains.*
 * Which term in the IMS formula pays for "gluing" the regions together? — *$-\frac{\hbar^2}{2}\sum_a \lvert\nabla j_a\rvert^2 = O(\lvert x\rvert^{-2})$, which vanishes at infinity.*
@@ -414,16 +414,16 @@ $$H_n = \sum_{j=1}^{n} \frac{1}{2m_j}\,p_j^2 + V(x), \qquad p_j = -i\hbar\nabla_
 
 $$\frac{1}{\lvert y\rvert} = \underbrace{\frac{e^{-\lvert y\rvert}}{\lvert y\rvert}}_{\in L^2(\mathbb{R}^3)} + \underbrace{\frac{1 - e^{-\lvert y\rvert}}{\lvert y\rvert}}_{\in L^\infty(\mathbb{R}^3)}$$
 
-Сингуларни део близу $0$ је интеграбилан са квадратом у три димензије ($\int_0^1 r^{-2}\,r^2\,dr < \infty$), а реп који споро опада је ограничен.
+Сингуларни део близу $0$ је интеграбилан са квадратом у три димензије ($\int_0^1 r^{-2}\,r^2\,dr < \infty$), а реп који споро опада је ограничен. Lean проверава ово разлагање за $r\ne0$ (`QMManyBody.coulomb_split`), да за реп важи $0\le\frac{1-e^{-r}}{r}\le1$ кад је $r>0$ (`QMManyBody.coulomb_tail_bounded`), и да је радијални интеграл сингуларног дела $\int_0^\infty\big(\frac{e^{-r}}{r}\big)^2r^2\,dr=\frac12$ (`QMManyBody.coulomb_singular_square_integrable`).
 
 ### В. Три препреке
 1. **Идентичне честице** — таласна функција мора бити симетрична или антисиметрична (видети [лекцију](many_particle_born_oppenheimer.html)).
-2. **Транслациона инваријантност** — заједничко померање свих честица ништа не мења, па је спектар оператора $H_n$ **чисто непрекидан**; центар масе мора се уклонити (§3). По [ослонцу](qm_math_toolbox.html#rp-noether-momentum) та симетрија чува укупни импулс, величину коју §3 издваја.
+2. **Транслациона инваријантност** — заједничко померање свих честица ништа не мења, па је спектар оператора $H_n$ **чисто непрекидан**; центар масе мора се уклонити (§3). По [ослонцу](qm_math_toolbox.html#rp-noether-momentum) та симетрија чува укупни импулс, величину коју §3 издваја. Lean проверава ову инваријантност за сваки збир парних потенцијала који зависе од разлика: $\sum_{i,j}V_{ij}\big((x_i+h)-(x_j+h)\big)=\sum_{i,j}V_{ij}(x_i-x_j)$ (`QMManyBody.potential_translation_invariant`).
 3. **$V$ не нестаје у бесконачности у свим правцима.** Пустите $x \to \infty$ дуж равни $x_1 = x_2$: честице 1 и 2 остају заједно док честица 3 одлази, и
 
 $$V(x) \to V_{12}(0) \neq 0$$
 
-Конфигурациони простор има „долине“ које се протежу у бесконачност дуж **равни судара** $x_i = x_j$. Ова једна геометријска чињеница одговорна је за скоро све по чему се спектри система многих тела разликују од спектара једног тела.
+Конфигурациони простор има „долине“ које се протежу у бесконачност дуж **равни судара** $x_i = x_j$. Ова једна геометријска чињеница одговорна је за скоро све по чему се спектри система многих тела разликују од спектара једног тела. Lean проверава овај лимес на правој: ако $V_{13}$ и $V_{23}$ ишчезавају у бесконачности, онда дуж $x_1=x_2=0$, $x_3=s\to\infty$ збир три парна потенцијала тежи ка $V_{12}(0)$ (`QMManyBody.valley_limit`).
 
 ---
 
@@ -434,7 +434,7 @@ $$V(x) \to V_{12}(0) \neq 0$$
 
 $$y = x_1 - x_2, \qquad z = \frac{m_1 x_1 + m_2 x_2}{m_1 + m_2} \quad\Longrightarrow\quad H_2 \cong \frac{1}{2\mu}p_y^2 + V(y) \;+\; \frac{1}{2M}p_z^2$$
 
-са **редукованом масом** $\mu = \frac{m_1 m_2}{m_1 + m_2}$ и **укупном масом** $M = m_1 + m_2$. У облику тензорског производа $H_2 \cong H \otimes 1 + 1 \otimes H_{\text{CM}}$: проблем једног тела за релативно кретање, плус слободна честица за центар масе. (Код водоника је то разлог што спектралне линије садрже $\mu$, а не $m_e$.)
+са **редукованом масом** $\mu = \frac{m_1 m_2}{m_1 + m_2}$ и **укупном масом** $M = m_1 + m_2$. У облику тензорског производа $H_2 \cong H \otimes 1 + 1 \otimes H_{\text{CM}}$: проблем једног тела за релативно кретање, плус слободна честица за центар масе. (Код водоника је то разлог што спектралне линије садрже $\mu$, а не $m_e$.) Lean проверава ово раздвајање три пута: за импулсе у било ком реалном простору са скаларним производом, $\frac{\lvert p_1\rvert^2}{2m_1}+\frac{\lvert p_2\rvert^2}{2m_2}=\frac{\lvert p_1+p_2\rvert^2}{2M}+\frac{\lvert p\rvert^2}{2\mu}$ уз $p=\frac{m_2p_1-m_1p_2}{M}$ (`QMManyBody.two_body_kinetic`); за друге изводе производа $g(y)h(z)$ у једној димензији, где се мешовити чланови потиру и $\frac{1}{m_1}\partial_1^2+\frac{1}{m_2}\partial_2^2$ даје $\frac{1}{\mu}g''h+\frac{1}{M}gh''$ (`QMManyBody.two_body_laplacian`); и за форму са масама као тежинама, $m_1\lvert x_1\rvert^2+m_2\lvert x_2\rvert^2=\mu\lvert y\rvert^2+M\lvert z\rvert^2$ (`QMManyBody.two_body_form`), уз инверзну смену $x_1=z+\frac{m_2}{M}y$, $x_2=z-\frac{m_1}{M}y$ (`QMManyBody.two_body_inverse`). Проверено је и: $\frac1\mu=\frac1{m_1}+\frac1{m_2}$, $\mu$ је мање од обе масе и једнако $\frac{m_1}{2}$ за једнаке масе (`QMManyBody.reduced_mass`), а за водоник са $m_p/m_e=1836.15267$ однос $\mu/m_e$ лежи између $0.999455$ и $0.999456$ (`QMManyBody.hydrogen_reduced_mass`).
 
 ### Б. Геометрија отежана масама
 За $n$ тела опремимо $\mathbb{R}^{3n}$ скаларним производом
@@ -445,14 +445,14 @@ $$\langle x, y \rangle := \sum_{i=1}^{n} m_i\, x_i \cdot y_i$$
 
 $$X = \Big\{x : \sum_i m_i x_i = 0\Big\} \ \text{(internal motion)}, \qquad X^\perp = \{x : x_1 = \dots = x_n\} \ \text{(centre-of-mass motion)}$$
 
-> 💡 **Интуиција**: у овој метрици класична кинетичка енергија је $\frac{1}{2}\sum_i m_i\lvert\dot x_i\rvert^2 = \frac{1}{2}\langle \dot x, \dot x\rangle$ — цео систем се понаша као **једна честица масе 1** у $\mathbb{R}^{3n}$ (упоредите метрику кинетичке енергије у [лекцији](lagrangian_mechanics_inertia.html)). Лапласијани у овој метрици аутоматски носе праве масе: $\Delta = \sum_j \frac{1}{m_j}\Delta_{x_j}$.
+> 💡 **Интуиција**: у овој метрици класична кинетичка енергија је $\frac{1}{2}\sum_i m_i\lvert\dot x_i\rvert^2 = \frac{1}{2}\langle \dot x, \dot x\rangle$ — цео систем се понаша као **једна честица масе 1** у $\mathbb{R}^{3n}$ (упоредите метрику кинетичке енергије у [лекцији](lagrangian_mechanics_inertia.html)). Лапласијани у овој метрици аутоматски носе праве масе: $\Delta = \sum_j \frac{1}{m_j}\Delta_{x_j}$. Lean проверава промену размере која стоји иза тога, за позитивне масе: уз $q_i=\sqrt{m_i}\,x_i$ и $\pi_i=p_i/\sqrt{m_i}$ важи $\sum_im_i\lvert x_i\rvert^2=\sum_i\lvert q_i\rvert^2$ и $\sum_i\frac{\lvert p_i\rvert^2}{2m_i}=\frac12\sum_i\lvert\pi_i\rvert^2$ (`QMManyBody.mass_one`).
 
 ### В. Формула раздвајања
-Пошто $V$ зависи само од разлика $x_i - x_j$, пројекција $\pi_X$ на $X$ га не мења: $V(x) = V(\pi_X x)$. Заједно са $\Delta = \Delta_X \otimes 1 + 1 \otimes \Delta_{X^\perp}$ ово даје
+Пошто $V$ зависи само од разлика $x_i - x_j$, пројекција $\pi_X$ на $X$ га не мења: $V(x) = V(\pi_X x)$. Заједно са $\Delta = \Delta_X \otimes 1 + 1 \otimes \Delta_{X^\perp}$ ово даје Lean проверава ову пројекцију у било ком реалном простору са скаларним производом, уз центар масе $\bar x=\frac1M\sum_im_ix_i$, $M=\sum_im_i\ne0$: разлике пројектованих положаја $x_i-\bar x$ јесу разлике положаја (`QMManyBody.potential_projection`), пројектована конфигурација задовољава $\sum_im_i(x_i-\bar x)=0$ (`QMManyBody.cm_projection_internal`), разлагање $x_i=u_i+c$ са $\sum_im_iu_i=0$ намеће $c=\bar x$ (`QMManyBody.cm_unique`), а $\bar x$ је најближа константна конфигурација: $\sum_im_i\lvert x_i-c\rvert^2=\sum_im_i\lvert x_i-\bar x\rvert^2+M\lvert c-\bar x\rvert^2$ (`QMManyBody.cm_nearest`, из `QMManyBody.steiner`).
 
 $$H_n = H \otimes 1_{X^\perp} + 1_X \otimes T_{\text{CM}}, \qquad H = -\frac{\hbar^2}{2}\Delta_X + V(x) \ \text{ on } L^2(X), \qquad T_{\text{CM}} = -\frac{\hbar^2}{2}\Delta_{X^\perp}$$
 
-$H$ — хамилтонијан **у систему центра масе** — главни је објекат теорије система многих тела. Од сада „спектар“ значи спектар оператора $H$.
+$H$ — хамилтонијан **у систему центра масе** — главни је објекат теорије система многих тела. Од сада „спектар“ значи спектар оператора $H$. Геометријска половина ове формуле проверена је у Lean-у: два потпростора су ортогонална у скаларном производу са масама као тежинама (`QMManyBody.cm_orthogonal`), норма се раздваја као $\sum_im_i\lvert x_i\rvert^2=M\lvert\bar x\rvert^2+\sum_im_i\lvert x_i-\bar x\rvert^2$ (`QMManyBody.cm_decomposition`), а унутрашњи део зависи само од разлика, $\sum_{i,j}m_im_j\lvert x_i-x_j\rvert^2=2M\sum_im_i\lvert x_i-\bar x\rvert^2$ (`QMManyBody.internal_norm_pairs`); тензорски производ два $L^2$ простора није формализован.
 
 ---
 
@@ -463,7 +463,7 @@ $H$ — хамилтонијан **у систему центра масе** —
 
 $$V_a(x) = \sum_{(ij) \subset a} V_{ij}(x_i - x_j), \qquad I_a(x) = \sum_{(ij) \not\subset a} V_{ij}(x_i - x_j), \qquad H = H_a + I_a$$
 
-где $H_a = -\frac{\hbar^2}{2}\Delta_X + V_a$ описује кластере као подсистеме **без међусобне интеракције**. Овде $(ij) \subset a$ значи „$i$ и $j$ леже у истом кластеру“.
+где $H_a = -\frac{\hbar^2}{2}\Delta_X + V_a$ описује кластере као подсистеме **без међусобне интеракције**. Овде $(ij) \subset a$ значи „$i$ и $j$ леже у истом кластеру“. Lean проверава ово књиговодство: сваки збир по паровима раздваја се на парове унутар једног кластера и парове између два кластера (`QMManyBody.cluster_split`).
 
 ### Б. Пример: три честице
 За $n = 3$ постоји пет декомпозиција — партиција скупа $\{1, 2, 3\}$:
@@ -478,10 +478,10 @@ $$V_a(x) = \sum_{(ij) \subset a} V_{ij}(x_i - x_j), \qquad I_a(x) = \sum_{(ij) \
     #(a) = 3              {(1)(2)(3)}                све раздвојено
 ```
 
-Број распада брзо расте (Белови бројеви): $5$ за три честице, $15$ за четири, $52$ за пет, $115\,975$ за десет. Сваки од њих је један могући „начин да се систем распадне“.
+Број распада брзо расте (Белови бројеви): $5$ за три честице, $15$ за четири, $52$ за пет, $115\,975$ за десет. Сваки од њих је један могући „начин да се систем распадне“. Lean потврђује ове бројеве Беловим бројевима из Mathlib-а: $B_3=5$, $B_4=15$, $B_5=52$ (`QMManyBody.bell_small`) и $B_{10}=115\,975$ (`QMManyBody.bell_ten`); пет партиција скупа од три елемента пребројава непосредно (`QMManyBody.finpartition_three`), а распаде разврстава по броју кластера, $1+3+1$ и $1+7+6+1$ (`QMManyBody.bell_by_clusters`). Распада на тачно два кластера има $2^{n-1}-1$, као Стирлингов број (`QMManyBody.stirling_two`) и пребројавањем подскупова са њиховим комплементима (`QMManyBody.two_cluster_count`).
 
 ### В. Зашто $H_a$ има само непрекидни спектар
-Ако је $\#(a) > 1$, $H_a$ комутира са транслацијама које померају кластере **круто једне у односу на друге** (померања $h$ са $h_i = h_j$ кад год су $i, j$ у истом кластеру). Кластери који не интерагују крећу се слободно, а слободно кретање има непрекидни спектар: $\sigma(H_a) = [\Sigma_a, \infty)$, где је $\Sigma_a = \inf\sigma(H_a)$.
+Ако је $\#(a) > 1$, $H_a$ комутира са транслацијама које померају кластере **круто једне у односу на друге** (померања $h$ са $h_i = h_j$ кад год су $i, j$ у истом кластеру). Кластери који не интерагују крећу се слободно, а слободно кретање има непрекидни спектар: $\sigma(H_a) = [\Sigma_a, \infty)$, где је $\Sigma_a = \inf\sigma(H_a)$. Lean проверава два алгебарска корака: потенцијал унутар кластера не мења се при таквим померањима (`QMManyBody.cluster_translation`), и ако унутрашње енергије имају најмањи елемент $\Sigma_a$, збирови унутрашње енергије и кинетичке енергије $t\ge0$ попуњавају тачно $[\Sigma_a,\infty)$ (`QMManyBody.cluster_spectrum`); сам спектар оператора није формализован.
 
 ---
 
@@ -503,23 +503,23 @@ $$\sigma_{\text{ess}}(H) = [\Sigma, \infty), \qquad \Sigma = \min_{\#(a) \ge 2} 
 
 $$\lVert (H - \lambda)T_{sh}\psi \rVert \le \underbrace{\lVert (H_a - \lambda)\psi \rVert}_{\text{small}} + \underbrace{\lVert I_a\, T_{sh}\psi \rVert}_{\to 0 \text{ as } s \to \infty}$$
 
-јер $H_a$ комутира са $T_{sh}$, а силе између кластера нестају када су кластери далеко један од другог. Дакле, свака енергија распаднутог система је енергија целог система: $\sigma(H_a) \subset \sigma(H)$, па је $[\Sigma, \infty) \subset \sigma(H)$. Пошто $T_{sh}\psi$ бежи у бесконачност, ове енергије припадају **есенцијалном** спектру.
+јер $H_a$ комутира са $T_{sh}$, а силе између кластера нестају када су кластери далеко један од другог. Дакле, свака енергија распаднутог система је енергија целог система: $\sigma(H_a) \subset \sigma(H)$, па је $[\Sigma, \infty) \subset \sigma(H)$. Пошто $T_{sh}\psi$ бежи у бесконачност, ове енергије припадају **есенцијалном** спектру. Lean проверава истакнуту неједнакост за линеарна пресликавања на било ком комплексном нормираном простору, где $T$ комутира са $H_a$ и чува норму (`QMManyBody.weyl_shift`), и њену последицу: ако $\lVert I_aT_k\psi\rVert\to0$, онда за свако $\delta>0$ за све довољно велике индексе важи $\lVert(H-\lambda)T_k\psi\rVert<\lVert(H_a-\lambda)\psi\rVert+\delta$ (`QMManyBody.weyl_shift_eventually`). Вејловог критеријума и есенцијалног спектра нема у Mathlib-у.
 
 ### В. Доказ, корак 2: геометријско разлагање јединице ($\sigma_{\text{ess}}(H) \subset [\Sigma, \infty)$)
-Покријмо „сферу у бесконачности“ простора $X$ областима $S_a$, по једном за сваки распад $a$ са $\#(a) \ge 2$, у којима су кластери из $a$ далеко један од другог: $\lvert x_j - x_k\rvert \ge \varepsilon\lvert x\rvert$ кад год су $j, k$ у различитим кластерима. Изаберимо глатке функције $j_a$ са носачем у тим областима, хомогене степена $0$ за $\lvert x\rvert \ge 1$, такве да је $\sum_a j_a^2 = 1$. **IMS формула локализације** (Исмагилов (Ismagilov), Морган (Morgan), Сајмон (Simon), Сигал) гласи
+Покријмо „сферу у бесконачности“ простора $X$ областима $S_a$, по једном за сваки распад $a$ са $\#(a) \ge 2$, у којима су кластери из $a$ далеко један од другог: $\lvert x_j - x_k\rvert \ge \varepsilon\lvert x\rvert$ кад год су $j, k$ у различитим кластерима. Изаберимо глатке функције $j_a$ са носачем у тим областима, хомогене степена $0$ за $\lvert x\rvert \ge 1$, такве да је $\sum_a j_a^2 = 1$. **IMS формула локализације** (Исмагилов (Ismagilov), Морган (Morgan), Сајмон (Simon), Сигал) гласи Lean проверава зашто те области покривају бесконачност: за позитивне масе, где је $\bar x$ центар масе а $M$ укупна маса, неки пар задовољава $M\lvert x_i-x_j\rvert^2\ge2\sum_km_k\lvert x_k-\bar x\rvert^2$, па су далеко од координатног почетка неке две честице далеко једна од друге (`QMManyBody.far_pair`); и да $j_a=\chi_a\big/\sqrt{\sum_b\chi_b^2}$ даје $\sum_aj_a^2=1$ (`QMManyBody.normalize_partition`). Формула испод проверена је као идентитет у било ком прстену и у једној димензији (`QMPerturbation.ims_ring`, `QMPerturbation.ims_one_dim`).
 
 $$H = \sum_{\#(a) \ge 2} j_a\,H\,j_a \;-\; \frac{\hbar^2}{2}\sum_{\#(a) \ge 2} \lvert\nabla j_a\rvert^2$$
 
-Она следи из двоструког комутатора $[j, [j, H]] = -\hbar^2\lvert\nabla j\rvert^2$ — само кинетичка енергија не комутира са множењем са $j$. На носачу функције $j_a$ потенцијал између кластера је мали, а $\lvert\nabla j_a\rvert^2 \lesssim \lvert x\rvert^{-2}$, па је
+Она следи из двоструког комутатора $[j, [j, H]] = -\hbar^2\lvert\nabla j\rvert^2$ — само кинетичка енергија не комутира са множењем са $j$. На носачу функције $j_a$ потенцијал између кластера је мали, а $\lvert\nabla j_a\rvert^2 \lesssim \lvert x\rvert^{-2}$, па је Lean проверава двоструки комутатор у једној димензији, $j^2Hf-2jH(jf)+H(j^2f)=-\hbar^2j'^2f$ за $H=-\frac{\hbar^2}{2}\frac{d^2}{dx^2}$ (`QMManyBody.double_commutator_one_dim`), и опадање градијента у било ком нормираном простору: ако је $j(ty)=j(y)$ за свако $y$, онда је $\nabla j(tx)=\frac1t\nabla j(x)$ (`QMManyBody.homogeneous_gradient`).
 
 $$H = \sum_{\#(a) \ge 2} j_a\,H_a\,j_a + K, \qquad K(x) \to 0 \text{ as } \lvert x\rvert \to \infty$$
 
-Пертурбација која нестаје у бесконачности не мења есенцијални спектар, а сваки члан задовољава $j_a H_a j_a \ge \Sigma_a j_a^2 \ge \Sigma j_a^2$. Сабирањем се добија $\sum_a j_a H_a j_a \ge \Sigma$, па је $\sigma_{\text{ess}}(H) \subset [\Sigma, \infty)$. ∎
+Пертурбација која нестаје у бесконачности не мења есенцијални спектар, а сваки члан задовољава $j_a H_a j_a \ge \Sigma_a j_a^2 \ge \Sigma j_a^2$. Сабирањем се добија $\sum_a j_a H_a j_a \ge \Sigma$, па је $\sigma_{\text{ess}}(H) \subset [\Sigma, \infty)$. ∎ Lean проверава ово сабирање за симетрична линеарна пресликавања $J_a$ на реалном простору са скаларним производом: ако је $\sum_aJ_a^2=1$ и $\langle u,H_au\rangle\ge\Sigma_a\lvert u\rvert^2$ уз $\Sigma_a\ge\Sigma$, онда је $\sum_a\langle v,J_aH_aJ_av\rangle\ge\Sigma\lvert v\rvert^2$ (`QMManyBody.localization_lower_bound`); да пертурбација која ишчезава у бесконачности чува есенцијални спектар није формализовано.
 
 > 💡 **Интуиција**: разлагање јединице је **атлас** области у бесконачности — свака карта је „канал“ у коме систем изгледа као одређени скуп независних фрагмената. Локално, енергија је енергија фрагмената; лепљење карата кошта само $O(\lvert x\rvert^{-2})$.
 
 ### Г. Геометрија за три честице на правој
-Након уклањања центра масе, три честице на правој живе у равни $X \cong \mathbb{R}^2$. Три праве судара $x_i = x_j$ пролазе кроз координатни почетак:
+Након уклањања центра масе, три честице на правој живе у равни $X \cong \mathbb{R}^2$. Три праве судара $x_i = x_j$ пролазе кроз координатни почетак: Lean проверава ову раван у формулама. У Јакобијевим координатама $y_1=x_1-x_2$, $y_2=x_3-\frac{m_1x_1+m_2x_2}{m_1+m_2}$, уз центар масе $z$ и $M=m_1+m_2+m_3$, важи $\sum_im_ix_i^2=\frac{m_1m_2}{m_1+m_2}y_1^2+\frac{(m_1+m_2)m_3}{M}y_2^2+Mz^2$ (`QMManyBody.jacobi_three`). За угао $\theta$ између правих $x_1=x_2$ и $x_2=x_3$ у метрици са масама као тежинама важи $\tan^2\theta=\frac{m_2M}{m_1m_3}$ (`QMManyBody.collision_angle`); за једнаке масе праве се секу под углом од $60^\circ$ (`QMManyBody.collision_angle_equal`), а за било које позитивне масе три угла у збиру дају $\pi$ (`QMManyBody.collision_angles_sum`).
 
 ```
         3 ЧЕСТИЦЕ НА ПРАВОЈ, БЕЗ ЦЕНТРА МАСЕ:  X ≅ ℝ²
@@ -551,14 +551,14 @@ HVZ теорема каже: о непрекидном спектру одлуч
 
 $$X = X^a \oplus X_a, \qquad H_a = H^a \otimes 1 + 1 \otimes T_a$$
 
-где је $X^a = \{x \in X : \sum_{j \in C_i} m_j x_j = 0 \ \forall i\}$ (сваки кластер мирује у сопственом центру масе) и $X_a = \{x \in X : x_i = x_j \text{ if } (ij) \subset a\}$ (сваки кластер је једна тачка). $H^a$ је унутрашњи хамилтонијан кластера; $T_a$ слободна кинетичка енергија њихових центара масе.
+где је $X^a = \{x \in X : \sum_{j \in C_i} m_j x_j = 0 \ \forall i\}$ (сваки кластер мирује у сопственом центру масе) и $X_a = \{x \in X : x_i = x_j \text{ if } (ij) \subset a\}$ (сваки кластер је једна тачка). $H^a$ је унутрашњи хамилтонијан кластера; $T_a$ слободна кинетичка енергија њихових центара масе. Lean проверава ортогонално разлагање које стоји иза тога, за позитивне масе: ако је $M_k$ маса а $\bar x_k$ центар масе кластера $k$, и $k(i)$ кластер честице $i$, онда је $\sum_im_i\lvert x_i\rvert^2=\sum_kM_k\lvert\bar x_k\rvert^2+\sum_im_i\lvert x_i-\bar x_{k(i)}\rvert^2$ (`QMManyBody.cluster_form`). У коначном моделу спектри два сабирка се сабирају: за дијагоналне матрице $A\otimes1+1\otimes B$ је дијагонална са елементима $a_i+b_j$ (`QMManyBody.kronecker_sum_diagonal`), а за било које матрице производ сопствених вектора је сопствени вектор са збиром сопствених вредности (`QMPerturbation.spectra_add`).
 
 ### Б. Прагови: степениште континуума
 Индуктивна примена HVZ теореме на сваки подсистем даје потпуну слику:
 
 $$\sigma_{\text{ess}}(H) = \bigcup_{\lambda \in \tau(H)} [\lambda, \infty), \qquad \tau(H) = \bigcup_{\#(a) \ge 2} \sigma_d(H^a) \;\cup\; \{0\}$$
 
-Речима: свака енергија везаног стања сваког правог подсистема је **праг**, и од сваког прага почиње грана непрекидног спектра — енергија при којој се систем може разбити баш на те везане фрагменте, при чему вишак одлази у кинетичку енергију фрагмената.
+Речима: свака енергија везаног стања сваког правог подсистема је **праг**, и од сваког прага почиње грана непрекидног спектра — енергија при којој се систем може разбити баш на те везане фрагменте, при чему вишак одлази у кинетичку енергију фрагмената. Lean проверава корак о скуповима: ако скуп прагова $\tau$ има најмањи елемент $\Sigma$, онда је $\bigcup_{\lambda\in\tau}[\lambda,\infty)=[\Sigma,\infty)$ (`QMManyBody.staircase_union`).
 
 ### В. Решен пример: хелијум
 Сматрајмо језгро бесконачно тешким (поставка из поглавља 10 књиге) и користимо Хартријеве (Hartree) јединице. Најјефтинији распад је $\text{He}^+(1s) + e^-$, са енергијом $-Z^2/2 = -2$:
@@ -577,7 +577,7 @@ $$\sigma_{\text{ess}}(H) = \bigcup_{\lambda \in \tau(H)} [\lambda, \infty), \qqu
           └──────────────────────────────────────────────────►
 ```
 
-Прагови су водонику слични нивои јона $\text{He}^+$, $-2/n^2$, који се гомилају код $0$. Двоструко побуђено стање $2s^2$ лежи **унутар** континуума: то није право везано стање, већ аутојонизујућа **резонанција** (видети [страницу о резонанцијама](qm_paths_semiclassics.html)). Енергија јонизације $-2 - (-2.904) \approx 0.904$ хартрија $\approx 24.6$ eV је измерена вредност.
+Прагови су водонику слични нивои јона $\text{He}^+$, $-2/n^2$, који се гомилају код $0$. Двоструко побуђено стање $2s^2$ лежи **унутар** континуума: то није право везано стање, већ аутојонизујућа **резонанција** (видети [страницу о резонанцијама](qm_paths_semiclassics.html)). Енергија јонизације $-2 - (-2.904) \approx 0.904$ хартрија $\approx 24.6$ eV је измерена вредност. Lean проверава бројеве: $-\frac{Z^2}{2n^2}=-\frac{2}{n^2}$ за $Z=2$, са прве две вредности $-2$ и $-0.5$ (`QMManyBody.helium_thresholds`); такав низ строго расте, остаје негативан и тежи ка $0$ (`QMManyBody.rydberg_series`); нивои са слике поређани су како је нацртано, са $-0.78$ између прва два прага (`QMManyBody.helium_staircase`); а $0.904\cdot27.2114$ лежи између $24.59$ и $24.61$ (`QMManyBody.helium_ionization`).
 
 ---
 
@@ -588,50 +588,50 @@ $$\sigma_{\text{ess}}(H) = \bigcup_{\lambda \in \tau(H)} [\lambda, \infty), \qqu
 
 $$\int_X \lvert\Psi(x)\rvert^2\, e^{2\alpha\lvert x\rvert}\,dx < \infty \qquad \text{for every } \alpha < \frac{\sqrt{2(\Sigma - E)}}{\hbar}$$
 
-при чему се $\lvert x\rvert$ мери у метрици отежаној масама. Речима: **везано стање опада експоненцијално, а брзину опадања одређује његово растојање до прага.** Провера смислености — водоник ($\hbar = m = 1$): $E = -\frac{1}{2}$, $\Sigma = 0$, па је $\alpha < 1$, што се слаже са основним стањем $e^{-r}$.
+при чему се $\lvert x\rvert$ мери у метрици отежаној масама. Речима: **везано стање опада експоненцијално, а брзину опадања одређује његово растојање до прага.** Провера смислености — водоник ($\hbar = m = 1$): $E = -\frac{1}{2}$, $\Sigma = 0$, па је $\alpha < 1$, што се слаже са основним стањем $e^{-r}$. Lean проверава ову контролу са обе стране: $\sqrt{2(\Sigma-E)}=1$ за ове вредности (`QMManyBody.decay_rate_units`), радијални интеграл $\int_0^\infty r^2e^{-2r}e^{2\alpha r}\,dr$ једнак је $\frac{1}{4(1-\alpha)^3}$ за $\alpha<1$ (`QMPerturbation.decay_integral`), а његов интегранд није интеграбилан за $\alpha\ge1$ (`QMManyBody.decay_integral_diverges`).
 
-> 💡 **Интуиција**: далеко напољу систем мора да „позајми“ бар $\Sigma - E$ енергије да би се распао — то је класично забрањена област. Као код тунеловања, таласна функција ту опада као $e^{-\sqrt{2(\Sigma - E)}\,\lvert x\rvert/\hbar}$. Слабо везана стања ($E$ тик испод $\Sigma$) су зато **огромна** — Ридбергови (Rydberg) атоми, хало језгра, Ефимовљеви молекули.
+> 💡 **Интуиција**: далеко напољу систем мора да „позајми“ бар $\Sigma - E$ енергије да би се распао — то је класично забрањена област. Као код тунеловања, таласна функција ту опада као $e^{-\sqrt{2(\Sigma - E)}\,\lvert x\rvert/\hbar}$. Слабо везана стања ($E$ тик испод $\Sigma$) су зато **огромна** — Ридбергови (Rydberg) атоми, хало језгра, Ефимовљеви молекули. У Lean-у: уз $\kappa=\sqrt{2(\Sigma-E)}$ и $\hbar=1$, функција $u=e^{-\kappa r}$ решава $-\frac12u''+\Sigma u=Eu$ (`QMManyBody.tunnel_solution`).
 
 ### Б. Метода: конјуговање експоненцијалном тежином
 Ставимо $\Phi = e^{f}\Psi$ са тежином $f \approx \alpha\lvert x\rvert$. Тада $\Phi$ решава $(H_f - E)\Phi = 0$, где је
 
 $$H_f := e^{f} H e^{-f} = H - \frac{\hbar^2}{2}\Big(\lvert\nabla_X f\rvert^2 - \nabla_X f \cdot \nabla_X - \nabla_X \cdot \nabla_X f\Big)$$
 
-Последња два члана у загради чине антисамоадјунгован оператор, па испадају из реалног дела израза $\langle J\Phi, (H_f - E) J\Phi\rangle$ за функцију одсецања $J$ која живи далеко напољу. HVZ локализација ту даје $JHJ \ge (\Sigma - o(1))J^2$, а одатле следи позитивност
+Последња два члана у загради чине антисамоадјунгован оператор, па испадају из реалног дела израза $\langle J\Phi, (H_f - E) J\Phi\rangle$ за функцију одсецања $J$ која живи далеко напољу. HVZ локализација ту даје $JHJ \ge (\Sigma - o(1))J^2$, а одатле следи позитивност Lean проверава ову формулу у једној димензији за било коју тежину $f$: $e^{f}\big(-(e^{-f}u)''\big)=-u''-f'^2u+\big(f'u'+(f'u)'\big)$ (`QMManyBody.conjugation_general_weight`; случај $f=\alpha x$ је `QMPerturbation.conjugation_one_dim`), и да је $u\cdot\big(f'u'+(f'u)'\big)=(f'u^2)'$ тотални извод, због чега тај члан испада (`QMManyBody.antisymmetric_total_derivative`).
 
 $$\operatorname{Re}\langle J\Phi, (H_f - E)J\Phi\rangle \;\ge\; \Big(\Sigma - E - \frac{\hbar^2\alpha^2}{2} - o(1)\Big)\lVert J\Phi\rVert^2$$
 
-која остаје позитивна тачно када је $\alpha < \sqrt{2(\Sigma - E)}/\hbar$. Пошто $(H_f - E)J\Phi = [H_f, J]\Phi$ живи само на ограниченој љусци, ово ограничава $\lVert J\Phi\rVert$, униформно док се тежине приближавају $\alpha\lvert x\rvert$. Овај **Агмон / Комб–Томасов** трик је стандардни алат спектралне теорије.
+која остаје позитивна тачно када је $\alpha < \sqrt{2(\Sigma - E)}/\hbar$. Пошто $(H_f - E)J\Phi = [H_f, J]\Phi$ живи само на ограниченој љусци, ово ограничава $\lVert J\Phi\rVert$, униформно док се тежине приближавају $\alpha\lvert x\rvert$. Овај **Агмон / Комб–Томасов** трик је стандардни алат спектралне теорије. Lean проверава ову еквиваленцију за $\alpha\ge0$: $\Sigma-E-\frac{\hbar^2\alpha^2}{2}>0$ тачно кад је $\alpha<\sqrt{2(\Sigma-E)}/\hbar$ (`QMManyBody.agmon_rate_iff`); сама теорема није формализована.
 
 ---
 
 ## ♾️ 8. Колико везаних стања? (§13.7)
 
 ### А. Два тела: одлучује домет
-За $n = 2$ (одељак 8.3), потенцијал који опада **брже** од $\lvert x\rvert^{-2}$ има коначно много везаних стања, док **привлачни** реп дугог домета, попут Кулоновог $-1/\lvert x\rvert$, даје бесконачно много (серија водоника $-\frac{1}{2n^2}$). Гранични случај $\lvert x\rvert^{-2}$ је опадање при коме се потенцијална и кинетичка енергија скалирају на исти начин.
+За $n = 2$ (одељак 8.3), потенцијал који опада **брже** од $\lvert x\rvert^{-2}$ има коначно много везаних стања, док **привлачни** реп дугог домета, попут Кулоновог $-1/\lvert x\rvert$, даје бесконачно много (серија водоника $-\frac{1}{2n^2}$). Гранични случај $\lvert x\rvert^{-2}$ је опадање при коме се потенцијална и кинетичка енергија скалирају на исти начин. Lean проверава ову границу у радијалној једначини: $u=\sqrt r$ решава $-u''-\frac{1}{4r^2}u=0$ (`QMManyBody.hardy_critical`), док за јаче привлачење $u=\sqrt r\cos(\nu\ln r)$ решава $-u''-\frac{\nu^2+1/4}{r^2}u=0$ и има бесконачно много нула $r=e^{(2k+1)\pi/(2\nu)}$ (`QMManyBody.inverse_square_oscillation`).
 
 ### Б. Више тела: одлучује праг (Жислинов аргумент)
 За $n > 2$ само опадање потенцијала између кластера не одлучује; одлучује **природа прага** $\Sigma$. Претпоставимо да је најјефтинији распад онај на два кластера супротних укупних наелектрисања, тако да се на великом растојању привлаче као $-q/\lvert x_a\rvert$, где је $q > 0$. Конструишимо пробна стања од основног стања фрагмената $\Psi^a$ и развучених функција растојања између кластера:
 
 $$\varphi_k(x) = \Psi^a(x^a)\,f_k(x_a), \qquad f_k(x_a) = k^{-3/2} f(x_a/k), \qquad k = 1, 2, 4, 8, \dots$$
 
-Дилатација за фактор $k$ скалира кинетичку енергију као $k^{-2}$, а Кулоново привлачење као $k^{-1}$, па је
+Дилатација за фактор $k$ скалира кинетичку енергију као $k^{-2}$, а Кулоново привлачење као $k^{-1}$, па је Lean проверава три скалирања за радијалне интеграле са $f_k(r)^2=k^{-3}f(r/k)^2$: норма $\int_0^\infty f_k^2r^2\,dr$ не зависи од $k$, кинетички интеграл $\int_0^\infty f_k'^2r^2\,dr$ добија чинилац $k^{-2}$, а Кулонов интеграл $\int_0^\infty f_k^2r\,dr$ чинилац $k^{-1}$ (`QMManyBody.dilation_scaling`, из `QMManyBody.dilation_moment`).
 
 $$\langle \varphi_k, (H - \Sigma)\varphi_k \rangle \;\le\; -\frac{c_1\,q}{k} + \frac{c_2}{k^2} \;<\; 0 \qquad \text{for large } k$$
 
-Функције $\varphi_k$ имају дисјунктне носаче, па су ортогоналне и не „разговарају“ једна са другом преко $H$. По **минимакс принципу**, $H$ има бесконачно много сопствених вредности испод $\Sigma$. Зато неутрални атоми и позитивни јони (најјефтинији распад: јон + електрон) имају бесконачне Ридбергове серије.
+Функције $\varphi_k$ имају дисјунктне носаче, па су ортогоналне и не „разговарају“ једна са другом преко $H$. По **минимакс принципу**, $H$ има бесконачно много сопствених вредности испод $\Sigma$. Зато неутрални атоми и позитивни јони (најјефтинији распад: јон + електрон) имају бесконачне Ридбергове серије. Lean проверава три корака: дуж $k=2^j$ граница $-\frac{c_1q}{k}+\frac{c_2}{k^2}$ је негативна почев од неког $j$ (`QMManyBody.dyadic_negative`); ако $f$ ишчезава ван $[1,2)$, онда је $f(r/2^i)f(r/2^j)=0$ за $i<j$ (`QMManyBody.dyadic_trial_orthogonal`); а у коначној димензији пробни вектор са $\operatorname{Re}\langle v,Tv\rangle<c\lvert v\rvert^2$ намеће сопствену вредност симетричног оператора $T$ испод $c$ (`QMManyBody.trial_state_eigenvalue`). Принципа мин-макс за бесконачно много сопствених вредности нема у Mathlib-у.
 
 ### В. Контрасти који показују да је праг битан
 * $\text{H}^-$ (протон и два електрона) распада се на **неутралан** атом H плус електрон — без Кулоновог репа између фрагмената — и има **тачно једно** везано стање (Хил 1977).
-* **Ефимовљев ефекат**: три честице са силама искључиво **кратког домета**, али подешене тако да систем два тела лежи тачно на резонанцији нулте енергије, имају **бесконачно много** везаних стања три тела, чије се енергије геометријски гомилају код $0$ (однос око $515$ за идентичне бозоне).
-* **Колико електрона атом може да задржи?** Либ (1984): мање од $2Z + 1$. Да је прави максимум само око $Z + 1$ или $Z + 2$ (*хипотеза о јонизацији*) још увек је отворено питање — видети [страницу о атомима](qm_atoms_perturbation.html).
+* **Ефимовљев ефекат**: три честице са силама искључиво **кратког домета**, али подешене тако да систем два тела лежи тачно на резонанцији нулте енергије, имају **бесконачно много** везаних стања три тела, чије се енергије геометријски гомилају код $0$ (однос око $515$ за идентичне бозоне). Lean проверава само рачун: дужине узастопних стања расту за чинилац $22.7$, а $22.7^2=515.29$ (`QMManyBody.efimov_ratio`).
+* **Колико електрона атом може да задржи?** Либ (1984): мање од $2Z + 1$. Да је прави максимум само око $Z + 1$ или $Z + 2$ (*хипотеза о јонизацији*) још увек је отворено питање — видети [страницу о атомима](qm_atoms_perturbation.html). У Lean-у: $N<2Z+1$ значи $N\le2Z$, па $Z=1$ допушта два електрона, а не три (`QMManyBody.lieb_bound`).
 
 ---
 
 ## 🎱 9. Канали расејања и асимптотска потпуност (§13.8)
 
 ### А. Канали
-За разлику од расејања једног тела, стање система многих тела може да оде у многе различите **канале**: канал $(a, m)$ је распад $a$ заједно са везаним стањем $\psi^{a,m}$ унутрашњег хамилтонијана $H^a$ (енергије $E^{a,m}$). У њему су фрагменти везани, а њихови центри масе се крећу слободно:
+За разлику од расејања једног тела, стање система многих тела може да оде у многе различите **канале**: канал $(a, m)$ је распад $a$ заједно са везаним стањем $\psi^{a,m}$ унутрашњег хамилтонијана $H^a$ (енергије $E^{a,m}$). У њему су фрагменти везани, а њихови центри масе се крећу слободно: Lean проверава да енергије $E+\frac{k^2}{2m}$ таквог канала, унутрашња енергија плус кинетичка енергија слободног кретања, попуњавају тачно $[E,\infty)$ (`QMManyBody.channel_spectrum`).
 
 $$\mathcal{H}_{a,m} = \psi^{a,m} \otimes L^2(X_a), \qquad H_{a,m} = E^{a,m} + T_a$$
 
@@ -642,7 +642,7 @@ $$\mathcal{H}_{a,m} = \psi^{a,m} \otimes L^2(X_a), \qquad H_{a,m} = E^{a,m} + T_
 
 $$\Omega^+_{a,m} = \operatorname*{s-lim}_{t \to \infty} e^{iHt/\hbar}\,e^{-iH_{a,m}t/\hbar}$$
 
-Ако $\Omega^+_{a,m}$ постоји, стање $\psi = \Omega^+_{a,m}(\psi^{a,m} \otimes f)$ се за велико $t$ понаша тачно као везани фрагменти који се слободно разлећу: $e^{-iHt/\hbar}\psi - e^{-iH_{a,m}t/\hbar}(\psi^{a,m} \otimes f) \to 0$. Различити канали дају **ортогоналне** скупове одлазних стања.
+Ако $\Omega^+_{a,m}$ постоји, стање $\psi = \Omega^+_{a,m}(\psi^{a,m} \otimes f)$ се за велико $t$ понаша тачно као везани фрагменти који се слободно разлећу: $e^{-iHt/\hbar}\psi - e^{-iH_{a,m}t/\hbar}(\psi^{a,m} \otimes f) \to 0$. Различити канали дају **ортогоналне** скупове одлазних стања. Lean проверава две последице дефиниције за непрекидна линеарна пресликавања на нормираном простору: ако је $A(s+t)=A(s)A(t)$, $B(s+t)=B(t)B(s)$ и $A(t)B(t)v\to\Omega v$ за свако $v$, онда је $A(s)\,\Omega\,B(s)=\Omega$, својство преплитања (`QMManyBody.wave_operator_intertwines`); а јаки лимес пресликавања која чувају норму чува норму (`QMManyBody.strong_limit_isometry`). Постојање лимеса није формализовано.
 
 ### В. Асимптотска потпуност
 Претпоставимо да потенцијали између кластера опадају као
@@ -653,7 +653,7 @@ $$\lvert \partial^\alpha I_a(x) \rvert \le C\,\lvert x\rvert_a^{-\mu - \lvert\al
 
 $$L^2(X) = \bigoplus_{(a, m)} \operatorname{Ran}\Omega^+_{a,m}$$
 
-Речима: **свако стање на крају постаје суперпозиција везаних стања и везаних фрагмената који се разлећу** — ништа друго не може да се догоди. (Везана стања самог $H$ чине канал са $\#(a) = 1$.) Доказали су Сигал и Софер (1987), а касније доказе дали су Граф и други. За силе **дугог домета** ($\mu \le 1$, нпр. Кулонова сила између наелектрисаних фрагмената) слободно кретање у каналу мора се кориговати споро променљивом фазом, јер фрагменти никада нису заиста слободни; уз ту модификацију потпуност је доказана за $\mu$ које није сувише мало.
+Речима: **свако стање на крају постаје суперпозиција везаних стања и везаних фрагмената који се разлећу** — ништа друго не може да се догоди. (Везана стања самог $H$ чине канал са $\#(a) = 1$.) Доказали су Сигал и Софер (1987), а касније доказе дали су Граф и други. За силе **дугог домета** ($\mu \le 1$, нпр. Кулонова сила између наелектрисаних фрагмената) слободно кретање у каналу мора се кориговати споро променљивом фазом, јер фрагменти никада нису заиста слободни; уз ту модификацију потпуност је доказана за $\mu$ које није сувише мало. Граница $\mu=1$ је место где један интеграл престаје да конвергира: Lean потврђује да је $t^{-\mu}$ интеграбилна на $(1,\infty)$ тачно кад је $\mu>1$, уз $\int_1^\infty t^{-\mu}\,dt=\frac{1}{\mu-1}$ (`QMManyBody.cook_integrability`, из теорема Mathlib-а); сама асимптотска комплетност није формализована.
 
 > 🔗 **Додирне тачке са математиком**: спектрална теорија самоадјунгованих оператора, геометрија распореда потпростора, разлагања јединице, варијационе методе, јаки операторски лимеси, оцене пропагације.
 
@@ -676,7 +676,7 @@ $$L^2(X) = \bigoplus_{(a, m)} \operatorname{Ran}\Omega^+_{a,m}$$
 
 ## 🧪 11. Проверите разумевање
 
-* Зашто $H_n$ (пре уклањања центра масе) уопште нема сопствених вредности? — *Зато што је $H_n = H \otimes 1 + 1 \otimes T_{\text{CM}}$, а слободни оператор центра масе $T_{\text{CM}}$ нема сопствених вредности (равни таласи нису нормирљиви), па их нема ни $H_n$.*
+* Зашто $H_n$ (пре уклањања центра масе) уопште нема сопствених вредности? — *Зато што је $H_n = H \otimes 1 + 1 \otimes T_{\text{CM}}$, а слободни оператор центра масе $T_{\text{CM}}$ нема сопствених вредности (равни таласи нису нормирљиви), па их нема ни $H_n$.* Lean проверава напомену у загради: $\lvert e^{ikx}\rvert^2=1$ није интеграбилна на правој (`QMManyBody.plane_wave_not_normalizable`).
 * Колико је $\Sigma$ за атом водоника са бесконачно тешким протоном? — *Једини распад је „електрон далеко“, па је $\Sigma = 0$.*
 * Зашто потенцијал не опада у свим правцима конфигурационог простора? — *Дуж равни судара $x_i = x_j$ пар $(ij)$ остаје заједно и $V_{ij}(0)$ не нестаје.*
 * Који члан у IMS формули плаћа „лепљење“ области? — *$-\frac{\hbar^2}{2}\sum_a \lvert\nabla j_a\rvert^2 = O(\lvert x\rvert^{-2})$, који нестаје у бесконачности.*

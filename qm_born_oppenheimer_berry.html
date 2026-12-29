@@ -96,7 +96,7 @@ Everything is controlled by
 
 $$\kappa := \frac{1}{\min_j m_j}, \qquad \kappa \approx \frac{1}{1836} \ \text{(hydrogen)} \quad\text{down to}\quad \kappa \approx \frac{1}{367\,000} \ \text{(heavy nuclei)}$$
 
-> 💡 **Intuition**: [Lesson](many_particle_born_oppenheimer.html) used $\varepsilon = (m_e/M)^{1/4}$, the parameter of the original 1927 paper; here $\kappa = m_e/M = \varepsilon^4$. Both say the same thing: nuclear kinetic energy carries a tiny prefactor.
+> 💡 **Intuition**: [Lesson](many_particle_born_oppenheimer.html) used $\varepsilon = (m_e/M)^{1/4}$, the parameter of the original 1927 paper; here $\kappa = m_e/M = \varepsilon^4$. Both say the same thing: nuclear kinetic energy carries a tiny prefactor. Lean brackets the two values: $\kappa = 1/1836$ gives $0.1527 < \varepsilon < 0.1528$ and $\kappa = 1/367000$ gives $0.0406 < \varepsilon < 0.0407$ (`QMAdiabatic.kappa_range`, with $(\kappa^{1/4})^4 = \kappa$ as `QMAdiabatic.kappa_eq_eps_pow`).
 
 ---
 
@@ -111,9 +111,9 @@ $$F_P(H - \lambda) = \Big( P(H-\lambda)P - PH\bar P \,\big(\bar P (H - \lambda)\
 
 $$\lambda \in \sigma_d(H) \iff 0 \in \sigma_d\big(F_P(H - \lambda)\big)$$
 
-and eigenvectors correspond via $\varphi = P\psi$. Nothing is lost — the price is that the reduced problem depends on $\lambda$ (it is non-linear).
+and eigenvectors correspond via $\varphi = P\psi$. Nothing is lost — the price is that the reduced problem depends on $\lambda$ (it is non-linear). For block matrices of any finite size, with the block $\bar P(H-\lambda)\bar P$ invertible, Lean proves both statements: the equivalence (`QMPerturbation.feshbach_isospectral`) and the rebuilding of the eigenvector from $\varphi$ (`QMPerturbation.feshbach_kernel`).
 
-> 💡 **Worked example (2×2)**: for $H = \begin{pmatrix} 0 & 1 \\ 1 & 10 \end{pmatrix}$ and $P$ = projection on the first coordinate, $F_P(H-\lambda) = -\lambda - \frac{1}{10 - \lambda}$. Setting it to zero gives the exact eigenvalue $\lambda = 5 - \sqrt{26} \approx -0.0990$; replacing $\lambda$ by $0$ in the denominator gives the second-order estimate $-0.1$. That is the Schur complement from linear algebra — and the entire logic of this section.
+> 💡 **Worked example (2×2)**: for $H = \begin{pmatrix} 0 & 1 \\ 1 & 10 \end{pmatrix}$ and $P$ = projection on the first coordinate, $F_P(H-\lambda) = -\lambda - \frac{1}{10 - \lambda}$. Setting it to zero gives the exact eigenvalue $\lambda = 5 - \sqrt{26} \approx -0.0990$; replacing $\lambda$ by $0$ in the denominator gives the second-order estimate $-0.1$. That is the Schur complement from linear algebra — and the entire logic of this section. Lean checks every number of this example: the formula for $F_P(H-\lambda)$ when $\lambda \ne 10$ (`QMAdiabatic.fs_example`), the root $5 - \sqrt{26}$ with $-0.09902 < 5 - \sqrt{26} < -0.09901$ (`QMAdiabatic.fs_example_root`), that it is an eigenvalue of $H$ with the eigenvector $(1, -1/(10-\lambda))$ (`QMAdiabatic.fs_example_eigen`), and that the estimate $-0.1$ misses it by less than $0.001$ (`QMAdiabatic.fs_example_second_order`).
 
 ### B. The Born–Oppenheimer Projection
 Project onto "electrons in their ground state, nuclei arbitrary":
@@ -126,21 +126,21 @@ $$P = \int^{\oplus} P(y)\,dy, \qquad H_{\text{el}} = \int^{\oplus} H_{\text{el}}
 
 with $T_{\text{nucl}} = -\sum_j \frac{1}{2m_j}\Delta_{y_j}$.
 
-> 🔧 **Projecting out (§12.7)**: if $P = |\varphi\rangle\langle\varphi| \otimes 1$ on $\mathcal{H}_1 \otimes \mathcal{H}_2$, then $PAP = |\varphi\rangle\langle\varphi| \otimes A_2$ with the "partial expectation" $A_2 = \langle \varphi, A\varphi \rangle_{\mathcal{H}_1}$, an operator on $\mathcal{H}_2$. The effective nuclear Hamiltonian is exactly such a partial expectation of $H_{\text{mol}}$ in the electronic state.
+> 🔧 **Projecting out (§12.7)**: if $P = |\varphi\rangle\langle\varphi| \otimes 1$ on $\mathcal{H}_1 \otimes \mathcal{H}_2$, then $PAP = |\varphi\rangle\langle\varphi| \otimes A_2$ with the "partial expectation" $A_2 = \langle \varphi, A\varphi \rangle_{\mathcal{H}_1}$, an operator on $\mathcal{H}_2$. The effective nuclear Hamiltonian is exactly such a partial expectation of $H_{\text{mol}}$ in the electronic state. For matrices on a product of two finite index sets Lean proves the identity $PAP = |\varphi\rangle\langle\varphi| \otimes A_2$ entry by entry, with $A_2$ the matrix of the partial expectation (`QMAdiabatic.partial_expectation`).
 
 ### C. Checking the Hypotheses: The Spectral Gap
 Let $E'(y)$ be the first excited electronic energy, with $E'(y) > E(y)$, and $\lambda_* = \min_y E(y)$. Since $T_{\text{nucl}} \ge 0$,
 
 $$\bar P H_{\text{mol}} \bar P \;\ge\; \int^{\oplus} E'(y)\,\bar P(y)\,dy \;>\; \lambda_* \bar P$$
 
-so $\bar P(H_{\text{mol}} - \lambda)\bar P$ is invertible for $\lambda$ near the bottom $\lambda_*$. The off-diagonal coupling reduces to $P H_{\text{mol}} \bar P = P\,T_{\text{nucl}}\bar P = [P, T_{\text{nucl}}]\bar P$ — the nuclear kinetic energy "differentiating the electronic state". (For technical smoothness the book smears the nuclear charges, which makes $y \mapsto \psi_y$ differentiable.)
+so $\bar P(H_{\text{mol}} - \lambda)\bar P$ is invertible for $\lambda$ near the bottom $\lambda_*$. The off-diagonal coupling reduces to $P H_{\text{mol}} \bar P = P\,T_{\text{nucl}}\bar P = [P, T_{\text{nucl}}]\bar P$ — the nuclear kinetic energy "differentiating the electronic state". (For technical smoothness the book smears the nuclear charges, which makes $y \mapsto \psi_y$ differentiable.) Lean checks the two algebraic steps: in any ring, a projection $P$ that commutes with $H_{\text{el}}$ gives $P(H_{\text{el}} + T_{\text{nucl}})\bar P = P\,T_{\text{nucl}}\bar P = [P, T_{\text{nucl}}]\bar P$ (`QMAdiabatic.coupling_commutator`), and a real symmetric matrix $D$ bounded below by $\lambda_1 > \lambda$ has $D - \lambda$ invertible (`QMPerturbation.gap_invertible`).
 
 ### D. The Main Theorem (G&S Thm 12.1)
 Assume the electronic ground state is non-degenerate and separated by a gap. Then, **up to an error $O(\kappa^2)$**, the ground-state energy $E_0$ of the molecule is the ground-state energy of
 
 $$H_{\text{eff}} = -\sum_{j=1}^{M} \frac{1}{2m_j}\Delta_{y_j} + E(y) + v(y), \qquad v(y) = \sum_{j=1}^{M} \frac{1}{2m_j}\int \lvert \nabla_{y_j}\psi_y(x) \rvert^2\,dx = O(\kappa)$$
 
-(for real $\psi_y$). Precisely: $E_0$ is the ground-state energy of $H_{\text{nucl}} + v + w(E_0)$, where $w = O(\kappa^2)$ is the Schur-complement term — a non-local, second-order integro-differential operator.
+(for real $\psi_y$). Precisely: $E_0$ is the ground-state energy of $H_{\text{nucl}} + v + w(E_0)$, where $w = O(\kappa^2)$ is the Schur-complement term — a non-local, second-order integro-differential operator. Lean does not reach this theorem, since Mathlib has no Schrödinger operators; it checks the three orders in the one case where everything is explicit, the hydrogen atom with a nucleus of finite mass and $x = m/M$: the exact energy $-\frac{1}{2(1+x)}$ minus the clamped value $-\frac{1}{2}$ and the diagonal term $\frac{x}{2}$ lies between $-\frac{x^2}{2}$ and $0$ (`Molecule.hydrogen_bo_bound`).
 
 > 📌 **Parameter Index**:
 > * $E(y)$: potential energy surface (order $1$)
@@ -148,14 +148,14 @@ $$H_{\text{eff}} = -\sum_{j=1}^{M} \frac{1}{2m_j}\Delta_{y_j} + E(y) + v(y), \qq
 > * $w(\lambda)$: coupling through excited electronic states, $\approx$ "coupling² / gap" (order $\kappa^2$)
 
 ### E. What [Lesson](many_particle_born_oppenheimer.html) Dropped — and Why It Was (Almost) Fine
-[Lesson](many_particle_born_oppenheimer.html) neglected all non-adiabatic couplings $\Lambda_{kj}$. The theorem refines this: for a real ground state, $\langle \phi_0, \nabla_R \phi_0\rangle = 0$ and the diagonal term $\Lambda_{00}$ equals **exactly** $v$ — it must be **kept** at order $\kappa$. The off-diagonal couplings to excited states only enter through $w$, at order $\kappa^2$. In quantum chemistry $v$ is known as the *diagonal Born–Oppenheimer correction*.
+[Lesson](many_particle_born_oppenheimer.html) neglected all non-adiabatic couplings $\Lambda_{kj}$. The theorem refines this: for a real ground state, $\langle \phi_0, \nabla_R \phi_0\rangle = 0$ and the diagonal term $\Lambda_{00}$ equals **exactly** $v$ — it must be **kept** at order $\kappa$. The off-diagonal couplings to excited states only enter through $w$, at order $\kappa^2$. In quantum chemistry $v$ is known as the *diagonal Born–Oppenheimer correction*. The first fact is a theorem of Lean for every differentiable path of unit vectors in a real inner product space: $\langle \psi, \psi' \rangle = 0$ (`QMAdiabatic.real_state_no_connection`).
 
 ### F. Beyond Born–Oppenheimer: All Orders
 Define $H_{\text{nucl}}(\lambda) := F_P(H_{\text{mol}} - \lambda) + \lambda P$. Then $\lambda \in \sigma_d(H_{\text{mol}}) \iff \lambda \in \sigma_d(H_{\text{nucl}}(\lambda))$ **exactly**, and
 
 $$H_{\text{nucl}}(\lambda) = -\sum_{j=1}^{M} \frac{1}{2m_j}\Delta_{y_j} + E_\kappa(y, \lambda), \qquad E_\kappa(y, \lambda) = E(y) + v(y) + O(\kappa^2)$$
 
-can be expanded to any order in $\kappa$. The catch: beyond second order $E_\kappa$ is no longer a function of $y$ but a non-local operator — "potential energy surfaces" are themselves an approximation.
+can be expanded to any order in $\kappa$. The catch: beyond second order $E_\kappa$ is no longer a function of $y$ but a non-local operator — "potential energy surfaces" are themselves an approximation. The exact statement is proved in Lean for block matrices with the blocks $A$, $B$, $C$, $D$ and $D - \lambda$ invertible: $\lambda$ is an eigenvalue of $H$ exactly when it is an eigenvalue of $A - B(D-\lambda)^{-1}C$ (`QMAdiabatic.nuclear_isospectral`).
 
 ---
 
@@ -168,7 +168,7 @@ $$H_{\text{eff}} = -\sum_{j=1}^{M} \frac{1}{2m_j}\big(\nabla_{y_j} - iA_j(y)\big
 
 $$A_j(y) = i\,\langle \psi_y, \nabla_{y_j}\psi_y \rangle_x, \qquad \tilde v(y) = \sum_{j=1}^{M} \frac{1}{2m_j}\big\lVert [P, \nabla_{y_j}]\,\psi_y \big\rVert^2$$
 
-This is the Hamiltonian of charged particles in a **magnetic vector potential** $A$ — but the "magnetic field" is created by the electrons' response, not by any external magnet. $A_j$ is real: differentiating $\langle\psi_y, \psi_y\rangle = 1$ gives $\operatorname{Re}\langle \psi_y, \nabla\psi_y\rangle = 0$.
+This is the Hamiltonian of charged particles in a **magnetic vector potential** $A$ — but the "magnetic field" is created by the electrons' response, not by any external magnet. $A_j$ is real: differentiating $\langle\psi_y, \psi_y\rangle = 1$ gives $\operatorname{Re}\langle \psi_y, \nabla\psi_y\rangle = 0$. Lean proves both steps for a differentiable path of unit vectors in a complex inner product space: $\operatorname{Re}\langle\psi, \psi'\rangle = 0$ (`QMAdiabatic.connection_real`), and the derivative of $f\psi$ projected back on $\psi$ is $f' - iAf$ with $A = i\langle\psi, \psi'\rangle$, the covariant derivative in one parameter (`QMAdiabatic.covariant_derivative`).
 
 > ⚠️ **Common confusion**: $\nabla_y$ differentiates the electronic state with respect to the **nuclear** positions; the inner product $\langle\cdot,\cdot\rangle_x$ integrates over the **electronic** positions. Nothing here is a derivative in $x$.
 
@@ -177,14 +177,14 @@ $\psi_y$ is only defined up to a phase. Changing it, $\psi_y \mapsto e^{-i\chi(y
 
 $$A \mapsto A + \nabla\chi$$
 
-— exactly a gauge transformation of electromagnetism. The effective equation is invariant under it, as it must be.
+— exactly a gauge transformation of electromagnetism. The effective equation is invariant under it, as it must be. Along a path Lean checks the rule: the state $e^{-i\chi}\psi$ has the potential $A + \chi'$ (`QMAdiabatic.gauge_shift`) and $(e^{i\chi}f)(e^{-i\chi}\psi) = f\psi$ (`QMAdiabatic.bo_state_gauge`); that $d\chi$ has no curvature, for a twice continuously differentiable $\chi$ on the plane, is `Bundles.gauge_invariance`.
 
 ### C. Degenerate Levels: Non-Abelian (Yang–Mills) Fields
 If $E(y)$ is $k$-fold degenerate, $A$ becomes a $k \times k$ Hermitian matrix of 1-forms, $A_{ab} = i\langle \psi_a, d\psi_b \rangle$, and a change of orthonormal basis $g(y) \in U(k)$ acts as
 
 $$A \mapsto g A g^{-1} - i\,(dg)\,g^{-1}$$
 
-so $A$ is a **$U(k)$ Yang–Mills gauge field** (a connection) — the structure of the Standard Model, appearing spontaneously in molecular physics.
+so $A$ is a **$U(k)$ Yang–Mills gauge field** (a connection) — the structure of the Standard Model, appearing spontaneously in molecular physics. Lean checks the algebra for a frame $\Psi$ of $k$ orthonormal columns: the matrix $A = i\Psi^*\Psi'$ is Hermitian (`QMAdiabatic.connection_hermitian`), and the change of basis $\Psi \mapsto \Psi g^*$ turns it into $gAg^* - ig'g^*$ (`QMAdiabatic.yang_mills_gauge`).
 
 ---
 
@@ -206,7 +206,7 @@ The Legendre transform ($p = \dot y + A$; see [lesson](hamiltonian_quantum_trans
 
 $$\ddot y = -\nabla E(y) + \dot y \times B(y), \qquad B = \nabla \times A$$
 
-A **Lorentz-type force** acts on the nuclei. The term $\dot y \cdot A$ contributes to the action $\int \dot y \cdot A\,dt = \oint A$ along a closed path — the geometric phase $e^{i\gamma}$ in Feynman's path integral.
+A **Lorentz-type force** acts on the nuclei. The term $\dot y \cdot A$ contributes to the action $\int \dot y \cdot A\,dt = \oint A$ along a closed path — the geometric phase $e^{i\gamma}$ in Feynman's path integral. Lean checks the Legendre transformation, $p = v + A$ in one coordinate (`QMAdiabatic.legendre_momentum`) and $p \cdot v - L = \frac{1}{2}\lvert p - A \rvert^2 + E$ (`QMAdiabatic.legendre_magnetic`), and the force: with $J_{ij} = \partial_j A_i$ one has $(J^{T} - J)v = v \times B$ (`QMAdiabatic.lorentz_curl`), so that the Euler–Lagrange equation along a path is $\ddot y = -\nabla E + \dot y \times B$ (`QMAdiabatic.lorentz_force`).
 
 ---
 
@@ -254,17 +254,17 @@ generates a propagator $U^A_\varepsilon(s, r)$ with the exact **intertwining pro
 $$U_\varepsilon(s)\,P_0 = U^A_\varepsilon(s)\,P_0 + O(\varepsilon^k)$$
 
 ### D. Methods & Proof Ideas (§12.8)
-1. **Algebra of a moving projection**: differentiating $P_s^2 = P_s$ gives $\dot P P + P\dot P = \dot P$, hence $P\dot P P = 0$ — the velocity of a projection is purely **off-diagonal**. This is why $i[\dot P, P]$ moves states *between* the subspaces and is self-adjoint.
+1. **Algebra of a moving projection**: differentiating $P_s^2 = P_s$ gives $\dot P P + P\dot P = \dot P$, hence $P\dot P P = 0$ — the velocity of a projection is purely **off-diagonal**. This is why $i[\dot P, P]$ moves states *between* the subspaces and is self-adjoint. In any ring Lean proves $P\dot P P = 0$ (`HyperbolicQuantum.proj_deriv_offdiag`) and that $[\dot P, P]$ has no diagonal blocks, $P[\dot P, P]P = 0 = \bar P[\dot P, P]\bar P$ (`QMAdiabatic.kato_offdiagonal`); for self-adjoint $P$ and $\dot P$ in a star algebra, $i[\dot P, P]$ is self-adjoint (`QMAdiabatic.kato_generator_selfadjoint`).
 2. **Feshbach splitting in time**: apply $P_s$ and $\bar P_s$ to the equation $i\varepsilon\partial_s U = H_s U$ and get two coupled equations.
-3. **Duhamel's formula**: write the $P_s$-part as "adiabatic evolution + integral of a source term", the quantum analogue of variation of constants for ODEs.
+3. **Duhamel's formula**: write the $P_s$-part as "adiabatic evolution + integral of a source term", the quantum analogue of variation of constants for ODEs. For the adiabatic evolution Lean proves Proposition 12.12 in a normed algebra: if $[G, P] = \dot P$ (true for $G = H + [\dot P, P]$ with $H$ commuting with $P$, `QMAdiabatic.kato_generator_commutator`), $U' = GU$, $U(0) = 1$, and $V = U^{-1}$ satisfies $V' = -VG$, then $P_s U(s) = U(s) P_0$ (`QMAdiabatic.kato_intertwining`).
 4. **Integration by parts gains a factor $\varepsilon$**: the source term oscillates like $e^{i(\text{energy difference}) s/\varepsilon}$. Just as
 
 $$\int_0^1 e^{is/\varepsilon} g(s)\,ds = -i\varepsilon\Big[e^{is/\varepsilon} g(s)\Big]_0^1 + i\varepsilon \int_0^1 e^{is/\varepsilon} g'(s)\,ds = O(\varepsilon)$$
 
-each integration by parts produces one more power of $\varepsilon$ — provided the resolvent $(\bar H_s - E_s)^{-1}$ stays bounded. **That is where the gap is used.**
+each integration by parts produces one more power of $\varepsilon$ — provided the resolvent $(\bar H_s - E_s)^{-1}$ stays bounded. **That is where the gap is used.** Lean proves the displayed identity for every $g$ with a continuous derivative (`QMAdiabatic.oscillatory_by_parts`) and the bound it gives, $\big\lvert\int_0^1 e^{is/\varepsilon} g(s)\,ds\big\rvert \le \varepsilon\,(\lvert g(1)\rvert + \lvert g(0)\rvert + C)$ when $\lvert g'\rvert \le C$ (`QMAdiabatic.oscillatory_bound`).
 
 ### E. Fine Print: Coulomb Singularities (Remark 12.13)
-With point nuclei, $y \mapsto H_{\text{el}}(y)$ is only Hölder continuous, so the theorem holds only "for $k < 1$". Smearing the nuclear charges (form factors) restores smoothness and the full statement. When the gap closes, integration by parts stops working and the system can jump between levels (Landau–Zener transitions) — the mechanism behind ultrafast photochemistry.
+With point nuclei, $y \mapsto H_{\text{el}}(y)$ is only Hölder continuous, so the theorem holds only "for $k < 1$". Smearing the nuclear charges (form factors) restores smoothness and the full statement. When the gap closes, integration by parts stops working and the system can jump between levels (Landau–Zener transitions) — the mechanism behind ultrafast photochemistry. The smallest model of an almost closed gap is checked in Lean: the matrix with rows $(t, \delta)$, $(\delta, -t)$ has the square $(t^2 + \delta^2)\cdot 1$, so its levels $\pm\sqrt{t^2 + \delta^2}$ stay $2\lvert\delta\rvert$ apart or more, with equality only at $t = 0$ (`QMAdiabatic.avoided_crossing`).
 
 > 🔗 **Math touch-points**: ODEs in Banach spaces (propagators), perturbation theory of projections, oscillatory integrals, regularity of operator families.
 
@@ -277,7 +277,7 @@ Removing the dynamical phase from the adiabatic limit leaves a phase $\gamma_s$ 
 
 $$\partial_s \gamma_s = i\,\langle \phi_s, \dot\phi_s \rangle$$
 
-It compensates the arbitrary phase choice of $\phi_s$ so that the actual state is **parallel-transported**: $\langle \Psi_s, \dot\Psi_s\rangle = 0$, "no motion along itself".
+It compensates the arbitrary phase choice of $\phi_s$ so that the actual state is **parallel-transported**: $\langle \Psi_s, \dot\Psi_s\rangle = 0$, "no motion along itself". Lean checks this step for a differentiable path of unit vectors: if $\gamma' = i\langle\phi, \phi'\rangle$, then $\Psi = e^{i\gamma}\phi$ satisfies $\langle\Psi, \Psi'\rangle = 0$ (`QMAdiabatic.parallel_transport_phase`).
 
 ### B. Berry Connection and Berry Curvature
 Let the Hamiltonian depend on parameters $y$ in a space $Y$ (nuclear positions, magnetic-field directions, magnetic fluxes…) and drive $y$ slowly around a closed loop $C$. Then the state returns to itself multiplied by $e^{i\gamma_C}$ with
@@ -288,9 +288,9 @@ $$\gamma_C = \oint_C \mathcal{A}, \qquad \mathcal{A} = i\,\langle \phi(y), d\phi
 > * $\mathcal{A}$: **Berry connection**, a real 1-form on $Y$ (the gauge field of §4)
 > * $\mathcal{F} = d\mathcal{A}$: **Berry curvature**, a 2-form (the "magnetic field" in parameter space)
 > * $\gamma_C$: **Berry phase** = holonomy of the connection around $C$
-> * $S$: any surface spanning the loop (Stokes' theorem, [RP](manifolds_differential_forms.html#rp-stokes))
+> * $S$: any surface spanning the loop (Stokes' theorem, [RP](manifolds_differential_forms.html#rp-stokes)) Lean checks it on the cap of colatitude $\theta$ in the spin example of §7.C (`QMAdiabatic.berry_stokes_cap`).
 
-Geometrically, the eigenspaces $F_y = \operatorname{Null}(H(y) - E(y))$ form a **line bundle** over $Y$; $\mathcal{A}$ is a connection on it and the adiabatic propagator is its **parallel transport**, so that $\gamma_C = \iint_S\mathcal{F}$ is the twin of [RP](mirrors_transport_lie_riemann.html#rp-holonomy-curvature): holonomy is the enclosed curvature. In the language of bundles it is [RP](bundles_connection.html#rp-small-loop): the Berry curvature is the curvature of this connection. The covariant derivative is "differentiate, then project back onto the fiber": $\nabla\sigma = P(y)\,d\sigma$ — exactly how the Levi-Civita connection of a surface in $\mathbb{R}^3$ arises by projecting derivatives onto the tangent plane (see [Gauss–Bonnet](gauss_bonnet.html)). Under $\phi \mapsto e^{-i\chi}\phi$, $\gamma_C$ shifts by $\oint d\chi \in 2\pi\mathbb{Z}$, so $e^{i\gamma_C}$ is gauge-invariant and **measurable** by interference.
+Geometrically, the eigenspaces $F_y = \operatorname{Null}(H(y) - E(y))$ form a **line bundle** over $Y$; $\mathcal{A}$ is a connection on it and the adiabatic propagator is its **parallel transport**, so that $\gamma_C = \iint_S\mathcal{F}$ is the twin of [RP](mirrors_transport_lie_riemann.html#rp-holonomy-curvature): holonomy is the enclosed curvature. In the language of bundles it is [RP](bundles_connection.html#rp-small-loop): the Berry curvature is the curvature of this connection. The covariant derivative is "differentiate, then project back onto the fiber": $\nabla\sigma = P(y)\,d\sigma$ — exactly how the Levi-Civita connection of a surface in $\mathbb{R}^3$ arises by projecting derivatives onto the tangent plane (see [Gauss–Bonnet](gauss_bonnet.html)). Under $\phi \mapsto e^{-i\chi}\phi$, $\gamma_C$ shifts by $\oint d\chi \in 2\pi\mathbb{Z}$, so $e^{i\gamma_C}$ is gauge-invariant and **measurable** by interference. Lean checks that a shift of the phase by $\chi(1) - \chi(0) = 2\pi n$ leaves $e^{i\gamma}$ unchanged (`QMAdiabatic.phase_gauge_invariant`), and the discrete form of the statement: the product of overlaps $\langle a, b\rangle\langle b, c\rangle\langle c, a\rangle$ of three states does not change when each is multiplied by its own phase factor (`QMAdiabatic.bargmann_gauge`), and for the spin states along the axes $z$, $x$, $y$ it is a positive multiple of $e^{i\pi/4}$, with $\frac{\pi}{4}$ one half of the solid angle $\frac{\pi}{2}$ of the octant (`QMAdiabatic.pancharatnam_octant`).
 
 ### C. Worked Example: Spin-½ in a Rotating Magnetic Field
 Let $H(\mathbf{n}) = -\mathbf{n}\cdot\boldsymbol{\sigma}$ with $\mathbf{n}$ a unit vector (the field direction) and $\boldsymbol{\sigma}$ the Pauli matrices. The eigenvalues are $\pm 1$ — the gap $2$ never closes on the sphere $Y = S^2$. Carry $\mathbf{n}$ slowly around a loop $C$ enclosing the solid angle $\Omega(C)$. The ground state (spin along $\mathbf{n}$) acquires
@@ -334,26 +334,26 @@ $$\gamma_C = -\frac{1}{2}\,\Omega(C)$$
 </svg>
 </div>
 
-The Berry curvature is $-\frac{1}{2}$ times the area form of the unit sphere — a "magnetic monopole" of strength $\frac{1}{2}$ sitting at $\mathbf{B} = 0$, the point where the two levels would touch. Compare with [Gauss–Bonnet](gauss_bonnet.html): parallel transport of a tangent vector around $C$ on the unit sphere rotates it by the enclosed area $\iint K\,dA = \Omega(C)$. The spin-½ Berry phase is **minus one half** of that classical holonomy. A loop around the equator ($\Omega = 2\pi$) gives $e^{i\gamma} = -1$: the familiar sign flip of a spinor under a full rotation, appearing here as geometry.
+The Berry curvature is $-\frac{1}{2}$ times the area form of the unit sphere — a "magnetic monopole" of strength $\frac{1}{2}$ sitting at $\mathbf{B} = 0$, the point where the two levels would touch. Compare with [Gauss–Bonnet](gauss_bonnet.html): parallel transport of a tangent vector around $C$ on the unit sphere rotates it by the enclosed area $\iint K\,dA = \Omega(C)$. The spin-½ Berry phase is **minus one half** of that classical holonomy. A loop around the equator ($\Omega = 2\pi$) gives $e^{i\gamma} = -1$: the familiar sign flip of a spinor under a full rotation, appearing here as geometry. Lean computes the example in the gauge $\psi = (\cos\frac{\theta}{2},\, e^{i\varphi}\sin\frac{\theta}{2})$, with $\mathbf{n}$ of colatitude $\theta$ and longitude $\varphi$: $(\mathbf{n}\cdot\boldsymbol{\sigma})^2 = 1$, $(\mathbf{n}\cdot\boldsymbol{\sigma})\psi = \psi$, the orthogonal state has the eigenvalue $-1$, and $|\psi\rangle\langle\psi| = \frac{1}{2}(1 + \mathbf{n}\cdot\boldsymbol{\sigma})$ (`QMAdiabatic.spin_hamiltonian`, `QMAdiabatic.spin_hamiltonian_sq`, `QMAdiabatic.spin_up_eigen`, `QMAdiabatic.spin_down_eigen`, `QMAdiabatic.spin_projection`). From the derivatives of $\psi$ (`QMAdiabatic.hasDerivAt_spinUp`) it gets $\mathcal{A}_\varphi = -\frac{1}{2}(1 - \cos\theta)$, $\mathcal{A}_\theta = 0$ (`QMAdiabatic.berry_connection`), the curvature $-\frac{1}{2}\sin\theta$ (`QMAdiabatic.berry_curvature`), and around the latitude of colatitude $\theta$ the phase $-\pi(1 - \cos\theta)$, minus one half of the solid angle of the cap (`QMAdiabatic.berry_phase_latitude`).
 
 ### D. Chern Numbers and the Quantum Hall Effect
 If $S$ is a **closed** surface (no boundary), the total curvature is quantized:
 
 $$\iint_S \mathcal{F} = 2\pi\,c_1, \qquad c_1 \in \mathbb{Z} \ \text{(first Chern number)}$$
 
-— the bundle analogue of $\iint K\,dA = 2\pi\chi$ ([RP](gauss_bonnet.html#rp-gauss-bonnet-closed)). For the spin-½ bundle $c_1 = -1$; for the tangent bundle of the sphere, $c_1 = \chi(S^2) = 2$. In the **integer quantum Hall effect** the parameter space is a 2-torus (of magnetic fluxes through the holes of the sample, or of Bloch momenta), and the Hall conductance is $\sigma_H = \frac{e^2}{h}\,c_1$: a transport coefficient measured to about one part in a billion is a topological integer (TKNN 1982).
+— the bundle analogue of $\iint K\,dA = 2\pi\chi$ ([RP](gauss_bonnet.html#rp-gauss-bonnet-closed)). For the spin-½ bundle $c_1 = -1$; for the tangent bundle of the sphere, $c_1 = \chi(S^2) = 2$. In the **integer quantum Hall effect** the parameter space is a 2-torus (of magnetic fluxes through the holes of the sample, or of Bloch momenta), and the Hall conductance is $\sigma_H = \frac{e^2}{h}\,c_1$: a transport coefficient measured to about one part in a billion is a topological integer (TKNN 1982). Lean computes both numbers as integrals over the sphere: $\frac{1}{2\pi}\int_0^\pi\!\int_0^{2\pi}\big(-\frac{1}{2}\sin\theta\big)\,d\varphi\,d\theta = -1$ for the spin bundle (`QMAdiabatic.chern_spin`) and $\frac{1}{2\pi}\int_0^\pi\!\int_0^{2\pi}\sin\theta\,d\varphi\,d\theta = 2$ for the area form (`QMAdiabatic.chern_tangent`); that the flux of every line bundle is an integer multiple of $2\pi$ is not formalized.
 
-> ⚠️ **Note on normalization**: the book prints $4\pi c_1$ here; with $\mathcal{A} = i\langle\phi, d\phi\rangle$ the standard Chern–Weil normalization gives $2\pi c_1$, as the spin example confirms (total flux $-2\pi$, $c_1 = -1$).
+> ⚠️ **Note on normalization**: the book prints $4\pi c_1$ here; with $\mathcal{A} = i\langle\phi, d\phi\rangle$ the standard Chern–Weil normalization gives $2\pi c_1$, as the spin example confirms (total flux $-2\pi$, $c_1 = -1$). Lean also checks the count by two gauges: the state $e^{-i\varphi}\psi$, regular at the south pole, has $\mathcal{A}_\varphi = \frac{1}{2}(1 + \cos\theta)$, and the two connections differ by $d\varphi$, whose integral around a latitude is $2\pi$, one turn of the phase (`QMAdiabatic.berry_two_gauges`).
 
 ### E. Conical Intersections: Topology Without a Magnetic Field
-Without magnetic fields $\psi_y$ can be chosen **real**, and then $\mathcal{A} = 0$ locally — no curvature at all. Yet where two potential energy surfaces touch, which for real symmetric Hamiltonians happens on sets of codimension $2$ (a **conical intersection**), carrying the nuclei around the intersection flips the sign of $\psi_y$: holonomy $-1 = e^{i\pi}$. This is the molecular twin of the [Aharonov–Bohm effect](qm_spectrum_scattering.html) — a flat connection with non-trivial holonomy. Near the intersection the gap closes, the adiabatic theorem fails, and molecules can switch surfaces in femtoseconds (the first step of vision, the photo-isomerization of retinal, passes through a conical intersection).
+Without magnetic fields $\psi_y$ can be chosen **real**, and then $\mathcal{A} = 0$ locally — no curvature at all. Yet where two potential energy surfaces touch, which for real symmetric Hamiltonians happens on sets of codimension $2$ (a **conical intersection**), carrying the nuclei around the intersection flips the sign of $\psi_y$: holonomy $-1 = e^{i\pi}$. This is the molecular twin of the [Aharonov–Bohm effect](qm_spectrum_scattering.html) — a flat connection with non-trivial holonomy. Near the intersection the gap closes, the adiabatic theorem fails, and molecules can switch surfaces in femtoseconds (the first step of vision, the photo-isomerization of retinal, passes through a conical intersection). Lean checks the count of conditions: the levels of a real symmetric matrix with rows $(a, b)$, $(b, d)$ are $\frac{a+d}{2} \pm \frac{1}{2}\sqrt{(a-d)^2 + 4b^2}$ and touch exactly when $a = d$ and $b = 0$, two conditions (`QMAdiabatic.symmetric_gap`, `QMAdiabatic.crossing_codim_two`), while a Hermitian matrix needs three (`QMAdiabatic.crossing_codim_three`). For the model $H = x\sigma_x + y\sigma_z$ it proves $H^2 = (x^2 + y^2)\cdot 1$ and the eigenvalues $\pm\sqrt{x^2 + y^2}$ (`QMAdiabatic.cone_hamiltonian_sq`, `QMAdiabatic.cone_eigenvalues`), that in polar coordinates $H$ is $r$ times a mirror (`QMAdiabatic.cone_polar`), and that the real eigenvector $u = (\cos\frac{\theta}{2}, \sin\frac{\theta}{2})$ has $\langle u, u'\rangle = 0$ (`QMAdiabatic.cone_connection_zero`) and changes sign after one lap (`HyperbolicQuantum.longuetHiggins_sign`).
 
 ### F. Degenerate Levels: Wilson Loops
 For a $k$-fold degenerate level the holonomy is a unitary matrix, given by a **path-ordered exponential** (book eq. 12.64)
 
 $$U_C = \mathcal{P}\exp\Big(i\oint_C \mathcal{A}\Big) \in U(k)$$
 
-the **Wilson loop** of gauge theory (Wilczek–Zee 1984). Rotating a degenerate eigenspace this way is the idea behind *holonomic quantum computation*.
+the **Wilson loop** of gauge theory (Wilczek–Zee 1984). Rotating a degenerate eigenspace this way is the idea behind *holonomic quantum computation*. Lean checks the finite statement behind it: for a loop of three steps a change of basis at the corners conjugates the product by the matrix at the base point (`QMAdiabatic.wilson_triangle`, in any group), so the trace of the loop does not depend on the basis (`QMAdiabatic.wilson_trace`, Mathlib's theorem); the path-ordered exponential itself is not formalized.
 
 > 🔗 **Math touch-points**: vector bundles, connections and curvature, holonomy, Stokes' theorem, Chern–Weil theory, characteristic classes, Gauss–Bonnet.
 
@@ -369,7 +369,7 @@ The real part $g$ is the **Fubini–Study (quantum) metric** — a Riemannian me
 
 $$\tilde v(y) = \sum_{j=1}^{M} \frac{1}{2m_j}\,\operatorname{tr} g^{(j)}(y)$$
 
-where $g^{(j)}$ is the $3 \times 3$ block of $g$ for the coordinates of nucleus $j$. So the Born–Oppenheimer nuclei move in a **scalar potential** $E$, a **magnetic field** $\mathcal{F}$ and a **geometric potential** built from a **metric** — all manufactured by the electrons.
+where $g^{(j)}$ is the $3 \times 3$ block of $g$ for the coordinates of nucleus $j$. So the Born–Oppenheimer nuclei move in a **scalar potential** $E$, a **magnetic field** $\mathcal{F}$ and a **geometric potential** built from a **metric** — all manufactured by the electrons. In finite dimension Lean checks the definition and the two claims: $Q(u, v) = \langle u, v\rangle - \langle u, \psi\rangle\langle\psi, v\rangle$ equals $\langle u, (1-P)v\rangle$ and is Hermitian (`QMAdiabatic.qgt_projection`, `QMAdiabatic.qgt_hermitian`), $\dot P X = (1 - P)\dot X$ whenever $PX = X$ along a path (`QMAdiabatic.projection_commutator_derivative`), and $\lVert(1-P)u\rVert^2 = Q(u, u)$ for a unit vector $\psi$ (`QMAdiabatic.geometric_potential_norm`). For the qubit of §7.C it computes $Q_{\theta\theta} = \frac{1}{4}$, $Q_{\varphi\varphi} = \frac{1}{4}\sin^2\theta$, $Q_{\theta\varphi} = \frac{i}{4}\sin\theta$: the metric is one quarter of the round metric of the sphere, and $-2\operatorname{Im}Q_{\theta\varphi} = -\frac{1}{2}\sin\theta$ is the Berry curvature (`QMAdiabatic.qgt_spin`, `QMAdiabatic.qgt_spin_curvature`).
 
 ---
 
@@ -396,8 +396,8 @@ where $g^{(j)}$ is the $3 \times 3$ block of $g$ for the coordinates of nucleus 
 * What are the orders of the correction $v$ and of the error $w$ in Thm 12.1? — *$v = O(\kappa)$ must be kept; $w = O(\kappa^2)$ is the first thing neglected.*
 * Where exactly is the spectral gap used in the adiabatic theorem? — *To bound $(\bar H_s - E_s)^{-1}$, so that every integration by parts gains a factor $\varepsilon$.*
 * Why is $e^{i\gamma_C}$ meaningful while $\gamma_C$ alone is not? — *A gauge change shifts $\gamma_C$ by $\oint d\chi \in 2\pi\mathbb{Z}$.*
-* A spin-½ follows a field direction around the equator. What happens to its state? — *$\Omega = 2\pi$, so $\gamma = -\pi$ and the state returns multiplied by $-1$.*
-* If $\psi_y$ is real, can there still be a geometric phase? — *Yes: $\mathcal{A} = 0$ locally, but around a conical intersection the holonomy is $-1$.*
+* A spin-½ follows a field direction around the equator. What happens to its state? — *$\Omega = 2\pi$, so $\gamma = -\pi$ and the state returns multiplied by $-1$.* Lean checks the two numbers, $-\frac{1}{2}\cdot 2\pi(1 - \cos\frac{\pi}{2}) = -\pi$ and $e^{-i\pi} = -1$ (`QMAdiabatic.equator_phase`).
+* If $\psi_y$ is real, can there still be a geometric phase? — *Yes: $\mathcal{A} = 0$ locally, but around a conical intersection the holonomy is $-1$.* Lean follows Kato's transport around the cone: with $P(\theta) = \frac{1}{2}(1 + S(\theta))$ the generator $[P', P]$ is one half of the generator of rotations (`QMAdiabatic.cone_kato_generator`), the rotation $R$ by half the angle solves $U' = [P', P]U$ and intertwines, $R(\alpha)P(0) = P(2\alpha)R(\alpha)$ (`QMAdiabatic.cone_intertwining`), and after one lap it is the rotation by $\pi$, that is $-1$ (`QMAdiabatic.cone_kato_lap`).
 
 ---
 
@@ -507,7 +507,7 @@ $$H_{\text{nucl}} = -\sum_{j=1}^{M} \frac{1}{2m_j}\Delta_{y_j} + E(y)$$
 
 $$\kappa := \frac{1}{\min_j m_j}, \qquad \kappa \approx \frac{1}{1836} \ \text{(hydrogen)} \quad\text{down to}\quad \kappa \approx \frac{1}{367\,000} \ \text{(heavy nuclei)}$$
 
-> 💡 **Интуиција**: [Лекција](many_particle_born_oppenheimer.html) користила је $\varepsilon = (m_e/M)^{1/4}$, параметар из оригиналног рада из 1927; овде је $\kappa = m_e/M = \varepsilon^4$. Оба кажу исто: кинетичка енергија језгара носи сићушан префактор.
+> 💡 **Интуиција**: [Лекција](many_particle_born_oppenheimer.html) користила је $\varepsilon = (m_e/M)^{1/4}$, параметар из оригиналног рада из 1927; овде је $\kappa = m_e/M = \varepsilon^4$. Оба кажу исто: кинетичка енергија језгара носи сићушан префактор. Lean омеђује обе вредности: $\kappa = 1/1836$ даје $0.1527 < \varepsilon < 0.1528$, а $\kappa = 1/367000$ даје $0.0406 < \varepsilon < 0.0407$ (`QMAdiabatic.kappa_range`, уз $(\kappa^{1/4})^4 = \kappa$ као `QMAdiabatic.kappa_eq_eps_pow`).
 
 ---
 
@@ -522,9 +522,9 @@ $$F_P(H - \lambda) = \Big( P(H-\lambda)P - PH\bar P \,\big(\bar P (H - \lambda)\
 
 $$\lambda \in \sigma_d(H) \iff 0 \in \sigma_d\big(F_P(H - \lambda)\big)$$
 
-а сопствени вектори одговарају једни другима преко $\varphi = P\psi$. Ништа се не губи — цена је то што редуковани проблем зависи од $\lambda$ (нелинеаран је).
+а сопствени вектори одговарају једни другима преко $\varphi = P\psi$. Ништа се не губи — цена је то што редуковани проблем зависи од $\lambda$ (нелинеаран је). За блок-матрице ма које коначне величине, са инвертибилним блоком $\bar P(H-\lambda)\bar P$, Lean доказује оба тврђења: еквиваленцију (`QMPerturbation.feshbach_isospectral`) и обнављање сопственог вектора из $\varphi$ (`QMPerturbation.feshbach_kernel`).
 
-> 💡 **Решен пример (2×2)**: за $H = \begin{pmatrix} 0 & 1 \\ 1 & 10 \end{pmatrix}$ и $P$ = пројекцију на прву координату, $F_P(H-\lambda) = -\lambda - \frac{1}{10 - \lambda}$. Изједначавање са нулом даје тачну сопствену вредност $\lambda = 5 - \sqrt{26} \approx -0.0990$; замена $\lambda$ са $0$ у имениоцу даје процену другог реда $-0.1$. То је Шуров комплемент из линеарне алгебре — и цела логика овог одељка.
+> 💡 **Решен пример (2×2)**: за $H = \begin{pmatrix} 0 & 1 \\ 1 & 10 \end{pmatrix}$ и $P$ = пројекцију на прву координату, $F_P(H-\lambda) = -\lambda - \frac{1}{10 - \lambda}$. Изједначавање са нулом даје тачну сопствену вредност $\lambda = 5 - \sqrt{26} \approx -0.0990$; замена $\lambda$ са $0$ у имениоцу даје процену другог реда $-0.1$. То је Шуров комплемент из линеарне алгебре — и цела логика овог одељка. Lean проверава сваки број овог примера: формулу за $F_P(H-\lambda)$ када је $\lambda \ne 10$ (`QMAdiabatic.fs_example`), корен $5 - \sqrt{26}$ са $-0.09902 < 5 - \sqrt{26} < -0.09901$ (`QMAdiabatic.fs_example_root`), да је то сопствена вредност матрице $H$ са сопственим вектором $(1, -1/(10-\lambda))$ (`QMAdiabatic.fs_example_eigen`), и да је процена $-0.1$ промашује за мање од $0.001$ (`QMAdiabatic.fs_example_second_order`).
 
 ### Б. Борн–Опенхајмерова пројекција
 Пројектујте на „електрони у основном стању, језгра произвољна“:
@@ -537,21 +537,21 @@ $$P = \int^{\oplus} P(y)\,dy, \qquad H_{\text{el}} = \int^{\oplus} H_{\text{el}}
 
 где је $T_{\text{nucl}} = -\sum_j \frac{1}{2m_j}\Delta_{y_j}$.
 
-> 🔧 **Елиминација пројектовањем (§12.7)**: ако је $P = |\varphi\rangle\langle\varphi| \otimes 1$ на $\mathcal{H}_1 \otimes \mathcal{H}_2$, онда је $PAP = |\varphi\rangle\langle\varphi| \otimes A_2$ са „парцијалном очекиваном вредношћу“ $A_2 = \langle \varphi, A\varphi \rangle_{\mathcal{H}_1}$, оператором на $\mathcal{H}_2$. Ефективни хамилтонијан језгара је управо таква парцијална очекивана вредност оператора $H_{\text{mol}}$ у електронском стању.
+> 🔧 **Елиминација пројектовањем (§12.7)**: ако је $P = |\varphi\rangle\langle\varphi| \otimes 1$ на $\mathcal{H}_1 \otimes \mathcal{H}_2$, онда је $PAP = |\varphi\rangle\langle\varphi| \otimes A_2$ са „парцијалном очекиваном вредношћу“ $A_2 = \langle \varphi, A\varphi \rangle_{\mathcal{H}_1}$, оператором на $\mathcal{H}_2$. Ефективни хамилтонијан језгара је управо таква парцијална очекивана вредност оператора $H_{\text{mol}}$ у електронском стању. За матрице над производом два коначна скупа индекса Lean доказује идентитет $PAP = |\varphi\rangle\langle\varphi| \otimes A_2$ елемент по елемент, где је $A_2$ матрица парцијалног очекивања (`QMAdiabatic.partial_expectation`).
 
 ### В. Провера претпоставки: спектрални процеп
 Нека је $E'(y)$ прва побуђена електронска енергија, при чему је $E'(y) > E(y)$, и нека је $\lambda_* = \min_y E(y)$. Пошто је $T_{\text{nucl}} \ge 0$,
 
 $$\bar P H_{\text{mol}} \bar P \;\ge\; \int^{\oplus} E'(y)\,\bar P(y)\,dy \;>\; \lambda_* \bar P$$
 
-па је $\bar P(H_{\text{mol}} - \lambda)\bar P$ инвертибилан за $\lambda$ близу дна $\lambda_*$. Вандијагонална спрега своди се на $P H_{\text{mol}} \bar P = P\,T_{\text{nucl}}\bar P = [P, T_{\text{nucl}}]\bar P$ — кинетичка енергија језгара „диференцира електронско стање“. (Ради техничке глаткости књига размазује наелектрисања језгара, чиме пресликавање $y \mapsto \psi_y$ постаје диференцијабилно.)
+па је $\bar P(H_{\text{mol}} - \lambda)\bar P$ инвертибилан за $\lambda$ близу дна $\lambda_*$. Вандијагонална спрега своди се на $P H_{\text{mol}} \bar P = P\,T_{\text{nucl}}\bar P = [P, T_{\text{nucl}}]\bar P$ — кинетичка енергија језгара „диференцира електронско стање“. (Ради техничке глаткости књига размазује наелектрисања језгара, чиме пресликавање $y \mapsto \psi_y$ постаје диференцијабилно.) Lean проверава два алгебарска корака: у ма ком прстену, пројекција $P$ која комутира са $H_{\text{el}}$ даје $P(H_{\text{el}} + T_{\text{nucl}})\bar P = P\,T_{\text{nucl}}\bar P = [P, T_{\text{nucl}}]\bar P$ (`QMAdiabatic.coupling_commutator`), а за реалну симетричну матрицу $D$ ограничену одоздо са $\lambda_1 > \lambda$ матрица $D - \lambda$ је инвертибилна (`QMPerturbation.gap_invertible`).
 
 ### Г. Главна теорема (G&S, теорема 12.1)
 Претпоставимо да је електронско основно стање недегенерисано и одвојено процепом. Тада је, **до на грешку $O(\kappa^2)$**, енергија основног стања $E_0$ молекула једнака енергији основног стања оператора
 
 $$H_{\text{eff}} = -\sum_{j=1}^{M} \frac{1}{2m_j}\Delta_{y_j} + E(y) + v(y), \qquad v(y) = \sum_{j=1}^{M} \frac{1}{2m_j}\int \lvert \nabla_{y_j}\psi_y(x) \rvert^2\,dx = O(\kappa)$$
 
-(за реално $\psi_y$). Прецизније: $E_0$ је енергија основног стања оператора $H_{\text{nucl}} + v + w(E_0)$, где је $w = O(\kappa^2)$ члан Шуровог комплемента — нелокални интегро-диференцијални оператор другог реда.
+(за реално $\psi_y$). Прецизније: $E_0$ је енергија основног стања оператора $H_{\text{nucl}} + v + w(E_0)$, где је $w = O(\kappa^2)$ члан Шуровог комплемента — нелокални интегро-диференцијални оператор другог реда. Lean не досеже до ове теореме, јер Mathlib нема Шредингерове операторе; он проверава три реда величине у једином случају где је све експлицитно, атому водоника са језгром коначне масе и $x = m/M$: тачна енергија $-\frac{1}{2(1+x)}$ умањена за вредност са укоченим језгром $-\frac{1}{2}$ и за дијагонални члан $\frac{x}{2}$ лежи између $-\frac{x^2}{2}$ и $0$ (`Molecule.hydrogen_bo_bound`).
 
 > 📌 **Индекс параметара**:
 > * $E(y)$: површ потенцијалне енергије (реда $1$)
@@ -559,14 +559,14 @@ $$H_{\text{eff}} = -\sum_{j=1}^{M} \frac{1}{2m_j}\Delta_{y_j} + E(y) + v(y), \qq
 > * $w(\lambda)$: спрега преко побуђених електронских стања, $\approx$ „спрега² / процеп“ (реда $\kappa^2$)
 
 ### Д. Шта је [лекција](many_particle_born_oppenheimer.html) изоставила — и зашто је то било (скоро) у реду
-[Лекција](many_particle_born_oppenheimer.html) занемарила је све неадијабатске спреге $\Lambda_{kj}$. Теорема то прецизира: за реално основно стање је $\langle \phi_0, \nabla_R \phi_0\rangle = 0$, а дијагонални члан $\Lambda_{00}$ једнак је **тачно** $v$ — он се мора **задржати** у реду $\kappa$. Вандијагоналне спреге са побуђеним стањима улазе само кроз $w$, у реду $\kappa^2$. У квантној хемији $v$ је познат као *дијагонална Борн–Опенхајмерова корекција*.
+[Лекција](many_particle_born_oppenheimer.html) занемарила је све неадијабатске спреге $\Lambda_{kj}$. Теорема то прецизира: за реално основно стање је $\langle \phi_0, \nabla_R \phi_0\rangle = 0$, а дијагонални члан $\Lambda_{00}$ једнак је **тачно** $v$ — он се мора **задржати** у реду $\kappa$. Вандијагоналне спреге са побуђеним стањима улазе само кроз $w$, у реду $\kappa^2$. У квантној хемији $v$ је познат као *дијагонална Борн–Опенхајмерова корекција*. Прва чињеница је теорема Lean-а за сваку диференцијабилну путању јединичних вектора у реалном простору са скаларним производом: $\langle \psi, \psi' \rangle = 0$ (`QMAdiabatic.real_state_no_connection`).
 
 ### Ђ. Изван Борн–Опенхајмера: сви редови
 Дефинишимо $H_{\text{nucl}}(\lambda) := F_P(H_{\text{mol}} - \lambda) + \lambda P$. Тада **тачно** важи $\lambda \in \sigma_d(H_{\text{mol}}) \iff \lambda \in \sigma_d(H_{\text{nucl}}(\lambda))$, а
 
 $$H_{\text{nucl}}(\lambda) = -\sum_{j=1}^{M} \frac{1}{2m_j}\Delta_{y_j} + E_\kappa(y, \lambda), \qquad E_\kappa(y, \lambda) = E(y) + v(y) + O(\kappa^2)$$
 
-може се развити до произвољног реда по $\kappa$. Квака: после другог реда $E_\kappa$ више није функција од $y$, већ нелокални оператор — „површи потенцијалне енергије“ су и саме апроксимација.
+може се развити до произвољног реда по $\kappa$. Квака: после другог реда $E_\kappa$ више није функција од $y$, већ нелокални оператор — „површи потенцијалне енергије“ су и саме апроксимација. Тачно тврђење доказано је у Lean-у за блок-матрице са блоковима $A$, $B$, $C$, $D$ и инвертибилним $D - \lambda$: $\lambda$ је сопствена вредност матрице $H$ тачно онда када је сопствена вредност матрице $A - B(D-\lambda)^{-1}C$ (`QMAdiabatic.nuclear_isospectral`).
 
 ---
 
@@ -579,7 +579,7 @@ $$H_{\text{eff}} = -\sum_{j=1}^{M} \frac{1}{2m_j}\big(\nabla_{y_j} - iA_j(y)\big
 
 $$A_j(y) = i\,\langle \psi_y, \nabla_{y_j}\psi_y \rangle_x, \qquad \tilde v(y) = \sum_{j=1}^{M} \frac{1}{2m_j}\big\lVert [P, \nabla_{y_j}]\,\psi_y \big\rVert^2$$
 
-Ово је хамилтонијан наелектрисаних честица у **магнетном векторском потенцијалу** $A$ — али „магнетно поље“ ствара одзив електрона, а не неки спољашњи магнет. $A_j$ је реално: диференцирање $\langle\psi_y, \psi_y\rangle = 1$ даје $\operatorname{Re}\langle \psi_y, \nabla\psi_y\rangle = 0$.
+Ово је хамилтонијан наелектрисаних честица у **магнетном векторском потенцијалу** $A$ — али „магнетно поље“ ствара одзив електрона, а не неки спољашњи магнет. $A_j$ је реално: диференцирање $\langle\psi_y, \psi_y\rangle = 1$ даје $\operatorname{Re}\langle \psi_y, \nabla\psi_y\rangle = 0$. Lean доказује оба корака за диференцијабилну путању јединичних вектора у комплексном простору са скаларним производом: $\operatorname{Re}\langle\psi, \psi'\rangle = 0$ (`QMAdiabatic.connection_real`), а извод од $f\psi$ пројектован назад на $\psi$ једнак је $f' - iAf$ са $A = i\langle\psi, \psi'\rangle$, што је коваријантни извод по једном параметру (`QMAdiabatic.covariant_derivative`).
 
 > ⚠️ **Честа забуна**: $\nabla_y$ диференцира електронско стање по положајима **језгара**; скаларни производ $\langle\cdot,\cdot\rangle_x$ интеграли по положајима **електрона**. Ништа овде није извод по $x$.
 
@@ -588,14 +588,14 @@ $\psi_y$ је дефинисано само до на фазу. Њена про�
 
 $$A \mapsto A + \nabla\chi$$
 
-— тачно калибрациона трансформација електромагнетизма. Ефективна једначина је инваријантна у односу на њу, као што и мора бити.
+— тачно калибрациона трансформација електромагнетизма. Ефективна једначина је инваријантна у односу на њу, као што и мора бити. Дуж путање Lean проверава правило: стање $e^{-i\chi}\psi$ има потенцијал $A + \chi'$ (`QMAdiabatic.gauge_shift`) и важи $(e^{i\chi}f)(e^{-i\chi}\psi) = f\psi$ (`QMAdiabatic.bo_state_gauge`); да $d\chi$ нема кривину, за двапут непрекидно диференцијабилну функцију $\chi$ у равни, јесте `Bundles.gauge_invariance`.
 
 ### В. Дегенерисани нивои: неабелова (Јанг–Милсова) поља
 Ако је $E(y)$ $k$-струко дегенерисано, $A$ постаје $k \times k$ ермитска матрица 1-форми, $A_{ab} = i\langle \psi_a, d\psi_b \rangle$, а промена ортонормиране базе $g(y) \in U(k)$ делује као
 
 $$A \mapsto g A g^{-1} - i\,(dg)\,g^{-1}$$
 
-па је $A$ **Јанг–Милсово (Yang–Mills) калибрационо поље групе $U(k)$** (конексија) — структура Стандардног модела, која се спонтано појављује у молекулској физици.
+па је $A$ **Јанг–Милсово (Yang–Mills) калибрационо поље групе $U(k)$** (конексија) — структура Стандардног модела, која се спонтано појављује у молекулској физици. Lean проверава алгебру за репер $\Psi$ од $k$ ортонормираних колона: матрица $A = i\Psi^*\Psi'$ је ермитска (`QMAdiabatic.connection_hermitian`), а промена базе $\Psi \mapsto \Psi g^*$ претвара је у $gAg^* - ig'g^*$ (`QMAdiabatic.yang_mills_gauge`).
 
 ---
 
@@ -617,7 +617,7 @@ $$L_{\text{eff}} = \frac{1}{2}\lvert \dot y \rvert^2 + \dot y \cdot A(y) - E(y)$
 
 $$\ddot y = -\nabla E(y) + \dot y \times B(y), \qquad B = \nabla \times A$$
 
-На језгра делује **сила Лоренцовог (Lorentz) типа**. Члан $\dot y \cdot A$ доприноси дејству $\int \dot y \cdot A\,dt = \oint A$ дуж затворене путање — то је геометријска фаза $e^{i\gamma}$ у Фејнмановом (Feynman) интегралу по путањама.
+На језгра делује **сила Лоренцовог (Lorentz) типа**. Члан $\dot y \cdot A$ доприноси дејству $\int \dot y \cdot A\,dt = \oint A$ дуж затворене путање — то је геометријска фаза $e^{i\gamma}$ у Фејнмановом (Feynman) интегралу по путањама. Lean проверава Лежандрову трансформацију, $p = v + A$ за једну координату (`QMAdiabatic.legendre_momentum`) и $p \cdot v - L = \frac{1}{2}\lvert p - A \rvert^2 + E$ (`QMAdiabatic.legendre_magnetic`), као и силу: са $J_{ij} = \partial_j A_i$ важи $(J^{T} - J)v = v \times B$ (`QMAdiabatic.lorentz_curl`), па је Ојлер–Лагранжова једначина дуж путање $\ddot y = -\nabla E + \dot y \times B$ (`QMAdiabatic.lorentz_force`).
 
 ---
 
@@ -665,17 +665,17 @@ $$H^A_s = H_s + i\varepsilon\,[\dot P_s, P_s]$$
 $$U_\varepsilon(s)\,P_0 = U^A_\varepsilon(s)\,P_0 + O(\varepsilon^k)$$
 
 ### Г. Методе и идеје доказа (§12.8)
-1. **Алгебра покретне пројекције**: диференцирање $P_s^2 = P_s$ даје $\dot P P + P\dot P = \dot P$, па је $P\dot P P = 0$ — брзина пројекције је чисто **вандијагонална**. Зато $i[\dot P, P]$ помера стања *између* потпростора и самоадјунгован је.
+1. **Алгебра покретне пројекције**: диференцирање $P_s^2 = P_s$ даје $\dot P P + P\dot P = \dot P$, па је $P\dot P P = 0$ — брзина пројекције је чисто **вандијагонална**. Зато $i[\dot P, P]$ помера стања *између* потпростора и самоадјунгован је. У ма ком прстену Lean доказује $P\dot P P = 0$ (`HyperbolicQuantum.proj_deriv_offdiag`) и да $[\dot P, P]$ нема дијагоналних блокова, $P[\dot P, P]P = 0 = \bar P[\dot P, P]\bar P$ (`QMAdiabatic.kato_offdiagonal`); за самоадјунговане $P$ и $\dot P$ у алгебри са инволуцијом, $i[\dot P, P]$ је самоадјунгован (`QMAdiabatic.kato_generator_selfadjoint`).
 2. **Фешбахово раздвајање у времену**: примените $P_s$ и $\bar P_s$ на једначину $i\varepsilon\partial_s U = H_s U$ и добићете две спрегнуте једначине.
-3. **Дијамелова формула**: запишите $P_s$-део као „адијабатска еволуција + интеграл изворног члана“, квантни аналогон варијације константи за ОДЈ.
+3. **Дијамелова формула**: запишите $P_s$-део као „адијабатска еволуција + интеграл изворног члана“, квантни аналогон варијације константи за ОДЈ. За адијабатску еволуцију Lean доказује став 12.12 у нормираној алгебри: ако је $[G, P] = \dot P$ (што важи за $G = H + [\dot P, P]$ када $H$ комутира са $P$, `QMAdiabatic.kato_generator_commutator`), $U' = GU$, $U(0) = 1$, и $V = U^{-1}$ задовољава $V' = -VG$, онда је $P_s U(s) = U(s) P_0$ (`QMAdiabatic.kato_intertwining`).
 4. **Парцијална интеграција доноси фактор $\varepsilon$**: изворни члан осцилује као $e^{i(\text{energy difference}) s/\varepsilon}$. Баш као што је
 
 $$\int_0^1 e^{is/\varepsilon} g(s)\,ds = -i\varepsilon\Big[e^{is/\varepsilon} g(s)\Big]_0^1 + i\varepsilon \int_0^1 e^{is/\varepsilon} g'(s)\,ds = O(\varepsilon)$$
 
-тако и свака парцијална интеграција даје још један степен од $\varepsilon$ — под условом да резолвента $(\bar H_s - E_s)^{-1}$ остаје ограничена. **Ту се користи процеп.**
+тако и свака парцијална интеграција даје још један степен од $\varepsilon$ — под условом да резолвента $(\bar H_s - E_s)^{-1}$ остаје ограничена. **Ту се користи процеп.** Lean доказује истакнути идентитет за свако $g$ са непрекидним изводом (`QMAdiabatic.oscillatory_by_parts`) и оцену која из њега следи, $\big\lvert\int_0^1 e^{is/\varepsilon} g(s)\,ds\big\rvert \le \varepsilon\,(\lvert g(1)\rvert + \lvert g(0)\rvert + C)$ када је $\lvert g'\rvert \le C$ (`QMAdiabatic.oscillatory_bound`).
 
 ### Д. Ситна слова: Кулонови сингуларитети (напомена 12.13)
-За тачкаста језгра $y \mapsto H_{\text{el}}(y)$ је само непрекидно у Хелдеровом (Hölder) смислу, па теорема важи само „за $k < 1$“. Размазивање наелектрисања језгара (форм-фактори) враћа глаткоћу и пун исказ. Када се процеп затвори, парцијална интеграција престаје да функционише и систем може да прескочи између нивоа (Ландау–Зенерови (Landau–Zener) прелази) — механизам ултрабрзе фотохемије.
+За тачкаста језгра $y \mapsto H_{\text{el}}(y)$ је само непрекидно у Хелдеровом (Hölder) смислу, па теорема важи само „за $k < 1$“. Размазивање наелектрисања језгара (форм-фактори) враћа глаткоћу и пун исказ. Када се процеп затвори, парцијална интеграција престаје да функционише и систем може да прескочи између нивоа (Ландау–Зенерови (Landau–Zener) прелази) — механизам ултрабрзе фотохемије. Најмањи модел готово затвореног процепа проверен је у Lean-у: матрица са врстама $(t, \delta)$, $(\delta, -t)$ има квадрат $(t^2 + \delta^2)\cdot 1$, па њени нивои $\pm\sqrt{t^2 + \delta^2}$ остају на растојању $2\lvert\delta\rvert$ или већем, са једнакошћу само за $t = 0$ (`QMAdiabatic.avoided_crossing`).
 
 > 🔗 **Додирне тачке са математиком**: ОДЈ у Банаховим (Banach) просторима (пропагатори), теорија пертурбација пројекција, осцилаторни интеграли, регуларност фамилија оператора.
 
@@ -688,7 +688,7 @@ $$\int_0^1 e^{is/\varepsilon} g(s)\,ds = -i\varepsilon\Big[e^{is/\varepsilon} g(
 
 $$\partial_s \gamma_s = i\,\langle \phi_s, \dot\phi_s \rangle$$
 
-Она компензује произвољан избор фазе вектора $\phi_s$ тако да се стварно стање **паралелно преноси**: $\langle \Psi_s, \dot\Psi_s\rangle = 0$, „нема кретања дуж самог себе“.
+Она компензује произвољан избор фазе вектора $\phi_s$ тако да се стварно стање **паралелно преноси**: $\langle \Psi_s, \dot\Psi_s\rangle = 0$, „нема кретања дуж самог себе“. Lean проверава овај корак за диференцијабилну путању јединичних вектора: ако је $\gamma' = i\langle\phi, \phi'\rangle$, онда $\Psi = e^{i\gamma}\phi$ задовољава $\langle\Psi, \Psi'\rangle = 0$ (`QMAdiabatic.parallel_transport_phase`).
 
 ### Б. Беријева конексија и Беријева кривина
 Нека хамилтонијан зависи од параметара $y$ из простора $Y$ (положаји језгара, правци магнетног поља, магнетни флуксеви…) и нека $y$ полако обилази затворену петљу $C$. Тада се стање враћа у себе помножено са $e^{i\gamma_C}$, где је
@@ -699,9 +699,9 @@ $$\gamma_C = \oint_C \mathcal{A}, \qquad \mathcal{A} = i\,\langle \phi(y), d\phi
 > * $\mathcal{A}$: **Беријева конексија**, реална 1-форма на $Y$ (калибрационо поље из §4)
 > * $\mathcal{F} = d\mathcal{A}$: **Беријева кривина**, 2-форма („магнетно поље“ у простору параметара)
 > * $\gamma_C$: **Беријева фаза** = холономија конексије дуж $C$
-> * $S$: било која површ разапета на петљу (Стоксова теорема, [ослонац](manifolds_differential_forms.html#rp-stokes))
+> * $S$: било која површ разапета на петљу (Стоксова теорема, [ослонац](manifolds_differential_forms.html#rp-stokes)) Lean је проверава на калоти поларног угла $\theta$ у примеру спина из §7.В (`QMAdiabatic.berry_stokes_cap`).
 
-Геометријски, сопствени потпростори $F_y = \operatorname{Null}(H(y) - E(y))$ чине **линијско раслојење** над $Y$; $\mathcal{A}$ је конексија на њему, а адијабатски пропагатор је његов **паралелни пренос**, па је $\gamma_C = \iint_S\mathcal{F}$ близанац [ослонца](mirrors_transport_lie_riemann.html#rp-holonomy-curvature): холономија је обухваћена кривина. У језику раслојења то је [ослонац](bundles_connection.html#rp-small-loop): Беријева кривина је кривина ове конексије. Коваријантни извод је „диференцирај, па пројектуј назад на влакно“: $\nabla\sigma = P(y)\,d\sigma$ — управо онако како Леви-Чивитина (Levi-Civita) конексија површи у $\mathbb{R}^3$ настаје пројектовањем извода на тангентну раван (видети [Гаус–Боне](gauss_bonnet.html)). При $\phi \mapsto e^{-i\chi}\phi$, $\gamma_C$ се помера за $\oint d\chi \in 2\pi\mathbb{Z}$, па је $e^{i\gamma_C}$ калибрационо инваријантно и **мерљиво** интерференцијом.
+Геометријски, сопствени потпростори $F_y = \operatorname{Null}(H(y) - E(y))$ чине **линијско раслојење** над $Y$; $\mathcal{A}$ је конексија на њему, а адијабатски пропагатор је његов **паралелни пренос**, па је $\gamma_C = \iint_S\mathcal{F}$ близанац [ослонца](mirrors_transport_lie_riemann.html#rp-holonomy-curvature): холономија је обухваћена кривина. У језику раслојења то је [ослонац](bundles_connection.html#rp-small-loop): Беријева кривина је кривина ове конексије. Коваријантни извод је „диференцирај, па пројектуј назад на влакно“: $\nabla\sigma = P(y)\,d\sigma$ — управо онако како Леви-Чивитина (Levi-Civita) конексија површи у $\mathbb{R}^3$ настаје пројектовањем извода на тангентну раван (видети [Гаус–Боне](gauss_bonnet.html)). При $\phi \mapsto e^{-i\chi}\phi$, $\gamma_C$ се помера за $\oint d\chi \in 2\pi\mathbb{Z}$, па је $e^{i\gamma_C}$ калибрационо инваријантно и **мерљиво** интерференцијом. Lean проверава да померај фазе за $\chi(1) - \chi(0) = 2\pi n$ не мења $e^{i\gamma}$ (`QMAdiabatic.phase_gauge_invariant`), као и дискретни облик тврђења: производ преклапања $\langle a, b\rangle\langle b, c\rangle\langle c, a\rangle$ три стања не мења се када се свако помножи својим фазним фактором (`QMAdiabatic.bargmann_gauge`), а за стања спина дуж оса $z$, $x$, $y$ он је позитиван умножак од $e^{i\pi/4}$, где је $\frac{\pi}{4}$ половина просторног угла $\frac{\pi}{2}$ октанта (`QMAdiabatic.pancharatnam_octant`).
 
 ### В. Решен пример: спин ½ у ротирајућем магнетном пољу
 Нека је $H(\mathbf{n}) = -\mathbf{n}\cdot\boldsymbol{\sigma}$, где је $\mathbf{n}$ јединични вектор (правац поља), а $\boldsymbol{\sigma}$ Паулијеве (Pauli) матрице. Сопствене вредности су $\pm 1$ — процеп $2$ се никада не затвара на сфери $Y = S^2$. Водите $\mathbf{n}$ полако дуж петље $C$ која обухвата просторни угао $\Omega(C)$. Основно стање (спин дуж $\mathbf{n}$) добија
@@ -745,26 +745,26 @@ $$\gamma_C = -\frac{1}{2}\,\Omega(C)$$
 </svg>
 </div>
 
-Беријева кривина једнака је $-\frac{1}{2}$ пута форма површине јединичне сфере — „магнетни монопол“ јачине $\frac{1}{2}$ смештен у $\mathbf{B} = 0$, тачки у којој би се два нивоа додирнула. Упоредите са [Гаус–Бонеом](gauss_bonnet.html): паралелни пренос тангентног вектора дуж $C$ на јединичној сфери ротира га за обухваћену површину $\iint K\,dA = \Omega(C)$. Беријева фаза спина ½ је **минус половина** те класичне холономије. Петља дуж екватора ($\Omega = 2\pi$) даје $e^{i\gamma} = -1$: познату промену знака спинора при пуној ротацији, која се овде појављује као геометрија.
+Беријева кривина једнака је $-\frac{1}{2}$ пута форма површине јединичне сфере — „магнетни монопол“ јачине $\frac{1}{2}$ смештен у $\mathbf{B} = 0$, тачки у којој би се два нивоа додирнула. Упоредите са [Гаус–Бонеом](gauss_bonnet.html): паралелни пренос тангентног вектора дуж $C$ на јединичној сфери ротира га за обухваћену површину $\iint K\,dA = \Omega(C)$. Беријева фаза спина ½ је **минус половина** те класичне холономије. Петља дуж екватора ($\Omega = 2\pi$) даје $e^{i\gamma} = -1$: познату промену знака спинора при пуној ротацији, која се овде појављује као геометрија. Lean рачуна пример у калибрацији $\psi = (\cos\frac{\theta}{2},\, e^{i\varphi}\sin\frac{\theta}{2})$, где $\mathbf{n}$ има поларни угао $\theta$ и азимут $\varphi$: $(\mathbf{n}\cdot\boldsymbol{\sigma})^2 = 1$, $(\mathbf{n}\cdot\boldsymbol{\sigma})\psi = \psi$, ортогонално стање има сопствену вредност $-1$, и $|\psi\rangle\langle\psi| = \frac{1}{2}(1 + \mathbf{n}\cdot\boldsymbol{\sigma})$ (`QMAdiabatic.spin_hamiltonian`, `QMAdiabatic.spin_hamiltonian_sq`, `QMAdiabatic.spin_up_eigen`, `QMAdiabatic.spin_down_eigen`, `QMAdiabatic.spin_projection`). Из извода стања $\psi$ (`QMAdiabatic.hasDerivAt_spinUp`) добија $\mathcal{A}_\varphi = -\frac{1}{2}(1 - \cos\theta)$, $\mathcal{A}_\theta = 0$ (`QMAdiabatic.berry_connection`), кривину $-\frac{1}{2}\sin\theta$ (`QMAdiabatic.berry_curvature`), а дуж паралеле поларног угла $\theta$ фазу $-\pi(1 - \cos\theta)$, минус половину просторног угла калоте (`QMAdiabatic.berry_phase_latitude`).
 
 ### Г. Чернови бројеви и квантни Холов ефекат
 Ако је $S$ **затворена** површ (без руба), укупна кривина је квантована:
 
 $$\iint_S \mathcal{F} = 2\pi\,c_1, \qquad c_1 \in \mathbb{Z} \ \text{(first Chern number)}$$
 
-— аналогон формуле $\iint K\,dA = 2\pi\chi$ ([ослонац](gauss_bonnet.html#rp-gauss-bonnet-closed)) за раслојења. За раслојење спина ½ је $c_1 = -1$; за тангентно раслојење сфере $c_1 = \chi(S^2) = 2$. У **целобројном квантном Холовом ефекту** простор параметара је 2-торус (магнетних флуксева кроз отворе узорка, или Блохових (Bloch) импулса), а Холова проводност је $\sigma_H = \frac{e^2}{h}\,c_1$: транспортни коефицијент измерен с тачношћу од око једног дела у милијарди је тополошки цео број (TKNN 1982).
+— аналогон формуле $\iint K\,dA = 2\pi\chi$ ([ослонац](gauss_bonnet.html#rp-gauss-bonnet-closed)) за раслојења. За раслојење спина ½ је $c_1 = -1$; за тангентно раслојење сфере $c_1 = \chi(S^2) = 2$. У **целобројном квантном Холовом ефекту** простор параметара је 2-торус (магнетних флуксева кроз отворе узорка, или Блохових (Bloch) импулса), а Холова проводност је $\sigma_H = \frac{e^2}{h}\,c_1$: транспортни коефицијент измерен с тачношћу од око једног дела у милијарди је тополошки цео број (TKNN 1982). Lean рачуна оба броја као интеграле по сфери: $\frac{1}{2\pi}\int_0^\pi\!\int_0^{2\pi}\big(-\frac{1}{2}\sin\theta\big)\,d\varphi\,d\theta = -1$ за раслојење спина (`QMAdiabatic.chern_spin`) и $\frac{1}{2\pi}\int_0^\pi\!\int_0^{2\pi}\sin\theta\,d\varphi\,d\theta = 2$ за форму површине (`QMAdiabatic.chern_tangent`); да је флукс сваког линијског раслојења целобројни умножак од $2\pi$ није формализовано.
 
-> ⚠️ **Напомена о нормализацији**: књига овде штампа $4\pi c_1$; уз $\mathcal{A} = i\langle\phi, d\phi\rangle$ стандардна Черн–Вејлова (Chern–Weil) нормализација даје $2\pi c_1$, што потврђује пример са спином (укупан флукс $-2\pi$, $c_1 = -1$).
+> ⚠️ **Напомена о нормализацији**: књига овде штампа $4\pi c_1$; уз $\mathcal{A} = i\langle\phi, d\phi\rangle$ стандардна Черн–Вејлова (Chern–Weil) нормализација даје $2\pi c_1$, што потврђује пример са спином (укупан флукс $-2\pi$, $c_1 = -1$). Lean проверава бројање и помоћу две калибрације: стање $e^{-i\varphi}\psi$, регуларно на јужном полу, има $\mathcal{A}_\varphi = \frac{1}{2}(1 + \cos\theta)$, а две конексије разликују се за $d\varphi$, чији је интеграл дуж паралеле $2\pi$, један обрт фазе (`QMAdiabatic.berry_two_gauges`).
 
 ### Д. Конусни пресеци: топологија без магнетног поља
-Без магнетних поља $\psi_y$ се може изабрати **реално**, и тада је локално $\mathcal{A} = 0$ — нема никакве кривине. Ипак, тамо где се две површи потенцијалне енергије додирују, што се за реалне симетричне хамилтонијане дешава на скуповима кодимензије $2$ (**конусни пресек**), вођење језгара око пресека мења знак функције $\psi_y$: холономија $-1 = e^{i\pi}$. Ово је молекулски близанац [Ахаронов–Бомовог ефекта](qm_spectrum_scattering.html) — равна конексија са нетривијалном холономијом. Близу пресека процеп се затвара, адијабатска теорема не важи, и молекули могу да пређу са једне површи на другу за фемтосекунде (први корак вида, фотоизомеризација ретинала, пролази кроз конусни пресек).
+Без магнетних поља $\psi_y$ се може изабрати **реално**, и тада је локално $\mathcal{A} = 0$ — нема никакве кривине. Ипак, тамо где се две површи потенцијалне енергије додирују, што се за реалне симетричне хамилтонијане дешава на скуповима кодимензије $2$ (**конусни пресек**), вођење језгара око пресека мења знак функције $\psi_y$: холономија $-1 = e^{i\pi}$. Ово је молекулски близанац [Ахаронов–Бомовог ефекта](qm_spectrum_scattering.html) — равна конексија са нетривијалном холономијом. Близу пресека процеп се затвара, адијабатска теорема не важи, и молекули могу да пређу са једне површи на другу за фемтосекунде (први корак вида, фотоизомеризација ретинала, пролази кроз конусни пресек). Lean проверава број услова: нивои реалне симетричне матрице са врстама $(a, b)$, $(b, d)$ су $\frac{a+d}{2} \pm \frac{1}{2}\sqrt{(a-d)^2 + 4b^2}$ и додирују се тачно када је $a = d$ и $b = 0$, што су два услова (`QMAdiabatic.symmetric_gap`, `QMAdiabatic.crossing_codim_two`), док су за ермитску матрицу потребна три (`QMAdiabatic.crossing_codim_three`). За модел $H = x\sigma_x + y\sigma_z$ доказује $H^2 = (x^2 + y^2)\cdot 1$ и сопствене вредности $\pm\sqrt{x^2 + y^2}$ (`QMAdiabatic.cone_hamiltonian_sq`, `QMAdiabatic.cone_eigenvalues`), да је у поларним координатама $H$ једнако $r$ пута огледало (`QMAdiabatic.cone_polar`), и да реални сопствени вектор $u = (\cos\frac{\theta}{2}, \sin\frac{\theta}{2})$ има $\langle u, u'\rangle = 0$ (`QMAdiabatic.cone_connection_zero`) и мења знак после једног обиласка (`HyperbolicQuantum.longuetHiggins_sign`).
 
 ### Ђ. Дегенерисани нивои: Вилсонове петље
 За $k$-струко дегенерисан ниво холономија је унитарна матрица, дата **експоненцијалом уређеним по путањи** (једначина 12.64 у књизи)
 
 $$U_C = \mathcal{P}\exp\Big(i\oint_C \mathcal{A}\Big) \in U(k)$$
 
-**Вилсонова (Wilson) петља** калибрационе теорије (Вилчек–Зи 1984). Ротирање дегенерисаног сопственог потпростора на овај начин је идеја на којој почива *холономно квантно рачунање*.
+**Вилсонова (Wilson) петља** калибрационе теорије (Вилчек–Зи 1984). Ротирање дегенерисаног сопственог потпростора на овај начин је идеја на којој почива *холономно квантно рачунање*. Lean проверава коначно тврђење иза тога: за петљу од три корака промена базе у теменима конјугује производ матрицом у почетној тачки (`QMAdiabatic.wilson_triangle`, у ма којој групи), па траг петље не зависи од базе (`QMAdiabatic.wilson_trace`, теорема Mathlib-а); сам уређени експоненцијал дуж путање није формализован.
 
 > 🔗 **Додирне тачке са математиком**: векторска раслојења, конексије и кривина, холономија, Стоксова теорема, Черн–Вејлова теорија, карактеристичне класе, Гаус–Боне.
 
@@ -780,7 +780,7 @@ $$Q_{\mu\nu}(y) = \big\langle \partial_\mu\phi, (1 - P)\,\partial_\nu\phi \big\r
 
 $$\tilde v(y) = \sum_{j=1}^{M} \frac{1}{2m_j}\,\operatorname{tr} g^{(j)}(y)$$
 
-где је $g^{(j)}$ блок $3 \times 3$ матрице $g$ који одговара координатама језгра $j$. Дакле, Борн–Опенхајмерова језгра крећу се у **скаларном потенцијалу** $E$, **магнетном пољу** $\mathcal{F}$ и **геометријском потенцијалу** изграђеном од **метрике** — све то производе електрони.
+где је $g^{(j)}$ блок $3 \times 3$ матрице $g$ који одговара координатама језгра $j$. Дакле, Борн–Опенхајмерова језгра крећу се у **скаларном потенцијалу** $E$, **магнетном пољу** $\mathcal{F}$ и **геометријском потенцијалу** изграђеном од **метрике** — све то производе електрони. У коначној димензији Lean проверава дефиницију и две тврдње: $Q(u, v) = \langle u, v\rangle - \langle u, \psi\rangle\langle\psi, v\rangle$ једнако је $\langle u, (1-P)v\rangle$ и ермитско је (`QMAdiabatic.qgt_projection`, `QMAdiabatic.qgt_hermitian`), $\dot P X = (1 - P)\dot X$ кад год је $PX = X$ дуж путање (`QMAdiabatic.projection_commutator_derivative`), и $\lVert(1-P)u\rVert^2 = Q(u, u)$ за јединични вектор $\psi$ (`QMAdiabatic.geometric_potential_norm`). За кубит из §7.В рачуна $Q_{\theta\theta} = \frac{1}{4}$, $Q_{\varphi\varphi} = \frac{1}{4}\sin^2\theta$, $Q_{\theta\varphi} = \frac{i}{4}\sin\theta$: метрика је четвртина округле метрике сфере, а $-2\operatorname{Im}Q_{\theta\varphi} = -\frac{1}{2}\sin\theta$ је Беријева кривина (`QMAdiabatic.qgt_spin`, `QMAdiabatic.qgt_spin_curvature`).
 
 ---
 
@@ -807,8 +807,8 @@ $$\tilde v(y) = \sum_{j=1}^{M} \frac{1}{2m_j}\,\operatorname{tr} g^{(j)}(y)$$
 * Којег су реда корекција $v$ и грешка $w$ у теореми 12.1? — *$v = O(\kappa)$ мора се задржати; $w = O(\kappa^2)$ је прво што се занемарује.*
 * Где се тачно у адијабатској теореми користи спектрални процеп? — *Да би се ограничио оператор $(\bar H_s - E_s)^{-1}$, тако да свака парцијална интеграција донесе фактор $\varepsilon$.*
 * Зашто $e^{i\gamma_C}$ има смисла, а само $\gamma_C$ нема? — *Калибрациона промена помера $\gamma_C$ за $\oint d\chi \in 2\pi\mathbb{Z}$.*
-* Спин ½ прати правац поља дуж екватора. Шта се дешава са његовим стањем? — *$\Omega = 2\pi$, па је $\gamma = -\pi$ и стање се враћа помножено са $-1$.*
-* Ако је $\psi_y$ реално, може ли ипак постојати геометријска фаза? — *Да: локално је $\mathcal{A} = 0$, али око конусног пресека холономија је $-1$.*
+* Спин ½ прати правац поља дуж екватора. Шта се дешава са његовим стањем? — *$\Omega = 2\pi$, па је $\gamma = -\pi$ и стање се враћа помножено са $-1$.* Lean проверава оба броја, $-\frac{1}{2}\cdot 2\pi(1 - \cos\frac{\pi}{2}) = -\pi$ и $e^{-i\pi} = -1$ (`QMAdiabatic.equator_phase`).
+* Ако је $\psi_y$ реално, може ли ипак постојати геометријска фаза? — *Да: локално је $\mathcal{A} = 0$, али око конусног пресека холономија је $-1$.* Lean прати Катоов пренос око конуса: за $P(\theta) = \frac{1}{2}(1 + S(\theta))$ генератор $[P', P]$ је половина генератора ротација (`QMAdiabatic.cone_kato_generator`), ротација $R$ за половину угла решава $U' = [P', P]U$ и преплиће пројекције, $R(\alpha)P(0) = P(2\alpha)R(\alpha)$ (`QMAdiabatic.cone_intertwining`), а после једног обиласка она је ротација за $\pi$, то јест $-1$ (`QMAdiabatic.cone_kato_lap`).
 
 ---
 
