@@ -6,7 +6,9 @@ Applications" / „Диференцијална геометрија са физ
 pure mathematics (axioms and mirrors, curves and surfaces, topology, connections and curvature, model geometries,
 projective and spinor geometry, variational and spectral tools), then the physics that hangs on it (mechanics,
 relativity, quantum mechanics, fields), and software where it is the same mathematics (example of the spirit: the
-Hilbert curve on the sphere behind Google's S2 library, and through it Google Maps). There is no AI or machine-learning
+Hilbert curve on the sphere behind Google's S2 library, and through it Google Maps). In front of the spine stands an
+introductory course, Part Zero (asked for by the owner on 2026-12-30): the algebra, analysis and complex analysis that
+the book uses, after the courses of the Faculty of Mathematics in Belgrade. There is no AI or machine-learning
 material: the owner had it removed on 2026-12-27; do not add any. The owner writes in Serbian (Latin script,
 informal); answer in Serbian. The owner likes light, modern UI and dislikes dark "neon" designs.
 
@@ -17,11 +19,11 @@ informal); answer in Serbian. The owner likes light, modern UI and dislikes dark
   **English is the source of truth; Serbian is a line-for-line translation.** A page without an `sr` block falls back to
   English with a notice.
 - **No number is ever typed**, neither in Markdown nor in `assets/site.js`: the number of a chapter, of a lesson
-  (chapter.lesson, "4.2"; the Bridge is "B" / „М“, the appendices "A.1", "A.2" / „Д.1“, „Д.2“; the course plan has
-  none) and of a Reference Point are computed from the reading order of the registry, and the renderer writes them
+  (chapter.lesson, "4.2"; the chapters of Part Zero carry Roman numerals, "I.3"; the Bridge is "B" / „М“, the
+  appendices "A.1", "A.2" / „Д.1“, „Д.2“; the course plan has none) and of a Reference Point are computed from the reading order of the registry, and the renderer writes them
   into the citations (section "Citing a lesson" below). Moving a lesson in the registry renumbers everything.
-- `assets/site.js` holds the registry: `TIERS` (Part One, the Bridge, Part Two, the appendices), `CHAPTERS` (id, tier,
-  title in both languages) and `LESSONS` (one entry per page: file, chapter, emoji, hue, labels and search keywords in
+- `assets/site.js` holds the registry: `TIERS` (Part Zero, Part One, the Bridge, Part Two, the appendices), `CHAPTERS`
+  (id, tier, title in both languages; a letter or a Roman numeral where the tier is not numbered) and `LESSONS` (one entry per page: file, chapter, emoji, hue, labels and search keywords in
   both languages, and `rps`: the keys of the Reference Points the lesson states, in the order of the page). The reading
   order is the order of `CHAPTERS`, then the order of `LESSONS` inside a chapter; every number is computed from it
   (`lessonNo(lesson, lang)` in `site.js`, `reg.lesson_no(stem, lang)` and `reg.rp_no[key]` in `tools/registry.py`). The same file holds all UI strings and the renderer; `assets/site.css`
@@ -35,7 +37,7 @@ informal); answer in Serbian. The owner likes light, modern UI and dislikes dark
   cannot shrink to 648 px becomes "tight" by itself (`fitTables` in `assets/site.js`: less padding, and long Lean names
   that break after the namespace or near the middle); a long formula in a cell takes `\allowbreak` after a comma, and a
   table with six columns of words is better turned, rows for columns.
-- The book has two parts and a bridge between them: see "Textbook architecture" below. The home page draws every
+- The book has an introductory course, two parts and a bridge between them: see "Textbook architecture" below. The home page draws every
   chapter under the anchor `#ch-<id>` (`index.html#ch-connections`); the 🧭 line of a lesson links there, and so does
   the chapter label above its title. The old parts I–VI are gone: nothing in the text says "Part IV" any more.
 - Three chapters are guided readings of books: Zoran Lučić, *Euklidska i hiperbolička geometrija*, 2nd ed., Total Design
@@ -68,6 +70,8 @@ Three levels: **part** (the mathematical spine; the physical applications) → *
 
 | Chapter | Lessons in reading order (file names without `.html`) |
 | :--- | :--- |
+| **Part Zero · The introductory course** | |
+| I · Algebra and linear algebra | `intro_map` · `groups_rings_fields` |
 | **Part One · The mathematical spine** | |
 | 1 · Foundations: absolute geometry from mirrors (Lučić) | `ehg_map` · `ehg_order_topology` · `ehg_congruence_pencils_bundles` · `ehg_continuity_legendre_parallel` · `ehg_hyperbolic_horosphere` · `ehg_epicycles_epispheres` · `poincare_curves` |
 | 2 · Curves and surfaces (Pinkall & Gross) | `dg_map` · `dg_curves_elastica` · `dg_plane_curves` · `dg_space_curves` · `dna_ribbons_linking` · `dg_surfaces_curvature` · `pursuit_geometry` · `dg_gauss_bonnet_closed` · `gauss_bonnet` · `dg_variations_willmore` · `discrete_geometry` |
@@ -85,6 +89,19 @@ Three levels: **part** (the mathematical spine; the physical applications) → *
 | **Appendices** | `lean_concept_map` · `fields_medal_laureates` |
 
 `python3 tools/registry.py` prints this table from the registry, with the number of every lesson and Reference Point.
+
+**Part Zero** („Нулти део · Уводни курс“; chapters I–IV; tier `intro`) teaches what the rest of the book takes for granted.
+A statement is in it because a later lesson uses it; it ends where the lessons of the spine begin and links to them.
+Its lessons follow the lesson standard, with two differences: they state no Reference Point and have no "Rests on" line
+(they cite the Reference Points of the spine; `tools/refpoints.py` checks these citations and does not count them as
+readers), and each has a section `## 🧭 n. Where the Book Uses This` („Где књига ово користи“) with a table: statement →
+`[§](lesson.html)` with the section. The books of these courses are cited at the level of a title only. The map
+`intro_map` has one test question and one table row for every lesson; `python3 figures/intro_graph.py --update`
+computes its figure and the last column of its tables from the links. Lean covers Part Zero completely, as far as that is
+possible (the owner's wish, 2026-12-30): every definition, theorem, worked example, counterexample and exercise has a
+theorem in `lean/SpaceLean/Intro*.lean`, in the generality of the text (mostly Mathlib's theorem in the words of the
+lesson), quoted right after the statement; what is only cited is listed under "What Lean Checks" of the lesson and in the
+table of coverage of `intro_map`, §5.
 The lesson `ehg_epicycles_epispheres`, curves and surfaces from mirrors (pencils give epicycles, bundles give
 epispheres; Lučić §17, §19, §21, §25, §32), is one the owner cares about in particular. Chapter 3 (topology, dimension,
 Sierpiński, the Hilbert curve behind S2) is mathematics the owner wants kept, connected and improved.
@@ -158,7 +175,7 @@ lessons cite it by number.
     (§3.M; the lemmas are read from the proofs in `ReferencePoints.lean`);
   - `python3 figures/refpoints_graph.py --update` redraws the figure of the Bridge (Reference Points on the left, the
     chapters of Part Two that cite them on the right). The Bridge and the appendices are maps of the Reference Points:
-    their citations are checked but not counted as readers.
+    their citations are checked but not counted as readers. The same holds for Part Zero.
 - **Adding a Reference Point**: write the block in the home lesson (EN and SR); add its key to `rps` in the
   registry; add `RP_<key>` to `ReferencePoints.lean`, or state *not formalized*; cite it at the place of use in every lesson the block names, and in their "Rests on"
   lines; then `lake build`, `python3 tools/refpoints.py --update`, `python3 figures/refpoints_graph.py --update`
@@ -359,6 +376,7 @@ to today's names is in `tools/slug_map.json`.
 | 10 | No chronological numbers: slugs as names, lesson and Reference Point numbers computed from the reading order | done 2026-12-28 (pages `NN_slug.html` → `slug.html`, figure scripts and their SVG names without numbers; `[lesson](…)`, `[§](…)`, `[RP](…#rp-key)` numbered by the renderer; keys, anchors `#rp-<key>` and theorems `RP_<key>` for the twenty-nine Reference Points; `tools/migrate_slugs.py`, `tools/slug_map.json`; `registry.py --check` and `render_check.mjs` guard the scheme) |
 | 11 | Additions asked for by the owner on 2026-12-29: integrals by residues with the branch $L$ of the logarithm; a lesson of tensor calculus by examples; Gustafson & Sigal tied to Lean lesson by lesson, with a lesson of concepts | done 2026-12-29: residues (`residues_contours` §3.D–G: the branch $L(z) = \ln\lvert z\rvert + i\varphi$ with its cut along the positive axis, the keyhole contour, the raised power $L^2$ for integrals with $\ln x$, a power instead of a logarithm and the reflection formula; `keyholeLog` and the `keyhole_…` theorems of `Cauchy.lean`; `figures/residues_keyhole.py`); `tensor_calculus_examples` (one recipe on the rotating frame in cylindrical coordinates, Rindler's frame, Schwarzschild, the flat expanding universe and a weak gravitational wave; `TensorExamples.lean`; icon 🎡); `qm_concepts` (state, observable, Born's rule, Robertson's inequality, the unitary group, Heisenberg's picture, spin as two mirrors, the partial trace, the truncated ladder and what changes in infinite dimension; `QMConcepts.lean`; icon 🎯); the nine guides to Gustafson & Sigal each got a Lean file whose theorems are named in the running text, right after the statement they check (`QMFoundations.lean`, `QMSpectrum.lean`, `QMPerturbation.lean`, `QMAdiabatic.lean`, `QMManyBody.lean`, `QMFock.lean`, `QMSemiclassics.lean`, `QMStatistics.lean`, `QMFields.lean`; the existing text was not rewritten, sentences were appended), their 🔷 boxes name the file, and `qm_map` §6 is the table of coverage: one row for each of the 27 book chapters with its lesson, what Lean checks and what is only cited (every row is *Lean, formula*: the theorems about unbounded operators are not formalized; nine topics added to `tools/mathlib_watch.py` and one item to §4.A of the Lean map, which counts fifty-five files) |
 | 12 | Quantum mechanics by examples (the owner, 2026-12-29: much theory and too few solved examples that show its use; chosen: new collection lessons, physical examples with numbers and units, all three at once) | done 2026-12-29: thirty-two solved examples in three lessons of chapter 10. Each example has the same order: **Problem** → the statement of the book it uses, with a link to the guide → the computation in display math → a number with its unit → **Sanity check** (a limit, a second method or a measured value with its source) → the name of the Lean theorem right after the statement it checks. `qm_examples_one_particle` (book chapters 1–9: a spreading packet, box and quantum well, carbon monoxide, hydrogen and deuterium, a Gaussian guess, the deuteron, a barrier and the tunnelling microscope, transparent energies, Landau levels, the flux through a ring, the comb of Kronig and Penney; `QMExamplesOne.lean`; icon 🚇), `qm_examples_atoms_many_body` (chapters 10–14 and 20: helium, its integrals, the negative hydrogen ion, Zeeman, Stark, the natural width, HCl and DCl, a neutron on a cone, condensation, the Gross–Pitaevskii scales, copper; `QMExamplesAtoms.lean`; icon 🔦) and `qm_examples_tunnelling_heat_light` (chapters 16–19 and 21–23: Bohr–Sommerfeld and the bouncing neutron, alpha decay, width and lifetime, a thermal qubit, black-body radiation, an entangled pair, $T_1$ and $T_2$, photons of a laser, the $2p$ state, the Lamb shift; `QMExamplesLight.lean`; icon 📡). The text of the guides was not touched; at the place of use they have one line `> ➕ **In numbers**: …` that points to the example. The numbers come from CODATA, NIST and the papers named under **Sources**; the scripts of the figures (`figures/qm_examples_one_particle.py`, `figures/qm_examples_atoms.py`, `figures/qm_examples_light.py`) compute and assert the numbers of the text, so run them after any change of a number, and most numbers are also enclosed between two bounds in Lean |
+| 13 | The introductory course, Part Zero (the owner, 2026-12-30: „uvodni kurs … analiza 1 i 2, analitička geometrija, algebra uključujući afina preslikavanja, kompleksna analiza“, after the courses of MATF; plan in `work/p8/plan_intro_course.md`, brief for one lesson in `work/p8/brief_lesson.md`) | open; stage 0 done 2026-12-30 (the five wide tables fit the column: class `tight`); stage 1, chapter I, begun 2026-12-30 with the tier `intro`, the map `intro_map` (`figures/intro_graph.py`) and the lessons listed in the table of chapters; then chapters II–IV, the check of all Lean connections (4b), a report to the owner, the lesson on the hypergeometric equation in chapter 6 (it must be tied to projective geometry through the cross-ratio), and the names of tools in "🧰 0." of the older lessons turned into links |
 
 Decisions of the owner that are easy to forget: the status box of the zeta lesson (`riemann_zeta.html`) stays as it is; the
 Fields Medal lesson (`fields_medal_laureates.html`) stays, as an appendix; a rewritten old page gets an icon that no other page uses; the footer text "Generated by Antigravity" is not

@@ -14,8 +14,9 @@
 
     /* ------------------------------------------------------------------ Registry */
 
-    // The book: two parts with a bridge between them, then the appendices.
+    // The book: an introductory course, two parts with a bridge between them, then the appendices.
     const TIERS = [
+        { id: 'intro', en: { label: 'Part Zero', title: 'The Introductory Course' }, sr: { label: 'Нулти део', title: 'Уводни курс' } },
         { id: 'spine', en: { label: 'Part One', title: 'The Mathematical Spine' }, sr: { label: 'Први део', title: 'Математичка кичма' } },
         { id: 'bridge', en: { label: 'The Bridge', title: 'From Mathematics to Physics' }, sr: { label: 'Мост', title: 'Од математике ка физици' } },
         { id: 'applications', en: { label: 'Part Two', title: 'Physical Applications' }, sr: { label: 'Други део', title: 'Физичке примене' } },
@@ -23,9 +24,11 @@
     ];
 
     // Chapters in reading order. The chapters of the two parts are numbered in this order (1, 2, …);
-    // the bridge and the appendices carry a letter instead, which numbers their lessons (B; A.1, A.2).
+    // the bridge and the appendices carry a letter instead, which numbers their lessons (B; A.1, A.2), and the
+    // introductory course carries Roman numerals (I.1, III.2).
     // The home page gives each chapter the anchor #ch-<id>.
     const CHAPTERS = [
+        { id: 'algebra', tier: 'intro', letter: { en: 'I', sr: 'I' }, en: 'Algebra and Linear Algebra', sr: 'Алгебра и линеарна алгебра' },
         { id: 'foundations', tier: 'spine', en: 'Foundations: Absolute Geometry from Mirrors', sr: 'Заснивање: апсолутна геометрија из огледала' },
         { id: 'curves-surfaces', tier: 'spine', en: 'Curves and Surfaces', sr: 'Криве и површи' },
         { id: 'topology', tier: 'spine', en: 'Topology, Dimension and Space-Filling Curves', sr: 'Топологија, димензија и криве које покривају површ' },
@@ -53,6 +56,13 @@
         { file: 'index.html', chapter: null, emoji: '📖', hue: 265,
           en: 'Course Plan', sr: 'План курса',
           keys: { en: 'Who it is for · how to read · chapters', sr: 'Коме је намењен · како се чита · главе' } },
+        // algebra
+        { file: 'intro_map.html', chapter: 'algebra', emoji: '🎒', hue: 205,
+          en: 'Map of the Introductory Course', sr: 'Мапа уводног курса',
+          keys: { en: 'what the book assumes · prerequisites · self-test · where to begin · linear algebra · analysis · complex analysis · textbooks', sr: 'шта књига претпоставља · предзнање · тест · одакле почети · линеарна алгебра · анализа · комплексна анализа · уџбеници' } },
+        { file: 'groups_rings_fields.html', chapter: 'algebra', emoji: '🎠', hue: 270,
+          en: 'Groups, Rings and Fields: Symmetry and Arithmetic', sr: 'Групе, прстени и поља: симетрија и рачун',
+          keys: { en: 'equivalence relation · quotient · well defined · group and subgroup · coset · Lagrange\'s theorem · dihedral group · permutation and sign · homomorphism and kernel · first isomorphism theorem · orbit and stabilizer · rotations of the cube · inverse modulo a prime · roots of unity', sr: 'релација еквиваленције · количник · добро дефинисано · група и подгрупа · косет · Лагранжева теорема · диедарска група · пермутација и знак · хомоморфизам и језгро · прва теорема о изоморфизму · орбита и стабилизатор · ротације коцке · инверз по простом модулу · корени јединице' } },
         // foundations
         { file: 'ehg_map.html', chapter: 'foundations', emoji: '🏛️', hue: 215,
           en: 'Map of the Foundations (Lučić)', sr: 'Мапа заснивања (Лучић)',
@@ -310,6 +320,8 @@
     const NUMBERED_TIERS = { spine: true, applications: true };
     let chapterCount = 0;
     CHAPTERS.forEach((ch) => { ch.n = NUMBERED_TIERS[ch.tier] ? ++chapterCount : null; });
+    // What a chapter shows as its number: 1–11, or the Roman numeral of the introductory course; null for the rest.
+    const chapterNo = (ch) => ch.n || (ch.tier === 'intro' ? ch.letter[lang] : null);
     const lessonsOf = (ch) => LESSONS.filter((l) => l.chapter === ch.id);
     const ORDER = [LESSONS[0]].concat(...CHAPTERS.map(lessonsOf));
     const BY_FILE = {};       // file → lesson
@@ -320,7 +332,7 @@
         const mine = lessonsOf(ch);
         let k = 0;
         mine.forEach((l, i) => {
-            const no = (prefix) => (ch.n || mine.length > 1 ? `${prefix}.${i + 1}` : prefix);
+            const no = (prefix) => (ch.n || ch.tier === 'intro' || mine.length > 1 ? `${prefix}.${i + 1}` : prefix);
             LESSON_NO[l.file] = ch.n ? { en: no(ch.n), sr: no(ch.n) } : { en: no(ch.letter.en), sr: no(ch.letter.sr) };
             (l.rps || []).forEach((key) => { RP[key] = { no: `${ch.n}.${++k}`, file: l.file }; });
         });
@@ -819,8 +831,8 @@
             const tr = tier[lang];
             html += `<div class="side-tier"><div class="side-tier-head"><b>${escapeHtml(tr.label)}</b><span>${escapeHtml(tr.title)}</span></div>`;
             CHAPTERS.filter((ch) => ch.tier === tier.id).forEach((ch) => {
-                const head = ch.n
-                    ? `<div class="side-part"><b>${escapeHtml(s.chapterLabel(ch.n))}</b><span>${escapeHtml(label(ch))}</span></div>`
+                const head = chapterNo(ch)
+                    ? `<div class="side-part"><b>${escapeHtml(s.chapterLabel(chapterNo(ch)))}</b><span>${escapeHtml(label(ch))}</span></div>`
                     : '';
                 html += `<div class="side-group">${head}<ul class="side-list">${lessonsOf(ch).map((c) => link(c)).join('')}</ul></div>`;
             });
@@ -893,8 +905,8 @@
             const hero = el('header', { class: 'doc-hero' });
             const ch = lessonChapter;
             const tier = TIERS.find((x) => x.id === ch.tier)[lang];
-            const eyebrowLabel = ch.n ? s.chapterLabel(ch.n) : tier.label;
-            const eyebrowTitle = ch.n ? label(ch) : tier.title;
+            const eyebrowLabel = chapterNo(ch) ? s.chapterLabel(chapterNo(ch)) : tier.label;
+            const eyebrowTitle = chapterNo(ch) ? label(ch) : tier.title;
             hero.innerHTML = `<a class="eyebrow" href="${hrefFor(ORDER[0])}#ch-${ch.id}"><span class="dot"></span>${escapeHtml(eyebrowLabel)}` +
                 `<span class="eyebrow-title">· ${escapeHtml(eyebrowTitle)}</span></a>`;
             const first = article.firstElementChild;
@@ -951,7 +963,7 @@
             `<div class="actions">` +
             `<a class="btn btn-primary" href="${hrefFor(firstLesson)}">${escapeHtml(s.startReading)} ${ICON.right}</a>` +
             `<a class="btn btn-ghost" href="#plan">${escapeHtml(s.masterPlan)} ${ICON.down}</a></div>` +
-            `<div class="stats"><span>${s.statLessons(ORDER.length - 1)}</span><span>${s.statChapters(chapterCount)}</span><span>${s.statLangs}</span></div></div>` +
+            `<div class="stats"><span>${s.statLessons(ORDER.length - 1)}</span><span>${s.statChapters(CHAPTERS.filter(chapterNo).length)}</span><span>${s.statLangs}</span></div></div>` +
             heroArt();
         return hero;
     }
@@ -969,14 +981,14 @@
             const tr = tier[lang];
             const chapters = CHAPTERS.filter((ch) => ch.tier === tier.id);
             // A tier with one chapter that has no number (the bridge, the appendices) shows no chapter heading.
-            const single = chapters.length === 1 && !chapters[0].n;
+            const single = chapters.length === 1 && !chapterNo(chapters[0]);
             html += `<div class="tier-head"${single ? ` id="ch-${chapters[0].id}"` : ''}><span class="tier-label">${escapeHtml(tr.label)}</span>` +
                 `<h2>${escapeHtml(tr.title)}</h2></div><div class="plan-cols">`;
             chapters.forEach((ch) => {
                 const items = lessonsOf(ch);
                 html += `<section class="plan-ch"${single ? '' : ` id="ch-${ch.id}"`}>`;
                 if (!single) {
-                    html += `<div class="plan-ch-head"><span class="roman">${escapeHtml(s.chapterLabel(ch.n))}</span>` +
+                    html += `<div class="plan-ch-head"><span class="roman">${escapeHtml(s.chapterLabel(chapterNo(ch)))}</span>` +
                         `<h3>${escapeHtml(label(ch))}</h3></div>`;
                 }
                 html += `<ol class="plan-list">${items.map(row).join('')}</ol></section>`;

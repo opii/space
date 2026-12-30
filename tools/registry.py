@@ -82,7 +82,8 @@ class Registry:
                 if c.n is not None:
                     self._no[l.stem] = {'en': f'{c.n}.{i + 1}', 'sr': f'{c.n}.{i + 1}'}
                 else:
-                    self._no[l.stem] = {lang: c.letter[lang] if len(mine) == 1 else f'{c.letter[lang]}.{i + 1}'
+                    bare = len(mine) == 1 and c.tier != 'intro'
+                    self._no[l.stem] = {lang: c.letter[lang] if bare else f'{c.letter[lang]}.{i + 1}'
                                         for lang in ('en', 'sr')}
                 for key in l.rps:
                     assert c.n is not None, f'{l.stem}: a Reference Point lives in a numbered chapter'
@@ -131,7 +132,9 @@ RP_WORD = {'en': re.compile(r'^(?:RP|Reference Point)(?: · .+)?$'),
 OLD_TEXT = {'en': [re.compile(r'\b[Pp]ages? \d\d\b'), re.compile(r'\b(?:RPs?|Reference Points?) \d\d?\.\d')],
             'sr': [re.compile(r'\b[Сс]траниц\w* \d\d\b'), re.compile(r'\b[Оо]слон\w* \d\d?\.\d')]}
 # a word that a number must follow, with no link to compute it from
-BARE = {'en': re.compile(r'\b[Ll]essons? (?:\d+|[AB])\.\d'), 'sr': re.compile(r'\b[Лл]екциј\w* (?:\d+|[МД])\.\d')}
+BARE = {'en': re.compile(r'\b[Ll]essons? (?:\d+|[AB]|I{1,3}|IV)\.\d'), 'sr': re.compile(r'\b[Лл]екциј\w* (?:\d+|[МД]|I{1,3}|IV)\.\d')}
+# a link inside the page to the old anchor of a Reference Point, which carried a number
+OLD_ANCHOR = re.compile(r'\]\(#rp-\d')
 SKIP = re.compile(r'\[[^\]\[]*\]\([^)]*\)|`[^`]*`')
 
 
@@ -185,6 +188,8 @@ def _citations(reg):
                         if pat.search(line):
                             problems.append(f'{where}: a figure shows an old number: "{pat.search(line).group(0)}"')
                     continue
+                if OLD_ANCHOR.search(line):
+                    problems.append(f'{where}: a dead link to an old anchor of a Reference Point; write [RP](file.html#rp-key)')
                 for m in LINK.finditer(line):
                     text, stem, frag = m.groups()
                     if stem == 'index':
@@ -224,7 +229,7 @@ def check(reg):
         plan = _markdown('index', lang)
         for c in reg.chapters:
             mine = [l for l in reg.lessons if l.chapter == c.id]
-            if c.n is None:      # the bridge and the appendices: every lesson is linked from the plan
+            if c.tier in ('bridge', 'appendices'):      # no table there: every lesson is linked from the plan
                 problems += [f'index ({lang}): no link to {l.stem}.html' for l in mine if f']({l.stem}.html)' not in plan]
                 continue
             row = next((r for r in plan.split('\n') if r.startswith(f'| [{getattr(c, lang)}](#ch-{c.id}) |')), None)

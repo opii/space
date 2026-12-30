@@ -61,7 +61,7 @@ TABLE_HEAD = {'en': '| Reference Point | Home lesson | Lean | Read by |',
 LEAN_TABLE_HEAD = {'en': '| Reference Point | Theorem | Lean | Lemmas it uses |',
                    'sr': '| Ослонац | Теорема | Lean | Леме које користи |'}
 LEAN_URL = 'https://github.com/opii/space/blob/main/lean/SpaceLean/'
-MAPS = ('bridge', 'appendices')   # tiers whose pages list the Reference Points without resting on them
+MAPS = ('bridge', 'appendices', 'intro')   # tiers whose pages name the Reference Points without resting on them
 
 RefPoint = namedtuple('RefPoint', 'key stem line name status lean_names readers')
 Citation = namedtuple('Citation', 'stem line key')
