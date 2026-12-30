@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrices, Linear Maps and the Determinant — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="matrices_linear_maps_determinant.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 📦 Matrices, Linear Maps and the Determinant
+
+> 🧭 **[Algebra and Linear Algebra](index.html#ch-algebra)** — one table of numbers read four ways: as a map, as a system of equations, as a factor of volume, as a list of linear forms. Start at the [map of the course](intro_map.html).
+
+A matrix is a table of numbers, and a linear map is what the table does. After this lesson you can read a table column by column, say how much a system of equations leaves open, compute a determinant of order four without writing its 24 terms, and tell which numbers belong to a map and which belong only to the basis. Section 5 is about the rows that eat vectors, the linear forms: the upper and lower indices of the book begin there.
+
+## 🧰 0. Math You Will Meet Here
+
+* **Vectors in space**: components, the scalar product, the vector product and the mixed product ([lesson](vectors_lines_planes.html)).
+* **A field and the sign of a permutation**: a field $K$ is a set of numbers with the four operations of arithmetic; read $K = \mathbb{R}$ if you like. A permutation is even or odd, and its sign is $+1$ or $-1$ ([lesson](groups_rings_fields.html)).
+* **From school**: two equations with two unknowns; the derivatives of $x^n$, $e^x$, $\cos x$ and $\sin x$.
+
+---
+
+## 🧱 1. Vector Space, Basis, Dimension
+
+### A. The Rules and Three Words
+
+A **vector space** over a field $K$ is a commutative group $V$ whose elements can also be multiplied by the numbers of $K$, so that for all $\lambda, \mu \in K$ and $x, y \in V$ (`IntroMatrices.vector_space_rules`)
+
+$$\lambda(x + y) = \lambda x + \lambda y, \quad (\lambda + \mu)x = \lambda x + \mu x, \quad (\lambda\mu)x = \lambda(\mu x), \quad 1x = x$$
+
+Its elements, the **vectors**, need not be arrows: polynomials, functions and the solutions of an equation obey the same rules.
+
+A **linear combination** of $v_1, \dots, v_n$ is a sum $c_1v_1 + \dots + c_nv_n$, and the set of all of them is the **span** of the list. The list is **independent** if only the trivial combination is zero (`IntroMatrices.independent_and_span`):
+
+$$c_1v_1 + \dots + c_nv_n = 0 \ \Longrightarrow\ c_1 = \dots = c_n = 0$$
+
+A **basis** of $V$ is an independent list that spans $V$. This says exactly that every vector is a combination of the basis in one way only (`IntroMatrices.basis_components`):
+
+$$x = x_1e_1 + \dots + x_ne_n$$
+
+The numbers $x_1, \dots, x_n$ are the **components** of $x$ in this basis.
+
+> 💡 **Intuition**: a basis is a way to give names. Spanning says that every vector has a name, independence says that no vector has two.
+
+### B. The Dimension
+
+**Theorem.** If the vectors $w_1, \dots, w_n$ span $V$ and the vectors $v_1, \dots, v_m$ of $V$ are independent, then
+
+$$m \leq n$$
+
+The proof is **Steinitz's exchange**. The vector $v_1$ is a combination of the $w$'s, and since $v_1 \neq 0$, some $w_i$ has a coefficient other than zero. So $w_i$ is a combination of $v_1$ and the other $w$'s, and $v_1$ can take its place: the new list still spans $V$ (`IntroMatrices.exchange_step`). Now $v_2$ is a combination of the new list, and again some $w$ has a coefficient other than zero, since otherwise $v_2$ would be a multiple of $v_1$. Step by step every $v$ takes the place of another $w$, so there are at least as many $w$'s as $v$'s (`IntroMatrices.exchange`).
+
+Hence two bases of $V$ have equally many vectors (`IntroMatrices.basis_card`). Their number is the **dimension** $\dim V$. A space spanned by a finite list has a basis: take vectors away as long as one of them is a combination of the others (`IntroMatrices.basis_exists`). An independent list in such a space can be completed to a basis (`IntroMatrices.basis_completion`). Counting saves work: in a space of dimension $n$ a list of $n$ vectors is independent exactly when it spans the space (`IntroMatrices.basis_by_count`).
+
+### C. Three Spaces
+
+Three examples (`IntroMatrices.dim_coordinates`, `IntroMatrices.dim_polynomials`, `IntroMatrices.oscillator_dim`):
+
+| Space | A basis | Dimension |
+| :--- | :--- | :--- |
+| $K^n$ | $e_1, \dots, e_n$, where $e_j$ has $1$ in the place $j$ and $0$ elsewhere | $n$ |
+| polynomials of degree at most $n$ | $1, x, \dots, x^n$ | $n + 1$ |
+| solutions of $y'' + y = 0$ | $\cos t, \sin t$ | $2$ |
+
+The last row is a statement about motion: the place and the velocity at one moment determine the whole oscillation (`IntroMatrices.oscillator_solution`),
+
+$$y(t) = y(0)\cos t + y'(0)\sin t$$
+
+The proof is the **energy method**. The difference $z$ of the two sides solves the same equation and starts from rest at zero, $z(0) = z'(0) = 0$. Its energy $z^2 + z'^2$ is constant, because its derivative is $2z'(z + z'') = 0$. So the energy stays zero, and so does $z$.
+
+All polynomials together have no finite basis, since a finite list has a highest degree (`IntroMatrices.polynomials_infinite`). Spaces of this kind are the subject of [lesson](qm_math_toolbox.html).
+
+## 🔀 2. Linear Maps and Their Matrices
+
+### A. The Columns Are the Images of the Basis
+
+A map $A\colon V \to W$ of vector spaces over $K$ is **linear** if for all $x, y \in V$ and $\lambda \in K$ (`IntroMatrices.linear_map_rules`)
+
+$$A(x + y) = Ax + Ay, \qquad A(\lambda x) = \lambda\,Ax$$
+
+Then $Ax = x_1\,Ae_1 + \dots + x_n\,Ae_n$, so the images of a basis determine the map, and they can be chosen at will (`IntroMatrices.map_from_basis`). Let $e_1, \dots, e_n$ be a basis of $V$ and $f_1, \dots, f_m$ a basis of $W$. Write the components of $Ae_j$ into the column $j$ of a table with $m$ rows:
+
+$$Ae_j = \sum_{i=1}^{m} a_{ij}\,f_i, \qquad (Ax)_i = \sum_{j=1}^{n} a_{ij}\,x_j$$
+
+This table is the **matrix** of the map in the two bases (`IntroMatrices.matrix_in_bases`; for $K^n$ also `IntroMatrices.matrix_of_map`). When the bases are clear, the map and its matrix share one letter.
+
+> 💡 **Worked example**: the derivative is a linear map. On the polynomials $a + bx + cx^2$ the images of the basis $1, x, x^2$ are $0$, $1$, $2x$. On the functions $a\cos t + b\sin t$ the images of the basis $\cos t, \sin t$ are $-\sin t$ and $\cos t$. The two matrices are
+>
+> $$N = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 2 \\ 0 & 0 & 0 \end{pmatrix}, \qquad J = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$$
+>
+> **Sanity check**: $N^3 = 0$, since three derivatives kill every polynomial of degree at most two, and $J^2 = -I$, since $y'' = -y$ (`IntroMatrices.derivative_matrix`, `IntroMatrices.derivative_turn`).
+
+### B. The Product Is the Composition
+
+Do $B$ first and $A$ second. The matrix of the composition is the **product** $AB$, and its entries are rows of $A$ times columns of $B$ (`IntroMatrices.product_is_composition`):
+
+$$(AB)x = A(Bx), \qquad (AB)_{ik} = \sum_j a_{ij}\,b_{jk}$$
+
+The order matters. Let $\mathcal{R}$ be the rotation of the plane by $90^\circ$ and $\mathcal{S}$ the mirror in the first axis:
+
+$$\mathcal{R} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}, \quad \mathcal{S} = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \quad \mathcal{R}\mathcal{S} = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \quad \mathcal{S}\mathcal{R} = \begin{pmatrix} 0 & -1 \\ -1 & 0 \end{pmatrix}$$
+
+The first product keeps $(1, 1)$ and reverses $(1, -1)$: it is the mirror in the line $x_2 = x_1$. The second one is the mirror in the line $x_2 = -x_1$ (`IntroMatrices.order_matters`).
+
+One number does not notice the order, the **trace**, the sum of the diagonal. If $AB$ and $BA$ both exist, then
+
+$$\operatorname{tr}(AB) = \operatorname{tr}(BA)$$
+
+since both sides are the sum of all products $a_{ij}b_{ji}$ (`IntroMatrices.trace_product`).
+
+### C. What a Map Forgets and What It Reaches
+
+The **kernel** of a linear map $A\colon V \to W$ is what it sends to zero, the **image** is what it reaches, and the **rank** is the dimension of the image:
+
+$$\ker A = \{x \in V : Ax = 0\}, \quad \operatorname{im}A = \{Ax : x \in V\}, \quad \operatorname{rank}A = \dim\operatorname{im}A$$
+
+The image of a matrix is the span of its columns. The map is one-to-one exactly when $\ker A = \{0\}$, because $Ax = Ay$ says $A(x - y) = 0$ (`IntroMatrices.kernel_and_image`).
+
+**Theorem (rank and nullity).** If $V$ has finite dimension, then
+
+$$\dim\ker A + \operatorname{rank}A = \dim V$$
+
+The proof **completes a basis**. Take a basis of the kernel and add vectors $v_1, \dots, v_r$ until it is a basis of $V$. Then $Av_1, \dots, Av_r$ is a basis of the image. These vectors span it, since the other basis vectors go to zero. If a combination of them is zero, the same combination of the $v$'s lies in the kernel, which is possible only with zero coefficients (`IntroMatrices.completed_basis`, `IntroMatrices.rank_nullity`). For the matrix $N$ above the kernel is the constants, the image is the polynomials of degree at most one, and $1 + 2 = 3$ (`IntroMatrices.derivative_rank`).
+
+So for a map of a space of finite dimension into itself "one-to-one" and "onto" are the same property (`IntroMatrices.one_to_one_iff_onto`). The hypothesis matters: the derivative on *all* polynomials is onto, and still it forgets the constants (`IntroMatrices.derivative_on_all`).
+
+### D. Another Basis
+
+Write the vectors of a new basis, in the old components, into the columns of a matrix $P$. If $x'$ are the new components of a vector, the old ones are $x = Px'$; and $P$ has an inverse, since the old basis can be written in the new one. The map $x \mapsto Ax$ now reads $x' \mapsto P^{-1}(A(Px'))$, so its new matrix is (`IntroMatrices.change_of_basis`)
+
+$$A' = P^{-1}AP$$
+
+The entries change, but three numbers made from them do not; §4 says what the first two measure:
+
+$$\operatorname{tr}A' = \operatorname{tr}A, \qquad \det A' = \det A, \qquad \operatorname{rank}A' = \operatorname{rank}A$$
+
+They belong to the map (`IntroMatrices.invariants`). For the trace this is the rule of §2.B: $\operatorname{tr}(P^{-1}\cdot AP) = \operatorname{tr}(AP\cdot P^{-1})$.
+
+> 💡 **Intuition**: the map is an object, the basis is the place of the camera, the matrix is the photograph. The trace, the determinant and the rank can be read from any photograph.
+
+A mirror of the plane keeps a vector along its line and reverses a vector across it, so in this basis its matrix is $\operatorname{diag}(1, -1)$. In every other basis it has the trace $0$ and the determinant $-1$ (`IntroMatrices.mirror_invariants`).
+
+> 💡 **Worked example**: the matrix $A = \begin{pmatrix} 1 & 2 \\ 1 & 2 \end{pmatrix}$ sends $x$ to $(x_1 + 2x_2)\,(1, 1)$. Its image is the line through $(1, 1)$, its kernel is the line through $(-2, 1)$, its rank is $1$. Take these two vectors as the new basis:
+>
+> $$P = \begin{pmatrix} 1 & -2 \\ 1 & 1 \end{pmatrix}, \qquad P^{-1} = \frac13\begin{pmatrix} 1 & 2 \\ -1 & 1 \end{pmatrix}, \qquad P^{-1}AP = \begin{pmatrix} 3 & 0 \\ 0 & 0 \end{pmatrix}$$
+>
+> **Sanity check**: both tables have the trace $3$, the determinant $0$ and the rank $1$ (`IntroMatrices.rank_one_map`, `IntroMatrices.rank_one_new_basis`).
+
+## 🧮 3. Systems of Linear Equations
+
+### A. Elimination
+
+A system of $m$ linear equations with $n$ unknowns is one equation $Ax = b$. **Gauss's elimination** works on the rows of the table $(A \mid b)$ with three steps: add a multiple of one row to another, exchange two rows, multiply a row by a number other than zero. Each step is a product from the left with an invertible matrix $E$ (`IntroMatrices.row_steps`), so it can be undone, and no solution is lost or gained (`IntroMatrices.elimination_step`):
+
+$$(EA)x = Eb \iff Ax = b$$
+
+**Theorem.** For every matrix $A$ there is an invertible $E$ such that $EA$ is a **staircase**: of any two rows, the lower one is zero or begins further to the right (`IntroMatrices.elimination_ends`, `IntroMatrices.staircase_iff`).
+
+The proof is a recipe. Find the first column that is not zero, bring a row with an entry other than zero there to the top, use it to clear the column below, and do the same with the rows below it. In the staircase the first entry other than zero of a row is its **pivot**, and the number of the pivots is the rank of $A$ (`IntroMatrices.rank_counts_pivots`). The unknowns whose columns have no pivot are **free**: if the system has a solution, every choice of the free unknowns gives exactly one (`IntroMatrices.free_unknowns`).
+
+> 💡 **Intuition**: the rank counts the equations that say something new. A row of zeros is a repetition.
+
+The method is older than its name. The eighth chapter of the Chinese *Nine Chapters on the Mathematical Art* solves eighteen problems in this way, and the oldest commentary we have, by Liu Hui, is from the year 263.
+
+> 💡 **Worked example**: three equations with four unknowns. Subtract the first row twice from the second and once from the third, then the new second row from the third:
+>
+> $$\left(\begin{array}{cccc|c} 1 & 2 & 1 & 1 & 4 \\ 2 & 4 & 3 & 1 & 9 \\ 1 & 2 & 2 & 0 & 5 \end{array}\right) \ \longrightarrow\ \left(\begin{array}{cccc|c} 1 & 2 & 1 & 1 & 4 \\ 0 & 0 & 1 & -1 & 1 \\ 0 & 0 & 0 & 0 & 0 \end{array}\right)$$
+>
+> The pivots stand in the columns 1 and 3, so $x_2 = s$ and $x_4 = t$ are free. The second row gives $x_3 = 1 + t$, the first one $x_1 = 3 - 2s - 2t$:
+>
+> $$x = (3, 0, 1, 0) + s\,(-2, 1, 0, 0) + t\,(-2, 0, 1, 1)$$
+>
+> **Sanity check**: the rank is $2$, the kernel has the dimension $2$, and $2 + 2 = 4$ is the number of the unknowns. With $6$ in the place of $5$ the last row would say $0 = 1$, and there would be no solution (`IntroMatrices.system_elimination`, `IntroMatrices.system_solution`, `IntroMatrices.system_rank`).
+
+### B. One Solution Plus the Kernel
+
+The vector $Ax = x_1a_1 + \dots + x_na_n$ is a combination of the columns of $A$. So the system has a solution exactly when $b$ lies in their span, that is, when the new column $b$ does not raise the rank (`IntroMatrices.solvable_iff_rank`). If $x_0$ is one solution, then the set of all solutions is
+
+$$\{x : Ax = b\} = x_0 + \ker A$$
+
+because $Ax = Ax_0$ says $A(x - x_0) = 0$ (`IntroMatrices.solution_set`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="154.0" y="32.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">every line …</text>
+  <text x="420.0" y="32.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">… goes to one point</text>
+  <path d="M 52.00 164.00 L 256.00 164.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 154.00 266.00 L 154.00 62.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 318.00 164.00 L 522.00 164.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 420.00 266.00 L 420.00 62.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 52.00 147.00 L 256.00 249.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="262.0" y="253.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11">c = −2</text>
+  <path d="M 52.00 130.00 L 256.00 232.00" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="262.0" y="236.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11">c = −1</text>
+  <path d="M 52.00 113.00 L 256.00 215.00" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="262.0" y="219.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">c = 0</text>
+  <path d="M 52.00 96.00 L 256.00 198.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="262.0" y="202.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11">c = 1</text>
+  <path d="M 52.00 79.00 L 256.00 181.00" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="262.0" y="185.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11">c = 2</text>
+  <text x="46.0" y="117.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">ker A</text>
+  <path d="M 154.00 164.00 L 95.84 134.92" fill="none" stroke="#e2e8f0" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 86.00 130.00 L 97.90 130.79 L 93.77 139.05 Z" fill="#e2e8f0"/>
+  <path d="M 222.00 164.00 L 163.84 134.92" fill="none" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 154.00 130.00 L 165.90 130.79 L 161.77 139.05 Z" fill="#fbbf24"/>
+  <circle cx="154.00" cy="164.00" r="3" fill="#e2e8f0"/>
+  <circle cx="222.00" cy="164.00" r="3.8" fill="#fbbf24"/>
+  <text x="225.4" y="153.8" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">x<tspan dy="3.6" font-size="9.4">0</tspan><tspan dy="-3.6"></tspan></text>
+  <text x="182.9" y="130.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11">+ (−2, 1)</text>
+  <text x="169.3" y="84.1" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">x<tspan dy="3.4" font-size="8.6">1</tspan><tspan dy="-3.4"> + 2x</tspan><tspan dy="3.4" font-size="8.6">2</tspan><tspan dy="-3.4"> = c</tspan></text>
+  <path d="M 262.00 96.00 L 296.00 96.00" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 304.00 96.00 L 296.00 99.36 L 296.00 92.64 Z" fill="#e2e8f0"/>
+  <text x="283.0" y="86.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">A</text>
+  <path d="M 318.00 266.00 L 522.00 62.00" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="319.7" y="221.8" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">im A</text>
+  <circle cx="352.00" cy="232.00" r="5" fill="#a855f7"/>
+  <circle cx="386.00" cy="198.00" r="5" fill="#38bdf8"/>
+  <circle cx="420.00" cy="164.00" r="5" fill="#e2e8f0"/>
+  <circle cx="454.00" cy="130.00" r="5" fill="#f472b6"/>
+  <circle cx="488.00" cy="96.00" r="5" fill="#fbbf24"/>
+  <text x="478.5" y="94.3" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">b = (2, 2)</text>
+  <circle cx="488.00" cy="198.00" r="4.50" fill="#050811" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="488.0" y="216.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">(2, −1)</text>
+  <text x="488.0" y="231.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">no solution</text>
+  <text x="270.0" y="300.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">A(x<tspan dy="3.5" font-size="9.0">0</tspan><tspan dy="-3.5"> + t(−2, 1)) = b,   x</tspan><tspan dy="3.5" font-size="9.0">0</tspan><tspan dy="-3.5"> = (2, 0)</tspan></text>
+</svg>
+</div>
+
+The figure shows the map of the example in §2.D. A whole line $x_1 + 2x_2 = c$ goes to one point $(c, c)$, drawn in the same colour. The solutions of $Ax = (2, 2)$ are the line through $x_0 = (2, 0)$ parallel to the kernel. The point $(2, -1)$ lies off the line of the image, so $Ax = (2, -1)$ has no solution.
+
+The proof used nothing but linearity, so the sentence holds for every linear equation, a differential equation too. In [lesson](linear_systems_matrix_exponential.html), §1.E, the motions under a force from outside are one of them plus all the free motions.
+
+## 📐 4. The Determinant
+
+### A. One Function with Three Properties
+
+**Theorem.** Let $1 + 1 \neq 0$ in the field $K$. There is exactly one function $D$ of $n$ columns $a_1, \dots, a_n \in K^n$, with values in $K$, that has three properties:
+
+1. $D$ is linear in each column while the others stay fixed;
+2. $D$ changes its sign when two columns are exchanged;
+3. $D(e_1, \dots, e_n) = 1$.
+
+Its value is the **determinant** $\det A$ of the matrix $A$ with these columns (`IntroMatrices.det_characterized`). **Leibniz's formula** computes it by a sum over all permutations (`IntroMatrices.det_leibniz`):
+
+$$\det A = \sum_{\sigma \in S_n} \operatorname{sgn}(\sigma)\; a_{\sigma(1)1}\,a_{\sigma(2)2}\cdots a_{\sigma(n)n}$$
+
+> 📌 **Parameter Index**:
+> * $S_n$: the set of the permutations $\sigma$ of $1, \dots, n$; $\operatorname{sgn}(\sigma)$ is the sign of $\sigma$.
+> * $a_{ij}$: the entry of $A$ in the row $i$ and the column $j$; each product takes one entry from every column and every row.
+> * $K$: a field with $1 + 1 \neq 0$. If $1 + 1 = 0$, a change of sign says nothing, and $a_{11}a_{22} + a_{21}a_{12} + a_{11}a_{12}$ has the three properties too (`IntroMatrices.det_two_elements`). There replace property 2 by "$D = 0$ when two columns are equal"; in this form the theorem holds in every field (`IntroMatrices.det_any_field`).
+
+The proof is **multiplying out**. Write every column as $a_j = \sum_i a_{ij}e_i$ and use property 1. There are $n^n$ terms, each with a factor $D(e_{i_1}, \dots, e_{i_n})$. If two columns are equal, their exchange changes the sign and changes nothing, so the factor is zero (`IntroMatrices.equal_columns_vanish`). The permutations are left, and exchanging columns until they stand in order gives the sign. So the properties leave no choice, and one checks that the formula has them. Without property 3 the value on the basis stays as a factor (`IntroMatrices.det_scaled`): $D(a_1, \dots, a_n) = D(e_1, \dots, e_n)\det A$.
+
+For $n = 2$ there are two terms, for $n = 3$ there are six (`IntroMatrices.det_two_three`). The six permutations are the symmetries of a triangle: its three rotations have the sign plus, its three mirrors the sign minus (`IntroMatrices.triangle_signs`).
+
+$$\begin{gathered} \begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc, \\[4pt] \begin{vmatrix} a & b & c \\ d & e & f \\ g & h & i \end{vmatrix} = aei + bfg + cdh - ceg - bdi - afh \end{gathered}$$
+
+> ⚠️ **Common confusion**: the determinant is linear in each column, not in the whole matrix. A factor comes out of every column, $\det(\lambda A) = \lambda^n\det A$; in the plane $\det(I + I) = 4$, while $\det I + \det I = 2$ (`IntroMatrices.det_not_linear`).
+
+### B. The Product Rule
+
+For square matrices $A, B$ of order $n$, that is, with $n$ rows and $n$ columns (`IntroMatrices.det_rules`),
+
+$$\det(AB) = \det A\cdot\det B, \qquad \det A^{\mathsf T} = \det A$$
+
+The first rule follows from **uniqueness**. Keep $A$ fixed. As a function of the columns of $B$ the number $\det(AB)$ has the properties 1 and 2, and on the basis its value is $\det A$, so it is $\det A\cdot\det B$. Hence $\det P^{-1} = 1/\det P$, and $\det(P^{-1}AP) = \det A$, as §2.D claimed. In the second rule both sums of Leibniz have the same products, and a permutation has the sign of its inverse. So whatever is said about columns holds for rows.
+
+### C. How It Is Computed
+
+By elimination (`IntroMatrices.det_elimination`): a multiple of one row added to another changes nothing, an exchange of two rows changes the sign, and the determinant of a triangular matrix is the product of its diagonal.
+
+> 💡 **Worked example**: exchange the first two rows, then clear the columns under the pivots.
+>
+> $$\begin{vmatrix} 0 & 1 & 2 & 1 \\ 1 & 2 & 1 & 0 \\ 2 & 5 & 1 & 1 \\ 1 & 3 & 4 & 3 \end{vmatrix} = -\begin{vmatrix} 1 & 2 & 1 & 0 \\ 0 & 1 & 2 & 1 \\ 0 & 0 & -3 & 0 \\ 0 & 0 & 0 & 2 \end{vmatrix} = -\big(1\cdot1\cdot(-3)\cdot2\big) = 6$$
+>
+> **Sanity check**: of the 24 terms of Leibniz's formula 14 are not zero, and they too add up to $6$ (`IntroMatrices.det_example`, `IntroMatrices.det_example_terms`).
+
+For $n = 20$ Leibniz's formula has $20! \approx 2.4\cdot10^{18}$ products (`IntroMatrices.number_of_terms`). Elimination takes $\frac{n^3 - n}{3}$ multiplications and divisions and $n - 1$ products along the diagonal, together $2679$ (`IntroMatrices.elimination_count`).
+
+### D. The Inverse and Cramer's Rule
+
+The **minor** $M_{ij}$ is the determinant that is left when the row $i$ and the column $j$ are crossed out. Collecting the terms of Leibniz's formula by the entries of the row $i$ gives **Laplace's expansion** (`IntroMatrices.det_expansion`):
+
+$$\det A = \sum_{j=1}^{n}(-1)^{i+j}\,a_{ij}\,M_{ij}$$
+
+The minors with these signs, written with rows and columns exchanged, make the matrix $\operatorname{adj}A$ with the entries $(-1)^{i+j}M_{ji}$. The product with $A$ has the expansions of $\det A$ on the diagonal, and off the diagonal the expansions of determinants with two equal rows (`IntroMatrices.adjugate_inverse`):
+
+$$A\,\operatorname{adj}A = \det A\cdot I$$
+
+So for $\det A \neq 0$ the inverse is $\operatorname{adj}A$ divided by $\det A$. For $n = 2$ (`IntroMatrices.inverse_two`)
+
+$$\begin{pmatrix} a & b \\ c & d \end{pmatrix}^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$$
+
+**Theorem.** For a square matrix $A$ of order $n$ six statements say the same (`IntroMatrices.square_tfae`): $\det A \neq 0$; $A$ has an inverse; $\ker A = \{0\}$; the columns are independent; $\operatorname{rank}A = n$; the system $Ax = b$ has exactly one solution for every $b$.
+
+**Cramer's rule.** If $\det A \neq 0$ and $Ax = b$, and if $A_i$ is the matrix $A$ with $b$ in the place of the column $i$, then (`IntroMatrices.cramer_rule`)
+
+$$x_i = \frac{\det A_i}{\det A}$$
+
+The proof is linearity. Put $b = x_1a_1 + \dots + x_na_n$ into the column $i$: every term except the one with $x_ia_i$ has two equal columns.
+
+> 💡 **Worked example**: for $2x + y = 5$, $x + 3y = 10$ the three determinants are
+>
+> $$\begin{vmatrix} 2 & 1 \\ 1 & 3 \end{vmatrix} = 5, \qquad \begin{vmatrix} 5 & 1 \\ 10 & 3 \end{vmatrix} = 5, \qquad \begin{vmatrix} 2 & 5 \\ 1 & 10 \end{vmatrix} = 15$$
+>
+> so $x = 1$ and $y = 3$. **Sanity check**: $2 + 3 = 5$ and $1 + 9 = 10$ (`IntroMatrices.cramer_example`).
+
+Elimination is for numbers, Cramer's rule is for proofs. It shows that the solution is a quotient of polynomials in the entries, so it changes smoothly with $A$ and $b$ as long as $\det A \neq 0$ (`IntroMatrices.solution_smooth`).
+
+### E. The Factor of Oriented Volume
+
+**Theorem.** The map $x \mapsto Ax$ of $\mathbb{R}^n$ multiplies the volume of every measurable set $S$ by the same number (`IntroMatrices.volume_factor`):
+
+$$\operatorname{vol}(A(S)) = \lvert\det A\rvert\,\operatorname{vol}(S)$$
+
+The reason is the theorem of §4.A. The image of the unit cube is the box of the points $t_1a_1 + \dots + t_na_n$ with $0 \leq t_j \leq 1$, whose edges are the columns of $A$. Give its volume a sign. Then it is linear in each edge, it changes its sign when two edges are exchanged, and it is $1$ for the unit cube, so it is the determinant (`IntroMatrices.box_volume`). In space it is the mixed product $[u, v, w]$ (`IntroMatrices.det_is_mixed_product`; [lesson](vectors_lines_planes.html)). The sign of $\det A$ tells whether the map keeps the orientation of a basis or reverses it (`IntroMatrices.orientation_sign`). The next lesson draws this in the plane.
+
+> 💡 **Intuition**: the determinant is zero when the box of the columns is flat, that is, when one column lies in the span of the others.
+
+> 💡 **Worked example**: the ellipsoid with the half-axes $3, 2, 1$ is the image of the unit ball under $\operatorname{diag}(3, 2, 1)$, so its volume is $6\cdot\frac{4\pi}{3} = 8\pi \approx 25.13$. **Sanity check**: its box has the volume $6\cdot4\cdot2 = 48$, and $\frac{8\pi}{48} = \frac{\pi}{6}$ is the share of its cube that a ball fills (`IntroMatrices.ellipsoid_volume`).
+
+This is why Jacobians appear in integrals. Near a point $x$ a differentiable map $F$ is close to the linear map $F'(x)$, so it stretches small volumes by $\lvert\det F'(x)\rvert$. If $F$ is one-to-one and differentiable on a measurable set $U \subset \mathbb{R}^n$ and $f$ is integrable on $F(U)$, then (`IntroMatrices.change_of_variables`)
+
+$$\int_{F(U)} f(y)\,dy = \int_U f(F(x))\,\lvert\det F'(x)\rvert\,dx$$
+
+For polar coordinates $F(r, \varphi) = (r\cos\varphi, r\sin\varphi)$ the determinant is $r$ (`Manifolds.polar_jacobian_det`), the $r$ in $r\,dr\,d\varphi$. One-to-one is needed: $F(x) = x^2$ covers $[0, 1]$ twice when $x$ runs over $[-1, 1]$, and for $f = 1$ the left side is $1$, the right side $2$ (`IntroMatrices.covered_twice`).
+
+### F. The Trace: How Fast the Volume Changes
+
+**Theorem.** For every square matrix $A$ of order $n$ and every number $h$ (`IntroMatrices.det_near_identity`, `IntroMatrices.trace_is_derivative`)
+
+$$\det(I + hA) = 1 + h\operatorname{tr}A + \dots + h^n\det A, \qquad \operatorname{tr}A = \frac{d}{dh}\det(I + hA)\Big\vert_{h=0}$$
+
+The trace is the derivative of the determinant at the identity. In Leibniz's formula the identity gives the product of all $1 + ha_{ii}$, and every other permutation takes at least two entries off the diagonal, each with a factor $h$.
+
+A reparametrization close to the identity, $F_h(x) = x + h\,v(x)$, has the Jacobian matrix $I + hv'(x)$, so near $x$ it multiplies small volumes by $1 + h\operatorname{tr}v'(x) + O(h^2)$ (`IntroMatrices.near_identity_jacobian`). **The determinant is the factor by which a map changes volume, the trace is the speed at which a flow changes it.** The number
+
+$$\operatorname{tr}v' = \frac{\partial v_1}{\partial x_1} + \dots + \frac{\partial v_n}{\partial x_n}$$
+
+is the **divergence** of the field $v$; the chapter on several variables returns to it.
+
+> 💡 **Intuition**: an entry on the diagonal pushes a face of the unit cube outwards by $ha_{ii}$ and adds a layer of that volume. An entry off the diagonal slides a face in its own plane, a shear, and in the first order adds nothing (`IntroMatrices.one_entry`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="146.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">one small step I + hA</text>
+  <text x="420.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">trace zero: the area stays</text>
+  <path d="M 36.00 252.00 L 268.00 252.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 36.00 252.00 L 36.00 64.08" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 36.00 252.00 L 152.00 252.00 L 152.00 136.00 L 36.00 136.00 Z" fill="#e2e8f0" fill-opacity="0.16"/>
+  <path d="M 152.00 252.00 L 210.00 252.00 L 210.00 136.00 L 152.00 136.00 Z" fill="#f472b6" fill-opacity="0.42"/>
+  <path d="M 36.00 136.00 L 152.00 136.00 L 152.00 107.00 L 36.00 107.00 Z" fill="#38bdf8" fill-opacity="0.42"/>
+  <path d="M 36.00 252.00 L 210.00 223.00 L 239.00 78.00 L 65.00 107.00 Z" fill="#fbbf24" fill-opacity="0.0" stroke="#fbbf24" stroke-width="2.2" stroke-linejoin="round"/>
+  <text x="99.8" y="191.7" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">1</text>
+  <text x="181.0" y="191.7" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">ha<tspan dy="3.2" font-size="8.3">11</tspan><tspan dy="-3.2"> = ½</tspan></text>
+  <text x="105.6" y="125.6" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">ha<tspan dy="3.2" font-size="8.3">22</tspan><tspan dy="-3.2"> = ¼</tspan></text>
+  <text x="214.6" y="231.1" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11.5">e<tspan dy="3.2" font-size="8.3">1</tspan><tspan dy="-3.2"> + hAe</tspan><tspan dy="3.2" font-size="8.3">1</tspan><tspan dy="-3.2"></tspan></text>
+  <text x="47.6" y="91.9" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11.5">e<tspan dy="3.2" font-size="8.3">2</tspan><tspan dy="-3.2"> + hAe</tspan><tspan dy="3.2" font-size="8.3">2</tspan><tspan dy="-3.2"></tspan></text>
+  <text x="146.0" y="284.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">area = 1 + h tr A + h<tspan dy="-5.2" font-size="9.0">2</tspan><tspan dy="5.2"> det A</tspan></text>
+  <text x="146.0" y="303.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">h = ¼:  1 + 0.75 + 0.0625 = 1.8125</text>
+  <path d="M 350.00 120.00 L 400.00 120.00 L 400.00 70.00 L 350.00 70.00 Z" fill="#e2e8f0" fill-opacity="0.1" stroke="#94a3b8" stroke-width="1.1" stroke-linejoin="round" stroke-dasharray="3 3"/>
+  <path d="M 350.00 120.00 L 393.88 96.03 L 369.91 52.15 L 326.03 76.12 Z" fill="#f472b6" fill-opacity="0.32" stroke="#f472b6" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M 400.00 120.00 L 399.96 117.92 L 399.83 115.84 L 399.61 113.77 L 399.31 111.71 L 398.92 109.66 L 398.45 107.63 L 397.89 105.62 L 397.25 103.64 L 396.53 101.69 L 395.72 99.76 L 394.84 97.88 L 393.88 96.03" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="393.88" cy="96.03" r="2.2" fill="#e2e8f0"/>
+  <path d="M 400.00 70.00 L 397.87 67.96 L 395.66 66.01 L 393.38 64.16 L 391.01 62.40 L 388.58 60.74 L 386.08 59.18 L 383.51 57.73 L 380.89 56.39 L 378.21 55.16 L 375.49 54.04 L 372.72 53.04 L 369.91 52.15" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="369.91" cy="52.15" r="2.2" fill="#e2e8f0"/>
+  <path d="M 350.00 70.00 L 347.92 70.04 L 345.84 70.17 L 343.77 70.39 L 341.71 70.69 L 339.66 71.08 L 337.63 71.55 L 335.62 72.11 L 333.64 72.75 L 331.69 73.47 L 329.76 74.28 L 327.88 75.16 L 326.03 76.12" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="326.03" cy="76.12" r="2.2" fill="#e2e8f0"/>
+  <circle cx="350.00" cy="120.00" r="2.6" fill="#e2e8f0"/>
+  <text x="486.0" y="74.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">rotation</text>
+  <text x="475.0" y="96.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <text x="497.0" y="96.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">−1</text>
+  <text x="475.0" y="112.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">1</text>
+  <text x="497.0" y="112.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <path d="M 463.00 84.60 Q 457.00 100.40 463.00 116.20" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 509.00 84.60 Q 515.00 100.40 509.00 116.20" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 350.00 194.00 L 400.00 194.00 L 400.00 144.00 L 350.00 144.00 Z" fill="#e2e8f0" fill-opacity="0.1" stroke="#94a3b8" stroke-width="1.1" stroke-linejoin="round" stroke-dasharray="3 3"/>
+  <path d="M 350.00 194.00 L 400.00 194.00 L 425.00 144.00 L 375.00 144.00 Z" fill="#38bdf8" fill-opacity="0.32" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="400.00" cy="194.00" r="2.2" fill="#e2e8f0"/>
+  <path d="M 400.00 144.00 L 402.08 144.00 L 404.17 144.00 L 406.25 144.00 L 408.33 144.00 L 410.42 144.00 L 412.50 144.00 L 414.58 144.00 L 416.67 144.00 L 418.75 144.00 L 420.83 144.00 L 422.92 144.00 L 425.00 144.00" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="425.00" cy="144.00" r="2.2" fill="#e2e8f0"/>
+  <path d="M 350.00 144.00 L 352.08 144.00 L 354.17 144.00 L 356.25 144.00 L 358.33 144.00 L 360.42 144.00 L 362.50 144.00 L 364.58 144.00 L 366.67 144.00 L 368.75 144.00 L 370.83 144.00 L 372.92 144.00 L 375.00 144.00" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="375.00" cy="144.00" r="2.2" fill="#e2e8f0"/>
+  <circle cx="350.00" cy="194.00" r="2.6" fill="#e2e8f0"/>
+  <text x="486.0" y="148.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">shear</text>
+  <text x="475.0" y="170.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <text x="497.0" y="170.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">1</text>
+  <text x="475.0" y="186.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <text x="497.0" y="186.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <path d="M 463.00 158.60 Q 457.00 174.40 463.00 190.20" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 509.00 158.60 Q 515.00 174.40 509.00 190.20" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 350.00 266.00 L 400.00 266.00 L 400.00 216.00 L 350.00 216.00 Z" fill="#e2e8f0" fill-opacity="0.1" stroke="#94a3b8" stroke-width="1.1" stroke-linejoin="round" stroke-dasharray="3 3"/>
+  <path d="M 350.00 266.00 L 432.44 266.00 L 432.44 235.67 L 350.00 235.67 Z" fill="#a855f7" fill-opacity="0.32" stroke="#a855f7" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M 400.00 266.00 L 402.13 266.00 L 404.35 266.00 L 406.66 266.00 L 409.07 266.00 L 411.58 266.00 L 414.20 266.00 L 416.93 266.00 L 419.78 266.00 L 422.75 266.00 L 425.84 266.00 L 429.07 266.00 L 432.44 266.00" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="432.44" cy="266.00" r="2.2" fill="#e2e8f0"/>
+  <path d="M 400.00 216.00 L 402.13 218.04 L 404.35 220.00 L 406.66 221.88 L 409.07 223.68 L 411.58 225.40 L 414.20 227.06 L 416.93 228.65 L 419.78 230.17 L 422.75 231.64 L 425.84 233.04 L 429.07 234.38 L 432.44 235.67" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="432.44" cy="235.67" r="2.2" fill="#e2e8f0"/>
+  <path d="M 350.00 216.00 L 350.00 218.04 L 350.00 220.00 L 350.00 221.88 L 350.00 223.68 L 350.00 225.40 L 350.00 227.06 L 350.00 228.65 L 350.00 230.17 L 350.00 231.64 L 350.00 233.04 L 350.00 234.38 L 350.00 235.67" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="350.00" cy="235.67" r="2.2" fill="#e2e8f0"/>
+  <circle cx="350.00" cy="266.00" r="2.6" fill="#e2e8f0"/>
+  <text x="486.0" y="220.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">squeeze</text>
+  <text x="475.0" y="242.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">1</text>
+  <text x="497.0" y="242.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <text x="475.0" y="258.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <text x="497.0" y="258.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">−1</text>
+  <path d="M 463.00 230.60 Q 457.00 246.40 463.00 262.20" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 509.00 230.60 Q 515.00 246.40 509.00 262.20" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="420.0" y="303.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">time t = ½, area 1</text>
+</svg>
+</div>
+
+If every point moves with the velocity $\dot x = Ax$, a body has at the time $t$ the volume (`IntroMatrices.volume_under_flow`)
+
+$$\operatorname{vol}(t) = e^{t\operatorname{tr}A}\operatorname{vol}(0)$$
+
+This is **Liouville's formula** ([§](linear_systems_matrix_exponential.html), §1.D; `MatrixExp.det_exp`). Trace zero means that the volume stays: the fields with the matrices $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$, $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$, $\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$ generate the rotations, the shears and the squeezes of the plane, the three types of the book (`IntroMatrices.three_flows`).
+
+Without a basis: the edges $a_j$ of a box move with the velocities $Aa_j$, and (`IntroMatrices.trace_by_columns`, `IntroMatrices.trace_without_basis`)
+
+$$\sum_{j=1}^{n}\det(a_1, \dots, Aa_j, \dots, a_n) = \operatorname{tr}A\cdot\det(a_1, \dots, a_n)$$
+
+This is the lemma of [lesson](dg_variations_willmore.html), §1.B, in every dimension.
+
+The trace is also a mean. For a unit vector $u$ the number $\langle Au, u\rangle$ is the speed at which the length along $u$ grows. Its sum over any orthonormal basis is $\operatorname{tr}A$ (`IntroMatrices.stretch_speed`), so its mean over all directions is $\frac1n\operatorname{tr}A$ (`IntroMatrices.mean_stretch`, `IntroMatrices.mean_stretch_plane`). This is why the mean curvature ([§](dg_surfaces_curvature.html), §3.D) and the Ricci curvature are traces.
+
+> 💡 **Worked example**: $A = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$ has the trace $3$ and the determinant $1$, so $\det(I + hA) = 1 + 3h + h^2$. The step $h = \frac14$ of the figure gives $1 + 0.75 + 0.0625 = 1.8125$. The step $h = 0.01$ gives $1.0301$, and the flow after the time $0.01$ gives $e^{0.03} \approx 1.03045$. **Sanity check**: both are $1 + 0.03$ up to a few units of $h^2 = 0.0001$ (`IntroMatrices.trace_example`).
+
+## 📏 5. Linear Forms and the Dual Space
+
+### A. A Covector Is a Row
+
+A linear map $\varphi\colon V \to K$ is a **linear form**, also called a **covector**. Its matrix has one row, the values on the basis (`IntroMatrices.covector_is_row`):
+
+$$\varphi(x) = \varphi_1x_1 + \dots + \varphi_nx_n, \qquad \varphi_j = \varphi(e_j)$$
+
+The covectors of $V$ form a vector space, the **dual space** $V^*$. On the polynomials $p = a + bx + cx^2$ three of them are the value $p(1)$, the derivative $p'(0)$ and the integral $\int_0^1p\,dx$. In the basis $1, x, x^2$ they are the rows $(1, 1, 1)$, $(0, 1, 0)$ and $(1, \frac12, \frac13)$ (`IntroMatrices.three_covectors`).
+
+> 💡 **Intuition**: draw a vector as an arrow from $0$ and a covector as its level lines $\varphi = 0, 1, 2, \dots$ If $\varphi(x)$ is a whole number above zero, it is the number of the lines that the arrow crosses on its way, the last one included (`IntroMatrices.lines_crossed`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <path d="M 52.00 196.60 L 498.60 196.60" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 197.00 289.40 L 197.00 40.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 52.00 124.10 L 382.60 289.40" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="47.0" y="127.1" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="end">φ = 0</text>
+  <path d="M 52.00 95.10 L 440.60 289.40" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="47.0" y="98.1" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="end">1</text>
+  <path d="M 52.00 66.10 L 498.60 289.40" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="47.0" y="69.1" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="end">2</text>
+  <path d="M 57.80 40.00 L 498.60 260.40" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="55.8" y="34.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">3</text>
+  <path d="M 115.80 40.00 L 498.60 231.40" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="113.8" y="34.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">4</text>
+  <path d="M 173.80 40.00 L 498.60 202.40" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="171.8" y="34.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">5</text>
+  <path d="M 231.80 40.00 L 498.60 173.40" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="229.8" y="34.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">6</text>
+  <path d="M 255.00 138.60 L 313.00 80.60" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5 5"/>
+  <path d="M 313.00 80.60 L 429.00 138.60" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 6"/>
+  <path d="M 197.00 196.60 L 90.84 143.52" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 81.00 138.60 L 92.90 139.39 L 88.77 147.65 Z" fill="#38bdf8"/>
+  <path d="M 197.00 196.60 L 247.22 146.38" fill="none" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 255.00 138.60 L 250.49 149.65 L 243.95 143.11 Z" fill="#f472b6"/>
+  <path d="M 197.00 196.60 L 417.36 141.51" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 429.00 138.60 L 418.58 146.40 L 416.14 136.62 Z" fill="#fbbf24"/>
+  <circle cx="235.67" cy="186.93" r="3.6" fill="#e2e8f0"/>
+  <circle cx="274.33" cy="177.27" r="3.6" fill="#e2e8f0"/>
+  <circle cx="313.00" cy="167.60" r="3.6" fill="#e2e8f0"/>
+  <circle cx="351.67" cy="157.93" r="3.6" fill="#e2e8f0"/>
+  <circle cx="390.33" cy="148.27" r="3.6" fill="#e2e8f0"/>
+  <circle cx="429.00" cy="138.60" r="3.6" fill="#e2e8f0"/>
+  <circle cx="216.33" cy="177.27" r="2.6" fill="#e2e8f0"/>
+  <circle cx="235.67" cy="157.93" r="2.6" fill="#e2e8f0"/>
+  <circle cx="255.00" cy="138.60" r="2.6" fill="#e2e8f0"/>
+  <circle cx="197.00" cy="196.60" r="3.2" fill="#e2e8f0"/>
+  <text x="436.0" y="131.6" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">x = (4, 1)</text>
+  <text x="60.7" y="164.7" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12">(−2, 1)</text>
+  <text x="268.0" y="141.6" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11">(1, 1)</text>
+  <text x="270.0" y="309.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">φ(x) = 1 · 4 + 2 · 1 = 6:  the arrow crosses six lines</text>
+</svg>
+</div>
+
+The covector of the figure is $\varphi = (1, 2)$, and the arrow $x = (4, 1)$ ends on the sixth line: $\varphi(x) = 1\cdot4 + 2\cdot1 = 6$.
+
+### B. The Dual Basis
+
+To a basis $e_1, \dots, e_n$ of $V$ belongs the **dual basis** $\varphi^1, \dots, \varphi^n$ of $V^*$ (`IntroMatrices.dual_basis`):
+
+$$\varphi^i(e_j) = \delta^i_j, \qquad \varphi^i(x) = x_i, \qquad \varphi = \sum_{i=1}^{n}\varphi(e_i)\,\varphi^i$$
+
+Here $\delta^i_j$ is $1$ for $i = j$ and $0$ otherwise. The form $\varphi^i$ reads off the component number $i$, and $V^*$ has the same dimension as $V$. If the basis stands in the columns of $P$, the dual basis stands in the rows of $P^{-1}$, because $P^{-1}P = I$ (`IntroMatrices.dual_basis_rows`).
+
+### C. Two Opposite Ways to Change
+
+Let the columns of $P$ be a new basis, as in §2.D. Then (`IntroMatrices.two_ways_to_change`, `IntroMatrices.pairing_invariant`)
+
+$$x' = P^{-1}x, \qquad \varphi' = \varphi P, \qquad \varphi'x' = \varphi PP^{-1}x = \varphi x$$
+
+The components of a covector change like the basis, those of a vector change the opposite way, and the number $\varphi(x)$ stays. The book writes the components of a vector with an upper index, $x^i$, and those of a covector with a lower one, $\varphi_i$. A sum over one upper and one lower index is then the same in every basis.
+
+> 💡 **Worked example**: in the basis $(1, 1)$, $(-2, 1)$ of §2.D the vector $x = (4, 1)$ has the components $x' = (2, -1)$, and the covector $\varphi = (1, 2)$ has $\varphi' = (3, 0)$. So $\varphi'x' = 3\cdot2 + 0\cdot(-1) = 6$, as before. **Sanity check**: $2\,(1, 1) - (-2, 1) = (4, 1)$, and in the figure a step $(1, 1)$ crosses three lines, a step $(-2, 1)$ none (`IntroMatrices.covector_example`).
+
+Units are the simplest change of basis. From metres to centimetres a length grows from $2$ to $200$, a rise of temperature falls from $3$ degrees per metre to $0.03$ degrees per centimetre, and their product stays $6$ degrees (`IntroMatrices.units_example`).
+
+> ⚠️ **Common confusion**: in an orthonormal basis a vector and a covector look alike, and the step to another orthonormal basis does not tell them apart. There $P^{-1} = P^{\mathsf T}$, so $\varphi P$, written as a column, is $P^{-1}\varphi$ (`IntroMatrices.orthogonal_change`). But the differential $df$ is a covector. The gradient is the vector made from it by the scalar product: $\langle\nabla f, v\rangle = df(v)$ for every $v$ (`IntroMatrices.gradient_from_differential`).
+
+### D. The Transposed Matrix
+
+A map $A\colon V \to W$ carries vectors forward and forms back: a form $\psi$ on $W$ gives the form $x \mapsto \psi(Ax)$ on $V$. For matrices this is the row $\psi A$, and written as a column it is $A^{\mathsf T}\psi$. So the transposed matrix is the matrix of the map of forms, in the dual bases (`IntroMatrices.matrix_of_dual_map`), and (`IntroMatrices.transposed_pulls_back`)
+
+$$(\psi A)x = \psi(Ax), \qquad (AB)^{\mathsf T} = B^{\mathsf T}A^{\mathsf T}, \qquad \operatorname{rank}A^{\mathsf T} = \operatorname{rank}A$$
+
+The last equation says that the rows and the columns of a table span spaces of the same dimension.
+
+**Theorem.** The system $Ax = b$ has a solution exactly when $\psi b = 0$ for every row $\psi$ with $\psi A = 0$ (`IntroMatrices.solvable_iff`).
+
+If $Ax = b$, then $\psi b = \psi Ax = 0$. Conversely, if $b$ is not in the image, complete a basis of the image by $b$ and further vectors; the form that is $1$ on $b$ and $0$ on the others is a row $\psi$ with $\psi A = 0$ and $\psi b = 1$.
+
+> 💡 **Intuition**: a row $\psi$ with $\psi A = 0$ is a combination of the equations in which all unknowns cancel. What is left is a law for the right side.
+
+For the system of §3.A there is one law, $\psi = (1, -1, 1)$: the first row minus the second plus the third is zero. The right side obeys it, $4 - 9 + 5 = 0$; with $6$ it does not, $4 - 9 + 6 = 1$ (`IntroMatrices.system_test`).
+
+## 🧭 6. Where the Book Uses This
+
+| From this lesson | Where the book uses it |
+| :--- | :--- |
+| the columns are the images of the basis (§2.A); the rank (§2.C) | [§](linear_systems_matrix_exponential.html), §1.B: the columns of $e^{tA}$ are the solutions that start at the basis vectors; [§](dg_surfaces_curvature.html), §1.B: a surface is a map whose derivative has the rank two |
+| $\operatorname{tr}(AB) = \operatorname{tr}(BA)$ (§2.B) | [§](qm_concepts.html), §8.A: no two matrices satisfy the canonical commutation relation |
+| $P^{-1}AP$ and what it keeps (§2.D) | [§](normal_forms_jordan_schur.html), §1: the best basis for one matrix; [§](poincare_curves.html), §4.B: the trace names the motion; [§](discrete_fourier_fft.html), §2.A: one basis for all circulant matrices; [§](bundles_connection.html), §2.C: another basis at every point |
+| one solution plus the kernel (§3.B) | [§](linear_systems_matrix_exponential.html), §1.E: a force from outside |
+| the sign of an exchange (§4.A) | [§](manifolds_differential_forms.html), §3.B: the wedge product; [§](many_particle_born_oppenheimer.html), §2.C: Slater's determinant and Pauli's principle |
+| $\det(AB) = \det A\det B$ (§4.B) | [§](poincare_curves.html), §4.A: $X' = AXA^{\mathsf T}$ keeps $\det X$; [§](lorentzian_geometry.html), §1.C: the determinant of a form changes by a square |
+| $\det A = 0$ exactly when $\ker A \neq \{0\}$ (§4.D) | [§](normal_modes_small_oscillations.html), §1.A: the frequencies of a system |
+| elimination (§4.C) and the inverse (§4.D) by blocks | [§](qm_atoms_perturbation.html), §2.B: Schur's complement; [§](tensor_calculus_examples.html), §2.A: the inverse metric |
+| the factor of volume (§4.E) | [§](manifolds_differential_forms.html), §3.C: the change of variables |
+| the trace as the speed of volume (§4.F) | [§](linear_systems_matrix_exponential.html), §1.D: Liouville's formula; [§](hamiltonian_quantum_transition.html), §2.C: a Hamiltonian field has divergence zero, so its flow keeps the volume; [§](dg_variations_willmore.html), §3.A: a surface pushed along its normal gains area at the rate $2H$, a trace; [§](local_curvature_quantum_gravity.html), §1.A: a small ball sees only the trace of the Riemann tensor, the Ricci tensor |
+| covectors and the two ways to change (§5) | [§](manifolds_differential_forms.html), §2.B and §3.A: vectors and forms in charts; [§](dg_covariant_riemann.html), §3.C, and [§](tensor_calculus_examples.html), §2.B: indices up and down; [§](projective_geometry.html), §2.B: a triple read as a point or as a line |
+
+## ✅ 7. What Lean Checks
+
+The file [`IntroMatrices.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroMatrices.lean) checks every definition, theorem and example of this lesson and the answers of the exercises; where the text says $K$, the proof is for every field. Three of its statements:
+
+```lean
+theorem elimination_ends : ∀ {m n : ℕ} (A : Matrix (Fin m) (Fin n) K),
+    ∃ E : Matrix (Fin m) (Fin m) K, E.det ≠ 0 ∧ (E * A).IsRowEchelon
+
+theorem volume_factor {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (S : Set (Fin n → ℝ)) :
+    volume ((fun x => A *ᵥ x) '' S) = ENNReal.ofReal |A.det| * volume S
+
+theorem pairing_invariant {P : Matrix (Fin n) (Fin n) K} (hP : P.det ≠ 0)
+    (φ x : Fin n → K) : (φ ᵥ* P) ⬝ᵥ (P⁻¹ *ᵥ x) = φ ⬝ᵥ x
+```
+
+The first is the theorem of §3.A, proved by the recipe of the text. The second is §4.E, in Lean for every set, with the outer measure as its volume. The third is §5.C.
+
+Not checked by Lean:
+
+* the three figures, and the comparison with a camera;
+* some of the proofs told in words: for the exchange theorem, the uniqueness of the determinant, the product rule, the volume, the change of variables and the expansion of $\det(I + hA)$ Lean takes the proofs of Mathlib;
+* the model behind the count of operations: Lean adds the numbers up, but that a pivot with $k$ rows below it costs $k$ divisions and $k^2$ multiplications is our count;
+* the history of the method.
+
+## 📊 8. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Basis | $x = x_1e_1 + \dots + x_ne_n$ in one way | every vector has one name |
+| Matrix of a map | $Ae_j = \sum_i a_{ij}f_i$ | the column $j$ is the image of $e_j$ |
+| Product | $(AB)x = A(Bx)$ | first $B$, then $A$ |
+| Rank and nullity | $\dim\ker A + \operatorname{rank}A = \dim V$ | what is forgotten and what is left |
+| Change of basis | $A' = P^{-1}AP$ | trace, determinant and rank stay |
+| Solutions of a system | $\{x : Ax = b\} = x_0 + \ker A$ | one solution plus the kernel |
+| Determinant | $\sum_\sigma\operatorname{sgn}(\sigma)\,a_{\sigma(1)1}\cdots a_{\sigma(n)n}$ | linear in columns, changes sign, $1$ on the basis |
+| Product rule | $\det(AB) = \det A\det B$ | factors of volume multiply |
+| Cramer's rule | $x_i = \det A_i/\det A$ | the solution as a formula |
+| Volume | $\operatorname{vol}(A(S)) = \lvert\det A\rvert\operatorname{vol}(S)$ | the factor of volume; the sign of $\det A$ is the orientation |
+| Trace | $\operatorname{tr}A = \frac{d}{dh}\det(I + hA)\big\vert_{h=0}$ | the speed at which a flow changes volume |
+| Covector | $x' = P^{-1}x$, $\varphi' = \varphi P$ | $\varphi x$ is the same in every basis |
+| Solvability | $\psi A = 0 \Rightarrow \psi b = 0$ | the laws that $b$ must obey |
+
+## 🧪 9. Check Your Understanding
+
+* Are $1 + x$, $1 - x$, $x^2$ a basis of the polynomials of degree at most two? Are $1 + x$, $x + x^2$, $1 - x^2$? — *The columns of components have the determinant $-2$ in the first case, so yes. In the second case $(x + x^2) + (1 - x^2) = 1 + x$, so the list is dependent, and the determinant is $0$* (`IntroMatrices.ex_polynomial_bases`).
+* Write the matrix of the map $p(x) \mapsto p(x + 1)$ in the basis $1, x, x^2$, and its determinant. — *The images are $1$, $1 + x$, $1 + 2x + x^2$, so the columns are $(1, 0, 0)$, $(1, 1, 0)$, $(1, 2, 1)$. The matrix is triangular with ones on the diagonal, and the determinant is $1$. It equals $I + N + \frac12N^2$ with the $N$ of §2.A: Taylor's formula* (`IntroMatrices.ex_shift`).
+* A problem of the *Nine Chapters*: three bundles of good grain, two of medium and one of poor give 39 measures; two, three and one give 34; one, two and three give 26. How much does one bundle of each kind give? — *Elimination of $3x + 2y + z = 39$, $2x + 3y + z = 34$, $x + 2y + 3z = 26$ gives $z = \frac{11}{4}$, $y = \frac{17}{4}$, $x = \frac{37}{4}$* (`IntroMatrices.ex_grain`).
+* Show that the determinant with the rows $(1, 1, 1)$, $(a, b, c)$, $(a^2, b^2, c^2)$ is $(b - a)(c - a)(c - b)$, and compute it for $2, 3, 5$. — *Subtract the first column from the other two and expand along the first row: $(b - a)(c^2 - a^2) - (c - a)(b^2 - a^2) = (b - a)(c - a)(c - b)$. For $2, 3, 5$ it is $1\cdot3\cdot2 = 6$. This is **Vandermonde's determinant*** (`IntroMatrices.ex_vandermonde`).
+* A matrix $A$ of order three has the determinant $-2$. What does it do with a body of the volume $5$? What are $\det A^{-1}$ and $\det(3A)$? — *The image has the volume $10$, and the orientation is reversed. $\det A^{-1} = -\frac12$, and $\det(3A) = 27\cdot(-2) = -54$* (`IntroMatrices.ex_minus_two`).
+* A drop of the area $2$ is carried by the field $\dot x = Ax$ with $A = \begin{pmatrix} 1 & 2 \\ 3 & -\frac12 \end{pmatrix}$. How fast does its area grow at the start, and how large is it after the time $2$? Which number in the place of $-\frac12$ would keep the area? — *The trace is $\frac12$, so at the start the area grows at the rate $\frac12\cdot2 = 1$, and after the time $2$ it is $2e^{2\cdot\frac12} = 2e \approx 5.44$. With $-1$ the trace is $0$ and the area stays* (`IntroMatrices.ex_drop`).
+* Find the dual basis of $(1, 2)$, $(1, 3)$ and the new components of the covector $(5, 2)$. — *The rows of $P^{-1}$ are $(3, -1)$ and $(-2, 1)$. The new components are the values on the basis, $5 + 4 = 9$ and $5 + 6 = 11$. Check: $9\,(3, -1) + 11\,(-2, 1) = (5, 2)$* (`IntroMatrices.ex_dual_basis`).
+
+> 🔷 **In Lean**: the matrix of a linear map in two bases is [`LinearMap.toMatrix`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/ToLin.html#LinearMap.toMatrix), the determinant is [`Matrix.det`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.html#Matrix.det), the first terms of $\det(I + hA)$ are [`Matrix.det_one_add_smul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Charpoly/Coeff.html#Matrix.det_one_add_smul), the staircase is [`Matrix.IsRowEchelon`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsRowEchelon), and the change of variables, in a more general form, is [`MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Function/Jacobian.html#MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul). Not yet in Mathlib: the theorem that row steps alone bring every matrix to a staircase, which our file proves. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Normal Forms](normal_forms_jordan_schur.html) (the best basis for one matrix) · [Linear Systems and the Exponential of a Matrix](linear_systems_matrix_exponential.html) (the flow of $\dot x = Ax$, Liouville's formula) · [Manifolds and Differential Forms](manifolds_differential_forms.html) (a dual space at every point) · [Tensor Calculus by Examples](tensor_calculus_examples.html) (indices up and down in numbers) · [The Mathematical Toolbox](qm_math_toolbox.html) (linear maps in infinite dimension)
+
+> 📚 **Sources**: Kalajdžić, *Linearna algebra*, 2007 · Lipkovski, *Linearna algebra i analitička geometrija*, 2007 · *Matrices and determinants*, MacTutor History of Mathematics Archive (the problem of the grain)
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 📦 Матрице, линеарна пресликавања и детерминанта
+
+> 🧭 **[Алгебра и линеарна алгебра](index.html#ch-algebra)** — једна таблица бројева прочитана на четири начина: као пресликавање, као систем једначина, као фактор запремине и као списак линеарних форми. Почните од [мапе курса](intro_map.html).
+
+Матрица је таблица бројева, а линеарно пресликавање је оно што та таблица ради. После ове лекције моћи ћете да читате таблицу колону по колону, да кажете колико систем једначина оставља отвореним, да израчунате детерминанту реда четири а да не испишете њена 24 сабирка, и да разликујете бројеве који припадају пресликавању од оних који припадају само бази. Одељак 5 је о врстама које једу векторе, о линеарним формама: ту почињу горњи и доњи индекси ове књиге.
+
+## 🧰 0. Математика коју ћете овде срести
+
+* **Вектори у простору**: компоненте, скаларни производ, векторски производ и мешовити производ ([лекција](vectors_lines_planes.html)).
+* **Поље и знак пермутације**: поље $K$ је скуп бројева са четири рачунске операције; ако желите, узмите да је $K = \mathbb{R}$. Пермутација је парна или непарна, а знак јој је $+1$ или $-1$ ([лекција](groups_rings_fields.html)).
+* **Из школе**: две једначине са две непознате; изводи функција $x^n$, $e^x$, $\cos x$ и $\sin x$.
+
+---
+
+## 🧱 1. Векторски простор, база, димензија
+
+### А. Правила и три речи
+
+**Векторски простор** над пољем $K$ је комутативна група $V$ чији елементи могу и да се множе бројевима из $K$, тако да за све $\lambda, \mu \in K$ и $x, y \in V$ важи (`IntroMatrices.vector_space_rules`)
+
+$$\lambda(x + y) = \lambda x + \lambda y, \quad (\lambda + \mu)x = \lambda x + \mu x, \quad (\lambda\mu)x = \lambda(\mu x), \quad 1x = x$$
+
+Његови елементи, **вектори**, не морају да буду стрелице: истих правила држе се и полиноми, и функције, и решења неке једначине.
+
+**Линеарна комбинација** вектора $v_1, \dots, v_n$ је збир $c_1v_1 + \dots + c_nv_n$, а скуп свих таквих збирова је **линеал** (линеарни омотач) те листе. Листа је **независна** (линеарно независна) ако је само тривијална комбинација једнака нули (`IntroMatrices.independent_and_span`):
+
+$$c_1v_1 + \dots + c_nv_n = 0 \ \Longrightarrow\ c_1 = \dots = c_n = 0$$
+
+**База** простора $V$ је независна листа која разапиње $V$. То је исто што и рећи да је сваки вектор комбинација вектора базе, и то на само један начин (`IntroMatrices.basis_components`):
+
+$$x = x_1e_1 + \dots + x_ne_n$$
+
+Бројеви $x_1, \dots, x_n$ су **компоненте** вектора $x$ у тој бази.
+
+> 💡 **Интуиција**: база је начин да се дају имена. То што разапиње простор значи да сваки вектор има име, а то што је независна значи да ниједан нема два.
+
+### Б. Димензија
+
+**Теорема.** Ако вектори $w_1, \dots, w_n$ разапињу $V$, а вектори $v_1, \dots, v_m$ простора $V$ су независни, онда је
+
+$$m \leq n$$
+
+Доказ је **Штајницова (Steinitz) замена**. Вектор $v_1$ је комбинација вектора $w$, а пошто је $v_1 \neq 0$, неки $w_i$ има коефицијент различит од нуле. Зато је $w_i$ комбинација вектора $v_1$ и осталих $w$, па $v_1$ може да заузме његово место: нова листа и даље разапиње $V$ (`IntroMatrices.exchange_step`). Сада је $v_2$ комбинација нове листе, и опет неки $w$ има коефицијент различит од нуле, јер би иначе $v_2$ био умножак вектора $v_1$. Корак по корак сваки $v$ заузме место по једног $w$, па вектора $w$ има бар онолико колико и вектора $v$ (`IntroMatrices.exchange`).
+
+Зато две базе простора $V$ имају једнако много вектора (`IntroMatrices.basis_card`). Њихов број је **димензија** $\dim V$. Простор који разапиње коначна листа има базу: избацујте векторе све док је неки од њих комбинација осталих (`IntroMatrices.basis_exists`). Независна листа у таквом простору може да се допуни до базе (`IntroMatrices.basis_completion`). Бројање штеди посао: у простору димензије $n$ листа од $n$ вектора независна је тачно када разапиње простор (`IntroMatrices.basis_by_count`).
+
+### В. Три простора
+
+Три примера (`IntroMatrices.dim_coordinates`, `IntroMatrices.dim_polynomials`, `IntroMatrices.oscillator_dim`):
+
+| Простор | Једна база | Димензија |
+| :--- | :--- | :--- |
+| $K^n$ | $e_1, \dots, e_n$, где $e_j$ има $1$ на месту $j$, а $0$ на осталим местима | $n$ |
+| полиноми степена највише $n$ | $1, x, \dots, x^n$ | $n + 1$ |
+| решења једначине $y'' + y = 0$ | $\cos t, \sin t$ | $2$ |
+
+Последњи ред табеле је тврђење о кретању: положај и брзина у једном тренутку одређују цело осциловање (`IntroMatrices.oscillator_solution`),
+
+$$y(t) = y(0)\cos t + y'(0)\sin t$$
+
+Доказ је **метод енергије**. Разлика $z$ двеју страна решава исту једначину и полази из мировања у нули, $z(0) = z'(0) = 0$. Њена енергија $z^2 + z'^2$ је константна, јер јој је извод $2z'(z + z'') = 0$. Зато енергија остаје нула, а са њом и $z$.
+
+Сви полиноми заједно немају коначну базу, јер у коначној листи постоји највећи степен (`IntroMatrices.polynomials_infinite`). Такви простори су тема [лекције](qm_math_toolbox.html).
+
+## 🔀 2. Линеарна пресликавања и њихове матрице
+
+### А. Колоне су слике вектора базе
+
+Пресликавање $A\colon V \to W$ векторских простора над $K$ је **линеарно** ако за све $x, y \in V$ и $\lambda \in K$ важи (`IntroMatrices.linear_map_rules`)
+
+$$A(x + y) = Ax + Ay, \qquad A(\lambda x) = \lambda\,Ax$$
+
+Тада је $Ax = x_1\,Ae_1 + \dots + x_n\,Ae_n$, па слике вектора базе одређују пресликавање, а могу да се изаберу по вољи (`IntroMatrices.map_from_basis`). Нека је $e_1, \dots, e_n$ база простора $V$, а $f_1, \dots, f_m$ база простора $W$. Упишите компоненте вектора $Ae_j$ у колону $j$ таблице са $m$ врста:
+
+$$Ae_j = \sum_{i=1}^{m} a_{ij}\,f_i, \qquad (Ax)_i = \sum_{j=1}^{n} a_{ij}\,x_j$$
+
+Та таблица је **матрица** пресликавања у те две базе (`IntroMatrices.matrix_in_bases`; за $K^n$ и `IntroMatrices.matrix_of_map`). Када је јасно о којим је базама реч, пресликавање и његова матрица деле исто слово.
+
+> 💡 **Решен пример**: извод је линеарно пресликавање. На полиномима $a + bx + cx^2$ слике вектора базе $1, x, x^2$ су $0$, $1$, $2x$. На функцијама $a\cos t + b\sin t$ слике вектора базе $\cos t, \sin t$ су $-\sin t$ и $\cos t$. Те две матрице су
+>
+> $$N = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 2 \\ 0 & 0 & 0 \end{pmatrix}, \qquad J = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$$
+>
+> **Провера**: $N^3 = 0$, јер три извода поништавају сваки полином степена највише два, а $J^2 = -I$, јер је $y'' = -y$ (`IntroMatrices.derivative_matrix`, `IntroMatrices.derivative_turn`).
+
+### Б. Производ је композиција
+
+Примените прво $B$, а затим $A$. Матрица композиције је **производ** $AB$, а његови елементи су врсте матрице $A$ пута колоне матрице $B$ (`IntroMatrices.product_is_composition`):
+
+$$(AB)x = A(Bx), \qquad (AB)_{ik} = \sum_j a_{ij}\,b_{jk}$$
+
+Редослед је важан. Нека је $\mathcal{R}$ ротација равни за $90^\circ$, а $\mathcal{S}$ огледало у првој оси:
+
+$$\mathcal{R} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}, \quad \mathcal{S} = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \quad \mathcal{R}\mathcal{S} = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \quad \mathcal{S}\mathcal{R} = \begin{pmatrix} 0 & -1 \\ -1 & 0 \end{pmatrix}$$
+
+Први производ чува $(1, 1)$, а обрће $(1, -1)$: то је огледало у правој $x_2 = x_1$. Други је огледало у правој $x_2 = -x_1$ (`IntroMatrices.order_matters`).
+
+Један број не примећује редослед: **траг**, збир елемената на дијагонали. Ако постоје и $AB$ и $BA$, онда је
+
+$$\operatorname{tr}(AB) = \operatorname{tr}(BA)$$
+
+јер су обе стране збир свих производа $a_{ij}b_{ji}$ (`IntroMatrices.trace_product`).
+
+### В. Шта пресликавање заборавља, а шта достиже
+
+**Језгро** линеарног пресликавања $A\colon V \to W$ чине вектори које оно шаље у нулу, **слика** је све што оно достиже, а **ранг** је димензија слике:
+
+$$\ker A = \{x \in V : Ax = 0\}, \quad \operatorname{im}A = \{Ax : x \in V\}, \quad \operatorname{rank}A = \dim\operatorname{im}A$$
+
+Слика матрице је линеал њених колона. Пресликавање је инјективно („1–1“) тачно када је $\ker A = \{0\}$, јер $Ax = Ay$ значи да је $A(x - y) = 0$ (`IntroMatrices.kernel_and_image`).
+
+**Теорема (ранг и дефект).** Ако $V$ има коначну димензију, онда за димензију језгра, која се зове и дефект, важи
+
+$$\dim\ker A + \operatorname{rank}A = \dim V$$
+
+Доказ је **допуна базе**. Узмите базу језгра и додајте векторе $v_1, \dots, v_r$ тако да добијете базу простора $V$. Тада је $Av_1, \dots, Av_r$ база слике. Ти вектори је разапињу, јер остали вектори базе иду у нулу. Ако је нека њихова комбинација нула, иста комбинација вектора $v$ лежи у језгру, а то је могуће само када су сви коефицијенти нуле (`IntroMatrices.completed_basis`, `IntroMatrices.rank_nullity`). За горњу матрицу $N$ језгро чине константе, слику чине полиноми степена највише један, и заиста је $1 + 2 = 3$ (`IntroMatrices.derivative_rank`).
+
+Зато су за линеарно пресликавање простора коначне димензије у самог себе инјективност и сурјективност („на“) исто својство (`IntroMatrices.one_to_one_iff_onto`). Претпоставка је битна: извод на простору *свих* полинома је сурјективан, а ипак заборавља константе (`IntroMatrices.derivative_on_all`).
+
+### Г. Друга база
+
+Упишите векторе нове базе, у старим компонентама, у колоне матрице $P$. Ако су $x'$ нове компоненте неког вектора, старе су $x = Px'$; а $P$ има инверзну матрицу, јер и стара база може да се запише у новој. Пресликавање $x \mapsto Ax$ сада гласи $x' \mapsto P^{-1}(A(Px'))$, па је његова нова матрица (`IntroMatrices.change_of_basis`)
+
+$$A' = P^{-1}AP$$
+
+Елементи се мењају, али три броја направљена од њих остају иста; §4 каже шта мере прва два:
+
+$$\operatorname{tr}A' = \operatorname{tr}A, \qquad \det A' = \det A, \qquad \operatorname{rank}A' = \operatorname{rank}A$$
+
+Они припадају пресликавању (`IntroMatrices.invariants`). За траг је то правило из §2.Б: $\operatorname{tr}(P^{-1}\cdot AP) = \operatorname{tr}(AP\cdot P^{-1})$.
+
+> 💡 **Интуиција**: пресликавање је предмет, база је место фотоапарата, а матрица је фотографија. Траг, детерминанта и ранг могу да се прочитају са сваке фотографије.
+
+Огледало у равни чува вектор дуж своје праве, а обрће вектор управан на њу, па му је у тој бази матрица $\operatorname{diag}(1, -1)$. У свакој другој бази она има траг $0$ и детерминанту $-1$ (`IntroMatrices.mirror_invariants`).
+
+> 💡 **Решен пример**: матрица $A = \begin{pmatrix} 1 & 2 \\ 1 & 2 \end{pmatrix}$ шаље $x$ у $(x_1 + 2x_2)\,(1, 1)$. Слика јој је права у правцу вектора $(1, 1)$, језгро права у правцу вектора $(-2, 1)$, а ранг $1$. Узмите та два вектора за нову базу:
+>
+> $$P = \begin{pmatrix} 1 & -2 \\ 1 & 1 \end{pmatrix}, \qquad P^{-1} = \frac13\begin{pmatrix} 1 & 2 \\ -1 & 1 \end{pmatrix}, \qquad P^{-1}AP = \begin{pmatrix} 3 & 0 \\ 0 & 0 \end{pmatrix}$$
+>
+> **Провера**: обе таблице имају траг $3$, детерминанту $0$ и ранг $1$ (`IntroMatrices.rank_one_map`, `IntroMatrices.rank_one_new_basis`).
+
+## 🧮 3. Системи линеарних једначина
+
+### А. Елиминација
+
+Систем $m$ линеарних једначина са $n$ непознатих је једна једначина $Ax = b$. **Гаусова (Gauss) елиминација** ради са врстама таблице $(A \mid b)$ помоћу три корака: једној врсти додајте умножак друге, замените места двема врстама, помножите врсту бројем различитим од нуле. Сваки корак је множење слева инвертибилном матрицом $E$ (`IntroMatrices.row_steps`), па може да се поништи, и при томе се ниједно решење не губи и не добија (`IntroMatrices.elimination_step`):
+
+$$(EA)x = Eb \iff Ax = b$$
+
+**Теорема.** За сваку матрицу $A$ постоји инвертибилна матрица $E$ таква да је $EA$ **степенаста матрица**: од сваке две врсте доња је нула или почиње даље удесно (`IntroMatrices.elimination_ends`, `IntroMatrices.staircase_iff`).
+
+Доказ је рецепт. Нађите прву колону која није нула, доведите на врх врсту која ту има елемент различит од нуле, помоћу ње очистите колону испод, па исто урадите са врстама испод ње. У степенастој матрици први елемент врсте који није нула зове се њен **пивот**, а број пивота је ранг матрице $A$ (`IntroMatrices.rank_counts_pivots`). Непознате чије колоне немају пивот су **слободне**: ако систем има решење, сваки избор слободних непознатих даје тачно једно (`IntroMatrices.free_unknowns`).
+
+> 💡 **Интуиција**: ранг броји једначине које кажу нешто ново. Врста од самих нула је понављање.
+
+Метод је старији од свог имена. Осмо поглавље кинеске књиге *Nine Chapters on the Mathematical Art* („Девет поглавља о математичкој вештини“) на овај начин решава осамнаест задатака, а најстарији коментар који имамо, коментар Лиу Хуеја (Liu Hui), потиче из 263. године.
+
+> 💡 **Решен пример**: три једначине са четири непознате. Прву врсту одузмите двапут од друге и једном од треће, а затим нову другу врсту одузмите од треће:
+>
+> $$\left(\begin{array}{cccc|c} 1 & 2 & 1 & 1 & 4 \\ 2 & 4 & 3 & 1 & 9 \\ 1 & 2 & 2 & 0 & 5 \end{array}\right) \ \longrightarrow\ \left(\begin{array}{cccc|c} 1 & 2 & 1 & 1 & 4 \\ 0 & 0 & 1 & -1 & 1 \\ 0 & 0 & 0 & 0 & 0 \end{array}\right)$$
+>
+> Пивоти стоје у колонама 1 и 3, па су непознате $x_2 = s$ и $x_4 = t$ слободне. Друга врста даје $x_3 = 1 + t$, а прва $x_1 = 3 - 2s - 2t$:
+>
+> $$x = (3, 0, 1, 0) + s\,(-2, 1, 0, 0) + t\,(-2, 0, 1, 1)$$
+>
+> **Провера**: ранг је $2$, језгро има димензију $2$, а $2 + 2 = 4$ је број непознатих. Са $6$ на месту броја $5$ последња врста би тврдила да је $0 = 1$, и решења не би било (`IntroMatrices.system_elimination`, `IntroMatrices.system_solution`, `IntroMatrices.system_rank`).
+
+### Б. Једно решење плус језгро
+
+Вектор $Ax = x_1a_1 + \dots + x_na_n$ је комбинација колона матрице $A$. Зато систем има решење тачно када $b$ лежи у њиховом линеалу, то јест када нова колона $b$ не повећава ранг (`IntroMatrices.solvable_iff_rank`). Ако је $x_0$ једно решење, онда је скуп свих решења
+
+$$\{x : Ax = b\} = x_0 + \ker A$$
+
+јер $Ax = Ax_0$ значи да је $A(x - x_0) = 0$ (`IntroMatrices.solution_set`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="154.0" y="32.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">свака права …</text>
+  <text x="420.0" y="32.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">… иде у једну тачку</text>
+  <path d="M 52.00 164.00 L 256.00 164.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 154.00 266.00 L 154.00 62.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 318.00 164.00 L 522.00 164.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 420.00 266.00 L 420.00 62.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 52.00 147.00 L 256.00 249.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="262.0" y="253.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11">c = −2</text>
+  <path d="M 52.00 130.00 L 256.00 232.00" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="262.0" y="236.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11">c = −1</text>
+  <path d="M 52.00 113.00 L 256.00 215.00" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="262.0" y="219.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11">c = 0</text>
+  <path d="M 52.00 96.00 L 256.00 198.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="262.0" y="202.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11">c = 1</text>
+  <path d="M 52.00 79.00 L 256.00 181.00" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="262.0" y="185.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11">c = 2</text>
+  <text x="46.0" y="117.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">ker A</text>
+  <path d="M 154.00 164.00 L 95.84 134.92" fill="none" stroke="#e2e8f0" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 86.00 130.00 L 97.90 130.79 L 93.77 139.05 Z" fill="#e2e8f0"/>
+  <path d="M 222.00 164.00 L 163.84 134.92" fill="none" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 154.00 130.00 L 165.90 130.79 L 161.77 139.05 Z" fill="#fbbf24"/>
+  <circle cx="154.00" cy="164.00" r="3" fill="#e2e8f0"/>
+  <circle cx="222.00" cy="164.00" r="3.8" fill="#fbbf24"/>
+  <text x="225.4" y="153.8" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">x<tspan dy="3.6" font-size="9.4">0</tspan><tspan dy="-3.6"></tspan></text>
+  <text x="182.9" y="130.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11">+ (−2, 1)</text>
+  <text x="169.3" y="84.1" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">x<tspan dy="3.4" font-size="8.6">1</tspan><tspan dy="-3.4"> + 2x</tspan><tspan dy="3.4" font-size="8.6">2</tspan><tspan dy="-3.4"> = c</tspan></text>
+  <path d="M 262.00 96.00 L 296.00 96.00" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 304.00 96.00 L 296.00 99.36 L 296.00 92.64 Z" fill="#e2e8f0"/>
+  <text x="283.0" y="86.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">A</text>
+  <path d="M 318.00 266.00 L 522.00 62.00" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="319.7" y="221.8" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">im A</text>
+  <circle cx="352.00" cy="232.00" r="5" fill="#a855f7"/>
+  <circle cx="386.00" cy="198.00" r="5" fill="#38bdf8"/>
+  <circle cx="420.00" cy="164.00" r="5" fill="#e2e8f0"/>
+  <circle cx="454.00" cy="130.00" r="5" fill="#f472b6"/>
+  <circle cx="488.00" cy="96.00" r="5" fill="#fbbf24"/>
+  <text x="478.5" y="94.3" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">b = (2, 2)</text>
+  <circle cx="488.00" cy="198.00" r="4.50" fill="#050811" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="488.0" y="216.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">(2, −1)</text>
+  <text x="488.0" y="231.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">нема решења</text>
+  <text x="270.0" y="300.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">A(x<tspan dy="3.5" font-size="9.0">0</tspan><tspan dy="-3.5"> + t(−2, 1)) = b,   x</tspan><tspan dy="3.5" font-size="9.0">0</tspan><tspan dy="-3.5"> = (2, 0)</tspan></text>
+</svg>
+</div>
+
+Цртеж приказује пресликавање из примера у §2.Г. Цела права $x_1 + 2x_2 = c$ иде у једну тачку $(c, c)$, нацртану истом бојом. Решења једначине $Ax = (2, 2)$ чине праву кроз $x_0 = (2, 0)$ паралелну језгру. Тачка $(2, -1)$ не лежи на правој која је слика пресликавања, па једначина $Ax = (2, -1)$ нема решење.
+
+Доказ је користио само линеарност, па тврђење важи за сваку линеарну једначину, и за диференцијалну. У [лекцији](linear_systems_matrix_exponential.html), §1.Д, кретања под дејством спољашње силе јесу једно од њих плус сва слободна кретања.
+
+## 📐 4. Детерминанта
+
+### А. Једна функција са три својства
+
+**Теорема.** Нека је $1 + 1 \neq 0$ у пољу $K$. Постоји тачно једна функција $D$ од $n$ колона $a_1, \dots, a_n \in K^n$, са вредностима у $K$, која има три својства:
+
+1. $D$ је линеарна по свакој колони док остале мирују;
+2. $D$ мења знак када две колоне замене места;
+3. $D(e_1, \dots, e_n) = 1$.
+
+Њена вредност је **детерминанта** $\det A$ матрице $A$ са тим колонама (`IntroMatrices.det_characterized`). **Лајбницова (Leibniz) формула** даје је као збир по свим пермутацијама (`IntroMatrices.det_leibniz`):
+
+$$\det A = \sum_{\sigma \in S_n} \operatorname{sgn}(\sigma)\; a_{\sigma(1)1}\,a_{\sigma(2)2}\cdots a_{\sigma(n)n}$$
+
+> 📌 **Индекс параметара**:
+> * $S_n$: скуп пермутација $\sigma$ бројева $1, \dots, n$; $\operatorname{sgn}(\sigma)$ је знак пермутације $\sigma$.
+> * $a_{ij}$: елемент матрице $A$ у врсти $i$ и колони $j$; сваки производ узима по један елемент из сваке колоне и из сваке врсте.
+> * $K$: поље у коме је $1 + 1 \neq 0$. Ако је $1 + 1 = 0$, промена знака не каже ништа, па и $a_{11}a_{22} + a_{21}a_{12} + a_{11}a_{12}$ има сва три својства (`IntroMatrices.det_two_elements`). Тамо својство 2 замените условом „$D = 0$ када су две колоне једнаке“; у том облику теорема важи у сваком пољу (`IntroMatrices.det_any_field`).
+
+Доказ је **развијање по линеарности**. Запишите сваку колону као $a_j = \sum_i a_{ij}e_i$ и искористите својство 1. Добија се $n^n$ сабирака, сваки са чиниоцем $D(e_{i_1}, \dots, e_{i_n})$. Ако су две колоне једнаке, њихова замена мења знак, а не мења ништа, па је чинилац нула (`IntroMatrices.equal_columns_vanish`). Остају пермутације, а замене колона док све не стану у ред дају знак. Својства, дакле, не остављају избор, а затим се провери да их формула има. Без својства 3 вредност на бази остаје као чинилац (`IntroMatrices.det_scaled`): $D(a_1, \dots, a_n) = D(e_1, \dots, e_n)\det A$.
+
+За $n = 2$ постоје два сабирка, а за $n = 3$ шест (`IntroMatrices.det_two_three`). Тих шест пермутација су симетрије троугла: његове три ротације имају знак плус, а његова три огледала знак минус (`IntroMatrices.triangle_signs`).
+
+$$\begin{gathered} \begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc, \\[4pt] \begin{vmatrix} a & b & c \\ d & e & f \\ g & h & i \end{vmatrix} = aei + bfg + cdh - ceg - bdi - afh \end{gathered}$$
+
+> ⚠️ **Честа забуна**: детерминанта је линеарна по свакој колони, а не по целој матрици. Чинилац излази из сваке колоне, $\det(\lambda A) = \lambda^n\det A$; у равни је $\det(I + I) = 4$, док је $\det I + \det I = 2$ (`IntroMatrices.det_not_linear`).
+
+### Б. Детерминанта производа
+
+За квадратне матрице $A, B$ реда $n$, то јест са $n$ врста и $n$ колона, важи (`IntroMatrices.det_rules`)
+
+$$\det(AB) = \det A\cdot\det B, \qquad \det A^{\mathsf T} = \det A$$
+
+Прво правило следи из **јединствености**. Нека се $A$ не мења. Као функција колона матрице $B$ број $\det(AB)$ има својства 1 и 2, а на бази му је вредност $\det A$, па је једнак $\det A\cdot\det B$. Одатле је $\det P^{-1} = 1/\det P$, а и $\det(P^{-1}AP) = \det A$, као што тврди §2.Г. У другом правилу обе Лајбницове суме имају исте производе, а пермутација има исти знак као њен инверз. Зато све што је речено о колонама важи и за врсте.
+
+### В. Како се рачуна
+
+Елиминацијом (`IntroMatrices.det_elimination`): умножак једне врсте додат другој не мења ништа, замена двеју врста мења знак, а детерминанта троугаоне матрице је производ елемената на њеној дијагонали.
+
+> 💡 **Решен пример**: замените места првим двема врстама, па очистите колоне испод пивота.
+>
+> $$\begin{vmatrix} 0 & 1 & 2 & 1 \\ 1 & 2 & 1 & 0 \\ 2 & 5 & 1 & 1 \\ 1 & 3 & 4 & 3 \end{vmatrix} = -\begin{vmatrix} 1 & 2 & 1 & 0 \\ 0 & 1 & 2 & 1 \\ 0 & 0 & -3 & 0 \\ 0 & 0 & 0 & 2 \end{vmatrix} = -\big(1\cdot1\cdot(-3)\cdot2\big) = 6$$
+>
+> **Провера**: од 24 сабирка Лајбницове формуле 14 их је различито од нуле, а и њихов збир је $6$ (`IntroMatrices.det_example`, `IntroMatrices.det_example_terms`).
+
+За $n = 20$ Лајбницова формула има $20! \approx 2.4\cdot10^{18}$ производа (`IntroMatrices.number_of_terms`). Елиминација тражи $\frac{n^3 - n}{3}$ множења и дељења и још $n - 1$ множења дуж дијагонале, укупно $2679$ (`IntroMatrices.elimination_count`).
+
+### Г. Инверзна матрица и Крамерово правило
+
+**Минор** $M_{ij}$ је детерминанта која остаје када се прецртају врста $i$ и колона $j$. Када се сабирци Лајбницове формуле групишу по елементима врсте $i$, добија се **Лапласов (Laplace) развој** (`IntroMatrices.det_expansion`):
+
+$$\det A = \sum_{j=1}^{n}(-1)^{i+j}\,a_{ij}\,M_{ij}$$
+
+Минори са тим знацима, исписани са замењеним врстама и колонама, чине адјунговану матрицу $\operatorname{adj}A$, са елементима $(-1)^{i+j}M_{ji}$. У њеном производу са $A$ на дијагонали стоје развоји детерминанте $\det A$, а ван дијагонале развоји детерминанти са две једнаке врсте (`IntroMatrices.adjugate_inverse`):
+
+$$A\,\operatorname{adj}A = \det A\cdot I$$
+
+Зато је за $\det A \neq 0$ инверзна матрица једнака матрици $\operatorname{adj}A$ подељеној са $\det A$. За $n = 2$ је (`IntroMatrices.inverse_two`)
+
+$$\begin{pmatrix} a & b \\ c & d \end{pmatrix}^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$$
+
+**Теорема.** За квадратну матрицу $A$ реда $n$ шест тврђења значи исто (`IntroMatrices.square_tfae`): $\det A \neq 0$; $A$ је инвертибилна; $\ker A = \{0\}$; колоне су независне; $\operatorname{rank}A = n$; систем $Ax = b$ има тачно једно решење за свако $b$.
+
+**Крамерово (Cramer) правило.** Ако је $\det A \neq 0$ и $Ax = b$, и ако је $A_i$ матрица $A$ са $b$ на месту колоне $i$, онда је (`IntroMatrices.cramer_rule`)
+
+$$x_i = \frac{\det A_i}{\det A}$$
+
+Доказ је линеарност. Ставите $b = x_1a_1 + \dots + x_na_n$ у колону $i$: сваки сабирак осим оног са $x_ia_i$ има две једнаке колоне.
+
+> 💡 **Решен пример**: за $2x + y = 5$, $x + 3y = 10$ три детерминанте су
+>
+> $$\begin{vmatrix} 2 & 1 \\ 1 & 3 \end{vmatrix} = 5, \qquad \begin{vmatrix} 5 & 1 \\ 10 & 3 \end{vmatrix} = 5, \qquad \begin{vmatrix} 2 & 5 \\ 1 & 10 \end{vmatrix} = 15$$
+>
+> па је $x = 1$ и $y = 3$. **Провера**: $2 + 3 = 5$ и $1 + 9 = 10$ (`IntroMatrices.cramer_example`).
+
+Елиминација је за бројеве, а Крамерово правило за доказе. Оно показује да је решење количник полинома чије су променљиве бројеви из таблице система, па се глатко мења са $A$ и $b$ све док је $\det A \neq 0$ (`IntroMatrices.solution_smooth`).
+
+### Д. Фактор оријентисане запремине
+
+**Теорема.** Пресликавање $x \mapsto Ax$ простора $\mathbb{R}^n$ множи запремину сваког мерљивог скупа $S$ истим бројем (`IntroMatrices.volume_factor`):
+
+$$\operatorname{vol}(A(S)) = \lvert\det A\rvert\,\operatorname{vol}(S)$$
+
+Разлог је теорема из §4.А. Слика јединичне коцке је паралелепипед који чине тачке $t_1a_1 + \dots + t_na_n$ са $0 \leq t_j \leq 1$, а ивице су му колоне матрице $A$. Дајте његовој запремини знак. Тада је она линеарна по свакој ивици, мења знак када две ивице замене места, а за јединичну коцку је $1$, па је то детерминанта (`IntroMatrices.box_volume`). У простору је то мешовити производ $[u, v, w]$ (`IntroMatrices.det_is_mixed_product`; [лекција](vectors_lines_planes.html)). Знак броја $\det A$ каже да ли пресликавање чува оријентацију базе или је обрће (`IntroMatrices.orientation_sign`). Следећа лекција то црта у равни.
+
+> 💡 **Интуиција**: детерминанта је нула када је паралелепипед колона спљоштен, то јест када једна колона лежи у линеалу осталих.
+
+> 💡 **Решен пример**: елипсоид са полуосама $3, 2, 1$ је слика јединичне лопте при пресликавању $\operatorname{diag}(3, 2, 1)$, па му је запремина $6\cdot\frac{4\pi}{3} = 8\pi \approx 25.13$. **Провера**: квадар око њега има запремину $6\cdot4\cdot2 = 48$, а $\frac{8\pi}{48} = \frac{\pi}{6}$ је удео који у својој коцки заузима лопта (`IntroMatrices.ellipsoid_volume`).
+
+Зато се у интегралима јављају јакобијани. Близу тачке $x$ диференцијабилно пресликавање $F$ је блиско линеарном пресликавању $F'(x)$, па мале запремине множи бројем $\lvert\det F'(x)\rvert$. Ако је $F$ инјективно и диференцијабилно на мерљивом скупу $U \subset \mathbb{R}^n$, а $f$ је интеграбилна на $F(U)$, онда је (`IntroMatrices.change_of_variables`)
+
+$$\int_{F(U)} f(y)\,dy = \int_U f(F(x))\,\lvert\det F'(x)\rvert\,dx$$
+
+За поларне координате $F(r, \varphi) = (r\cos\varphi, r\sin\varphi)$ детерминанта је $r$ (`Manifolds.polar_jacobian_det`), оно $r$ у изразу $r\,dr\,d\varphi$. Инјективност је потребна: $F(x) = x^2$ покрива $[0, 1]$ двапут када $x$ пролази кроз $[-1, 1]$, па је за $f = 1$ лева страна $1$, а десна $2$ (`IntroMatrices.covered_twice`).
+
+### Ђ. Траг: колико брзо се мења запремина
+
+**Теорема.** За сваку квадратну матрицу $A$ реда $n$ и сваки број $h$ важи (`IntroMatrices.det_near_identity`, `IntroMatrices.trace_is_derivative`)
+
+$$\det(I + hA) = 1 + h\operatorname{tr}A + \dots + h^n\det A, \qquad \operatorname{tr}A = \frac{d}{dh}\det(I + hA)\Big\vert_{h=0}$$
+
+Траг је извод детерминанте у јединичној матрици. У Лајбницовој формули идентична пермутација даје производ свих $1 + ha_{ii}$, а свака друга пермутација узима бар два елемента ван дијагонале, сваки са чиниоцем $h$.
+
+Репараметризација блиска идентичном пресликавању, $F_h(x) = x + h\,v(x)$, има Јакобијеву (Jacobi) матрицу $I + hv'(x)$, па близу тачке $x$ множи мале запремине бројем $1 + h\operatorname{tr}v'(x) + O(h^2)$ (`IntroMatrices.near_identity_jacobian`). **Детерминанта је фактор којим пресликавање мења запремину, а траг је брзина којом ток мења запремину.** Број
+
+$$\operatorname{tr}v' = \frac{\partial v_1}{\partial x_1} + \dots + \frac{\partial v_n}{\partial x_n}$$
+
+је **дивергенција** поља $v$; на њу се враћа глава о функцијама више променљивих.
+
+> 💡 **Интуиција**: елемент на дијагонали помера страну јединичне коцке упоље за $ha_{ii}$ и додаје слој те запремине. Елемент ван дијагонале помера страну дуж њене сопствене равни, а то је смицање, и у првом приближењу не додаје ништа (`IntroMatrices.one_entry`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="146.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">један мали корак I + hA</text>
+  <text x="420.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">траг нула: површина остаје</text>
+  <path d="M 36.00 252.00 L 268.00 252.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 36.00 252.00 L 36.00 64.08" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 36.00 252.00 L 152.00 252.00 L 152.00 136.00 L 36.00 136.00 Z" fill="#e2e8f0" fill-opacity="0.16"/>
+  <path d="M 152.00 252.00 L 210.00 252.00 L 210.00 136.00 L 152.00 136.00 Z" fill="#f472b6" fill-opacity="0.42"/>
+  <path d="M 36.00 136.00 L 152.00 136.00 L 152.00 107.00 L 36.00 107.00 Z" fill="#38bdf8" fill-opacity="0.42"/>
+  <path d="M 36.00 252.00 L 210.00 223.00 L 239.00 78.00 L 65.00 107.00 Z" fill="#fbbf24" fill-opacity="0.0" stroke="#fbbf24" stroke-width="2.2" stroke-linejoin="round"/>
+  <text x="99.8" y="191.7" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">1</text>
+  <text x="181.0" y="191.7" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">ha<tspan dy="3.2" font-size="8.3">11</tspan><tspan dy="-3.2"> = ½</tspan></text>
+  <text x="105.6" y="125.6" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">ha<tspan dy="3.2" font-size="8.3">22</tspan><tspan dy="-3.2"> = ¼</tspan></text>
+  <text x="214.6" y="231.1" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11.5">e<tspan dy="3.2" font-size="8.3">1</tspan><tspan dy="-3.2"> + hAe</tspan><tspan dy="3.2" font-size="8.3">1</tspan><tspan dy="-3.2"></tspan></text>
+  <text x="47.6" y="91.9" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11.5">e<tspan dy="3.2" font-size="8.3">2</tspan><tspan dy="-3.2"> + hAe</tspan><tspan dy="3.2" font-size="8.3">2</tspan><tspan dy="-3.2"></tspan></text>
+  <text x="146.0" y="284.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">површина = 1 + h tr A + h<tspan dy="-5.2" font-size="9.0">2</tspan><tspan dy="5.2"> det A</tspan></text>
+  <text x="146.0" y="303.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">h = ¼:  1 + 0,75 + 0,0625 = 1,8125</text>
+  <path d="M 350.00 120.00 L 400.00 120.00 L 400.00 70.00 L 350.00 70.00 Z" fill="#e2e8f0" fill-opacity="0.1" stroke="#94a3b8" stroke-width="1.1" stroke-linejoin="round" stroke-dasharray="3 3"/>
+  <path d="M 350.00 120.00 L 393.88 96.03 L 369.91 52.15 L 326.03 76.12 Z" fill="#f472b6" fill-opacity="0.32" stroke="#f472b6" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M 400.00 120.00 L 399.96 117.92 L 399.83 115.84 L 399.61 113.77 L 399.31 111.71 L 398.92 109.66 L 398.45 107.63 L 397.89 105.62 L 397.25 103.64 L 396.53 101.69 L 395.72 99.76 L 394.84 97.88 L 393.88 96.03" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="393.88" cy="96.03" r="2.2" fill="#e2e8f0"/>
+  <path d="M 400.00 70.00 L 397.87 67.96 L 395.66 66.01 L 393.38 64.16 L 391.01 62.40 L 388.58 60.74 L 386.08 59.18 L 383.51 57.73 L 380.89 56.39 L 378.21 55.16 L 375.49 54.04 L 372.72 53.04 L 369.91 52.15" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="369.91" cy="52.15" r="2.2" fill="#e2e8f0"/>
+  <path d="M 350.00 70.00 L 347.92 70.04 L 345.84 70.17 L 343.77 70.39 L 341.71 70.69 L 339.66 71.08 L 337.63 71.55 L 335.62 72.11 L 333.64 72.75 L 331.69 73.47 L 329.76 74.28 L 327.88 75.16 L 326.03 76.12" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="326.03" cy="76.12" r="2.2" fill="#e2e8f0"/>
+  <circle cx="350.00" cy="120.00" r="2.6" fill="#e2e8f0"/>
+  <text x="486.0" y="74.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">ротација</text>
+  <text x="475.0" y="96.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <text x="497.0" y="96.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">−1</text>
+  <text x="475.0" y="112.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">1</text>
+  <text x="497.0" y="112.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <path d="M 463.00 84.60 Q 457.00 100.40 463.00 116.20" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 509.00 84.60 Q 515.00 100.40 509.00 116.20" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 350.00 194.00 L 400.00 194.00 L 400.00 144.00 L 350.00 144.00 Z" fill="#e2e8f0" fill-opacity="0.1" stroke="#94a3b8" stroke-width="1.1" stroke-linejoin="round" stroke-dasharray="3 3"/>
+  <path d="M 350.00 194.00 L 400.00 194.00 L 425.00 144.00 L 375.00 144.00 Z" fill="#38bdf8" fill-opacity="0.32" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00 L 400.00 194.00" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="400.00" cy="194.00" r="2.2" fill="#e2e8f0"/>
+  <path d="M 400.00 144.00 L 402.08 144.00 L 404.17 144.00 L 406.25 144.00 L 408.33 144.00 L 410.42 144.00 L 412.50 144.00 L 414.58 144.00 L 416.67 144.00 L 418.75 144.00 L 420.83 144.00 L 422.92 144.00 L 425.00 144.00" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="425.00" cy="144.00" r="2.2" fill="#e2e8f0"/>
+  <path d="M 350.00 144.00 L 352.08 144.00 L 354.17 144.00 L 356.25 144.00 L 358.33 144.00 L 360.42 144.00 L 362.50 144.00 L 364.58 144.00 L 366.67 144.00 L 368.75 144.00 L 370.83 144.00 L 372.92 144.00 L 375.00 144.00" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="375.00" cy="144.00" r="2.2" fill="#e2e8f0"/>
+  <circle cx="350.00" cy="194.00" r="2.6" fill="#e2e8f0"/>
+  <text x="486.0" y="148.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">смицање</text>
+  <text x="475.0" y="170.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <text x="497.0" y="170.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">1</text>
+  <text x="475.0" y="186.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <text x="497.0" y="186.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <path d="M 463.00 158.60 Q 457.00 174.40 463.00 190.20" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 509.00 158.60 Q 515.00 174.40 509.00 190.20" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 350.00 266.00 L 400.00 266.00 L 400.00 216.00 L 350.00 216.00 Z" fill="#e2e8f0" fill-opacity="0.1" stroke="#94a3b8" stroke-width="1.1" stroke-linejoin="round" stroke-dasharray="3 3"/>
+  <path d="M 350.00 266.00 L 432.44 266.00 L 432.44 235.67 L 350.00 235.67 Z" fill="#a855f7" fill-opacity="0.32" stroke="#a855f7" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M 400.00 266.00 L 402.13 266.00 L 404.35 266.00 L 406.66 266.00 L 409.07 266.00 L 411.58 266.00 L 414.20 266.00 L 416.93 266.00 L 419.78 266.00 L 422.75 266.00 L 425.84 266.00 L 429.07 266.00 L 432.44 266.00" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="432.44" cy="266.00" r="2.2" fill="#e2e8f0"/>
+  <path d="M 400.00 216.00 L 402.13 218.04 L 404.35 220.00 L 406.66 221.88 L 409.07 223.68 L 411.58 225.40 L 414.20 227.06 L 416.93 228.65 L 419.78 230.17 L 422.75 231.64 L 425.84 233.04 L 429.07 234.38 L 432.44 235.67" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="432.44" cy="235.67" r="2.2" fill="#e2e8f0"/>
+  <path d="M 350.00 216.00 L 350.00 218.04 L 350.00 220.00 L 350.00 221.88 L 350.00 223.68 L 350.00 225.40 L 350.00 227.06 L 350.00 228.65 L 350.00 230.17 L 350.00 231.64 L 350.00 233.04 L 350.00 234.38 L 350.00 235.67" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="350.00" cy="235.67" r="2.2" fill="#e2e8f0"/>
+  <circle cx="350.00" cy="266.00" r="2.6" fill="#e2e8f0"/>
+  <text x="486.0" y="220.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">стискање</text>
+  <text x="475.0" y="242.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">1</text>
+  <text x="497.0" y="242.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <text x="475.0" y="258.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <text x="497.0" y="258.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">−1</text>
+  <path d="M 463.00 230.60 Q 457.00 246.40 463.00 262.20" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 509.00 230.60 Q 515.00 246.40 509.00 262.20" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="420.0" y="303.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">време t = ½, површина 1</text>
+</svg>
+</div>
+
+Ако се свака тачка креће брзином $\dot x = Ax$, тело у тренутку $t$ има запремину (`IntroMatrices.volume_under_flow`)
+
+$$\operatorname{vol}(t) = e^{t\operatorname{tr}A}\operatorname{vol}(0)$$
+
+То је **Лиувилова (Liouville) формула** ([§](linear_systems_matrix_exponential.html), §1.Г; `MatrixExp.det_exp`). Траг нула значи да запремина остаје иста: поља са матрицама $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$, $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$, $\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$ производе ротације, смицања и стискања равни, три типа пресликавања из ове књиге (`IntroMatrices.three_flows`).
+
+Без базе: ивице $a_j$ паралелепипеда крећу се брзинама $Aa_j$, и важи (`IntroMatrices.trace_by_columns`, `IntroMatrices.trace_without_basis`)
+
+$$\sum_{j=1}^{n}\det(a_1, \dots, Aa_j, \dots, a_n) = \operatorname{tr}A\cdot\det(a_1, \dots, a_n)$$
+
+То је лема из [лекције](dg_variations_willmore.html), §1.Б, у свакој димензији.
+
+Траг је и средња вредност. За јединични вектор $u$ број $\langle Au, u\rangle$ је брзина којом расте дужина у правцу $u$. Његов збир по било којој ортонормираној бази је $\operatorname{tr}A$ (`IntroMatrices.stretch_speed`), па је његова средња вредност по свим правцима $\frac1n\operatorname{tr}A$ (`IntroMatrices.mean_stretch`, `IntroMatrices.mean_stretch_plane`). Зато су средња кривина ([§](dg_surfaces_curvature.html), §3.Г) и Ричијева (Ricci) кривина трагови.
+
+> 💡 **Решен пример**: матрица $A = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$ има траг $3$ и детерминанту $1$, па је $\det(I + hA) = 1 + 3h + h^2$. Корак $h = \frac14$ са слике даје $1 + 0.75 + 0.0625 = 1.8125$. Корак $h = 0.01$ даје $1.0301$, а ток после времена $0.01$ даје $e^{0.03} \approx 1.03045$. **Провера**: оба броја су $1 + 0.03$ до на неколико јединица величине $h^2 = 0.0001$ (`IntroMatrices.trace_example`).
+
+## 📏 5. Линеарне форме и дуални простор
+
+### А. Ковектор је врста
+
+Линеарно пресликавање $\varphi\colon V \to K$ је **линеарна форма**, а зове се и **ковектор**. Његова матрица има једну врсту, вредности на векторима базе (`IntroMatrices.covector_is_row`):
+
+$$\varphi(x) = \varphi_1x_1 + \dots + \varphi_nx_n, \qquad \varphi_j = \varphi(e_j)$$
+
+Ковектори простора $V$ чине векторски простор, **дуални простор** $V^*$. На полиномима $p = a + bx + cx^2$ три таква ковектора су вредност $p(1)$, извод $p'(0)$ и интеграл $\int_0^1p\,dx$. У бази $1, x, x^2$ то су врсте $(1, 1, 1)$, $(0, 1, 0)$ и $(1, \frac12, \frac13)$ (`IntroMatrices.three_covectors`).
+
+> 💡 **Интуиција**: вектор нацртајте као стрелицу из $0$, а ковектор помоћу његових нивоских линија $\varphi = 0, 1, 2, \dots$ Ако је $\varphi(x)$ цео број већи од нуле, то је број линија које стрелица пресече на свом путу, рачунајући и последњу (`IntroMatrices.lines_crossed`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <path d="M 52.00 196.60 L 498.60 196.60" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 197.00 289.40 L 197.00 40.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 52.00 124.10 L 382.60 289.40" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="47.0" y="127.1" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="end">φ = 0</text>
+  <path d="M 52.00 95.10 L 440.60 289.40" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="47.0" y="98.1" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="end">1</text>
+  <path d="M 52.00 66.10 L 498.60 289.40" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="47.0" y="69.1" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="end">2</text>
+  <path d="M 57.80 40.00 L 498.60 260.40" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="55.8" y="34.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">3</text>
+  <path d="M 115.80 40.00 L 498.60 231.40" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="113.8" y="34.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">4</text>
+  <path d="M 173.80 40.00 L 498.60 202.40" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="171.8" y="34.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">5</text>
+  <path d="M 231.80 40.00 L 498.60 173.40" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="229.8" y="34.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">6</text>
+  <path d="M 255.00 138.60 L 313.00 80.60" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5 5"/>
+  <path d="M 313.00 80.60 L 429.00 138.60" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 6"/>
+  <path d="M 197.00 196.60 L 90.84 143.52" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 81.00 138.60 L 92.90 139.39 L 88.77 147.65 Z" fill="#38bdf8"/>
+  <path d="M 197.00 196.60 L 247.22 146.38" fill="none" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 255.00 138.60 L 250.49 149.65 L 243.95 143.11 Z" fill="#f472b6"/>
+  <path d="M 197.00 196.60 L 417.36 141.51" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 429.00 138.60 L 418.58 146.40 L 416.14 136.62 Z" fill="#fbbf24"/>
+  <circle cx="235.67" cy="186.93" r="3.6" fill="#e2e8f0"/>
+  <circle cx="274.33" cy="177.27" r="3.6" fill="#e2e8f0"/>
+  <circle cx="313.00" cy="167.60" r="3.6" fill="#e2e8f0"/>
+  <circle cx="351.67" cy="157.93" r="3.6" fill="#e2e8f0"/>
+  <circle cx="390.33" cy="148.27" r="3.6" fill="#e2e8f0"/>
+  <circle cx="429.00" cy="138.60" r="3.6" fill="#e2e8f0"/>
+  <circle cx="216.33" cy="177.27" r="2.6" fill="#e2e8f0"/>
+  <circle cx="235.67" cy="157.93" r="2.6" fill="#e2e8f0"/>
+  <circle cx="255.00" cy="138.60" r="2.6" fill="#e2e8f0"/>
+  <circle cx="197.00" cy="196.60" r="3.2" fill="#e2e8f0"/>
+  <text x="436.0" y="131.6" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">x = (4, 1)</text>
+  <text x="60.7" y="164.7" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12">(−2, 1)</text>
+  <text x="268.0" y="141.6" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11">(1, 1)</text>
+  <text x="270.0" y="309.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">φ(x) = 1 · 4 + 2 · 1 = 6:  стрелица пресеца шест правих</text>
+</svg>
+</div>
+
+Ковектор са слике је $\varphi = (1, 2)$, а стрелица $x = (4, 1)$ завршава се на шестој линији: $\varphi(x) = 1\cdot4 + 2\cdot1 = 6$.
+
+### Б. Дуална база
+
+Бази $e_1, \dots, e_n$ простора $V$ припада **дуална база** $\varphi^1, \dots, \varphi^n$ простора $V^*$ (`IntroMatrices.dual_basis`):
+
+$$\varphi^i(e_j) = \delta^i_j, \qquad \varphi^i(x) = x_i, \qquad \varphi = \sum_{i=1}^{n}\varphi(e_i)\,\varphi^i$$
+
+Овде је $\delta^i_j$ једнако $1$ за $i = j$, а иначе $0$. Форма $\varphi^i$ очитава компоненту број $i$, а $V^*$ има исту димензију као $V$. Ако база стоји у колонама матрице $P$, дуална база стоји у врстама матрице $P^{-1}$, јер је $P^{-1}P = I$ (`IntroMatrices.dual_basis_rows`).
+
+### В. Два супротна начина промене
+
+Нека колоне матрице $P$ чине нову базу, као у §2.Г. Тада је (`IntroMatrices.two_ways_to_change`, `IntroMatrices.pairing_invariant`)
+
+$$x' = P^{-1}x, \qquad \varphi' = \varphi P, \qquad \varphi'x' = \varphi PP^{-1}x = \varphi x$$
+
+Компоненте ковектора мењају се као база, компоненте вектора на супротан начин, а број $\varphi(x)$ остаје исти. Књига пише компоненте вектора са горњим индексом, $x^i$, а компоненте ковектора са доњим, $\varphi_i$. Збир по једном горњем и једном доњем индексу тада је исти у свакој бази.
+
+> 💡 **Решен пример**: у бази $(1, 1)$, $(-2, 1)$ из §2.Г вектор $x = (4, 1)$ има компоненте $x' = (2, -1)$, а ковектор $\varphi = (1, 2)$ има $\varphi' = (3, 0)$. Зато је $\varphi'x' = 3\cdot2 + 0\cdot(-1) = 6$, као и пре. **Провера**: $2\,(1, 1) - (-2, 1) = (4, 1)$, а на слици корак $(1, 1)$ пресеца три линије, а корак $(-2, 1)$ ниједну (`IntroMatrices.covector_example`).
+
+Јединице мере су најједноставнија промена базе. При преласку са метара на центиметре дужина нарасте са $2$ на $200$, промена температуре опадне са $3$ степена по метру на $0.03$ степена по центиметру, а њихов производ остаје $6$ степени (`IntroMatrices.units_example`).
+
+> ⚠️ **Честа забуна**: у ортонормираној бази вектор и ковектор изгледају исто, а ни прелазак у другу ортонормирану базу их не разликује. Тамо је $P^{-1} = P^{\mathsf T}$, па је $\varphi P$, записано као колона, једнако $P^{-1}\varphi$ (`IntroMatrices.orthogonal_change`). Али диференцијал $df$ је ковектор. Градијент је вектор који се од њега прави помоћу скаларног производа: $\langle\nabla f, v\rangle = df(v)$ за сваки вектор $v$ (`IntroMatrices.gradient_from_differential`).
+
+### Г. Транспонована матрица
+
+Пресликавање $A\colon V \to W$ носи векторе напред, а форме назад: форма $\psi$ на $W$ даје форму $x \mapsto \psi(Ax)$ на $V$. За матрице је то врста $\psi A$, а записана као колона она је $A^{\mathsf T}\psi$. Зато је транспонована матрица баш матрица пресликавања форми, у дуалним базама (`IntroMatrices.matrix_of_dual_map`), и важи (`IntroMatrices.transposed_pulls_back`)
+
+$$(\psi A)x = \psi(Ax), \qquad (AB)^{\mathsf T} = B^{\mathsf T}A^{\mathsf T}, \qquad \operatorname{rank}A^{\mathsf T} = \operatorname{rank}A$$
+
+Последња једнакост каже да врсте и колоне таблице разапињу просторе исте димензије.
+
+**Теорема.** Систем $Ax = b$ има решење тачно када је $\psi b = 0$ за сваку врсту $\psi$ за коју је $\psi A = 0$ (`IntroMatrices.solvable_iff`).
+
+Ако је $Ax = b$, онда је $\psi b = \psi Ax = 0$. Обрнуто, ако $b$ није у слици, допуните базу слике вектором $b$ и још неким векторима до базе целог простора; форма која је $1$ на $b$, а $0$ на осталим векторима јесте врста $\psi$ за коју је $\psi A = 0$ и $\psi b = 1$.
+
+> 💡 **Интуиција**: врста $\psi$ за коју је $\psi A = 0$ јесте комбинација једначина у којој се све непознате поништавају. Оно што остаје је закон за десну страну.
+
+За систем из §3.А постоји један закон, $\psi = (1, -1, 1)$: прва врста минус друга плус трећа је нула. Десна страна га поштује, $4 - 9 + 5 = 0$; са $6$ га не поштује, $4 - 9 + 6 = 1$ (`IntroMatrices.system_test`).
+
+## 🧭 6. Где књига ово користи
+
+| Из ове лекције | Где је књига користи |
+| :--- | :--- |
+| колоне су слике вектора базе (§2.А); ранг (§2.В) | [§](linear_systems_matrix_exponential.html), §1.Б: колоне матрице $e^{tA}$ су решења која полазе из вектора базе; [§](dg_surfaces_curvature.html), §1.Б: површ је пресликавање чији извод има ранг два |
+| $\operatorname{tr}(AB) = \operatorname{tr}(BA)$ (§2.Б) | [§](qm_concepts.html), §8.А: ниједан пар матрица не задовољава канонску комутациону релацију |
+| $P^{-1}AP$ и шта се при томе чува (§2.Г) | [§](normal_forms_jordan_schur.html), §1: најбоља база за једну матрицу; [§](poincare_curves.html), §4.Б: траг каже о ком је кретању реч; [§](discrete_fourier_fft.html), §2.А: једна база за све циркулантне матрице; [§](bundles_connection.html), §2.В: друга база у свакој тачки |
+| једно решење плус језгро (§3.Б) | [§](linear_systems_matrix_exponential.html), §1.Д: сила споља |
+| знак замене (§4.А) | [§](manifolds_differential_forms.html), §3.Б: спољашњи производ; [§](many_particle_born_oppenheimer.html), §2.В: Слејтерова (Slater) детерминанта и Паулијев (Pauli) принцип |
+| $\det(AB) = \det A\det B$ (§4.Б) | [§](poincare_curves.html), §4.А: $X' = AXA^{\mathsf T}$ чува $\det X$; [§](lorentzian_geometry.html), §1.В: детерминанта форме множи се квадратом |
+| $\det A = 0$ тачно када је $\ker A \neq \{0\}$ (§4.Г) | [§](normal_modes_small_oscillations.html), §1.А: фреквенције система |
+| елиминација (§4.В) и инверзна матрица (§4.Г) по блоковима | [§](qm_atoms_perturbation.html), §2.Б: Шуров (Schur) комплемент; [§](tensor_calculus_examples.html), §2.А: инверзна метрика |
+| фактор запремине (§4.Д) | [§](manifolds_differential_forms.html), §3.В: смена променљивих |
+| траг као брзина промене запремине (§4.Ђ) | [§](linear_systems_matrix_exponential.html), §1.Г: Лиувилова формула; [§](hamiltonian_quantum_transition.html), §2.В: Хамилтоново (Hamilton) поље има дивергенцију нула, па његов ток чува запремину; [§](dg_variations_willmore.html), §3.А: када се површ помера дуж своје нормале, површина јој расте брзином $2H$, а то је траг; [§](local_curvature_quantum_gravity.html), §1.А: мала лопта види само траг Римановог (Riemann) тензора, Ричијев тензор |
+| ковектори и два начина промене (§5) | [§](manifolds_differential_forms.html), §2.Б и §3.А: вектори и форме у картама; [§](dg_covariant_riemann.html), §3.В, и [§](tensor_calculus_examples.html), §2.Б: индекси горе и доле; [§](projective_geometry.html), §2.Б: тројка прочитана као тачка или као права |
+
+## ✅ 7. Шта Lean проверава
+
+Датотека [`IntroMatrices.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroMatrices.lean) проверава сваку дефиницију, теорему и пример ове лекције и одговоре на вежбе; где у тексту стоји $K$, доказ важи за свако поље. Три њена тврђења:
+
+```lean
+theorem elimination_ends : ∀ {m n : ℕ} (A : Matrix (Fin m) (Fin n) K),
+    ∃ E : Matrix (Fin m) (Fin m) K, E.det ≠ 0 ∧ (E * A).IsRowEchelon
+
+theorem volume_factor {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (S : Set (Fin n → ℝ)) :
+    volume ((fun x => A *ᵥ x) '' S) = ENNReal.ofReal |A.det| * volume S
+
+theorem pairing_invariant {P : Matrix (Fin n) (Fin n) K} (hP : P.det ≠ 0)
+    (φ x : Fin n → K) : (φ ᵥ* P) ⬝ᵥ (P⁻¹ *ᵥ x) = φ ⬝ᵥ x
+```
+
+Прво је теорема из §3.А, доказана рецептом из текста. Друго је §4.Д, у Lean-у за сваки скуп, са спољашњом мером као запремином. Треће је §5.В.
+
+Lean не проверава:
+
+* три слике и поређење са фотоапаратом;
+* неке доказе испричане речима: за теорему о замени, јединственост детерминанте, детерминанту производа, запремину, смену променљивих и развој израза $\det(I + hA)$ Lean узима доказе из Mathlib-а;
+* модел иза бројања операција: Lean сабира бројеве, а да пивот са $k$ врста испод себе кошта $k$ дељења и $k^2$ множења, то је наше бројање;
+* историју методе.
+
+## 📊 8. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| База | $x = x_1e_1 + \dots + x_ne_n$ на један начин | сваки вектор има једно име |
+| Матрица пресликавања | $Ae_j = \sum_i a_{ij}f_i$ | колона $j$ је слика вектора $e_j$ |
+| Производ | $(AB)x = A(Bx)$ | прво $B$, затим $A$ |
+| Ранг и дефект | $\dim\ker A + \operatorname{rank}A = \dim V$ | шта се заборавља и шта остаје |
+| Промена базе | $A' = P^{-1}AP$ | траг, детерминанта и ранг се не мењају |
+| Решења система | $\{x : Ax = b\} = x_0 + \ker A$ | једно решење плус језгро |
+| Детерминанта | $\sum_\sigma\operatorname{sgn}(\sigma)\,a_{\sigma(1)1}\cdots a_{\sigma(n)n}$ | линеарна по колонама, мења знак, $1$ на бази |
+| Детерминанта производа | $\det(AB) = \det A\det B$ | фактори запремине се множе |
+| Крамерово правило | $x_i = \det A_i/\det A$ | решење као формула |
+| Запремина | $\operatorname{vol}(A(S)) = \lvert\det A\rvert\operatorname{vol}(S)$ | фактор запремине; знак броја $\det A$ је оријентација |
+| Траг | $\operatorname{tr}A = \frac{d}{dh}\det(I + hA)\big\vert_{h=0}$ | брзина којом ток мења запремину |
+| Ковектор | $x' = P^{-1}x$, $\varphi' = \varphi P$ | $\varphi x$ је исто у свакој бази |
+| Решивост | $\psi A = 0 \Rightarrow \psi b = 0$ | закони које $b$ мора да поштује |
+
+## 🧪 9. Проверите разумевање
+
+* Да ли $1 + x$, $1 - x$, $x^2$ чине базу простора полинома степена највише два? А $1 + x$, $x + x^2$, $1 - x^2$? — *У првом случају колоне компонената имају детерминанту $-2$, па чине. У другом је $(x + x^2) + (1 - x^2) = 1 + x$, па је листа зависна, а детерминанта је $0$* (`IntroMatrices.ex_polynomial_bases`).
+* Напишите матрицу пресликавања $p(x) \mapsto p(x + 1)$ у бази $1, x, x^2$ и њену детерминанту. — *Слике су $1$, $1 + x$, $1 + 2x + x^2$, па су колоне $(1, 0, 0)$, $(1, 1, 0)$, $(1, 2, 1)$. Матрица је троугаона, са јединицама на дијагонали, а детерминанта је $1$. Сама матрица је $I + N + \frac12N^2$, где је $N$ из §2.А: то је Тејлорова (Taylor) формула* (`IntroMatrices.ex_shift`).
+* Задатак из „Девет поглавља“: три снопа доброг жита, два средњег и један лошег дају 39 мера; два, три и један дају 34; један, два и три дају 26. Колико даје по један сноп сваког жита? — *Елиминација у систему $3x + 2y + z = 39$, $2x + 3y + z = 34$, $x + 2y + 3z = 26$ даје $z = \frac{11}{4}$, $y = \frac{17}{4}$, $x = \frac{37}{4}$* (`IntroMatrices.ex_grain`).
+* Покажите да је детерминанта са врстама $(1, 1, 1)$, $(a, b, c)$, $(a^2, b^2, c^2)$ једнака $(b - a)(c - a)(c - b)$, и израчунајте је за $2, 3, 5$. — *Одузмите прву колону од друге две и развијте по првој врсти: $(b - a)(c^2 - a^2) - (c - a)(b^2 - a^2) = (b - a)(c - a)(c - b)$. За $2, 3, 5$ добија се $1\cdot3\cdot2 = 6$. То је **Вандермондова (Vandermonde) детерминанта*** (`IntroMatrices.ex_vandermonde`).
+* Матрица $A$ трећег реда има детерминанту $-2$. Шта она ради са телом запремине $5$? Колико је $\det A^{-1}$, а колико $\det(3A)$? — *Слика има запремину $10$, а оријентација је обрнута. Важи $\det A^{-1} = -\frac12$, а $\det(3A) = 27\cdot(-2) = -54$* (`IntroMatrices.ex_minus_two`).
+* Кап површине $2$ носи поље $\dot x = Ax$ са матрицом $A = \begin{pmatrix} 1 & 2 \\ 3 & -\frac12 \end{pmatrix}$. Којом брзином јој површина расте на почетку, а колика је после времена $2$? Који би број на месту броја $-\frac12$ сачувао површину? — *Траг је $\frac12$, па на почетку површина расте брзином $\frac12\cdot2 = 1$, а после времена $2$ она је $2e^{2\cdot\frac12} = 2e \approx 5.44$. Са $-1$ траг је $0$, па површина остаје иста* (`IntroMatrices.ex_drop`).
+* Нађите дуалну базу базе $(1, 2)$, $(1, 3)$ и нове компоненте ковектора $(5, 2)$. — *Врсте матрице $P^{-1}$ су $(3, -1)$ и $(-2, 1)$. Нове компоненте су вредности на бази, $5 + 4 = 9$ и $5 + 6 = 11$. Провера: $9\,(3, -1) + 11\,(-2, 1) = (5, 2)$* (`IntroMatrices.ex_dual_basis`).
+
+> 🔷 **У Lean-у**: матрица линеарног пресликавања у две базе је [`LinearMap.toMatrix`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/ToLin.html#LinearMap.toMatrix), детерминанта је [`Matrix.det`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.html#Matrix.det), први чланови развоја $\det(I + hA)$ су [`Matrix.det_one_add_smul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Charpoly/Coeff.html#Matrix.det_one_add_smul), степенаста матрица је [`Matrix.IsRowEchelon`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsRowEchelon), а смена променљивих, у општијем облику, [`MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Function/Jacobian.html#MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul). Још није у Mathlib-у: теорема да сами кораци са врстама сваку матрицу доводе до степенасте, коју доказује наша датотека. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Нормалне форме](normal_forms_jordan_schur.html) (најбоља база за једну матрицу) · [Линеарни системи и експонент матрице](linear_systems_matrix_exponential.html) (ток поља $\dot x = Ax$, Лиувилова формула) · [Многострукости и диференцијалне форме](manifolds_differential_forms.html) (дуални простор у свакој тачки) · [Тензорски рачун на примерима](tensor_calculus_examples.html) (индекси горе и доле у бројевима) · [Математички алат](qm_math_toolbox.html) (линеарна пресликавања у бесконачној димензији)
+
+> 📚 **Извори**: Kalajdžić, *Linearna algebra*, 2007 · Lipkovski, *Linearna algebra i analitička geometrija*, 2007 · *Matrices and determinants*, MacTutor History of Mathematics Archive (задатак о житу)
+</script>
+
+</body>
+</html>

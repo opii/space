@@ -66,6 +66,9 @@
         { file: 'vectors_lines_planes.html', chapter: 'algebra', emoji: '🏹', hue: 200,
           en: 'Vectors, Lines and Planes: Geometry in Coordinates', sr: 'Вектори, праве и равни: геометрија у координатама',
           keys: { en: 'Cartesian coordinates · scalar product · Cauchy–Schwarz · Gram–Schmidt · Hermitian product · vector product · mixed product · determinant · tetrahedron · distance from a plane · skew lines · great circle · spherical law of cosines · Belgrade and New York', sr: 'Декартове координате · скаларни производ · Коши–Шварц · Грам–Шмит · ермитски производ · векторски производ · мешовити производ · детерминанта · тетраедар · растојање од равни · мимоилазне праве · велики круг · сферна косинусна теорема · Београд и Њујорк' } },
+        { file: 'matrices_linear_maps_determinant.html', chapter: 'algebra', emoji: '📦', hue: 30,
+          en: 'Matrices, Linear Maps and the Determinant', sr: 'Матрице, линеарна пресликавања и детерминанта',
+          keys: { en: 'vector space · basis and dimension · linear map · matrix · kernel and image · rank and nullity · change of basis · trace and divergence · Gaussian elimination · linear equations · determinant · Cramer\'s rule · factor of volume · covector and dual basis', sr: 'векторски простор · база и димензија · линеарно пресликавање · матрица · језгро и слика · ранг и дефект · промена базе · траг и дивергенција · Гаусова елиминација · линеарне једначине · детерминанта · Крамерово правило · фактор запремине · ковектор и дуална база' } },
         // foundations
         { file: 'ehg_map.html', chapter: 'foundations', emoji: '🏛️', hue: 215,
           en: 'Map of the Foundations (Lučić)', sr: 'Мапа заснивања (Лучић)',
