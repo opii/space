@@ -64,3 +64,4 @@ import SpaceLean.IntroAffine
 import SpaceLean.IntroConics
 import SpaceLean.IntroLimits
 import SpaceLean.IntroDerivative
+import SpaceLean.IntroIntegral
