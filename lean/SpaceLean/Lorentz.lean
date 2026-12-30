@@ -18,6 +18,10 @@ Lorentzian geometry in numbers (lesson `lorentzian_geometry`): the Minkowski pla
 * Numbers of lesson `lorentzian_geometry`: `rapidity_angle`, `twin_angle`, `three_legs`, `signal_meets` (the horizon
   of the accelerated observer), and the reversed triangle inequality in `1 + 3` dimensions,
   `triangle_reversed4`.
+* Every dimension: the two inequalities with their cases of equality on `ℝ × V`, where `V` is any
+  real inner product space (`cauchy_schwarz_any`, `product_any`, `triangle_any`), the hyperbolic
+  angle, polygons, and the longest path for every curve, corners allowed (`longest`,
+  `longest_only`, `along_segment`); there is no shortest one (`no_shortest`).
 
 The sign convention here is `(+, -)`: timelike vectors have `⟨u, u⟩ > 0`. The earlier files use
 `HyperbolicQuantum.mink` with `(-, +, +)`; `form_eq_neg_mink` is the dictionary.
@@ -738,5 +742,528 @@ theorem three_legs :
   · unfold tau; rw [e1, e2, e3, h6]; ring
   · nlinarith
   · nlinarith
+
+/-! ## Every dimension, and curves
+
+The inequalities of the lesson for the form `⟨u, v⟩ = u₀ v₀ - (x, y)` of `ℝ × V`, where `V` is any
+real inner product space; `V = ℝⁿ⁻¹` gives `ℝ^{1,n-1}`. Then the longest path, for every curve:
+smooth, or with corners. The method for curves: with `w = q - p`, the inequality
+`τ(w) τ(γ') ≤ ⟨w, γ'⟩` is integrated, and the right-hand side gives `⟨w, w⟩ = τ(w)²`. -/
+
+section EveryDimension
+
+open MeasureTheory Set
+open scoped RealInnerProductSpace
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+
+/-- The Minkowski form of `ℝ × V`, time first: `⟨u, v⟩ = u₀ v₀ - (x, y)`. -/
+def dot (u v : ℝ × V) : ℝ := u.1 * v.1 - ⟪u.2, v.2⟫
+
+/-- A future-directed timelike vector: its time is larger than the length of its space part. -/
+def Ahead (u : ℝ × V) : Prop := ‖u.2‖ < u.1
+
+/-- The proper time of a vector, `τ(u) = √⟨u, u⟩`. -/
+noncomputable def proper (u : ℝ × V) : ℝ := √(dot u u)
+
+/-- For `V = ℝ` this is the form of the plane. -/
+theorem dot_plane (u v : Fin 2 → ℝ) : dot (u 0, u 1) (v 0, v 1) = form u v := by
+  simp only [dot, form, RCLike.inner_apply, conj_trivial]
+  ring
+
+/-- For `V = ℝ³` it is the form of `ℝ^{1,3}`. -/
+theorem dot_four (u v : Fin 4 → ℝ) :
+    dot (u 0, !₂[u 1, u 2, u 3]) (v 0, !₂[v 1, v 2, v 3]) = form4 u v := by
+  simp only [dot, form4, PiLp.inner_apply, Fin.sum_univ_three]
+  simp
+  ring
+
+theorem dot_self (u : ℝ × V) : dot u u = u.1 ^ 2 - ‖u.2‖ ^ 2 := by
+  simp only [dot, real_inner_self_eq_norm_sq]; ring
+
+theorem dot_add_self (u v : ℝ × V) : dot (u + v) (u + v) = dot u u + 2 * dot u v + dot v v := by
+  simp only [dot, Prod.fst_add, Prod.snd_add, inner_add_left, inner_add_right,
+    real_inner_comm v.2 u.2]
+  ring
+
+theorem dot_smul (u v : ℝ × V) (c : ℝ) : dot u (c • v) = c * dot u v := by
+  simp only [dot, Prod.smul_fst, Prod.smul_snd, real_inner_smul_right, smul_eq_mul]; ring
+
+theorem dot_smul_self (u : ℝ × V) (c : ℝ) : dot (c • u) (c • u) = c ^ 2 * dot u u := by
+  simp only [dot_self, Prod.smul_fst, Prod.smul_snd, norm_smul, smul_eq_mul, mul_pow, sq_abs,
+    Real.norm_eq_abs]
+  ring
+
+/-- `Ahead` in words of the form: timelike, with a positive time. -/
+theorem ahead_iff (u : ℝ × V) : Ahead u ↔ 0 < dot u u ∧ 0 < u.1 := by
+  rw [dot_self]
+  constructor
+  · intro h
+    have h0 : 0 < u.1 := (norm_nonneg _).trans_lt h
+    exact ⟨by have := pow_lt_pow_left₀ h (norm_nonneg _) two_ne_zero; linarith, h0⟩
+  · rintro ⟨h, h0⟩
+    exact lt_of_pow_lt_pow_left₀ 2 h0.le (by linarith)
+
+omit [InnerProductSpace ℝ V] in
+theorem Ahead.pos {u : ℝ × V} (hu : Ahead u) : 0 < u.1 := (norm_nonneg _).trans_lt hu
+
+theorem Ahead.dot_pos {u : ℝ × V} (hu : Ahead u) : 0 < dot u u := ((ahead_iff u).1 hu).1
+
+theorem Ahead.proper_pos {u : ℝ × V} (hu : Ahead u) : 0 < proper u := Real.sqrt_pos.2 hu.dot_pos
+
+theorem Ahead.proper_sq {u : ℝ × V} (hu : Ahead u) : proper u ^ 2 = dot u u :=
+  Real.sq_sqrt hu.dot_pos.le
+
+omit [InnerProductSpace ℝ V] in
+/-- The sum of two future-directed timelike vectors is one. -/
+theorem Ahead.add {u v : ℝ × V} (hu : Ahead u) (hv : Ahead v) : Ahead (u + v) :=
+  (norm_add_le _ _).trans_lt (add_lt_add hu hv)
+
+theorem proper_smul (u : ℝ × V) {c : ℝ} (hc : 0 ≤ c) : proper (c • u) = c * proper u := by
+  rw [proper, dot_smul_self, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq hc, proper]
+
+/-- Everything orthogonal to a timelike vector is spacelike. -/
+theorem spacelike_of_orthogonal {u w : ℝ × V} (hu : 0 < dot u u) (h : dot u w = 0) (hw : w ≠ 0) :
+    dot w w < 0 := by
+  rw [dot_self] at hu ⊢
+  have h1 : u.1 * w.1 = ⟪u.2, w.2⟫ := by simp only [dot] at h; linarith
+  have h2 : (u.1 * w.1) ^ 2 ≤ ‖u.2‖ ^ 2 * ‖w.2‖ ^ 2 := by
+    rw [h1, ← mul_pow, ← sq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg _) (abs_real_inner_le_norm _ _) 2
+  have h3 : 0 < u.1 ^ 2 := by nlinarith [sq_nonneg ‖u.2‖]
+  by_cases hy : w.2 = 0
+  · exfalso
+    rw [hy, norm_zero] at h2
+    have h4 : u.1 * w.1 = 0 := by nlinarith [sq_nonneg (u.1 * w.1)]
+    rcases mul_eq_zero.1 h4 with h5 | h5
+    · rw [h5] at h3; norm_num at h3
+    · exact hw (Prod.ext h5 hy)
+  · have h4 : 0 < ‖w.2‖ ^ 2 := by have := norm_pos_iff.2 hy; positivity
+    have h5 : u.1 ^ 2 * w.1 ^ 2 < u.1 ^ 2 * ‖w.2‖ ^ 2 := by nlinarith
+    have := lt_of_mul_lt_mul_left h5 h3.le
+    linarith
+
+/-- The orthogonal splitting `v = λ u + w` along a timelike vector `u`. -/
+theorem splitting {u : ℝ × V} (hu : 0 < dot u u) (v : ℝ × V) :
+    dot u (v - (dot u v / dot u u) • u) = 0 ∧
+      dot u v ^ 2 - dot u u * dot v v =
+        -(dot u u * dot (v - (dot u v / dot u u) • u) (v - (dot u v / dot u u) • u)) := by
+  have h1 : ∀ c : ℝ, dot u (v - c • u) = dot u v - c * dot u u := fun c => by
+    simp only [dot, Prod.fst_sub, Prod.snd_sub, Prod.smul_fst, Prod.smul_snd, inner_sub_right,
+      real_inner_smul_right, smul_eq_mul]
+    ring
+  have h2 : ∀ c : ℝ, dot (v - c • u) (v - c • u) = dot v v - 2 * c * dot u v + c ^ 2 * dot u u :=
+    fun c => by
+      simp only [dot, Prod.fst_sub, Prod.snd_sub, Prod.smul_fst, Prod.smul_snd, inner_sub_left,
+        inner_sub_right, real_inner_smul_left, real_inner_smul_right, smul_eq_mul,
+        real_inner_comm v.2 u.2]
+      ring
+  constructor
+  · rw [h1, div_mul_cancel₀ _ hu.ne', sub_self]
+  · rw [h2]; field_simp; ring
+
+/-- The reversed Cauchy–Schwarz inequality in every dimension: `u` timelike, `v` any vector. -/
+theorem cauchy_schwarz_any {u : ℝ × V} (hu : 0 < dot u u) (v : ℝ × V) :
+    dot u u * dot v v ≤ dot u v ^ 2 := by
+  obtain ⟨h1, h2⟩ := splitting hu v
+  by_cases hw : v - (dot u v / dot u u) • u = 0
+  · rw [hw] at h2
+    simp only [dot, Prod.fst_zero, Prod.snd_zero, inner_zero_right] at h2 ⊢
+    linarith
+  · have := mul_neg_of_pos_of_neg hu (spacelike_of_orthogonal hu h1 hw)
+    linarith
+
+/-- Equality holds exactly when `v` is a multiple of `u`. -/
+theorem cauchy_schwarz_any_eq_iff {u : ℝ × V} (hu : 0 < dot u u) (v : ℝ × V) :
+    dot u v ^ 2 = dot u u * dot v v ↔ ∃ c : ℝ, v = c • u := by
+  constructor
+  · intro he
+    obtain ⟨h1, h2⟩ := splitting hu v
+    refine ⟨dot u v / dot u u, ?_⟩
+    by_contra hw
+    have := mul_neg_of_pos_of_neg hu (spacelike_of_orthogonal hu h1 (sub_ne_zero.2 hw))
+    linarith
+  · rintro ⟨c, rfl⟩
+    rw [dot_smul, dot_smul_self]; ring
+
+/-- The excess for two future-directed timelike vectors is a sum of two squares. -/
+theorem excess {u v : ℝ × V} (hu : Ahead u) (hv : Ahead v) :
+    2 * (u.1 * v.1) * (dot u v - proper u * proper v) =
+      (v.1 * proper u - u.1 * proper v) ^ 2 + ‖v.1 • u.2 - u.1 • v.2‖ ^ 2 := by
+  have h1 : ‖v.1 • u.2 - u.1 • v.2‖ ^ 2 =
+      v.1 ^ 2 * ‖u.2‖ ^ 2 - 2 * (u.1 * v.1) * ⟪u.2, v.2⟫ + u.1 ^ 2 * ‖v.2‖ ^ 2 := by
+    rw [norm_sub_sq_real, norm_smul, norm_smul, real_inner_smul_left, real_inner_smul_right,
+      mul_pow, mul_pow, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]
+    ring
+  have h2 := hu.proper_sq
+  have h3 := hv.proper_sq
+  rw [dot_self] at h2 h3
+  rw [h1, dot]
+  linear_combination (-v.1 ^ 2) * h2 - u.1 ^ 2 * h3
+
+/-- `⟨u, v⟩ ≥ τ(u) τ(v)` for future-directed timelike vectors, in every dimension. -/
+theorem product_any {u v : ℝ × V} (hu : Ahead u) (hv : Ahead v) :
+    proper u * proper v ≤ dot u v := by
+  have h := excess hu hv
+  have h0 : 0 < 2 * (u.1 * v.1) := by have := hu.pos; have := hv.pos; positivity
+  have h1 : 0 ≤ 2 * (u.1 * v.1) * (dot u v - proper u * proper v) := by rw [h]; positivity
+  have := nonneg_of_mul_nonneg_right h1 h0
+  linarith
+
+/-- Equality holds exactly for parallel vectors. -/
+theorem product_any_eq_iff {u v : ℝ × V} (hu : Ahead u) (hv : Ahead v) :
+    dot u v = proper u * proper v ↔ v = (v.1 / u.1) • u := by
+  have hu0 := hu.pos
+  constructor
+  · intro he
+    have h := excess hu hv
+    rw [he, sub_self, mul_zero] at h
+    have h1 : ‖v.1 • u.2 - u.1 • v.2‖ ^ 2 = 0 := by
+      nlinarith [sq_nonneg (v.1 * proper u - u.1 * proper v), sq_nonneg ‖v.1 • u.2 - u.1 • v.2‖]
+    have h2 : v.1 • u.2 = u.1 • v.2 := by
+      rw [← sub_eq_zero, ← norm_eq_zero]; exact pow_eq_zero_iff two_ne_zero |>.1 h1
+    refine Prod.ext ?_ ?_
+    · simp [hu0.ne']
+    · rw [Prod.smul_snd, div_eq_inv_mul, mul_smul, h2, inv_smul_smul₀ hu0.ne']
+  · intro he
+    have hc : 0 < v.1 / u.1 := div_pos hv.pos hu0
+    have h1 : proper v = v.1 / u.1 * proper u := by
+      conv_lhs => rw [he]
+      exact proper_smul u hc.le
+    have h2 : dot u v = v.1 / u.1 * dot u u := by
+      conv_lhs => rw [he]
+      exact dot_smul _ _ _
+    rw [h1, h2, ← hu.proper_sq]; ring
+
+/-- The hyperbolic angle: one number `η ≥ 0` with `cosh η = ⟨u, v⟩ / (τ(u) τ(v))`. -/
+theorem hyperbolic_angle {u v : ℝ × V} (hu : Ahead u) (hv : Ahead v) :
+    ∃! η : ℝ, 0 ≤ η ∧ cosh η = dot u v / (proper u * proper v) := by
+  have h1 : 1 ≤ dot u v / (proper u * proper v) := by
+    rw [one_le_div (mul_pos hu.proper_pos hv.proper_pos)]; exact product_any hu hv
+  refine ⟨arcosh (dot u v / (proper u * proper v)), ⟨arcosh_nonneg h1, cosh_arcosh h1⟩, ?_⟩
+  rintro η ⟨h2, h3⟩
+  exact cosh_injOn h2 (arcosh_nonneg h1) (h3.trans (cosh_arcosh h1).symm)
+
+/-- The reversed triangle inequality in every dimension. -/
+theorem triangle_any {u v : ℝ × V} (hu : Ahead u) (hv : Ahead v) :
+    proper u + proper v ≤ proper (u + v) := by
+  have h := product_any hu hv
+  apply Real.le_sqrt_of_sq_le
+  rw [dot_add_self, ← hu.proper_sq, ← hv.proper_sq]
+  nlinarith
+
+/-- Equality holds exactly for parallel vectors. -/
+theorem triangle_any_eq_iff {u v : ℝ × V} (hu : Ahead u) (hv : Ahead v) :
+    proper (u + v) = proper u + proper v ↔ v = (v.1 / u.1) • u := by
+  rw [← product_any_eq_iff hu hv]
+  have h2 := (hu.add hv).proper_sq
+  rw [dot_add_self, ← hu.proper_sq, ← hv.proper_sq] at h2
+  constructor
+  · intro h; rw [h] at h2; linarith
+  · intro h
+    rw [h] at h2
+    have h3 : proper (u + v) ^ 2 = (proper u + proper v) ^ 2 := by linarith
+    exact (pow_left_inj₀ (hu.add hv).proper_pos.le
+      (add_pos hu.proper_pos hv.proper_pos).le two_ne_zero).1 h3
+
+/-- A polygon with future-directed timelike sides is not longer than the segment between its
+ends. -/
+theorem polygon {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (u : ι → ℝ × V)
+    (hu : ∀ i ∈ s, Ahead (u i)) :
+    Ahead (∑ i ∈ s, u i) ∧ ∑ i ∈ s, proper (u i) ≤ proper (∑ i ∈ s, u i) := by
+  induction hs using Finset.Nonempty.cons_induction with
+  | singleton i => simpa using hu i
+  | cons i s hi hs ih =>
+    have h1 := hu i (Finset.mem_cons_self i s)
+    obtain ⟨h2, h3⟩ := ih fun j hj => hu j (Finset.mem_cons_of_mem hj)
+    rw [Finset.sum_cons, Finset.sum_cons]
+    exact ⟨h1.add h2, (by linarith : _ ≤ _).trans (triangle_any h1 h2)⟩
+
+/-- A timelike vector with a positive product with one future-directed vector is future-directed. -/
+theorem ahead_of_dot_pos {u w : ℝ × V} (hw : Ahead w) (hu : 0 < dot u u) (h : 0 < dot w u) :
+    Ahead u := by
+  rw [dot_self] at hu
+  have h1 : ‖u.2‖ < |u.1| := by
+    rw [← abs_of_nonneg (norm_nonneg u.2)]; exact sq_lt_sq.1 (by linarith)
+  rcases lt_or_ge 0 u.1 with h0 | h0
+  · rwa [abs_of_pos h0] at h1
+  · exfalso
+    rw [abs_of_nonpos h0] at h1
+    have h2 : -⟪w.2, u.2⟫ ≤ ‖w.2‖ * ‖u.2‖ :=
+      (neg_le_abs _).trans (abs_real_inner_le_norm _ _)
+    have h3 : ‖w.2‖ * ‖u.2‖ ≤ w.1 * ‖u.2‖ :=
+      mul_le_mul_of_nonneg_right (le_of_lt hw) (norm_nonneg _)
+    have h4 : w.1 * ‖u.2‖ < w.1 * -u.1 := mul_lt_mul_of_pos_left h1 hw.pos
+    simp only [dot] at h
+    linarith
+
+/-- Orthogonal to a future-directed timelike vector there is a spacelike unit vector. -/
+theorem exists_across [Nontrivial V] {w : ℝ × V} (hw : Ahead w) :
+    ∃ n : ℝ × V, dot w n = 0 ∧ dot n n = -1 := by
+  obtain ⟨e, he, hx⟩ : ∃ e : V, ‖e‖ = 1 ∧ w.2 = ‖w.2‖ • e := by
+    by_cases h : w.2 = 0
+    · obtain ⟨e, he⟩ := exists_norm_eq V zero_le_one
+      exact ⟨e, he, by rw [h, norm_zero, zero_smul]⟩
+    · have h0 : ‖w.2‖ ≠ 0 := norm_ne_zero_iff.2 h
+      exact ⟨‖w.2‖⁻¹ • w.2, by rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ h0],
+        by rw [smul_inv_smul₀ h0]⟩
+  have hT := hw.proper_pos
+  have hT2 := hw.proper_sq
+  rw [dot_self] at hT2
+  refine ⟨(‖w.2‖ / proper w, (w.1 / proper w) • e), ?_, ?_⟩
+  · have h1 : ⟪w.2, (w.1 / proper w) • e⟫ = ‖w.2‖ * (w.1 / proper w) := by
+      conv_lhs => rw [hx]
+      rw [real_inner_smul_left, real_inner_smul_right, real_inner_self_eq_norm_sq, he]; ring
+    simp only [dot, h1]; ring
+  · rw [dot_self]
+    simp only [norm_smul, he, mul_one, Real.norm_eq_abs, sq_abs, div_pow]
+    field_simp
+    linarith
+
+/-- There is no shortest path: two sides, almost null, join the ends of every future-directed
+timelike vector `w` in a proper time below any `ε`. -/
+theorem no_shortest [Nontrivial V] {w : ℝ × V} (hw : Ahead w) {ε : ℝ} (hε : 0 < ε) :
+    ∃ u v : ℝ × V, Ahead u ∧ Ahead v ∧ u + v = w ∧ proper u + proper v < ε := by
+  obtain ⟨n, hn, hnn⟩ := exists_across hw
+  have hT := hw.proper_pos
+  have hT2 := hw.proper_sq
+  set δ := min (proper w / 2) (ε / 4) with hδ
+  have h0 : 0 < δ := lt_min (by linarith) (by linarith)
+  have h1 : δ ≤ proper w / 2 := min_le_left _ _
+  have h2 : δ ≤ ε / 4 := min_le_right _ _
+  have h3 : 0 ≤ proper w ^ 2 / 4 - δ ^ 2 := by nlinarith
+  have key : ∀ s : ℝ, s ^ 2 = proper w ^ 2 / 4 - δ ^ 2 →
+      Ahead ((1 / 2 : ℝ) • w + s • n) ∧ proper ((1 / 2 : ℝ) • w + s • n) = δ := by
+    intro s hs
+    have h4 : dot ((1 / 2 : ℝ) • w + s • n) ((1 / 2 : ℝ) • w + s • n) = δ ^ 2 := by
+      have : dot ((1 / 2 : ℝ) • w + s • n) ((1 / 2 : ℝ) • w + s • n) =
+          1 / 4 * dot w w + s * dot w n + s ^ 2 * dot n n := by
+        simp only [dot, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, inner_add_left,
+          inner_add_right, real_inner_smul_left, real_inner_smul_right, smul_eq_mul,
+          real_inner_comm w.2 n.2]
+        ring
+      rw [this, hn, hnn, hs, ← hT2]; ring
+    have h5 : dot w ((1 / 2 : ℝ) • w + s • n) = 1 / 2 * proper w ^ 2 := by
+      have : dot w ((1 / 2 : ℝ) • w + s • n) = 1 / 2 * dot w w + s * dot w n := by
+        simp only [dot, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, inner_add_right,
+          real_inner_smul_right, smul_eq_mul]
+        ring
+      rw [this, hn, ← hT2]; ring
+    exact ⟨ahead_of_dot_pos hw (by rw [h4]; positivity) (by rw [h5]; positivity),
+      by rw [proper, h4, Real.sqrt_sq h0.le]⟩
+  obtain ⟨h6, h7⟩ := key (√(proper w ^ 2 / 4 - δ ^ 2)) (Real.sq_sqrt h3)
+  obtain ⟨h8, h9⟩ := key (-√(proper w ^ 2 / 4 - δ ^ 2)) (by rw [neg_sq, Real.sq_sqrt h3])
+  refine ⟨_, _, h6, h8, ?_, by rw [h7, h9]; linarith⟩
+  module
+
+/-- The product with a fixed vector, as a continuous linear map. -/
+noncomputable def dotL (w : ℝ × V) : ℝ × V →L[ℝ] ℝ :=
+  w.1 • ContinuousLinearMap.fst ℝ ℝ V - (innerSL ℝ w.2).comp (ContinuousLinearMap.snd ℝ ℝ V)
+
+theorem dotL_apply (w u : ℝ × V) : dotL w u = dot w u := by
+  simp [dotL, dot]
+
+theorem continuous_proper : Continuous (proper : ℝ × V → ℝ) := by
+  unfold proper dot; fun_prop
+
+theorem proper_le_norm (u : ℝ × V) : proper u ≤ ‖u‖ := by
+  refine le_trans ?_ (norm_fst_le u)
+  rw [proper, dot_self, Real.norm_eq_abs, ← Real.sqrt_sq_eq_abs]
+  exact Real.sqrt_le_sqrt (by nlinarith [sq_nonneg ‖u.2‖])
+
+/-- A future-directed timelike world line on `[a, b]` with the velocity `γ'`: it is continuous, it
+has a future-directed timelike velocity except perhaps at countably many corners, and the velocity
+is integrable. Smooth curves and polygons are both of this kind. -/
+structure WorldLine (γ γ' : ℝ → ℝ × V) (a b : ℝ) : Prop where
+  continuousOn : ContinuousOn γ (Icc a b)
+  velocity : ∃ s : Set ℝ, s.Countable ∧ ∀ t ∈ Ioo a b \ s, HasDerivAt γ (γ' t) t ∧ Ahead (γ' t)
+  integrable : IntervalIntegrable γ' volume a b
+
+theorem integrable_comp {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] (L : E →L[ℝ] F) {g : ℝ → E} {a b : ℝ}
+    (hg : IntervalIntegrable g volume a b) : IntervalIntegrable (fun t => L (g t)) volume a b :=
+  ⟨L.integrable_comp hg.1, L.integrable_comp hg.2⟩
+
+/-- Countably many corners do not change an integral. -/
+theorem integral_corners {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {F G : ℝ → E}
+    {a b : ℝ} (hab : a ≤ b) {s : Set ℝ} (hs : s.Countable) (h : ∀ t ∈ Ioo a b \ s, F t = G t) :
+    ∫ t in a..b, F t = ∫ t in a..b, G t := by
+  refine intervalIntegral.integral_congr_ae ?_
+  filter_upwards [(hs.union (countable_singleton b)).ae_notMem volume] with t ht hta
+  rw [uIoc_of_le hab] at hta
+  exact h t ⟨⟨hta.1, lt_of_le_of_ne hta.2 fun h => ht (Or.inr h)⟩, fun h => ht (Or.inl h)⟩
+
+theorem integrable_proper {g : ℝ → ℝ × V} {a b : ℝ} (hg : IntervalIntegrable g volume a b) :
+    IntervalIntegrable (fun t => proper (g t)) volume a b := by
+  refine hg.norm.mono_fun (continuous_proper.comp_aestronglyMeasurable
+    (intervalIntegrable_iff.1 hg).aestronglyMeasurable) ?_
+  filter_upwards with t
+  have h : 0 ≤ proper (g t) := Real.sqrt_nonneg _
+  rw [Real.norm_of_nonneg h, norm_norm]
+  exact proper_le_norm _
+
+/-- The velocity of a world line may be changed at the corners, so that it is future-directed
+everywhere. -/
+theorem WorldLine.clean [CompleteSpace V] {γ γ' : ℝ → ℝ × V} {a b : ℝ} (hab : a ≤ b)
+    (h : WorldLine γ γ' a b) :
+    ∃ g : ℝ → ℝ × V, (∀ t, Ahead (g t)) ∧ IntervalIntegrable g volume a b ∧
+      (∫ t in a..b, proper (γ' t) = ∫ t in a..b, proper (g t)) ∧
+      ∀ t ∈ Icc a b, γ t - γ a = ∫ s in a..t, g s := by
+  classical
+  obtain ⟨s, hs, hd⟩ := h.velocity
+  have h1 : Ahead ((1, 0) : ℝ × V) := by simp [Ahead]
+  set g : ℝ → ℝ × V := fun t => if Ahead (γ' t) then γ' t else (1, 0) with hg
+  have hga : ∀ t, Ahead (g t) := fun t => by
+    by_cases h2 : Ahead (γ' t)
+    · simp only [hg, h2, ite_true]
+    · simp only [hg, h2, ite_false]; exact h1
+  have heq : ∀ t ∈ Ioo a b \ s, γ' t = g t := fun t ht => by
+    simp only [hg, (hd t ht).2, ite_true]
+  have hgi : IntervalIntegrable g volume a b := by
+    refine h.integrable.congr_ae ?_
+    rw [uIoc_of_le hab, Filter.EventuallyEq, ae_restrict_iff' measurableSet_Ioc]
+    filter_upwards [(hs.union (countable_singleton b)).ae_notMem volume] with t ht hta
+    exact heq t ⟨⟨hta.1, lt_of_le_of_ne hta.2 fun h => ht (Or.inr h)⟩, fun h => ht (Or.inl h)⟩
+  refine ⟨g, hga, hgi, integral_corners hab hs fun t ht => by rw [heq t ht], fun t ht => ?_⟩
+  refine (integral_eq_of_hasDerivAt_off_countable_of_le γ g ht.1 hs
+    (h.continuousOn.mono (Icc_subset_Icc_right ht.2)) (fun x hx => ?_) (hgi.mono_set ?_)).symm
+  · have hx' : x ∈ Ioo a b \ s := ⟨⟨hx.1.1, hx.1.2.trans_le ht.2⟩, hx.2⟩
+    rw [← heq x hx']; exact (hd x hx').1
+  · rw [uIcc_of_le ht.1, uIcc_of_le hab]; exact Icc_subset_Icc_right ht.2
+
+/-- The integral of future-directed timelike velocities is future-directed timelike. -/
+theorem ahead_integral [CompleteSpace V] {g : ℝ → ℝ × V} {a b : ℝ} (hab : a < b)
+    (hg : ∀ t, Ahead (g t)) (hi : IntervalIntegrable g volume a b) :
+    Ahead (∫ t in a..b, g t) := by
+  have h1 : (∫ t in a..b, g t).1 = ∫ t in a..b, (g t).1 :=
+    ((ContinuousLinearMap.fst ℝ ℝ V).intervalIntegral_comp_comm hi).symm
+  have h2 : (∫ t in a..b, g t).2 = ∫ t in a..b, (g t).2 :=
+    ((ContinuousLinearMap.snd ℝ ℝ V).intervalIntegral_comp_comm hi).symm
+  have i1 : IntervalIntegrable (fun t => (g t).1) volume a b :=
+    integrable_comp (ContinuousLinearMap.fst ℝ ℝ V) hi
+  have i2 : IntervalIntegrable (fun t => (g t).2) volume a b :=
+    integrable_comp (ContinuousLinearMap.snd ℝ ℝ V) hi
+  have h3 : 0 < ∫ t in a..b, ((g t).1 - ‖(g t).2‖) :=
+    intervalIntegral.intervalIntegral_pos_of_pos_on (i1.sub i2.norm)
+      (fun t _ => sub_pos.2 (hg t)) hab
+  rw [intervalIntegral.integral_sub i1 i2.norm] at h3
+  have h4 := intervalIntegral.norm_integral_le_integral_norm (f := fun t => (g t).2)
+    (μ := volume) hab.le
+  show ‖(∫ t in a..b, g t).2‖ < (∫ t in a..b, g t).1
+  rw [h1, h2]; linarith
+
+/-- **The straight timelike path is the longest.** A future-directed timelike world line from
+`γ a` to `γ b` has at most the proper time of the segment. -/
+theorem longest [CompleteSpace V] {γ γ' : ℝ → ℝ × V} {a b : ℝ} (hab : a < b)
+    (h : WorldLine γ γ' a b) :
+    Ahead (γ b - γ a) ∧ ∫ t in a..b, proper (γ' t) ≤ proper (γ b - γ a) := by
+  obtain ⟨g, hg, hi, h2, hγ⟩ := h.clean hab.le
+  have hw : γ b - γ a = ∫ t in a..b, g t := hγ b (right_mem_Icc.2 hab.le)
+  have h1 : Ahead (γ b - γ a) := by rw [hw]; exact ahead_integral hab hg hi
+  refine ⟨h1, ?_⟩
+  rw [h2]
+  set w := γ b - γ a with hwdef
+  have h3 : proper w * ∫ t in a..b, proper (g t) ≤ proper w ^ 2 := by
+    rw [h1.proper_sq, ← intervalIntegral.integral_const_mul]
+    calc ∫ t in a..b, proper w * proper (g t) ≤ ∫ t in a..b, dotL w (g t) :=
+          intervalIntegral.integral_mono_on hab.le ((integrable_proper hi).const_mul _)
+            (integrable_comp (dotL w) hi) fun t _ => by
+              rw [dotL_apply]; exact product_any h1 (hg t)
+      _ = dot w w := by rw [(dotL w).intervalIntegral_comp_comm hi, ← hw, dotL_apply]
+  have h4 := h1.proper_pos
+  nlinarith
+
+/-- Only the segment is that long: a world line with the proper time of the segment runs along it,
+always forwards. -/
+theorem longest_only [CompleteSpace V] {γ γ' : ℝ → ℝ × V} {a b : ℝ} (hab : a < b)
+    (h : WorldLine γ γ' a b) (he : ∫ t in a..b, proper (γ' t) = proper (γ b - γ a)) :
+    ∃ f : ℝ → ℝ, f a = 0 ∧ f b = 1 ∧ StrictMonoOn f (Icc a b) ∧
+      ∀ t ∈ Icc a b, γ t = γ a + f t • (γ b - γ a) := by
+  have h1 := (longest hab h).1
+  obtain ⟨g, hg, hi, h2, hγ⟩ := h.clean hab.le
+  have hw : γ b - γ a = ∫ t in a..b, g t := hγ b (right_mem_Icc.2 hab.le)
+  rw [h2] at he
+  set w := γ b - γ a with hwdef
+  have hw0 := h1.pos
+  have i1 := (integrable_proper hi).const_mul (proper w)
+  have i2 := integrable_comp (dotL w) hi
+  have h3 : ∫ t in a..b, (dotL w (g t) - proper w * proper (g t)) = 0 := by
+    rw [intervalIntegral.integral_sub i2 i1, (dotL w).intervalIntegral_comp_comm hi, ← hw,
+      dotL_apply, intervalIntegral.integral_const_mul, he, ← h1.proper_sq]; ring
+  have h4 : ∀ᵐ t ∂(volume : Measure ℝ), t ∈ Ioc a b → g t = ((g t).1 / w.1) • w := by
+    have h5 := (intervalIntegral.integral_eq_zero_iff_of_le_of_nonneg_ae hab.le
+      (Filter.Eventually.of_forall fun t => ?_) (i2.sub i1)).1 h3
+    · rw [Filter.EventuallyEq, ae_restrict_iff' measurableSet_Ioc] at h5
+      filter_upwards [h5] with t ht hta
+      have h6 := ht hta
+      simp only [Pi.zero_apply, dotL_apply] at h6
+      exact (product_any_eq_iff h1 (hg t)).1 (by linarith)
+    · simp only [Pi.zero_apply, dotL_apply]
+      have := product_any h1 (hg t); linarith
+  have i3 : IntervalIntegrable (fun t => (g t).1 / w.1) volume a b :=
+    (integrable_comp (ContinuousLinearMap.fst ℝ ℝ V) hi).div_const _
+  have h7 : ∀ t ∈ Icc a b, γ t - γ a = (∫ s in a..t, (g s).1 / w.1) • w := by
+    intro t ht
+    rw [hγ t ht, ← intervalIntegral.integral_smul_const]
+    refine intervalIntegral.integral_congr_ae ?_
+    filter_upwards [h4] with s hs hsa
+    rw [uIoc_of_le ht.1] at hsa
+    exact hs ⟨hsa.1, hsa.2.trans ht.2⟩
+  have sub : ∀ {c d : ℝ}, c ∈ Icc a b → d ∈ Icc a b →
+      IntervalIntegrable (fun t => (g t).1 / w.1) volume c d := fun hc hd => i3.mono_set (by
+    rw [uIcc_of_le hab.le]; exact (convex_Icc a b).ordConnected.uIcc_subset hc hd)
+  have ha : a ∈ Icc a b := left_mem_Icc.2 hab.le
+  have hb : b ∈ Icc a b := right_mem_Icc.2 hab.le
+  refine ⟨fun t => ∫ s in a..t, (g s).1 / w.1, by simp, ?_, ?_, fun t ht => ?_⟩
+  · have h8 := congrArg Prod.fst (h7 b hb)
+    simp only [Prod.smul_fst, smul_eq_mul] at h8
+    show (∫ s in a..b, (g s).1 / w.1) = 1
+    have : (∫ s in a..b, (g s).1 / w.1) * w.1 = 1 * w.1 := by rw [← h8, one_mul]
+    exact mul_right_cancel₀ hw0.ne' this
+  · intro c hc d hd hcd
+    have h8 := intervalIntegral.integral_add_adjacent_intervals (sub ha hc) (sub hc hd)
+    have h9 : 0 < ∫ s in c..d, (g s).1 / w.1 :=
+      intervalIntegral.intervalIntegral_pos_of_pos_on (sub hc hd)
+        (fun s _ => div_pos (hg s).pos hw0) hcd
+    show (∫ s in a..c, (g s).1 / w.1) < ∫ s in a..d, (g s).1 / w.1
+    linarith
+  · show γ t = γ a + (∫ s in a..t, (g s).1 / w.1) • w
+    rw [← h7 t ht]; abel
+
+/-- Conversely, a world line that stays on the segment has its proper time, however it runs. -/
+theorem along_segment [CompleteSpace V] {γ γ' : ℝ → ℝ × V} {a b : ℝ} (hab : a < b)
+    (h : WorldLine γ γ' a b) {f : ℝ → ℝ}
+    (hf : ∀ t ∈ Icc a b, γ t = γ a + f t • (γ b - γ a)) :
+    ∫ t in a..b, proper (γ' t) = proper (γ b - γ a) := by
+  have hw := (longest hab h).1.pos
+  obtain ⟨s, hs, hd⟩ := h.velocity
+  have h0 : ∫ t in a..b, γ' t = γ b - γ a :=
+    integral_eq_of_hasDerivAt_off_countable_of_le γ γ' hab.le hs h.continuousOn
+      (fun x hx => (hd x hx).1) h.integrable
+  set w := γ b - γ a with hwdef
+  have key : ∀ t ∈ Ioo a b \ s, proper (γ' t) = (γ' t).1 / w.1 * proper w := by
+    intro t ht
+    obtain ⟨d, hat⟩ := hd t ht
+    have e1 : HasDerivAt (fun x => (γ x).1) (γ' t).1 t :=
+      (ContinuousLinearMap.fst ℝ ℝ V).hasFDerivAt.comp_hasDerivAt t d
+    have e2 : HasDerivAt (fun x => γ a + (((γ x).1 - (γ a).1) / w.1) • w)
+        (((γ' t).1 / w.1) • w) t := (((e1.sub_const _).div_const _).smul_const w).const_add _
+    have e3 : γ =ᶠ[nhds t] fun x => γ a + (((γ x).1 - (γ a).1) / w.1) • w := by
+      filter_upwards [Ioo_mem_nhds ht.1.1 ht.1.2] with x hx
+      have h3 := hf x ⟨hx.1.le, hx.2.le⟩
+      have h4 : (γ x).1 = (γ a).1 + f x * w.1 := congrArg Prod.fst h3
+      have h5 : ((γ x).1 - (γ a).1) / w.1 = f x := by
+        rw [h4, add_sub_cancel_left, mul_div_cancel_right₀ _ hw.ne']
+      rw [h5]; exact h3
+    have e4 : γ' t = ((γ' t).1 / w.1) • w := d.unique (e2.congr_of_eventuallyEq e3)
+    conv_lhs => rw [e4]
+    exact proper_smul _ (div_pos hat.pos hw).le
+  rw [integral_corners hab.le hs key, intervalIntegral.integral_mul_const,
+    intervalIntegral.integral_div]
+  have h6 : ∫ t in a..b, (γ' t).1 = w.1 := by
+    rw [← h0]; exact (ContinuousLinearMap.fst ℝ ℝ V).intervalIntegral_comp_comm h.integrable
+  rw [h6, div_self hw.ne', one_mul]
+
+end EveryDimension
 
 end Lorentz

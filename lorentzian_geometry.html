@@ -97,12 +97,12 @@ $$\langle u, v\rangle^2 - \langle u, u\rangle\,\langle v, v\rangle = (u_0v_1 - u
 
 $$\langle v, v\rangle = \lambda^2\langle u, u\rangle + \langle w, w\rangle \le \lambda^2\langle u, u\rangle = \frac{\langle u, v\rangle^2}{\langle u, u\rangle}$$
 
-Lean has the case of two timelike vectors of $\mathbb{R}^{1,3}$ (`Lorentz.cauchy_schwarz_reversed4`).
+Lean follows this proof with any real inner product space in the place of $\mathbb{R}^{n-1}$: the splitting is `Lorentz.splitting`, the sign on the complement `Lorentz.spacelike_of_orthogonal`, the inequality `Lorentz.cauchy_schwarz_any`, and its case of equality `Lorentz.cauchy_schwarz_any_eq_iff`.
 
 > 💡 **Intuition**: everything orthogonal to a timelike vector is spacelike. Splitting off the orthogonal part therefore takes away from the square of a vector where in Euclidean geometry it adds, and the inequality turns around.
 
 ### B. The Hyperbolic Angle
-For a timelike $u$ put $\tau(u) = \sqrt{\langle u, u\rangle}$. If $u$ and $v$ are future-directed timelike, then $\langle u, v\rangle > 0$ (`Lorentz.form_pos_of_future`), and by §2.A the quotient below is at least $1$. So there is exactly one number $\eta \ge 0$, the **hyperbolic angle** or **relative rapidity**, with
+For a timelike $u$ put $\tau(u) = \sqrt{\langle u, u\rangle}$. If $u$ and $v$ are future-directed timelike, then $\langle u, v\rangle > 0$ (`Lorentz.form_pos_of_future`), and by §2.A the quotient below is at least $1$. So there is exactly one number $\eta \ge 0$ (`Lorentz.hyperbolic_angle`), the **hyperbolic angle** or **relative rapidity**, with
 
 $$\cosh\eta = \frac{\langle u, v\rangle}{\tau(u)\,\tau(v)}, \qquad \tau(u + v)^2 = \tau(u)^2 + \tau(v)^2 + 2\,\tau(u)\,\tau(v)\cosh\eta$$
 
@@ -113,7 +113,7 @@ Let $u$ and $v$ be future-directed timelike. Then so is $u + v$ (`Lorentz.future
 
 $$\tau(u) + \tau(v) \le \tau(u + v)$$
 
-with equality exactly when $u$ and $v$ are parallel (`Lorentz.triangle_reversed` in the plane, `Lorentz.triangle_reversed4` in $\mathbb{R}^{1,3}$). *Proof.* In the law of cosines $\cosh\eta \ge 1$, so $\tau(u + v)^2 \ge \big(\tau(u) + \tau(v)\big)^2$.
+with equality exactly when $u$ and $v$ are parallel (`Lorentz.triangle_any`, `Lorentz.triangle_any_eq_iff`; with coordinates also `Lorentz.triangle_reversed` in the plane and `Lorentz.triangle_reversed4` in $\mathbb{R}^{1,3}$). *Proof.* In the law of cosines $\cosh\eta \ge 1$, so $\tau(u + v)^2 \ge \big(\tau(u) + \tau(v)\big)^2$.
 
 > 💡 **Worked example**: the twins. One stays, from the event $(0, 0)$ to $(10, 0)$; the other goes out along $u = (5, 3)$ and back along $v = (5, -3)$. Then $\tau(u) = \tau(v) = \sqrt{25 - 9} = 4$, and $4 + 4 = 8 < 10 = \tau(u + v)$ (`Lorentz.twin_paradox`). The angle at the turn: $\cosh\eta = \frac{25 + 9}{4\cdot4} = \frac{17}{8}$, so $\eta = \ln4$, and the law of cosines gives $16 + 16 + 2\cdot16\cdot\frac{17}{8} = 100$ (`Lorentz.twin_angle`). **Sanity check**: each leg has the slope $\frac35$ and the rapidity $\operatorname{artanh}\frac35 = \ln2$; the two legs lean to opposite sides, so the angle between them is $2\ln2 = \ln4$.
 
@@ -170,7 +170,7 @@ A curve $\gamma$ of $\mathbb{R}^{1,n-1}$ is **timelike** if its velocity is time
 
 $$\tau(\gamma) = \int_a^b\sqrt{\langle\gamma'(s), \gamma'(s)\rangle}\;ds$$
 
-and it does not depend on the parameter. A timelike polygon from $p$ to $q$ with future-directed sides is shorter than the segment $pq$, by §2.C applied side after side; a smooth curve is a limit of polygons. So the segment is the longest timelike curve between its ends. There is no shortest one: a zigzag of sides that are almost null joins the same two points with a proper time as close to zero as one likes.
+and it does not depend on the parameter. A timelike polygon from $p$ to $q$ with future-directed sides is not longer than the segment $pq$, by §2.C applied side after side (`Lorentz.polygon`); a smooth curve is a limit of polygons. So the segment is the longest timelike curve between its ends. There is also a direct proof for every curve, corners allowed. With $w = q - p$ integrate $\tau(w)\,\tau(\gamma') \le \langle w, \gamma'\rangle$: the right-hand side gives $\langle w, w\rangle = \tau(w)^2$, and equality makes every velocity parallel to $w$ (`Lorentz.longest`, `Lorentz.longest_only`). There is no shortest curve: a zigzag of sides that are almost null joins the same two points with a proper time as close to zero as one likes (`Lorentz.no_shortest`).
 
 > 💡 **Worked example**: soften the turn of the twin. Go along $(2, 1)$, then $(6, 0)$, then $(2, -1)$: the same ends $(0, 0)$ and $(10, 0)$, and the proper time $2\sqrt3 + 6 = 9.46$ (`Lorentz.three_legs`). **Sanity check**: $8 < 9.46 < 10$; the polygon lies between the sharp turn and the segment, and so does its length.
 
@@ -178,7 +178,7 @@ and it does not depend on the parameter. A timelike polygon from $p$ to $q$ with
 >
 > $$\langle u, v\rangle \ge \tau(u)\,\tau(v), \qquad \tau(u) + \tau(v) \le \tau(u + v)$$
 >
-> *Proof*: §2.A–§2.D of this page; B. O'Neill, *Semi-Riemannian Geometry*, 1983, Chapter 5. *Lean, formula*: [`RP_longest_path`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) checks the statement for two vectors of the Minkowski plane (`Lorentz.future_add`, `Lorentz.cauchy_schwarz_reversed`, `Lorentz.triangle_reversed`), and its companion checks it in $\mathbb{R}^{1,3}$ (`Lorentz.cauchy_schwarz_reversed4`, `Lorentz.triangle_reversed4`). The statement for every $n$ and the passage from polygons to curves are proved in the text only. *Physics reads it as*: a body in free fall follows the world line of the longest proper time between two nearby events, and that is the equation of a geodesic ([§](schwarzschild_kerr_relativity.html), §1.A); a clock that moves runs slow against the clocks it passes, the first factor in the colour of the iron line ([§](pulsars_kerr_observables.html), §3.A).
+> *Proof*: §2.A–§2.D of this page; B. O'Neill, *Semi-Riemannian Geometry*, 1983, Chapter 5. *Lean*: [`RP_longest_path`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) proves the statement for two vectors in every dimension (`Lorentz.product_any`, `Lorentz.triangle_any`, with their cases of equality), and its companion proves it for curves, corners allowed (`Lorentz.longest`, `Lorentz.longest_only`, `Lorentz.along_segment`). *Physics reads it as*: a body in free fall follows the world line of the longest proper time between two nearby events, and that is the equation of a geodesic ([§](schwarzschild_kerr_relativity.html), §1.A); a clock that moves runs slow against the clocks it passes, the first factor in the colour of the iron line ([§](pulsars_kerr_observables.html), §3.A).
 
 ---
 
@@ -414,20 +414,20 @@ So the torus, $\chi = 0$, carries Lorentzian metrics, and the sphere $S^2$, $\ch
 ---
 
 ## ✅ 7. What Lean Checks
-The file [`Lorentz.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Lorentz.lean) checks the algebra of this page in the Minkowski plane, and the two inequalities also in $\mathbb{R}^{1,3}$. Three of its statements:
+The file [`Lorentz.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Lorentz.lean) checks the algebra of this page in the Minkowski plane, and the inequalities of §2 with the longest path in every dimension. Three of its statements:
 
 ```lean
-theorem cauchy_schwarz_reversed4 (u v : Fin 4 → ℝ) (hu : 0 < form4 u u)
-    (hv : 0 < form4 v v) :
-    form4 u u * form4 v v ≤ form4 u v ^ 2
+theorem cauchy_schwarz_any {u : ℝ × V} (hu : 0 < dot u u) (v : ℝ × V) :
+    dot u u * dot v v ≤ dot u v ^ 2
 
-theorem triangle_reversed {u v : Fin 2 → ℝ} (hu : Future u) (hv : Future v) :
-    tau u + tau v ≤ tau (u + v)
+theorem longest [CompleteSpace V] {γ γ' : ℝ → ℝ × V} {a b : ℝ} (hab : a < b)
+    (h : WorldLine γ γ' a b) : Ahead (γ b - γ a) ∧
+      ∫ t in a..b, proper (γ' t) ≤ proper (γ b - γ a)
 
 theorem mirror_mul (a b : ℝ) : mirror b * mirror a = boost (2 * (b - a))
 ```
 
-The first is §2.A for two timelike vectors, proved by the splitting of the text with the three space components written out. The second is the Reference Point in the plane. The third is §3.D. The file also ties this page to its neighbours: `Lorentz.boost_eq_exp` to the exponential of [lesson](linear_systems_matrix_exponential.html), `Lorentz.boost_eq_boostX` to the boost of the hyperboloid model of lessons [§](poincare_curves.html) and [§](hyperbolic_reflections_born_oppenheimer.html), and `Lorentz.sylvester` to Mathlib's law of inertia. Lean does not check here anything on a manifold: Mathlib has no Lorentzian metric yet, so §5 is cited from books, and the quadrics of §4.C are checked only in the plane.
+The first is §2.A, proved by the splitting of the text; `V` is any real inner product space, for example $\mathbb{R}^{n-1}$. The second is the Reference Point for curves: `WorldLine` says that `γ` is continuous and has a future-directed timelike velocity `γ'`, except perhaps at countably many corners. The third is §3.D. The file also ties this page to its neighbours: `Lorentz.boost_eq_exp` to the exponential of [lesson](linear_systems_matrix_exponential.html), `Lorentz.boost_eq_boostX` to the boost of the hyperboloid model of lessons [§](poincare_curves.html) and [§](hyperbolic_reflections_born_oppenheimer.html), and `Lorentz.sylvester` to Mathlib's law of inertia. Lean does not check here anything on a manifold: Mathlib has no Lorentzian metric yet, so §5 is cited from books, and the quadrics of §4.C are checked only in the plane.
 
 ## 📊 8. Summary Table
 | Concept | Formula | Meaning |
@@ -454,7 +454,7 @@ The first is §2.A for two timelike vectors, proved by the splitting of the text
 * Which boost is the product of the mirrors $S_a$ with $a = 0$ and then $a = \frac12\ln3$, and what does it do to the null coordinates? — *$B\big(2\cdot\frac12\ln3\big) = B(\ln3)$, with $\cosh = \frac53$, $\sinh = \frac43$ and the slope $\frac45$. It multiplies $u_+$ by $3$ and $u_-$ by $\frac13$.*
 * The clock of §4.B with $a = 1$ receives a signal at its proper time $\tau = \ln10$. When was it sent from $x = 0$, and where is the clock then? — *$t_0 = -e^{-\tau} = -\frac{1}{10}$. The clock is at $t = \sinh\ln10 = \frac{99}{20}$, $x = \cosh\ln10 = \frac{101}{20}$; check: $x - t = \frac{1}{10} = -t_0$.*
 
-> 🔷 **In Lean**: Mathlib proves Sylvester's law of inertia, the existence of a basis of squares with the weights $1$, $0$, $-1$ ([`QuadraticForm.equivalent_one_zero_neg_one_weighted_sum_squared`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/QuadraticForm/Real.html#QuadraticForm.equivalent_one_zero_neg_one_weighted_sum_squared)) and the invariance of the signature ([`QuadraticMap.Equivalent.sigPos_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/QuadraticForm/Signature.html#QuadraticMap.Equivalent.sigPos_eq)), and it has the Lie algebra of the matrices that keep an indefinite form ([`LieAlgebra.Orthogonal.so'`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Lie/Classical.html#LieAlgebra.Orthogonal.so')) and the addition formula behind the boosts ([`Real.cosh_add`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Trigonometric.html#Real.cosh_add)). Not yet in Mathlib: Lorentzian and pseudo-Riemannian metrics on a manifold, the Lorentz group and the groups $\mathrm{O}(p, q)$ as groups, Minkowski space with its reversed inequalities (proved in our `Lorentz.lean` for the dimensions two and four), causal structure. See the [Lean map](lean_concept_map.html).
+> 🔷 **In Lean**: Mathlib proves Sylvester's law of inertia, the existence of a basis of squares with the weights $1$, $0$, $-1$ ([`QuadraticForm.equivalent_one_zero_neg_one_weighted_sum_squared`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/QuadraticForm/Real.html#QuadraticForm.equivalent_one_zero_neg_one_weighted_sum_squared)) and the invariance of the signature ([`QuadraticMap.Equivalent.sigPos_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/QuadraticForm/Signature.html#QuadraticMap.Equivalent.sigPos_eq)), and it has the Lie algebra of the matrices that keep an indefinite form ([`LieAlgebra.Orthogonal.so'`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Lie/Classical.html#LieAlgebra.Orthogonal.so')) and the addition formula behind the boosts ([`Real.cosh_add`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Trigonometric.html#Real.cosh_add)). Not yet in Mathlib: Lorentzian and pseudo-Riemannian metrics on a manifold, the Lorentz group and the groups $\mathrm{O}(p, q)$ as groups, Minkowski space with its reversed inequalities (proved in our `Lorentz.lean` for every dimension), causal structure. See the [Lean map](lean_concept_map.html).
 
 > 🔗 **Connections on this site**: [Exponential Map & Curvatures K ∈ {0, −1, +1}](ehg_exponential_map_curvatures.html) (quadrics, Gauss's lemma) · [Poincaré Models: Four Maps](poincare_curves.html) (the hyperboloid model) · [Congruence, Pencils & Bundles](ehg_congruence_pencils_bundles.html) (two mirrors make a motion) · [Normal Forms: Diagonal, Triangular, Jordan](normal_forms_jordan_schur.html) (forms against operators, Petrov types) · [Linear Systems and the Exponential of a Matrix](linear_systems_matrix_exponential.html) (the boost as an exponential) · [Covariant Derivative & Riemann Tensor](dg_covariant_riemann.html) (the Levi-Civita connection) · [The ε-Ball: Local Curvature, Quantum & Gravity](local_curvature_quantum_gravity.html) (de Sitter and anti-de Sitter space) · [Hyperbolic Mirrors: Boosts, Quanta & Born–Oppenheimer](hyperbolic_reflections_born_oppenheimer.html) (special relativity) · [Schwarzschild & Kerr: Einstein's Equation, Orbits & Light](schwarzschild_kerr_relativity.html) (gravity) · [Pulsars & Kerr Observables](pulsars_kerr_observables.html) (clocks in orbit)
 
@@ -537,12 +537,12 @@ $$\langle u, v\rangle^2 - \langle u, u\rangle\,\langle v, v\rangle = (u_0v_1 - u
 
 $$\langle v, v\rangle = \lambda^2\langle u, u\rangle + \langle w, w\rangle \le \lambda^2\langle u, u\rangle = \frac{\langle u, v\rangle^2}{\langle u, u\rangle}$$
 
-Lean има случај два временска вектора простора $\mathbb{R}^{1,3}$ (`Lorentz.cauchy_schwarz_reversed4`).
+Lean прати овај доказ са било којим реалним простором са скаларним производом на месту простора $\mathbb{R}^{n-1}$: разлагање је `Lorentz.splitting`, знак на комплементу `Lorentz.spacelike_of_orthogonal`, неједнакост `Lorentz.cauchy_schwarz_any`, а њен случај једнакости `Lorentz.cauchy_schwarz_any_eq_iff`.
 
 > 💡 **Интуиција**: све што је ортогонално на временски вектор јесте просторно. Одвајање ортогоналног дела зато одузима од квадрата вектора тамо где у еуклидској геометрији додаје, и неједнакост се окреће.
 
 ### Б. Хиперболички угао
-За временски $u$ ставимо $\tau(u) = \sqrt{\langle u, u\rangle}$. Ако су $u$ и $v$ временски и усмерени ка будућности, онда је $\langle u, v\rangle > 0$ (`Lorentz.form_pos_of_future`), а по §2.А количник испод је најмање $1$. Зато постоји тачно један број $\eta \ge 0$, **хиперболички угао** или **релативни рапидитет**, такав да је
+За временски $u$ ставимо $\tau(u) = \sqrt{\langle u, u\rangle}$. Ако су $u$ и $v$ временски и усмерени ка будућности, онда је $\langle u, v\rangle > 0$ (`Lorentz.form_pos_of_future`), а по §2.А количник испод је најмање $1$. Зато постоји тачно један број $\eta \ge 0$ (`Lorentz.hyperbolic_angle`), **хиперболички угао** или **релативни рапидитет**, такав да је
 
 $$\cosh\eta = \frac{\langle u, v\rangle}{\tau(u)\,\tau(v)}, \qquad \tau(u + v)^2 = \tau(u)^2 + \tau(v)^2 + 2\,\tau(u)\,\tau(v)\cosh\eta$$
 
@@ -553,7 +553,7 @@ $$\cosh\eta = \frac{\langle u, v\rangle}{\tau(u)\,\tau(v)}, \qquad \tau(u + v)^2
 
 $$\tau(u) + \tau(v) \le \tau(u + v)$$
 
-при чему једнакост важи тачно онда када су $u$ и $v$ паралелни (`Lorentz.triangle_reversed` у равни, `Lorentz.triangle_reversed4` у $\mathbb{R}^{1,3}$). *Доказ.* У косинусној теореми је $\cosh\eta \ge 1$, па је $\tau(u + v)^2 \ge \big(\tau(u) + \tau(v)\big)^2$.
+при чему једнакост важи тачно онда када су $u$ и $v$ паралелни (`Lorentz.triangle_any`, `Lorentz.triangle_any_eq_iff`; са координатама и `Lorentz.triangle_reversed` у равни и `Lorentz.triangle_reversed4` у $\mathbb{R}^{1,3}$). *Доказ.* У косинусној теореми је $\cosh\eta \ge 1$, па је $\tau(u + v)^2 \ge \big(\tau(u) + \tau(v)\big)^2$.
 
 > 💡 **Решен пример**: близанци. Један остаје, од догађаја $(0, 0)$ до $(10, 0)$; други одлази дуж $u = (5, 3)$ и враћа се дуж $v = (5, -3)$. Тада је $\tau(u) = \tau(v) = \sqrt{25 - 9} = 4$, и $4 + 4 = 8 < 10 = \tau(u + v)$ (`Lorentz.twin_paradox`). Угао на заокрету: $\cosh\eta = \frac{25 + 9}{4\cdot4} = \frac{17}{8}$, па је $\eta = \ln4$, а косинусна теорема даје $16 + 16 + 2\cdot16\cdot\frac{17}{8} = 100$ (`Lorentz.twin_angle`). **Провера**: сваки крак има нагиб $\frac35$ и рапидитет $\operatorname{artanh}\frac35 = \ln2$; два крака нагињу на супротне стране, па је угао између њих $2\ln2 = \ln4$.
 
@@ -610,7 +610,7 @@ $$\tau(u) + \tau(v) \le \tau(u + v)$$
 
 $$\tau(\gamma) = \int_a^b\sqrt{\langle\gamma'(s), \gamma'(s)\rangle}\;ds$$
 
-и не зависи од параметра. Временска изломљена линија од $p$ до $q$ са страницама усмереним ка будућности краћа је од дужи $pq$, по §2.В примењеном страницу по страницу; глатка крива је лимес изломљених линија. Зато је дуж најдужа временска крива између својих крајева. Најкраће нема: цик-цак линија од страница које су скоро светлосне спаја исте две тачке са сопственим временом произвољно блиским нули.
+и не зависи од параметра. Временска изломљена линија од $p$ до $q$ са страницама усмереним ка будућности није дужа од дужи $pq$, по §2.В примењеном страницу по страницу (`Lorentz.polygon`); глатка крива је лимес изломљених линија. Зато је дуж најдужа временска крива између својих крајева. Постоји и директан доказ за сваку криву, па и за криву са угловима. Са $w = q - p$ интегралимо $\tau(w)\,\tau(\gamma') \le \langle w, \gamma'\rangle$: десна страна даје $\langle w, w\rangle = \tau(w)^2$, а једнакост чини сваку брзину паралелном вектору $w$ (`Lorentz.longest`, `Lorentz.longest_only`). Најкраће криве нема: цик-цак линија од страница које су скоро светлосне спаја исте две тачке са сопственим временом произвољно блиским нули (`Lorentz.no_shortest`).
 
 > 💡 **Решен пример**: ублажимо заокрет близанца. Идимо дуж $(2, 1)$, затим $(6, 0)$, затим $(2, -1)$: исти крајеви $(0, 0)$ и $(10, 0)$, а сопствено време је $2\sqrt3 + 6 = 9.46$ (`Lorentz.three_legs`). **Провера**: $8 < 9.46 < 10$; изломљена линија лежи између оштрог заокрета и дужи, а тако и њена дужина.
 
@@ -618,7 +618,7 @@ $$\tau(\gamma) = \int_a^b\sqrt{\langle\gamma'(s), \gamma'(s)\rangle}\;ds$$
 >
 > $$\langle u, v\rangle \ge \tau(u)\,\tau(v), \qquad \tau(u) + \tau(v) \le \tau(u + v)$$
 >
-> *Доказ*: §2.А–§2.Г ове странице; B. O'Neill, *Semi-Riemannian Geometry*, 1983, поглавље 5. *Lean, формула*: [`RP_longest_path`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) проверава тврђење за два вектора равни Минковског (`Lorentz.future_add`, `Lorentz.cauchy_schwarz_reversed`, `Lorentz.triangle_reversed`), а његов пратилац га проверава у $\mathbb{R}^{1,3}$ (`Lorentz.cauchy_schwarz_reversed4`, `Lorentz.triangle_reversed4`). Тврђење за свако $n$ и прелаз са изломљених линија на криве доказани су само у тексту. *Физика га чита као*: тело у слободном паду прати светску линију најдужег сопственог времена између два блиска догађаја, и то је једначина геодезијске линије ([§](schwarzschild_kerr_relativity.html), §1.А); сат који се креће касни у односу на сатове поред којих пролази, што је први чинилац у боји линије гвожђа ([§](pulsars_kerr_observables.html), §3.А).
+> *Доказ*: §2.А–§2.Г ове странице; B. O'Neill, *Semi-Riemannian Geometry*, 1983, поглавље 5. *Lean*: [`RP_longest_path`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) доказује тврђење за два вектора у свакој димензији (`Lorentz.product_any`, `Lorentz.triangle_any`, са случајевима једнакости), а пратећа теорема доказује га за криве, па и за криве са угловима (`Lorentz.longest`, `Lorentz.longest_only`, `Lorentz.along_segment`). *Физика га чита као*: тело у слободном паду прати светску линију најдужег сопственог времена између два блиска догађаја, и то је једначина геодезијске линије ([§](schwarzschild_kerr_relativity.html), §1.А); сат који се креће касни у односу на сатове поред којих пролази, што је први чинилац у боји линије гвожђа ([§](pulsars_kerr_observables.html), §3.А).
 
 ---
 
@@ -854,20 +854,20 @@ $$g(u, v) = 2\,h(e, u)\,h(e, v) - h(u, v), \qquad \chi(M) = 0$$
 ---
 
 ## ✅ 7. Шта Lean проверава
-Датотека [`Lorentz.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Lorentz.lean) проверава алгебру ове странице у равни Минковског, а две неједнакости и у $\mathbb{R}^{1,3}$. Три њена тврђења:
+Датотека [`Lorentz.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Lorentz.lean) проверава алгебру ове странице у равни Минковског, а неједнакости из §2 и најдужи пут у свакој димензији. Три њена тврђења:
 
 ```lean
-theorem cauchy_schwarz_reversed4 (u v : Fin 4 → ℝ) (hu : 0 < form4 u u)
-    (hv : 0 < form4 v v) :
-    form4 u u * form4 v v ≤ form4 u v ^ 2
+theorem cauchy_schwarz_any {u : ℝ × V} (hu : 0 < dot u u) (v : ℝ × V) :
+    dot u u * dot v v ≤ dot u v ^ 2
 
-theorem triangle_reversed {u v : Fin 2 → ℝ} (hu : Future u) (hv : Future v) :
-    tau u + tau v ≤ tau (u + v)
+theorem longest [CompleteSpace V] {γ γ' : ℝ → ℝ × V} {a b : ℝ} (hab : a < b)
+    (h : WorldLine γ γ' a b) : Ahead (γ b - γ a) ∧
+      ∫ t in a..b, proper (γ' t) ≤ proper (γ b - γ a)
 
 theorem mirror_mul (a b : ℝ) : mirror b * mirror a = boost (2 * (b - a))
 ```
 
-Прво је §2.А за два временска вектора, доказано разлагањем из текста са исписане три просторне компоненте. Друго је ослонац у равни. Треће је §3.Г. Датотека такође везује ову страницу за њене суседе: `Lorentz.boost_eq_exp` за експонент из [лекције](linear_systems_matrix_exponential.html), `Lorentz.boost_eq_boostX` за буст модела хиперболоида из лекција [§](poincare_curves.html) и [§](hyperbolic_reflections_born_oppenheimer.html), а `Lorentz.sylvester` за закон инерције из Mathlib-а. Lean овде не проверава ништа на многострукости: Mathlib још нема Лоренцову метрику, па је §5 наведен према књигама, а квадрике из §4.В проверене су само у равни.
+Прво је §2.А, доказано разлагањем из текста; `V` је било који реалан простор са скаларним производом, на пример $\mathbb{R}^{n-1}$. Друго је ослонац за криве: `WorldLine` каже да је `γ` непрекидна и да има временску брзину `γ'` усмерену ка будућности, осим можда у пребројиво много углова. Треће је §3.Г. Датотека такође везује ову страницу за њене суседе: `Lorentz.boost_eq_exp` за експонент из [лекције](linear_systems_matrix_exponential.html), `Lorentz.boost_eq_boostX` за буст модела хиперболоида из лекција [§](poincare_curves.html) и [§](hyperbolic_reflections_born_oppenheimer.html), а `Lorentz.sylvester` за закон инерције из Mathlib-а. Lean овде не проверава ништа на многострукости: Mathlib још нема Лоренцову метрику, па је §5 наведен према књигама, а квадрике из §4.В проверене су само у равни.
 
 ## 📊 8. Збирна табела
 | Појам | Формула | Значење |
@@ -894,7 +894,7 @@ theorem mirror_mul (a b : ℝ) : mirror b * mirror a = boost (2 * (b - a))
 * Који буст је производ огледала $S_a$ са $a = 0$ и затим $a = \frac12\ln3$, и шта он ради светлосним координатама? — *$B\big(2\cdot\frac12\ln3\big) = B(\ln3)$, са $\cosh = \frac53$, $\sinh = \frac43$ и нагибом $\frac45$. Он множи $u_+$ са $3$ и $u_-$ са $\frac13$.*
 * Сат из §4.Б са $a = 1$ прима сигнал у свом сопственом времену $\tau = \ln10$. Када је он послат из $x = 0$ и где је сат тада? — *$t_0 = -e^{-\tau} = -\frac{1}{10}$. Сат је у $t = \sinh\ln10 = \frac{99}{20}$, $x = \cosh\ln10 = \frac{101}{20}$; провера: $x - t = \frac{1}{10} = -t_0$.*
 
-> 🔷 **У Lean-у**: Mathlib доказује Силвестеров закон инерције, постојање базе квадрата са тежинама $1$, $0$, $-1$ ([`QuadraticForm.equivalent_one_zero_neg_one_weighted_sum_squared`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/QuadraticForm/Real.html#QuadraticForm.equivalent_one_zero_neg_one_weighted_sum_squared)) и инваријантност сигнатуре ([`QuadraticMap.Equivalent.sigPos_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/QuadraticForm/Signature.html#QuadraticMap.Equivalent.sigPos_eq)), а има и Лијеву алгебру матрица које чувају индефинитну форму ([`LieAlgebra.Orthogonal.so'`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Lie/Classical.html#LieAlgebra.Orthogonal.so')) и адициону формулу која стоји иза бустова ([`Real.cosh_add`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Trigonometric.html#Real.cosh_add)). Још није у Mathlib-у: Лоренцове и псеудо-Риманове метрике на многострукости, Лоренцова група и групе $\mathrm{O}(p, q)$ као групе, простор Минковског са својим обрнутим неједнакостима (доказаним у нашем `Lorentz.lean` за димензије два и четири), каузална структура. Погледајте [мапу Lean-а](lean_concept_map.html).
+> 🔷 **У Lean-у**: Mathlib доказује Силвестеров закон инерције, постојање базе квадрата са тежинама $1$, $0$, $-1$ ([`QuadraticForm.equivalent_one_zero_neg_one_weighted_sum_squared`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/QuadraticForm/Real.html#QuadraticForm.equivalent_one_zero_neg_one_weighted_sum_squared)) и инваријантност сигнатуре ([`QuadraticMap.Equivalent.sigPos_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/QuadraticForm/Signature.html#QuadraticMap.Equivalent.sigPos_eq)), а има и Лијеву алгебру матрица које чувају индефинитну форму ([`LieAlgebra.Orthogonal.so'`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Lie/Classical.html#LieAlgebra.Orthogonal.so')) и адициону формулу која стоји иза бустова ([`Real.cosh_add`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Trigonometric.html#Real.cosh_add)). Још није у Mathlib-у: Лоренцове и псеудо-Риманове метрике на многострукости, Лоренцова група и групе $\mathrm{O}(p, q)$ као групе, простор Минковског са својим обрнутим неједнакостима (доказаним у нашем `Lorentz.lean` за сваку димензију), каузална структура. Погледајте [мапу Lean-а](lean_concept_map.html).
 
 > 🔗 **Везе на овом сајту**: [Експоненцијално пресликавање и K ∈ {0, −1, +1}](ehg_exponential_map_curvatures.html) (квадрике, Гаусова лема) · [Поенкареови модели: четири карте](poincare_curves.html) (модел хиперболоида) · [Подударност, праменови и снопови](ehg_congruence_pencils_bundles.html) (два огледала чине кретање) · [Нормалне форме: дијагонална, троугаона, Жорданова](normal_forms_jordan_schur.html) (форме наспрам оператора, Петровљеви типови) · [Линеарни системи и експонент матрице](linear_systems_matrix_exponential.html) (буст као експонент) · [Коваријантни извод и Риманов тензор](dg_covariant_riemann.html) (Леви-Чивитина конексија) · [ε-лопта: локална кривина, кванти и гравитација](local_curvature_quantum_gravity.html) (де Ситеров и анти-де Ситеров простор) · [Хиперболичка огледала: бустови, кванти и Борн–Опенхајмер](hyperbolic_reflections_born_oppenheimer.html) (специјална релативност) · [Шварцшилд и Кер: Ајнштајнова једначина, орбите и светлост](schwarzschild_kerr_relativity.html) (гравитација) · [Пулсари и Керове опсервабле](pulsars_kerr_observables.html) (сатови у орбити)
 

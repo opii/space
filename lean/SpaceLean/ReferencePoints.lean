@@ -67,7 +67,7 @@ on a piece of the plane both are in `SurfaceMetric.lean`.)
 | `jacobi-models` · Jacobi's equation and the three models | `ehg_exponential_map_curvatures` | Lean, formula | `RP_jacobi_models` |
 | `gauss-equation-sign` · Gauss's equation with a sign | `ehg_exponential_map_curvatures` | Lean, formula | `RP_gauss_equation_sign` |
 | `ricci-einstein` · The Ricci flow only rescales an Einstein metric | `perelman_poincare` | Lean, formula | `RP_ricci_einstein` |
-| `longest-path` · The straight timelike path is the longest | `lorentzian_geometry` | Lean, formula | `RP_longest_path` |
+| `longest-path` · The straight timelike path is the longest | `lorentzian_geometry` | Lean | `RP_longest_path` |
 | `spectral-theorem` · A self-adjoint operator has an orthonormal basis of eigenvectors | `normal_forms_jordan_schur` | Lean | `RP_spectral_theorem` |
 | `exponential-solution` · The exponential is the one solution of a linear system | `linear_systems_matrix_exponential` | Lean | `RP_exponential_solution` |
 | `normal-modes` · A pair of forms has a basis of normal modes | `normal_modes_small_oscillations` | Lean | `RP_normal_modes` |
@@ -1010,18 +1010,34 @@ theorem RP_small_loop_latitude (θ : ℝ) :
 
 /-! ## `longest-path` · The straight timelike path is the longest -/
 
-/-- **Reference Point `longest-path`** (Lean, formula). In the Minkowski plane, with the form
-`t t' - x x'`: the sum of two future-directed timelike vectors is one, the reversed inequality
-of Cauchy and Schwarz holds, and so does the reversed triangle inequality
-`τ(u) + τ(v) ≤ τ(u + v)`. Every dimension and the passage from polygons to curves: O'Neill,
-*Semi-Riemannian Geometry*, chapter 5. -/
-theorem RP_longest_path {u v : Fin 2 → ℝ} (hu : Lorentz.Future u) (hv : Lorentz.Future v) :
-    Lorentz.Future (u + v) ∧
-    Lorentz.form u u * Lorentz.form v v ≤ Lorentz.form u v ^ 2 ∧
-    Lorentz.tau u + Lorentz.tau v ≤ Lorentz.tau (u + v) :=
-  ⟨Lorentz.future_add hu hv, Lorentz.cauchy_schwarz_reversed u v, Lorentz.triangle_reversed hu hv⟩
+/-- **Reference Point `longest-path`** (Lean). The form `⟨u, v⟩ = u₀ v₀ - (x, y)` on `ℝ × V`, where
+`V` is any real inner product space; `V = ℝⁿ⁻¹` gives `ℝ^{1,n-1}`. The sum of two future-directed
+timelike vectors is one, `⟨u, v⟩ ≥ τ(u) τ(v)`, `τ(u) + τ(v) ≤ τ(u + v)`, and equality holds in either
+exactly when `u` and `v` are parallel. -/
+theorem RP_longest_path {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] {u v : ℝ × V}
+    (hu : Lorentz.Ahead u) (hv : Lorentz.Ahead v) :
+    Lorentz.Ahead (u + v) ∧
+    Lorentz.proper u * Lorentz.proper v ≤ Lorentz.dot u v ∧
+    Lorentz.proper u + Lorentz.proper v ≤ Lorentz.proper (u + v) ∧
+    (Lorentz.dot u v = Lorentz.proper u * Lorentz.proper v ↔ v = (v.1 / u.1) • u) ∧
+    (Lorentz.proper (u + v) = Lorentz.proper u + Lorentz.proper v ↔ v = (v.1 / u.1) • u) :=
+  ⟨Lorentz.Ahead.add hu hv, Lorentz.product_any hu hv, Lorentz.triangle_any hu hv,
+    Lorentz.product_any_eq_iff hu hv, Lorentz.triangle_any_eq_iff hu hv⟩
 
-/-- Companion of `longest-path`: the same two inequalities in `ℝ^{1,3}`. -/
+/-- Companion of `longest-path`, the curves: a future-directed timelike curve, with corners at
+countably many places at most, takes at most the proper time of the segment between its ends, and
+exactly that time when it runs along the segment, always forwards. -/
+theorem RP_longest_path_curve {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    [CompleteSpace V] {γ γ' : ℝ → ℝ × V} {a b : ℝ} (hab : a < b) (h : Lorentz.WorldLine γ γ' a b) :
+    Lorentz.Ahead (γ b - γ a) ∧
+    ∫ t in a..b, Lorentz.proper (γ' t) ≤ Lorentz.proper (γ b - γ a) ∧
+    (∫ t in a..b, Lorentz.proper (γ' t) = Lorentz.proper (γ b - γ a) ↔
+      ∃ f : ℝ → ℝ, f a = 0 ∧ f b = 1 ∧ StrictMonoOn f (Set.Icc a b) ∧
+        ∀ t ∈ Set.Icc a b, γ t = γ a + f t • (γ b - γ a)) :=
+  ⟨(Lorentz.longest hab h).1, (Lorentz.longest hab h).2, Lorentz.longest_only hab h,
+    fun ⟨_, _, _, _, hf⟩ => Lorentz.along_segment hab h hf⟩
+
+/-- Companion of `longest-path`: the two inequalities in the coordinates of `ℝ^{1,3}`. -/
 theorem RP_longest_path_four {u v : Fin 4 → ℝ} (hu : 0 < Lorentz.form4 u u) (hu0 : 0 < u 0)
     (hv : 0 < Lorentz.form4 v v) (hv0 : 0 < v 0) :
     Lorentz.form4 u u * Lorentz.form4 v v ≤ Lorentz.form4 u v ^ 2 ∧
