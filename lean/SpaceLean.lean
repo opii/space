@@ -88,3 +88,5 @@ import SpaceLean.HyperbolicTriangle
 import SpaceLean.Stokes
 import SpaceLean.Curves
 import SpaceLean.Elastica
+import SpaceLean.Linking
+import SpaceLean.Ribbon

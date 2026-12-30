@@ -56,6 +56,9 @@ Small statements from the site **space**, checked by Lean 4 against Mathlib, plu
 - `SpaceLean/Curves.lean` and `SpaceLean/Elastica.lean` — curves in a space of any dimension: the curvature in any
   parametrization, Fenchel's theorem and the bound `L · B ≥ 2π²`; the first variation of length and bending energy, the
   equation of the elastic curves with its multiplier, and the pendulum that their tangent is.
+- `SpaceLean/Linking.lean` and `SpaceLean/Ribbon.lean` — the signed area that a map of a torus sweeps on the unit
+  sphere is a whole multiple of `4π`, so Gauss's linking integral is a whole number that survives every deformation;
+  the theorem of Călugăreanu, White and Fuller `Lk = Tw + Wr` for every closed ribbon, with its examples.
 - `SpaceLean/Mirrors.lean` and `SpaceLean/HilbertCurve.lean` — the plane built from its reflections (the three motions,
   pencils, epicycles, for Euclid's plane and the hyperbolic plane at once), and Hilbert's curve with its best constant.
 - `SpaceLean/Intro*.lean` — Part Zero, the introductory course: one file for each of its lessons, with the definitions and
