@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conformal Maps, Riemann and Dirichlet — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="conformal_maps_riemann_dirichlet.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# ✈️ Conformal Maps, Riemann and Dirichlet
+
+> 🧭 **[Complex Analysis](index.html#ch-complex-analysis)** — holomorphic bijections, with the motions of the hyperbolic plane among them, and three things they compute: the flow around a wing, the zeros of a polynomial, the temperature of a plate. Start at the [map of the course](intro_map.html).
+
+A holomorphic function with $f' \ne 0$ keeps angles and carries harmonic functions to harmonic functions. So a problem in a complicated region can be moved to a simple one, solved there and moved back. This lesson collects the maps that do this work: Möbius maps, which are pairs of mirrors, and Joukowski's map, which turns a circle into the section of a wing. Riemann's theorem says that every region without holes, except the whole plane, can be moved to the unit disc. On the disc Poisson's formula solves the problem of the steady temperature completely.
+
+## 🧰 0. Math You Will Meet Here
+* **Conformal maps**: a holomorphic $f$ with $f'(z) \ne 0$ turns and scales every small figure at $z$, so it keeps angles ([lesson](complex_numbers_holomorphic_functions.html), §3.A).
+* **Harmonic functions**: $\Delta u = 0$ describes a steady temperature, and new conformal coordinates keep it (§4.C of the same lesson).
+* **Schwarz's lemma**: if $f$ maps the unit disc into itself and $f(0) = 0$, then $\lvert f(z)\rvert \le \lvert z\rvert$; equality at one point $z \ne 0$ means a rotation ([lesson](cauchy_theorem_formula_series.html), §4.C).
+* **The mean value**: a harmonic function has at the centre of a disc its mean over the rim (§3.A of the same lesson).
+
+---
+
+## 🪞 1. Mirrors and Möbius Maps
+### A. Two Mirrors
+The **mirror** in the circle $\lvert z - c\rvert = R$, also called **inversion**, takes $z \ne c$ to the point $z^*$ of the same ray from $c$ for which the product of the two distances is $R^2$ (`IntroConformal.mirror_circle`):
+
+$$z^* = c + \frac{R^2}{\overline{z - c}}, \qquad \lvert z^* - c\rvert\,\lvert z - c\rvert = R^2$$
+
+The points of the circle stay, the inside and the outside change places, and a second reflection gives $z$ back. The mirror in the line through $p$ at the angle $\alpha$ is $z \mapsto p + e^{2i\alpha}\,\overline{z - p}$. The bar in both formulas says that a mirror keeps the size of an angle and reverses its orientation (`IntroConformal.mirror_turns_over`). In a product of two mirrors the bars cancel, and the product is holomorphic (`IntroConformal.pairs_of_mirrors`):
+
+| Two mirrors | Their product |
+| :--- | :--- |
+| parallel lines at the distance $\frac{\lvert w\rvert}2$, perpendicular to $w$ | $z \mapsto z + w$ |
+| lines through $0$ at the angle $\frac\alpha2$ | $z \mapsto e^{i\alpha}z$ |
+| circles about $0$ with the radii $r$ and $R$ | $z \mapsto \frac{R^2}{r^2}\,z$ |
+| the unit circle and the real axis | $z \mapsto \frac1z$ |
+
+> 💡 **Intuition**: a line is a circle whose centre has gone to infinity. Near its own circle an inversion is almost an ordinary reflection: the scale $\frac{R^2}{\lvert z - c\rvert^2}$ is $1$ on the circle, larger inside and smaller outside.
+
+A **Möbius map** is a map of the form
+
+$$M(z) = \frac{az + b}{cz + d}, \qquad ad - bc \ne 0$$
+
+For $c = 0$ it is a rotation with scaling and a translation. For $c \ne 0$ it is built from all four rows of the table (`IntroConformal.moebius_steps`):
+
+$$\frac{az + b}{cz + d} = \frac{bc - ad}{c^2}\cdot\frac1{z + \frac dc} + \frac ac$$
+
+So every Möbius map is a product of an even number of mirrors: the plane version of [RP](ehg_congruence_pencils_bundles.html#rp-two-mirrors). When two Möbius maps are composed, their matrices $\begin{pmatrix}a & b\\ c & d\end{pmatrix}$ are multiplied (`IntroConformal.moebius_comp`). The derivative $\frac{ad - bc}{(cz + d)^2}$ is never zero, so the map is conformal (`IntroConformal.moebius_deriv`).
+
+### B. Circles and Three Points
+For real $A$, $C$ and complex $B$ with $AC < \lvert B\rvert^2$ the equation
+
+$$A\lvert z\rvert^2 + 2\operatorname{Re}(\bar Bz) + C = 0$$
+
+describes a circle if $A \ne 0$ and a line if $A = 0$ (`IntroConformal.circle_or_line`).
+
+**Theorem.** A Möbius map takes circles and lines to circles and lines (`IntroConformal.moebius_circles`). It keeps the cross-ratio of four points ([lesson](projective_geometry.html), §4.C; `IntroConformal.cross_ratio_kept`):
+
+$$\frac{(z_3 - z_1)(z_4 - z_2)}{(z_3 - z_2)(z_4 - z_1)}$$
+
+**Theorem.** For three different points $z_1, z_2, z_3$ and three different points $w_1, w_2, w_3$ there is exactly one Möbius map with $M(z_k) = w_k$ (`IntroConformal.three_points`, `IntroConformal.three_points_unique`).
+
+*Proof.* Solve this equation for $w$:
+
+$$\frac{(w - w_1)(w_2 - w_3)}{(w - w_3)(w_2 - w_1)} = \frac{(z - z_1)(z_2 - z_3)}{(z - z_3)(z_2 - z_1)}$$
+
+If two Möbius maps agree at three points, then $\frac{az + b}{cz + d} = \frac{a'z + b'}{c'z + d'}$ is, without the denominators, an equation of degree at most two with three solutions. So it is an identity. ∎
+
+> 💡 **Intuition**: one of the four coefficients can be divided out, so a Möbius map has three free complex numbers. Three points and their images use them all.
+
+> 💡 **Worked example**: which Möbius map takes $0, 1, -1$ to $-1, -i, i$? The map $M(z) = \frac{z - i}{z + i}$ does: $M(1) = \frac{1 - i}{1 + i} = -i$ and $M(-1) = \frac{-1 - i}{-1 + i} = i$. By the theorem there is no other. The real line contains $0, 1, -1$, so its image is the circle through $-1, -i, i$, the unit circle (`IntroConformal.cayley_map`). **Sanity check**: a real $x$ is equally far from $i$ and from $-i$, so $\lvert M(x)\rvert = 1$.
+
+---
+
+## 🔁 2. Conformal Bijections
+### A. Injective Is Enough
+**Theorem.** Let $f$ be holomorphic and injective on an open set $U$. Then $f' \ne 0$ on $U$ (`IntroConformal.injective_conformal`), the image $f(U)$ is open, and the inverse function is holomorphic with the derivative $\frac1{f'}$ (`IntroConformal.inverse_holomorphic`).
+
+*Proof.* Suppose $f'(z_0) = 0$. Near $z_0$ we have $f(z) - f(z_0) = (z - z_0)^n g(z)$ with $n \ge 2$ and $g(z_0) \ne 0$. The function $\varphi(z) = (z - z_0)\sqrt[n]{g(z)}$ is a new coordinate, because $\varphi'(z_0) \ne 0$, and $f - f(z_0) = \varphi^n$. For small $\varepsilon$ the equation $\varphi^n = \varepsilon^n$ has $n$ different solutions near $z_0$, so $f$ is not injective. The rest is the theorem on the inverse function ([lesson](complex_numbers_holomorphic_functions.html), §3.C). ∎
+
+On the real line this is false: $x^3$ is injective and its derivative at $0$ is $0$ (`IntroConformal.cube_injective`). A holomorphic injective function is called a **conformal bijection** of $U$ onto $f(U)$.
+
+### B. Cayley's Map
+The map of the worked example is a conformal bijection of the upper half-plane onto the unit disc (`IntroConformal.cayley_map`):
+
+$$w = \frac{z - i}{z + i}, \qquad z = i\,\frac{1 + w}{1 - w}$$
+
+Indeed $\lvert w\rvert < 1$ says that $z$ is nearer to $i$ than to $-i$.
+
+### C. The Motions of the Hyperbolic Plane
+**Theorem.** The conformal bijections of the unit disc onto itself are exactly the maps
+
+$$f(z) = e^{i\alpha}\,T_a(z), \qquad T_a(z) = \frac{z - a}{1 - \bar az}, \qquad \lvert a\rvert < 1$$
+
+and those of the upper half-plane are exactly the Möbius maps with real $a, b, c, d$ and $ad - bc = 1$ (`IntroConformal.disc_motions`, `IntroConformal.half_plane_motions`; that these maps are bijections: `IntroConformal.turn_map`, `IntroConformal.half_plane_maps`).
+
+*Proof.* The map $T_a$ takes $a$ to $0$ and the disc into itself, because (`IntroConformal.turn_factor`)
+
+$$1 - \lvert T_a(z)\rvert^2 = \frac{(1 - \lvert a\rvert^2)(1 - \lvert z\rvert^2)}{\lvert1 - \bar az\rvert^2}$$
+
+Its inverse is $T_{-a}$. Now let $f$ be any conformal bijection of the disc, and let $f(a) = 0$. Then $F = f\circ T_{-a}$ and its inverse both keep $0$. Schwarz's lemma for $F$ gives $\lvert F(z)\rvert \le \lvert z\rvert$, and for the inverse it gives $\lvert z\rvert \le \lvert F(z)\rvert$. So there is equality and $F$ is a rotation. Cayley's map carries the result to the half-plane. ∎
+
+These are the motions of the hyperbolic plane that keep the orientation, on the two maps of Poincaré: [RP](poincare_curves.html#rp-determinant-one-motion). The distance $d$, given by
+
+$$\cosh d(z, w) = 1 + \frac{2\,\lvert z - w\rvert^2}{(1 - \lvert z\rvert^2)(1 - \lvert w\rvert^2)}$$
+
+does not change under $T_a$ (`IntroConformal.turn_distance`), and no other holomorphic map of the disc into itself makes it longer (`IntroConformal.schwarz_pick`).
+
+> 💡 **Worked example**: for real $a$ and $b$ we have $T_{-a}(b) = \frac{a + b}{1 + ab}$, the rule by which velocities are added in relativity ([lesson](lorentzian_geometry.html), §3.B). Two steps of $\frac12$ along the diameter give $\frac{1}{1 + 1/4} = \frac45$, not $1$: the rim is never reached (`IntroConformal.two_steps`). **Sanity check**: by the formula for $d$, the distance from the centre to $\frac12$ is $\ln3$, and to $\frac45$ it is $\ln9 = 2\ln3$.
+
+> 💡 **Intuition**: we asked only for holomorphic bijections of the disc, and we got Lobachevsky's motions. Complex analysis on the disc carries hyperbolic geometry inside it.
+
+---
+
+## ✈️ 3. A Map That Makes a Wing
+### A. Circles and Ellipses
+**Joukowski's map** is $J(z) = z + \frac1z$. On the circle $z = Re^{i\theta}$ it gives (`IntroConformal.joukowski_ellipse`)
+
+$$J(Re^{i\theta}) = \left(R + \frac1R\right)\cos\theta + i\left(R - \frac1R\right)\sin\theta$$
+
+So the circle $\lvert z\rvert = R > 1$ becomes an ellipse with the foci $\pm2$, and the unit circle becomes the segment from $-2$ to $2$, covered twice. The points $z$ and $\frac1z$ have the same image, and no other point has it (`IntroConformal.joukowski_two`). Hence $J$ is a conformal bijection of the region $\lvert z\rvert > 1$ onto the plane without that segment (`IntroConformal.joukowski_outside`).
+
+> 💡 **Intuition**: far from $0$ the term $\frac1z$ is small and $J$ changes almost nothing. Near the unit circle it presses the ring flat, as between two plates.
+
+> 💡 **Worked example**: $R = 2$ gives the half-axes $\frac52$ and $\frac32$ (`IntroConformal.ellipse_two`). **Sanity check**: $\frac{25}4 - \frac94 = 4 = 2^2$, the square of the distance from the centre to a focus.
+
+### B. The Sharp Edge
+The derivative $1 - \frac1{z^2}$ is zero at $1$ and $-1$ (`IntroConformal.joukowski_deriv`). Near $1$
+
+$$J(z) - 2 = \frac{(z - 1)^2}z$$
+
+so $J$ doubles the angles at $1$. A smooth curve through $1$ has the angle $\pi$ on each side; outside, the image has the angle $2\pi$, and nothing is left for the inside. The image has a sharp edge (`IntroConformal.sharp_edge`). Take a circle through $1$ that contains $-1$ and has its centre a little to the left and above $0$: its image is the section of a wing.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <rect x="12" y="42" width="220" height="236" rx="10" fill="#0b1220" stroke="#94a3b8" stroke-opacity="0.35"/>
+  <rect x="264" y="42" width="264" height="236" rx="10" fill="#0b1220" stroke="#94a3b8" stroke-opacity="0.35"/>
+  <path d="M 266.36 266.47 L 270.04 266.39 L 273.72 266.32 L 277.42 266.25 L 281.12 266.18 L 284.83 266.11 L 288.56 266.04 L 292.29 265.98 L 296.04 265.91 L 299.80 265.85 L 303.57 265.78 L 307.36 265.72 L 311.16 265.66 L 314.98 265.61 L 318.82 265.55 L 322.67 265.49 L 326.54 265.44 L 330.43 265.38 L 334.35 265.33 L 338.28 265.27 L 342.23 265.22 L 346.20 265.17 L 350.19 265.12 L 354.20 265.07 L 358.22 265.02 L 362.26 264.97 L 366.32 264.92 L 370.40 264.88 L 374.49 264.83 L 378.59 264.79 L 382.70 264.75 L 386.81 264.72 L 390.94 264.68 L 395.06 264.65 L 399.19 264.63 L 403.32 264.60 L 407.45 264.58 L 411.57 264.57 L 415.68 264.56 L 419.79 264.55 L 423.88 264.55 L 427.97 264.55 L 432.03 264.56 L 436.09 264.58 L 440.12 264.60 L 444.14 264.62 L 448.14 264.65 L 452.12 264.69 L 456.08 264.73 L 460.02 264.77 L 463.94 264.82 L 467.84 264.87 L 471.72 264.93 L 475.59 264.99 L 479.43 265.05 L 483.26 265.12 L 487.07 265.19 L 490.86 265.27 L 494.64 265.34 L 498.40 265.42 L 502.15 265.51 L 505.89 265.59 L 509.61 265.68 L 513.33 265.76 L 517.04 265.85 L 520.73 265.94 L 524.42 266.03 L 525.65 266.07" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.36 253.48 L 270.01 253.40 L 273.66 253.33 L 277.33 253.25 L 281.00 253.17 L 284.69 253.10 L 288.38 253.03 L 292.09 252.96 L 295.81 252.89 L 299.55 252.83 L 303.30 252.76 L 307.08 252.70 L 310.87 252.64 L 314.68 252.58 L 318.51 252.52 L 322.36 252.46 L 326.24 252.40 L 330.15 252.34 L 334.08 252.28 L 338.03 252.22 L 342.01 252.16 L 346.02 252.11 L 350.06 252.05 L 354.12 251.99 L 358.20 251.93 L 362.31 251.88 L 366.45 251.82 L 370.60 251.77 L 374.77 251.71 L 378.96 251.66 L 383.17 251.61 L 387.38 251.56 L 391.60 251.52 L 395.83 251.48 L 400.06 251.44 L 404.29 251.41 L 408.52 251.38 L 412.73 251.36 L 416.94 251.34 L 421.13 251.33 L 425.31 251.33 L 429.47 251.33 L 433.60 251.34 L 437.72 251.36 L 441.81 251.38 L 445.87 251.41 L 449.91 251.44 L 453.92 251.48 L 457.91 251.53 L 461.86 251.58 L 465.79 251.64 L 469.70 251.70 L 473.58 251.77 L 477.43 251.84 L 481.27 251.92 L 485.08 252.00 L 488.86 252.08 L 492.63 252.17 L 496.39 252.26 L 500.12 252.35 L 503.84 252.45 L 507.55 252.54 L 511.24 252.64 L 514.93 252.74 L 518.60 252.84 L 522.26 252.94 L 525.92 253.05 L 525.92 253.05" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.21 273.71 L 18.87 274.15 L 23.53 274.60 L 28.19 275.07 L 32.84 275.54 L 36.98 275.97" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 196.66 275.97 L 201.32 275.48 L 205.97 275.01 L 210.63 274.55 L 215.29 274.10 L 219.95 273.66 L 224.61 273.24 L 229.27 272.85 L 229.79 272.80" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.27 240.55 L 269.88 240.47 L 273.50 240.38 L 277.12 240.30 L 280.76 240.22 L 284.40 240.15 L 288.06 240.07 L 291.72 240.00 L 295.41 239.93 L 299.11 239.86 L 302.82 239.80 L 306.56 239.73 L 310.33 239.67 L 314.11 239.61 L 317.93 239.55 L 321.77 239.49 L 325.65 239.43 L 329.55 239.37 L 333.49 239.31 L 337.47 239.25 L 341.49 239.18 L 345.54 239.12 L 349.62 239.06 L 353.75 238.99 L 357.91 238.92 L 362.10 238.85 L 366.33 238.78 L 370.58 238.71 L 374.87 238.65 L 379.18 238.58 L 383.50 238.51 L 387.85 238.45 L 392.20 238.39 L 396.57 238.33 L 400.93 238.28 L 405.29 238.23 L 409.65 238.20 L 413.99 238.16 L 418.32 238.14 L 422.62 238.12 L 426.90 238.11 L 431.15 238.11 L 435.38 238.12 L 439.57 238.14 L 443.72 238.17 L 447.83 238.20 L 451.91 238.24 L 455.95 238.29 L 459.96 238.35 L 463.92 238.41 L 467.85 238.49 L 471.75 238.56 L 475.61 238.64 L 479.44 238.73 L 483.24 238.82 L 487.02 238.92 L 490.77 239.02 L 494.50 239.12 L 498.21 239.22 L 501.90 239.33 L 505.57 239.44 L 509.23 239.55 L 512.88 239.66 L 516.51 239.78 L 520.14 239.89 L 523.76 240.01 L 525.77 240.07" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.18 257.30 L 18.83 257.84 L 23.48 258.40 L 28.12 258.98 L 32.76 259.59 L 37.40 260.21 L 42.04 260.85 L 46.67 261.50 L 51.31 262.14 L 55.94 262.78 L 60.58 263.41 L 65.22 264.02 L 69.86 264.61 L 74.51 265.16 L 79.16 265.68 L 83.82 266.15 L 88.48 266.58 L 93.14 266.94 L 97.81 267.25 L 102.49 267.50 L 107.16 267.67 L 111.84 267.78 L 116.52 267.82 L 121.20 267.79 L 125.88 267.69 L 130.56 267.52 L 135.23 267.28 L 139.90 266.98 L 144.57 266.62 L 149.23 266.21 L 153.89 265.74 L 158.54 265.23 L 163.18 264.68 L 167.83 264.09 L 172.47 263.49 L 177.11 262.86 L 181.74 262.22 L 186.38 261.57 L 191.01 260.93 L 195.65 260.29 L 200.29 259.66 L 204.93 259.06 L 209.57 258.47 L 214.22 257.90 L 218.87 257.37 L 223.52 256.86 L 228.17 256.38 L 229.73 256.23" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.12 227.67 L 269.67 227.58 L 273.24 227.49 L 276.81 227.40 L 280.38 227.32 L 283.97 227.24 L 287.56 227.16 L 291.17 227.09 L 294.79 227.02 L 298.43 226.95 L 302.09 226.89 L 305.77 226.82 L 309.48 226.76 L 313.23 226.71 L 317.00 226.65 L 320.81 226.59 L 324.66 226.54 L 328.55 226.48 L 332.49 226.42 L 336.48 226.36 L 340.52 226.30 L 344.61 226.23 L 348.75 226.16 L 352.95 226.08 L 357.20 226.00 L 361.50 225.92 L 365.84 225.83 L 370.23 225.74 L 374.66 225.65 L 379.13 225.56 L 383.62 225.47 L 388.14 225.38 L 392.68 225.29 L 397.22 225.21 L 401.77 225.14 L 406.32 225.07 L 410.85 225.02 L 415.36 224.97 L 419.84 224.93 L 424.30 224.90 L 428.71 224.89 L 433.09 224.89 L 437.41 224.90 L 441.69 224.92 L 445.91 224.95 L 450.08 224.99 L 454.19 225.05 L 458.25 225.11 L 462.26 225.18 L 466.21 225.26 L 470.12 225.35 L 473.98 225.45 L 477.80 225.55 L 481.58 225.65 L 485.32 225.76 L 489.04 225.88 L 492.72 226.00 L 496.38 226.12 L 500.02 226.24 L 503.65 226.37 L 507.25 226.50 L 510.85 226.62 L 514.43 226.75 L 518.00 226.88 L 521.57 227.02 L 525.13 227.15 L 525.92 227.18" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.16 240.54 L 18.79 241.18 L 23.42 241.87 L 28.05 242.60 L 32.66 243.37 L 37.27 244.17 L 41.88 245.00 L 46.48 245.86 L 51.08 246.73 L 55.68 247.60 L 60.28 248.46 L 64.88 249.30 L 69.49 250.12 L 74.10 250.90 L 78.73 251.63 L 83.36 252.29 L 88.00 252.90 L 92.65 253.42 L 97.31 253.86 L 101.97 254.22 L 106.65 254.48 L 111.32 254.65 L 116.00 254.71 L 120.68 254.68 L 125.36 254.55 L 130.04 254.32 L 134.70 254.00 L 139.37 253.58 L 144.02 253.08 L 148.66 252.51 L 153.30 251.86 L 157.93 251.15 L 162.54 250.39 L 167.15 249.59 L 171.76 248.75 L 176.36 247.89 L 180.96 247.02 L 185.56 246.15 L 190.16 245.29 L 194.76 244.45 L 199.37 243.64 L 203.98 242.85 L 208.60 242.11 L 213.23 241.41 L 217.86 240.76 L 222.50 240.15 L 227.15 239.59 L 229.73 239.29" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.30 214.83 L 269.80 214.73 L 273.29 214.63 L 276.79 214.53 L 280.29 214.44 L 283.79 214.36 L 287.30 214.28 L 290.82 214.20 L 294.35 214.13 L 297.90 214.07 L 301.47 214.01 L 305.07 213.95 L 308.69 213.90 L 312.34 213.86 L 316.04 213.81 L 319.78 213.77 L 323.58 213.73 L 327.43 213.68 L 331.35 213.63 L 335.33 213.58 L 339.38 213.52 L 343.51 213.45 L 347.72 213.37 L 352.00 213.28 L 356.36 213.19 L 360.79 213.08 L 365.29 212.97 L 369.86 212.85 L 374.49 212.72 L 379.18 212.60 L 383.90 212.47 L 388.66 212.34 L 393.45 212.22 L 398.25 212.10 L 403.05 211.99 L 407.84 211.89 L 412.62 211.81 L 417.36 211.74 L 422.05 211.69 L 426.70 211.65 L 431.28 211.63 L 435.80 211.63 L 440.25 211.64 L 444.61 211.67 L 448.90 211.71 L 453.10 211.77 L 457.23 211.85 L 461.27 211.93 L 465.24 212.03 L 469.14 212.13 L 472.98 212.25 L 476.76 212.37 L 480.48 212.49 L 484.16 212.62 L 487.80 212.76 L 491.41 212.90 L 494.99 213.04 L 498.54 213.19 L 502.08 213.33 L 505.60 213.48 L 509.11 213.63 L 512.62 213.77 L 516.12 213.92 L 519.61 214.07 L 523.10 214.22 L 525.82 214.34" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.16 223.14 L 18.79 223.87 L 23.40 224.68 L 27.99 225.56 L 32.57 226.52 L 37.14 227.54 L 41.69 228.63 L 46.23 229.77 L 50.76 230.94 L 55.29 232.14 L 59.81 233.34 L 64.34 234.52 L 68.87 235.68 L 73.42 236.79 L 77.98 237.83 L 82.56 238.80 L 87.16 239.67 L 91.77 240.44 L 96.41 241.09 L 101.06 241.62 L 105.72 242.02 L 110.39 242.28 L 115.07 242.40 L 119.75 242.38 L 124.43 242.22 L 129.10 241.93 L 133.76 241.49 L 138.40 240.93 L 143.03 240.25 L 147.65 239.45 L 152.24 238.55 L 156.81 237.57 L 161.37 236.50 L 165.91 235.38 L 170.45 234.22 L 174.97 233.02 L 179.50 231.82 L 184.02 230.63 L 188.55 229.47 L 193.10 228.34 L 197.65 227.27 L 202.22 226.26 L 206.81 225.32 L 211.41 224.46 L 216.02 223.67 L 220.65 222.96 L 225.28 222.33 L 229.93 221.76 L 229.93 221.76" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.09 202.02 L 269.51 201.90 L 272.92 201.79 L 276.33 201.68 L 279.73 201.58 L 283.13 201.49 L 286.52 201.40 L 289.92 201.32 L 293.32 201.25 L 296.73 201.19 L 300.16 201.14 L 303.60 201.09 L 307.07 201.06 L 310.57 201.04 L 314.12 201.02 L 317.72 201.01 L 321.38 200.99 L 325.12 200.98 L 328.94 200.96 L 332.85 200.93 L 336.87 200.89 L 340.99 200.83 L 345.23 200.75 L 349.58 200.66 L 354.05 200.55 L 358.63 200.42 L 363.32 200.27 L 368.12 200.10 L 373.00 199.93 L 377.97 199.74 L 383.01 199.55 L 388.10 199.36 L 393.23 199.18 L 398.39 199.00 L 403.55 198.83 L 408.69 198.69 L 413.81 198.56 L 418.87 198.45 L 423.87 198.37 L 428.79 198.31 L 433.61 198.28 L 438.32 198.28 L 442.92 198.30 L 447.40 198.35 L 451.75 198.41 L 455.98 198.50 L 460.08 198.60 L 464.07 198.71 L 467.95 198.84 L 471.73 198.98 L 475.43 199.13 L 479.06 199.28 L 482.62 199.44 L 486.13 199.60 L 489.60 199.77 L 493.04 199.94 L 496.46 200.10 L 499.87 200.28 L 503.26 200.45 L 506.65 200.62 L 510.04 200.79 L 513.43 200.96 L 516.82 201.13 L 520.21 201.30 L 523.61 201.46 L 525.88 201.58" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.22 204.64 L 18.85 205.37 L 23.45 206.23 L 28.02 207.22 L 32.56 208.34 L 37.07 209.60 L 41.54 210.99 L 45.97 212.50 L 50.37 214.09 L 54.74 215.76 L 59.11 217.45 L 63.47 219.16 L 67.84 220.83 L 72.23 222.45 L 76.65 223.98 L 81.11 225.41 L 85.60 226.71 L 90.14 227.86 L 94.71 228.86 L 99.32 229.68 L 103.95 230.32 L 108.61 230.76 L 113.28 231.01 L 117.96 231.06 L 122.64 230.91 L 127.31 230.56 L 131.96 230.02 L 136.58 229.29 L 141.17 228.38 L 145.72 227.31 L 150.24 226.08 L 154.71 224.71 L 159.15 223.23 L 163.56 221.65 L 167.94 220.00 L 172.30 218.31 L 176.66 216.61 L 181.03 214.92 L 185.41 213.29 L 189.83 211.74 L 194.28 210.29 L 198.77 208.96 L 203.29 207.76 L 207.85 206.71 L 212.44 205.79 L 217.05 204.99 L 221.68 204.32 L 226.32 203.74 L 229.94 203.36" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.33 189.20 L 269.67 189.06 L 272.98 188.93 L 276.29 188.80 L 279.57 188.67 L 282.84 188.56 L 286.10 188.45 L 289.34 188.36 L 292.56 188.27 L 295.78 188.21 L 298.99 188.16 L 302.21 188.13 L 305.43 188.13 L 308.67 188.14 L 311.95 188.17 L 315.28 188.22 L 318.68 188.27 L 322.17 188.33 L 325.78 188.38 L 329.51 188.42 L 333.39 188.43 L 337.43 188.42 L 341.64 188.37 L 346.02 188.28 L 350.59 188.15 L 355.33 187.99 L 360.23 187.79 L 365.30 187.56 L 370.52 187.30 L 375.87 187.03 L 381.33 186.74 L 386.88 186.44 L 392.49 186.16 L 398.15 185.88 L 403.81 185.62 L 409.47 185.39 L 415.07 185.19 L 420.61 185.03 L 426.04 184.90 L 431.34 184.82 L 436.50 184.78 L 441.48 184.79 L 446.27 184.82 L 450.87 184.90 L 455.27 185.00 L 459.46 185.13 L 463.47 185.28 L 467.29 185.44 L 470.95 185.61 L 474.48 185.80 L 477.90 185.99 L 481.22 186.18 L 484.49 186.38 L 487.71 186.58 L 490.91 186.78 L 494.10 186.98 L 497.28 187.18 L 500.47 187.38 L 503.67 187.58 L 506.88 187.78 L 510.11 187.97 L 513.36 188.17 L 516.62 188.36 L 519.90 188.55 L 523.20 188.74 L 525.78 188.88" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.31 184.44 L 18.97 184.89 L 23.61 185.49 L 28.22 186.28 L 32.79 187.30 L 37.29 188.59 L 41.69 190.17 L 45.98 192.04 L 50.14 194.19 L 54.19 196.53 L 58.16 199.00 L 62.10 201.53 L 66.04 204.05 L 70.03 206.51 L 74.07 208.86 L 78.20 211.07 L 82.42 213.10 L 86.72 214.93 L 91.12 216.54 L 95.59 217.91 L 100.13 219.03 L 104.73 219.88 L 109.38 220.47 L 114.05 220.77 L 118.73 220.80 L 123.40 220.54 L 128.05 220.01 L 132.66 219.20 L 137.21 218.13 L 141.70 216.80 L 146.11 215.23 L 150.43 213.44 L 154.66 211.44 L 158.80 209.26 L 162.86 206.94 L 166.86 204.49 L 170.80 201.98 L 174.74 199.45 L 178.70 196.96 L 182.74 194.59 L 186.88 192.41 L 191.14 190.48 L 195.52 188.84 L 200.01 187.51 L 204.57 186.45 L 209.17 185.62 L 213.81 184.99 L 218.46 184.51 L 223.13 184.15 L 227.80 183.89 L 229.88 183.80" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.01 176.40 L 269.27 176.23 L 272.51 176.05 L 275.72 175.88 L 278.90 175.71 L 282.05 175.55 L 285.16 175.39 L 288.24 175.24 L 291.27 175.11 L 294.26 174.99 L 297.21 174.90 L 300.12 174.84 L 302.98 174.82 L 305.81 174.84 L 308.61 174.91 L 311.42 175.05 L 314.25 175.23 L 317.15 175.45 L 320.17 175.68 L 323.35 175.90 L 326.73 176.08 L 330.36 176.22 L 334.24 176.29 L 338.40 176.29 L 342.83 176.21 L 347.55 176.06 L 352.54 175.83 L 357.78 175.54 L 363.28 175.18 L 368.99 174.78 L 374.91 174.35 L 380.99 173.89 L 387.21 173.43 L 393.53 172.97 L 399.91 172.54 L 406.31 172.14 L 412.68 171.79 L 418.98 171.50 L 425.15 171.28 L 431.16 171.12 L 436.96 171.04 L 442.51 171.02 L 447.77 171.07 L 452.71 171.17 L 457.32 171.32 L 461.59 171.50 L 465.50 171.72 L 469.10 171.94 L 472.39 172.18 L 475.45 172.41 L 478.33 172.65 L 481.10 172.88 L 483.81 173.12 L 486.52 173.35 L 489.24 173.58 L 492.01 173.82 L 494.82 174.05 L 497.68 174.28 L 500.59 174.51 L 503.56 174.74 L 506.57 174.96 L 509.62 175.18 L 512.71 175.40 L 515.84 175.62 L 519.00 175.83 L 522.20 176.04 L 525.43 176.24 L 525.79 176.27" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.17 162.39 L 18.84 162.00 L 23.50 161.60 L 28.16 161.15 L 32.81 160.67 L 37.46 160.12 L 42.09 159.46 L 46.69 158.58 L 51.15 157.17 L 54.87 154.41 L 56.96 150.25 L 58.31 145.77 L 59.62 141.27 L 61.12 136.84 L 62.90 132.51 L 64.96 128.32 L 67.34 124.28 L 70.01 120.44 L 72.97 116.82 L 76.20 113.44 L 79.69 110.32 L 83.42 107.49 L 87.36 104.97 L 91.49 102.77 L 95.78 100.91 L 100.21 99.39 L 104.74 98.24 L 109.35 97.46 L 114.01 97.04 L 118.69 97.01 L 123.36 97.35 L 127.98 98.06 L 132.53 99.15 L 136.99 100.59 L 141.31 102.39 L 145.47 104.52 L 149.45 106.99 L 153.22 109.76 L 156.75 112.82 L 160.04 116.15 L 163.05 119.73 L 165.78 123.53 L 168.21 127.53 L 170.33 131.70 L 172.16 136.01 L 173.71 140.42 L 175.05 144.91 L 176.36 149.40 L 178.22 153.68 L 181.65 156.78 L 186.04 158.37 L 190.62 159.31 L 195.25 160.00 L 199.90 160.57 L 204.55 161.07 L 209.21 161.51 L 213.87 161.93 L 218.54 162.32 L 223.20 162.69 L 227.87 163.04 L 229.94 163.19" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.36 163.58 L 269.58 163.35 L 272.76 163.13 L 275.92 162.89 L 279.03 162.65 L 282.10 162.41 L 285.13 162.16 L 288.10 161.91 L 291.00 161.65 L 293.85 161.39 L 296.61 161.12 L 299.28 160.85 L 301.86 160.57 L 304.31 160.28 L 306.63 159.99 L 308.78 159.68 L 310.74 159.33 L 312.45 158.84 L 313.79 157.99 L 314.91 156.85 L 316.22 155.62 L 317.86 154.37 L 319.89 153.10 L 322.31 151.84 L 325.12 150.62 L 328.31 149.44 L 331.85 148.33 L 335.74 147.30 L 339.96 146.36 L 344.49 145.53 L 349.30 144.82 L 354.37 144.24 L 359.68 143.80 L 365.19 143.50 L 370.90 143.34 L 376.76 143.34 L 382.75 143.48 L 388.84 143.77 L 394.99 144.19 L 401.19 144.75 L 407.39 145.43 L 413.56 146.22 L 419.68 147.10 L 425.70 148.06 L 431.59 149.09 L 437.32 150.16 L 442.84 151.25 L 448.13 152.34 L 453.15 153.41 L 457.85 154.44 L 462.20 155.41 L 466.17 156.29 L 469.71 157.09 L 472.78 157.77 L 475.36 158.33 L 477.42 158.76 L 478.94 159.07 L 479.98 159.26 L 480.89 159.42 L 482.05 159.60 L 483.52 159.82 L 485.27 160.06 L 487.24 160.31 L 489.41 160.56 L 491.73 160.83 L 494.19 161.09 L 496.77 161.36 L 499.45 161.62 L 502.22 161.88 L 505.06 162.13 L 507.97 162.38 L 510.95 162.62 L 513.97 162.87 L 517.05 163.10 L 520.16 163.33 L 523.32 163.56 L 525.79 163.73" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.11 140.14 L 18.62 138.89 L 23.07 137.46 L 27.45 135.80 L 31.72 133.89 L 35.86 131.71 L 39.84 129.26 L 43.67 126.57 L 47.36 123.69 L 50.95 120.68 L 54.49 117.62 L 58.03 114.56 L 61.61 111.54 L 65.26 108.62 L 69.01 105.81 L 72.86 103.16 L 76.83 100.69 L 80.93 98.42 L 85.13 96.37 L 89.45 94.56 L 93.86 93.00 L 98.36 91.71 L 102.93 90.70 L 107.55 89.98 L 112.21 89.54 L 116.89 89.40 L 121.56 89.55 L 126.22 90.00 L 130.84 90.74 L 135.41 91.76 L 139.90 93.06 L 144.31 94.62 L 148.63 96.44 L 152.83 98.50 L 156.92 100.77 L 160.88 103.25 L 164.74 105.91 L 168.48 108.72 L 172.13 111.65 L 175.70 114.67 L 179.24 117.74 L 182.78 120.80 L 186.37 123.79 L 190.07 126.67 L 193.90 129.35 L 197.89 131.80 L 202.03 133.97 L 206.31 135.87 L 210.69 137.52 L 215.15 138.94 L 219.66 140.19 L 224.21 141.27 L 228.79 142.23 L 229.81 142.43" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.01 150.86 L 269.24 150.59 L 272.45 150.31 L 275.62 150.01 L 278.75 149.71 L 281.85 149.38 L 284.91 149.04 L 287.93 148.67 L 290.90 148.28 L 293.82 147.86 L 296.69 147.40 L 299.51 146.90 L 302.29 146.34 L 305.03 145.72 L 307.74 145.03 L 310.46 144.28 L 313.22 143.47 L 316.05 142.60 L 319.01 141.71 L 322.12 140.81 L 325.41 139.91 L 328.91 139.03 L 332.62 138.18 L 336.55 137.38 L 340.70 136.65 L 345.06 135.99 L 349.63 135.40 L 354.40 134.91 L 359.34 134.52 L 364.45 134.23 L 369.71 134.04 L 375.09 133.96 L 380.58 133.99 L 386.16 134.13 L 391.79 134.37 L 397.47 134.72 L 403.16 135.15 L 408.84 135.67 L 414.48 136.27 L 420.07 136.94 L 425.56 137.66 L 430.95 138.42 L 436.19 139.21 L 441.28 140.02 L 446.18 140.82 L 450.87 141.62 L 455.33 142.40 L 459.56 143.13 L 463.53 143.83 L 467.24 144.48 L 470.69 145.07 L 473.92 145.60 L 476.93 146.09 L 479.78 146.53 L 482.52 146.94 L 485.19 147.31 L 487.85 147.66 L 490.52 148.00 L 493.22 148.32 L 495.97 148.63 L 498.77 148.93 L 501.63 149.22 L 504.54 149.51 L 507.50 149.78 L 510.50 150.05 L 513.56 150.31 L 516.65 150.57 L 519.78 150.82 L 522.94 151.06 L 525.78 151.27" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.06 119.76 L 18.49 118.25 L 22.87 116.60 L 27.20 114.82 L 31.47 112.89 L 35.67 110.85 L 39.83 108.69 L 43.94 106.46 L 48.03 104.17 L 52.10 101.87 L 56.17 99.57 L 60.27 97.30 L 64.40 95.11 L 68.58 93.00 L 72.82 91.01 L 77.11 89.16 L 81.47 87.45 L 85.89 85.92 L 90.38 84.58 L 94.91 83.43 L 99.50 82.49 L 104.12 81.76 L 108.77 81.26 L 113.44 80.98 L 118.12 80.93 L 122.80 81.11 L 127.46 81.51 L 132.10 82.14 L 136.70 82.99 L 141.26 84.05 L 145.76 85.31 L 150.21 86.77 L 154.60 88.40 L 158.92 90.19 L 163.18 92.12 L 167.39 94.18 L 171.54 96.34 L 175.65 98.58 L 179.73 100.86 L 183.80 103.17 L 187.88 105.47 L 191.98 107.73 L 196.11 109.92 L 200.30 112.02 L 204.54 114.00 L 208.84 115.84 L 213.19 117.55 L 217.60 119.12 L 222.06 120.55 L 226.55 121.86 L 229.57 122.66" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.04 138.21 L 269.33 137.91 L 272.59 137.60 L 275.83 137.27 L 279.05 136.92 L 282.25 136.56 L 285.43 136.17 L 288.59 135.75 L 291.73 135.31 L 294.86 134.85 L 297.98 134.34 L 301.10 133.81 L 304.23 133.24 L 307.38 132.64 L 310.57 132.01 L 313.81 131.35 L 317.13 130.68 L 320.54 129.99 L 324.06 129.31 L 327.70 128.63 L 331.47 127.98 L 335.39 127.35 L 339.45 126.75 L 343.66 126.21 L 348.02 125.72 L 352.51 125.29 L 357.15 124.92 L 361.91 124.63 L 366.79 124.41 L 371.77 124.27 L 376.85 124.21 L 381.99 124.23 L 387.20 124.33 L 392.45 124.50 L 397.73 124.75 L 403.01 125.07 L 408.29 125.45 L 413.53 125.89 L 418.73 126.38 L 423.86 126.91 L 428.90 127.48 L 433.85 128.07 L 438.68 128.68 L 443.38 129.30 L 447.93 129.92 L 452.33 130.53 L 456.58 131.13 L 460.66 131.71 L 464.57 132.26 L 468.33 132.79 L 471.95 133.29 L 475.43 133.76 L 478.79 134.20 L 482.07 134.62 L 485.27 135.02 L 488.42 135.39 L 491.54 135.75 L 494.65 136.09 L 497.74 136.42 L 500.85 136.73 L 503.96 137.04 L 507.09 137.33 L 510.25 137.61 L 513.42 137.89 L 516.61 138.15 L 519.83 138.41 L 523.07 138.66 L 525.96 138.88" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.35 101.38 L 18.80 99.93 L 23.22 98.41 L 27.62 96.81 L 31.99 95.14 L 36.35 93.42 L 40.68 91.66 L 45.01 89.88 L 49.33 88.08 L 53.66 86.30 L 58.00 84.55 L 62.36 82.85 L 66.74 81.21 L 71.16 79.66 L 75.61 78.21 L 80.09 76.88 L 84.61 75.67 L 89.17 74.60 L 93.76 73.67 L 98.37 72.91 L 103.02 72.31 L 107.68 71.88 L 112.35 71.62 L 117.03 71.54 L 121.71 71.64 L 126.38 71.91 L 131.04 72.36 L 135.68 72.98 L 140.29 73.76 L 144.87 74.69 L 149.43 75.78 L 153.94 77.00 L 158.43 78.35 L 162.87 79.81 L 167.28 81.37 L 171.67 83.01 L 176.02 84.72 L 180.36 86.47 L 184.69 88.26 L 189.01 90.05 L 193.34 91.83 L 197.68 93.59 L 202.03 95.31 L 206.41 96.97 L 210.81 98.56 L 215.23 100.08 L 219.69 101.51 L 224.17 102.86 L 228.67 104.13 L 229.68 104.40" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.37 125.66 L 269.72 125.35 L 273.07 125.03 L 276.41 124.69 L 279.74 124.34 L 283.06 123.97 L 286.39 123.58 L 289.71 123.17 L 293.03 122.75 L 296.36 122.30 L 299.70 121.83 L 303.07 121.35 L 306.47 120.85 L 309.90 120.33 L 313.38 119.81 L 316.92 119.27 L 320.53 118.73 L 324.22 118.20 L 327.99 117.67 L 331.85 117.16 L 335.81 116.67 L 339.87 116.21 L 344.04 115.78 L 348.31 115.39 L 352.67 115.05 L 357.14 114.75 L 361.70 114.50 L 366.34 114.31 L 371.07 114.18 L 375.86 114.10 L 380.70 114.08 L 385.60 114.12 L 390.53 114.22 L 395.48 114.38 L 400.45 114.58 L 405.41 114.84 L 410.35 115.15 L 415.27 115.49 L 420.14 115.87 L 424.96 116.29 L 429.71 116.73 L 434.38 117.19 L 438.97 117.66 L 443.47 118.15 L 447.86 118.63 L 452.14 119.12 L 456.32 119.60 L 460.38 120.08 L 464.34 120.54 L 468.19 120.99 L 471.94 121.42 L 475.61 121.84 L 479.20 122.24 L 482.71 122.62 L 486.17 122.99 L 489.58 123.35 L 492.96 123.69 L 496.31 124.02 L 499.64 124.34 L 502.96 124.64 L 506.27 124.94 L 509.58 125.22 L 512.90 125.50 L 516.22 125.77 L 519.54 126.03 L 522.88 126.28 L 525.85 126.50" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.38 84.53 L 18.89 83.25 L 23.38 81.94 L 27.86 80.58 L 32.33 79.20 L 36.79 77.79 L 41.25 76.37 L 45.71 74.95 L 50.17 73.54 L 54.64 72.15 L 59.12 70.80 L 63.62 69.50 L 68.13 68.26 L 72.66 67.09 L 77.21 66.01 L 81.79 65.02 L 86.38 64.13 L 91.00 63.35 L 95.63 62.69 L 100.28 62.16 L 104.94 61.75 L 109.61 61.47 L 114.29 61.33 L 118.97 61.33 L 123.65 61.46 L 128.32 61.72 L 132.98 62.12 L 137.63 62.65 L 142.27 63.30 L 146.88 64.07 L 151.48 64.95 L 156.06 65.94 L 160.61 67.01 L 165.14 68.18 L 169.66 69.41 L 174.15 70.71 L 178.64 72.05 L 183.11 73.44 L 187.57 74.84 L 192.03 76.27 L 196.49 77.69 L 200.95 79.09 L 205.42 80.48 L 209.90 81.84 L 214.39 83.16 L 218.89 84.44 L 223.41 85.66 L 227.94 86.84 L 229.96 87.34" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.11 113.24 L 269.55 112.94 L 272.98 112.63 L 276.42 112.31 L 279.85 111.97 L 283.29 111.63 L 286.74 111.27 L 290.19 110.90 L 293.66 110.51 L 297.14 110.12 L 300.65 109.71 L 304.18 109.30 L 307.74 108.88 L 311.34 108.45 L 314.99 108.02 L 318.68 107.59 L 322.43 107.16 L 326.24 106.74 L 330.11 106.33 L 334.05 105.93 L 338.06 105.56 L 342.15 105.21 L 346.31 104.88 L 350.54 104.58 L 354.84 104.32 L 359.21 104.10 L 363.65 103.91 L 368.14 103.77 L 372.69 103.67 L 377.29 103.61 L 381.93 103.60 L 386.60 103.63 L 391.29 103.70 L 396.00 103.81 L 400.71 103.97 L 405.42 104.16 L 410.12 104.39 L 414.79 104.65 L 419.44 104.94 L 424.04 105.26 L 428.60 105.60 L 433.10 105.95 L 437.54 106.32 L 441.92 106.71 L 446.22 107.09 L 450.45 107.49 L 454.61 107.88 L 458.68 108.27 L 462.69 108.66 L 466.61 109.04 L 470.47 109.42 L 474.26 109.79 L 477.99 110.15 L 481.66 110.50 L 485.29 110.83 L 488.87 111.16 L 492.42 111.48 L 495.93 111.79 L 499.43 112.09 L 502.90 112.38 L 506.36 112.67 L 509.80 112.94 L 513.24 113.21 L 516.67 113.47 L 520.11 113.72 L 523.54 113.97 L 525.83 114.13" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.03 68.61 L 18.59 67.53 L 23.13 66.42 L 27.68 65.29 L 32.21 64.15 L 36.75 63.00 L 41.29 61.86 L 45.83 60.73 L 50.38 59.61 L 54.93 58.52 L 59.49 57.47 L 64.06 56.46 L 68.64 55.50 L 73.23 54.60 L 77.84 53.77 L 82.45 53.01 L 87.09 52.34 L 91.73 51.75 L 96.38 51.26 L 101.05 50.86 L 105.72 50.56 L 110.39 50.37 L 115.07 50.28 L 119.75 50.29 L 124.43 50.41 L 129.10 50.63 L 133.77 50.95 L 138.43 51.38 L 143.08 51.90 L 147.72 52.51 L 152.35 53.20 L 156.97 53.98 L 161.57 54.83 L 166.16 55.74 L 170.74 56.71 L 175.30 57.74 L 179.86 58.80 L 184.41 59.90 L 188.95 61.02 L 193.49 62.16 L 198.03 63.30 L 202.57 64.45 L 207.11 65.58 L 211.65 66.71 L 216.20 67.81 L 220.75 68.89 L 225.31 69.95 L 229.88 70.97 L 229.88 70.97" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.30 100.81 L 269.81 100.53 L 273.32 100.24 L 276.84 99.94 L 280.36 99.64 L 283.89 99.32 L 287.44 99.00 L 290.99 98.67 L 294.57 98.33 L 298.16 97.99 L 301.77 97.64 L 305.41 97.29 L 309.08 96.94 L 312.79 96.59 L 316.53 96.23 L 320.31 95.88 L 324.13 95.54 L 328.00 95.21 L 331.92 94.88 L 335.90 94.58 L 339.92 94.28 L 343.99 94.01 L 348.12 93.76 L 352.30 93.53 L 356.54 93.33 L 360.82 93.16 L 365.14 93.02 L 369.51 92.91 L 373.92 92.83 L 378.36 92.78 L 382.82 92.77 L 387.31 92.79 L 391.82 92.85 L 396.33 92.93 L 400.85 93.05 L 405.36 93.20 L 409.87 93.37 L 414.36 93.57 L 418.82 93.79 L 423.26 94.03 L 427.67 94.30 L 432.03 94.57 L 436.36 94.87 L 440.63 95.17 L 444.86 95.48 L 449.03 95.80 L 453.15 96.12 L 457.22 96.45 L 461.23 96.77 L 465.19 97.10 L 469.09 97.42 L 472.95 97.74 L 476.76 98.05 L 480.52 98.36 L 484.25 98.66 L 487.93 98.96 L 491.59 99.25 L 495.22 99.53 L 498.82 99.81 L 502.40 100.08 L 505.96 100.35 L 509.51 100.61 L 513.05 100.86 L 516.57 101.10 L 520.09 101.34 L 523.61 101.58 L 525.95 101.73" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.23 53.02 L 18.82 52.10 L 23.41 51.17 L 27.99 50.23 L 32.58 49.29 L 37.16 48.36 L 41.75 47.44 L 46.34 46.53 L 50.94 45.64 L 55.54 44.78 L 59.63 44.04" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 173.86 44.02 L 178.47 44.85 L 183.07 45.72 L 187.66 46.61 L 192.25 47.52 L 196.84 48.44 L 201.43 49.38 L 206.01 50.31 L 210.60 51.25 L 215.18 52.18 L 219.77 53.10 L 224.36 54.00 L 228.96 54.89 L 229.98 55.09" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.09 88.40 L 269.66 88.14 L 273.24 87.88 L 276.82 87.61 L 280.41 87.34 L 284.01 87.06 L 287.62 86.77 L 291.25 86.49 L 294.90 86.19 L 298.56 85.90 L 302.24 85.61 L 305.95 85.31 L 309.68 85.01 L 313.44 84.72 L 317.23 84.43 L 321.06 84.15 L 324.91 83.87 L 328.81 83.60 L 332.73 83.34 L 336.70 83.09 L 340.71 82.86 L 344.75 82.64 L 348.84 82.44 L 352.96 82.26 L 357.12 82.10 L 361.31 81.96 L 365.53 81.85 L 369.79 81.76 L 374.07 81.69 L 378.38 81.65 L 382.71 81.63 L 387.05 81.64 L 391.40 81.68 L 395.77 81.74 L 400.13 81.82 L 404.50 81.93 L 408.85 82.06 L 413.20 82.21 L 417.53 82.38 L 421.84 82.56 L 426.13 82.77 L 430.39 82.98 L 434.62 83.21 L 438.82 83.46 L 442.99 83.71 L 447.11 83.96 L 451.20 84.23 L 455.25 84.49 L 459.26 84.77 L 463.23 85.04 L 467.16 85.31 L 471.05 85.59 L 474.90 85.86 L 478.72 86.13 L 482.51 86.39 L 486.27 86.66 L 490.00 86.92 L 493.70 87.18 L 497.39 87.43 L 501.05 87.68 L 504.69 87.92 L 508.31 88.16 L 511.92 88.40 L 515.52 88.63 L 519.11 88.85 L 522.69 89.08 L 525.87 89.27" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.24 75.91 L 269.85 75.68 L 273.48 75.44 L 277.11 75.20 L 280.75 74.96 L 284.40 74.71 L 288.07 74.47 L 291.75 74.22 L 295.44 73.97 L 299.15 73.71 L 302.88 73.46 L 306.63 73.21 L 310.40 72.96 L 314.20 72.72 L 318.01 72.48 L 321.86 72.25 L 325.73 72.02 L 329.63 71.80 L 333.55 71.59 L 337.51 71.39 L 341.49 71.20 L 345.50 71.03 L 349.54 70.86 L 353.61 70.72 L 357.71 70.59 L 361.83 70.48 L 365.97 70.39 L 370.14 70.31 L 374.33 70.26 L 378.53 70.22 L 382.75 70.21 L 386.98 70.21 L 391.21 70.23 L 395.46 70.28 L 399.70 70.34 L 403.95 70.42 L 408.19 70.52 L 412.42 70.63 L 416.64 70.76 L 420.85 70.91 L 425.04 71.07 L 429.22 71.24 L 433.37 71.42 L 437.50 71.62 L 441.60 71.82 L 445.68 72.03 L 449.73 72.24 L 453.75 72.46 L 457.74 72.69 L 461.70 72.92 L 465.63 73.15 L 469.53 73.38 L 473.41 73.62 L 477.26 73.85 L 481.08 74.08 L 484.88 74.32 L 488.65 74.55 L 492.40 74.78 L 496.13 75.00 L 499.85 75.23 L 503.54 75.45 L 507.22 75.67 L 510.89 75.88 L 514.54 76.10 L 518.18 76.31 L 521.82 76.51 L 525.44 76.72 L 525.84 76.74" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.31 63.37 L 269.96 63.16 L 273.63 62.94 L 277.29 62.73 L 280.97 62.52 L 284.66 62.30 L 288.36 62.09 L 292.08 61.87 L 295.80 61.65 L 299.55 61.44 L 303.30 61.22 L 307.08 61.01 L 310.87 60.80 L 314.68 60.60 L 318.51 60.40 L 322.36 60.20 L 326.23 60.01 L 330.12 59.83 L 334.04 59.66 L 337.97 59.50 L 341.93 59.34 L 345.91 59.20 L 349.91 59.07 L 353.93 58.95 L 357.97 58.84 L 362.03 58.75 L 366.11 58.68 L 370.20 58.61 L 374.31 58.57 L 378.43 58.54 L 382.56 58.52 L 386.70 58.52 L 390.84 58.53 L 394.99 58.57 L 399.14 58.61 L 403.29 58.67 L 407.44 58.75 L 411.58 58.84 L 415.72 58.94 L 419.85 59.05 L 423.96 59.18 L 428.06 59.31 L 432.15 59.46 L 436.22 59.62 L 440.27 59.78 L 444.30 59.95 L 448.31 60.13 L 452.30 60.31 L 456.27 60.50 L 460.22 60.69 L 464.14 60.89 L 468.04 61.08 L 471.92 61.28 L 475.78 61.49 L 479.62 61.69 L 483.44 61.89 L 487.24 62.09 L 491.02 62.30 L 494.78 62.50 L 498.53 62.70 L 502.26 62.90 L 505.98 63.10 L 509.69 63.29 L 513.38 63.49 L 517.06 63.68 L 520.74 63.87 L 524.40 64.06 L 525.62 64.12" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.31 50.75 L 269.99 50.56 L 273.68 50.37 L 277.37 50.18 L 281.08 49.99 L 284.79 49.80 L 288.52 49.62 L 292.25 49.43 L 296.00 49.24 L 299.76 49.06 L 303.53 48.87 L 307.32 48.69 L 311.12 48.52 L 314.94 48.34 L 318.77 48.17 L 322.62 48.01 L 326.49 47.85 L 330.37 47.70 L 334.27 47.56 L 338.18 47.42 L 342.11 47.29 L 346.06 47.18 L 350.02 47.07 L 354.00 46.97 L 358.00 46.88 L 362.00 46.80 L 366.02 46.74 L 370.06 46.69 L 374.10 46.65 L 378.15 46.62 L 382.21 46.60 L 386.28 46.60 L 390.35 46.61 L 394.43 46.63 L 398.50 46.66 L 402.58 46.71 L 406.65 46.77 L 410.72 46.84 L 414.79 46.92 L 418.85 47.01 L 422.90 47.11 L 426.94 47.22 L 430.97 47.33 L 434.99 47.46 L 439.00 47.59 L 442.99 47.73 L 446.96 47.88 L 450.92 48.03 L 454.87 48.19 L 458.80 48.35 L 462.71 48.52 L 466.60 48.68 L 470.48 48.86 L 474.34 49.03 L 478.19 49.20 L 482.01 49.38 L 485.83 49.56 L 489.62 49.74 L 493.41 49.91 L 497.18 50.09 L 500.93 50.27 L 504.68 50.45 L 508.41 50.62 L 512.13 50.80 L 515.84 50.97 L 519.54 51.15 L 523.24 51.32 L 525.69 51.43" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 174.00 160.00 L 174.15 158.00 L 174.22 156.00 L 174.23 153.99 L 174.17 151.99 L 174.03 149.99 L 173.83 147.99 L 173.56 146.01 L 173.22 144.03 L 172.81 142.07 L 172.33 140.12 L 171.78 138.19 L 171.17 136.29 L 170.49 134.40 L 169.75 132.54 L 168.94 130.70 L 168.06 128.90 L 167.13 127.13 L 166.13 125.39 L 165.08 123.68 L 163.96 122.02 L 162.79 120.39 L 161.56 118.81 L 160.28 117.27 L 158.94 115.77 L 157.55 114.32 L 156.11 112.93 L 154.63 111.58 L 153.10 110.29 L 151.52 109.05 L 149.90 107.86 L 148.25 106.74 L 146.55 105.67 L 144.82 104.66 L 143.05 103.71 L 141.25 102.83 L 139.42 102.01 L 137.57 101.25 L 135.68 100.56 L 133.78 99.93 L 131.85 99.37 L 129.91 98.88 L 127.95 98.46 L 125.98 98.10 L 123.99 97.82 L 122.00 97.60 L 120.00 97.45 L 118.00 97.38 L 115.99 97.37 L 113.99 97.43 L 111.99 97.57 L 109.99 97.77 L 108.01 98.04 L 106.03 98.38 L 104.07 98.79 L 102.12 99.27 L 100.19 99.82 L 98.29 100.43 L 96.40 101.11 L 94.54 101.85 L 92.70 102.66 L 90.90 103.54 L 89.13 104.47 L 87.39 105.47 L 85.68 106.52 L 84.02 107.64 L 82.39 108.81 L 80.81 110.04 L 79.27 111.32 L 77.77 112.66 L 76.32 114.05 L 74.93 115.49 L 73.58 116.97 L 72.29 118.50 L 71.05 120.08 L 69.86 121.70 L 68.74 123.35 L 67.67 125.05 L 66.66 126.78 L 65.71 128.55 L 64.83 130.35 L 64.01 132.18 L 63.25 134.03 L 62.56 135.92 L 61.93 137.82 L 61.37 139.75 L 60.88 141.69 L 60.46 143.65 L 60.10 145.62 L 59.82 147.61 L 59.60 149.60 L 59.45 151.60 L 59.38 153.60 L 59.37 155.61 L 59.43 157.61 L 59.57 159.61 L 59.77 161.61 L 60.04 163.59 L 60.38 165.57 L 60.79 167.53 L 61.27 169.48 L 61.82 171.41 L 62.43 173.31 L 63.11 175.20 L 63.85 177.06 L 64.66 178.90 L 65.54 180.70 L 66.47 182.47 L 67.47 184.21 L 68.52 185.92 L 69.64 187.58 L 70.81 189.21 L 72.04 190.79 L 73.32 192.33 L 74.66 193.83 L 76.05 195.28 L 77.49 196.67 L 78.97 198.02 L 80.50 199.31 L 82.08 200.55 L 83.70 201.74 L 85.35 202.86 L 87.05 203.93 L 88.78 204.94 L 90.55 205.89 L 92.35 206.77 L 94.18 207.59 L 96.03 208.35 L 97.92 209.04 L 99.82 209.67 L 101.75 210.23 L 103.69 210.72 L 105.65 211.14 L 107.62 211.50 L 109.61 211.78 L 111.60 212.00 L 113.60 212.15 L 115.60 212.22 L 117.61 212.23 L 119.61 212.17 L 121.61 212.03 L 123.61 211.83 L 125.59 211.56 L 127.57 211.22 L 129.53 210.81 L 131.48 210.33 L 133.41 209.78 L 135.31 209.17 L 137.20 208.49 L 139.06 207.75 L 140.90 206.94 L 142.70 206.06 L 144.47 205.13 L 146.21 204.13 L 147.92 203.08 L 149.58 201.96 L 151.21 200.79 L 152.79 199.56 L 154.33 198.28 L 155.83 196.94 L 157.28 195.55 L 158.67 194.11 L 160.02 192.63 L 161.31 191.10 L 162.55 189.52 L 163.74 187.90 L 164.86 186.25 L 165.93 184.55 L 166.94 182.82 L 167.89 181.05 L 168.77 179.25 L 169.59 177.42 L 170.35 175.57 L 171.04 173.68 L 171.67 171.78 L 172.23 169.85 L 172.72 167.91 L 173.14 165.95 L 173.50 163.98 L 173.78 161.99 L 174.00 160.00 Z" fill="#3b1a2e" stroke="#f472b6" stroke-width="2.2"/>
+  <path d="M 174.00 160.00 L 173.80 155.47 L 173.21 150.97 L 172.23 146.54 L 170.86 142.21 L 169.13 138.02 L 167.03 134.00 L 164.60 130.17 L 161.83 126.58 L 158.77 123.23 L 155.42 120.17 L 151.83 117.40 L 148.00 114.97 L 143.98 112.87 L 139.79 111.14 L 135.46 109.77 L 131.03 108.79 L 126.53 108.20 L 122.00 108.00 L 117.47 108.20 L 112.97 108.79 L 108.54 109.77 L 104.21 111.14 L 100.02 112.87 L 96.00 114.97 L 92.17 117.40 L 88.58 120.17 L 85.23 123.23 L 82.17 126.58 L 79.40 130.17 L 76.97 134.00 L 74.87 138.02 L 73.14 142.21 L 71.77 146.54 L 70.79 150.97 L 70.20 155.47 L 70.00 160.00 L 70.20 164.53 L 70.79 169.03 L 71.77 173.46 L 73.14 177.79 L 74.87 181.98 L 76.97 186.00 L 79.40 189.83 L 82.17 193.42 L 85.23 196.77 L 88.58 199.83 L 92.17 202.60 L 96.00 205.03 L 100.02 207.13 L 104.21 208.86 L 108.54 210.23 L 112.97 211.21 L 117.47 211.80 L 122.00 212.00 L 126.53 211.80 L 131.03 211.21 L 135.46 210.23 L 139.79 208.86 L 143.98 207.13 L 148.00 205.03 L 151.83 202.60 L 155.42 199.83 L 158.77 196.77 L 161.83 193.42 L 164.60 189.83 L 167.03 186.00 L 169.13 181.98 L 170.86 177.79 L 172.23 173.46 L 173.21 169.03 L 173.80 164.53 L 174.00 160.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+  <path d="M 480.00 160.00 L 479.94 159.99 L 479.76 159.95 L 479.47 159.90 L 479.06 159.82 L 478.54 159.71 L 477.91 159.58 L 477.17 159.42 L 476.32 159.24 L 475.37 159.03 L 474.33 158.80 L 473.18 158.55 L 471.95 158.27 L 470.62 157.97 L 469.20 157.65 L 467.70 157.30 L 466.11 156.94 L 464.45 156.56 L 462.71 156.17 L 460.89 155.76 L 459.01 155.33 L 457.06 154.89 L 455.05 154.45 L 452.97 153.99 L 450.84 153.52 L 448.66 153.05 L 446.42 152.58 L 444.13 152.10 L 441.80 151.63 L 439.43 151.15 L 437.01 150.68 L 434.56 150.21 L 432.08 149.75 L 429.57 149.30 L 427.02 148.85 L 424.46 148.42 L 421.87 147.99 L 419.26 147.59 L 416.63 147.19 L 413.99 146.82 L 411.34 146.46 L 408.68 146.12 L 406.01 145.80 L 403.34 145.50 L 400.67 145.22 L 398.00 144.97 L 395.34 144.74 L 392.68 144.53 L 390.03 144.35 L 387.39 144.19 L 384.77 144.07 L 382.16 143.96 L 379.57 143.89 L 377.01 143.84 L 374.47 143.82 L 371.95 143.83 L 369.46 143.86 L 367.00 143.93 L 364.58 144.02 L 362.19 144.13 L 359.83 144.28 L 357.52 144.45 L 355.25 144.65 L 353.02 144.87 L 350.83 145.12 L 348.70 145.39 L 346.61 145.69 L 344.57 146.01 L 342.59 146.36 L 340.66 146.72 L 338.79 147.11 L 336.97 147.51 L 335.22 147.94 L 333.53 148.38 L 331.90 148.84 L 330.33 149.31 L 328.84 149.80 L 327.41 150.30 L 326.04 150.81 L 324.75 151.33 L 323.53 151.86 L 322.39 152.40 L 321.32 152.94 L 320.32 153.49 L 319.40 154.05 L 318.56 154.60 L 317.80 155.15 L 317.12 155.71 L 316.52 156.25 L 315.99 156.80 L 315.56 157.34 L 315.20 157.87 L 314.93 158.40 L 314.74 158.91 L 314.64 159.42 L 314.63 159.91 L 314.70 160.38 L 314.85 160.84 L 315.10 161.29 L 315.43 161.72 L 315.85 162.12 L 316.35 162.51 L 316.94 162.88 L 317.63 163.22 L 318.39 163.55 L 319.25 163.85 L 320.20 164.12 L 321.23 164.37 L 322.35 164.59 L 323.55 164.79 L 324.84 164.96 L 326.22 165.10 L 327.68 165.22 L 329.23 165.31 L 330.86 165.37 L 332.58 165.40 L 334.37 165.41 L 336.25 165.39 L 338.21 165.35 L 340.24 165.28 L 342.35 165.18 L 344.54 165.06 L 346.80 164.92 L 349.13 164.75 L 351.54 164.57 L 354.01 164.36 L 356.55 164.14 L 359.15 163.90 L 361.81 163.64 L 364.53 163.37 L 367.31 163.09 L 370.14 162.80 L 373.02 162.50 L 375.94 162.20 L 378.91 161.89 L 381.92 161.58 L 384.96 161.27 L 388.03 160.96 L 391.13 160.65 L 394.25 160.35 L 397.39 160.06 L 400.54 159.77 L 403.70 159.50 L 406.86 159.24 L 410.02 159.00 L 413.18 158.77 L 416.32 158.56 L 419.44 158.37 L 422.54 158.20 L 425.60 158.05 L 428.64 157.92 L 431.63 157.81 L 434.57 157.73 L 437.47 157.67 L 440.30 157.62 L 443.07 157.61 L 445.77 157.61 L 448.40 157.63 L 450.95 157.67 L 453.42 157.73 L 455.80 157.81 L 458.08 157.91 L 460.27 158.01 L 462.36 158.13 L 464.34 158.26 L 466.21 158.40 L 467.97 158.54 L 469.62 158.69 L 471.15 158.84 L 472.57 158.99 L 473.86 159.13 L 475.03 159.28 L 476.08 159.41 L 477.00 159.54 L 477.80 159.65 L 478.48 159.75 L 479.03 159.84 L 479.45 159.91 L 479.76 159.96 L 479.94 159.99 L 480.00 160.00 Z" fill="#3b1a2e" stroke="#f472b6" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="174.00" cy="160.00" r="3.4" fill="#fbbf24"/>
+  <text x="168.0" y="175.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="end">1</text>
+  <circle cx="70.00" cy="160.00" r="3.4" fill="#fbbf24"/>
+  <text x="77.0" y="175.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">−1</text>
+  <circle cx="116.80" cy="154.80" r="2.8" fill="#e2e8f0"/>
+  <text x="122.8" y="149.8" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">c</text>
+  <circle cx="480.00" cy="160.00" r="3.4" fill="#fbbf24"/>
+  <text x="487.0" y="157.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">2</text>
+  <path d="M 236.00 160.00 L 251.00 160.00" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 260.00 160.00 L 251.00 163.78 L 251.00 156.22 Z" fill="#e2e8f0"/>
+  <text x="122.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">plane of z</text>
+  <text x="396.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">plane of w = z + 1/z</text>
+  <text x="122.0" y="293.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">the circle through 1</text>
+  <text x="396.0" y="293.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">the wing</text>
+  <text x="270.0" y="312.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">The lines of the flow leave the edge smoothly: whirl γ = 0.2</text>
+</svg>
+</div>
+
+The flow around the wing comes from a flow around the circle $\lvert\zeta\rvert = R$, where $\zeta = z - c$. Its complex potential is
+
+$$F = \zeta + \frac{R^2}\zeta + i\gamma\operatorname{Log}\zeta$$
+
+The air moves along the curves on which $\operatorname{Im}F$ is constant. On the circle $\frac{R^2}\zeta = \bar\zeta$, so $\operatorname{Im}F = \gamma\ln R$: the circle is a line of the flow, for every strength $\gamma$ of the whirl around it (`IntroConformal.flow_line`). The map $J$ carries this flow to the wing. But $J'(1) = 0$, so at the edge the air would have an infinite speed, unless the flow around the circle has the speed $0$ at the point $1$. This happens for exactly one whirl (`IntroConformal.edge_rule`): $\gamma = 2\operatorname{Im}c$. **Kutta's rule** says that the air chooses this whirl. The wing has a lift because its whirl is not zero.
+
+> 💡 **Worked example**: the circle of the figure has $c = -0.1 + 0.1i$ and $R = \lvert1 - c\rvert = \sqrt{1.22} \approx 1.105$, so $\gamma = 0.2$ (`IntroConformal.wing_numbers`). **Sanity check**: for a real $c$ the wing is symmetric, and $\gamma = 0$: no whirl and no lift.
+
+### C. The Field at an Edge
+A long charged ribbon has the section from $-2$ to $2$. Outside it the potential is $\ln\lvert z\rvert$, where $w = J(z)$; it is zero on the ribbon, because there $\lvert z\rvert = 1$. The strength of the field at $w$ is (`IntroConformal.ribbon_field`)
+
+$$\left\lvert\frac{d\operatorname{Log}z}{dw}\right\rvert = \frac1{\left\lvert z - \frac1z\right\rvert} = \frac1{\sqrt{\lvert w^2 - 4\rvert}}$$
+
+It grows without bound at the two edges: a charged body loses its charge at sharp points. **Sanity check**: far away the strength is about $\frac1{\lvert w\rvert}$, the field of a thin wire.
+
+---
+
+## 🔢 4. Counting Zeros
+### A. The Argument Principle
+**Theorem.** Let $f$ be holomorphic near the closed disc $\lvert z - c\rvert \le R$ and not zero on its rim. The number of the zeros in the disc, each counted with its order, is (`IntroConformal.zeros_integral`)
+
+$$N(f) = \frac1{2\pi i}\oint_{\lvert z - c\rvert = R}\frac{f'(z)}{f(z)}\,dz$$
+
+*Proof.* There are finitely many zeros $a_k$, with the orders $n_k$, and $f(z) = h(z)\prod(z - a_k)^{n_k}$ with $h$ without zeros. Hence $\frac{f'}f = \sum\frac{n_k}{z - a_k} + \frac{h'}h$. The last term has the integral $0$, and each of the others has $2\pi i\,n_k$. ∎
+
+> 💡 **Intuition**: $\frac{f'}f\,dz$ is the change of $\operatorname{Log}f$. After one trip around the rim $\lvert f\rvert$ has its old value, and the angle of $f$ has grown by $2\pi$ for every zero inside.
+
+The same integral with poles, along any closed path, is in [lesson](residues_contours.html), §4.B.
+
+### B. Rouché's Theorem
+**Theorem (Rouché).** Let $f$ and $g$ be holomorphic near the closed disc, and on its rim let
+
+$$\lvert f(z) - g(z)\rvert < \lvert g(z)\rvert$$
+
+Then $f$ and $g$ have the same number of zeros in the disc (`IntroConformal.rouche`).
+
+*Proof.* On the rim $q = \frac fg$ satisfies $\lvert q - 1\rvert < 1$, so its values stay in the right half-plane, where $\operatorname{Log}$ is holomorphic. Hence $\frac{f'}f - \frac{g'}g = \frac{q'}q$ has the primitive $\operatorname{Log}q$, its integral over the rim is $0$, and $N(f) = N(g)$ by part A. ∎
+
+> 💡 **Intuition**: someone walks a dog around a tree, and the leash is always shorter than the distance from the walker to the tree. The dog goes around the tree as many times as the walker.
+
+> 💡 **Worked example**: $z^5 + 3z + 1$. For $\lvert z\rvert = 1$ we have $\lvert z^5 + 1\rvert \le 2 < 3 = \lvert3z\rvert$, so the unit disc contains one zero, as for $3z$. For $\lvert z\rvert = 2$ we have $\lvert3z + 1\rvert \le 7 < 32 = \lvert z^5\rvert$, so all five zeros satisfy $\lvert z\rvert < 2$, as for $z^5$ (`IntroConformal.quintic_zeros`). **Sanity check**: the values at $-0.34$ and $-0.33$ are about $-0.025$ and $0.006$, so the small zero is real and lies between them.
+
+---
+
+## 🌍 5. Riemann's Mapping Theorem
+### A. One Region for All
+A region is **simply connected** if it is connected and has no holes: every closed path in it can be shrunk to a point.
+
+**Theorem (Riemann).** Let $U$ be an open simply connected set that is not empty and not the whole plane, and let $a \in U$. There is exactly one conformal bijection $f$ of $U$ onto the unit disc with
+
+$$f(a) = 0, \qquad f'(a) > 0$$
+
+Three parts of this statement have a short proof.
+* *Only one.* If $f$ and $g$ are two such maps, $g\circ f^{-1}$ is a conformal bijection of the disc that keeps $0$, so $g = e^{i\alpha}f$. The positive derivatives give $e^{i\alpha} = 1$ (`IntroConformal.riemann_unique`).
+* *Not the whole plane.* A holomorphic function from the plane into the disc is bounded, so by Liouville's theorem it is constant (`IntroConformal.plane_excluded`).
+* *No holes.* The disc has none, and a bijection that is continuous in both directions cannot create one.
+
+The existence is the deep part, and we cite it. Among the injective holomorphic maps of $U$ into the disc with $f(a) = 0$ one takes the map with the largest $\lvert f'(a)\rvert$, and shows that it covers the whole disc.
+
+Riemann stated the theorem in his thesis of 1851. His proof used a principle that he named after Dirichlet: the solution of the problem of §6 is the function with the smallest energy. In 1870 Weierstrass showed that a smallest value need not exist, and the first complete proof is Osgood's, from 1900.
+
+So for conformal maps a square, a star and a half-plane are the same region. The theorem gives no formula, but some regions have one.
+
+> 💡 **Worked example**: the strip $0 < \operatorname{Im}z < \pi$. The function $e^z$ takes it onto the upper half-plane, and Cayley's map continues to the disc: $f(z) = \frac{e^z - i}{e^z + i}$ (`IntroConformal.strip_to_disc`). **Sanity check**: $e^{i\pi/2} = i$, so the middle $\frac{i\pi}2$ of the strip goes to the centre.
+
+### B. Up to the Boundary
+**Theorem (Carathéodory).** If the boundary of $U$ is a closed curve without self-intersections, Riemann's map extends to a bijection of the closed region onto the closed disc that is continuous in both directions.
+
+We cite this theorem too. It says that values on the boundary of $U$ can be moved to the unit circle. So the next section, which speaks only of the disc, solves its problem for all such regions.
+
+---
+
+## 🌡️ 6. Dirichlet's Problem
+### A. Poisson's Formula
+The rim of a round plate is kept at a temperature $g$ that does not change in time. What is the steady temperature inside? **Dirichlet's problem** asks for a function $u$ that is continuous on the closed disc, harmonic inside, and equal to $g$ on the rim.
+
+At the centre the answer is the mean of $g$. For another point $w$, move $w$ to the centre with the motion $T_w$: the function $u\circ T_{-w}$ is harmonic again, and its value at $0$ is $u(w)$. The motion also moves the rim, and at the point $\zeta$ it stretches it by the factor (`IntroConformal.kernel_speed`)
+
+$$P(w, \zeta) = \lvert T_w'(\zeta)\rvert = \frac{1 - \lvert w\rvert^2}{\lvert\zeta - w\rvert^2}, \qquad \lvert\zeta\rvert = 1$$
+
+This is **Poisson's kernel**. The mean over the moved rim is a mean over the old rim with the weight $P$, and that is **Poisson's formula** (`IntroConformal.poisson_formula`):
+
+$$u(w) = \frac1{2\pi}\int_0^{2\pi}P(w, e^{i\theta})\,u(e^{i\theta})\,d\theta$$
+
+In polar coordinates, $w = re^{i\varphi}$, the kernel is $\frac{1 - r^2}{1 - 2r\cos(\theta - \varphi) + r^2}$ (`IntroConformal.kernel_polar`).
+
+> 💡 **Intuition**: draw the chord from $\zeta$ through $w$ to its other end $\zeta'$. The weight is the quotient of the two pieces, $\frac{\lvert\zeta' - w\rvert}{\lvert\zeta - w\rvert}$ (`IntroConformal.kernel_chord`). The near part of the rim counts more.
+
+> 💡 **Worked example**: at $w = \frac12$ the nearest point $1$ of the rim has the weight $\frac{3/4}{1/4} = 3$, and the farthest point $-1$ has $\frac{3/4}{9/4} = \frac13$ (`IntroConformal.kernel_values`). **Sanity check**: the point $\frac12$ divides the diameter into pieces of the lengths $\frac12$ and $\frac32$, with the quotients $3$ and $\frac13$.
+
+For a fixed $\zeta$ the points with $P(w, \zeta) = k$ form the circle with the radius $\frac1{k + 1}$ that touches the rim at $\zeta$ (`IntroConformal.kernel_horocycle`). These are the horocycles of the hyperbolic plane ([lesson](poincare_curves.html), §2.B).
+
+### B. Every Temperature of the Rim
+**Theorem.** For every continuous function $g$ on the unit circle Dirichlet's problem has exactly one solution, and the solution is the Poisson integral of $g$ (`IntroConformal.dirichlet`).
+
+*Proof.* The formula shows that there is at most one solution. The integral is harmonic, because the kernel is the real part of $\frac{\zeta + w}{\zeta - w}$, a holomorphic function of $w$ (`IntroConformal.poisson_harmonic`). It remains to show that $u(w) \to g(\zeta_0)$ when $w \to \zeta_0$ (`IntroConformal.poisson_limit`). Let $\varepsilon > 0$. Near $\zeta_0$ the function $g$ changes by less than $\varepsilon$, and farther away $\lvert\zeta - \zeta_0\rvert$ is not small. So there is a number $C$ such that for all $\zeta$ of the rim
+
+$$\lvert g(\zeta) - g(\zeta_0)\rvert \le \varepsilon + C\lvert\zeta - \zeta_0\rvert^2 = \varepsilon + C\left(2 - 2\operatorname{Re}(\bar\zeta_0\zeta)\right)$$
+
+The right side is the real part of a linear function of $\zeta$. So it is harmonic, and Poisson's formula gives it back at $w$: $\lvert u(w) - g(\zeta_0)\rvert \le \varepsilon + C\left(2 - 2\operatorname{Re}(\bar\zeta_0w)\right)$. For $w \to \zeta_0$ this tends to $\varepsilon$. ∎
+
+> ⚠️ **Common confusion**: on the rim one may prescribe the temperature or the flow of heat, but not both. The temperature alone already determines $u$.
+
+### C. Two Half-Circles
+Let the upper half of the rim have the temperature $1$ and the lower half $0$. The map $\frac{1 + w}{1 - w}$ takes the disc onto the right half-plane, and the two half-circles to the two halves of the imaginary axis. There the angle solves the problem: $\frac12 + \frac1\pi\operatorname{Arg}$. For $w = x + iy$ this is (`IntroConformal.half_circles`)
+
+$$u(w) = \frac12 + \frac1\pi\arctan\frac{2y}{1 - x^2 - y^2}$$
+
+The curves of equal temperature are the arcs through $1$ and $-1$ (`IntroConformal.half_circles_levels`): the equidistant curves of the hyperbolic line between these two points.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <path d="M 38.00 162.00 L 38.66 163.57 L 38.81 163.92 L 39.00 164.34 L 39.23 164.85 L 39.51 165.47 L 39.85 166.22 L 40.28 167.14 L 40.81 168.25 L 41.48 169.58 L 42.30 171.19 L 43.34 173.13 L 44.65 175.44 L 46.29 178.18 L 48.37 181.41 L 51.00 185.18 L 54.33 189.53 L 58.54 194.46 L 63.83 199.92 L 70.43 205.81 L 78.53 211.89 L 88.30 217.86 L 99.78 223.27 L 112.82 227.64 L 127.07 230.50 L 142.00 231.49 L 156.93 230.50 L 171.18 227.64 L 184.22 223.27 L 195.70 217.86 L 205.47 211.89 L 213.57 205.81 L 220.17 199.92 L 225.46 194.46 L 229.67 189.53 L 233.00 185.18 L 235.63 181.41 L 237.71 178.18 L 239.35 175.44 L 240.66 173.13 L 241.70 171.19 L 242.52 169.58 L 243.19 168.25 L 243.72 167.14 L 244.15 166.22 L 244.49 165.47 L 244.77 164.85 L 245.00 164.34 L 245.19 163.92 L 245.34 163.57 L 246.00 162.00" fill="none" stroke="#50b4f0" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 398.69 274.71" fill="none" stroke="#50b4f0" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="403.7" y="290.7" fill="#50b4f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1/8</text>
+  <path d="M 38.00 162.00 L 39.21 163.20 L 39.48 163.46 L 39.81 163.77 L 40.21 164.16 L 40.69 164.62 L 41.29 165.19 L 42.02 165.87 L 42.90 166.68 L 43.99 167.66 L 45.31 168.83 L 46.91 170.21 L 48.87 171.84 L 51.25 173.74 L 54.13 175.94 L 57.60 178.45 L 61.79 181.28 L 66.78 184.39 L 72.70 187.73 L 79.65 191.21 L 87.68 194.68 L 96.82 197.97 L 107.01 200.86 L 118.11 203.13 L 129.88 204.58 L 142.00 205.08 L 154.12 204.58 L 165.89 203.13 L 176.99 200.86 L 187.18 197.97 L 196.32 194.68 L 204.35 191.21 L 211.30 187.73 L 217.22 184.39 L 222.21 181.28 L 226.40 178.45 L 229.87 175.94 L 232.75 173.74 L 235.13 171.84 L 237.09 170.21 L 238.69 168.83 L 240.01 167.66 L 241.10 166.68 L 241.98 165.87 L 242.71 165.19 L 243.31 164.62 L 243.79 164.16 L 244.19 163.77 L 244.52 163.46 L 244.79 163.20 L 246.00 162.00" fill="none" stroke="#67aae8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 438.27 248.27" fill="none" stroke="#67aae8" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="447.5" y="261.5" fill="#67aae8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1/4</text>
+  <path d="M 38.00 162.00 L 39.57 162.65 L 39.92 162.79 L 40.34 162.96 L 40.85 163.16 L 41.47 163.41 L 42.23 163.71 L 43.14 164.07 L 44.25 164.50 L 45.59 165.01 L 47.21 165.62 L 49.16 166.34 L 51.49 167.17 L 54.28 168.14 L 57.59 169.25 L 61.51 170.49 L 66.10 171.87 L 71.44 173.37 L 77.59 174.94 L 84.59 176.55 L 92.46 178.13 L 101.16 179.60 L 110.61 180.87 L 120.69 181.85 L 131.23 182.47 L 142.00 182.69 L 152.77 182.47 L 163.31 181.85 L 173.39 180.87 L 182.84 179.60 L 191.54 178.13 L 199.41 176.55 L 206.41 174.94 L 212.56 173.37 L 217.90 171.87 L 222.49 170.49 L 226.41 169.25 L 229.72 168.14 L 232.51 167.17 L 234.84 166.34 L 236.79 165.62 L 238.41 165.01 L 239.75 164.50 L 240.86 164.07 L 241.77 163.71 L 242.53 163.41 L 243.15 163.16 L 243.66 162.96 L 244.08 162.79 L 244.43 162.65 L 246.00 162.00" fill="none" stroke="#7ea1df" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 464.71 208.69" fill="none" stroke="#7ea1df" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="476.7" y="217.7" fill="#7ea1df" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">3/8</text>
+  <path d="M 38.00 162.00 L 39.70 162.00 L 40.07 162.00 L 40.52 162.00 L 41.07 162.00 L 41.74 162.00 L 42.55 162.00 L 43.53 162.00 L 44.72 162.00 L 46.15 162.00 L 47.86 162.00 L 49.92 162.00 L 52.38 162.00 L 55.30 162.00 L 58.75 162.00 L 62.79 162.00 L 67.51 162.00 L 72.94 162.00 L 79.15 162.00 L 86.15 162.00 L 93.94 162.00 L 102.49 162.00 L 111.70 162.00 L 121.47 162.00 L 131.63 162.00 L 142.00 162.00 L 152.37 162.00 L 162.53 162.00 L 172.30 162.00 L 181.51 162.00 L 190.06 162.00 L 197.85 162.00 L 204.85 162.00 L 211.06 162.00 L 216.49 162.00 L 221.21 162.00 L 225.25 162.00 L 228.70 162.00 L 231.62 162.00 L 234.08 162.00 L 236.14 162.00 L 237.85 162.00 L 239.28 162.00 L 240.47 162.00 L 241.45 162.00 L 242.26 162.00 L 242.93 162.00 L 243.48 162.00 L 243.93 162.00 L 244.30 162.00 L 246.00 162.00" fill="none" stroke="#9698d7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 474.00 162.00" fill="none" stroke="#9698d7" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="487.0" y="166.0" fill="#9698d7" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1/2</text>
+  <path d="M 38.00 162.00 L 39.57 161.35 L 39.92 161.21 L 40.34 161.04 L 40.85 160.84 L 41.47 160.59 L 42.23 160.29 L 43.14 159.93 L 44.25 159.50 L 45.59 158.99 L 47.21 158.38 L 49.16 157.66 L 51.49 156.83 L 54.28 155.86 L 57.59 154.75 L 61.51 153.51 L 66.10 152.13 L 71.44 150.63 L 77.59 149.06 L 84.59 147.45 L 92.46 145.87 L 101.16 144.40 L 110.61 143.13 L 120.69 142.15 L 131.23 141.53 L 142.00 141.31 L 152.77 141.53 L 163.31 142.15 L 173.39 143.13 L 182.84 144.40 L 191.54 145.87 L 199.41 147.45 L 206.41 149.06 L 212.56 150.63 L 217.90 152.13 L 222.49 153.51 L 226.41 154.75 L 229.72 155.86 L 232.51 156.83 L 234.84 157.66 L 236.79 158.38 L 238.41 158.99 L 239.75 159.50 L 240.86 159.93 L 241.77 160.29 L 242.53 160.59 L 243.15 160.84 L 243.66 161.04 L 244.08 161.21 L 244.43 161.35 L 246.00 162.00" fill="none" stroke="#ae8ecf" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 464.71 115.31" fill="none" stroke="#ae8ecf" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="476.7" y="114.3" fill="#ae8ecf" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">5/8</text>
+  <path d="M 38.00 162.00 L 39.21 160.80 L 39.48 160.54 L 39.81 160.23 L 40.21 159.84 L 40.69 159.38 L 41.29 158.81 L 42.02 158.13 L 42.90 157.32 L 43.99 156.34 L 45.31 155.17 L 46.91 153.79 L 48.87 152.16 L 51.25 150.26 L 54.13 148.06 L 57.60 145.55 L 61.79 142.72 L 66.78 139.61 L 72.70 136.27 L 79.65 132.79 L 87.68 129.32 L 96.82 126.03 L 107.01 123.14 L 118.11 120.87 L 129.88 119.42 L 142.00 118.92 L 154.12 119.42 L 165.89 120.87 L 176.99 123.14 L 187.18 126.03 L 196.32 129.32 L 204.35 132.79 L 211.30 136.27 L 217.22 139.61 L 222.21 142.72 L 226.40 145.55 L 229.87 148.06 L 232.75 150.26 L 235.13 152.16 L 237.09 153.79 L 238.69 155.17 L 240.01 156.34 L 241.10 157.32 L 241.98 158.13 L 242.71 158.81 L 243.31 159.38 L 243.79 159.84 L 244.19 160.23 L 244.52 160.54 L 244.79 160.80 L 246.00 162.00" fill="none" stroke="#c585c6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 438.27 75.73" fill="none" stroke="#c585c6" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="447.5" y="70.5" fill="#c585c6" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3/4</text>
+  <path d="M 38.00 162.00 L 38.66 160.43 L 38.81 160.08 L 39.00 159.66 L 39.23 159.15 L 39.51 158.53 L 39.85 157.78 L 40.28 156.86 L 40.81 155.75 L 41.48 154.42 L 42.30 152.81 L 43.34 150.87 L 44.65 148.56 L 46.29 145.82 L 48.37 142.59 L 51.00 138.82 L 54.33 134.47 L 58.54 129.54 L 63.83 124.08 L 70.43 118.19 L 78.53 112.11 L 88.30 106.14 L 99.78 100.73 L 112.82 96.36 L 127.07 93.50 L 142.00 92.51 L 156.93 93.50 L 171.18 96.36 L 184.22 100.73 L 195.70 106.14 L 205.47 112.11 L 213.57 118.19 L 220.17 124.08 L 225.46 129.54 L 229.67 134.47 L 233.00 138.82 L 235.63 142.59 L 237.71 145.82 L 239.35 148.56 L 240.66 150.87 L 241.70 152.81 L 242.52 154.42 L 243.19 155.75 L 243.72 156.86 L 244.15 157.78 L 244.49 158.53 L 244.77 159.15 L 245.00 159.66 L 245.19 160.08 L 245.34 160.43 L 246.00 162.00" fill="none" stroke="#dc7bbe" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 398.69 49.29" fill="none" stroke="#dc7bbe" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="403.7" y="41.3" fill="#dc7bbe" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">7/8</text>
+  <text x="112.0" y="196.1" fill="#67aae8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1/4</text>
+  <text x="112.0" y="157.0" fill="#9698d7" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1/2</text>
+  <text x="112.0" y="113.9" fill="#c585c6" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3/4</text>
+  <path d="M 246.00 162.00 L 245.94 158.37 L 245.75 154.75 L 245.43 151.13 L 244.99 147.53 L 244.42 143.94 L 243.73 140.38 L 242.91 136.84 L 241.97 133.33 L 240.91 129.86 L 239.73 126.43 L 238.43 123.04 L 237.01 119.70 L 235.47 116.41 L 233.83 113.17 L 232.07 110.00 L 230.20 106.89 L 228.22 103.84 L 226.14 100.87 L 223.95 97.97 L 221.67 95.15 L 219.29 92.41 L 216.81 89.76 L 214.24 87.19 L 211.59 84.71 L 208.85 82.33 L 206.03 80.05 L 203.13 77.86 L 200.16 75.78 L 197.11 73.80 L 194.00 71.93 L 190.83 70.17 L 187.59 68.53 L 184.30 66.99 L 180.96 65.57 L 177.57 64.27 L 174.14 63.09 L 170.67 62.03 L 167.16 61.09 L 163.62 60.27 L 160.06 59.58 L 156.47 59.01 L 152.87 58.57 L 149.25 58.25 L 145.63 58.06 L 142.00 58.00 L 138.37 58.06 L 134.75 58.25 L 131.13 58.57 L 127.53 59.01 L 123.94 59.58 L 120.38 60.27 L 116.84 61.09 L 113.33 62.03 L 109.86 63.09 L 106.43 64.27 L 103.04 65.57 L 99.70 66.99 L 96.41 68.53 L 93.17 70.17 L 90.00 71.93 L 86.89 73.80 L 83.84 75.78 L 80.87 77.86 L 77.97 80.05 L 75.15 82.33 L 72.41 84.71 L 69.76 87.19 L 67.19 89.76 L 64.71 92.41 L 62.33 95.15 L 60.05 97.97 L 57.86 100.87 L 55.78 103.84 L 53.80 106.89 L 51.93 110.00 L 50.17 113.17 L 48.53 116.41 L 46.99 119.70 L 45.57 123.04 L 44.27 126.43 L 43.09 129.86 L 42.03 133.33 L 41.09 136.84 L 40.27 140.38 L 39.58 143.94 L 39.01 147.53 L 38.57 151.13 L 38.25 154.75 L 38.06 158.37 L 38.00 162.00" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 38.00 162.00 L 38.06 165.63 L 38.25 169.25 L 38.57 172.87 L 39.01 176.47 L 39.58 180.06 L 40.27 183.62 L 41.09 187.16 L 42.03 190.67 L 43.09 194.14 L 44.27 197.57 L 45.57 200.96 L 46.99 204.30 L 48.53 207.59 L 50.17 210.83 L 51.93 214.00 L 53.80 217.11 L 55.78 220.16 L 57.86 223.13 L 60.05 226.03 L 62.33 228.85 L 64.71 231.59 L 67.19 234.24 L 69.76 236.81 L 72.41 239.29 L 75.15 241.67 L 77.97 243.95 L 80.87 246.14 L 83.84 248.22 L 86.89 250.20 L 90.00 252.07 L 93.17 253.83 L 96.41 255.47 L 99.70 257.01 L 103.04 258.43 L 106.43 259.73 L 109.86 260.91 L 113.33 261.97 L 116.84 262.91 L 120.38 263.73 L 123.94 264.42 L 127.53 264.99 L 131.13 265.43 L 134.75 265.75 L 138.37 265.94 L 142.00 266.00 L 145.63 265.94 L 149.25 265.75 L 152.87 265.43 L 156.47 264.99 L 160.06 264.42 L 163.62 263.73 L 167.16 262.91 L 170.67 261.97 L 174.14 260.91 L 177.57 259.73 L 180.96 258.43 L 184.30 257.01 L 187.59 255.47 L 190.83 253.83 L 194.00 252.07 L 197.11 250.20 L 200.16 248.22 L 203.13 246.14 L 206.03 243.95 L 208.85 241.67 L 211.59 239.29 L 214.24 236.81 L 216.81 234.24 L 219.29 231.59 L 221.67 228.85 L 223.95 226.03 L 226.14 223.13 L 228.22 220.16 L 230.20 217.11 L 232.07 214.00 L 233.83 210.83 L 235.47 207.59 L 237.01 204.30 L 238.43 200.96 L 239.73 197.57 L 240.91 194.14 L 241.97 190.67 L 242.91 187.16 L 243.73 183.62 L 244.42 180.06 L 244.99 176.47 L 245.43 172.87 L 245.75 169.25 L 245.94 165.63 L 246.00 162.00" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 352.00 40.00" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 352.00 162.00 L 352.00 284.00" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="142.00" cy="118.92" r="4" fill="#fbbf24"/>
+  <circle cx="395.84" cy="118.16" r="4" fill="#fbbf24"/>
+  <circle cx="142.00" cy="162.00" r="3.4" fill="#e2e8f0"/>
+  <circle cx="414.00" cy="162.00" r="3.4" fill="#e2e8f0"/>
+  <circle cx="38.00" cy="162.00" r="3.4" fill="#e2e8f0"/>
+  <circle cx="246.00" cy="162.00" r="3.4" fill="#e2e8f0"/>
+  <circle cx="352.00" cy="162.00" r="3.4" fill="#e2e8f0"/>
+  <text x="30.0" y="166.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">−1</text>
+  <text x="254.0" y="166.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">1</text>
+  <text x="142.0" y="49.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">temperature 1</text>
+  <text x="142.0" y="285.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">temperature 0</text>
+  <path d="M 272.00 118.00 L 321.00 118.00" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 330.00 118.00 L 321.00 121.78 L 321.00 114.22 Z" fill="#e2e8f0"/>
+  <text x="301.0" y="108.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">(1+w)/(1−w)</text>
+  <text x="142.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">the disc</text>
+  <text x="430.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">the half-plane</text>
+  <text x="270.0" y="309.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5" text-anchor="middle">Curves of equal temperature: arcs become rays</text>
+</svg>
+</div>
+
+> 💡 **Worked example**: on the vertical radius $u(iy) = \frac12 + \frac2\pi\arctan y$. The temperature $\frac34$ needs $\arctan y = \frac\pi8$, so $y = \sqrt2 - 1 \approx 0.414$. **Sanity check**: at the centre $u = \frac12$, the mean of the rim.
+
+At $1$ and $-1$ this $g$ jumps, so the theorem of part B does not cover it. The formula itself shows that $u$ is harmonic and that it tends to $1$ or to $0$ at every other point of the rim.
+
+---
+
+## 🧭 7. Where the Book Uses This
+
+| From this lesson | Where the book uses it |
+| :--- | :--- |
+| two mirrors, §1.A | [§](reflections_spin_quantum_jumps.html), §3.C: the three kinds of Möbius maps and the states of a spin; [§](dg_variations_willmore.html), §6: inversions of space and the bending energy |
+| circles go to circles, §1.B | [§](projective_geometry.html), §6.C: a sphere that flies past keeps a round outline |
+| the motions of the disc and of the half-plane, §2.C | [§](poincare_curves.html), §4.A: motions as real matrices of determinant one; [§](residues_contours.html), §5.A; [§](wavelets_time_scale.html), §5.A: the group of shifts and scalings |
+| zeros counted by an integral, §4.A | [§](riemann_zeta.html), §3: the zeros of the zeta function up to a height |
+| Rouché's theorem, §4.B | [§](logarithm_inverse_exponential.html), §7: the same polynomial by the windings of a curve |
+| Riemann's map, §5.A | [§](discrete_geometry.html), §4.B: computed with circles that touch |
+| harmonic functions on a disc, §6 | [§](discrete_geometry.html), §2.B: each vertex of a mesh at the mean of its neighbours |
+| the level curves, §6 | [§](poincare_curves.html), §2.B: horocycles and equidistant curves |
+
+---
+
+## ✅ 8. What Lean Checks
+Every theorem with a proof in this lesson, every worked example and the answer of every exercise are proved in [`IntroConformal.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroConformal.lean). Two of the theorems:
+
+```lean
+theorem rouche {f g : ℂ → ℂ} {c : ℂ} {R : ℝ} (hR : 0 < R)
+    (hf : AnalyticOnNhd ℂ f (closedBall c R))
+    (hg : AnalyticOnNhd ℂ g (closedBall c R))
+    (h : ∀ z ∈ sphere c R, ‖f z - g z‖ < ‖g z‖) :
+    zeros f c R = zeros g c R
+
+theorem dirichlet {g : ℂ → ℝ} (hg : ContinuousOn g (sphere 0 1)) :
+    ∃ u : ℂ → ℝ, InnerProductSpace.HarmonicContOnCl u (ball 0 1) ∧
+      EqOn u g (sphere 0 1) ∧ (∀ w ∈ ball (0 : ℂ) 1, u w = poisson g w) ∧
+      ∀ v : ℂ → ℝ, InnerProductSpace.HarmonicContOnCl v (ball 0 1) →
+        EqOn v g (sphere 0 1) → EqOn v u (closedBall 0 1)
+```
+
+`AnalyticOnNhd` says that $f$ is holomorphic near every point of the closed disc, `zeros f c R` adds the orders of the zeros in the open disc, and `HarmonicContOnCl` means harmonic inside and continuous up to the rim. Poisson's formula itself is Mathlib's; the solution for every $g$ is new. Only cited are the existence of Riemann's map, the sentence on holes and Carathéodory's theorem. The physics of the wing (Kutta's rule and the lift) is a law, not a theorem.
+
+---
+
+## 📊 9. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Mirror in a circle | $z^* = c + \frac{R^2}{\overline{z - c}}$ | the product of the distances is $R^2$ |
+| Möbius map | $\frac{az + b}{cz + d}$ | an even number of mirrors |
+| Three points | $M(z_k) = w_k$ | exactly one Möbius map |
+| Injective | $f' \ne 0$ | the inverse is holomorphic too |
+| Cayley's map | $\frac{z - i}{z + i}$ | the half-plane becomes the disc |
+| Motions of the disc | $e^{i\alpha}\frac{z - a}{1 - \bar az}$ | the hyperbolic motions, and no others |
+| Joukowski's map | $z + \frac1z$ | a circle becomes an ellipse or a wing |
+| Argument principle | $\frac1{2\pi i}\oint\frac{f'}f\,dz = N(f)$ | an integral that counts |
+| Rouché | $\lvert f - g\rvert < \lvert g\rvert$ | the same number of zeros |
+| Riemann | $f(a) = 0,\ f'(a) > 0$ | one map onto the disc |
+| Poisson's kernel | $\frac{1 - \lvert w\rvert^2}{\lvert\zeta - w\rvert^2}$ | the weight of the rim seen from $w$ |
+| Dirichlet's problem | $\Delta u = 0$, $u = g$ on the rim | exactly one solution |
+
+---
+
+## 🧪 10. Check Your Understanding
+* Where does the mirror in the unit circle take the line $\operatorname{Re}z = \frac12$? — *To the circle $\lvert w - 1\rvert = 1$ without the point $0$: for $w = \frac1{\bar z}$ we have $\lvert w - 1\rvert = \frac{\lvert1 - \bar z\rvert}{\lvert\bar z\rvert}$, and $1 - \bar z = \frac12 + iy$ and $\bar z = \frac12 - iy$ have the same modulus (`IntroConformal.ex_line`).*
+* Find the conformal bijection of the disc with $f\left(\frac12\right) = 0$ and $f'\left(\frac12\right) > 0$. Where does it take $0$? — *It is $T_{1/2}(z) = \frac{2z - 1}{2 - z}$, with $f'\left(\frac12\right) = \frac43$ and $f(0) = -\frac12$ (`IntroConformal.ex_turn`).*
+* What is the image of the circle $\lvert z\rvert = 3$ under Joukowski's map? — *The ellipse with the half-axes $\frac{10}3$ and $\frac83$ and the foci $\pm2$, since $\frac{100}9 - \frac{64}9 = 4$ (`IntroConformal.ex_ellipse`).*
+* How many zeros has $z^4 - 5z + 1$ in the ring $1 < \lvert z\rvert < 2$? — *Three. For $\lvert z\rvert = 1$ we have $\lvert z^4 + 1\rvert \le 2 < 5$, so one zero lies in the unit disc and none on its rim. For $\lvert z\rvert = 2$ we have $\lvert-5z + 1\rvert \le 11 < 16$, so all four satisfy $\lvert z\rvert < 2$ (`IntroConformal.ex_zeros`).*
+* Find a conformal bijection of the quadrant $x > 0$, $y > 0$ onto the disc. Which point goes to the centre? — *The function $z^2$ takes the quadrant onto the upper half-plane, so $\frac{z^2 - i}{z^2 + i}$ is one. The centre comes from $z^2 = i$, that is from $z = \frac{1 + i}{\sqrt2}$ (`IntroConformal.ex_quadrant`).*
+* The rim of a round plate is nowhere below $0$ degrees, and the centre has $10$ degrees. How hot or cold can it be halfway to the rim? — *For $\lvert w\rvert = \frac12$ the kernel lies between $\frac{1 - 1/2}{1 + 1/2} = \frac13$ and $3$. So the temperature is between $\frac{10}3$ and $30$ degrees (`IntroConformal.ex_plate`). This is **Harnack's inequality** (`IntroConformal.harnack`).*
+
+> 🔷 **In Lean**: Mathlib has the inversion in a sphere ([`EuclideanGeometry.inversion`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Euclidean/Inversion/Basic.html#EuclideanGeometry.inversion)), Möbius maps on the half-plane ([`UpperHalfPlane.specialLinearGroup_apply`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/MoebiusAction.html#UpperHalfPlane.specialLinearGroup_apply)) and Poisson's formula ([`InnerProductSpace.HarmonicContOnCl.circleAverage_poissonKernel_smul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Harmonic/Poisson.html#InnerProductSpace.HarmonicContOnCl.circleAverage_poissonKernel_smul)). Not yet in Mathlib: Rouché's theorem, the conformal bijections of the disc and Dirichlet's problem, which our file proves, and Riemann's mapping theorem, whose first steps are there. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Cauchy's Theorem, His Formula and Series](cauchy_theorem_formula_series.html) (Schwarz's lemma, Liouville's theorem) · [Complex Numbers and Holomorphic Functions](complex_numbers_holomorphic_functions.html) (why angles are kept) · [Poincaré Models: Four Maps](poincare_curves.html) (the same motions, drawn by mirrors) · [Projective Geometry](projective_geometry.html) (the cross-ratio) · [Residues & Contour Integrals](residues_contours.html) (the argument principle with poles) · [Reflections, Spin & Quantum Jumps](reflections_spin_quantum_jumps.html) (inversions and the states of a spin) · [Discrete Differential Geometry](discrete_geometry.html) (conformal maps for a computer).
+
+> 📚 **Sources**: Mateljević, *Kompleksne funkcije 1 & 2*, 2006 · Ahlfors, *Complex Analysis*, 1979 · Needham, *Visual Complex Analysis*, 1997
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# ✈️ Конформна пресликавања, Риман и Дирихле
+
+> 🧭 **[Комплексна анализа](index.html#ch-complex-analysis)** — холоморфне бијекције, међу њима кретања хиперболичке равни, и три ствари које оне рачунају: ток око крила, нуле полинома и температура плоче. Почните од [мапе курса](intro_map.html).
+
+Холоморфна функција са $f' \ne 0$ чува углове и преводи хармонијске функције у хармонијске. Зато се задатак из сложене области може преместити у једноставну, тамо решити и вратити назад. Ова лекција окупља пресликавања која обављају тај посао: Мебијусова (Möbius) пресликавања, која су парови огледала, и пресликавање Жуковског (Joukowski), које кружницу претвара у пресек крила. Риманова (Riemann) теорема каже да се свака област без рупа, осим целе равни, може преместити на јединични круг. На кругу Поасонова (Poisson) формула потпуно решава задатак о устаљеној температури.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Конформна пресликавања**: холоморфна функција $f$ са $f'(z) \ne 0$ окреће и скалира сваку малу фигуру код $z$, па чува углове ([лекција](complex_numbers_holomorphic_functions.html), §3.А).
+* **Хармонијске функције**: $\Delta u = 0$ описује устаљену температуру, и та једначина остаје на снази у новим конформним координатама (§4.В исте лекције).
+* **Шварцова (Schwarz) лема**: ако $f$ слика јединични круг у њега самог и ако је $f(0) = 0$, онда је $\lvert f(z)\rvert \le \lvert z\rvert$; једнакост у једној тачки $z \ne 0$ значи ротацију ([лекција](cauchy_theorem_formula_series.html), §4.В).
+* **Средња вредност**: хармонијска функција има у центру круга вредност свог просека по рубу (§3.А исте лекције).
+
+---
+
+## 🪞 1. Огледала и Мебијусова пресликавања
+### А. Два огледала
+**Огледало** у кружници $\lvert z - c\rvert = R$, које се зове и **инверзија**, шаље $z \ne c$ у тачку $z^*$ исте полуправе из $c$ за коју је производ два растојања $R^2$ (`IntroConformal.mirror_circle`):
+
+$$z^* = c + \frac{R^2}{\overline{z - c}}, \qquad \lvert z^* - c\rvert\,\lvert z - c\rvert = R^2$$
+
+Тачке кружнице остају на месту, унутрашњост и спољашњост мењају места, а друга рефлексија враћа $z$. Огледало у правој кроз $p$ под углом $\alpha$ је $z \mapsto p + e^{2i\alpha}\,\overline{z - p}$. Црта у обе формуле каже да огледало чува величину угла, а обрће његову оријентацију (`IntroConformal.mirror_turns_over`). У производу два огледала црте се поништавају, па је производ холоморфан (`IntroConformal.pairs_of_mirrors`):
+
+| Два огледала | Њихов производ |
+| :--- | :--- |
+| паралелне праве на растојању $\frac{\lvert w\rvert}2$, управне на $w$ | $z \mapsto z + w$ |
+| праве кроз $0$ под углом $\frac\alpha2$ | $z \mapsto e^{i\alpha}z$ |
+| кружнице око $0$ полупречника $r$ и $R$ | $z \mapsto \frac{R^2}{r^2}\,z$ |
+| јединична кружница и реална оса | $z \mapsto \frac1z$ |
+
+> 💡 **Интуиција**: права је кружница чији је центар отишао у бесконачност. Близу своје кружнице инверзија је скоро обична рефлексија: размера $\frac{R^2}{\lvert z - c\rvert^2}$ је $1$ на кружници, већа унутра и мања споља.
+
+**Мебијусово пресликавање** је пресликавање облика
+
+$$M(z) = \frac{az + b}{cz + d}, \qquad ad - bc \ne 0$$
+
+За $c = 0$ то је ротација са скалирањем и транслација. За $c \ne 0$ оно је састављено од сва четири реда табеле (`IntroConformal.moebius_steps`):
+
+$$\frac{az + b}{cz + d} = \frac{bc - ad}{c^2}\cdot\frac1{z + \frac dc} + \frac ac$$
+
+Зато је свако Мебијусово пресликавање производ парног броја огледала: то је [ослонац](ehg_congruence_pencils_bundles.html#rp-two-mirrors) у равни. Кад се два Мебијусова пресликавања сложе, њихове матрице $\begin{pmatrix}a & b\\ c & d\end{pmatrix}$ се множе (`IntroConformal.moebius_comp`). Извод $\frac{ad - bc}{(cz + d)^2}$ никад није нула, па је пресликавање конформно (`IntroConformal.moebius_deriv`).
+
+### Б. Кружнице и три тачке
+За реалне $A$, $C$ и комплексно $B$ са $AC < \lvert B\rvert^2$ једначина
+
+$$A\lvert z\rvert^2 + 2\operatorname{Re}(\bar Bz) + C = 0$$
+
+описује кружницу ако је $A \ne 0$, а праву ако је $A = 0$ (`IntroConformal.circle_or_line`).
+
+**Теорема.** Мебијусово пресликавање слика кружнице и праве у кружнице и праве (`IntroConformal.moebius_circles`). Оно чува дворазмеру четири тачке ([лекција](projective_geometry.html), §4.В; `IntroConformal.cross_ratio_kept`):
+
+$$\frac{(z_3 - z_1)(z_4 - z_2)}{(z_3 - z_2)(z_4 - z_1)}$$
+
+**Теорема.** За три различите тачке $z_1, z_2, z_3$ и три различите тачке $w_1, w_2, w_3$ постоји тачно једно Мебијусово пресликавање са $M(z_k) = w_k$ (`IntroConformal.three_points`, `IntroConformal.three_points_unique`).
+
+*Доказ.* Решимо ову једначину по $w$:
+
+$$\frac{(w - w_1)(w_2 - w_3)}{(w - w_3)(w_2 - w_1)} = \frac{(z - z_1)(z_2 - z_3)}{(z - z_3)(z_2 - z_1)}$$
+
+Ако се два Мебијусова пресликавања слажу у три тачке, онда је $\frac{az + b}{cz + d} = \frac{a'z + b'}{c'z + d'}$, без именилаца, једначина степена највише два са три решења. Дакле, она је идентитет. ∎
+
+> 💡 **Интуиција**: једним од четири коефицијента може да се подели, па Мебијусово пресликавање има три слободна комплексна броја. Три тачке и њихове слике троше сва три.
+
+> 💡 **Решен пример**: које Мебијусово пресликавање слика $0, 1, -1$ редом у $-1, -i, i$? То чини $M(z) = \frac{z - i}{z + i}$: $M(1) = \frac{1 - i}{1 + i} = -i$ и $M(-1) = \frac{-1 - i}{-1 + i} = i$. По теореми другог нема. Реална права садржи $0, 1, -1$, па је њена слика кружница кроз $-1, -i, i$, а то је јединична кружница (`IntroConformal.cayley_map`). **Провера**: реално $x$ је једнако удаљено од $i$ и од $-i$, па је $\lvert M(x)\rvert = 1$.
+
+---
+
+## 🔁 2. Конформне бијекције
+### А. Довољна је инјективност
+**Теорема.** Нека је $f$ холоморфна и инјективна на отвореном скупу $U$. Онда је $f' \ne 0$ на $U$ (`IntroConformal.injective_conformal`), слика $f(U)$ је отворена, а инверзна функција је холоморфна са изводом $\frac1{f'}$ (`IntroConformal.inverse_holomorphic`).
+
+*Доказ.* Претпоставимо да је $f'(z_0) = 0$. Близу $z_0$ је $f(z) - f(z_0) = (z - z_0)^n g(z)$ са $n \ge 2$ и $g(z_0) \ne 0$. Функција $\varphi(z) = (z - z_0)\sqrt[n]{g(z)}$ је нова координата, јер је $\varphi'(z_0) \ne 0$, и важи $f - f(z_0) = \varphi^n$. За мало $\varepsilon$ једначина $\varphi^n = \varepsilon^n$ има $n$ различитих решења близу $z_0$, па $f$ није инјективна. Остатак је теорема о инверзној функцији ([лекција](complex_numbers_holomorphic_functions.html), §3.В). ∎
+
+На реалној правој ово не важи: $x^3$ је инјективна, а њен извод у $0$ је $0$ (`IntroConformal.cube_injective`). Холоморфна инјективна функција зове се **конформна бијекција** скупа $U$ на $f(U)$.
+
+### Б. Кејлијево (Cayley) пресликавање
+Пресликавање из решеног примера је конформна бијекција горње полуравни на јединични круг (`IntroConformal.cayley_map`):
+
+$$w = \frac{z - i}{z + i}, \qquad z = i\,\frac{1 + w}{1 - w}$$
+
+Заиста, $\lvert w\rvert < 1$ каже да је $z$ ближе тачки $i$ него тачки $-i$.
+
+### В. Кретања хиперболичке равни
+**Теорема.** Конформне бијекције јединичног круга на њега самог су тачно пресликавања
+
+$$f(z) = e^{i\alpha}\,T_a(z), \qquad T_a(z) = \frac{z - a}{1 - \bar az}, \qquad \lvert a\rvert < 1$$
+
+а конформне бијекције горње полуравни на њу саму су тачно Мебијусова пресликавања са реалним $a, b, c, d$ и $ad - bc = 1$ (`IntroConformal.disc_motions`, `IntroConformal.half_plane_motions`; да су ова пресликавања бијекције: `IntroConformal.turn_map`, `IntroConformal.half_plane_maps`).
+
+*Доказ.* Пресликавање $T_a$ шаље $a$ у $0$, а круг слика у њега самог, јер је (`IntroConformal.turn_factor`)
+
+$$1 - \lvert T_a(z)\rvert^2 = \frac{(1 - \lvert a\rvert^2)(1 - \lvert z\rvert^2)}{\lvert1 - \bar az\rvert^2}$$
+
+Инверзно му је $T_{-a}$. Нека је сад $f$ било која конформна бијекција круга и нека је $f(a) = 0$. Онда $F = f\circ T_{-a}$ и њена инверзна функција чувају $0$. Шварцова лема за $F$ даје $\lvert F(z)\rvert \le \lvert z\rvert$, а за инверзну функцију даје $\lvert z\rvert \le \lvert F(z)\rvert$. Дакле, важи једнакост и $F$ је ротација. Кејлијево пресликавање преноси резултат на полураван. ∎
+
+То су кретања хиперболичке равни која чувају оријентацију, на две Поенкареове (Poincaré) карте: [ослонац](poincare_curves.html#rp-determinant-one-motion). Растојање $d$, задато са
+
+$$\cosh d(z, w) = 1 + \frac{2\,\lvert z - w\rvert^2}{(1 - \lvert z\rvert^2)(1 - \lvert w\rvert^2)}$$
+
+не мења се при $T_a$ (`IntroConformal.turn_distance`), а ниједно друго холоморфно пресликавање круга у њега самог не чини га већим (`IntroConformal.schwarz_pick`).
+
+> 💡 **Решен пример**: за реалне $a$ и $b$ је $T_{-a}(b) = \frac{a + b}{1 + ab}$, а то је правило по ком се у релативности сабирају брзине ([лекција](lorentzian_geometry.html), §3.Б). Два корака од по $\frac12$ дуж пречника дају $\frac{1}{1 + 1/4} = \frac45$, а не $1$: до руба се никад не стиже (`IntroConformal.two_steps`). **Провера**: по формули за $d$, растојање од центра до $\frac12$ је $\ln3$, а до $\frac45$ је $\ln9 = 2\ln3$.
+
+> 💡 **Интуиција**: тражили смо само холоморфне бијекције круга, а добили смо кретања Лобачевског (Lobachevsky). Комплексна анализа на кругу носи у себи хиперболичку геометрију.
+
+---
+
+## ✈️ 3. Пресликавање које прави крило
+### А. Кружнице и елипсе
+**Пресликавање Жуковског** је $J(z) = z + \frac1z$. На кружници $z = Re^{i\theta}$ оно даје (`IntroConformal.joukowski_ellipse`)
+
+$$J(Re^{i\theta}) = \left(R + \frac1R\right)\cos\theta + i\left(R - \frac1R\right)\sin\theta$$
+
+Зато кружница $\lvert z\rvert = R > 1$ постаје елипса са жижама $\pm2$, а јединична кружница постаје дуж од $-2$ до $2$, пређена двапут. Тачке $z$ и $\frac1z$ имају исту слику, а нема је ниједна друга тачка (`IntroConformal.joukowski_two`). Отуда је $J$ конформна бијекција области $\lvert z\rvert > 1$ на раван без те дужи (`IntroConformal.joukowski_outside`).
+
+> 💡 **Интуиција**: далеко од $0$ члан $\frac1z$ је мали и $J$ не мења скоро ништа. Близу јединичне кружнице оно спљошти прстен, као између две плоче.
+
+> 💡 **Решен пример**: $R = 2$ даје полуосе $\frac52$ и $\frac32$ (`IntroConformal.ellipse_two`). **Провера**: $\frac{25}4 - \frac94 = 4 = 2^2$, квадрат растојања од центра до жиже.
+
+### Б. Оштра ивица
+Извод $1 - \frac1{z^2}$ је нула у тачкама $1$ и $-1$ (`IntroConformal.joukowski_deriv`). Близу $1$ је
+
+$$J(z) - 2 = \frac{(z - 1)^2}z$$
+
+па $J$ удвостручује углове у $1$. Глатка крива кроз $1$ има са сваке стране угао $\pi$; споља слика има угао $2\pi$, а за унутрашњост не остаје ништа. Слика има оштру ивицу (`IntroConformal.sharp_edge`). Узмимо кружницу кроз $1$ која обухвата $-1$ и има центар мало улево и изнад $0$: њена слика је пресек крила.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <rect x="12" y="42" width="220" height="236" rx="10" fill="#0b1220" stroke="#94a3b8" stroke-opacity="0.35"/>
+  <rect x="264" y="42" width="264" height="236" rx="10" fill="#0b1220" stroke="#94a3b8" stroke-opacity="0.35"/>
+  <path d="M 266.36 266.47 L 270.04 266.39 L 273.72 266.32 L 277.42 266.25 L 281.12 266.18 L 284.83 266.11 L 288.56 266.04 L 292.29 265.98 L 296.04 265.91 L 299.80 265.85 L 303.57 265.78 L 307.36 265.72 L 311.16 265.66 L 314.98 265.61 L 318.82 265.55 L 322.67 265.49 L 326.54 265.44 L 330.43 265.38 L 334.35 265.33 L 338.28 265.27 L 342.23 265.22 L 346.20 265.17 L 350.19 265.12 L 354.20 265.07 L 358.22 265.02 L 362.26 264.97 L 366.32 264.92 L 370.40 264.88 L 374.49 264.83 L 378.59 264.79 L 382.70 264.75 L 386.81 264.72 L 390.94 264.68 L 395.06 264.65 L 399.19 264.63 L 403.32 264.60 L 407.45 264.58 L 411.57 264.57 L 415.68 264.56 L 419.79 264.55 L 423.88 264.55 L 427.97 264.55 L 432.03 264.56 L 436.09 264.58 L 440.12 264.60 L 444.14 264.62 L 448.14 264.65 L 452.12 264.69 L 456.08 264.73 L 460.02 264.77 L 463.94 264.82 L 467.84 264.87 L 471.72 264.93 L 475.59 264.99 L 479.43 265.05 L 483.26 265.12 L 487.07 265.19 L 490.86 265.27 L 494.64 265.34 L 498.40 265.42 L 502.15 265.51 L 505.89 265.59 L 509.61 265.68 L 513.33 265.76 L 517.04 265.85 L 520.73 265.94 L 524.42 266.03 L 525.65 266.07" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.36 253.48 L 270.01 253.40 L 273.66 253.33 L 277.33 253.25 L 281.00 253.17 L 284.69 253.10 L 288.38 253.03 L 292.09 252.96 L 295.81 252.89 L 299.55 252.83 L 303.30 252.76 L 307.08 252.70 L 310.87 252.64 L 314.68 252.58 L 318.51 252.52 L 322.36 252.46 L 326.24 252.40 L 330.15 252.34 L 334.08 252.28 L 338.03 252.22 L 342.01 252.16 L 346.02 252.11 L 350.06 252.05 L 354.12 251.99 L 358.20 251.93 L 362.31 251.88 L 366.45 251.82 L 370.60 251.77 L 374.77 251.71 L 378.96 251.66 L 383.17 251.61 L 387.38 251.56 L 391.60 251.52 L 395.83 251.48 L 400.06 251.44 L 404.29 251.41 L 408.52 251.38 L 412.73 251.36 L 416.94 251.34 L 421.13 251.33 L 425.31 251.33 L 429.47 251.33 L 433.60 251.34 L 437.72 251.36 L 441.81 251.38 L 445.87 251.41 L 449.91 251.44 L 453.92 251.48 L 457.91 251.53 L 461.86 251.58 L 465.79 251.64 L 469.70 251.70 L 473.58 251.77 L 477.43 251.84 L 481.27 251.92 L 485.08 252.00 L 488.86 252.08 L 492.63 252.17 L 496.39 252.26 L 500.12 252.35 L 503.84 252.45 L 507.55 252.54 L 511.24 252.64 L 514.93 252.74 L 518.60 252.84 L 522.26 252.94 L 525.92 253.05 L 525.92 253.05" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.21 273.71 L 18.87 274.15 L 23.53 274.60 L 28.19 275.07 L 32.84 275.54 L 36.98 275.97" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 196.66 275.97 L 201.32 275.48 L 205.97 275.01 L 210.63 274.55 L 215.29 274.10 L 219.95 273.66 L 224.61 273.24 L 229.27 272.85 L 229.79 272.80" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.27 240.55 L 269.88 240.47 L 273.50 240.38 L 277.12 240.30 L 280.76 240.22 L 284.40 240.15 L 288.06 240.07 L 291.72 240.00 L 295.41 239.93 L 299.11 239.86 L 302.82 239.80 L 306.56 239.73 L 310.33 239.67 L 314.11 239.61 L 317.93 239.55 L 321.77 239.49 L 325.65 239.43 L 329.55 239.37 L 333.49 239.31 L 337.47 239.25 L 341.49 239.18 L 345.54 239.12 L 349.62 239.06 L 353.75 238.99 L 357.91 238.92 L 362.10 238.85 L 366.33 238.78 L 370.58 238.71 L 374.87 238.65 L 379.18 238.58 L 383.50 238.51 L 387.85 238.45 L 392.20 238.39 L 396.57 238.33 L 400.93 238.28 L 405.29 238.23 L 409.65 238.20 L 413.99 238.16 L 418.32 238.14 L 422.62 238.12 L 426.90 238.11 L 431.15 238.11 L 435.38 238.12 L 439.57 238.14 L 443.72 238.17 L 447.83 238.20 L 451.91 238.24 L 455.95 238.29 L 459.96 238.35 L 463.92 238.41 L 467.85 238.49 L 471.75 238.56 L 475.61 238.64 L 479.44 238.73 L 483.24 238.82 L 487.02 238.92 L 490.77 239.02 L 494.50 239.12 L 498.21 239.22 L 501.90 239.33 L 505.57 239.44 L 509.23 239.55 L 512.88 239.66 L 516.51 239.78 L 520.14 239.89 L 523.76 240.01 L 525.77 240.07" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.18 257.30 L 18.83 257.84 L 23.48 258.40 L 28.12 258.98 L 32.76 259.59 L 37.40 260.21 L 42.04 260.85 L 46.67 261.50 L 51.31 262.14 L 55.94 262.78 L 60.58 263.41 L 65.22 264.02 L 69.86 264.61 L 74.51 265.16 L 79.16 265.68 L 83.82 266.15 L 88.48 266.58 L 93.14 266.94 L 97.81 267.25 L 102.49 267.50 L 107.16 267.67 L 111.84 267.78 L 116.52 267.82 L 121.20 267.79 L 125.88 267.69 L 130.56 267.52 L 135.23 267.28 L 139.90 266.98 L 144.57 266.62 L 149.23 266.21 L 153.89 265.74 L 158.54 265.23 L 163.18 264.68 L 167.83 264.09 L 172.47 263.49 L 177.11 262.86 L 181.74 262.22 L 186.38 261.57 L 191.01 260.93 L 195.65 260.29 L 200.29 259.66 L 204.93 259.06 L 209.57 258.47 L 214.22 257.90 L 218.87 257.37 L 223.52 256.86 L 228.17 256.38 L 229.73 256.23" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.12 227.67 L 269.67 227.58 L 273.24 227.49 L 276.81 227.40 L 280.38 227.32 L 283.97 227.24 L 287.56 227.16 L 291.17 227.09 L 294.79 227.02 L 298.43 226.95 L 302.09 226.89 L 305.77 226.82 L 309.48 226.76 L 313.23 226.71 L 317.00 226.65 L 320.81 226.59 L 324.66 226.54 L 328.55 226.48 L 332.49 226.42 L 336.48 226.36 L 340.52 226.30 L 344.61 226.23 L 348.75 226.16 L 352.95 226.08 L 357.20 226.00 L 361.50 225.92 L 365.84 225.83 L 370.23 225.74 L 374.66 225.65 L 379.13 225.56 L 383.62 225.47 L 388.14 225.38 L 392.68 225.29 L 397.22 225.21 L 401.77 225.14 L 406.32 225.07 L 410.85 225.02 L 415.36 224.97 L 419.84 224.93 L 424.30 224.90 L 428.71 224.89 L 433.09 224.89 L 437.41 224.90 L 441.69 224.92 L 445.91 224.95 L 450.08 224.99 L 454.19 225.05 L 458.25 225.11 L 462.26 225.18 L 466.21 225.26 L 470.12 225.35 L 473.98 225.45 L 477.80 225.55 L 481.58 225.65 L 485.32 225.76 L 489.04 225.88 L 492.72 226.00 L 496.38 226.12 L 500.02 226.24 L 503.65 226.37 L 507.25 226.50 L 510.85 226.62 L 514.43 226.75 L 518.00 226.88 L 521.57 227.02 L 525.13 227.15 L 525.92 227.18" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.16 240.54 L 18.79 241.18 L 23.42 241.87 L 28.05 242.60 L 32.66 243.37 L 37.27 244.17 L 41.88 245.00 L 46.48 245.86 L 51.08 246.73 L 55.68 247.60 L 60.28 248.46 L 64.88 249.30 L 69.49 250.12 L 74.10 250.90 L 78.73 251.63 L 83.36 252.29 L 88.00 252.90 L 92.65 253.42 L 97.31 253.86 L 101.97 254.22 L 106.65 254.48 L 111.32 254.65 L 116.00 254.71 L 120.68 254.68 L 125.36 254.55 L 130.04 254.32 L 134.70 254.00 L 139.37 253.58 L 144.02 253.08 L 148.66 252.51 L 153.30 251.86 L 157.93 251.15 L 162.54 250.39 L 167.15 249.59 L 171.76 248.75 L 176.36 247.89 L 180.96 247.02 L 185.56 246.15 L 190.16 245.29 L 194.76 244.45 L 199.37 243.64 L 203.98 242.85 L 208.60 242.11 L 213.23 241.41 L 217.86 240.76 L 222.50 240.15 L 227.15 239.59 L 229.73 239.29" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.30 214.83 L 269.80 214.73 L 273.29 214.63 L 276.79 214.53 L 280.29 214.44 L 283.79 214.36 L 287.30 214.28 L 290.82 214.20 L 294.35 214.13 L 297.90 214.07 L 301.47 214.01 L 305.07 213.95 L 308.69 213.90 L 312.34 213.86 L 316.04 213.81 L 319.78 213.77 L 323.58 213.73 L 327.43 213.68 L 331.35 213.63 L 335.33 213.58 L 339.38 213.52 L 343.51 213.45 L 347.72 213.37 L 352.00 213.28 L 356.36 213.19 L 360.79 213.08 L 365.29 212.97 L 369.86 212.85 L 374.49 212.72 L 379.18 212.60 L 383.90 212.47 L 388.66 212.34 L 393.45 212.22 L 398.25 212.10 L 403.05 211.99 L 407.84 211.89 L 412.62 211.81 L 417.36 211.74 L 422.05 211.69 L 426.70 211.65 L 431.28 211.63 L 435.80 211.63 L 440.25 211.64 L 444.61 211.67 L 448.90 211.71 L 453.10 211.77 L 457.23 211.85 L 461.27 211.93 L 465.24 212.03 L 469.14 212.13 L 472.98 212.25 L 476.76 212.37 L 480.48 212.49 L 484.16 212.62 L 487.80 212.76 L 491.41 212.90 L 494.99 213.04 L 498.54 213.19 L 502.08 213.33 L 505.60 213.48 L 509.11 213.63 L 512.62 213.77 L 516.12 213.92 L 519.61 214.07 L 523.10 214.22 L 525.82 214.34" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.16 223.14 L 18.79 223.87 L 23.40 224.68 L 27.99 225.56 L 32.57 226.52 L 37.14 227.54 L 41.69 228.63 L 46.23 229.77 L 50.76 230.94 L 55.29 232.14 L 59.81 233.34 L 64.34 234.52 L 68.87 235.68 L 73.42 236.79 L 77.98 237.83 L 82.56 238.80 L 87.16 239.67 L 91.77 240.44 L 96.41 241.09 L 101.06 241.62 L 105.72 242.02 L 110.39 242.28 L 115.07 242.40 L 119.75 242.38 L 124.43 242.22 L 129.10 241.93 L 133.76 241.49 L 138.40 240.93 L 143.03 240.25 L 147.65 239.45 L 152.24 238.55 L 156.81 237.57 L 161.37 236.50 L 165.91 235.38 L 170.45 234.22 L 174.97 233.02 L 179.50 231.82 L 184.02 230.63 L 188.55 229.47 L 193.10 228.34 L 197.65 227.27 L 202.22 226.26 L 206.81 225.32 L 211.41 224.46 L 216.02 223.67 L 220.65 222.96 L 225.28 222.33 L 229.93 221.76 L 229.93 221.76" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.09 202.02 L 269.51 201.90 L 272.92 201.79 L 276.33 201.68 L 279.73 201.58 L 283.13 201.49 L 286.52 201.40 L 289.92 201.32 L 293.32 201.25 L 296.73 201.19 L 300.16 201.14 L 303.60 201.09 L 307.07 201.06 L 310.57 201.04 L 314.12 201.02 L 317.72 201.01 L 321.38 200.99 L 325.12 200.98 L 328.94 200.96 L 332.85 200.93 L 336.87 200.89 L 340.99 200.83 L 345.23 200.75 L 349.58 200.66 L 354.05 200.55 L 358.63 200.42 L 363.32 200.27 L 368.12 200.10 L 373.00 199.93 L 377.97 199.74 L 383.01 199.55 L 388.10 199.36 L 393.23 199.18 L 398.39 199.00 L 403.55 198.83 L 408.69 198.69 L 413.81 198.56 L 418.87 198.45 L 423.87 198.37 L 428.79 198.31 L 433.61 198.28 L 438.32 198.28 L 442.92 198.30 L 447.40 198.35 L 451.75 198.41 L 455.98 198.50 L 460.08 198.60 L 464.07 198.71 L 467.95 198.84 L 471.73 198.98 L 475.43 199.13 L 479.06 199.28 L 482.62 199.44 L 486.13 199.60 L 489.60 199.77 L 493.04 199.94 L 496.46 200.10 L 499.87 200.28 L 503.26 200.45 L 506.65 200.62 L 510.04 200.79 L 513.43 200.96 L 516.82 201.13 L 520.21 201.30 L 523.61 201.46 L 525.88 201.58" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.22 204.64 L 18.85 205.37 L 23.45 206.23 L 28.02 207.22 L 32.56 208.34 L 37.07 209.60 L 41.54 210.99 L 45.97 212.50 L 50.37 214.09 L 54.74 215.76 L 59.11 217.45 L 63.47 219.16 L 67.84 220.83 L 72.23 222.45 L 76.65 223.98 L 81.11 225.41 L 85.60 226.71 L 90.14 227.86 L 94.71 228.86 L 99.32 229.68 L 103.95 230.32 L 108.61 230.76 L 113.28 231.01 L 117.96 231.06 L 122.64 230.91 L 127.31 230.56 L 131.96 230.02 L 136.58 229.29 L 141.17 228.38 L 145.72 227.31 L 150.24 226.08 L 154.71 224.71 L 159.15 223.23 L 163.56 221.65 L 167.94 220.00 L 172.30 218.31 L 176.66 216.61 L 181.03 214.92 L 185.41 213.29 L 189.83 211.74 L 194.28 210.29 L 198.77 208.96 L 203.29 207.76 L 207.85 206.71 L 212.44 205.79 L 217.05 204.99 L 221.68 204.32 L 226.32 203.74 L 229.94 203.36" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.33 189.20 L 269.67 189.06 L 272.98 188.93 L 276.29 188.80 L 279.57 188.67 L 282.84 188.56 L 286.10 188.45 L 289.34 188.36 L 292.56 188.27 L 295.78 188.21 L 298.99 188.16 L 302.21 188.13 L 305.43 188.13 L 308.67 188.14 L 311.95 188.17 L 315.28 188.22 L 318.68 188.27 L 322.17 188.33 L 325.78 188.38 L 329.51 188.42 L 333.39 188.43 L 337.43 188.42 L 341.64 188.37 L 346.02 188.28 L 350.59 188.15 L 355.33 187.99 L 360.23 187.79 L 365.30 187.56 L 370.52 187.30 L 375.87 187.03 L 381.33 186.74 L 386.88 186.44 L 392.49 186.16 L 398.15 185.88 L 403.81 185.62 L 409.47 185.39 L 415.07 185.19 L 420.61 185.03 L 426.04 184.90 L 431.34 184.82 L 436.50 184.78 L 441.48 184.79 L 446.27 184.82 L 450.87 184.90 L 455.27 185.00 L 459.46 185.13 L 463.47 185.28 L 467.29 185.44 L 470.95 185.61 L 474.48 185.80 L 477.90 185.99 L 481.22 186.18 L 484.49 186.38 L 487.71 186.58 L 490.91 186.78 L 494.10 186.98 L 497.28 187.18 L 500.47 187.38 L 503.67 187.58 L 506.88 187.78 L 510.11 187.97 L 513.36 188.17 L 516.62 188.36 L 519.90 188.55 L 523.20 188.74 L 525.78 188.88" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.31 184.44 L 18.97 184.89 L 23.61 185.49 L 28.22 186.28 L 32.79 187.30 L 37.29 188.59 L 41.69 190.17 L 45.98 192.04 L 50.14 194.19 L 54.19 196.53 L 58.16 199.00 L 62.10 201.53 L 66.04 204.05 L 70.03 206.51 L 74.07 208.86 L 78.20 211.07 L 82.42 213.10 L 86.72 214.93 L 91.12 216.54 L 95.59 217.91 L 100.13 219.03 L 104.73 219.88 L 109.38 220.47 L 114.05 220.77 L 118.73 220.80 L 123.40 220.54 L 128.05 220.01 L 132.66 219.20 L 137.21 218.13 L 141.70 216.80 L 146.11 215.23 L 150.43 213.44 L 154.66 211.44 L 158.80 209.26 L 162.86 206.94 L 166.86 204.49 L 170.80 201.98 L 174.74 199.45 L 178.70 196.96 L 182.74 194.59 L 186.88 192.41 L 191.14 190.48 L 195.52 188.84 L 200.01 187.51 L 204.57 186.45 L 209.17 185.62 L 213.81 184.99 L 218.46 184.51 L 223.13 184.15 L 227.80 183.89 L 229.88 183.80" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.01 176.40 L 269.27 176.23 L 272.51 176.05 L 275.72 175.88 L 278.90 175.71 L 282.05 175.55 L 285.16 175.39 L 288.24 175.24 L 291.27 175.11 L 294.26 174.99 L 297.21 174.90 L 300.12 174.84 L 302.98 174.82 L 305.81 174.84 L 308.61 174.91 L 311.42 175.05 L 314.25 175.23 L 317.15 175.45 L 320.17 175.68 L 323.35 175.90 L 326.73 176.08 L 330.36 176.22 L 334.24 176.29 L 338.40 176.29 L 342.83 176.21 L 347.55 176.06 L 352.54 175.83 L 357.78 175.54 L 363.28 175.18 L 368.99 174.78 L 374.91 174.35 L 380.99 173.89 L 387.21 173.43 L 393.53 172.97 L 399.91 172.54 L 406.31 172.14 L 412.68 171.79 L 418.98 171.50 L 425.15 171.28 L 431.16 171.12 L 436.96 171.04 L 442.51 171.02 L 447.77 171.07 L 452.71 171.17 L 457.32 171.32 L 461.59 171.50 L 465.50 171.72 L 469.10 171.94 L 472.39 172.18 L 475.45 172.41 L 478.33 172.65 L 481.10 172.88 L 483.81 173.12 L 486.52 173.35 L 489.24 173.58 L 492.01 173.82 L 494.82 174.05 L 497.68 174.28 L 500.59 174.51 L 503.56 174.74 L 506.57 174.96 L 509.62 175.18 L 512.71 175.40 L 515.84 175.62 L 519.00 175.83 L 522.20 176.04 L 525.43 176.24 L 525.79 176.27" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.17 162.39 L 18.84 162.00 L 23.50 161.60 L 28.16 161.15 L 32.81 160.67 L 37.46 160.12 L 42.09 159.46 L 46.69 158.58 L 51.15 157.17 L 54.87 154.41 L 56.96 150.25 L 58.31 145.77 L 59.62 141.27 L 61.12 136.84 L 62.90 132.51 L 64.96 128.32 L 67.34 124.28 L 70.01 120.44 L 72.97 116.82 L 76.20 113.44 L 79.69 110.32 L 83.42 107.49 L 87.36 104.97 L 91.49 102.77 L 95.78 100.91 L 100.21 99.39 L 104.74 98.24 L 109.35 97.46 L 114.01 97.04 L 118.69 97.01 L 123.36 97.35 L 127.98 98.06 L 132.53 99.15 L 136.99 100.59 L 141.31 102.39 L 145.47 104.52 L 149.45 106.99 L 153.22 109.76 L 156.75 112.82 L 160.04 116.15 L 163.05 119.73 L 165.78 123.53 L 168.21 127.53 L 170.33 131.70 L 172.16 136.01 L 173.71 140.42 L 175.05 144.91 L 176.36 149.40 L 178.22 153.68 L 181.65 156.78 L 186.04 158.37 L 190.62 159.31 L 195.25 160.00 L 199.90 160.57 L 204.55 161.07 L 209.21 161.51 L 213.87 161.93 L 218.54 162.32 L 223.20 162.69 L 227.87 163.04 L 229.94 163.19" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.36 163.58 L 269.58 163.35 L 272.76 163.13 L 275.92 162.89 L 279.03 162.65 L 282.10 162.41 L 285.13 162.16 L 288.10 161.91 L 291.00 161.65 L 293.85 161.39 L 296.61 161.12 L 299.28 160.85 L 301.86 160.57 L 304.31 160.28 L 306.63 159.99 L 308.78 159.68 L 310.74 159.33 L 312.45 158.84 L 313.79 157.99 L 314.91 156.85 L 316.22 155.62 L 317.86 154.37 L 319.89 153.10 L 322.31 151.84 L 325.12 150.62 L 328.31 149.44 L 331.85 148.33 L 335.74 147.30 L 339.96 146.36 L 344.49 145.53 L 349.30 144.82 L 354.37 144.24 L 359.68 143.80 L 365.19 143.50 L 370.90 143.34 L 376.76 143.34 L 382.75 143.48 L 388.84 143.77 L 394.99 144.19 L 401.19 144.75 L 407.39 145.43 L 413.56 146.22 L 419.68 147.10 L 425.70 148.06 L 431.59 149.09 L 437.32 150.16 L 442.84 151.25 L 448.13 152.34 L 453.15 153.41 L 457.85 154.44 L 462.20 155.41 L 466.17 156.29 L 469.71 157.09 L 472.78 157.77 L 475.36 158.33 L 477.42 158.76 L 478.94 159.07 L 479.98 159.26 L 480.89 159.42 L 482.05 159.60 L 483.52 159.82 L 485.27 160.06 L 487.24 160.31 L 489.41 160.56 L 491.73 160.83 L 494.19 161.09 L 496.77 161.36 L 499.45 161.62 L 502.22 161.88 L 505.06 162.13 L 507.97 162.38 L 510.95 162.62 L 513.97 162.87 L 517.05 163.10 L 520.16 163.33 L 523.32 163.56 L 525.79 163.73" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.11 140.14 L 18.62 138.89 L 23.07 137.46 L 27.45 135.80 L 31.72 133.89 L 35.86 131.71 L 39.84 129.26 L 43.67 126.57 L 47.36 123.69 L 50.95 120.68 L 54.49 117.62 L 58.03 114.56 L 61.61 111.54 L 65.26 108.62 L 69.01 105.81 L 72.86 103.16 L 76.83 100.69 L 80.93 98.42 L 85.13 96.37 L 89.45 94.56 L 93.86 93.00 L 98.36 91.71 L 102.93 90.70 L 107.55 89.98 L 112.21 89.54 L 116.89 89.40 L 121.56 89.55 L 126.22 90.00 L 130.84 90.74 L 135.41 91.76 L 139.90 93.06 L 144.31 94.62 L 148.63 96.44 L 152.83 98.50 L 156.92 100.77 L 160.88 103.25 L 164.74 105.91 L 168.48 108.72 L 172.13 111.65 L 175.70 114.67 L 179.24 117.74 L 182.78 120.80 L 186.37 123.79 L 190.07 126.67 L 193.90 129.35 L 197.89 131.80 L 202.03 133.97 L 206.31 135.87 L 210.69 137.52 L 215.15 138.94 L 219.66 140.19 L 224.21 141.27 L 228.79 142.23 L 229.81 142.43" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.01 150.86 L 269.24 150.59 L 272.45 150.31 L 275.62 150.01 L 278.75 149.71 L 281.85 149.38 L 284.91 149.04 L 287.93 148.67 L 290.90 148.28 L 293.82 147.86 L 296.69 147.40 L 299.51 146.90 L 302.29 146.34 L 305.03 145.72 L 307.74 145.03 L 310.46 144.28 L 313.22 143.47 L 316.05 142.60 L 319.01 141.71 L 322.12 140.81 L 325.41 139.91 L 328.91 139.03 L 332.62 138.18 L 336.55 137.38 L 340.70 136.65 L 345.06 135.99 L 349.63 135.40 L 354.40 134.91 L 359.34 134.52 L 364.45 134.23 L 369.71 134.04 L 375.09 133.96 L 380.58 133.99 L 386.16 134.13 L 391.79 134.37 L 397.47 134.72 L 403.16 135.15 L 408.84 135.67 L 414.48 136.27 L 420.07 136.94 L 425.56 137.66 L 430.95 138.42 L 436.19 139.21 L 441.28 140.02 L 446.18 140.82 L 450.87 141.62 L 455.33 142.40 L 459.56 143.13 L 463.53 143.83 L 467.24 144.48 L 470.69 145.07 L 473.92 145.60 L 476.93 146.09 L 479.78 146.53 L 482.52 146.94 L 485.19 147.31 L 487.85 147.66 L 490.52 148.00 L 493.22 148.32 L 495.97 148.63 L 498.77 148.93 L 501.63 149.22 L 504.54 149.51 L 507.50 149.78 L 510.50 150.05 L 513.56 150.31 L 516.65 150.57 L 519.78 150.82 L 522.94 151.06 L 525.78 151.27" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.06 119.76 L 18.49 118.25 L 22.87 116.60 L 27.20 114.82 L 31.47 112.89 L 35.67 110.85 L 39.83 108.69 L 43.94 106.46 L 48.03 104.17 L 52.10 101.87 L 56.17 99.57 L 60.27 97.30 L 64.40 95.11 L 68.58 93.00 L 72.82 91.01 L 77.11 89.16 L 81.47 87.45 L 85.89 85.92 L 90.38 84.58 L 94.91 83.43 L 99.50 82.49 L 104.12 81.76 L 108.77 81.26 L 113.44 80.98 L 118.12 80.93 L 122.80 81.11 L 127.46 81.51 L 132.10 82.14 L 136.70 82.99 L 141.26 84.05 L 145.76 85.31 L 150.21 86.77 L 154.60 88.40 L 158.92 90.19 L 163.18 92.12 L 167.39 94.18 L 171.54 96.34 L 175.65 98.58 L 179.73 100.86 L 183.80 103.17 L 187.88 105.47 L 191.98 107.73 L 196.11 109.92 L 200.30 112.02 L 204.54 114.00 L 208.84 115.84 L 213.19 117.55 L 217.60 119.12 L 222.06 120.55 L 226.55 121.86 L 229.57 122.66" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.04 138.21 L 269.33 137.91 L 272.59 137.60 L 275.83 137.27 L 279.05 136.92 L 282.25 136.56 L 285.43 136.17 L 288.59 135.75 L 291.73 135.31 L 294.86 134.85 L 297.98 134.34 L 301.10 133.81 L 304.23 133.24 L 307.38 132.64 L 310.57 132.01 L 313.81 131.35 L 317.13 130.68 L 320.54 129.99 L 324.06 129.31 L 327.70 128.63 L 331.47 127.98 L 335.39 127.35 L 339.45 126.75 L 343.66 126.21 L 348.02 125.72 L 352.51 125.29 L 357.15 124.92 L 361.91 124.63 L 366.79 124.41 L 371.77 124.27 L 376.85 124.21 L 381.99 124.23 L 387.20 124.33 L 392.45 124.50 L 397.73 124.75 L 403.01 125.07 L 408.29 125.45 L 413.53 125.89 L 418.73 126.38 L 423.86 126.91 L 428.90 127.48 L 433.85 128.07 L 438.68 128.68 L 443.38 129.30 L 447.93 129.92 L 452.33 130.53 L 456.58 131.13 L 460.66 131.71 L 464.57 132.26 L 468.33 132.79 L 471.95 133.29 L 475.43 133.76 L 478.79 134.20 L 482.07 134.62 L 485.27 135.02 L 488.42 135.39 L 491.54 135.75 L 494.65 136.09 L 497.74 136.42 L 500.85 136.73 L 503.96 137.04 L 507.09 137.33 L 510.25 137.61 L 513.42 137.89 L 516.61 138.15 L 519.83 138.41 L 523.07 138.66 L 525.96 138.88" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.35 101.38 L 18.80 99.93 L 23.22 98.41 L 27.62 96.81 L 31.99 95.14 L 36.35 93.42 L 40.68 91.66 L 45.01 89.88 L 49.33 88.08 L 53.66 86.30 L 58.00 84.55 L 62.36 82.85 L 66.74 81.21 L 71.16 79.66 L 75.61 78.21 L 80.09 76.88 L 84.61 75.67 L 89.17 74.60 L 93.76 73.67 L 98.37 72.91 L 103.02 72.31 L 107.68 71.88 L 112.35 71.62 L 117.03 71.54 L 121.71 71.64 L 126.38 71.91 L 131.04 72.36 L 135.68 72.98 L 140.29 73.76 L 144.87 74.69 L 149.43 75.78 L 153.94 77.00 L 158.43 78.35 L 162.87 79.81 L 167.28 81.37 L 171.67 83.01 L 176.02 84.72 L 180.36 86.47 L 184.69 88.26 L 189.01 90.05 L 193.34 91.83 L 197.68 93.59 L 202.03 95.31 L 206.41 96.97 L 210.81 98.56 L 215.23 100.08 L 219.69 101.51 L 224.17 102.86 L 228.67 104.13 L 229.68 104.40" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.37 125.66 L 269.72 125.35 L 273.07 125.03 L 276.41 124.69 L 279.74 124.34 L 283.06 123.97 L 286.39 123.58 L 289.71 123.17 L 293.03 122.75 L 296.36 122.30 L 299.70 121.83 L 303.07 121.35 L 306.47 120.85 L 309.90 120.33 L 313.38 119.81 L 316.92 119.27 L 320.53 118.73 L 324.22 118.20 L 327.99 117.67 L 331.85 117.16 L 335.81 116.67 L 339.87 116.21 L 344.04 115.78 L 348.31 115.39 L 352.67 115.05 L 357.14 114.75 L 361.70 114.50 L 366.34 114.31 L 371.07 114.18 L 375.86 114.10 L 380.70 114.08 L 385.60 114.12 L 390.53 114.22 L 395.48 114.38 L 400.45 114.58 L 405.41 114.84 L 410.35 115.15 L 415.27 115.49 L 420.14 115.87 L 424.96 116.29 L 429.71 116.73 L 434.38 117.19 L 438.97 117.66 L 443.47 118.15 L 447.86 118.63 L 452.14 119.12 L 456.32 119.60 L 460.38 120.08 L 464.34 120.54 L 468.19 120.99 L 471.94 121.42 L 475.61 121.84 L 479.20 122.24 L 482.71 122.62 L 486.17 122.99 L 489.58 123.35 L 492.96 123.69 L 496.31 124.02 L 499.64 124.34 L 502.96 124.64 L 506.27 124.94 L 509.58 125.22 L 512.90 125.50 L 516.22 125.77 L 519.54 126.03 L 522.88 126.28 L 525.85 126.50" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.38 84.53 L 18.89 83.25 L 23.38 81.94 L 27.86 80.58 L 32.33 79.20 L 36.79 77.79 L 41.25 76.37 L 45.71 74.95 L 50.17 73.54 L 54.64 72.15 L 59.12 70.80 L 63.62 69.50 L 68.13 68.26 L 72.66 67.09 L 77.21 66.01 L 81.79 65.02 L 86.38 64.13 L 91.00 63.35 L 95.63 62.69 L 100.28 62.16 L 104.94 61.75 L 109.61 61.47 L 114.29 61.33 L 118.97 61.33 L 123.65 61.46 L 128.32 61.72 L 132.98 62.12 L 137.63 62.65 L 142.27 63.30 L 146.88 64.07 L 151.48 64.95 L 156.06 65.94 L 160.61 67.01 L 165.14 68.18 L 169.66 69.41 L 174.15 70.71 L 178.64 72.05 L 183.11 73.44 L 187.57 74.84 L 192.03 76.27 L 196.49 77.69 L 200.95 79.09 L 205.42 80.48 L 209.90 81.84 L 214.39 83.16 L 218.89 84.44 L 223.41 85.66 L 227.94 86.84 L 229.96 87.34" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.11 113.24 L 269.55 112.94 L 272.98 112.63 L 276.42 112.31 L 279.85 111.97 L 283.29 111.63 L 286.74 111.27 L 290.19 110.90 L 293.66 110.51 L 297.14 110.12 L 300.65 109.71 L 304.18 109.30 L 307.74 108.88 L 311.34 108.45 L 314.99 108.02 L 318.68 107.59 L 322.43 107.16 L 326.24 106.74 L 330.11 106.33 L 334.05 105.93 L 338.06 105.56 L 342.15 105.21 L 346.31 104.88 L 350.54 104.58 L 354.84 104.32 L 359.21 104.10 L 363.65 103.91 L 368.14 103.77 L 372.69 103.67 L 377.29 103.61 L 381.93 103.60 L 386.60 103.63 L 391.29 103.70 L 396.00 103.81 L 400.71 103.97 L 405.42 104.16 L 410.12 104.39 L 414.79 104.65 L 419.44 104.94 L 424.04 105.26 L 428.60 105.60 L 433.10 105.95 L 437.54 106.32 L 441.92 106.71 L 446.22 107.09 L 450.45 107.49 L 454.61 107.88 L 458.68 108.27 L 462.69 108.66 L 466.61 109.04 L 470.47 109.42 L 474.26 109.79 L 477.99 110.15 L 481.66 110.50 L 485.29 110.83 L 488.87 111.16 L 492.42 111.48 L 495.93 111.79 L 499.43 112.09 L 502.90 112.38 L 506.36 112.67 L 509.80 112.94 L 513.24 113.21 L 516.67 113.47 L 520.11 113.72 L 523.54 113.97 L 525.83 114.13" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.03 68.61 L 18.59 67.53 L 23.13 66.42 L 27.68 65.29 L 32.21 64.15 L 36.75 63.00 L 41.29 61.86 L 45.83 60.73 L 50.38 59.61 L 54.93 58.52 L 59.49 57.47 L 64.06 56.46 L 68.64 55.50 L 73.23 54.60 L 77.84 53.77 L 82.45 53.01 L 87.09 52.34 L 91.73 51.75 L 96.38 51.26 L 101.05 50.86 L 105.72 50.56 L 110.39 50.37 L 115.07 50.28 L 119.75 50.29 L 124.43 50.41 L 129.10 50.63 L 133.77 50.95 L 138.43 51.38 L 143.08 51.90 L 147.72 52.51 L 152.35 53.20 L 156.97 53.98 L 161.57 54.83 L 166.16 55.74 L 170.74 56.71 L 175.30 57.74 L 179.86 58.80 L 184.41 59.90 L 188.95 61.02 L 193.49 62.16 L 198.03 63.30 L 202.57 64.45 L 207.11 65.58 L 211.65 66.71 L 216.20 67.81 L 220.75 68.89 L 225.31 69.95 L 229.88 70.97 L 229.88 70.97" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.30 100.81 L 269.81 100.53 L 273.32 100.24 L 276.84 99.94 L 280.36 99.64 L 283.89 99.32 L 287.44 99.00 L 290.99 98.67 L 294.57 98.33 L 298.16 97.99 L 301.77 97.64 L 305.41 97.29 L 309.08 96.94 L 312.79 96.59 L 316.53 96.23 L 320.31 95.88 L 324.13 95.54 L 328.00 95.21 L 331.92 94.88 L 335.90 94.58 L 339.92 94.28 L 343.99 94.01 L 348.12 93.76 L 352.30 93.53 L 356.54 93.33 L 360.82 93.16 L 365.14 93.02 L 369.51 92.91 L 373.92 92.83 L 378.36 92.78 L 382.82 92.77 L 387.31 92.79 L 391.82 92.85 L 396.33 92.93 L 400.85 93.05 L 405.36 93.20 L 409.87 93.37 L 414.36 93.57 L 418.82 93.79 L 423.26 94.03 L 427.67 94.30 L 432.03 94.57 L 436.36 94.87 L 440.63 95.17 L 444.86 95.48 L 449.03 95.80 L 453.15 96.12 L 457.22 96.45 L 461.23 96.77 L 465.19 97.10 L 469.09 97.42 L 472.95 97.74 L 476.76 98.05 L 480.52 98.36 L 484.25 98.66 L 487.93 98.96 L 491.59 99.25 L 495.22 99.53 L 498.82 99.81 L 502.40 100.08 L 505.96 100.35 L 509.51 100.61 L 513.05 100.86 L 516.57 101.10 L 520.09 101.34 L 523.61 101.58 L 525.95 101.73" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 14.23 53.02 L 18.82 52.10 L 23.41 51.17 L 27.99 50.23 L 32.58 49.29 L 37.16 48.36 L 41.75 47.44 L 46.34 46.53 L 50.94 45.64 L 55.54 44.78 L 59.63 44.04" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 173.86 44.02 L 178.47 44.85 L 183.07 45.72 L 187.66 46.61 L 192.25 47.52 L 196.84 48.44 L 201.43 49.38 L 206.01 50.31 L 210.60 51.25 L 215.18 52.18 L 219.77 53.10 L 224.36 54.00 L 228.96 54.89 L 229.98 55.09" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.09 88.40 L 269.66 88.14 L 273.24 87.88 L 276.82 87.61 L 280.41 87.34 L 284.01 87.06 L 287.62 86.77 L 291.25 86.49 L 294.90 86.19 L 298.56 85.90 L 302.24 85.61 L 305.95 85.31 L 309.68 85.01 L 313.44 84.72 L 317.23 84.43 L 321.06 84.15 L 324.91 83.87 L 328.81 83.60 L 332.73 83.34 L 336.70 83.09 L 340.71 82.86 L 344.75 82.64 L 348.84 82.44 L 352.96 82.26 L 357.12 82.10 L 361.31 81.96 L 365.53 81.85 L 369.79 81.76 L 374.07 81.69 L 378.38 81.65 L 382.71 81.63 L 387.05 81.64 L 391.40 81.68 L 395.77 81.74 L 400.13 81.82 L 404.50 81.93 L 408.85 82.06 L 413.20 82.21 L 417.53 82.38 L 421.84 82.56 L 426.13 82.77 L 430.39 82.98 L 434.62 83.21 L 438.82 83.46 L 442.99 83.71 L 447.11 83.96 L 451.20 84.23 L 455.25 84.49 L 459.26 84.77 L 463.23 85.04 L 467.16 85.31 L 471.05 85.59 L 474.90 85.86 L 478.72 86.13 L 482.51 86.39 L 486.27 86.66 L 490.00 86.92 L 493.70 87.18 L 497.39 87.43 L 501.05 87.68 L 504.69 87.92 L 508.31 88.16 L 511.92 88.40 L 515.52 88.63 L 519.11 88.85 L 522.69 89.08 L 525.87 89.27" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.24 75.91 L 269.85 75.68 L 273.48 75.44 L 277.11 75.20 L 280.75 74.96 L 284.40 74.71 L 288.07 74.47 L 291.75 74.22 L 295.44 73.97 L 299.15 73.71 L 302.88 73.46 L 306.63 73.21 L 310.40 72.96 L 314.20 72.72 L 318.01 72.48 L 321.86 72.25 L 325.73 72.02 L 329.63 71.80 L 333.55 71.59 L 337.51 71.39 L 341.49 71.20 L 345.50 71.03 L 349.54 70.86 L 353.61 70.72 L 357.71 70.59 L 361.83 70.48 L 365.97 70.39 L 370.14 70.31 L 374.33 70.26 L 378.53 70.22 L 382.75 70.21 L 386.98 70.21 L 391.21 70.23 L 395.46 70.28 L 399.70 70.34 L 403.95 70.42 L 408.19 70.52 L 412.42 70.63 L 416.64 70.76 L 420.85 70.91 L 425.04 71.07 L 429.22 71.24 L 433.37 71.42 L 437.50 71.62 L 441.60 71.82 L 445.68 72.03 L 449.73 72.24 L 453.75 72.46 L 457.74 72.69 L 461.70 72.92 L 465.63 73.15 L 469.53 73.38 L 473.41 73.62 L 477.26 73.85 L 481.08 74.08 L 484.88 74.32 L 488.65 74.55 L 492.40 74.78 L 496.13 75.00 L 499.85 75.23 L 503.54 75.45 L 507.22 75.67 L 510.89 75.88 L 514.54 76.10 L 518.18 76.31 L 521.82 76.51 L 525.44 76.72 L 525.84 76.74" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.31 63.37 L 269.96 63.16 L 273.63 62.94 L 277.29 62.73 L 280.97 62.52 L 284.66 62.30 L 288.36 62.09 L 292.08 61.87 L 295.80 61.65 L 299.55 61.44 L 303.30 61.22 L 307.08 61.01 L 310.87 60.80 L 314.68 60.60 L 318.51 60.40 L 322.36 60.20 L 326.23 60.01 L 330.12 59.83 L 334.04 59.66 L 337.97 59.50 L 341.93 59.34 L 345.91 59.20 L 349.91 59.07 L 353.93 58.95 L 357.97 58.84 L 362.03 58.75 L 366.11 58.68 L 370.20 58.61 L 374.31 58.57 L 378.43 58.54 L 382.56 58.52 L 386.70 58.52 L 390.84 58.53 L 394.99 58.57 L 399.14 58.61 L 403.29 58.67 L 407.44 58.75 L 411.58 58.84 L 415.72 58.94 L 419.85 59.05 L 423.96 59.18 L 428.06 59.31 L 432.15 59.46 L 436.22 59.62 L 440.27 59.78 L 444.30 59.95 L 448.31 60.13 L 452.30 60.31 L 456.27 60.50 L 460.22 60.69 L 464.14 60.89 L 468.04 61.08 L 471.92 61.28 L 475.78 61.49 L 479.62 61.69 L 483.44 61.89 L 487.24 62.09 L 491.02 62.30 L 494.78 62.50 L 498.53 62.70 L 502.26 62.90 L 505.98 63.10 L 509.69 63.29 L 513.38 63.49 L 517.06 63.68 L 520.74 63.87 L 524.40 64.06 L 525.62 64.12" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 266.31 50.75 L 269.99 50.56 L 273.68 50.37 L 277.37 50.18 L 281.08 49.99 L 284.79 49.80 L 288.52 49.62 L 292.25 49.43 L 296.00 49.24 L 299.76 49.06 L 303.53 48.87 L 307.32 48.69 L 311.12 48.52 L 314.94 48.34 L 318.77 48.17 L 322.62 48.01 L 326.49 47.85 L 330.37 47.70 L 334.27 47.56 L 338.18 47.42 L 342.11 47.29 L 346.06 47.18 L 350.02 47.07 L 354.00 46.97 L 358.00 46.88 L 362.00 46.80 L 366.02 46.74 L 370.06 46.69 L 374.10 46.65 L 378.15 46.62 L 382.21 46.60 L 386.28 46.60 L 390.35 46.61 L 394.43 46.63 L 398.50 46.66 L 402.58 46.71 L 406.65 46.77 L 410.72 46.84 L 414.79 46.92 L 418.85 47.01 L 422.90 47.11 L 426.94 47.22 L 430.97 47.33 L 434.99 47.46 L 439.00 47.59 L 442.99 47.73 L 446.96 47.88 L 450.92 48.03 L 454.87 48.19 L 458.80 48.35 L 462.71 48.52 L 466.60 48.68 L 470.48 48.86 L 474.34 49.03 L 478.19 49.20 L 482.01 49.38 L 485.83 49.56 L 489.62 49.74 L 493.41 49.91 L 497.18 50.09 L 500.93 50.27 L 504.68 50.45 L 508.41 50.62 L 512.13 50.80 L 515.84 50.97 L 519.54 51.15 L 523.24 51.32 L 525.69 51.43" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 174.00 160.00 L 174.15 158.00 L 174.22 156.00 L 174.23 153.99 L 174.17 151.99 L 174.03 149.99 L 173.83 147.99 L 173.56 146.01 L 173.22 144.03 L 172.81 142.07 L 172.33 140.12 L 171.78 138.19 L 171.17 136.29 L 170.49 134.40 L 169.75 132.54 L 168.94 130.70 L 168.06 128.90 L 167.13 127.13 L 166.13 125.39 L 165.08 123.68 L 163.96 122.02 L 162.79 120.39 L 161.56 118.81 L 160.28 117.27 L 158.94 115.77 L 157.55 114.32 L 156.11 112.93 L 154.63 111.58 L 153.10 110.29 L 151.52 109.05 L 149.90 107.86 L 148.25 106.74 L 146.55 105.67 L 144.82 104.66 L 143.05 103.71 L 141.25 102.83 L 139.42 102.01 L 137.57 101.25 L 135.68 100.56 L 133.78 99.93 L 131.85 99.37 L 129.91 98.88 L 127.95 98.46 L 125.98 98.10 L 123.99 97.82 L 122.00 97.60 L 120.00 97.45 L 118.00 97.38 L 115.99 97.37 L 113.99 97.43 L 111.99 97.57 L 109.99 97.77 L 108.01 98.04 L 106.03 98.38 L 104.07 98.79 L 102.12 99.27 L 100.19 99.82 L 98.29 100.43 L 96.40 101.11 L 94.54 101.85 L 92.70 102.66 L 90.90 103.54 L 89.13 104.47 L 87.39 105.47 L 85.68 106.52 L 84.02 107.64 L 82.39 108.81 L 80.81 110.04 L 79.27 111.32 L 77.77 112.66 L 76.32 114.05 L 74.93 115.49 L 73.58 116.97 L 72.29 118.50 L 71.05 120.08 L 69.86 121.70 L 68.74 123.35 L 67.67 125.05 L 66.66 126.78 L 65.71 128.55 L 64.83 130.35 L 64.01 132.18 L 63.25 134.03 L 62.56 135.92 L 61.93 137.82 L 61.37 139.75 L 60.88 141.69 L 60.46 143.65 L 60.10 145.62 L 59.82 147.61 L 59.60 149.60 L 59.45 151.60 L 59.38 153.60 L 59.37 155.61 L 59.43 157.61 L 59.57 159.61 L 59.77 161.61 L 60.04 163.59 L 60.38 165.57 L 60.79 167.53 L 61.27 169.48 L 61.82 171.41 L 62.43 173.31 L 63.11 175.20 L 63.85 177.06 L 64.66 178.90 L 65.54 180.70 L 66.47 182.47 L 67.47 184.21 L 68.52 185.92 L 69.64 187.58 L 70.81 189.21 L 72.04 190.79 L 73.32 192.33 L 74.66 193.83 L 76.05 195.28 L 77.49 196.67 L 78.97 198.02 L 80.50 199.31 L 82.08 200.55 L 83.70 201.74 L 85.35 202.86 L 87.05 203.93 L 88.78 204.94 L 90.55 205.89 L 92.35 206.77 L 94.18 207.59 L 96.03 208.35 L 97.92 209.04 L 99.82 209.67 L 101.75 210.23 L 103.69 210.72 L 105.65 211.14 L 107.62 211.50 L 109.61 211.78 L 111.60 212.00 L 113.60 212.15 L 115.60 212.22 L 117.61 212.23 L 119.61 212.17 L 121.61 212.03 L 123.61 211.83 L 125.59 211.56 L 127.57 211.22 L 129.53 210.81 L 131.48 210.33 L 133.41 209.78 L 135.31 209.17 L 137.20 208.49 L 139.06 207.75 L 140.90 206.94 L 142.70 206.06 L 144.47 205.13 L 146.21 204.13 L 147.92 203.08 L 149.58 201.96 L 151.21 200.79 L 152.79 199.56 L 154.33 198.28 L 155.83 196.94 L 157.28 195.55 L 158.67 194.11 L 160.02 192.63 L 161.31 191.10 L 162.55 189.52 L 163.74 187.90 L 164.86 186.25 L 165.93 184.55 L 166.94 182.82 L 167.89 181.05 L 168.77 179.25 L 169.59 177.42 L 170.35 175.57 L 171.04 173.68 L 171.67 171.78 L 172.23 169.85 L 172.72 167.91 L 173.14 165.95 L 173.50 163.98 L 173.78 161.99 L 174.00 160.00 Z" fill="#3b1a2e" stroke="#f472b6" stroke-width="2.2"/>
+  <path d="M 174.00 160.00 L 173.80 155.47 L 173.21 150.97 L 172.23 146.54 L 170.86 142.21 L 169.13 138.02 L 167.03 134.00 L 164.60 130.17 L 161.83 126.58 L 158.77 123.23 L 155.42 120.17 L 151.83 117.40 L 148.00 114.97 L 143.98 112.87 L 139.79 111.14 L 135.46 109.77 L 131.03 108.79 L 126.53 108.20 L 122.00 108.00 L 117.47 108.20 L 112.97 108.79 L 108.54 109.77 L 104.21 111.14 L 100.02 112.87 L 96.00 114.97 L 92.17 117.40 L 88.58 120.17 L 85.23 123.23 L 82.17 126.58 L 79.40 130.17 L 76.97 134.00 L 74.87 138.02 L 73.14 142.21 L 71.77 146.54 L 70.79 150.97 L 70.20 155.47 L 70.00 160.00 L 70.20 164.53 L 70.79 169.03 L 71.77 173.46 L 73.14 177.79 L 74.87 181.98 L 76.97 186.00 L 79.40 189.83 L 82.17 193.42 L 85.23 196.77 L 88.58 199.83 L 92.17 202.60 L 96.00 205.03 L 100.02 207.13 L 104.21 208.86 L 108.54 210.23 L 112.97 211.21 L 117.47 211.80 L 122.00 212.00 L 126.53 211.80 L 131.03 211.21 L 135.46 210.23 L 139.79 208.86 L 143.98 207.13 L 148.00 205.03 L 151.83 202.60 L 155.42 199.83 L 158.77 196.77 L 161.83 193.42 L 164.60 189.83 L 167.03 186.00 L 169.13 181.98 L 170.86 177.79 L 172.23 173.46 L 173.21 169.03 L 173.80 164.53 L 174.00 160.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+  <path d="M 480.00 160.00 L 479.94 159.99 L 479.76 159.95 L 479.47 159.90 L 479.06 159.82 L 478.54 159.71 L 477.91 159.58 L 477.17 159.42 L 476.32 159.24 L 475.37 159.03 L 474.33 158.80 L 473.18 158.55 L 471.95 158.27 L 470.62 157.97 L 469.20 157.65 L 467.70 157.30 L 466.11 156.94 L 464.45 156.56 L 462.71 156.17 L 460.89 155.76 L 459.01 155.33 L 457.06 154.89 L 455.05 154.45 L 452.97 153.99 L 450.84 153.52 L 448.66 153.05 L 446.42 152.58 L 444.13 152.10 L 441.80 151.63 L 439.43 151.15 L 437.01 150.68 L 434.56 150.21 L 432.08 149.75 L 429.57 149.30 L 427.02 148.85 L 424.46 148.42 L 421.87 147.99 L 419.26 147.59 L 416.63 147.19 L 413.99 146.82 L 411.34 146.46 L 408.68 146.12 L 406.01 145.80 L 403.34 145.50 L 400.67 145.22 L 398.00 144.97 L 395.34 144.74 L 392.68 144.53 L 390.03 144.35 L 387.39 144.19 L 384.77 144.07 L 382.16 143.96 L 379.57 143.89 L 377.01 143.84 L 374.47 143.82 L 371.95 143.83 L 369.46 143.86 L 367.00 143.93 L 364.58 144.02 L 362.19 144.13 L 359.83 144.28 L 357.52 144.45 L 355.25 144.65 L 353.02 144.87 L 350.83 145.12 L 348.70 145.39 L 346.61 145.69 L 344.57 146.01 L 342.59 146.36 L 340.66 146.72 L 338.79 147.11 L 336.97 147.51 L 335.22 147.94 L 333.53 148.38 L 331.90 148.84 L 330.33 149.31 L 328.84 149.80 L 327.41 150.30 L 326.04 150.81 L 324.75 151.33 L 323.53 151.86 L 322.39 152.40 L 321.32 152.94 L 320.32 153.49 L 319.40 154.05 L 318.56 154.60 L 317.80 155.15 L 317.12 155.71 L 316.52 156.25 L 315.99 156.80 L 315.56 157.34 L 315.20 157.87 L 314.93 158.40 L 314.74 158.91 L 314.64 159.42 L 314.63 159.91 L 314.70 160.38 L 314.85 160.84 L 315.10 161.29 L 315.43 161.72 L 315.85 162.12 L 316.35 162.51 L 316.94 162.88 L 317.63 163.22 L 318.39 163.55 L 319.25 163.85 L 320.20 164.12 L 321.23 164.37 L 322.35 164.59 L 323.55 164.79 L 324.84 164.96 L 326.22 165.10 L 327.68 165.22 L 329.23 165.31 L 330.86 165.37 L 332.58 165.40 L 334.37 165.41 L 336.25 165.39 L 338.21 165.35 L 340.24 165.28 L 342.35 165.18 L 344.54 165.06 L 346.80 164.92 L 349.13 164.75 L 351.54 164.57 L 354.01 164.36 L 356.55 164.14 L 359.15 163.90 L 361.81 163.64 L 364.53 163.37 L 367.31 163.09 L 370.14 162.80 L 373.02 162.50 L 375.94 162.20 L 378.91 161.89 L 381.92 161.58 L 384.96 161.27 L 388.03 160.96 L 391.13 160.65 L 394.25 160.35 L 397.39 160.06 L 400.54 159.77 L 403.70 159.50 L 406.86 159.24 L 410.02 159.00 L 413.18 158.77 L 416.32 158.56 L 419.44 158.37 L 422.54 158.20 L 425.60 158.05 L 428.64 157.92 L 431.63 157.81 L 434.57 157.73 L 437.47 157.67 L 440.30 157.62 L 443.07 157.61 L 445.77 157.61 L 448.40 157.63 L 450.95 157.67 L 453.42 157.73 L 455.80 157.81 L 458.08 157.91 L 460.27 158.01 L 462.36 158.13 L 464.34 158.26 L 466.21 158.40 L 467.97 158.54 L 469.62 158.69 L 471.15 158.84 L 472.57 158.99 L 473.86 159.13 L 475.03 159.28 L 476.08 159.41 L 477.00 159.54 L 477.80 159.65 L 478.48 159.75 L 479.03 159.84 L 479.45 159.91 L 479.76 159.96 L 479.94 159.99 L 480.00 160.00 Z" fill="#3b1a2e" stroke="#f472b6" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="174.00" cy="160.00" r="3.4" fill="#fbbf24"/>
+  <text x="168.0" y="175.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="end">1</text>
+  <circle cx="70.00" cy="160.00" r="3.4" fill="#fbbf24"/>
+  <text x="77.0" y="175.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" font-weight="bold">−1</text>
+  <circle cx="116.80" cy="154.80" r="2.8" fill="#e2e8f0"/>
+  <text x="122.8" y="149.8" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">c</text>
+  <circle cx="480.00" cy="160.00" r="3.4" fill="#fbbf24"/>
+  <text x="487.0" y="157.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">2</text>
+  <path d="M 236.00 160.00 L 251.00 160.00" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 260.00 160.00 L 251.00 163.78 L 251.00 156.22 Z" fill="#e2e8f0"/>
+  <text x="122.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">раван z</text>
+  <text x="396.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">раван w = z + 1/z</text>
+  <text x="122.0" y="293.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">кружница кроз 1</text>
+  <text x="396.0" y="293.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">крило</text>
+  <text x="270.0" y="312.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">Линије тока глатко напуштају ивицу: вртлог γ = 0,2</text>
+</svg>
+</div>
+
+Ток око крила добија се од тока око кружнице $\lvert\zeta\rvert = R$, где је $\zeta = z - c$. Његов комплексни потенцијал је
+
+$$F = \zeta + \frac{R^2}\zeta + i\gamma\operatorname{Log}\zeta$$
+
+Ваздух се креће дуж кривих на којима је $\operatorname{Im}F$ константно. На кружници је $\frac{R^2}\zeta = \bar\zeta$, па је $\operatorname{Im}F = \gamma\ln R$: кружница је линија тока, за сваку јачину $\gamma$ вртлога око ње (`IntroConformal.flow_line`). Пресликавање $J$ преноси овај ток на крило. Али $J'(1) = 0$, па би ваздух на ивици имао бесконачну брзину, осим ако ток око кружнице има брзину $0$ у тачки $1$. То се догађа за тачно један вртлог (`IntroConformal.edge_rule`): $\gamma = 2\operatorname{Im}c$. **Кутино (Kutta) правило** каже да ваздух бира управо тај вртлог. Крило има узгон зато што његов вртлог није нула.
+
+> 💡 **Решен пример**: кружница са слике има $c = -0.1 + 0.1i$ и $R = \lvert1 - c\rvert = \sqrt{1.22} \approx 1.105$, па је $\gamma = 0.2$ (`IntroConformal.wing_numbers`). **Провера**: за реално $c$ крило је симетрично и $\gamma = 0$: нема ни вртлога ни узгона.
+
+### В. Поље на ивици
+Дугачка наелектрисана трака има пресек од $-2$ до $2$. Ван ње је потенцијал $\ln\lvert z\rvert$, где је $w = J(z)$; на траци је нула, јер је тамо $\lvert z\rvert = 1$. Јачина поља у $w$ је (`IntroConformal.ribbon_field`)
+
+$$\left\lvert\frac{d\operatorname{Log}z}{dw}\right\rvert = \frac1{\left\lvert z - \frac1z\right\rvert} = \frac1{\sqrt{\lvert w^2 - 4\rvert}}$$
+
+Она расте без ограничења код двеју ивица: наелектрисано тело губи наелектрисање на шиљцима. **Провера**: далеко од траке јачина је око $\frac1{\lvert w\rvert}$, као поље танке жице.
+
+---
+
+## 🔢 4. Бројање нула
+### А. Принцип аргумента
+**Теорема.** Нека је $f$ холоморфна у околини затвореног круга $\lvert z - c\rvert \le R$ и нека нема нула на његовом рубу. Број нула у кругу, при чему се свака рачуна са својим редом, јесте (`IntroConformal.zeros_integral`)
+
+$$N(f) = \frac1{2\pi i}\oint_{\lvert z - c\rvert = R}\frac{f'(z)}{f(z)}\,dz$$
+
+*Доказ.* Нула $a_k$ има коначно много; њихови редови су $n_k$, и важи $f(z) = h(z)\prod(z - a_k)^{n_k}$, где $h$ нема нула. Отуда је $\frac{f'}f = \sum\frac{n_k}{z - a_k} + \frac{h'}h$. Последњи члан има интеграл $0$, а сваки од осталих $2\pi i\,n_k$. ∎
+
+> 💡 **Интуиција**: $\frac{f'}f\,dz$ је промена функције $\operatorname{Log}f$. После једног обиласка руба $\lvert f\rvert$ има стару вредност, а угао вредности $f$ порастао је за $2\pi$ за сваку нулу унутра.
+
+Исти интеграл са половима, дуж било ког затвореног пута, налази се у [лекцији](residues_contours.html), §4.Б.
+
+### Б. Рушеова теорема
+**Теорема (Руше, Rouché).** Нека су $f$ и $g$ холоморфне у околини затвореног круга и нека на његовом рубу важи
+
+$$\lvert f(z) - g(z)\rvert < \lvert g(z)\rvert$$
+
+Онда $f$ и $g$ имају исти број нула у кругу (`IntroConformal.rouche`).
+
+*Доказ.* На рубу $q = \frac fg$ испуњава $\lvert q - 1\rvert < 1$, па његове вредности остају у десној полуравни, где је $\operatorname{Log}$ холоморфна функција. Отуда $\frac{f'}f - \frac{g'}g = \frac{q'}q$ има примитивну функцију $\operatorname{Log}q$, интеграл по рубу је $0$, и по делу А је $N(f) = N(g)$. ∎
+
+> 💡 **Интуиција**: неко шета пса око дрвета, а поводац је увек краћи од растојања шетача до дрвета. Пас обиђе дрво онолико пута колико и шетач.
+
+> 💡 **Решен пример**: $z^5 + 3z + 1$. За $\lvert z\rvert = 1$ је $\lvert z^5 + 1\rvert \le 2 < 3 = \lvert3z\rvert$, па јединични круг садржи једну нулу, као за $3z$. За $\lvert z\rvert = 2$ је $\lvert3z + 1\rvert \le 7 < 32 = \lvert z^5\rvert$, па свих пет нула испуњава $\lvert z\rvert < 2$, као за $z^5$ (`IntroConformal.quintic_zeros`). **Провера**: вредности у $-0.34$ и $-0.33$ су око $-0.025$ и $0.006$, па је мала нула реална и лежи између њих.
+
+---
+
+## 🌍 5. Риманова теорема о пресликавању
+### А. Једна област за све
+Област је **просто повезана** ако је повезана и нема рупа: сваки затворен пут у њој може да се скупи у тачку.
+
+**Теорема (Риман).** Нека је $U$ отворен просто повезан скуп који није празан и није цела раван, и нека је $a \in U$. Постоји тачно једна конформна бијекција $f$ скупа $U$ на јединични круг са
+
+$$f(a) = 0, \qquad f'(a) > 0$$
+
+Три дела овог тврђења имају кратак доказ.
+* *Само једна.* Ако су $f$ и $g$ две такве бијекције, $g\circ f^{-1}$ је конформна бијекција круга која чува $0$, па је $g = e^{i\alpha}f$. Позитивни изводи дају $e^{i\alpha} = 1$ (`IntroConformal.riemann_unique`).
+* *Не цела раван.* Холоморфна функција из равни у круг је ограничена, па је по Лиувиловој (Liouville) теореми константна (`IntroConformal.plane_excluded`).
+* *Без рупа.* Круг их нема, а бијекција непрекидна у оба смера не може да направи рупу.
+
+Постојање је дубоки део и њега наводимо без доказа. Међу инјективним холоморфним пресликавањима скупа $U$ у круг са $f(a) = 0$ узима се оно са највећим $\lvert f'(a)\rvert$, па се покаже да оно покрива цео круг.
+
+Риман је теорему исказао у својој дисертацији 1851. Његов доказ је користио принцип који је назвао по Дирихлеу (Dirichlet): решење задатка из §6 је функција са најмањом енергијом. Вајерштрас (Weierstrass) је 1870. показао да најмања вредност не мора да постоји, а први потпун доказ је Озгудов (Osgood), из 1900.
+
+Дакле, за конформна пресликавања су квадрат, звезда и полураван иста област. Теорема не даје формулу, али је неке области имају.
+
+> 💡 **Решен пример**: трака $0 < \operatorname{Im}z < \pi$. Функција $e^z$ је слика на горњу полураван, а Кејлијево пресликавање наставља до круга: $f(z) = \frac{e^z - i}{e^z + i}$ (`IntroConformal.strip_to_disc`). **Провера**: $e^{i\pi/2} = i$, па средина $\frac{i\pi}2$ траке иде у центар.
+
+### Б. Све до руба
+**Теорема (Каратеодори, Carathéodory).** Ако је руб скупа $U$ затворена крива без самопресека, Риманово пресликавање се проширује до бијекције затворене области на затворени круг која је непрекидна у оба смера.
+
+И ову теорему наводимо без доказа. Она каже да се вредности на рубу скупа $U$ могу преместити на јединичну кружницу. Зато наредни одељак, који говори само о кругу, решава свој задатак за све такве области.
+
+---
+
+## 🌡️ 6. Дирихлеов проблем
+### А. Поасонова формула
+Руб округле плоче држи се на температури $g$ која се не мења у времену. Колика је устаљена температура унутра? **Дирихлеов проблем** тражи функцију $u$ која је непрекидна на затвореном кругу, хармонијска унутра и једнака $g$ на рубу.
+
+У центру је одговор просек функције $g$. За неку другу тачку $w$ преместимо $w$ у центар кретањем $T_w$: функција $u\circ T_{-w}$ је опет хармонијска, а њена вредност у $0$ је $u(w)$. Кретање помера и руб, а у тачки $\zeta$ га растеже са фактором (`IntroConformal.kernel_speed`)
+
+$$P(w, \zeta) = \lvert T_w'(\zeta)\rvert = \frac{1 - \lvert w\rvert^2}{\lvert\zeta - w\rvert^2}, \qquad \lvert\zeta\rvert = 1$$
+
+То је **Поасоново језгро**. Просек по помереном рубу је просек по старом рубу са тежином $P$, а то је **Поасонова формула** (`IntroConformal.poisson_formula`):
+
+$$u(w) = \frac1{2\pi}\int_0^{2\pi}P(w, e^{i\theta})\,u(e^{i\theta})\,d\theta$$
+
+У поларним координатама, $w = re^{i\varphi}$, језгро је $\frac{1 - r^2}{1 - 2r\cos(\theta - \varphi) + r^2}$ (`IntroConformal.kernel_polar`).
+
+> 💡 **Интуиција**: повуцимо тетиву из $\zeta$ кроз $w$ до њеног другог краја $\zeta'$. Тежина је количник њена два дела, $\frac{\lvert\zeta' - w\rvert}{\lvert\zeta - w\rvert}$ (`IntroConformal.kernel_chord`). Ближи део руба вреди више.
+
+> 💡 **Решен пример**: за $w = \frac12$ најближа тачка $1$ руба има тежину $\frac{3/4}{1/4} = 3$, а најдаља тачка $-1$ има $\frac{3/4}{9/4} = \frac13$ (`IntroConformal.kernel_values`). **Провера**: тачка $\frac12$ дели пречник на делове дужина $\frac12$ и $\frac32$, са количницима $3$ и $\frac13$.
+
+За фиксирано $\zeta$ тачке са $P(w, \zeta) = k$ чине кружницу полупречника $\frac1{k + 1}$ која додирује руб у $\zeta$ (`IntroConformal.kernel_horocycle`). То су орицикли хиперболичке равни ([лекција](poincare_curves.html), §2.Б).
+
+### Б. Свака температура руба
+**Теорема.** За сваку непрекидну функцију $g$ на јединичној кружници Дирихлеов проблем има тачно једно решење, и то решење је Поасонов интеграл функције $g$ (`IntroConformal.dirichlet`).
+
+*Доказ.* Формула показује да решења има највише једно. Интеграл је хармонијска функција, јер је језгро реални део од $\frac{\zeta + w}{\zeta - w}$, холоморфне функције по $w$ (`IntroConformal.poisson_harmonic`). Остаје да се покаже да $u(w) \to g(\zeta_0)$ кад $w \to \zeta_0$ (`IntroConformal.poisson_limit`). Нека је $\varepsilon > 0$. Близу $\zeta_0$ функција $g$ се мења за мање од $\varepsilon$, а даље од те тачке $\lvert\zeta - \zeta_0\rvert$ није мало. Зато постоји број $C$ такав да за све $\zeta$ на рубу важи
+
+$$\lvert g(\zeta) - g(\zeta_0)\rvert \le \varepsilon + C\lvert\zeta - \zeta_0\rvert^2 = \varepsilon + C\left(2 - 2\operatorname{Re}(\bar\zeta_0\zeta)\right)$$
+
+Десна страна је реални део линеарне функције по $\zeta$. Зато је хармонијска, па Поасонова формула враћа њену вредност у $w$: $\lvert u(w) - g(\zeta_0)\rvert \le \varepsilon + C\left(2 - 2\operatorname{Re}(\bar\zeta_0w)\right)$. За $w \to \zeta_0$ ово тежи ка $\varepsilon$. ∎
+
+> ⚠️ **Честа забуна**: на рубу се може задати температура или проток топлоте, али не обоје. Већ сама температура одређује $u$.
+
+### В. Две полукружнице
+Нека горња половина руба има температуру $1$, а доња $0$. Пресликавање $\frac{1 + w}{1 - w}$ слика круг на десну полураван, а две полукружнице на две половине имагинарне осе. Тамо проблем решава угао: $\frac12 + \frac1\pi\operatorname{Arg}$. За $w = x + iy$ то је (`IntroConformal.half_circles`)
+
+$$u(w) = \frac12 + \frac1\pi\arctan\frac{2y}{1 - x^2 - y^2}$$
+
+Криве једнаке температуре су лукови кроз $1$ и $-1$ (`IntroConformal.half_circles_levels`): еквидистанте хиперболичке праве између те две тачке.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <path d="M 38.00 162.00 L 38.66 163.57 L 38.81 163.92 L 39.00 164.34 L 39.23 164.85 L 39.51 165.47 L 39.85 166.22 L 40.28 167.14 L 40.81 168.25 L 41.48 169.58 L 42.30 171.19 L 43.34 173.13 L 44.65 175.44 L 46.29 178.18 L 48.37 181.41 L 51.00 185.18 L 54.33 189.53 L 58.54 194.46 L 63.83 199.92 L 70.43 205.81 L 78.53 211.89 L 88.30 217.86 L 99.78 223.27 L 112.82 227.64 L 127.07 230.50 L 142.00 231.49 L 156.93 230.50 L 171.18 227.64 L 184.22 223.27 L 195.70 217.86 L 205.47 211.89 L 213.57 205.81 L 220.17 199.92 L 225.46 194.46 L 229.67 189.53 L 233.00 185.18 L 235.63 181.41 L 237.71 178.18 L 239.35 175.44 L 240.66 173.13 L 241.70 171.19 L 242.52 169.58 L 243.19 168.25 L 243.72 167.14 L 244.15 166.22 L 244.49 165.47 L 244.77 164.85 L 245.00 164.34 L 245.19 163.92 L 245.34 163.57 L 246.00 162.00" fill="none" stroke="#50b4f0" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 398.69 274.71" fill="none" stroke="#50b4f0" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="403.7" y="290.7" fill="#50b4f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1/8</text>
+  <path d="M 38.00 162.00 L 39.21 163.20 L 39.48 163.46 L 39.81 163.77 L 40.21 164.16 L 40.69 164.62 L 41.29 165.19 L 42.02 165.87 L 42.90 166.68 L 43.99 167.66 L 45.31 168.83 L 46.91 170.21 L 48.87 171.84 L 51.25 173.74 L 54.13 175.94 L 57.60 178.45 L 61.79 181.28 L 66.78 184.39 L 72.70 187.73 L 79.65 191.21 L 87.68 194.68 L 96.82 197.97 L 107.01 200.86 L 118.11 203.13 L 129.88 204.58 L 142.00 205.08 L 154.12 204.58 L 165.89 203.13 L 176.99 200.86 L 187.18 197.97 L 196.32 194.68 L 204.35 191.21 L 211.30 187.73 L 217.22 184.39 L 222.21 181.28 L 226.40 178.45 L 229.87 175.94 L 232.75 173.74 L 235.13 171.84 L 237.09 170.21 L 238.69 168.83 L 240.01 167.66 L 241.10 166.68 L 241.98 165.87 L 242.71 165.19 L 243.31 164.62 L 243.79 164.16 L 244.19 163.77 L 244.52 163.46 L 244.79 163.20 L 246.00 162.00" fill="none" stroke="#67aae8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 438.27 248.27" fill="none" stroke="#67aae8" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="447.5" y="261.5" fill="#67aae8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1/4</text>
+  <path d="M 38.00 162.00 L 39.57 162.65 L 39.92 162.79 L 40.34 162.96 L 40.85 163.16 L 41.47 163.41 L 42.23 163.71 L 43.14 164.07 L 44.25 164.50 L 45.59 165.01 L 47.21 165.62 L 49.16 166.34 L 51.49 167.17 L 54.28 168.14 L 57.59 169.25 L 61.51 170.49 L 66.10 171.87 L 71.44 173.37 L 77.59 174.94 L 84.59 176.55 L 92.46 178.13 L 101.16 179.60 L 110.61 180.87 L 120.69 181.85 L 131.23 182.47 L 142.00 182.69 L 152.77 182.47 L 163.31 181.85 L 173.39 180.87 L 182.84 179.60 L 191.54 178.13 L 199.41 176.55 L 206.41 174.94 L 212.56 173.37 L 217.90 171.87 L 222.49 170.49 L 226.41 169.25 L 229.72 168.14 L 232.51 167.17 L 234.84 166.34 L 236.79 165.62 L 238.41 165.01 L 239.75 164.50 L 240.86 164.07 L 241.77 163.71 L 242.53 163.41 L 243.15 163.16 L 243.66 162.96 L 244.08 162.79 L 244.43 162.65 L 246.00 162.00" fill="none" stroke="#7ea1df" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 464.71 208.69" fill="none" stroke="#7ea1df" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="476.7" y="217.7" fill="#7ea1df" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">3/8</text>
+  <path d="M 38.00 162.00 L 39.70 162.00 L 40.07 162.00 L 40.52 162.00 L 41.07 162.00 L 41.74 162.00 L 42.55 162.00 L 43.53 162.00 L 44.72 162.00 L 46.15 162.00 L 47.86 162.00 L 49.92 162.00 L 52.38 162.00 L 55.30 162.00 L 58.75 162.00 L 62.79 162.00 L 67.51 162.00 L 72.94 162.00 L 79.15 162.00 L 86.15 162.00 L 93.94 162.00 L 102.49 162.00 L 111.70 162.00 L 121.47 162.00 L 131.63 162.00 L 142.00 162.00 L 152.37 162.00 L 162.53 162.00 L 172.30 162.00 L 181.51 162.00 L 190.06 162.00 L 197.85 162.00 L 204.85 162.00 L 211.06 162.00 L 216.49 162.00 L 221.21 162.00 L 225.25 162.00 L 228.70 162.00 L 231.62 162.00 L 234.08 162.00 L 236.14 162.00 L 237.85 162.00 L 239.28 162.00 L 240.47 162.00 L 241.45 162.00 L 242.26 162.00 L 242.93 162.00 L 243.48 162.00 L 243.93 162.00 L 244.30 162.00 L 246.00 162.00" fill="none" stroke="#9698d7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 474.00 162.00" fill="none" stroke="#9698d7" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="487.0" y="166.0" fill="#9698d7" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1/2</text>
+  <path d="M 38.00 162.00 L 39.57 161.35 L 39.92 161.21 L 40.34 161.04 L 40.85 160.84 L 41.47 160.59 L 42.23 160.29 L 43.14 159.93 L 44.25 159.50 L 45.59 158.99 L 47.21 158.38 L 49.16 157.66 L 51.49 156.83 L 54.28 155.86 L 57.59 154.75 L 61.51 153.51 L 66.10 152.13 L 71.44 150.63 L 77.59 149.06 L 84.59 147.45 L 92.46 145.87 L 101.16 144.40 L 110.61 143.13 L 120.69 142.15 L 131.23 141.53 L 142.00 141.31 L 152.77 141.53 L 163.31 142.15 L 173.39 143.13 L 182.84 144.40 L 191.54 145.87 L 199.41 147.45 L 206.41 149.06 L 212.56 150.63 L 217.90 152.13 L 222.49 153.51 L 226.41 154.75 L 229.72 155.86 L 232.51 156.83 L 234.84 157.66 L 236.79 158.38 L 238.41 158.99 L 239.75 159.50 L 240.86 159.93 L 241.77 160.29 L 242.53 160.59 L 243.15 160.84 L 243.66 161.04 L 244.08 161.21 L 244.43 161.35 L 246.00 162.00" fill="none" stroke="#ae8ecf" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 464.71 115.31" fill="none" stroke="#ae8ecf" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="476.7" y="114.3" fill="#ae8ecf" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">5/8</text>
+  <path d="M 38.00 162.00 L 39.21 160.80 L 39.48 160.54 L 39.81 160.23 L 40.21 159.84 L 40.69 159.38 L 41.29 158.81 L 42.02 158.13 L 42.90 157.32 L 43.99 156.34 L 45.31 155.17 L 46.91 153.79 L 48.87 152.16 L 51.25 150.26 L 54.13 148.06 L 57.60 145.55 L 61.79 142.72 L 66.78 139.61 L 72.70 136.27 L 79.65 132.79 L 87.68 129.32 L 96.82 126.03 L 107.01 123.14 L 118.11 120.87 L 129.88 119.42 L 142.00 118.92 L 154.12 119.42 L 165.89 120.87 L 176.99 123.14 L 187.18 126.03 L 196.32 129.32 L 204.35 132.79 L 211.30 136.27 L 217.22 139.61 L 222.21 142.72 L 226.40 145.55 L 229.87 148.06 L 232.75 150.26 L 235.13 152.16 L 237.09 153.79 L 238.69 155.17 L 240.01 156.34 L 241.10 157.32 L 241.98 158.13 L 242.71 158.81 L 243.31 159.38 L 243.79 159.84 L 244.19 160.23 L 244.52 160.54 L 244.79 160.80 L 246.00 162.00" fill="none" stroke="#c585c6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 438.27 75.73" fill="none" stroke="#c585c6" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="447.5" y="70.5" fill="#c585c6" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3/4</text>
+  <path d="M 38.00 162.00 L 38.66 160.43 L 38.81 160.08 L 39.00 159.66 L 39.23 159.15 L 39.51 158.53 L 39.85 157.78 L 40.28 156.86 L 40.81 155.75 L 41.48 154.42 L 42.30 152.81 L 43.34 150.87 L 44.65 148.56 L 46.29 145.82 L 48.37 142.59 L 51.00 138.82 L 54.33 134.47 L 58.54 129.54 L 63.83 124.08 L 70.43 118.19 L 78.53 112.11 L 88.30 106.14 L 99.78 100.73 L 112.82 96.36 L 127.07 93.50 L 142.00 92.51 L 156.93 93.50 L 171.18 96.36 L 184.22 100.73 L 195.70 106.14 L 205.47 112.11 L 213.57 118.19 L 220.17 124.08 L 225.46 129.54 L 229.67 134.47 L 233.00 138.82 L 235.63 142.59 L 237.71 145.82 L 239.35 148.56 L 240.66 150.87 L 241.70 152.81 L 242.52 154.42 L 243.19 155.75 L 243.72 156.86 L 244.15 157.78 L 244.49 158.53 L 244.77 159.15 L 245.00 159.66 L 245.19 160.08 L 245.34 160.43 L 246.00 162.00" fill="none" stroke="#dc7bbe" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 398.69 49.29" fill="none" stroke="#dc7bbe" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="403.7" y="41.3" fill="#dc7bbe" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">7/8</text>
+  <text x="112.0" y="196.1" fill="#67aae8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1/4</text>
+  <text x="112.0" y="157.0" fill="#9698d7" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">1/2</text>
+  <text x="112.0" y="113.9" fill="#c585c6" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3/4</text>
+  <path d="M 246.00 162.00 L 245.94 158.37 L 245.75 154.75 L 245.43 151.13 L 244.99 147.53 L 244.42 143.94 L 243.73 140.38 L 242.91 136.84 L 241.97 133.33 L 240.91 129.86 L 239.73 126.43 L 238.43 123.04 L 237.01 119.70 L 235.47 116.41 L 233.83 113.17 L 232.07 110.00 L 230.20 106.89 L 228.22 103.84 L 226.14 100.87 L 223.95 97.97 L 221.67 95.15 L 219.29 92.41 L 216.81 89.76 L 214.24 87.19 L 211.59 84.71 L 208.85 82.33 L 206.03 80.05 L 203.13 77.86 L 200.16 75.78 L 197.11 73.80 L 194.00 71.93 L 190.83 70.17 L 187.59 68.53 L 184.30 66.99 L 180.96 65.57 L 177.57 64.27 L 174.14 63.09 L 170.67 62.03 L 167.16 61.09 L 163.62 60.27 L 160.06 59.58 L 156.47 59.01 L 152.87 58.57 L 149.25 58.25 L 145.63 58.06 L 142.00 58.00 L 138.37 58.06 L 134.75 58.25 L 131.13 58.57 L 127.53 59.01 L 123.94 59.58 L 120.38 60.27 L 116.84 61.09 L 113.33 62.03 L 109.86 63.09 L 106.43 64.27 L 103.04 65.57 L 99.70 66.99 L 96.41 68.53 L 93.17 70.17 L 90.00 71.93 L 86.89 73.80 L 83.84 75.78 L 80.87 77.86 L 77.97 80.05 L 75.15 82.33 L 72.41 84.71 L 69.76 87.19 L 67.19 89.76 L 64.71 92.41 L 62.33 95.15 L 60.05 97.97 L 57.86 100.87 L 55.78 103.84 L 53.80 106.89 L 51.93 110.00 L 50.17 113.17 L 48.53 116.41 L 46.99 119.70 L 45.57 123.04 L 44.27 126.43 L 43.09 129.86 L 42.03 133.33 L 41.09 136.84 L 40.27 140.38 L 39.58 143.94 L 39.01 147.53 L 38.57 151.13 L 38.25 154.75 L 38.06 158.37 L 38.00 162.00" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 38.00 162.00 L 38.06 165.63 L 38.25 169.25 L 38.57 172.87 L 39.01 176.47 L 39.58 180.06 L 40.27 183.62 L 41.09 187.16 L 42.03 190.67 L 43.09 194.14 L 44.27 197.57 L 45.57 200.96 L 46.99 204.30 L 48.53 207.59 L 50.17 210.83 L 51.93 214.00 L 53.80 217.11 L 55.78 220.16 L 57.86 223.13 L 60.05 226.03 L 62.33 228.85 L 64.71 231.59 L 67.19 234.24 L 69.76 236.81 L 72.41 239.29 L 75.15 241.67 L 77.97 243.95 L 80.87 246.14 L 83.84 248.22 L 86.89 250.20 L 90.00 252.07 L 93.17 253.83 L 96.41 255.47 L 99.70 257.01 L 103.04 258.43 L 106.43 259.73 L 109.86 260.91 L 113.33 261.97 L 116.84 262.91 L 120.38 263.73 L 123.94 264.42 L 127.53 264.99 L 131.13 265.43 L 134.75 265.75 L 138.37 265.94 L 142.00 266.00 L 145.63 265.94 L 149.25 265.75 L 152.87 265.43 L 156.47 264.99 L 160.06 264.42 L 163.62 263.73 L 167.16 262.91 L 170.67 261.97 L 174.14 260.91 L 177.57 259.73 L 180.96 258.43 L 184.30 257.01 L 187.59 255.47 L 190.83 253.83 L 194.00 252.07 L 197.11 250.20 L 200.16 248.22 L 203.13 246.14 L 206.03 243.95 L 208.85 241.67 L 211.59 239.29 L 214.24 236.81 L 216.81 234.24 L 219.29 231.59 L 221.67 228.85 L 223.95 226.03 L 226.14 223.13 L 228.22 220.16 L 230.20 217.11 L 232.07 214.00 L 233.83 210.83 L 235.47 207.59 L 237.01 204.30 L 238.43 200.96 L 239.73 197.57 L 240.91 194.14 L 241.97 190.67 L 242.91 187.16 L 243.73 183.62 L 244.42 180.06 L 244.99 176.47 L 245.43 172.87 L 245.75 169.25 L 245.94 165.63 L 246.00 162.00" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352.00 162.00 L 352.00 40.00" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 352.00 162.00 L 352.00 284.00" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="142.00" cy="118.92" r="4" fill="#fbbf24"/>
+  <circle cx="395.84" cy="118.16" r="4" fill="#fbbf24"/>
+  <circle cx="142.00" cy="162.00" r="3.4" fill="#e2e8f0"/>
+  <circle cx="414.00" cy="162.00" r="3.4" fill="#e2e8f0"/>
+  <circle cx="38.00" cy="162.00" r="3.4" fill="#e2e8f0"/>
+  <circle cx="246.00" cy="162.00" r="3.4" fill="#e2e8f0"/>
+  <circle cx="352.00" cy="162.00" r="3.4" fill="#e2e8f0"/>
+  <text x="30.0" y="166.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">−1</text>
+  <text x="254.0" y="166.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">1</text>
+  <text x="142.0" y="49.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">температура 1</text>
+  <text x="142.0" y="285.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">температура 0</text>
+  <path d="M 272.00 118.00 L 321.00 118.00" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 330.00 118.00 L 321.00 121.78 L 321.00 114.22 Z" fill="#e2e8f0"/>
+  <text x="301.0" y="108.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">(1+w)/(1−w)</text>
+  <text x="142.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">круг</text>
+  <text x="430.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="middle">полураван</text>
+  <text x="270.0" y="309.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5" text-anchor="middle">Криве једнаке температуре: лукови постају полуправе</text>
+</svg>
+</div>
+
+> 💡 **Решен пример**: на вертикалном полупречнику је $u(iy) = \frac12 + \frac2\pi\arctan y$. За температуру $\frac34$ треба да буде $\arctan y = \frac\pi8$, па је $y = \sqrt2 - 1 \approx 0.414$. **Провера**: у центру је $u = \frac12$, просек руба.
+
+У тачкама $1$ и $-1$ ова функција $g$ има скок, па је теорема из дела Б не покрива. Сама формула показује да је $u$ хармонијска и да тежи ка $1$ или ка $0$ у свакој другој тачки руба.
+
+---
+
+## 🧭 7. Где књига ово користи
+
+| Из ове лекције | Где је књига користи |
+| :--- | :--- |
+| два огледала, §1.А | [§](reflections_spin_quantum_jumps.html), §3.В: три врсте Мебијусових пресликавања и стања спина; [§](dg_variations_willmore.html), §6: инверзије простора и енергија савијања |
+| кружнице иду у кружнице, §1.Б | [§](projective_geometry.html), §6.В: сфера која пролети задржава округао обрис |
+| кретања круга и полуравни, §2.В | [§](poincare_curves.html), §4.А: кретања као реалне матрице детерминанте један; [§](residues_contours.html), §5.А; [§](wavelets_time_scale.html), §5.А: група померања и скалирања |
+| нуле избројане интегралом, §4.А | [§](riemann_zeta.html), §3: нуле зета-функције до дате висине |
+| Рушеова теорема, §4.Б | [§](logarithm_inverse_exponential.html), §7: исти полином преко намотаја криве |
+| Риманово пресликавање, §5.А | [§](discrete_geometry.html), §4.Б: рачуна се помоћу кружница које се додирују |
+| хармонијске функције на кругу, §6 | [§](discrete_geometry.html), §2.Б: свако теме мреже је у просеку својих суседа |
+| криве нивоа, §6 | [§](poincare_curves.html), §2.Б: орицикли и еквидистанте |
+
+---
+
+## ✅ 8. Шта Lean проверава
+Свака теорема са доказом у овој лекцији, сваки решен пример и одговор сваког задатка доказани су у [`IntroConformal.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroConformal.lean). Две од тих теорема:
+
+```lean
+theorem rouche {f g : ℂ → ℂ} {c : ℂ} {R : ℝ} (hR : 0 < R)
+    (hf : AnalyticOnNhd ℂ f (closedBall c R))
+    (hg : AnalyticOnNhd ℂ g (closedBall c R))
+    (h : ∀ z ∈ sphere c R, ‖f z - g z‖ < ‖g z‖) :
+    zeros f c R = zeros g c R
+
+theorem dirichlet {g : ℂ → ℝ} (hg : ContinuousOn g (sphere 0 1)) :
+    ∃ u : ℂ → ℝ, InnerProductSpace.HarmonicContOnCl u (ball 0 1) ∧
+      EqOn u g (sphere 0 1) ∧ (∀ w ∈ ball (0 : ℂ) 1, u w = poisson g w) ∧
+      ∀ v : ℂ → ℝ, InnerProductSpace.HarmonicContOnCl v (ball 0 1) →
+        EqOn v g (sphere 0 1) → EqOn v u (closedBall 0 1)
+```
+
+`AnalyticOnNhd` каже да је $f$ холоморфна у околини сваке тачке затвореног круга, `zeros f c R` сабира редове нула у отвореном кругу, а `HarmonicContOnCl` значи хармонијска унутра и непрекидна све до руба. Сама Поасонова формула је из Mathlib-а; решење за свако $g$ је ново. Само се наводе постојање Римановог пресликавања, реченица о рупама и Каратеодоријева теорема. Физика крила (Кутино правило и узгон) је закон, а не теорема.
+
+---
+
+## 📊 9. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Огледало у кружници | $z^* = c + \frac{R^2}{\overline{z - c}}$ | производ растојања је $R^2$ |
+| Мебијусово пресликавање | $\frac{az + b}{cz + d}$ | паран број огледала |
+| Три тачке | $M(z_k) = w_k$ | тачно једно Мебијусово пресликавање |
+| Инјективна функција | $f' \ne 0$ | и инверзна је холоморфна |
+| Кејлијево пресликавање | $\frac{z - i}{z + i}$ | полураван постаје круг |
+| Кретања круга | $e^{i\alpha}\frac{z - a}{1 - \bar az}$ | хиперболичка кретања, и ниједно друго |
+| Пресликавање Жуковског | $z + \frac1z$ | кружница постаје елипса или крило |
+| Принцип аргумента | $\frac1{2\pi i}\oint\frac{f'}f\,dz = N(f)$ | интеграл који броји |
+| Руше | $\lvert f - g\rvert < \lvert g\rvert$ | исти број нула |
+| Риман | $f(a) = 0,\ f'(a) > 0$ | једно пресликавање на круг |
+| Поасоново језгро | $\frac{1 - \lvert w\rvert^2}{\lvert\zeta - w\rvert^2}$ | тежина руба виђена из $w$ |
+| Дирихлеов проблем | $\Delta u = 0$, $u = g$ на рубу | тачно једно решење |
+
+---
+
+## 🧪 10. Проверите разумевање
+* У шта огледало у јединичној кружници слика праву $\operatorname{Re}z = \frac12$? — *У кружницу $\lvert w - 1\rvert = 1$ без тачке $0$: за $w = \frac1{\bar z}$ је $\lvert w - 1\rvert = \frac{\lvert1 - \bar z\rvert}{\lvert\bar z\rvert}$, а $1 - \bar z = \frac12 + iy$ и $\bar z = \frac12 - iy$ имају исти модул (`IntroConformal.ex_line`).*
+* Нађите конформну бијекцију круга са $f\left(\frac12\right) = 0$ и $f'\left(\frac12\right) > 0$. У шта она слика $0$? — *То је $T_{1/2}(z) = \frac{2z - 1}{2 - z}$, са $f'\left(\frac12\right) = \frac43$ и $f(0) = -\frac12$ (`IntroConformal.ex_turn`).*
+* Шта је слика кружнице $\lvert z\rvert = 3$ при пресликавању Жуковског? — *Елипса са полуосама $\frac{10}3$ и $\frac83$ и жижама $\pm2$, јер је $\frac{100}9 - \frac{64}9 = 4$ (`IntroConformal.ex_ellipse`).*
+* Колико нула има $z^4 - 5z + 1$ у прстену $1 < \lvert z\rvert < 2$? — *Три. За $\lvert z\rvert = 1$ је $\lvert z^4 + 1\rvert \le 2 < 5$, па једна нула лежи у јединичном кругу, а ниједна на његовом рубу. За $\lvert z\rvert = 2$ је $\lvert-5z + 1\rvert \le 11 < 16$, па све четири испуњавају $\lvert z\rvert < 2$ (`IntroConformal.ex_zeros`).*
+* Нађите конформну бијекцију квадранта $x > 0$, $y > 0$ на круг. Која тачка иде у центар? — *Функција $z^2$ слика квадрант на горњу полураван, па је $\frac{z^2 - i}{z^2 + i}$ једна таква. Центар се добија из $z^2 = i$, то јест из $z = \frac{1 + i}{\sqrt2}$ (`IntroConformal.ex_quadrant`).*
+* Руб округле плоче није нигде испод $0$ степени, а центар има $10$ степени. Колико топло или хладно може да буде на пола пута до руба? — *За $\lvert w\rvert = \frac12$ језгро лежи између $\frac{1 - 1/2}{1 + 1/2} = \frac13$ и $3$. Зато је температура између $\frac{10}3$ и $30$ степени (`IntroConformal.ex_plate`). То је **Харнакова (Harnack) неједнакост** (`IntroConformal.harnack`).*
+
+> 🔷 **У Lean-у**: Mathlib има инверзију у сфери ([`EuclideanGeometry.inversion`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Euclidean/Inversion/Basic.html#EuclideanGeometry.inversion)), Мебијусова пресликавања на полуравни ([`UpperHalfPlane.specialLinearGroup_apply`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/UpperHalfPlane/MoebiusAction.html#UpperHalfPlane.specialLinearGroup_apply)) и Поасонову формулу ([`InnerProductSpace.HarmonicContOnCl.circleAverage_poissonKernel_smul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Harmonic/Poisson.html#InnerProductSpace.HarmonicContOnCl.circleAverage_poissonKernel_smul)). Још није у Mathlib-у: Рушеова теорема, конформне бијекције круга и Дирихлеов проблем, које доказује наша датотека, и Риманова теорема о пресликавању, чији су први кораци тамо. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Кошијева теорема, формула и редови](cauchy_theorem_formula_series.html) (Шварцова лема, Лиувилова теорема) · [Комплексни бројеви и холоморфне функције](complex_numbers_holomorphic_functions.html) (зашто се углови чувају) · [Поенкареови модели: четири карте](poincare_curves.html) (иста кретања, нацртана огледалима) · [Пројективна геометрија](projective_geometry.html) (дворазмера) · [Резидууми и контурни интеграли](residues_contours.html) (принцип аргумента са половима) · [Рефлексије, спин и квантни скокови](reflections_spin_quantum_jumps.html) (инверзије и стања спина) · [Дискретна диференцијална геометрија](discrete_geometry.html) (конформна пресликавања за рачунар).
+
+> 📚 **Извори**: Mateljević, *Kompleksne funkcije 1 & 2*, 2006 · Ahlfors, *Complex Analysis*, 1979 · Needham, *Visual Complex Analysis*, 1997
+</script>
+
+</body>
+</html>
