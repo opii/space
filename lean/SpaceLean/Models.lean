@@ -14,9 +14,13 @@ maps and checks that the maps agree:
 * **One distance.** `-⟪x, y⟫` equals `1 + 2|z - z'|²/((1 - |z|²)(1 - |z'|²))`,
   `(1 - k·k')/√((1 - |k|²)(1 - |k'|²))` and `1 + |w - w'|²/(2 Im w Im w')`. The last one is the
   hyperbolic cosine of the distance of Mathlib's `UpperHalfPlane`.
+* **The length elements.** Near a point the distance over Euclid's distance on the map tends to
+  `2/(1 - |z|²)` on the disc and to `1/Im w` on the half-plane (`disc_length_element`,
+  `half_length_element`): both maps are conformal.
 * **A mirror is an inversion.** The mirror `HyperbolicQuantum.lineMirror u` of the hyperboloid is,
   on Poincaré's disc, the inversion in the circle of centre `c = (u₁ + i u₂)/u₀` orthogonal to
-  the unit circle; it multiplies `1 - |z|²` by `(|c|² - 1)/|z - c|²`.
+  the unit circle; it multiplies `1 - |z|²` by `(|c|² - 1)/|z - c|²`. For `u₀ = 0` it is the
+  reflection in a diameter (`disc_lineMirror_diameter`).
 * **A matrix of determinant one is a motion.** With `X = !![x₀ + x₂, x₁; x₁, x₀ - x₂]`, whose
   determinant is `-⟪x, x⟫`, the map `X ↦ A X Aᵀ` keeps the product and the sheet; on the
   half-plane it is the Möbius map `w ↦ (a w + b)/(c w + d)`, the action of `SL(2, ℝ)` of Mathlib.
@@ -356,6 +360,51 @@ theorem disc_lineMirror {u x : Fin 3 → ℝ} (hu : mink u u = 1) (hu0 : u 0 ≠
     simp only [lineMirror, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     ring
 
+/-! ## The lines through the centre, and the inversion of Mathlib -/
+
+/-- **A diameter.** For `u₀ = 0` the line `u^⊥` goes through the centre of the disc, and its mirror
+is the reflection `z ↦ -e² z̄` in the diameter perpendicular to `e = u₁ + i u₂`. -/
+theorem disc_lineMirror_diameter {u x : Fin 3 → ℝ} (hu : mink u u = 1) (hu0 : u 0 = 0) :
+    disc (lineMirror u x)
+      = -(⟨u 1, u 2⟩ : ℂ) ^ 2 * (starRingEnd ℂ) (disc x) := by
+  have hu' : u 1 * u 1 + u 2 * u 2 = 1 := by simpa [mink, hu0] using hu
+  apply Complex.ext
+  · simp only [disc, lineMirror, mink, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hu0, pow_two,
+      Complex.mul_re, Complex.mul_im, Complex.neg_re, Complex.neg_im, Complex.conj_re,
+      Complex.conj_im, mul_zero, sub_zero]
+    linear_combination (-(x 1 / (1 + x 0))) * hu'
+  · simp only [disc, lineMirror, mink, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hu0, pow_two,
+      Complex.mul_re, Complex.mul_im, Complex.neg_re, Complex.neg_im, Complex.conj_re,
+      Complex.conj_im, mul_zero, sub_zero]
+    linear_combination (-(x 2 / (1 + x 0))) * hu'
+
+/-- The mirror of the disc is the inversion of Mathlib in the circle with the centre `c` and the
+radius `√(|c|² - 1)`. -/
+theorem discMirror_eq_inversion {c : ℂ} (hc : 1 ≤ Complex.normSq c) (z : ℂ) :
+    discMirror c z = EuclideanGeometry.inversion c √(Complex.normSq c - 1) z := by
+  rw [EuclideanGeometry.inversion, discMirror, div_pow, Real.sq_sqrt (by linarith),
+    Complex.dist_eq, Complex.sq_norm]
+  simp only [vadd_eq_add, vsub_eq_sub, Complex.real_smul]
+  ring
+
+/-- The centre `c = (u₁ + i u₂)/u₀` lies outside the unit disc: `|c|² - 1 = 1/u₀²`. -/
+theorem normSq_centre {u : Fin 3 → ℝ} (hu : mink u u = 1) (hu0 : u 0 ≠ 0) :
+    Complex.normSq ⟨u 1 / u 0, u 2 / u 0⟩ = 1 + 1 / u 0 ^ 2 := by
+  have hu' := hu
+  simp only [mink] at hu'
+  simp only [Complex.normSq_mk]
+  field_simp
+  linear_combination hu'
+
+/-- **Orthogonal to the absolute.** At a common point `p` of the unit circle and of the circle with
+the centre `c` and the radius `√(|c|² - 1)` the two radii are perpendicular. -/
+theorem absolute_orthogonal {c p : ℂ} (hp : Complex.normSq p = 1)
+    (hc : Complex.normSq (p - c) = Complex.normSq c - 1) : inner ℝ p (p - c) = 0 := by
+  rw [Complex.inner]
+  simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.mul_re,
+    Complex.conj_re, Complex.conj_im] at *
+  linear_combination (1 / 2 : ℝ) * hp + (1 / 2 : ℝ) * hc
+
 /-! ## Poincaré's observation: a matrix of determinant one is a motion -/
 
 /-- The symmetric matrix of a vector of `ℝ^{1,2}`. -/
@@ -599,6 +648,171 @@ theorem section_half {κ : ℝ} {x : Fin 3 → ℝ} (hx : OnSheet x) (h : x 2 = 
   simp only [half, Complex.normSq_mk]
   field_simp
   linear_combination (-(κ + 1)) * he + (2 * (x 0 - x 2)) * h
+
+/-! ## The length elements of Poincaré's two maps -/
+
+section LengthElement
+open Filter Topology
+
+/-- The point of the sheet over a point `z` of Poincaré's disc. -/
+noncomputable def ofDisc (z : ℂ) : Fin 3 → ℝ :=
+  ![(1 + Complex.normSq z) / (1 - Complex.normSq z), 2 * z.re / (1 - Complex.normSq z),
+    2 * z.im / (1 - Complex.normSq z)]
+
+/-- `ofDisc` is the inverse of the map `disc`: Poincaré's disc is the whole sheet. -/
+theorem ofDisc_spec {z : ℂ} (hz : ‖z‖ < 1) : OnSheet (ofDisc z) ∧ disc (ofDisc z) = z := by
+  have h1 : 0 < 1 - Complex.normSq z := by
+    rw [Complex.normSq_eq_norm_sq]; nlinarith [norm_nonneg z]
+  have h0 := h1.ne'
+  have h2 : 1 + (1 + Complex.normSq z) / (1 - Complex.normSq z) = 2 / (1 - Complex.normSq z) := by
+    field_simp; ring
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · simp only [mink, ofDisc, Matrix.cons_val]
+    field_simp
+    simp only [Complex.normSq_apply]
+    ring
+  · simp only [ofDisc, Matrix.cons_val]
+    exact div_pos (by linarith [Complex.normSq_nonneg z]) h1
+  · apply Complex.ext
+    · simp only [disc, ofDisc, Matrix.cons_val, h2]
+      field_simp
+    · simp only [disc, ofDisc, Matrix.cons_val, h2]
+      field_simp
+
+/-- `arsinh s / s → 1` as `s → 0`. -/
+private theorem tendsto_arsinh_div :
+    Tendsto (fun s : ℝ => arsinh s / s) (𝓝[≠] 0) (𝓝 1) := by
+  have h : HasDerivAt arsinh 1 0 := by simpa using hasDerivAt_arsinh 0
+  refine (hasDerivAt_iff_tendsto_slope.mp h).congr fun s => ?_
+  simp [slope_def_field]
+
+/-- If `r → 0` and `m → a ≠ 0`, then `2 arsinh (r m) / r → 2 a`. -/
+private theorem tendsto_length {α : Type*} {l : Filter α} {r m : α → ℝ} {a : ℝ}
+    (hr : Tendsto r l (𝓝[≠] 0)) (hm : Tendsto m l (𝓝 a)) (ha : a ≠ 0) :
+    Tendsto (fun x => 2 * arsinh (r x * m x) / r x) l (𝓝 (2 * a)) := by
+  have hr0 : ∀ᶠ x in l, r x ≠ 0 := hr.eventually self_mem_nhdsWithin
+  have hm0 : ∀ᶠ x in l, m x ≠ 0 := hm.eventually_ne ha
+  have h1 : Tendsto (fun x => r x * m x) l (𝓝[≠] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · simpa using (hr.mono_right nhdsWithin_le_nhds).mul hm
+    · filter_upwards [hr0, hm0] with x h h' using mul_ne_zero h h'
+  have h2 := (tendsto_arsinh_div.comp h1).mul (hm.const_mul 2)
+  rw [one_mul] at h2
+  refine h2.congr' ?_
+  filter_upwards [hr0, hm0] with x h h'
+  simp only [Function.comp_apply]
+  field_simp
+
+/-- **`ds = |dw| / Im w` on the half-plane**: the hyperbolic distance over Euclid's distance on the
+map tends to `1 / Im τ` when `w` comes to `τ`, from every side. -/
+theorem half_length_element (τ : UpperHalfPlane) :
+    Tendsto (fun w : UpperHalfPlane => dist w τ / ‖(w : ℂ) - τ‖) (𝓝[≠] τ) (𝓝 (1 / τ.im)) := by
+  have hr : Tendsto (fun w : UpperHalfPlane => ‖(w : ℂ) - τ‖) (𝓝[≠] τ) (𝓝[≠] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · have : ContinuousAt (fun w : UpperHalfPlane => ‖(w : ℂ) - τ‖) τ :=
+        (UpperHalfPlane.continuous_coe.sub continuous_const).norm.continuousAt
+      simpa [ContinuousAt] using this.tendsto.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with w hw
+      simpa [sub_eq_zero] using hw
+  have hm : Tendsto (fun w : UpperHalfPlane => (2 * √(w.im * τ.im))⁻¹) (𝓝[≠] τ)
+      (𝓝 (2 * √(τ.im * τ.im))⁻¹) := by
+    have : ContinuousAt (fun w : UpperHalfPlane => (2 * √(w.im * τ.im))⁻¹) τ := by
+      refine ContinuousAt.inv₀ ?_ ?_
+      · exact (continuous_const.mul
+          (UpperHalfPlane.continuous_im.mul continuous_const).sqrt).continuousAt
+      · exact (mul_pos two_pos (Real.sqrt_pos.mpr (mul_pos τ.im_pos τ.im_pos))).ne'
+    exact this.tendsto.mono_left nhdsWithin_le_nhds
+  have h0 : (2 * √(τ.im * τ.im))⁻¹ ≠ 0 := by
+    have := Real.sqrt_pos.mpr (mul_pos τ.im_pos τ.im_pos)
+    positivity
+  have h := tendsto_length hr hm h0
+  rw [Real.sqrt_mul_self τ.im_pos.le] at h
+  convert h using 2 with w
+  · rw [UpperHalfPlane.dist_eq, Complex.dist_eq, div_eq_mul_inv (‖_‖)]
+  · have := τ.im_pos.ne'
+    field_simp
+
+/-- **`ds = 2 |dz| / (1 - |z|²)` on Poincaré's disc**: the distance on the sheet over Euclid's
+distance on the map tends to `2 / (1 - |z|²)` when `w` comes to `z`, from every side. -/
+theorem disc_length_element {z : ℂ} (hz : ‖z‖ < 1) :
+    Tendsto (fun w => arcosh (-mink (ofDisc w) (ofDisc z)) / ‖w - z‖) (𝓝[≠] z)
+      (𝓝 (2 / (1 - ‖z‖ ^ 2))) := by
+  have hz1 : 0 < 1 - ‖z‖ ^ 2 := by nlinarith [norm_nonneg z]
+  have hr : Tendsto (fun w : ℂ => ‖w - z‖) (𝓝[≠] z) (𝓝[≠] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · have : ContinuousAt (fun w : ℂ => ‖w - z‖) z := by fun_prop
+      simpa [ContinuousAt] using this.tendsto.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with w hw
+      simpa [sub_eq_zero] using hw
+  have h0 : (√((1 - ‖z‖ ^ 2) * (1 - ‖z‖ ^ 2)))⁻¹ ≠ 0 :=
+    inv_ne_zero (Real.sqrt_pos.mpr (mul_pos hz1 hz1)).ne'
+  have hm : Tendsto (fun w : ℂ => (√((1 - ‖w‖ ^ 2) * (1 - ‖z‖ ^ 2)))⁻¹) (𝓝[≠] z)
+      (𝓝 (√((1 - ‖z‖ ^ 2) * (1 - ‖z‖ ^ 2)))⁻¹) := by
+    have : ContinuousAt (fun w : ℂ => (√((1 - ‖w‖ ^ 2) * (1 - ‖z‖ ^ 2)))⁻¹) z :=
+      ContinuousAt.inv₀ (by fun_prop) (Real.sqrt_pos.mpr (mul_pos hz1 hz1)).ne'
+    exact this.tendsto.mono_left nhdsWithin_le_nhds
+  have h := tendsto_length hr hm h0
+  rw [Real.sqrt_mul_self hz1.le, ← div_eq_mul_inv] at h
+  refine h.congr' ?_
+  have hw : ∀ᶠ w : ℂ in 𝓝[≠] z, ‖w‖ < 1 :=
+    nhdsWithin_le_nhds (continuous_norm.continuousAt.eventually_lt continuousAt_const hz)
+  filter_upwards [hw] with w hw
+  have hw1 : 0 < 1 - ‖w‖ ^ 2 := by nlinarith [norm_nonneg w]
+  have hP := mul_pos hw1 hz1
+  have hs := Real.sq_sqrt hP.le
+  have hs0 := Real.sqrt_pos.mpr hP
+  congr 1
+  rw [← disc_dist (ofDisc_spec hw).1 (ofDisc_spec hz).1, (ofDisc_spec hw).2, (ofDisc_spec hz).2]
+  set S := √((1 - ‖w‖ ^ 2) * (1 - ‖z‖ ^ 2))
+  have hn : 0 ≤ ‖w - z‖ * S⁻¹ := mul_nonneg (norm_nonneg _) (inv_nonneg.mpr hs0.le)
+  rw [show (1 : ℝ) + 2 * Complex.normSq (w - z)
+      / ((1 - Complex.normSq w) * (1 - Complex.normSq z)) = cosh (2 * arsinh (‖w - z‖ * S⁻¹)) by
+    rw [cosh_two_mul, cosh_sq, sinh_arsinh, Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq,
+      Complex.normSq_eq_norm_sq, ← hs]
+    field_simp
+    ring]
+  exact (arcosh_cosh (mul_nonneg two_pos.le (arsinh_nonneg_iff.mpr hn))).symm
+
+end LengthElement
+
+/-! ## The two radii -/
+
+private theorem tanh_nonneg_of {t : ℝ} (h : 0 ≤ t) : 0 ≤ tanh t := by
+  rw [tanh_eq_sinh_div_cosh]
+  exact div_nonneg (sinh_nonneg_iff.mpr h) (cosh_pos t).le
+
+/-- The centre `(1, 0, 0)` of the sheet. -/
+theorem onSheet_base : OnSheet ![1, 0, 0] := by constructor <;> simp [mink]
+
+/-- **The two radii.** A point of the sheet at the distance `d` from `(1, 0, 0)` lies at Euclid's
+radius `tanh (d/2)` on Poincaré's disc and `tanh d` on Klein's. -/
+theorem radii {x : Fin 3 → ℝ} (hx : OnSheet x) :
+    ‖disc x‖ = tanh (dist (toHalf ![1, 0, 0] onSheet_base) (toHalf x hx) / 2) ∧
+      ‖klein x‖ = tanh (dist (toHalf ![1, 0, 0] onSheet_base) (toHalf x hx)) := by
+  have hd := cosh_dist_toHalf onSheet_base hx
+  set d := dist (toHalf ![1, 0, 0] onSheet_base) (toHalf x hx)
+  have hd0 : 0 ≤ d := dist_nonneg
+  have hx0 : cosh d = x 0 := by rw [hd]; simp [mink]
+  have hs := cosh_sq d
+  have h1 : (1 + x 0) ≠ 0 := by linarith [hx.2]
+  constructor
+  · refine (sq_eq_sq₀ (norm_nonneg _) (tanh_nonneg_of (by linarith))).mp ?_
+    rw [← Complex.normSq_eq_norm_sq, tanh_half, hx0]
+    have h2 := disc_factor hx
+    have h3 : Complex.normSq (disc x) = 1 - 2 / (1 + x 0) := by linarith
+    rw [h3]
+    field_simp
+    rw [← hx0]
+    linear_combination hs
+  · refine (sq_eq_sq₀ (norm_nonneg _) (tanh_nonneg_of hd0)).mp ?_
+    rw [← Complex.normSq_eq_norm_sq, tanh_eq_sinh_div_cosh, hx0]
+    have h2 := klein_factor hx
+    have h3 : Complex.normSq (klein x) = 1 - 1 / x 0 ^ 2 := by linarith
+    have h4 : x 0 ≠ 0 := hx.2.ne'
+    rw [h3]
+    field_simp
+    rw [← hx0]
+    linear_combination hs
 
 /-! ## The curvature of the disc -/
 

@@ -50,7 +50,7 @@ on a piece of the plane both are in `SurfaceMetric.lean`.)
 | `triangle-defect` · The defect of a triangle is its area and its angle of rotation | `ehg_hyperbolic_horosphere` | Lean, formula | `RP_triangle_defect` |
 | `epicycle-curvature` · An epicycle is a curve of constant curvature | `ehg_epicycles_epispheres` | Lean, formula | `RP_epicycle_curvature` |
 | `three-epispheres` · The three epispheres carry the three geometries of constant curvature | `ehg_epicycles_epispheres` | Lean, formula | `RP_three_epispheres` |
-| `four-maps` · Four maps, one distance | `poincare_curves` | Lean, formula | `RP_four_maps` |
+| `four-maps` · Four maps, one distance | `poincare_curves` | Lean | `RP_four_maps` |
 | `determinant-one-motion` · Poincaré's observation: a matrix of determinant one is a motion | `poincare_curves` | Lean | `RP_determinant_one_motion` |
 | `conformal-curvature` · Curvature of a conformal metric | `dg_surfaces_curvature` | Lean | `RP_conformal_curvature` |
 | `gauss-bonnet-disc` · Curvature inside and turning along the edge make one full turn | `gauss_bonnet` | Lean, formula | `RP_gauss_bonnet_disc` |
@@ -260,13 +260,14 @@ theorem RP_three_epispheres_sections (r d φ a u : ℝ) :
 
 /-! ## `four-maps` · Four maps, one distance -/
 
-/-- **Reference Point `four-maps`** (Lean, formula). Let `x`, `y` be points of the upper sheet of the
+/-- **Reference Point `four-maps`** (Lean). Let `x`, `y` be points of the upper sheet of the
 hyperboloid `⟪x, x⟫ = -1`, and `z = (x₁ + i x₂)/(1 + x₀)`, `k = (x₁, x₂)/x₀`,
 `w = (x₁ + i)/(x₀ - x₂)` their places on Poincaré's disc, on Klein's disc and on the half-plane.
 Then `-⟪x, y⟫` equals `1 + 2|z - z'|²/((1 - |z|²)(1 - |z'|²))`,
 `(1 - k·k')/√((1 - |k|²)(1 - |k'|²))` and `1 + |w - w'|²/(2 Im w Im w')`, and it is the hyperbolic
-cosine of the distance of Mathlib's `UpperHalfPlane`. That the disc with its mirrors is a model
-of the hyperbolic plane is Lučić, Theorem 34.5. -/
+cosine of the distance of Mathlib's `UpperHalfPlane`. The rest of the statement is in the three
+companions below. That the disc with its mirrors satisfies the axioms of the hyperbolic plane is
+Lučić, Theorem 34.5, which is cited. -/
 theorem RP_four_maps (x y : Fin 3 → ℝ) (hx : Models.OnSheet x) (hy : Models.OnSheet y) :
     1 + 2 * Complex.normSq (Models.disc x - Models.disc y)
           / ((1 - Complex.normSq (Models.disc x)) * (1 - Complex.normSq (Models.disc y)))
@@ -281,15 +282,56 @@ theorem RP_four_maps (x y : Fin 3 → ℝ) (hx : Models.OnSheet x) (hy : Models.
   ⟨Models.disc_dist hx hy, Models.klein_dist hx hy, Models.half_dist hx hy,
     Models.cosh_dist_toHalf hx hy⟩
 
-/-- The same point on the three maps: `k = 2z/(1 + |z|²)` and `w = (z + i)/(iz + 1)`; a point at
-the distance `d` from the centre sits at the radius `tanh (d/2)` of Poincaré's disc and at the
-radius `tanh d` of Klein's. -/
-theorem RP_four_maps_maps (x : Fin 3 → ℝ) (hx : Models.OnSheet x) (d φ : ℝ) :
+/-- **The two length elements.** `Models.ofDisc z` is the point of the sheet over the point `z` of
+Poincaré's disc. When `w` comes to `z`, the distance on the sheet over Euclid's distance on the disc
+tends to `2/(1 - |z|²)`; on the half-plane the limit is `1/Im τ`. Both limits are the same from
+every side: the maps are conformal. The metrics with these factors have the curvature `-1`. -/
+theorem RP_four_maps_metric :
+    (∀ z : ℂ, ‖z‖ < 1 → Models.OnSheet (Models.ofDisc z) ∧ Models.disc (Models.ofDisc z) = z) ∧
+    (∀ z : ℂ, ‖z‖ < 1 → Filter.Tendsto
+      (fun w => arcosh (-HyperbolicQuantum.mink (Models.ofDisc w) (Models.ofDisc z)) / ‖w - z‖)
+      (nhdsWithin z {z}ᶜ) (nhds (2 / (1 - ‖z‖ ^ 2)))) ∧
+    (∀ τ : UpperHalfPlane, Filter.Tendsto
+      (fun w : UpperHalfPlane => dist w τ / ‖(w : ℂ) - τ‖)
+      (nhdsWithin τ {τ}ᶜ) (nhds (1 / τ.im))) ∧
+    (∀ p : ℝ × ℝ, p.1 ^ 2 + p.2 ^ 2 < 1 →
+      (SurfaceMetric.conformal fun q => (2 / (1 - (q.1 ^ 2 + q.2 ^ 2))) ^ 2).K p = -1) ∧
+    (∀ p : ℝ × ℝ, 0 < p.2 → (SurfaceMetric.conformal fun q => (q.2⁻¹) ^ 2).K p = -1) :=
+  ⟨fun _ hz => Models.ofDisc_spec hz, fun _ hz => Models.disc_length_element hz,
+    Models.half_length_element, fun _ h => SurfaceMetric.K_disc h,
+    fun _ h => SurfaceMetric.K_half_plane h⟩
+
+/-- **The mirrors on the disc.** Let `⟪u, u⟫ = 1`. For `u₀ ≠ 0` the mirror in the line `u^⊥` is the
+inversion in the circle with the centre `c = (u₁ + i u₂)/u₀` and the radius `√(|c|² - 1)`; that
+circle is orthogonal to the unit circle, because at a common point the two radii are perpendicular.
+For `u₀ = 0` the mirror is the reflection `z ↦ -e² z̄` in the diameter perpendicular to
+`e = u₁ + i u₂`. -/
+theorem RP_four_maps_mirror (u : Fin 3 → ℝ) (hu : HyperbolicQuantum.mink u u = 1) :
+    (u 0 ≠ 0 → ∀ c : ℂ, c = ⟨u 1 / u 0, u 2 / u 0⟩ → 1 < Complex.normSq c ∧
+      (∀ x, Models.OnSheet x → Models.disc (HyperbolicQuantum.lineMirror u x)
+        = EuclideanGeometry.inversion c √(Complex.normSq c - 1) (Models.disc x)) ∧
+      ∀ p : ℂ, Complex.normSq p = 1 → Complex.normSq (p - c) = Complex.normSq c - 1 →
+        inner ℝ p (p - c) = 0) ∧
+    (u 0 = 0 → ∀ x, Models.disc (HyperbolicQuantum.lineMirror u x)
+        = -(⟨u 1, u 2⟩ : ℂ) ^ 2 * (starRingEnd ℂ) (Models.disc x)) := by
+  refine ⟨fun h c hc => ?_, fun h x => Models.disc_lineMirror_diameter hu h⟩
+  have h1 : 1 < Complex.normSq c := by
+    rw [hc, Models.normSq_centre hu h]
+    exact lt_add_of_pos_right 1 (by positivity)
+  refine ⟨h1, fun x hx => ?_, fun p hp hpc => Models.absolute_orthogonal hp hpc⟩
+  rw [Models.disc_lineMirror hu h hx, ← hc, Models.discMirror_eq_inversion h1.le]
+
+/-- **The passages and the two radii.** `k = 2z/(1 + |z|²)` and `w = (z + i)/(iz + 1)`; a point of
+the sheet at the distance `d` from `(1, 0, 0)` lies at the radius `tanh (d/2)` on Poincaré's disc
+and at the radius `tanh d` on Klein's. -/
+theorem RP_four_maps_maps (x : Fin 3 → ℝ) (hx : Models.OnSheet x) :
     Models.klein x = ((2 / (1 + Complex.normSq (Models.disc x)) : ℝ) : ℂ) * Models.disc x ∧
     Models.half x = (Models.disc x + Complex.I) / (Complex.I * Models.disc x + 1) ∧
-    Complex.normSq (Models.disc (Epicycles.circlePt d φ)) = tanh (d / 2) ^ 2 ∧
-    Complex.normSq (Models.klein (Epicycles.circlePt d φ)) = tanh d ^ 2 :=
-  ⟨Models.klein_disc hx, Models.half_disc hx, Models.disc_radius d φ, Models.klein_radius d φ⟩
+    ‖Models.disc x‖
+      = tanh (dist (Models.toHalf ![1, 0, 0] Models.onSheet_base) (Models.toHalf x hx) / 2) ∧
+    ‖Models.klein x‖
+      = tanh (dist (Models.toHalf ![1, 0, 0] Models.onSheet_base) (Models.toHalf x hx)) :=
+  ⟨Models.klein_disc hx, Models.half_disc hx, Models.radii hx⟩
 
 /-! ## `determinant-one-motion` · Poincaré's observation: a matrix of determinant one is a motion -/
 

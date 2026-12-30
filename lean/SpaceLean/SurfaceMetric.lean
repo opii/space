@@ -20,8 +20,9 @@ derivatives of these three functions, for every metric of the class `C²`.
   (`egregium_isometric`).
 * **Families of metrics.** `L (du² + dv²)` (`K_liouville`; `K_conformal_log` for `L = λ²`),
   Jacobi's metric `(E - V)(du² + dv²)` (`K_jacobi`), geodesic polar coordinates `dr² + f² dθ²`
-  (`K_polar`) and surfaces of revolution (`K_revolution`); the half-plane, the catenoid, the
-  sphere and the three models of constant curvature (`K_half_plane`, `K_catenoid`, `K_sphere`,
+  (`K_polar`) and surfaces of revolution (`K_revolution`); the half-plane, Riemann's metric
+  `(2 |dz| / (1 + κ |z|²))²` with Poincaré's disc, the catenoid, the sphere and the three models of
+  constant curvature (`K_half_plane`, `K_stereographic`, `K_disc`, `K_catenoid`, `K_sphere`,
   `K_models`).
 * **Parallel transport.** In an orthonormal frame a parallel vector turns at the rate `-ω(c')`
   (`hasDerivAt_frame`), and `dω = -K dA` (`d_omega`). So the transport around any coordinate
@@ -1356,6 +1357,100 @@ theorem K_half_plane {p : ℝ × ℝ} (hv : 0 < p.2) :
   have := hv.ne'
   field_simp
   ring
+
+/-- A partial derivative is the derivative along the line. -/
+private theorem dU_eq {f : ℝ × ℝ → ℝ} {q : ℝ × ℝ} (hf : DifferentiableAt ℝ f q) {a : ℝ}
+    (h : HasDerivAt (fun t => f (t, q.2)) a q.1) : dU f q = a := by
+  have h1 : HasDerivAt (fun t : ℝ => (t, q.2)) ((1 : ℝ), (0 : ℝ)) q.1 :=
+    (hasDerivAt_id _).prodMk (hasDerivAt_const _ _)
+  exact (hf.hasFDerivAt.comp_hasDerivAt q.1 h1).unique h
+
+private theorem dV_eq {f : ℝ × ℝ → ℝ} {q : ℝ × ℝ} (hf : DifferentiableAt ℝ f q) {a : ℝ}
+    (h : HasDerivAt (fun t => f (q.1, t)) a q.2) : dV f q = a := by
+  have h1 : HasDerivAt (fun t : ℝ => (q.1, t)) ((0 : ℝ), (1 : ℝ)) q.2 :=
+    (hasDerivAt_const _ _).prodMk (hasDerivAt_id _)
+  exact (hf.hasFDerivAt.comp_hasDerivAt q.2 h1).unique h
+
+/-- **Riemann's formula** (1854): the metric `(2 |dz| / (1 + κ |z|²))²` has the constant curvature
+`κ`. For `κ = 1` it is the sphere on its stereographic map, for `κ = -1` Poincaré's disc. -/
+theorem K_stereographic (κ : ℝ) {p : ℝ × ℝ} (h : 1 + κ * (p.1 ^ 2 + p.2 ^ 2) ≠ 0) :
+    (conformal fun q => (2 / (1 + κ * (q.1 ^ 2 + q.2 ^ 2))) ^ 2).K p = κ := by
+  set D : ℝ × ℝ → ℝ := fun q => 1 + κ * (q.1 ^ 2 + q.2 ^ 2) with hD
+  have hDc : ContDiff ℝ 2 D := by fun_prop
+  have hL : ∀ q, D q ≠ 0 → ContDiffAt ℝ 2 (fun q => (2 / D q) ^ 2) q := fun q hq =>
+    (contDiffAt_const.div hDc.contDiffAt hq).pow 2
+  have hev : ∀ᶠ q in 𝓝 p, D q ≠ 0 := hDc.continuous.continuousAt.eventually_ne h
+  -- the derivatives of `D` along the two lines
+  have hDu : ∀ q : ℝ × ℝ, HasDerivAt (fun t => D (t, q.2)) (2 * κ * q.1) q.1 := fun q =>
+    ((((hasDerivAt_pow 2 q.1).add_const (q.2 ^ 2)).const_mul κ).const_add 1).congr_deriv
+      (by push_cast; ring)
+  have hDv : ∀ q : ℝ × ℝ, HasDerivAt (fun t => D (q.1, t)) (2 * κ * q.2) q.2 := fun q =>
+    ((((hasDerivAt_pow 2 q.2).const_add (q.1 ^ 2)).const_mul κ).const_add 1).congr_deriv
+      (by push_cast; ring)
+  -- first derivatives of the factor
+  have h1u : ∀ q, D q ≠ 0 → dU (fun q => (2 / D q) ^ 2) q = -16 * κ * q.1 / D q ^ 3 :=
+    fun q hq => by
+    refine dU_eq ((hL q hq).differentiableAt (by norm_num)) ?_
+    refine (((hasDerivAt_const q.1 (2 : ℝ)).fun_div (hDu q) hq).fun_pow 2).congr_deriv ?_
+    simp only [Prod.mk.eta, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+    field_simp
+    ring
+  have h1v : ∀ q, D q ≠ 0 → dV (fun q => (2 / D q) ^ 2) q = -16 * κ * q.2 / D q ^ 3 :=
+    fun q hq => by
+    refine dV_eq ((hL q hq).differentiableAt (by norm_num)) ?_
+    refine (((hasDerivAt_const q.2 (2 : ℝ)).fun_div (hDv q) hq).fun_pow 2).congr_deriv ?_
+    simp only [Prod.mk.eta, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+    field_simp
+    ring
+  -- second derivatives at `p`
+  have h2u : dU (dU fun q => (2 / D q) ^ 2) p
+      = -16 * κ / D p ^ 3 + 96 * κ ^ 2 * p.1 ^ 2 / D p ^ 4 := by
+    have he : dU (fun q => (2 / D q) ^ 2) =ᶠ[𝓝 p] fun q => -16 * κ * q.1 / D q ^ 3 :=
+      hev.mono fun q hq => h1u q hq
+    rw [show dU (dU fun q => (2 / D q) ^ 2) p = dU (fun q => -16 * κ * q.1 / D q ^ 3) p by
+      rw [dU, he.fderiv_eq]; rfl]
+    have hd : DifferentiableAt ℝ (fun q : ℝ × ℝ => -16 * κ * q.1 / D q ^ 3) p :=
+      ((by fun_prop : ContDiff ℝ 1 fun q : ℝ × ℝ => -16 * κ * q.1).contDiffAt.div
+        ((hDc.of_le (by norm_num) : ContDiff ℝ 1 D).contDiffAt.pow 3)
+        (pow_ne_zero 3 h)).differentiableAt (by norm_num)
+    refine dU_eq hd ?_
+    refine (((hasDerivAt_id' p.1).const_mul (-16 * κ)).fun_div ((hDu p).fun_pow 3)
+      (pow_ne_zero 3 h)).congr_deriv ?_
+    simp only [Prod.mk.eta, Nat.cast_ofNat, Nat.add_one_sub_one]
+    have h' : D p ≠ 0 := h
+    field_simp
+    ring
+  have h2v : dV (dV fun q => (2 / D q) ^ 2) p
+      = -16 * κ / D p ^ 3 + 96 * κ ^ 2 * p.2 ^ 2 / D p ^ 4 := by
+    have he : dV (fun q => (2 / D q) ^ 2) =ᶠ[𝓝 p] fun q => -16 * κ * q.2 / D q ^ 3 :=
+      hev.mono fun q hq => h1v q hq
+    rw [show dV (dV fun q => (2 / D q) ^ 2) p = dV (fun q => -16 * κ * q.2 / D q ^ 3) p by
+      rw [dV, he.fderiv_eq]; rfl]
+    have hd : DifferentiableAt ℝ (fun q : ℝ × ℝ => -16 * κ * q.2 / D q ^ 3) p :=
+      ((by fun_prop : ContDiff ℝ 1 fun q : ℝ × ℝ => -16 * κ * q.2).contDiffAt.div
+        ((hDc.of_le (by norm_num) : ContDiff ℝ 1 D).contDiffAt.pow 3)
+        (pow_ne_zero 3 h)).differentiableAt (by norm_num)
+    refine dV_eq hd ?_
+    refine (((hasDerivAt_id' p.2).const_mul (-16 * κ)).fun_div ((hDv p).fun_pow 3)
+      (pow_ne_zero 3 h)).congr_deriv ?_
+    simp only [Prod.mk.eta, Nat.cast_ofNat, Nat.add_one_sub_one]
+    have h' : D p ≠ 0 := h
+    field_simp
+    ring
+  have h' : D p ≠ 0 := h
+  rw [K_conformal (hL p h) (pow_ne_zero 2 (div_ne_zero two_ne_zero h)), h2u, h2v, h1u p h, h1v p h]
+  have hp : κ * (p.1 ^ 2 + p.2 ^ 2) = D p - 1 := by simp [hD]
+  field_simp
+  linear_combination (-64 * κ) * hp
+
+/-- **Poincaré's disc**, `ds = 2 |dz| / (1 - |z|²)`: the curvature is `-1`. -/
+theorem K_disc {p : ℝ × ℝ} (h : p.1 ^ 2 + p.2 ^ 2 < 1) :
+    (conformal fun q => (2 / (1 - (q.1 ^ 2 + q.2 ^ 2))) ^ 2).K p = -1 := by
+  rw [show (fun q : ℝ × ℝ => (2 / (1 - (q.1 ^ 2 + q.2 ^ 2))) ^ 2)
+      = fun q => (2 / (1 + -1 * (q.1 ^ 2 + q.2 ^ 2))) ^ 2 by
+    funext q
+    rw [neg_one_mul, ← sub_eq_add_neg]]
+  exact K_stereographic (-1) (by linarith)
 
 /-- **The catenoid and the helicoid**, `λ = cosh v`: both have `K = -1 / cosh⁴ v`. -/
 theorem K_catenoid (p : ℝ × ℝ) :
