@@ -30,8 +30,10 @@ import Mathlib
   quadratic polynomials commutators copy brackets exactly (`quadratic_exact`); on cubic ones they
   cannot: two ways to quantize `q² p²` differ by `c² / 3` (`groenewold`).
 
-Liouville's theorem for a general Hamiltonian flow is cited in lesson `qm_math_toolbox` (RP `liouville-symplectic`); Mathlib proves
-that a symplectic matrix has the determinant one (`SymplecticGroup.det_eq_one`).
+The flow itself is in `Flows.lean`: its existence, its derivative in the starting point, Liouville's
+theorem for every `H` of class `C²` (RP `liouville-symplectic`, lesson `qm_math_toolbox`), Jacobi's
+identity for functions of class `C²`, and Poincaré's recurrence theorem. Mathlib proves that a
+symplectic matrix has the determinant one (`SymplecticGroup.det_eq_one`).
 -/
 
 open Real Matrix

@@ -173,7 +173,7 @@ $$\omega(u, w) = u^TJ\,w = \sum_{i=1}^n\big(u_{q_i}w_{p_i} - u_{p_i}w_{q_i}\big)
 > 📌 **Parameter Index**:
 > * $u = (u_q, u_p)$, $w = (w_q, w_p)$: two vectors at a point of phase space
 > * $\omega(u, w)$: the sum of the oriented areas of the shadows of the parallelogram on $u$, $w$ in the $n$ planes $(q_i, p_i)$; as a differential form, $\omega = \sum_i dq_i\wedge dp_i$
-> * $X_H = J\,\nabla H$: the **Hamiltonian vector field** of $H$, the only field with $\omega(X_H, w) = dH(w)$ for all $w$
+> * $X_H = J\,\nabla H$: the **Hamiltonian vector field** of $H$, the only field with $\omega(X_H, w) = dH(w)$ for all $w$ (`Flows.hamiltonField_form`)
 
 > 💡 **Intuition**: a metric turns the differential $dH$ into the gradient, which climbs $H$. The symplectic form turns the same $dH$ into $X_H$, the gradient turned by a quarter of a turn in every plane $(q_i, p_i)$, which runs along the level sets: $dH(X_H) = \omega(X_H, X_H) = 0$. The energy is conserved because $\omega$ is antisymmetric.
 
@@ -183,7 +183,7 @@ A matrix $M$ is **symplectic** if it keeps the form, $\omega(Mu, Mw) = \omega(u,
 
 $$M^TJ\,M = J, \qquad M = D\Phi(z)$$
 
-A symplectic matrix has the determinant $1$, so a symplectic map keeps the volume and the orientation. The converse holds only in the plane.
+The first formula is the condition on $\omega$, written with matrices (`Flows.symplectic_iff`). A symplectic matrix has the determinant $1$, so a symplectic map keeps the volume and the orientation. The converse holds only in the plane.
 
 * **$n = 1$.** Every $2\times2$ matrix satisfies $M^TJM = (\det M)\,J$ (`Hamilton.plane_symplectic`): in the plane, symplectic means area-preserving.
 * **$n = 2$.** In the coordinates $(q_1, q_2, p_1, p_2)$ the matrix $\operatorname{diag}\big(2, \frac12, 1, 1\big)$ has the determinant $1$, but it doubles the areas in the plane $(q_1, p_1)$ and halves them in the plane $(q_2, p_2)$: it is not symplectic (`Hamilton.volume_not_symplectic`).
@@ -196,11 +196,11 @@ The **flow** $\Phi_t$ of a Hamiltonian carries every state $z$ to the state reac
 
 $$D\Phi_t(z)^T\,J\,D\Phi_t(z) = J, \qquad \lvert\Phi_t(D)\rvert = \lvert D\rvert$$
 
-The proof is two lines of linear algebra. The matrix $M(t) = D\Phi_t(z)$ solves the linearized equation $\dot M = J\,S(t)\,M$ with $M(0) = \mathbf{1}$, where $S(t) = D^2H\big(\Phi_t(z)\big)$ is the symmetric matrix of the second derivatives of $H$; then
+Lean proves both statements for every $H$ of class $C^2$ on an open set, for any number of degrees of freedom and for as long as the flow lasts (`Flows.hamilton_flow`). The proof is two lines of linear algebra. The matrix $M(t) = D\Phi_t(z)$ solves the linearized equation $\dot M = J\,S(t)\,M$ with $M(0) = \mathbf{1}$ (`Flows.flow_derivative`), where $S(t) = D^2H\big(\Phi_t(z)\big)$ is the symmetric matrix of the second derivatives of $H$; then
 
 $$\frac{d}{dt}\big(M^TJM\big) = M^TS\,J^TJ\,M + M^TJ\,J\,S\,M = M^TSM - M^TSM = 0$$
 
-because $J^TJ = \mathbf{1}$ and $J^2 = -\mathbf{1}$ (`Hamilton.symplectic_derivative`). For the volume alone it is enough that the field has no divergence: $\operatorname{div}X_H = \operatorname{tr}\big(J\,D^2H\big) = \sum_i\big(\frac{\partial^2H}{\partial q_i\partial p_i} - \frac{\partial^2H}{\partial p_i\partial q_i}\big) = 0$ (`Hamilton.hamiltonian_trace_zero`). For a quadratic $H$ the matrix $JS$ is constant, the flow is $e^{tJS}$ by [RP](linear_systems_matrix_exponential.html#rp-exponential-solution), and its determinant is $e^{t\operatorname{tr}(JS)} = 1$ (`MatrixExp.liouville_linear`).
+because $J^TJ = \mathbf{1}$ and $J^2 = -\mathbf{1}$ (`Hamilton.symplectic_derivative`). For the volume alone it is enough that the field has no divergence: $\operatorname{div}X_H = \operatorname{tr}\big(J\,D^2H\big) = \sum_i\big(\frac{\partial^2H}{\partial q_i\partial p_i} - \frac{\partial^2H}{\partial p_i\partial q_i}\big) = 0$ (`Hamilton.hamiltonian_trace_zero`, `Flows.flow_keeps_volume`). For a quadratic $H$ the matrix $JS$ is constant, the flow is $e^{tJS}$ by [RP](linear_systems_matrix_exponential.html#rp-exponential-solution), and its determinant is $e^{t\operatorname{tr}(JS)} = 1$ (`MatrixExp.liouville_linear`).
 
 > 💡 **Intuition**: the states of a Hamiltonian system move like an incompressible fluid. A drop of states may be drawn into a thread and folded, but it never shrinks, so no knowledge of the start is lost.
 
@@ -274,12 +274,12 @@ because $J^TJ = \mathbf{1}$ and $J^2 = -\mathbf{1}$ (`Hamilton.symplectic_deriva
 
 Left: the phase plane of the pendulum $H = \frac12p^2 - \cos q$ with some level curves of $H$, a disc of states of the radius $0.45$ about the point $(0, 1)$, and its images after $3$, $6$ and $9$ units of time. The outer orbits take longer for a turn, so the disc is sheared, yet every image has the area $0.636$. Right: the area of the image divided by the area of the disc. It stays $1$ for the pendulum and falls as $e^{-0.2t}$ when the friction $-2\gamma p$ with $\gamma = 0.1$ is added to $\dot p$. The dots are areas of polygons carried by the figure script; they lie on the two curves to within $2\cdot10^{-4}$.
 
-> 💡 **Worked example**: the oscillator $H = \frac12(p^2 + q^2)$ has the linear flow $\Phi_t(q, p) = (q\cos t + p\sin t,\ -q\sin t + p\cos t)$, a rotation of the phase plane, of the determinant $\cos^2t + \sin^2t = 1$ (`Hamilton.oscillator_flow_symplectic`). With friction, $\dot q = p$ and $\dot p = -q - 2\gamma p$, the divergence is $-2\gamma$ and every area shrinks as $e^{-2\gamma t}$: for $\gamma = 0.1$ it halves every $\frac{\ln 2}{2\gamma} = 3.47$ units of time and is $e^{-1.8} = 0.165$ of its start at $t = 9$. Sanity check: the areas measured in the figure, for the pendulum with the same friction, give these numbers.
+> 💡 **Worked example**: the oscillator $H = \frac12(p^2 + q^2)$ has the linear flow $\Phi_t(q, p) = (q\cos t + p\sin t,\ -q\sin t + p\cos t)$, a rotation of the phase plane, of the determinant $\cos^2t + \sin^2t = 1$ (`Hamilton.oscillator_flow_symplectic`). With friction, $\dot q = p$ and $\dot p = -q - 2\gamma p$, the divergence is $-2\gamma$ and every area shrinks as $e^{-2\gamma t}$ (`Flows.flow_volume` is the formula for every field): for $\gamma = 0.1$ it halves every $\frac{\ln 2}{2\gamma} = 3.47$ units of time and is $e^{-1.8} = 0.165$ of its start at $t = 9$. Sanity check: the areas measured in the figure, for the pendulum with the same friction, give these numbers.
 
 ### D. What the Theorem Forbids
 
-* **No attractors.** If all the states near an equilibrium tended to it, a small ball about it would shrink. A Hamiltonian system therefore has no asymptotically stable equilibrium; a minimum of $H$ is stable all the same, with $H$ as the function that does not grow ([RP](lyapunov_stability.html#rp-lyapunov-fence)). For one degree of freedom the linearization $J\,D^2H$ at an equilibrium has the trace $0$ and the eigenvalues $\pm\lambda$: a centre for imaginary $\lambda$, a saddle for real $\lambda$. For the pendulum $J\,D^2H = \begin{pmatrix} 0 & 1 \\ -\cos q & 0 \end{pmatrix}$, with $\lambda = \pm i$ at the bottom $q = 0$ and $\lambda = \pm1$ at the top $q = \pi$.
-* **Recurrence.** If the flow maps a region $D$ of finite volume into itself, almost every state of $D$ returns as close to its start as one likes, infinitely often (Poincaré's recurrence theorem). The reason is a count: the images $\Phi_k(B)$, $k = 0, 1, 2, \dots$, of a small ball $B$ all have the volume of $B$, so they cannot all be disjoint in $D$.
+* **No attractors.** If all the states near an equilibrium tended to it, a small ball about it would shrink (`Flows.no_attractor`). A Hamiltonian system therefore has no asymptotically stable equilibrium; a minimum of $H$ is stable all the same, with $H$ as the function that does not grow ([RP](lyapunov_stability.html#rp-lyapunov-fence)). For one degree of freedom the linearization $J\,D^2H$ at an equilibrium has the trace $0$ and the eigenvalues $\pm\lambda$: a centre for imaginary $\lambda$, a saddle for real $\lambda$. For the pendulum $J\,D^2H = \begin{pmatrix} 0 & 1 \\ -\cos q & 0 \end{pmatrix}$, with $\lambda = \pm i$ at the bottom $q = 0$ and $\lambda = \pm1$ at the top $q = \pi$.
+* **Recurrence.** If the flow maps a region $D$ of finite volume into itself, almost every state of $D$ returns as close to its start as one likes, infinitely often (Poincaré's recurrence theorem; `Flows.recurrence`). The reason is a count: the images $\Phi_k(B)$, $k = 0, 1, 2, \dots$, of a small ball $B$ all have the volume of $B$, so they cannot all be disjoint in $D$.
 * **Statistical mechanics.** A density of states $\rho(z, t)$ is carried by the flow unchanged, $\frac{\partial\rho}{\partial t} + \{\rho, H\} = 0$ with the bracket of §3 (Liouville's equation; its quantum form is in [lesson](qm_statistics_open_systems.html), §3.B).
 
 ---
@@ -296,7 +296,7 @@ Along a solution of Hamilton's equations, by the chain rule,
 
 $$\frac{d}{dt}F\big(q(t), p(t), t\big) = \{F, H\} + \frac{\partial F}{\partial t}$$
 
-so Hamilton's equations themselves read $\dot q_i = \{q_i, H\}$ and $\dot p_i = \{p_i, H\}$. In general $\{F, G\}$ is the rate at which $F$ changes along the flow of $G$.
+so Hamilton's equations themselves read $\dot q_i = \{q_i, H\}$ and $\dot p_i = \{p_i, H\}$. In general $\{F, G\}$ is the rate at which $F$ changes along the flow of $G$ (`Flows.rate_is_bracket`).
 
 ### B. Its Algebra
 
@@ -306,19 +306,19 @@ $$\{F, G\} = -\{G, F\}, \qquad \{F, GK\} = \{F, G\}\,K + G\,\{F, K\}$$
 
 $$\{F, \{G, K\}\} + \{G, \{K, F\}\} + \{K, \{F, G\}\} = 0$$
 
-(`Hamilton.bracket_antisymm`, `Hamilton.bracket_leibniz`, `Hamilton.bracket_jacobi`, proved for any two commuting derivations in the place of $\frac{\partial}{\partial q}$ and $\frac{\partial}{\partial p}$). The coordinates have the **canonical brackets** (`Hamilton.canonical_bracket`)
+(`Hamilton.bracket_antisymm`, `Hamilton.bracket_leibniz`, `Hamilton.bracket_jacobi`, proved for any two commuting derivations in the place of $\frac{\partial}{\partial q}$ and $\frac{\partial}{\partial p}$; for functions of class $C^2$ and any number of coordinates Jacobi's identity is `Flows.jacobi`). The coordinates have the **canonical brackets** (`Hamilton.canonical_bracket`)
 
 $$\{q_i, q_j\} = 0, \qquad \{p_i, p_j\} = 0, \qquad \{q_i, p_j\} = \delta_{ij}$$
 
-The functions on phase space thus form a Lie algebra, as the vector fields do ([lesson](dg_covariant_riemann.html), §2), and the map $F \mapsto X_F$ carries one bracket into the other up to the sign: $[X_F, X_G] = -X_{\{F, G\}}$.
+The functions on phase space thus form a Lie algebra, as the vector fields do ([lesson](dg_covariant_riemann.html), §2), and the map $F \mapsto X_F$ carries one bracket into the other up to the sign: $[X_F, X_G] = -X_{\{F, G\}}$ (`Flows.field_of_bracket`).
 
-**Poisson's theorem.** If $F$ and $G$ do not contain the time and are conserved by the motion of $H$, then so is $\{F, G\}$: by Jacobi's identity $\{\{F, G\}, H\} = \{F, \{G, H\}\} - \{G, \{F, H\}\} = 0$ (`Hamilton.poisson_theorem`).
+**Poisson's theorem.** If $F$ and $G$ do not contain the time and are conserved by the motion of $H$, then so is $\{F, G\}$: by Jacobi's identity $\{\{F, G\}, H\} = \{F, \{G, H\}\} - \{G, \{F, H\}\} = 0$ (`Hamilton.poisson_theorem`, `Flows.poisson_theorem`).
 
 > 💡 **Worked example**: the angular momentum $\ell = x\times p$ has the components $\ell_x = yp_z - zp_y$, $\ell_y = zp_x - xp_z$, $\ell_z = xp_y - yp_x$. Only the pair $(z, p_z)$ contributes to $\{\ell_x, \ell_y\}$, which is $\frac{\partial\ell_x}{\partial z}\frac{\partial\ell_y}{\partial p_z} - \frac{\partial\ell_x}{\partial p_z}\frac{\partial\ell_y}{\partial z} = (-p_y)(-x) - y\,p_x = \ell_z$. So a motion that conserves two components of the angular momentum conserves the third. Sanity check: the figure script finds the same value by differences, at a point with six different coordinates.
 
 ### C. Symmetry and Conservation
 
-A function $G$ without the time is conserved by the motion of $H$ exactly when $\{G, H\} = 0$. The same equation, read as $\{H, G\} = 0$, says that $H$ does not change along the flow of $G$:
+A function $G$ without the time is conserved by the motion of $H$ exactly when $\{G, H\} = 0$ (`Flows.conserved_iff`). The same equation, read as $\{H, G\} = 0$, says that $H$ does not change along the flow of $G$:
 
 $$\frac{d}{dt}\,G\circ\Phi^H_t = \{G, H\}\circ\Phi^H_t, \qquad \frac{d}{ds}\,H\circ\Phi^G_s = -\{G, H\}\circ\Phi^G_s$$
 
@@ -518,7 +518,7 @@ theorem groenewold {A : Type*} [Ring A] {Q P c : A} (h : Q * P - P * Q = c)
       = 12 • c ^ 3
 ```
 
-The second and the third statement are the linear algebra of [RP](qm_math_toolbox.html#rp-liouville-symplectic). Here `J l R` is Mathlib's matrix, the negative of the $J$ of this lesson; both statements are the same for $J$ and for $-J$. In `groenewold` the letter `c` stands for $i\hbar$: divided by $36\,c$, the identity is the last display of §4.C. What Lean does not check here: the existence of the flow and the step from the linearized equation to Liouville's theorem, the recurrence theorem, the theorem of Stone and von Neumann, and the step of Groenewold's argument that fixes the cubic operators. These are cited. The figure script checks every number of the worked examples, the areas of the second figure, and Groenewold's identity once more, in exact arithmetic.
+The second and the third statement are the linear algebra of [RP](qm_math_toolbox.html#rp-liouville-symplectic). Here `J l R` is Mathlib's matrix, the negative of the $J$ of this lesson; both statements are the same for $J$ and for $-J$. In `groenewold` the letter `c` stands for $i\hbar$: divided by $36\,c$, the identity is the last display of §4.C. The flow is in [`Flows.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Flows.lean): its existence and its derivative, Liouville's theorem, the recurrence theorem, and Jacobi's identity for functions. What Lean does not check here: the theorems of Gromov and Darboux, the theorem of Stone and von Neumann, and the step of Groenewold's argument that fixes the cubic operators. These are cited. The figure script checks every number of the worked examples, the areas of the second figure, and Groenewold's identity once more, in exact arithmetic.
 
 ---
 
@@ -550,7 +550,7 @@ The second and the third statement are the linear algebra of [RP](qm_math_toolbo
 * A pendulum has the friction term $-2\gamma p$ of §2.C with $\gamma = 0.05$. By what factor does an area of the phase plane shrink in $10$ units of time, and when is it one thousandth of its start? — *By $e^{-2\gamma t} = e^{-1} = 0.368$. One thousandth is reached when $0.1\,t = \ln 1000$, at $t = 69.1$.*
 * Apply $\hat q\hat p$ and $\hat p\hat q$ to $\psi(x) = e^{-x^2/2}$ and check the canonical relation. Why can two $2\times2$ matrices not satisfy it? — *$\psi' = -x\psi$, so $\hat q\hat p\,\psi = -i\hbar\,x\psi' = i\hbar\,x^2\psi$ and $\hat p\hat q\,\psi = -i\hbar\,(x\psi)' = -i\hbar\,(1 - x^2)\psi$; the difference is $i\hbar\,\psi$. For matrices the trace of $QP - PQ$ is $0$ and the trace of $i\hbar\,\mathbf{1}$ is $2i\hbar$; the Pauli matrices give $\sigma_x\sigma_y - \sigma_y\sigma_x = 2i\sigma_z$, of the trace $0$.*
 
-> 🔷 **In Lean**: Mathlib proves that a symplectic matrix, $M^TJM = J$, has the determinant $1$ ([`SymplecticGroup.det_eq_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/SymplecticGroup.html#SymplecticGroup.det_eq_one)), the linear case of Liouville's theorem; it has Poincaré's recurrence theorem for conservative maps, among them every map that keeps a finite measure ([`MeasureTheory.Conservative.ae_mem_imp_frequently_image_mem`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Dynamics/Ergodic/Conservative.html#MeasureTheory.Conservative.ae_mem_imp_frequently_image_mem)), and the commutator as a Lie bracket on every ring of operators ([`LieRing.ofAssociativeRing`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Lie/OfAssociative.html#LieRing.ofAssociativeRing)). This site's [`Hamilton.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Hamilton.lean) proves the Legendre transforms of the two kinetic energies, the linear algebra of Liouville's theorem, the rules of the Poisson bracket, the action of the oscillator, the canonical relation in Schrödinger's form, the two impossibility statements for matrices and for bounded operators, the inequality behind the uncertainty relation and Groenewold's obstruction. Not yet in Mathlib: the Legendre transform of a convex function, Poisson brackets, symplectic manifolds with their Hamiltonian flows and Liouville's theorem, the canonical commutation relations and the theorem of Stone and von Neumann. See the [Lean map](lean_concept_map.html).
+> 🔷 **In Lean**: Mathlib proves that a symplectic matrix, $M^TJM = J$, has the determinant $1$ ([`SymplecticGroup.det_eq_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/SymplecticGroup.html#SymplecticGroup.det_eq_one)), the linear case of Liouville's theorem; it has Poincaré's recurrence theorem for conservative maps, among them every map that keeps a finite measure ([`MeasureTheory.Conservative.ae_mem_imp_frequently_image_mem`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Dynamics/Ergodic/Conservative.html#MeasureTheory.Conservative.ae_mem_imp_frequently_image_mem)), and the commutator as a Lie bracket on every ring of operators ([`LieRing.ofAssociativeRing`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Lie/OfAssociative.html#LieRing.ofAssociativeRing)). This site's [`Hamilton.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Hamilton.lean) proves the Legendre transforms of the two kinetic energies, the linear algebra of Liouville's theorem, the rules of the Poisson bracket, the action of the oscillator, the canonical relation in Schrödinger's form, the two impossibility statements for matrices and for bounded operators, the inequality behind the uncertainty relation and Groenewold's obstruction; [`Flows.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Flows.lean) proves Liouville's theorem for the flow of every Hamiltonian of class $C^2$. Not yet in Mathlib: the Legendre transform of a convex function, Poisson brackets, symplectic manifolds with their Hamiltonian flows and Liouville's theorem, the canonical commutation relations and the theorem of Stone and von Neumann. See the [Lean map](lean_concept_map.html).
 
 > 🔗 **Connections on this site**: [Lagrangian mechanics](lagrangian_mechanics_inertia.html) (the action, Noether's theorem) · [the variational toolkit](qm_math_toolbox.html) ([RP](qm_math_toolbox.html#rp-noether-momentum), [RP](qm_math_toolbox.html#rp-euler-lagrange), [RP](qm_math_toolbox.html#rp-liouville-symplectic); Hamiltonian systems of fields) · [Foundations of quantum mechanics](qm_foundations.html) (quantization, Weyl's rule, the uncertainty principle) · [paths and semiclassics](qm_paths_semiclassics.html) (the path integral in phase space, Bohr–Sommerfeld) · [statistics and open systems](qm_statistics_open_systems.html) (Liouville's equation) · [Force Fields as Curvature](force_fields_curvature_relativity.html) (Jacobi's metric) · [Projective Geometry](projective_geometry.html) (Legendre as a duality) · [the covariant derivative](dg_covariant_riemann.html) (the bracket of vector fields, geodesics)
 
@@ -713,7 +713,7 @@ $$\omega(u, w) = u^TJ\,w = \sum_{i=1}^n\big(u_{q_i}w_{p_i} - u_{p_i}w_{q_i}\big)
 > 📌 **Индекс параметара**:
 > * $u = (u_q, u_p)$, $w = (w_q, w_p)$: два вектора у тачки фазног простора
 > * $\omega(u, w)$: збир оријентисаних површина сенки паралелограма над $u$, $w$ у $n$ равни $(q_i, p_i)$; као диференцијална форма, $\omega = \sum_i dq_i\wedge dp_i$
-> * $X_H = J\,\nabla H$: **Хамилтоново векторско поље** функције $H$, једино поље за које је $\omega(X_H, w) = dH(w)$ за свако $w$
+> * $X_H = J\,\nabla H$: **Хамилтоново векторско поље** функције $H$, једино поље за које је $\omega(X_H, w) = dH(w)$ за свако $w$ (`Flows.hamiltonField_form`)
 
 > 💡 **Интуиција**: метрика претвара диференцијал $dH$ у градијент, који се пење уз $H$. Симплектичка форма исти $dH$ претвара у $X_H$, градијент окренут за четвртину круга у свакој равни $(q_i, p_i)$, који тече дуж нивоских скупова: $dH(X_H) = \omega(X_H, X_H) = 0$. Енергија је очувана зато што је $\omega$ антисиметрична.
 
@@ -723,7 +723,7 @@ $$\omega(u, w) = u^TJ\,w = \sum_{i=1}^n\big(u_{q_i}w_{p_i} - u_{p_i}w_{q_i}\big)
 
 $$M^TJ\,M = J, \qquad M = D\Phi(z)$$
 
-Симплектичка матрица има детерминанту $1$, па симплектичко пресликавање чува запремину и оријентацију. Обрнуто важи само у равни.
+Прва формула је услов за $\omega$ записан матрицама (`Flows.symplectic_iff`). Симплектичка матрица има детерминанту $1$, па симплектичко пресликавање чува запремину и оријентацију. Обрнуто важи само у равни.
 
 * **$n = 1$.** Свака $2\times2$ матрица задовољава $M^TJM = (\det M)\,J$ (`Hamilton.plane_symplectic`): у равни симплектичко значи исто што и чување површине.
 * **$n = 2$.** У координатама $(q_1, q_2, p_1, p_2)$ матрица $\operatorname{diag}\big(2, \frac12, 1, 1\big)$ има детерминанту $1$, али удвостручује површине у равни $(q_1, p_1)$ и преполовљује их у равни $(q_2, p_2)$: није симплектичка (`Hamilton.volume_not_symplectic`).
@@ -736,11 +736,11 @@ $$M^TJ\,M = J, \qquad M = D\Phi(z)$$
 
 $$D\Phi_t(z)^T\,J\,D\Phi_t(z) = J, \qquad \lvert\Phi_t(D)\rvert = \lvert D\rvert$$
 
-Доказ су два реда линеарне алгебре. Матрица $M(t) = D\Phi_t(z)$ решава линеаризовану једначину $\dot M = J\,S(t)\,M$ са $M(0) = \mathbf{1}$, где је $S(t) = D^2H\big(\Phi_t(z)\big)$ симетрична матрица других извода функције $H$; тада је
+Lean доказује оба тврђења за сваку функцију $H$ класе $C^2$ на отвореном скупу, за било који број степени слободе и докле год ток траје (`Flows.hamilton_flow`). Доказ су два реда линеарне алгебре. Матрица $M(t) = D\Phi_t(z)$ решава линеаризовану једначину $\dot M = J\,S(t)\,M$ са $M(0) = \mathbf{1}$ (`Flows.flow_derivative`), где је $S(t) = D^2H\big(\Phi_t(z)\big)$ симетрична матрица других извода функције $H$; тада је
 
 $$\frac{d}{dt}\big(M^TJM\big) = M^TS\,J^TJ\,M + M^TJ\,J\,S\,M = M^TSM - M^TSM = 0$$
 
-јер је $J^TJ = \mathbf{1}$ и $J^2 = -\mathbf{1}$ (`Hamilton.symplectic_derivative`). За саму запремину довољно је да поље нема дивергенцију: $\operatorname{div}X_H = \operatorname{tr}\big(J\,D^2H\big) = \sum_i\big(\frac{\partial^2H}{\partial q_i\partial p_i} - \frac{\partial^2H}{\partial p_i\partial q_i}\big) = 0$ (`Hamilton.hamiltonian_trace_zero`). За квадратно $H$ матрица $JS$ је константна, ток је $e^{tJS}$ по [ослонцу](linear_systems_matrix_exponential.html#rp-exponential-solution), а детерминанта му је $e^{t\operatorname{tr}(JS)} = 1$ (`MatrixExp.liouville_linear`).
+јер је $J^TJ = \mathbf{1}$ и $J^2 = -\mathbf{1}$ (`Hamilton.symplectic_derivative`). За саму запремину довољно је да поље нема дивергенцију: $\operatorname{div}X_H = \operatorname{tr}\big(J\,D^2H\big) = \sum_i\big(\frac{\partial^2H}{\partial q_i\partial p_i} - \frac{\partial^2H}{\partial p_i\partial q_i}\big) = 0$ (`Hamilton.hamiltonian_trace_zero`, `Flows.flow_keeps_volume`). За квадратно $H$ матрица $JS$ је константна, ток је $e^{tJS}$ по [ослонцу](linear_systems_matrix_exponential.html#rp-exponential-solution), а детерминанта му је $e^{t\operatorname{tr}(JS)} = 1$ (`MatrixExp.liouville_linear`).
 
 > 💡 **Интуиција**: стања хамилтоновског система крећу се као нестишљива течност. Кап стања може се развући у нит и пресавити, али се никада не смањује, па се знање о почетку не губи.
 
@@ -814,12 +814,12 @@ $$\frac{d}{dt}\big(M^TJM\big) = M^TS\,J^TJ\,M + M^TJ\,J\,S\,M = M^TSM - M^TSM = 
 
 Лево: фазна раван клатна $H = \frac12p^2 - \cos q$ са неколико нивоских кривих функције $H$, круг стања полупречника $0.45$ око тачке $(0, 1)$ и његове слике после $3$, $6$ и $9$ јединица времена. Спољашњим орбитама треба више времена за обилазак, па се круг смиче, али свака слика има површину $0.636$. Десно: површина слике подељена површином круга. Она остаје $1$ за клатно, а опада као $e^{-0.2t}$ када се трење $-2\gamma p$ са $\gamma = 0.1$ дода изразу за $\dot p$. Тачке су површине многоуглова које преноси скрипта слике; оне леже на двема кривама са тачношћу $2\cdot10^{-4}$.
 
-> 💡 **Решен пример**: осцилатор $H = \frac12(p^2 + q^2)$ има линеарни ток $\Phi_t(q, p) = (q\cos t + p\sin t,\ -q\sin t + p\cos t)$, ротацију фазне равни, детерминанте $\cos^2t + \sin^2t = 1$ (`Hamilton.oscillator_flow_symplectic`). Са трењем, $\dot q = p$ и $\dot p = -q - 2\gamma p$, дивергенција је $-2\gamma$ и свака површина се смањује као $e^{-2\gamma t}$: за $\gamma = 0.1$ преполови се на сваких $\frac{\ln 2}{2\gamma} = 3.47$ јединица времена и износи $e^{-1.8} = 0.165$ почетне вредности у $t = 9$. Провера: површине измерене на слици, за клатно са истим трењем, дају ове бројеве.
+> 💡 **Решен пример**: осцилатор $H = \frac12(p^2 + q^2)$ има линеарни ток $\Phi_t(q, p) = (q\cos t + p\sin t,\ -q\sin t + p\cos t)$, ротацију фазне равни, детерминанте $\cos^2t + \sin^2t = 1$ (`Hamilton.oscillator_flow_symplectic`). Са трењем, $\dot q = p$ и $\dot p = -q - 2\gamma p$, дивергенција је $-2\gamma$ и свака површина се смањује као $e^{-2\gamma t}$ (`Flows.flow_volume` је формула за свако поље): за $\gamma = 0.1$ преполови се на сваких $\frac{\ln 2}{2\gamma} = 3.47$ јединица времена и износи $e^{-1.8} = 0.165$ почетне вредности у $t = 9$. Провера: површине измерене на слици, за клатно са истим трењем, дају ове бројеве.
 
 ### Г. Шта теорема забрањује
 
-* **Нема атрактора.** Када би сва стања близу равнотеже тежила ка њој, мала лопта око ње би се смањивала. Зато хамилтоновски систем нема асимптотски стабилну равнотежу; минимум функције $H$ је ипак стабилан, са $H$ као функцијом која не расте ([ослонац](lyapunov_stability.html#rp-lyapunov-fence)). За један степен слободе линеаризација $J\,D^2H$ у равнотежи има траг $0$ и сопствене вредности $\pm\lambda$: центар за имагинарно $\lambda$, седло за реално $\lambda$. За клатно је $J\,D^2H = \begin{pmatrix} 0 & 1 \\ -\cos q & 0 \end{pmatrix}$, са $\lambda = \pm i$ у дну $q = 0$ и $\lambda = \pm1$ на врху $q = \pi$.
-* **Повратак.** Ако ток пресликава област $D$ коначне запремине у њу саму, скоро свако стање из $D$ враћа се произвољно близу свог почетка, бесконачно много пута (Поенкареова (Poincaré) теорема о повратку). Разлог је пребројавање: слике $\Phi_k(B)$, $k = 0, 1, 2, \dots$, мале лопте $B$ имају све запремину лопте $B$, па не могу све бити дисјунктне у $D$.
+* **Нема атрактора.** Када би сва стања близу равнотеже тежила ка њој, мала лопта око ње би се смањивала (`Flows.no_attractor`). Зато хамилтоновски систем нема асимптотски стабилну равнотежу; минимум функције $H$ је ипак стабилан, са $H$ као функцијом која не расте ([ослонац](lyapunov_stability.html#rp-lyapunov-fence)). За један степен слободе линеаризација $J\,D^2H$ у равнотежи има траг $0$ и сопствене вредности $\pm\lambda$: центар за имагинарно $\lambda$, седло за реално $\lambda$. За клатно је $J\,D^2H = \begin{pmatrix} 0 & 1 \\ -\cos q & 0 \end{pmatrix}$, са $\lambda = \pm i$ у дну $q = 0$ и $\lambda = \pm1$ на врху $q = \pi$.
+* **Повратак.** Ако ток пресликава област $D$ коначне запремине у њу саму, скоро свако стање из $D$ враћа се произвољно близу свог почетка, бесконачно много пута (Поенкареова (Poincaré) теорема о повратку; `Flows.recurrence`). Разлог је пребројавање: слике $\Phi_k(B)$, $k = 0, 1, 2, \dots$, мале лопте $B$ имају све запремину лопте $B$, па не могу све бити дисјунктне у $D$.
 * **Статистичка механика.** Густину стања $\rho(z, t)$ ток преноси непромењену, $\frac{\partial\rho}{\partial t} + \{\rho, H\} = 0$ са заградом из §3 (Лиувилова (Liouville) једначина; њен квантни облик је у [лекцији](qm_statistics_open_systems.html), §3.Б).
 
 ---
@@ -836,7 +836,7 @@ $$\{F, G\} = \sum_{i=1}^n\Big(\frac{\partial F}{\partial q_i}\frac{\partial G}{\
 
 $$\frac{d}{dt}F\big(q(t), p(t), t\big) = \{F, H\} + \frac{\partial F}{\partial t}$$
 
-па саме Хамилтонове једначине гласе $\dot q_i = \{q_i, H\}$ и $\dot p_i = \{p_i, H\}$. Уопште, $\{F, G\}$ је брзина којом се $F$ мења дуж тока функције $G$.
+па саме Хамилтонове једначине гласе $\dot q_i = \{q_i, H\}$ и $\dot p_i = \{p_i, H\}$. Уопште, $\{F, G\}$ је брзина којом се $F$ мења дуж тока функције $G$ (`Flows.rate_is_bracket`).
 
 ### Б. Њена алгебра
 
@@ -846,19 +846,19 @@ $$\{F, G\} = -\{G, F\}, \qquad \{F, GK\} = \{F, G\}\,K + G\,\{F, K\}$$
 
 $$\{F, \{G, K\}\} + \{G, \{K, F\}\} + \{K, \{F, G\}\} = 0$$
 
-(`Hamilton.bracket_antisymm`, `Hamilton.bracket_leibniz`, `Hamilton.bracket_jacobi`, доказано за било које две деривације које комутирају на месту $\frac{\partial}{\partial q}$ и $\frac{\partial}{\partial p}$). Координате имају **канонске заграде** (`Hamilton.canonical_bracket`)
+(`Hamilton.bracket_antisymm`, `Hamilton.bracket_leibniz`, `Hamilton.bracket_jacobi`, доказано за било које две деривације које комутирају на месту $\frac{\partial}{\partial q}$ и $\frac{\partial}{\partial p}$; за функције класе $C^2$ и било који број координата Јакобијев идентитет је `Flows.jacobi`). Координате имају **канонске заграде** (`Hamilton.canonical_bracket`)
 
 $$\{q_i, q_j\} = 0, \qquad \{p_i, p_j\} = 0, \qquad \{q_i, p_j\} = \delta_{ij}$$
 
-Функције на фазном простору тако чине Лијеву алгебру, као и векторска поља ([лекција](dg_covariant_riemann.html), §2), а пресликавање $F \mapsto X_F$ преводи једну заграду у другу до на знак: $[X_F, X_G] = -X_{\{F, G\}}$.
+Функције на фазном простору тако чине Лијеву алгебру, као и векторска поља ([лекција](dg_covariant_riemann.html), §2), а пресликавање $F \mapsto X_F$ преводи једну заграду у другу до на знак: $[X_F, X_G] = -X_{\{F, G\}}$ (`Flows.field_of_bracket`).
 
-**Поасонова теорема.** Ако $F$ и $G$ не садрже време и очуване су при кретању хамилтонијана $H$, онда је очувана и $\{F, G\}$: по Јакобијевом идентитету $\{\{F, G\}, H\} = \{F, \{G, H\}\} - \{G, \{F, H\}\} = 0$ (`Hamilton.poisson_theorem`).
+**Поасонова теорема.** Ако $F$ и $G$ не садрже време и очуване су при кретању хамилтонијана $H$, онда је очувана и $\{F, G\}$: по Јакобијевом идентитету $\{\{F, G\}, H\} = \{F, \{G, H\}\} - \{G, \{F, H\}\} = 0$ (`Hamilton.poisson_theorem`, `Flows.poisson_theorem`).
 
 > 💡 **Решен пример**: момент импулса $\ell = x\times p$ има компоненте $\ell_x = yp_z - zp_y$, $\ell_y = zp_x - xp_z$, $\ell_z = xp_y - yp_x$. Само пар $(z, p_z)$ доприноси загради $\{\ell_x, \ell_y\}$, која износи $\frac{\partial\ell_x}{\partial z}\frac{\partial\ell_y}{\partial p_z} - \frac{\partial\ell_x}{\partial p_z}\frac{\partial\ell_y}{\partial z} = (-p_y)(-x) - y\,p_x = \ell_z$. Дакле, кретање које чува две компоненте момента импулса чува и трећу. Провера: скрипта слике налази исту вредност помоћу разлика, у тачки са шест различитих координата.
 
 ### В. Симетрија и одржање
 
-Функција $G$ која не садржи време очувана је при кретању хамилтонијана $H$ тачно онда када је $\{G, H\} = 0$. Иста једначина, прочитана као $\{H, G\} = 0$, каже да се $H$ не мења дуж тока функције $G$:
+Функција $G$ која не садржи време очувана је при кретању хамилтонијана $H$ тачно онда када је $\{G, H\} = 0$ (`Flows.conserved_iff`). Иста једначина, прочитана као $\{H, G\} = 0$, каже да се $H$ не мења дуж тока функције $G$:
 
 $$\frac{d}{dt}\,G\circ\Phi^H_t = \{G, H\}\circ\Phi^H_t, \qquad \frac{d}{ds}\,H\circ\Phi^G_s = -\{G, H\}\circ\Phi^G_s$$
 
@@ -1058,7 +1058,7 @@ theorem groenewold {A : Type*} [Ring A] {Q P c : A} (h : Q * P - P * Q = c)
       = 12 • c ^ 3
 ```
 
-Други и трећи исказ су линеарна алгебра [ослонца](qm_math_toolbox.html#rp-liouville-symplectic). Овде је `J l R` матрица из Mathlib-а, супротна матрици $J$ ове лекције; оба исказа су иста за $J$ и за $-J$. У `groenewold` слово `c` стоји уместо $i\hbar$: подељен са $36\,c$, идентитет је последња формула у §4.В. Шта Lean овде не проверава: постојање тока и корак од линеаризоване једначине до Лиувилове теореме, теорему о повратку, теорему Стоуна и фон Нојмана и корак Груневолдовог аргумента који одређује кубне операторе. Они су наведени из литературе. Скрипта слике проверава сваки број из решених примера, површине на другој слици и још једном Груневолдов идентитет, у тачној аритметици.
+Други и трећи исказ су линеарна алгебра [ослонца](qm_math_toolbox.html#rp-liouville-symplectic). Овде је `J l R` матрица из Mathlib-а, супротна матрици $J$ ове лекције; оба исказа су иста за $J$ и за $-J$. У `groenewold` слово `c` стоји уместо $i\hbar$: подељен са $36\,c$, идентитет је последња формула у §4.В. Ток је у датотеци [`Flows.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Flows.lean): његово постојање и извод, Лиувилова теорема, теорема о повратку и Јакобијев идентитет за функције. Шта Lean овде не проверава: теореме Громова и Дарбуа, теорему Стоуна и фон Нојмана и корак Груневолдовог аргумента који одређује кубне операторе. Они су наведени из литературе. Скрипта слике проверава сваки број из решених примера, површине на другој слици и још једном Груневолдов идентитет, у тачној аритметици.
 
 ---
 
@@ -1090,7 +1090,7 @@ theorem groenewold {A : Type*} [Ring A] {Q P c : A} (h : Q * P - P * Q = c)
 * Клатно има члан трења $-2\gamma p$ из §2.В са $\gamma = 0.05$. За који се чинилац површина у фазној равни смањи за $10$ јединица времена, и када је она хиљадити део почетне? — *За $e^{-2\gamma t} = e^{-1} = 0.368$. Хиљадити део се достиже када је $0.1\,t = \ln 1000$, у $t = 69.1$.*
 * Примените $\hat q\hat p$ и $\hat p\hat q$ на $\psi(x) = e^{-x^2/2}$ и проверите канонску релацију. Зашто је две $2\times2$ матрице не могу задовољити? — *$\psi' = -x\psi$, па је $\hat q\hat p\,\psi = -i\hbar\,x\psi' = i\hbar\,x^2\psi$ и $\hat p\hat q\,\psi = -i\hbar\,(x\psi)' = -i\hbar\,(1 - x^2)\psi$; разлика је $i\hbar\,\psi$. За матрице је траг израза $QP - PQ$ једнак $0$, а траг матрице $i\hbar\,\mathbf{1}$ је $2i\hbar$; Паулијеве (Pauli) матрице дају $\sigma_x\sigma_y - \sigma_y\sigma_x = 2i\sigma_z$, трага $0$.*
 
-> 🔷 **У Lean-у**: Mathlib доказује да симплектичка матрица, $M^TJM = J$, има детерминанту $1$ ([`SymplecticGroup.det_eq_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/SymplecticGroup.html#SymplecticGroup.det_eq_one)), што је линеарни случај Лиувилове теореме; има Поенкареову теорему о повратку за конзервативна пресликавања, међу којима је свако пресликавање које чува коначну меру ([`MeasureTheory.Conservative.ae_mem_imp_frequently_image_mem`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Dynamics/Ergodic/Conservative.html#MeasureTheory.Conservative.ae_mem_imp_frequently_image_mem)), и комутатор као Лијеву заграду на сваком прстену оператора ([`LieRing.ofAssociativeRing`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Lie/OfAssociative.html#LieRing.ofAssociativeRing)). Датотека овог сајта [`Hamilton.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Hamilton.lean) доказује Лежандрове трансформације две кинетичке енергије, линеарну алгебру Лиувилове теореме, правила Поасонове заграде, дејство осцилатора, канонску релацију у Шредингеровом облику, два тврђења о немогућности, за матрице и за ограничене операторе, неједнакост иза релације неодређености и Груневолдову препреку. Још није у Mathlib-у: Лежандрова трансформација конвексне функције, Поасонове заграде, симплектичке многострукости са својим Хамилтоновим токовима и Лиувиловом теоремом, канонске комутационе релације и теорема Стоуна и фон Нојмана. Погледајте [мапу Lean-а](lean_concept_map.html).
+> 🔷 **У Lean-у**: Mathlib доказује да симплектичка матрица, $M^TJM = J$, има детерминанту $1$ ([`SymplecticGroup.det_eq_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/SymplecticGroup.html#SymplecticGroup.det_eq_one)), што је линеарни случај Лиувилове теореме; има Поенкареову теорему о повратку за конзервативна пресликавања, међу којима је свако пресликавање које чува коначну меру ([`MeasureTheory.Conservative.ae_mem_imp_frequently_image_mem`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Dynamics/Ergodic/Conservative.html#MeasureTheory.Conservative.ae_mem_imp_frequently_image_mem)), и комутатор као Лијеву заграду на сваком прстену оператора ([`LieRing.ofAssociativeRing`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Lie/OfAssociative.html#LieRing.ofAssociativeRing)). Датотека овог сајта [`Hamilton.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Hamilton.lean) доказује Лежандрове трансформације две кинетичке енергије, линеарну алгебру Лиувилове теореме, правила Поасонове заграде, дејство осцилатора, канонску релацију у Шредингеровом облику, два тврђења о немогућности, за матрице и за ограничене операторе, неједнакост иза релације неодређености и Груневолдову препреку; [`Flows.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Flows.lean) доказује Лиувилову теорему за ток сваког хамилтонијана класе $C^2$. Још није у Mathlib-у: Лежандрова трансформација конвексне функције, Поасонове заграде, симплектичке многострукости са својим Хамилтоновим токовима и Лиувиловом теоремом, канонске комутационе релације и теорема Стоуна и фон Нојмана. Погледајте [мапу Lean-а](lean_concept_map.html).
 
 > 🔗 **Везе на овом сајту**: [Лагранжева механика](lagrangian_mechanics_inertia.html) (дејство, теорема Еми Нетер) · [варијациони алат](qm_math_toolbox.html) (ослонци [§](qm_math_toolbox.html#rp-noether-momentum), [§](qm_math_toolbox.html#rp-euler-lagrange) и [§](qm_math_toolbox.html#rp-liouville-symplectic); хамилтоновски системи поља) · [Основе квантне механике](qm_foundations.html) (квантизација, Вајлово правило, принцип неодређености) · [путање и семикласика](qm_paths_semiclassics.html) (интеграл по путањама у фазном простору, Бор–Зомерфелд) · [статистика и отворени системи](qm_statistics_open_systems.html) (Лиувилова једначина) · [Поља сила као кривина](force_fields_curvature_relativity.html) (Јакобијева метрика) · [Пројективна геометрија](projective_geometry.html) (Лежандр као дуалност) · [коваријантни извод](dg_covariant_riemann.html) (заграда векторских поља, геодезијске линије)
 

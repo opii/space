@@ -23,6 +23,7 @@ import SpaceLean.GaussBonnet
 import SpaceLean.Lagrange
 import SpaceLean.Variations
 import SpaceLean.Hamilton
+import SpaceLean.Flows
 import SpaceLean.Schwarzschild
 import SpaceLean.FineStructure
 import SpaceLean.Molecule

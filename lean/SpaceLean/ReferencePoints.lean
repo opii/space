@@ -14,6 +14,7 @@ import SpaceLean.GaussBonnet
 import SpaceLean.Lagrange
 import SpaceLean.Variations
 import SpaceLean.Hamilton
+import SpaceLean.Flows
 import SpaceLean.RicciFlow
 import SpaceLean.NormalForms
 import SpaceLean.MatrixExp
@@ -76,7 +77,7 @@ on a piece of the plane both are in `SurfaceMetric.lean`.)
 | `winding-integral` · The integral of dz/z counts windings | `logarithm_inverse_exponential` | Lean | `RP_winding_integral` |
 | `moving-projection` · Two nearby mirrors of a moving projection | `qm_math_toolbox` | Lean | `RP_moving_projection` |
 | `euler-lagrange` · Stationary action is the Euler–Lagrange equation | `qm_math_toolbox` | Lean | `RP_euler_lagrange` |
-| `liouville-symplectic` · A Hamiltonian flow keeps the symplectic form, and with it the volume | `qm_math_toolbox` | Lean, formula | `RP_liouville_symplectic` |
+| `liouville-symplectic` · A Hamiltonian flow keeps the symplectic form, and with it the volume | `qm_math_toolbox` | Lean | `RP_liouville_symplectic` |
 | `noether-momentum` · A symmetry conserves its momentum; on a circle the momentum is an integer | `qm_math_toolbox` | Lean | `RP_noether_momentum` |
 -/
 
@@ -503,15 +504,42 @@ theorem RP_euler_lagrange_hamilton {V : Type*} [NormedAddCommGroup V] [InnerProd
 
 /-! ## `liouville-symplectic` · A Hamiltonian flow keeps the symplectic form, and with it the volume -/
 
-/-- **Reference Point `liouville-symplectic`** (Lean, formula). The algebra of Liouville's theorem. Along the
-linearized flow `M' = J S M` of a Hamiltonian system, with `S` the symmetric matrix of the second
-derivatives of `H`, the derivative `M'ᵀ J M + Mᵀ J M'` of `Mᵀ J M` is zero; the divergence
-`trace (J S)` of the field is zero; and a matrix with `Mᵀ J M = J` has the determinant one
-(Mathlib's `SymplecticGroup.det_eq_one`). Here `Matrix.J` is Mathlib's matrix, the negative of
-the `J` of the page; the three statements are the same for `J` and for `-J`. That the derivative
-of a flow solves `M' = J S M` is cited on the page (Arnold, §16). -/
-theorem RP_liouville_symplectic {l : Type*} [DecidableEq l] [Fintype l] (M S : Matrix (l ⊕ l) (l ⊕ l) ℝ)
-    (hS : Sᵀ = S) :
+/-- **Reference Point `liouville-symplectic`** (Lean). Let `H` be a function of class `C²` on an open set
+`U` of the phase space, and `Φ` the flow of Hamilton's equations for the points of an open set `W` and
+the times of `[0, T]`. Then every `Φ t` has a derivative `M` at every point of `W`, with `Mᵀ J M = J`
+and `det M = 1`, and the volume of every measurable part of `W` stays the same. Here `Matrix.J` is
+Mathlib's matrix, the negative of the `J` of the page; the statement is the same for `J` and for `-J`. -/
+theorem RP_liouville_symplectic {l : Type*} [DecidableEq l] [Fintype l] {H : (l ⊕ l → ℝ) → ℝ}
+    {U W : Set (l ⊕ l → ℝ)} (hU : IsOpen U) (hH : ContDiffOn ℝ 2 H U) (hW : IsOpen W) {T : ℝ}
+    {Φ : ℝ → (l ⊕ l → ℝ) → l ⊕ l → ℝ} (hΦ : Flows.IsFlow (Flows.hamiltonField H) U W T Φ) {t : ℝ}
+    (ht : t ∈ Set.Icc 0 T) :
+    (∀ z ∈ W, ∃ M : Matrix (l ⊕ l) (l ⊕ l) ℝ,
+      HasFDerivAt (Φ t) (LinearMap.toContinuousLinearMap M.mulVecLin) z ∧
+        Mᵀ * Matrix.J l ℝ * M = Matrix.J l ℝ ∧ M.det = 1) ∧
+      ∀ S ⊆ W, MeasurableSet S →
+        MeasureTheory.volume (Φ t '' S) = MeasureTheory.volume S :=
+  Flows.hamilton_flow hU hH hW hΦ ht
+
+/-- Companion of `liouville-symplectic`: the flow exists. If a solution `γ` of Hamilton's equations
+stays in `U` for the times of `[0, T]`, then so do the solutions from all the points of a ball around
+`γ 0`; and near every point of `U` there is a flow for a short time. -/
+theorem RP_liouville_symplectic_flow {l : Type*} [DecidableEq l] [Fintype l] {H : (l ⊕ l → ℝ) → ℝ}
+    {U : Set (l ⊕ l → ℝ)} (hU : IsOpen U) (hH : ContDiffOn ℝ 2 H U) :
+    (∀ T : ℝ, 0 ≤ T → ∀ γ : ℝ → l ⊕ l → ℝ, Flows.IsSolution (Flows.hamiltonField H) U T γ →
+      ∃ r > 0, ∃ Φ : ℝ → (l ⊕ l → ℝ) → l ⊕ l → ℝ,
+        Flows.IsFlow (Flows.hamiltonField H) U (Metric.ball (γ 0) r) T Φ ∧
+          ∀ t ∈ Set.Icc 0 T, Φ t (γ 0) = γ t) ∧
+    ∀ z ∈ U, ∃ T > 0, ∃ r > 0, ∃ Φ : ℝ → (l ⊕ l → ℝ) → l ⊕ l → ℝ,
+      Flows.IsFlow (Flows.hamiltonField H) U (Metric.ball z r) T Φ :=
+  ⟨fun _ hT _ hγ => Flows.exists_flow hU (Flows.hamiltonField_contDiffOn hU hH) hT hγ,
+    fun _ hz => Flows.exists_local_flow hU (Flows.hamiltonField_contDiffOn hU hH) hz⟩
+
+/-- Companion of `liouville-symplectic`: the algebra of the proof. Along the linearized flow
+`M' = J S M`, with `S` the symmetric matrix of the second derivatives of `H`, the derivative
+`M'ᵀ J M + Mᵀ J M'` of `Mᵀ J M` is zero; the divergence `trace (J S)` of the field is zero; and a
+matrix with `Mᵀ J M = J` has the determinant one (Mathlib's `SymplecticGroup.det_eq_one`). -/
+theorem RP_liouville_symplectic_algebra {l : Type*} [DecidableEq l] [Fintype l]
+    (M S : Matrix (l ⊕ l) (l ⊕ l) ℝ) (hS : Sᵀ = S) :
     (Matrix.J l ℝ * S * M)ᵀ * Matrix.J l ℝ * M + Mᵀ * Matrix.J l ℝ * (Matrix.J l ℝ * S * M) = 0
       ∧ Matrix.trace (Matrix.J l ℝ * S) = 0
       ∧ (Mᵀ * Matrix.J l ℝ * M = Matrix.J l ℝ → M.det = 1) :=
