@@ -30,6 +30,7 @@
     const CHAPTERS = [
         { id: 'algebra', tier: 'intro', letter: { en: 'I', sr: 'I' }, en: 'Algebra and Linear Algebra', sr: 'Алгебра и линеарна алгебра' },
         { id: 'analysis-one', tier: 'intro', letter: { en: 'II', sr: 'II' }, en: 'Analysis 1: Functions of One Variable', sr: 'Анализа 1: функције једне променљиве' },
+        { id: 'analysis-two', tier: 'intro', letter: { en: 'III', sr: 'III' }, en: 'Analysis 2: Functions of Several Variables', sr: 'Анализа 2: функције више променљивих' },
         { id: 'foundations', tier: 'spine', en: 'Foundations: Absolute Geometry from Mirrors', sr: 'Заснивање: апсолутна геометрија из огледала' },
         { id: 'curves-surfaces', tier: 'spine', en: 'Curves and Surfaces', sr: 'Криве и површи' },
         { id: 'topology', tier: 'spine', en: 'Topology, Dimension and Space-Filling Curves', sr: 'Топологија, димензија и криве које покривају површ' },
@@ -92,6 +93,10 @@
         { file: 'integral_shortcuts_gauss_gamma_beta.html', chapter: 'analysis-one', emoji: '🔔', hue: 285,
           en: 'Shortcuts: Gauss, Gamma and Beta', sr: 'Пречице: Гаус, Гама и Бета',
           keys: { en: 'Gaussian integral · Gamma function · Beta function · differentiation under the integral sign · dominated convergence · Dirichlet\'s integral · symmetry of an integral · normal distribution · Stirling\'s formula · Wallis\'s product · volume of the unit ball · factorial · period of a pendulum · table of definite integrals', sr: 'Гаусов интеграл · гама-функција · бета-функција · диференцирање под знаком интеграла · доминантна конвергенција · Дирихлеов интеграл · симетрија интеграла · нормална расподела · Стирлингова формула · Волисов производ · запремина јединичне лопте · факторијел · период клатна · таблица одређених интеграла' } },
+        // analysis-two
+        { file: 'metric_spaces_compactness.html', chapter: 'analysis-two', emoji: '📏', hue: 165,
+          en: 'Metric Spaces and Compactness', sr: 'Метрички простори и компактност',
+          keys: { en: 'metric space, distance · city-block and maximum metric · open and closed sets, closure, boundary · continuity, preimage of an open set · Cauchy sequence, complete space · Banach fixed point theorem, contraction · Picard–Lindelöf theorem, Lipschitz condition · existence and uniqueness of solutions · compact set, open cover · Heine–Borel theorem · uniform continuity, nearest point · connected and path-connected sets · equivalence of norms', sr: 'метрички простор, растојање · метрика градских улица и метрика максимума · отворени и затворени скупови, затворење, руб · непрекидност, инверзна слика отвореног скупа · Кошијев низ, комплетан простор · Банахова теорема о непокретној тачки, контракција · Пикар–Линделефова теорема, Липшицов услов · постојање и јединственост решења · компактан скуп, отворени покривач · Хајне–Борелова теорема · равномерна непрекидност, најближа тачка · повезани и путно повезани скупови · еквивалентне норме' } },
         // foundations
         { file: 'ehg_map.html', chapter: 'foundations', emoji: '🏛️', hue: 215,
           en: 'Map of the Foundations (Lučić)', sr: 'Мапа заснивања (Лучић)',

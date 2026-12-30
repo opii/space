@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metric Spaces and Compactness — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="metric_spaces_compactness.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 📏 Metric Spaces and Compactness
+
+> 🧭 **[Analysis 2: Functions of Several Variables](index.html#ch-analysis-two)** — one definition of distance for points, matrices and functions, and three properties that prove existence without a formula: completeness, compactness, connectedness. Start at the [map of the course](intro_map.html).
+
+How far is one point from another, one rotation from another, one function from another? Four rules for a distance are enough to speak of limits in all three cases. A whole function is then one point of a space, and a differential equation asks for a fixed point. After this lesson you can bound the error of an iteration before it starts, prove that a differential equation has exactly one solution, recognize the sets on which every continuous function has a largest value, and say why no continuous motion turns a left glove into a right one.
+
+## 🧰 0. Math You Will Meet Here
+
+* **Sequences on the line**: Cauchy sequences converge, and every bounded sequence has a convergent subsequence ([lesson](real_numbers_limits_continuity.html), §2.C).
+* **Length of a vector**: $\lVert x\rVert = \sqrt{\langle x, x\rangle}$, with the inequality of Cauchy and Schwarz ([lesson](vectors_lines_planes.html), §2.B).
+* **Uniform convergence**: the largest error tends to $0$ ([lesson](series_uniform_convergence.html), §3.A).
+* **The mean value theorem**: a bound for the derivative is a bound for the change ([lesson](derivative_taylor_kinematics.html), §2.A).
+* **Newton and Leibniz**: integration undoes differentiation ([lesson](integral_rules_techniques.html), §2.A).
+
+---
+
+## 📐 1. One Definition of Distance
+
+### A. Four Rules, Five Examples
+
+**Definition.** A **metric** on a set $X$ assigns to every two points a real number $d(x, y)$, their distance, so that for all $x, y, z \in X$ (`IntroMetric.IsMetric`)
+
+$$\begin{gathered} d(x, y) \ge 0, \qquad d(x, y) = 0 \iff x = y, \\[4pt] d(x, y) = d(y, x), \qquad d(x, z) \le d(x, y) + d(y, z) \end{gathered}$$
+
+The last rule is the **triangle inequality**: the way through $y$ is never shorter. A set with a metric is a **metric space**, and so is each of its subsets with the same distances (`IntroMetric.subset_metric`). Five examples from this book (`IntroMetric.three_metrics`, `IntroMetric.sphere_metric`, `IntroMetric.function_metric`):
+
+| Space | Distance | Who measures this way |
+| :--- | :--- | :--- |
+| $\mathbb{R}^n$, ${\lVert x - y\rVert_2}$ | $\sqrt{\sum_k(x_k - y_k)^2}$ | a bird, on the straight line (Euclid) |
+| $\mathbb{R}^n$, ${\lVert x - y\rVert_1}$ | $\sum_k{\lvert x_k - y_k\rvert}$ | a taxi, along a grid of streets |
+| $\mathbb{R}^n$, ${\lVert x - y\rVert_\infty}$ | $\max_k{\lvert x_k - y_k\rvert}$ | the king of chess, by the number of moves |
+| the unit sphere | $\arccos\langle p, q\rangle$ | an airplane, along a great circle |
+| continuous functions on $[a, b]$ | $\max_t{\lvert f(t) - g(t)\rvert}$ | whoever replaces $f$ by $g$: the largest error |
+
+Four of the five come from a **norm**, a length of vectors: a function $\lVert x\rVert \ge 0$ on a vector space, $0$ only for $x = 0$, with $\lVert sx\rVert = \lvert s\rvert\,\lVert x\rVert$ for every number $s$ and ${\lVert x + y\rVert} \le \lVert x\rVert + \lVert y\rVert$ (`IntroMetric.IsNorm`). Every norm gives the metric ${\lVert x - y\rVert}$ (`IntroMetric.norm_gives_metric`, `IntroMetric.three_norms`, `IntroMetric.function_norm`). The triangle inequality on the sphere is the statement about broken paths in [lesson](vectors_lines_planes.html), §5.A.
+
+> 💡 **Worked example**: the corner h8 of a chessboard lies seven squares to the right of a1 and seven up. The bird flies $7\sqrt2 = 9.899$ squares, the taxi drives $14$, the king needs $7$ moves (`IntroMetric.chessboard`, `IntroMetric.king_moves`). **Sanity check**: $7 \le 9.899 \le 14$, and king, bird and taxi come in this order for every vector (§5.B).
+
+### B. Balls, Limits, Open and Closed Sets
+
+The **ball** with the centre $p$ and the radius $r > 0$ consists of the points nearer to $p$ than $r$:
+
+$$B_r(p) = \{\,x \in X:\ d(x, p) < r\,\}$$
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="32.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">Three unit balls in the plane</text>
+  <path d="M 35.30 178.00 L 284.70 178.00" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 160.00 299.80 L 160.00 56.20" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 276.00 178.00 L 160.00 62.00 L 44.00 178.00 L 160.00 294.00 Z" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 5"/>
+  <path d="M 218.00 120.00 L 102.00 120.00 L 102.00 236.00 L 218.00 236.00 Z" fill="#f472b6" fill-opacity="0.1" stroke="#f472b6" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="160.00" cy="178.00" r="58.00" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-width="2.4"/>
+  <path d="M 218.00 178.00 L 160.00 120.00 L 102.00 178.00 L 160.00 236.00 Z" fill="#fbbf24" fill-opacity="0.18" stroke="#fbbf24" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="194.80" cy="131.60" r="4.2" fill="#e2e8f0"/>
+  <text x="200.6" y="133.9" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">P</text>
+  <text x="224.0" y="193.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">1</text>
+  <text x="279.0" y="194.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">2</text>
+  <text x="154.0" y="193.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">0</text>
+  <text x="316.0" y="84.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">king</text>
+  <text x="374.0" y="84.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="14">max(|x<tspan dy="3.9" font-size="10.1">1</tspan><tspan dy="-3.9">|, |x</tspan><tspan dy="3.9" font-size="10.1">2</tspan><tspan dy="-3.9">|) < 1</tspan></text>
+  <text x="316.0" y="112.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">bird</text>
+  <text x="374.0" y="112.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="14">x<tspan dy="3.9" font-size="10.1">1</tspan><tspan dy="-3.9">² + x</tspan><tspan dy="3.9" font-size="10.1">2</tspan><tspan dy="-3.9">² < 1</tspan></text>
+  <text x="316.0" y="140.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">taxi</text>
+  <text x="374.0" y="140.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="14">|x<tspan dy="3.9" font-size="10.1">1</tspan><tspan dy="-3.9">| + |x</tspan><tspan dy="3.9" font-size="10.1">2</tspan><tspan dy="-3.9">| < 1</tspan></text>
+  <path d="M 316.00 163.00 L 344.00 163.00" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 5"/>
+  <text x="374.0" y="168.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="14">|x<tspan dy="3.9" font-size="10.1">1</tspan><tspan dy="-3.9">| + |x</tspan><tspan dy="3.9" font-size="10.1">2</tspan><tspan dy="-3.9">| = 2</tspan></text>
+  <text x="316.0" y="212.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">the point P = (0.6, 0.8)</text>
+  <text x="316.0" y="234.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">king</text>
+  <text x="374.0" y="234.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">0.8</text>
+  <text x="316.0" y="256.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13">bird</text>
+  <text x="374.0" y="256.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13">1</text>
+  <text x="316.0" y="278.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">taxi</text>
+  <text x="374.0" y="278.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">1.4</text>
+</svg>
+</div>
+
+The figure shows the balls $B_1(0)$ of the plane with their rims: a square standing on a corner for the taxi, a disc for the bird, a square for the king. The point $P = (0.6, 0.8)$ has the norms $1.4$, $1$ and $0.8$ (`IntroMetric.three_values`).
+
+**Convergence.** $x_n \to p$ means that the numbers $d(x_n, p)$ tend to $0$ (`IntroMetric.convergence_iff`). There is at most one limit, because two different points have disjoint balls around them (`IntroMetric.disjoint_balls`).
+
+**Definition.** A set is **open** if with each of its points it contains a ball around that point (`IntroMetric.open_iff_balls`), and **closed** if its complement is open. A set is closed exactly when it contains the limit of every convergent sequence of its points (`IntroMetric.closed_iff_limits`).
+
+Every ball is open: if $d(y, p) < r$, then by the triangle inequality the ball around $y$ with the radius $r - d(y, p)$ lies in $B_r(p)$ (`IntroMetric.ball_open`). The empty set, the whole space, all unions of open sets and the intersection of any two open sets are open (`IntroMetric.open_sets`). Infinite intersections need not be open: the intervals $\big(-\frac1n, \frac1n\big)$ have only the point $0$ in common (`IntroMetric.infinite_intersection`).
+
+The limits of all convergent sequences of points of $A$ form the **closure** $\overline A$, the smallest closed set that contains $A$ (`IntroMetric.closure_is`). A point belongs to the **boundary** $\partial A$ if every ball around it meets both $A$ and its complement (`IntroMetric.boundary_iff`). For $A = [0, 1)$ we have $\overline A = [0, 1]$ and $\partial A = \{0, 1\}$ (`IntroMetric.half_open_interval`).
+
+> ⚠️ **Common confusion**: "closed" is not the opposite of "open". The interval $[0, 1)$ is neither. In $\mathbb{Z}$, with the distance ${\lvert m - n\rvert}$, every set is both, because the ball of the radius $1$ around $n$ contains only $n$ (`IntroMetric.integers_discrete`).
+
+### C. Continuity
+
+**Theorem.** For a map $f: X \to Y$ between metric spaces the following four statements are equivalent (`IntroMetric.continuity_four_ways`). If they hold, $f$ is **continuous**.
+
+1. For every $p \in X$ and every $\varepsilon > 0$ there is a $\delta > 0$ such that $d(x, p) < \delta$ implies $d(f(x), f(p)) < \varepsilon$.
+2. If $x_n \to p$, then $f(x_n) \to f(p)$.
+3. The preimage $f^{-1}(V)$ of every open set $V$ is open.
+4. The preimage of every closed set is closed.
+
+*Proof.* (1) ⇔ (2) is known from [lesson](real_numbers_limits_continuity.html), §4.A, now with $d$ in place of ${\lvert x - y\rvert}$. (1) ⇒ (3): if $f(p) \in V$, then $V$ contains a ball $B_\varepsilon(f(p))$, and the $\delta$ of (1) gives a ball around $p$ inside $f^{-1}(V)$. (3) ⇒ (1): take $V = B_\varepsilon(f(p))$. (3) ⇔ (4): the preimage of a complement is the complement of the preimage. ∎
+
+The first example is the distance to a point $z$. By the triangle inequality it changes no faster than $x$ moves, so it is continuous (`IntroMetric.distance_changes_slowly`):
+
+$$\lvert d(x, z) - d(y, z)\rvert \ \le\ d(x, y)$$
+
+For every continuous $f: X \to \mathbb{R}$ the sets $\{f = c\}$ and $\{f \le c\}$ are closed, and $\{f < c\}$ and $\{f \neq c\}$ are open (`IntroMetric.sets_by_equations`). So the sphere $\lVert x\rVert = 1$ is closed. The invertible matrices form an open set in the space $\mathbb{R}^{n^2}$ of all $n \times n$ matrices, because $\det A$ is a polynomial in the entries: a matrix near enough to an invertible one is invertible (`IntroMetric.invertible_open`).
+
+Statement (3) needs no distance. A **topological space** is a set with a family of subsets, called open, that contains the empty set, the whole set, all unions of its members and the intersection of any two of them. Continuity makes sense there too; [lesson](topological_gluing.html), §1.A, glues such spaces.
+
+In the space of functions convergence is exactly uniform convergence: the largest difference tends to $0$ (`IntroMetric.uniform_convergence`).
+
+> 💡 **Intuition**: in this space a whole function is one point, and two points are close when one graph runs in a narrow band around the other. What we prove about points now holds for functions.
+
+## 🎯 2. Completeness and Fixed Points
+
+### A. Complete Spaces
+
+A **Cauchy sequence** is one whose terms come arbitrarily close to one another. Every convergent sequence has this property. A space is **complete** if the converse holds for every sequence in it (`IntroMetric.complete_iff`):
+
+$$\big(\forall\varepsilon > 0\ \ \exists n_0\ \ \forall m, n \ge n_0:\ d(x_m, x_n) < \varepsilon\big) \quad\Longrightarrow\quad \exists p \in X:\ x_n \to p$$
+
+* $\mathbb{R}^n$ is complete, since each coordinate of a Cauchy sequence of vectors is a Cauchy sequence of numbers (`IntroMetric.space_complete`).
+* The continuous functions on $[a, b]$, with values in $\mathbb{R}$ or $\mathbb{R}^n$, form a complete space with the largest difference (`IntroMetric.functions_complete`). At every $t$ the values $f_n(t)$ of a Cauchy sequence of functions converge, they do so uniformly, and a uniform limit of continuous functions is continuous ([lesson](series_uniform_convergence.html), §3.B).
+* A subset of a complete space is complete exactly when it is closed (`IntroMetric.closed_complete`). The interval $(0, 1]$ is not: $1, \frac12, \frac13, \dots$ is a Cauchy sequence, and its limit $0$ is missing (`IntroMetric.half_open_not_complete`).
+
+### B. Banach's Fixed Point Theorem
+
+**Theorem (Banach).** Let $X$ be a complete metric space that is not empty, and let $T: X \to X$ be a **contraction**: for some number $q$ with $0 \le q < 1$
+
+$$d(Tx, Ty) \ \le\ q\,d(x, y) \qquad (x, y \in X)$$
+
+Then $T$ has exactly one **fixed point** $p$, a point with $Tp = p$. From every start $x_0$ the iterates $x_{n+1} = Tx_n$ tend to $p$, with the bounds (`IntroMetric.banach`)
+
+$$d(x_n, p) \ \le\ \frac{q^n}{1 - q}\,d(x_0, x_1), \qquad d(x_{n+1}, p) \ \le\ \frac{q}{1 - q}\,d(x_n, x_{n+1})$$
+
+*Proof by the geometric series.* Each step is at most $q$ times as long as the one before, so $d(x_n, x_{n+1}) \le q^n\,d(x_0, x_1)$ (`IntroMetric.neighbours_shrink`). By the triangle inequality we get for every $k$ (`IntroMetric.later_iterates`)
+
+$$d(x_n, x_{n+k}) \ \le\ \big(q^n + q^{n+1} + \dots\big)\,d(x_0, x_1) \ =\ \frac{q^n}{1 - q}\,d(x_0, x_1)$$
+
+The right side tends to $0$, so the iterates form a Cauchy sequence, and by completeness they have a limit $p$. The map $T$ is continuous, so $Tp = \lim Tx_n = \lim x_{n+1} = p$. For $k \to \infty$ the estimate becomes the first bound, and the second bound is the first one for a single step from the start $x_n$. If $p'$ is a fixed point too, then $d(p, p') = d(Tp, Tp') \le q\,d(p, p')$, so $d(p, p') = 0$. ∎
+
+The first bound tells in advance how many steps are enough. The second one looks at the last step made and is never worse (`IntroMetric.second_bound_better`). Both are the geometric steps of [lesson](series_uniform_convergence.html), §3.C, now in any complete space.
+
+> 💡 **Intuition**: spread a map of your city on the ground of that city, turned as you like. Exactly one point of the map lies on the place that it shows. The map $z \mapsto \frac i2z + 1$ of the scale $1 : 2$, turned by a right angle and shifted, has this point at $\frac45 + \frac25i$ (`IntroMetric.plan_on_the_ground`).
+
+A similarity of the plane that enlarges also has exactly one fixed point, because its inverse is a contraction (`IntroMetric.similarity_fixed_point`). The inverse function theorem, later in this chapter, needs a contraction too.
+
+### C. The Key of the Cosine
+
+Set a calculator to radians, type $0$ and press the cosine key again and again. The display comes to rest at $0.739085\ldots$, the solution of $\cos x = x$. The reason is a test by the derivative. If $\lvert T'\rvert \le q$ on $[a, b]$, then ${\lvert Tx - Ty\rvert} \le q\,{\lvert x - y\rvert}$ there, by the mean value theorem (`IntroMetric.derivative_test`). If also $q < 1$ and $T$ maps $[a, b]$ into itself, Banach's theorem applies, because a closed interval is complete (`IntroMetric.banach_on_closed_set`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">The iteration x → cos x from x = 0</text>
+  <path d="M 44.00 296.00 L 297.38 296.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 44.00 296.00 L 44.00 42.62" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 44.00 50.00 L 47.08 50.02 L 50.15 50.08 L 53.23 50.17 L 56.30 50.31 L 59.38 50.48 L 62.45 50.69 L 65.53 50.94 L 68.60 51.23 L 71.67 51.56 L 74.75 51.92 L 77.83 52.32 L 80.90 52.76 L 83.97 53.24 L 87.05 53.76 L 90.12 54.31 L 93.20 54.90 L 96.28 55.53 L 99.35 56.20 L 102.42 56.91 L 105.50 57.65 L 108.58 58.43 L 111.65 59.24 L 114.72 60.10 L 117.80 60.99 L 120.88 61.91 L 123.95 62.88 L 127.03 63.88 L 130.10 64.91 L 133.18 65.99 L 136.25 67.10 L 139.32 68.24 L 142.40 69.42 L 145.47 70.63 L 148.55 71.88 L 151.62 73.17 L 154.70 74.49 L 157.78 75.84 L 160.85 77.23 L 163.93 78.66 L 167.00 80.11 L 170.07 81.61 L 173.15 83.13 L 176.22 84.69 L 179.30 86.28 L 182.38 87.90 L 185.45 89.56 L 188.53 91.25 L 191.60 92.97 L 194.68 94.72 L 197.75 96.50 L 200.82 98.32 L 203.90 100.16 L 206.97 102.04 L 210.05 103.95 L 213.12 105.88 L 216.20 107.85 L 219.28 109.84 L 222.35 111.87 L 225.43 113.92 L 228.50 116.00 L 231.57 118.11 L 234.65 120.25 L 237.72 122.42 L 240.80 124.61 L 243.88 126.83 L 246.95 129.07 L 250.03 131.35 L 253.10 133.64 L 256.18 135.97 L 259.25 138.31 L 262.32 140.69 L 265.40 143.08 L 268.48 145.50 L 271.55 147.95 L 274.62 150.42 L 277.70 152.91 L 280.77 155.42 L 283.85 157.95 L 286.93 160.51 L 290.00 163.09" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 44.00 296.00 L 290.00 50.00" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 44.00 296.00 L 44.00 50.00 L 290.00 50.00 L 290.00 163.09 L 176.91 163.09 L 176.91 85.04 L 254.96 85.04 L 254.96 135.04 L 204.96 135.04 L 204.96 100.80 L 239.20 100.80 L 239.20 123.46 L 216.54 123.46 L 216.54 108.07 L 231.93 108.07 L 231.93 118.36 L 221.64 118.36 L 221.64 111.40 L 228.60 111.40 L 228.60 116.07 L 223.93 116.07 L 223.93 112.92 L 227.08 112.92 L 227.08 115.04 L 224.96 115.04 L 224.96 113.61 L 226.39 113.61 L 226.39 114.57 L 225.43 114.57 L 225.43 113.92 L 226.08 113.92 L 226.08 114.36 L 225.64 114.36 L 225.64 114.07 L 225.93 114.07 L 225.93 114.26 L 225.74 114.26 L 225.74 114.13 L 225.87 114.13 L 225.87 114.22 L 225.78 114.22 L 225.78 114.16 L 225.84 114.16 L 225.84 114.20 L 225.80 114.20 L 225.80 114.17 L 225.83 114.17 L 225.83 114.19 L 225.81 114.19" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="225.81" cy="114.19" r="4" fill="#e2e8f0"/>
+  <text x="61.2" y="82.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13">y = cos x</text>
+  <text x="117.8" y="241.9" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">y = x</text>
+  <text x="44.0" y="310.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0</text>
+  <text x="290.0" y="310.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <text x="36.0" y="54.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1</text>
+  <text x="346.0" y="66.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">n</text>
+  <text x="432.0" y="66.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">x<tspan dy="3.6" font-size="9.4">n</tspan><tspan dy="-3.6"></tspan></text>
+  <text x="512.0" y="66.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">|x<tspan dy="3.6" font-size="9.4">n</tspan><tspan dy="-3.6"> − p|</tspan></text>
+  <text x="346.0" y="88.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0</text>
+  <text x="432.0" y="88.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.000000</text>
+  <text x="512.0" y="88.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.739085</text>
+  <text x="346.0" y="110.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">1</text>
+  <text x="432.0" y="110.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">1.000000</text>
+  <text x="512.0" y="110.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.260915</text>
+  <text x="346.0" y="132.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">2</text>
+  <text x="432.0" y="132.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.540302</text>
+  <text x="512.0" y="132.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.198783</text>
+  <text x="346.0" y="154.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">3</text>
+  <text x="432.0" y="154.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.857553</text>
+  <text x="512.0" y="154.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.118468</text>
+  <text x="346.0" y="176.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">4</text>
+  <text x="432.0" y="176.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.654290</text>
+  <text x="512.0" y="176.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.084795</text>
+  <text x="346.0" y="198.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">5</text>
+  <text x="432.0" y="198.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.793480</text>
+  <text x="512.0" y="198.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.054395</text>
+  <text x="346.0" y="220.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">6</text>
+  <text x="432.0" y="220.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.701369</text>
+  <text x="512.0" y="220.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.037716</text>
+  <text x="346.0" y="242.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">10</text>
+  <text x="432.0" y="242.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.731404</text>
+  <text x="512.0" y="242.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.007681</text>
+  <text x="346.0" y="264.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">20</text>
+  <text x="432.0" y="264.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.738938</text>
+  <text x="512.0" y="264.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0.000147</text>
+  <text x="432.0" y="290.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="end">p = 0.739085</text>
+</svg>
+</div>
+
+Each iterate goes to the curve and then across to the diagonal, where it becomes the next argument.
+
+> 💡 **Worked example**: the cosine maps $[0, 1]$ into itself, and there $\lvert\cos'x\rvert = \sin x \le q = \sin1 = 0.8415$ (`IntroMetric.cos_contracts`). From $x_0 = 0$ the iterates are $1$, $0.540302$, $0.857553$, $0.654290$, $0.793480$, then $x_{10} = 0.731404$, $x_{20} = 0.738938$ (`IntroMetric.cos_table`). The limit $p = 0.739085\ldots$ is the only solution on the whole line (`IntroMetric.cos_fixed_point`). For six decimals the error must stay below $\frac12\cdot10^{-6}$. The first bound promises this from $n = 95$ on, the second one at $n = 41$, and in truth it holds from $n = 35$ on (`IntroMetric.cos_steps`, `IntroMetric.cos_errors_shrink`). **Sanity check**: $\cos0.739085 = 0.739085$ to six decimals. Bisection needs $20$ steps ([lesson](real_numbers_limits_continuity.html), §5.A).
+
+Why $35$ and not $95$? The first bound uses the worst factor on the whole interval. Near the fixed point the factor of one step is the derivative there (`IntroMetric.rate_is_derivative`, `IntroMetric.cos_rate`):
+
+$$\frac{x_{n+1} - p}{x_n - p} \ \longrightarrow\ T'(p) = -\sin p = -0.6736$$
+
+The minus sign makes the cobweb turn around $p$. Heron's step for $\sqrt c$ has the derivative $0$ at its fixed point (`IntroMetric.heron_flat`), and it doubles the number of correct digits each time ([lesson](real_numbers_limits_continuity.html), §3.D).
+
+Both hypotheses are needed. On $(0, 1]$, which is not complete, $x \mapsto \frac x2$ has no fixed point (`IntroMetric.half_no_fixed_point`). On the complete set $[1, \infty)$ the map $x \mapsto x + \frac1x$ brings any two different points closer together, but no single $q < 1$ serves all pairs, and since $\frac1x$ is never $0$, there is no fixed point (`IntroMetric.shrinking_is_not_enough`).
+
+### D. A Differential Equation Is a Fixed Point
+
+Let $f$ and $y$ be continuous. By Newton and Leibniz the problem $y' = f(x, y)$, $y(x_0) = y_0$ says the same as the integral equation (`IntroMetric.integral_equation`)
+
+$$y(x) = y_0 + \int_{x_0}^xf\big(t, y(t)\big)\,dt$$
+
+The right side makes a new function $Py$ out of the function $y$. So $P$ is a map on a space of functions, and the solutions are its fixed points, $y = Py$. The value $y(x)$ may be a vector.
+
+**Theorem (Picard, Lindelöf).** Let $f$ be continuous on the box ${\lvert x - x_0\rvert} \le a$, ${\lVert y - y_0\rVert} \le b$ with $b > 0$, let $\lVert f\rVert \le M$ there, and let $f$ satisfy the **Lipschitz condition** in $y$ with a number $L \ge 0$:
+
+$$\lVert f(x, y) - f(x, z)\rVert \ \le\ L\,\lVert y - z\rVert$$
+
+If $0 < h \le a$ and $Mh \le b$, the problem has exactly one solution on ${[x_0 - h, x_0 + h]}$ with values in the ball ${\lVert y - y_0\rVert} \le b$ (`IntroMetric.picard_lindelof`).
+
+> 📌 **Parameter Index**: $a$ and $b$ measure the box, $M$ bounds the slopes in it, $L$ is the Lipschitz constant. For $Mh \le b$ no solution can leave the box.
+
+*Proof by Banach's theorem.* The continuous functions on this interval with values in this ball form a closed set in a complete space. The integral of $f$ is at most $Mh \le b$, so $P$ maps this set into itself. For two functions $u$ and $v$ of this set we have (`IntroMetric.picard_estimates`)
+
+$$\max_x\,\lVert Pu(x) - Pv(x)\rVert \ \le\ Lh\,\max_x\,\lVert u(x) - v(x)\rVert$$
+
+If $Lh < 1$, this is Banach's theorem. For a larger $h$ integrate again and again: after $n$ integrations the factor is $\frac{(Lh)^n}{n!}$ (`IntroMetric.picard_iterates`), and it tends to $0$. It is enough that some iterate of $P$ is a contraction (`IntroMetric.iterate_contracts`). ∎
+
+For a real $y$ the condition holds if $f$ has a continuous derivative with respect to $y$: by the mean value theorem $L$ is its largest absolute value on the box (`IntroMetric.derivative_lipschitz`). If one $L$ serves all $y$, no box is needed, and there is exactly one solution on the whole interval $[c, d]$ on which $f$ is given (`IntroMetric.picard_global`). This covers every linear system $y' = A(x)\,y$ with a continuous matrix $A(x)$ (`IntroMetric.linear_system`).
+
+The proof is a method too. **Picard's iterations** $u_{n+1} = Pu_n$ (`IntroMetric.picardIter`) start with the constant $u_0 = y_0$ and have the error (`IntroMetric.picard_error`)
+
+$$\lVert u_n(x) - y(x)\rVert \ \le\ \frac{(L\,\lvert x - x_0\rvert)^n}{n!}\,b$$
+
+> 💡 **Worked example**: for $y' = y$, $y(0) = 1$ the iterations are the partial sums of the series of $e^x$ (`IntroMetric.picard_exponential`):
+>
+> $$u_n(x) = 1 + \int_0^xu_{n-1}(t)\,dt = 1 + x + \frac{x^2}{2!} + \dots + \frac{x^n}{n!} \ \longrightarrow\ e^x$$
+>
+> At $x = 1$ they are $1$, $2$, $2.5$, $2.6667$, $2.7083$, $2.7167$, $2.7181$ (`IntroMetric.picard_at_one`). **Sanity check**: $e = 2.7183$.
+
+> 💡 **Intuition**: take for $y$ the position and the velocity of a body. Under the Lipschitz condition their values at one moment decide the whole motion.
+
+### E. Without the Lipschitz Condition
+
+The Lipschitz condition keeps solutions apart. Without it they may meet: $y' = 2\sqrt{\lvert y\rvert}$, $y(0) = 0$ has infinitely many solutions ([lesson](integral_rules_techniques.html), §6.C). The right side is continuous, but for small $y > 0$ the quotient (`IntroMetric.not_lipschitz`)
+
+$$\frac{2\sqrt y - 2\sqrt0}{y - 0} = \frac{2}{\sqrt y}$$
+
+exceeds every $L$. What does the map $P$ do here? For $x \ge 0$ and $c \ge 0$ it turns one parabola into another (`IntroMetric.picard_on_parabolas`):
+
+$$P\big(c\,x^2\big) = \int_0^x2\sqrt{c\,t^2}\,dt = \sqrt c\;x^2$$
+
+So $P$ acts on the number $c$ as the square root. Its two fixed points, $c = 0$ and $c = 1$, give the solutions $0$ and $x^2$, and from every $c > 0$, however small, the iterates run to $1$. Near the solution $0$ the map $P$ drives functions apart instead of drawing them together.
+
+## 🧱 3. Compactness
+
+### A. Two Definitions
+
+On $[a, b]$ every continuous function has a largest value, on $(0, 1]$ the function $\frac1x$ has none ([lesson](real_numbers_limits_continuity.html), §5.B). The difference is compactness, which has two definitions.
+
+**Definition.** A set $K$ in a metric space is **compact** if every sequence in $K$ has a subsequence that converges to a point of $K$ (`IntroMetric.compact_iff_sequences`).
+
+**Theorem.** A set $K$ is compact exactly when every family of open sets that covers $K$ contains finitely many sets that already cover $K$ (`IntroMetric.two_definitions`, `IntroMetric.compact_iff_covers`).
+
+*Proof.* Let $K$ be compact, and let open sets $U_i$ cover it.
+
+* There is an $r > 0$ such that every ball $B_r(x)$ with $x \in K$ lies in some $U_i$ (**Lebesgue's number**, `IntroMetric.lebesgue_number`). Otherwise there are $x_n \in K$ such that $B_{1/n}(x_n)$ lies in no $U_i$. A subsequence tends to some $p \in K$, some $U_i$ contains a ball around $p$, and this ball contains $B_{1/n}(x_n)$ for some large $n$: a contradiction.
+* Finitely many of these balls cover $K$ (`IntroMetric.finitely_many_balls`). Otherwise choose $x_1, x_2, \dots$ in $K$ one after another, each outside the balls around the earlier ones. Their distances are at least $r$, so no subsequence converges.
+
+Hence finitely many $U_i$ cover $K$. Conversely, if no subsequence of $x_1, x_2, \dots$ converges to a point of $K$, then every point of $K$ has a ball that contains $x_n$ for only finitely many $n$. Finitely many such balls cover $K$, so there would be only finitely many $n$. ∎
+
+> 💡 **Intuition**: a compact set is almost a finite one. For every tolerance $r$ finitely many of its points represent all the others.
+
+The interval $(0, 1]$ fails both tests (`IntroMetric.half_open_not_compact`). The sequence $\frac1n$ has no subsequence with a limit in it. The open sets $\big(\frac1n, 2\big)$ cover it, but no finitely many of them do.
+
+### B. Closed and Bounded
+
+A compact set is always closed and **bounded**, that is, it lies in some ball (`IntroMetric.compact_closed_bounded`). In $\mathbb{R}^n$ the converse holds.
+
+**Theorem (Heine, Borel).** A set in $\mathbb{R}^n$ is compact exactly when it is closed and bounded (`IntroMetric.heine_borel`).
+
+*Proof.* Take a sequence in a closed and bounded set $K$. By Bolzano and Weierstrass some subsequence has convergent first coordinates, some subsequence of that one also has convergent second coordinates, and so on. After $n$ choices the points converge, and the limit lies in $K$, because $K$ is closed. ∎
+
+So spheres are compact, and so are the rotations, the matrices with $A^{\mathsf T}A = I$ and $\det A = 1$ (`IntroMetric.rotations_compact`): equations describe a closed set, and no entry is larger than $1$ in absolute value. Shears and squeezes, the other two types of [lesson](affine_maps_mirrors_shears.html), §4.B, run to infinity with $s$ (`IntroMetric.shears_squeezes_escape`):
+
+$$\begin{pmatrix} 1 & s \\ 0 & 1 \end{pmatrix}, \qquad\qquad \begin{pmatrix} e^s & 0 \\ 0 & e^{-s} \end{pmatrix}$$
+
+**In infinite dimension the converse fails.** Let $\ell^2$ be the space of the sequences with a finite sum of squares. Its unit vectors $e_1, e_2, \dots$ have the length $1$, and any two of them have the distance (`IntroMetric.l2_unit_vectors`)
+
+$$\lVert e_m - e_n\rVert = \sqrt{1^2 + (-1)^2} = \sqrt2 \qquad (m \neq n)$$
+
+So no subsequence converges, and the set $\lVert x\rVert \le 1$ in $\ell^2$ is closed and bounded, but not compact (`IntroMetric.l2_ball_not_compact`). By a theorem of F. Riesz this ball of a normed space is compact exactly when the dimension is finite (`IntroMetric.compact_ball_iff_finite`).
+
+### C. What a Compact Set Gives
+
+**Theorem.** Let $K$ be a compact set in a metric space $X$, not empty, and let $f$ be a continuous map of $K$ into a metric space.
+
+1. The image $f(K)$ is compact (`IntroMetric.image_compact`).
+2. If $f$ is real, it has a largest and a smallest value on $K$ (`IntroMetric.largest_value`).
+3. $f$ is **uniformly continuous**: for every $\varepsilon > 0$ one $\delta$ serves all points of $K$ (`IntroMetric.uniformly_continuous`).
+4. For every $x \in X$ some point of $K$ is nearest to $x$ (`IntroMetric.nearest_point`).
+5. If $f$ is one-to-one, the inverse map $f(K) \to K$ is continuous (`IntroMetric.inverse_continuous`).
+
+*Proof.* (1) From a sequence $f(x_n)$ choose $x_{n_k} \to p \in K$; then $f(x_{n_k}) \to f(p)$. (2) The set $f(K)$ is closed and bounded, so it contains its supremum and its infimum. (3) The proof of [lesson](real_numbers_limits_continuity.html), §5.C, uses only a convergent subsequence. (4) The function $y \mapsto d(x, y)$ is continuous by §1.C and has a smallest value on $K$. (5) A closed subset $C$ of $K$ is compact, so $f(C)$ is compact, hence closed. But $f(C)$ is the preimage of $C$ under the inverse map, and statement (4) of §1.C applies. ∎
+
+By (2) a continuous function that is positive on $K$ stays above some positive number there (`IntroMetric.positive_minimum`).
+
+Without compactness the statements fail. In $(0, 1]$ no point is nearest to $0$ (`IntroMetric.no_nearest_point`), although in $\mathbb{R}^n$ a closed set is enough for (4) (`IntroMetric.nearest_in_space`). The map $t \mapsto (\cos t, \sin t)$ carries $[0, 2\pi)$ one-to-one onto the unit circle, but points just above and just below $(1, 0)$ come from the two ends of the interval: the inverse map tears the circle there (`IntroMetric.circle_tears`).
+
+## 🔗 4. Connectedness
+
+### A. One Piece
+
+**Definition.** A metric space is **connected** if it is not the union of two disjoint open sets, both not empty. A set in a metric space is connected if it is so as a space of its own (`IntroMetric.connected_iff`).
+
+The connected sets of the line are the intervals, the single points and the empty set (`IntroMetric.connected_on_line`).
+
+**Theorem.** The image of a connected set under a continuous map is connected. So a continuous real function on a connected set takes, with any two values, every value between them (`IntroMetric.image_connected`).
+
+*Proof.* If two such sets divide $f(A)$, then their preimages divide $A$, and these are open by §1.C. ∎
+
+### B. A Whole Number Cannot Jump
+
+**Theorem.** A continuous function on a connected set whose values are all integers is constant (`IntroMetric.integer_is_constant`).
+
+*Proof.* Its values form an interval, and an interval with only integers in it is a single point. ∎
+
+For an interval this is known from [lesson](real_numbers_limits_continuity.html), §5.A. So an integer that depends continuously on a curve or a surface does not change under a deformation. Such integers are the winding number of the tangent of a closed curve ([lesson](dg_plane_curves.html), §6.B), the winding number around a point off the curve ([lesson](logarithm_inverse_exponential.html), §3.B), and the total curvature of a closed surface divided by $2\pi$, the Euler characteristic ([lesson](dg_gauss_bonnet_closed.html), §2.F).
+
+> 💡 **Worked example**: a circle of the radius $1$ with the centre $c$ winds around $0$ so many times (`IntroMetric.winding_of_circle`):
+>
+> $$\frac{1}{2\pi i}\oint_{\lvert z - c\rvert = 1}\frac{dz}{z} = \begin{cases} 1, & \lvert c\rvert < 1 \\ 0, & \lvert c\rvert > 1 \end{cases}$$
+>
+> **Sanity check**: the centres with $\lvert c\rvert \neq 1$ form two pieces. The number changes only between them, at $\lvert c\rvert = 1$, where the circle runs through $0$ and the integral has no value.
+
+**The mirror is out of reach.** Let the invertible matrices $A(t)$, $0 \le t \le 1$, depend continuously on $t$, with $A(0) = I$. Then $\det A(t)$ is never $0$, so its sign cannot change, and $\det A(1) > 0$ (`IntroMetric.mirror_unreachable`). A mirror has the determinant $-1$. So no continuous motion turns a left glove into a right one.
+
+### C. Paths
+
+A set is **path connected** if any two of its points are joined by a path in it, a continuous image of $[0, 1]$. Such a set is connected, and for open sets in $\mathbb{R}^n$ the converse holds (`IntroMetric.path_connected`). For other sets it can fail. The graph of $\sin\frac1x$ for $x > 0$, together with the segment from $(0, -1)$ to $(0, 1)$, is connected, but no path in it leads from the segment to the graph (`IntroMetric.sine_curve`).
+
+One point cuts the line in two, but not the plane: $\mathbb{R} \setminus \{p\}$ is not connected, and $\mathbb{R}^n \setminus \{p\}$ is path connected for $n \ge 2$ (`IntroMetric.punctured_space`).
+
+**A segment is not a square.** No continuous map carries $[0, 1]$ one-to-one onto $[0, 1]^2$ (`IntroMetric.segment_not_square`). *Proof.* By §3.C its inverse would be continuous too. Take the image of $\frac12$ out of the square. The rest of the square is still connected (`IntroMetric.punctured_square`), but the inverse would carry it onto $[0, 1]$ without $\frac12$, which is not. ∎ Hilbert's curve does fill the square, so it must pass through some points more than once ([lesson](mapping_sphere_s2.html), §3.A).
+
+## ⚖️ 5. The Choice of the Norm
+
+### A. All Norms Are Equivalent
+
+**Theorem.** For any two norms $N$ and $M$ on $\mathbb{R}^n$ there are positive numbers $c$ and $C$ with (`IntroMetric.norms_equivalent`)
+
+$$c\,N(x) \ \le\ M(x) \ \le\ C\,N(x) \qquad (x \in \mathbb{R}^n)$$
+
+*Proof by compactness of the sphere.* It is enough to compare every norm $N$ with Euclid's. The triangle inequality and then the inequality of Cauchy and Schwarz give an upper bound (`IntroMetric.norm_is_continuous`):
+
+$$N(x) \ \le\ \sum_k\lvert x_k\rvert\,N(e_k) \ \le\ C\,\lVert x\rVert_2, \qquad C^2 = \sum_kN(e_k)^2$$
+
+So ${\lvert N(x) - N(y)\rvert} \le N(x - y) \le C\,{\lVert x - y\rVert_2}$, and $N$ is a continuous function. The sphere $\lVert x\rVert_2 = 1$ is compact and $N$ is positive on it, so by §3.C there is a $c > 0$ with $N \ge c$ on the sphere. Every other vector is a multiple of a vector of the sphere, and therefore $N(x) \ge c\,\lVert x\rVert_2$. ∎
+
+So all norms on $\mathbb{R}^n$ have the same convergent sequences, the same open sets and the same compact sets (`IntroMetric.same_limits`, `IntroMetric.same_open_sets`). In questions of limits another norm changes the constants and nothing else.
+
+### B. The Constants
+
+For the three norms of §1.A the constants are known (`IntroMetric.norm_chain`):
+
+$$\lVert x\rVert_\infty \ \le\ \lVert x\rVert_2 \ \le\ \lVert x\rVert_1 \ \le\ \sqrt n\;\lVert x\rVert_2 \ \le\ n\,\lVert x\rVert_\infty$$
+
+None of them can be improved (`IntroMetric.best_constants`): for $(1, 0, \dots, 0)$ all three norms are $1$, and for $(1, 1, \dots, 1)$ they are $1$, $\sqrt n$ and $n$.
+
+> 💡 **Worked example**: in the plane the constants are $\sqrt2$ and $2$. For $x = (3, -4)$ the chain reads $4 \le 5 \le 7 \le 7.07 \le 8$ (`IntroMetric.plane_constants`). **Sanity check** in the figure of §1.B: the balls of the taxi, the bird and the king lie one inside the next. The dashed ball of the taxi with the radius $2$ contains the ball of the king and touches its corners $(\pm1, \pm1)$.
+
+**For functions the choice matters.** On $[0, 1]$ the integral of $\lvert f\rvert$ is a norm too (`IntroMetric.integral_norm`). The powers $x^n$ have the largest value $1$ there and the integral (`IntroMetric.norms_disagree`)
+
+$$\int_0^1\lvert x^n\rvert\,dx = \frac{1}{n + 1}$$
+
+So they tend to $0$ in this norm and not in the norm $\max\lvert f\rvert$, and no constant times the first norm bounds the second. In a space of functions one has to say in which norm a sequence converges.
+
+## 🧭 6. Where the Book Uses This
+
+| From this lesson | Where the book uses it |
+| :--- | :--- |
+| completeness (§2.A) | [§](qm_math_toolbox.html), §1.A: Banach and Hilbert spaces; [§](mapping_sphere_s2.html), §3.A: Hilbert's curve as a uniform limit of polygons |
+| Banach's theorem (§2.B) | [§](fractals.html), §3.C: a self-similar set as a fixed point; [§](ehg_continuity_legendre_parallel.html), §4.B: the fixed point of a similarity; [§](qm_atoms_perturbation.html), §2.B: an energy level found by iteration |
+| Picard and Lindelöf (§2.D) | [§](dg_plane_curves.html), §1.D, and [§](dg_space_curves.html), §2.C: curvature determines a curve; [§](ehg_epicycles_epispheres.html), §3.C: a curve of constant geodesic curvature is an arc of an epicycle; [§](qm_math_toolbox.html), §2.A: Dyson's series |
+| closed and bounded is not enough (§3.B) | [§](qm_math_toolbox.html), §2.E: weak compactness; [§](energy_landscapes_morse.html), §3.A: the condition of Palais and Smale |
+| the continuous inverse (§3.C) | [§](topological_gluing.html), §1.A: recognizing a glued space |
+| the positive minimum (§3.C) | [§](lyapunov_stability.html), §3.A: the smallest value of $V$ on a sphere |
+| an integer that cannot jump (§4.B) | [§](dg_plane_curves.html), §6.B: the winding number of the tangent; [§](dg_gauss_bonnet_closed.html), §2.F: the Euler characteristic |
+| connected sets (§4) | [§](ehg_order_topology.html), §3.B: the inside and the outside of a polygon |
+| equivalent norms (§5.A) | [§](lyapunov_stability.html), §1.B: stability does not depend on the norm |
+
+## ✅ 7. What Lean Checks
+
+The file [`IntroMetric.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroMetric.lean) checks every definition, theorem, example and counterexample of this lesson and the answers of the exercises. Three of its statements:
+
+```lean
+theorem banach [CompleteSpace X] [Nonempty X] {T : X → X} {q : ℝ}
+    (hq0 : 0 ≤ q) (hq : q < 1)
+    (hT : ∀ x y, dist (T x) (T y) ≤ q * dist x y) :
+    ∃ p, T p = p ∧ (∀ y, T y = y → y = p) ∧
+      ∀ x₀, Tendsto (fun n => T^[n] x₀) atTop (𝓝 p) ∧
+        (∀ n, dist (T^[n] x₀) p ≤ q ^ n / (1 - q) * dist x₀ (T x₀)) ∧
+        ∀ n, dist (T^[n + 1] x₀) p ≤
+          q / (1 - q) * dist (T^[n] x₀) (T^[n + 1] x₀)
+
+theorem heine_borel {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin n))} :
+    IsCompact K ↔ IsClosed K ∧ ∃ R : ℝ, ∀ x ∈ K, ‖x‖ ≤ R
+
+theorem norms_equivalent {n : ℕ} {N M : (Fin n → ℝ) → ℝ} (hN : IsNorm N)
+    (hM : IsNorm M) :
+    ∃ c > 0, ∃ C > 0, ∀ x, c * N x ≤ M x ∧ M x ≤ C * N x
+```
+
+`X` is any metric space of §1.A (`IntroMetric.metric_iff`), `T^[n] x₀` is the $n$-th iterate, and `EuclideanSpace ℝ (Fin n)` and `Fin n → ℝ` are $\mathbb{R}^n$ with and without Euclid's norm. Banach's theorem, the error of Picard's iterations and the equivalence of the norms are proved as in the text; the theorems of Heine–Borel and of Riesz come from Mathlib.
+
+Lean does not check the two figures, nor that the three integers of §4.B depend continuously on the curve or the surface; this is cited from the lessons named there.
+
+## 📊 8. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Metric | $d(x, z) \le d(x, y) + d(y, z)$ | one distance for points and functions |
+| Continuity | $V$ open $\Rightarrow f^{-1}(V)$ open | needs no distance |
+| Completeness | $d(x_m, x_n) \to 0 \Rightarrow x_n \to p \in X$ | no point is missing |
+| Banach's theorem | $d(x_n, p) \le \frac{q^n}{1 - q}\,d(x_0, x_1)$ | one fixed point, found by iteration |
+| Integral equation | $y = y_0 + \int_{x_0}^xf(t, y)\,dt$ | a differential equation is a fixed point |
+| Lipschitz condition | ${\lVert f(x, y) - f(x, z)\rVert} \le L\,{\lVert y - z\rVert}$ | keeps solutions apart |
+| Picard's iterations | ${\lVert u_n - y\rVert} \le \frac{(L{\lvert x - x_0\rvert})^n}{n!}\,b$ | for $y' = y$ the series of $e^x$ |
+| Compactness | $x_{n_k} \to p \in K$ | finitely many covering sets are enough |
+| Heine and Borel | closed and bounded in $\mathbb{R}^n$ | fails in $\ell^2$: ${\lVert e_m - e_n\rVert} = \sqrt2$ |
+| Connectedness | $N(A) \subseteq \mathbb{Z} \Rightarrow N$ constant | a whole number cannot jump |
+| Equivalent norms | $c\,N(x) \le M(x) \le C\,N(x)$ | in $\mathbb{R}^n$ the norm changes only constants |
+
+## 🧪 9. Check Your Understanding
+
+* Which points of the plane are equally far from $(0, 0)$ and $(2, 2)$, for the bird and for the taxi? — *For the bird the line $x + y = 2$, the mirror that exchanges the two points. For the taxi the part of this line between $(0, 2)$ and $(2, 0)$ and, surprisingly, two whole quarters of the plane, one with $x \le 0$, $y \ge 2$, the other with $x \ge 2$, $y \le 0$. From $(-1, 3)$, for instance, both ways have the length $4$* (`IntroMetric.ex_bisector`).
+* Iterate $T(x) = 1 + \frac1x$ from $x_0 = 2$. Which numbers appear, what is their limit, and from which $n$ on does the first bound of §2.B promise an error below $10^{-3}$? — *$T$ maps $\big[\frac32, 2\big]$ into itself, and there ${\lvert Tx - Ty\rvert} = \frac{\lvert x - y\rvert}{xy} \le \frac49\,{\lvert x - y\rvert}$. The iterates $\frac32, \frac53, \frac85, \frac{13}{8}, \dots$ are quotients of neighbouring Fibonacci numbers. The limit satisfies $x^2 = x + 1$, so it is the golden ratio $\frac{1 + \sqrt5}{2} = 1.6180$. The bound $\frac{(4/9)^n}{1 - 4/9}\cdot\frac12$ falls below $10^{-3}$ at $n = 9$* (`IntroMetric.ex_golden`).
+* The oscillator $y' = v$, $v' = -y$ starts with $y(0) = 1$, $v(0) = 0$. Compute Picard's first four iterations for the pair $(y, v)$. What is the solution? — *From $(1, 0)$ come $(1, -x)$, $\big(1 - \frac{x^2}{2}, -x\big)$, $\big(1 - \frac{x^2}{2}, -x + \frac{x^3}{6}\big)$ and $\big(1 - \frac{x^2}{2} + \frac{x^4}{24}, -x + \frac{x^3}{6}\big)$. These are the beginnings of the series of the solution $(\cos x, -\sin x)$. For every system $y' = Ay$ the iterations add up the exponential of the matrix $A$* ([lesson](linear_systems_matrix_exponential.html), §1.A; `IntroMetric.ex_oscillator`).
+* Which of the curves $x^2 + xy + y^2 = 1$, $xy = 1$, $y = x^2$ are compact? — *All three are given by equations, so they are closed. The identity $2(x^2 + xy + y^2) = x^2 + y^2 + (x + y)^2$ gives $x^2 + y^2 \le 2$ on the first curve, an ellipse, so it is compact. The hyperbola contains the points $\big(n, \frac1n\big)$ and the parabola the points $(n, n^2)$, so they are not bounded* (`IntroMetric.ex_conics`).
+* Is there a continuous real function on the plane that takes different values at any two different points? — *No. Suppose that $f$ is one, let $f(a) < f(b)$, and let $m$ be halfway between these values. The plane is connected, so $f(p) = m$ for some $p$. The plane without $p$ is still connected and contains $a$ and $b$, so $f$ takes the value $m$ there once more* (`IntroMetric.ex_plane_to_line`).
+* Measure distances on the line by $d(x, y) = \lvert\arctan x - \arctan y\rvert$. Which sets are open now, and is the space complete? — *The same sets as before are open, because $\arctan$ and its inverse are continuous. But $1, 2, 3, \dots$ has become a Cauchy sequence, since $\arctan n \to \frac\pi2$, and it has no limit. So the space is not complete: completeness is a property of the distance, not of the open sets* (`IntroMetric.ex_arctan`).
+
+> 🔷 **In Lean**: Banach's theorem is [`ContractingWith.fixedPoint`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/MetricSpace/Contracting.html#ContractingWith.fixedPoint), the hypotheses of Picard and Lindelöf are [`IsPicardLindelof`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/ODE/PicardLindelof.html#IsPicardLindelof), the theorem of Heine and Borel is [`Metric.isCompact_iff_isClosed_bounded`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/MetricSpace/Bounded.html#Metric.isCompact_iff_isClosed_bounded), and that of Riesz [`FiniteDimensional.of_isCompact_closedBall`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Normed/Module/FiniteDimension.html#FiniteDimensional.of_isCompact_closedBall). Not yet in Mathlib: the solution on a whole interval when one $L$ serves all $y$, the constants between two norms, and that a segment is not a square; our file proves all three. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Topological Gluing](topological_gluing.html) (spaces without a distance) · [Fractals](fractals.html) (contractions of sets) · [Plane Curves](dg_plane_curves.html) (the winding number of the tangent) · [Linear Systems](linear_systems_matrix_exponential.html) (the equation $y' = Ay$) · [Lyapunov Stability](lyapunov_stability.html) (a minimum on a sphere) · [The Hilbert Curve](mapping_sphere_s2.html) (a segment that fills a square)
+
+> 📚 **Sources**: Adnađević, Kadelburg, *Matematička analiza II*, Matematički fakultet, Beograd 2008
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 📏 Метрички простори и компактност
+
+> 🧭 **[Анализа 2: функције више променљивих](index.html#ch-analysis-two)** — једна дефиниција растојања за тачке, матрице и функције, и три својства којима се доказује да решење постоји и када за њега нема формуле: комплетност, компактност и повезаност. Почните од [мапе курса](intro_map.html).
+
+Колико је једна тачка далеко од друге, једна ротација од друге, једна функција од друге? Четири правила за растојање довољна су да се у сва три случаја говори о граничним вредностима. Цела функција је тада једна тачка простора, а диференцијална једначина тражи непокретну тачку. После ове лекције моћи ћете да ограничите грешку итерације и пре него што она почне, да докажете да диференцијална једначина има тачно једно решење, да препознате скупове на којима свака непрекидна функција има највећу вредност и да објасните зашто ниједно непрекидно кретање не претвара леву рукавицу у десну.
+
+## 🧰 0. Математика коју ћете овде срести
+
+* **Низови на правој**: Кошијеви (Cauchy) низови конвергирају, а сваки ограничен низ има конвергентан подниз ([лекција](real_numbers_limits_continuity.html), §2.В).
+* **Дужина вектора**: $\lVert x\rVert = \sqrt{\langle x, x\rangle}$, уз Коши–Шварцову (Cauchy–Schwarz) неједнакост ([лекција](vectors_lines_planes.html), §2.Б).
+* **Равномерна конвергенција**: највећа грешка тежи ка $0$ ([лекција](series_uniform_convergence.html), §3.А).
+* **Лагранжева (Lagrange) теорема о средњој вредности**: ограничење за извод даје ограничење за промену функције ([лекција](derivative_taylor_kinematics.html), §2.А).
+* **Њутн–Лајбницова (Newton–Leibniz) формула**: интеграција поништава диференцирање ([лекција](integral_rules_techniques.html), §2.А).
+
+---
+
+## 📐 1. Једна дефиниција растојања
+
+### А. Четири правила, пет примера
+
+**Дефиниција.** **Метрика** на скупу $X$ сваким двема тачкама додељује реалан број $d(x, y)$, њихово растојање, тако да за све $x, y, z \in X$ важи (`IntroMetric.IsMetric`)
+
+$$\begin{gathered} d(x, y) \ge 0, \qquad d(x, y) = 0 \iff x = y, \\[4pt] d(x, y) = d(y, x), \qquad d(x, z) \le d(x, y) + d(y, z) \end{gathered}$$
+
+Последње правило је **неједнакост троугла**: пут преко $y$ никад није краћи. Скуп са метриком је **метрички простор**, а то је и сваки његов подскуп, са истим растојањима (`IntroMetric.subset_metric`). Ево пет примера из ове књиге (`IntroMetric.three_metrics`, `IntroMetric.sphere_metric`, `IntroMetric.function_metric`):
+
+| Простор | Растојање | Ко тако мери |
+| :--- | :--- | :--- |
+| $\mathbb{R}^n$, ${\lVert x - y\rVert_2}$ | $\sqrt{\sum_k(x_k - y_k)^2}$ | птица, правом линијом (Еуклид) |
+| $\mathbb{R}^n$, ${\lVert x - y\rVert_1}$ | $\sum_k{\lvert x_k - y_k\rvert}$ | такси, по мрежи улица |
+| $\mathbb{R}^n$, ${\lVert x - y\rVert_\infty}$ | $\max_k{\lvert x_k - y_k\rvert}$ | шаховски краљ, бројем потеза |
+| јединична сфера | $\arccos\langle p, q\rangle$ | авион, дуж великог круга |
+| непрекидне функције на $[a, b]$ | $\max_t{\lvert f(t) - g(t)\rvert}$ | ко уместо $f$ узме $g$: највећа грешка |
+
+Четири од тих пет потичу од **норме**, дужине вектора: то је функција $\lVert x\rVert \ge 0$ на векторском простору која је $0$ само за $x = 0$, при чему је $\lVert sx\rVert = \lvert s\rvert\,\lVert x\rVert$ за сваки број $s$ и ${\lVert x + y\rVert} \le \lVert x\rVert + \lVert y\rVert$ (`IntroMetric.IsNorm`). Свака норма даје метрику ${\lVert x - y\rVert}$ (`IntroMetric.norm_gives_metric`, `IntroMetric.three_norms`, `IntroMetric.function_norm`). Неједнакост троугла на сфери је тврђење о изломљеним путевима из [лекције](vectors_lines_planes.html), §5.А.
+
+> 💡 **Решен пример**: угаоно поље h8 шаховске табле лежи седам поља десно и седам поља изнад поља a1. Птица прелети $7\sqrt2 = 9.899$ поља, такси превали $14$, а краљу је потребно $7$ потеза (`IntroMetric.chessboard`, `IntroMetric.king_moves`). **Провера**: $7 \le 9.899 \le 14$, а краљ, птица и такси иду тим редом за сваки вектор (§5.Б).
+
+### Б. Лопте, граничне вредности, отворени и затворени скупови
+
+**Лопта** са центром $p$ и полупречником $r > 0$ састоји се од тачака чије је растојање од $p$ мање од $r$:
+
+$$B_r(p) = \{\,x \in X:\ d(x, p) < r\,\}$$
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="32.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">Три јединичне лопте у равни</text>
+  <path d="M 35.30 178.00 L 284.70 178.00" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 160.00 299.80 L 160.00 56.20" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 276.00 178.00 L 160.00 62.00 L 44.00 178.00 L 160.00 294.00 Z" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 5"/>
+  <path d="M 218.00 120.00 L 102.00 120.00 L 102.00 236.00 L 218.00 236.00 Z" fill="#f472b6" fill-opacity="0.1" stroke="#f472b6" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="160.00" cy="178.00" r="58.00" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-width="2.4"/>
+  <path d="M 218.00 178.00 L 160.00 120.00 L 102.00 178.00 L 160.00 236.00 Z" fill="#fbbf24" fill-opacity="0.18" stroke="#fbbf24" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="194.80" cy="131.60" r="4.2" fill="#e2e8f0"/>
+  <text x="200.6" y="133.9" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">P</text>
+  <text x="224.0" y="193.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">1</text>
+  <text x="279.0" y="194.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">2</text>
+  <text x="154.0" y="193.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">0</text>
+  <text x="316.0" y="84.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">краљ</text>
+  <text x="374.0" y="84.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="14">max(|x<tspan dy="3.9" font-size="10.1">1</tspan><tspan dy="-3.9">|, |x</tspan><tspan dy="3.9" font-size="10.1">2</tspan><tspan dy="-3.9">|) < 1</tspan></text>
+  <text x="316.0" y="112.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">птица</text>
+  <text x="374.0" y="112.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="14">x<tspan dy="3.9" font-size="10.1">1</tspan><tspan dy="-3.9">² + x</tspan><tspan dy="3.9" font-size="10.1">2</tspan><tspan dy="-3.9">² < 1</tspan></text>
+  <text x="316.0" y="140.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">такси</text>
+  <text x="374.0" y="140.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="14">|x<tspan dy="3.9" font-size="10.1">1</tspan><tspan dy="-3.9">| + |x</tspan><tspan dy="3.9" font-size="10.1">2</tspan><tspan dy="-3.9">| < 1</tspan></text>
+  <path d="M 316.00 163.00 L 344.00 163.00" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 5"/>
+  <text x="374.0" y="168.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="14">|x<tspan dy="3.9" font-size="10.1">1</tspan><tspan dy="-3.9">| + |x</tspan><tspan dy="3.9" font-size="10.1">2</tspan><tspan dy="-3.9">| = 2</tspan></text>
+  <text x="316.0" y="212.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">тачка P = (0,6; 0,8)</text>
+  <text x="316.0" y="234.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">краљ</text>
+  <text x="374.0" y="234.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">0,8</text>
+  <text x="316.0" y="256.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13">птица</text>
+  <text x="374.0" y="256.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13">1</text>
+  <text x="316.0" y="278.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">такси</text>
+  <text x="374.0" y="278.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">1,4</text>
+</svg>
+</div>
+
+Слика приказује лопте $B_1(0)$ у равни, заједно са рубовима: за такси је то квадрат који стоји на темену, за птицу круг, а за краља квадрат. Тачка $P = (0.6, 0.8)$ има норме $1.4$, $1$ и $0.8$ (`IntroMetric.three_values`).
+
+**Конвергенција.** $x_n \to p$ значи да бројеви $d(x_n, p)$ теже ка $0$ (`IntroMetric.convergence_iff`). Низ има највише једну граничну вредност, јер око две различите тачке постоје дисјунктне лопте (`IntroMetric.disjoint_balls`).
+
+**Дефиниција.** Скуп је **отворен** ако са сваком својом тачком садржи и неку лопту око ње (`IntroMetric.open_iff_balls`), а **затворен** ако му је комплемент отворен. Скуп је затворен тачно када садржи граничну вредност сваког конвергентног низа својих тачака (`IntroMetric.closed_iff_limits`).
+
+Свака лопта је отворена: ако је $d(y, p) < r$, онда по неједнакости троугла лопта око $y$ полупречника $r - d(y, p)$ лежи у $B_r(p)$ (`IntroMetric.ball_open`). Отворени су и празан скуп, цео простор, све уније отворених скупова и пресек свака два отворена скупа (`IntroMetric.open_sets`). Бесконачан пресек не мора да буде отворен: интервалима $\big(-\frac1n, \frac1n\big)$ заједничка је само тачка $0$ (`IntroMetric.infinite_intersection`).
+
+Граничне вредности свих конвергентних низова тачака из $A$ чине **затворење** $\overline A$, најмањи затворен скуп који садржи $A$ (`IntroMetric.closure_is`). Тачка припада **рубу** $\partial A$ ако свака лопта око ње има заједничких тачака и са $A$ и са његовим комплементом (`IntroMetric.boundary_iff`). За $A = [0, 1)$ је $\overline A = [0, 1]$ и $\partial A = \{0, 1\}$ (`IntroMetric.half_open_interval`).
+
+> ⚠️ **Честа забуна**: „затворен“ није супротно од „отворен“. Интервал $[0, 1)$ није ни једно ни друго. У $\mathbb{Z}$, са растојањем ${\lvert m - n\rvert}$, сваки скуп је и једно и друго, јер лопта полупречника $1$ око $n$ садржи само $n$ (`IntroMetric.integers_discrete`).
+
+### В. Непрекидност
+
+**Теорема.** За пресликавање $f: X \to Y$ између метричких простора следећа четири тврђења су еквивалентна (`IntroMetric.continuity_four_ways`). Ако важе, $f$ је **непрекидно**.
+
+1. За свако $p \in X$ и свако $\varepsilon > 0$ постоји $\delta > 0$ такво да из $d(x, p) < \delta$ следи $d(f(x), f(p)) < \varepsilon$.
+2. Ако $x_n \to p$, онда $f(x_n) \to f(p)$.
+3. Инверзна слика (праслика) $f^{-1}(V)$ сваког отвореног скупа $V$ је отворена.
+4. Инверзна слика сваког затвореног скупа је затворена.
+
+*Доказ.* (1) ⇔ (2) познато је из [лекције](real_numbers_limits_continuity.html), §4.А, само сада $d$ стоји на месту ${\lvert x - y\rvert}$. (1) ⇒ (3): ако $f(p) \in V$, онда $V$ садржи неку лопту $B_\varepsilon(f(p))$, а $\delta$ из (1) даје лопту око $p$ која лежи у $f^{-1}(V)$. (3) ⇒ (1): узмимо $V = B_\varepsilon(f(p))$. (3) ⇔ (4): инверзна слика комплемента је комплемент инверзне слике. ∎
+
+Први пример је растојање до неке тачке $z$. По неједнакости троугла оно се не мења брже него што се $x$ помера, па је непрекидно (`IntroMetric.distance_changes_slowly`):
+
+$$\lvert d(x, z) - d(y, z)\rvert \ \le\ d(x, y)$$
+
+За сваку непрекидну функцију $f: X \to \mathbb{R}$ скупови $\{f = c\}$ и $\{f \le c\}$ су затворени, а $\{f < c\}$ и $\{f \neq c\}$ отворени (`IntroMetric.sets_by_equations`). Зато је сфера $\lVert x\rVert = 1$ затворена. Инвертибилне матрице чине отворен скуп у простору $\mathbb{R}^{n^2}$ свих матрица формата $n \times n$, јер је $\det A$ полином по елементима матрице: матрица која је довољно близу инвертибилне и сама је инвертибилна (`IntroMetric.invertible_open`).
+
+Тврђењу (3) растојање није потребно. **Тополошки простор** је скуп са фамилијом подскупова, названих отвореним, која садржи празан скуп, цео скуп, све уније својих чланова и пресек свака два од њих. И тамо непрекидност има смисла; такве просторе лепи [лекција](topological_gluing.html), §1.А.
+
+У простору функција конвергенција је управо равномерна конвергенција: највећа разлика тежи ка $0$ (`IntroMetric.uniform_convergence`).
+
+> 💡 **Интуиција**: у том простору цела функција је једна тачка, а две тачке су близу када график једне функције лежи у уској траци око графика друге. Оно што докажемо о тачкама сада важи и за функције.
+
+## 🎯 2. Комплетност и непокретне тачке
+
+### А. Комплетни простори
+
+**Кошијев низ** је низ чији се чланови међусобно приближе колико год желимо. То својство има сваки конвергентан низ. Простор је **комплетан** ако за сваки низ у њему важи и обрнуто (`IntroMetric.complete_iff`):
+
+$$\big(\forall\varepsilon > 0\ \ \exists n_0\ \ \forall m, n \ge n_0:\ d(x_m, x_n) < \varepsilon\big) \quad\Longrightarrow\quad \exists p \in X:\ x_n \to p$$
+
+* $\mathbb{R}^n$ је комплетан, јер је свака координата Кошијевог низа вектора Кошијев низ бројева (`IntroMetric.space_complete`).
+* Непрекидне функције на $[a, b]$, са вредностима у $\mathbb{R}$ или у $\mathbb{R}^n$, чине комплетан простор када је растојање највећа разлика (`IntroMetric.functions_complete`). За свако $t$ вредности $f_n(t)$ Кошијевог низа функција конвергирају, и то равномерно, а равномерна конвергенција чува непрекидност ([лекција](series_uniform_convergence.html), §3.Б).
+* Подскуп комплетног простора је комплетан тачно када је затворен (`IntroMetric.closed_complete`). Интервал $(0, 1]$ није комплетан: $1, \frac12, \frac13, \dots$ је Кошијев низ, а његова гранична вредност $0$ недостаје (`IntroMetric.half_open_not_complete`).
+
+### Б. Банахова теорема о непокретној тачки
+
+**Теорема (Банах (Banach)).** Нека је $X$ непразан комплетан метрички простор и нека је $T: X \to X$ **контракција**: за неки број $q$, где је $0 \le q < 1$, важи
+
+$$d(Tx, Ty) \ \le\ q\,d(x, y) \qquad (x, y \in X)$$
+
+Тада $T$ има тачно једну **непокретну тачку** $p$, то јест тачку за коју је $Tp = p$. Од сваког почетка $x_0$ итерације $x_{n+1} = Tx_n$ теже ка $p$, уз ограничења (`IntroMetric.banach`)
+
+$$d(x_n, p) \ \le\ \frac{q^n}{1 - q}\,d(x_0, x_1), \qquad d(x_{n+1}, p) \ \le\ \frac{q}{1 - q}\,d(x_n, x_{n+1})$$
+
+*Доказ помоћу геометријског реда.* Дужина сваког корака је највише $q$ пута дужина претходног, па је $d(x_n, x_{n+1}) \le q^n\,d(x_0, x_1)$ (`IntroMetric.neighbours_shrink`). По неједнакости троугла за свако $k$ добијамо (`IntroMetric.later_iterates`)
+
+$$d(x_n, x_{n+k}) \ \le\ \big(q^n + q^{n+1} + \dots\big)\,d(x_0, x_1) \ =\ \frac{q^n}{1 - q}\,d(x_0, x_1)$$
+
+Десна страна тежи ка $0$, па итерације чине Кошијев низ, а због комплетности имају граничну вредност $p$. Пресликавање $T$ је непрекидно, па је $Tp = \lim Tx_n = \lim x_{n+1} = p$. Кад $k \to \infty$, оцена прелази у прво ограничење, а друго ограничење је прво ограничење за један једини корак од почетка $x_n$. Ако је и $p'$ непокретна тачка, онда је $d(p, p') = d(Tp, Tp') \le q\,d(p, p')$, па је $d(p, p') = 0$. ∎
+
+Прво ограничење унапред каже колико је корака довољно. Друго гледа последњи начињени корак и никад није лошије (`IntroMetric.second_bound_better`). И једно и друго су геометријски кораци из [лекције](series_uniform_convergence.html), §3.В, сада у било ком комплетном простору.
+
+> 💡 **Интуиција**: раширите план свог града на тлу тог истог града, окренут како год желите. Тачно једна тачка плана лежи на месту које приказује. За план $z \mapsto \frac i2z + 1$ у размери $1 : 2$, окренут за прав угао и померен, то је тачка $\frac45 + \frac25i$ (`IntroMetric.plan_on_the_ground`).
+
+Тачно једну непокретну тачку има и сличност равни која увећава, јер је њен инверз контракција (`IntroMetric.similarity_fixed_point`). Контракција је потребна и теореми о инверзној функцији, касније у овој глави.
+
+### В. Тастер за косинус
+
+Подесите калкулатор на радијане, укуцајте $0$ и притискајте тастер за косинус изнова и изнова. Екран се умири на $0.739085\ldots$, а то је решење једначине $\cos x = x$. Разлог је следећи критеријум помоћу извода. Ако је $\lvert T'\rvert \le q$ на $[a, b]$, онда је тамо ${\lvert Tx - Ty\rvert} \le q\,{\lvert x - y\rvert}$, по Лагранжевој теореми о средњој вредности (`IntroMetric.derivative_test`). Ако је уз то $q < 1$ и ако $T$ пресликава $[a, b]$ у себе, важи Банахова теорема, јер је затворен интервал комплетан (`IntroMetric.banach_on_closed_set`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">Итерација x → cos x од x = 0</text>
+  <path d="M 44.00 296.00 L 297.38 296.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 44.00 296.00 L 44.00 42.62" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 44.00 50.00 L 47.08 50.02 L 50.15 50.08 L 53.23 50.17 L 56.30 50.31 L 59.38 50.48 L 62.45 50.69 L 65.53 50.94 L 68.60 51.23 L 71.67 51.56 L 74.75 51.92 L 77.83 52.32 L 80.90 52.76 L 83.97 53.24 L 87.05 53.76 L 90.12 54.31 L 93.20 54.90 L 96.28 55.53 L 99.35 56.20 L 102.42 56.91 L 105.50 57.65 L 108.58 58.43 L 111.65 59.24 L 114.72 60.10 L 117.80 60.99 L 120.88 61.91 L 123.95 62.88 L 127.03 63.88 L 130.10 64.91 L 133.18 65.99 L 136.25 67.10 L 139.32 68.24 L 142.40 69.42 L 145.47 70.63 L 148.55 71.88 L 151.62 73.17 L 154.70 74.49 L 157.78 75.84 L 160.85 77.23 L 163.93 78.66 L 167.00 80.11 L 170.07 81.61 L 173.15 83.13 L 176.22 84.69 L 179.30 86.28 L 182.38 87.90 L 185.45 89.56 L 188.53 91.25 L 191.60 92.97 L 194.68 94.72 L 197.75 96.50 L 200.82 98.32 L 203.90 100.16 L 206.97 102.04 L 210.05 103.95 L 213.12 105.88 L 216.20 107.85 L 219.28 109.84 L 222.35 111.87 L 225.43 113.92 L 228.50 116.00 L 231.57 118.11 L 234.65 120.25 L 237.72 122.42 L 240.80 124.61 L 243.88 126.83 L 246.95 129.07 L 250.03 131.35 L 253.10 133.64 L 256.18 135.97 L 259.25 138.31 L 262.32 140.69 L 265.40 143.08 L 268.48 145.50 L 271.55 147.95 L 274.62 150.42 L 277.70 152.91 L 280.77 155.42 L 283.85 157.95 L 286.93 160.51 L 290.00 163.09" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 44.00 296.00 L 290.00 50.00" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 44.00 296.00 L 44.00 50.00 L 290.00 50.00 L 290.00 163.09 L 176.91 163.09 L 176.91 85.04 L 254.96 85.04 L 254.96 135.04 L 204.96 135.04 L 204.96 100.80 L 239.20 100.80 L 239.20 123.46 L 216.54 123.46 L 216.54 108.07 L 231.93 108.07 L 231.93 118.36 L 221.64 118.36 L 221.64 111.40 L 228.60 111.40 L 228.60 116.07 L 223.93 116.07 L 223.93 112.92 L 227.08 112.92 L 227.08 115.04 L 224.96 115.04 L 224.96 113.61 L 226.39 113.61 L 226.39 114.57 L 225.43 114.57 L 225.43 113.92 L 226.08 113.92 L 226.08 114.36 L 225.64 114.36 L 225.64 114.07 L 225.93 114.07 L 225.93 114.26 L 225.74 114.26 L 225.74 114.13 L 225.87 114.13 L 225.87 114.22 L 225.78 114.22 L 225.78 114.16 L 225.84 114.16 L 225.84 114.20 L 225.80 114.20 L 225.80 114.17 L 225.83 114.17 L 225.83 114.19 L 225.81 114.19" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="225.81" cy="114.19" r="4" fill="#e2e8f0"/>
+  <text x="61.2" y="82.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13">y = cos x</text>
+  <text x="117.8" y="241.9" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">y = x</text>
+  <text x="44.0" y="310.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0</text>
+  <text x="290.0" y="310.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <text x="36.0" y="54.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1</text>
+  <text x="346.0" y="66.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">n</text>
+  <text x="432.0" y="66.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">x<tspan dy="3.6" font-size="9.4">n</tspan><tspan dy="-3.6"></tspan></text>
+  <text x="512.0" y="66.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">|x<tspan dy="3.6" font-size="9.4">n</tspan><tspan dy="-3.6"> − p|</tspan></text>
+  <text x="346.0" y="88.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0</text>
+  <text x="432.0" y="88.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,000000</text>
+  <text x="512.0" y="88.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,739085</text>
+  <text x="346.0" y="110.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">1</text>
+  <text x="432.0" y="110.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">1,000000</text>
+  <text x="512.0" y="110.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,260915</text>
+  <text x="346.0" y="132.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">2</text>
+  <text x="432.0" y="132.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,540302</text>
+  <text x="512.0" y="132.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,198783</text>
+  <text x="346.0" y="154.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">3</text>
+  <text x="432.0" y="154.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,857553</text>
+  <text x="512.0" y="154.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,118468</text>
+  <text x="346.0" y="176.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">4</text>
+  <text x="432.0" y="176.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,654290</text>
+  <text x="512.0" y="176.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,084795</text>
+  <text x="346.0" y="198.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">5</text>
+  <text x="432.0" y="198.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,793480</text>
+  <text x="512.0" y="198.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,054395</text>
+  <text x="346.0" y="220.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">6</text>
+  <text x="432.0" y="220.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,701369</text>
+  <text x="512.0" y="220.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,037716</text>
+  <text x="346.0" y="242.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">10</text>
+  <text x="432.0" y="242.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,731404</text>
+  <text x="512.0" y="242.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,007681</text>
+  <text x="346.0" y="264.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">20</text>
+  <text x="432.0" y="264.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,738938</text>
+  <text x="512.0" y="264.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0,000147</text>
+  <text x="432.0" y="290.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="end">p = 0,739085</text>
+</svg>
+</div>
+
+Свака итерација иде до криве, па водоравно до дијагонале, где постаје следећи аргумент.
+
+> 💡 **Решен пример**: косинус пресликава $[0, 1]$ у себе, и тамо је $\lvert\cos'x\rvert = \sin x \le q = \sin1 = 0.8415$ (`IntroMetric.cos_contracts`). Од $x_0 = 0$ итерације су $1$, $0.540302$, $0.857553$, $0.654290$, $0.793480$, а затим $x_{10} = 0.731404$, $x_{20} = 0.738938$ (`IntroMetric.cos_table`). Гранична вредност $p = 0.739085\ldots$ је једино решење на целој правој (`IntroMetric.cos_fixed_point`). За шест децимала грешка мора да буде мања од $\frac12\cdot10^{-6}$. Прво ограничење то обећава почев од $n = 95$, друго код $n = 41$, а заправо важи почев од $n = 35$ (`IntroMetric.cos_steps`, `IntroMetric.cos_errors_shrink`). **Провера**: $\cos0.739085 = 0.739085$ на шест децимала. Бисекцији је потребно $20$ корака ([лекција](real_numbers_limits_continuity.html), §5.А).
+
+Зашто $35$, а не $95$? Прво ограничење рачуна са најгорим чиниоцем на целом интервалу. Близу непокретне тачке чинилац једног корака је извод у тој тачки (`IntroMetric.rate_is_derivative`, `IntroMetric.cos_rate`):
+
+$$\frac{x_{n+1} - p}{x_n - p} \ \longrightarrow\ T'(p) = -\sin p = -0.6736$$
+
+Због знака минус изломљена линија на слици, такозвана паучина, обилази око $p$. Херонов корак за $\sqrt c$ у својој непокретној тачки има извод $0$ (`IntroMetric.heron_flat`), и сваки пут удвостручи број тачних цифара ([лекција](real_numbers_limits_continuity.html), §3.Г).
+
+Обе претпоставке су потребне. На интервалу $(0, 1]$, који није комплетан, пресликавање $x \mapsto \frac x2$ нема непокретну тачку (`IntroMetric.half_no_fixed_point`). На комплетном скупу $[1, \infty)$ пресликавање $x \mapsto x + \frac1x$ приближава једну другој сваке две различите тачке, али ниједно $q < 1$ није добро за све парове, а пошто $\frac1x$ никад није $0$, непокретне тачке нема (`IntroMetric.shrinking_is_not_enough`).
+
+### Г. Диференцијална једначина као непокретна тачка
+
+Нека су функције $f$ и $y$ непрекидне. По Њутн–Лајбницовој формули проблем $y' = f(x, y)$, $y(x_0) = y_0$ значи исто што и интегрална једначина (`IntroMetric.integral_equation`)
+
+$$y(x) = y_0 + \int_{x_0}^xf\big(t, y(t)\big)\,dt$$
+
+Десна страна прави нову функцију $Py$ од функције $y$. Зато је $P$ пресликавање на простору функција, а решења су његове непокретне тачке, $y = Py$. Вредност $y(x)$ може да буде и вектор.
+
+**Пикар–Линделефова (Picard–Lindelöf) теорема.** Нека је $f$ непрекидна на кутији ${\lvert x - x_0\rvert} \le a$, ${\lVert y - y_0\rVert} \le b$, где је $b > 0$, нека је тамо $\lVert f\rVert \le M$ и нека $f$ задовољава **Липшицов (Lipschitz) услов** по $y$ са бројем $L \ge 0$:
+
+$$\lVert f(x, y) - f(x, z)\rVert \ \le\ L\,\lVert y - z\rVert$$
+
+Ако је $0 < h \le a$ и $Mh \le b$, проблем има тачно једно решење на ${[x_0 - h, x_0 + h]}$ са вредностима у лопти ${\lVert y - y_0\rVert} \le b$ (`IntroMetric.picard_lindelof`).
+
+> 📌 **Индекс параметара**: $a$ и $b$ су мере кутије, $M$ ограничава нагибе у њој, $L$ је Липшицова константа. За $Mh \le b$ ниједно решење не може да изађе из кутије.
+
+*Доказ помоћу Банахове теореме.* Непрекидне функције на том интервалу са вредностима у тој лопти чине затворен скуп у комплетном простору. Норма интеграла функције $f$ је највише $Mh \le b$, па $P$ пресликава тај скуп у себе. За две функције $u$ и $v$ из тог скупа важи (`IntroMetric.picard_estimates`)
+
+$$\max_x\,\lVert Pu(x) - Pv(x)\rVert \ \le\ Lh\,\max_x\,\lVert u(x) - v(x)\rVert$$
+
+Ако је $Lh < 1$, то је Банахова теорема. За веће $h$ интегралимо више пута: после $n$ интеграција чинилац је $\frac{(Lh)^n}{n!}$ (`IntroMetric.picard_iterates`), а он тежи ка $0$. Довољно је да је нека итерација пресликавања $P$ контракција (`IntroMetric.iterate_contracts`). ∎
+
+За реално $y$ услов важи ако $f$ има непрекидан извод по $y$: по Лагранжевој теореми о средњој вредности $L$ је његова највећа апсолутна вредност на кутији (`IntroMetric.derivative_lipschitz`). Ако је исто $L$ добро за свако $y$, кутија није потребна, и постоји тачно једно решење на целом интервалу $[c, d]$ на ком је $f$ задата (`IntroMetric.picard_global`). Тиме је обухваћен сваки линеарни систем $y' = A(x)\,y$ са непрекидном матрицом $A(x)$ (`IntroMetric.linear_system`).
+
+Доказ је уједно и метод. **Пикарове итерације** $u_{n+1} = Pu_n$ (`IntroMetric.picardIter`) полазе од константе $u_0 = y_0$, а за њихову грешку важи (`IntroMetric.picard_error`)
+
+$$\lVert u_n(x) - y(x)\rVert \ \le\ \frac{(L\,\lvert x - x_0\rvert)^n}{n!}\,b$$
+
+> 💡 **Решен пример**: за $y' = y$, $y(0) = 1$ итерације су парцијалне суме реда за $e^x$ (`IntroMetric.picard_exponential`):
+>
+> $$u_n(x) = 1 + \int_0^xu_{n-1}(t)\,dt = 1 + x + \frac{x^2}{2!} + \dots + \frac{x^n}{n!} \ \longrightarrow\ e^x$$
+>
+> У тачки $x = 1$ оне су $1$, $2$, $2.5$, $2.6667$, $2.7083$, $2.7167$, $2.7181$ (`IntroMetric.picard_at_one`). **Провера**: $e = 2.7183$.
+
+> 💡 **Интуиција**: за $y$ узмите положај и брзину неког тела. Ако важи Липшицов услов, њихове вредности у једном тренутку одређују цело кретање.
+
+### Д. Без Липшицовог услова
+
+Липшицов услов држи решења раздвојена. Без њега она могу да се сретну: проблем $y' = 2\sqrt{\lvert y\rvert}$, $y(0) = 0$ има бесконачно много решења ([лекција](integral_rules_techniques.html), §6.В). Десна страна је непрекидна, али за мало $y > 0$ количник (`IntroMetric.not_lipschitz`)
+
+$$\frac{2\sqrt y - 2\sqrt0}{y - 0} = \frac{2}{\sqrt y}$$
+
+премашује свако $L$. Шта овде ради пресликавање $P$? За $x \ge 0$ и $c \ge 0$ оно једну параболу претвара у другу (`IntroMetric.picard_on_parabolas`):
+
+$$P\big(c\,x^2\big) = \int_0^x2\sqrt{c\,t^2}\,dt = \sqrt c\;x^2$$
+
+Дакле, $P$ на број $c$ делује као квадратни корен. Његове две непокретне тачке, $c = 0$ и $c = 1$, дају решења $0$ и $x^2$, а од сваког $c > 0$, ма колико малог, итерације иду ка $1$. Близу решења $0$ пресликавање $P$ удаљава функције једну од друге уместо да их приближава.
+
+## 🧱 3. Компактност
+
+### А. Две дефиниције
+
+На $[a, b]$ свака непрекидна функција има највећу вредност, а на $(0, 1]$ функција $\frac1x$ је нема ([лекција](real_numbers_limits_continuity.html), §5.Б). Разлика је у компактности, а она има две дефиниције.
+
+**Дефиниција.** Скуп $K$ у метричком простору је **компактан** ако сваки низ у $K$ има подниз који конвергира ка некој тачки скупа $K$ (`IntroMetric.compact_iff_sequences`).
+
+**Теорема.** Скуп $K$ је компактан тачно када свака фамилија отворених скупова која покрива $K$ (отворени покривач) садржи коначно много скупова који већ сами покривају $K$ (`IntroMetric.two_definitions`, `IntroMetric.compact_iff_covers`).
+
+*Доказ.* Нека је $K$ компактан и нека га покривају отворени скупови $U_i$.
+
+* Постоји $r > 0$ такво да свака лопта $B_r(x)$, за $x \in K$, лежи у неком $U_i$ (**Лебегов (Lebesgue) број**, `IntroMetric.lebesgue_number`). У супротном постоје тачке $x_n \in K$ такве да лопта $B_{1/n}(x_n)$ не лежи ни у једном $U_i$. Неки подниз тежи ка неком $p \in K$, неки $U_i$ садржи лопту око $p$, а та лопта садржи $B_{1/n}(x_n)$ за неко велико $n$: противречност.
+* Коначно много тих лопти покрива $K$ (`IntroMetric.finitely_many_balls`). У супротном бирајмо једну за другом тачке $x_1, x_2, \dots$ у $K$, сваку ван лопти око претходних. Њихова међусобна растојања нису мања од $r$, па ниједан подниз не конвергира.
+
+Дакле, коначно много скупова $U_i$ покрива $K$. Обрнуто, ако ниједан подниз низа $x_1, x_2, \dots$ не конвергира ка тачки скупа $K$, онда око сваке тачке скупа $K$ постоји лопта која садржи $x_n$ само за коначно много индекса $n$. Коначно много таквих лопти покрива $K$, па би и индекса $n$ било само коначно много. ∎
+
+> 💡 **Интуиција**: компактан скуп је скоро коначан. За сваку толеранцију $r$ коначно много његових тачака представља све остале.
+
+Интервал $(0, 1]$ не задовољава ниједну од две дефиниције (`IntroMetric.half_open_not_compact`). Низ $\frac1n$ нема подниз са граничном вредношћу у њему. Отворени скупови $\big(\frac1n, 2\big)$ га покривају, али га не покрива ниједан коначан избор међу њима.
+
+### Б. Затворен и ограничен
+
+Компактан скуп је увек затворен и **ограничен**, то јест лежи у некој лопти (`IntroMetric.compact_closed_bounded`). У $\mathbb{R}^n$ важи и обрнуто.
+
+**Хајне–Борелова (Heine–Borel) теорема.** Скуп у $\mathbb{R}^n$ је компактан тачно када је затворен и ограничен (`IntroMetric.heine_borel`).
+
+*Доказ.* Узмимо низ у затвореном и ограниченом скупу $K$. По Болцано–Вајерштрасовој (Bolzano–Weierstrass) теореми постоји подниз чије прве координате конвергирају, затим његов подниз чије и друге координате конвергирају, и тако редом. После $n$ избора тачке конвергирају, а гранична вредност лежи у $K$, јер је $K$ затворен. ∎
+
+Зато су сфере компактне, а компактан је и скуп ротација, то јест матрица за које је $A^{\mathsf T}A = I$ и $\det A = 1$ (`IntroMetric.rotations_compact`): једначине описују затворен скуп, а ниједан елемент матрице по апсолутној вредности није већи од $1$. Смицања и стискања, друга два типа из [лекције](affine_maps_mirrors_shears.html), §4.Б, одлазе у бесконачност заједно са $s$ (`IntroMetric.shears_squeezes_escape`):
+
+$$\begin{pmatrix} 1 & s \\ 0 & 1 \end{pmatrix}, \qquad\qquad \begin{pmatrix} e^s & 0 \\ 0 & e^{-s} \end{pmatrix}$$
+
+**У бесконачној димензији обрнуто не важи.** Нека је $\ell^2$ простор низова са коначним збиром квадрата. Његови јединични вектори $e_1, e_2, \dots$ имају дужину $1$, а растојање између свака два од њих је (`IntroMetric.l2_unit_vectors`)
+
+$$\lVert e_m - e_n\rVert = \sqrt{1^2 + (-1)^2} = \sqrt2 \qquad (m \neq n)$$
+
+Зато ниједан подниз не конвергира, а скуп $\lVert x\rVert \le 1$ у $\ell^2$ јесте затворен и ограничен, али није компактан (`IntroMetric.l2_ball_not_compact`). По теореми Ф. Риса (F. Riesz) та лопта је у нормираном простору компактна тачно када је димензија коначна (`IntroMetric.compact_ball_iff_finite`).
+
+### В. Шта даје компактан скуп
+
+**Теорема.** Нека је $K$ непразан компактан скуп у метричком простору $X$ и нека је $f$ непрекидно пресликавање скупа $K$ у неки метрички простор.
+
+1. Слика $f(K)$ је компактна (`IntroMetric.image_compact`).
+2. Ако је $f$ реална функција, она на $K$ има највећу и најмању вредност (`IntroMetric.largest_value`).
+3. $f$ је **равномерно непрекидно**: за свако $\varepsilon > 0$ једно $\delta$ је добро за све тачке скупа $K$ (`IntroMetric.uniformly_continuous`).
+4. За свако $x \in X$ постоји у скупу $K$ тачка најближа тачки $x$ (`IntroMetric.nearest_point`).
+5. Ако је $f$ инјективно, инверзно пресликавање $f(K) \to K$ је непрекидно (`IntroMetric.inverse_continuous`).
+
+*Доказ.* (1) За низ $f(x_n)$ изаберимо подниз $x_{n_k} \to p \in K$; тада $f(x_{n_k}) \to f(p)$. (2) Скуп $f(K)$ је затворен и ограничен, па садржи свој супремум и свој инфимум. (3) Доказ из [лекције](real_numbers_limits_continuity.html), §5.В, користи само конвергентан подниз. (4) Функција $y \mapsto d(x, y)$ је непрекидна по §1.В, па на $K$ има најмању вредност. (5) Затворен подскуп $C$ скупа $K$ је компактан, па је и $f(C)$ компактан, дакле затворен. Али $f(C)$ је инверзна слика скупа $C$ при инверзном пресликавању, па се примењује тврђење (4) из §1.В. ∎
+
+По (2) непрекидна функција која је позитивна на $K$ остаје тамо изнад неког позитивног броја (`IntroMetric.positive_minimum`).
+
+Без компактности тврђења не важе. У $(0, 1]$ ниједна тачка није најближа тачки $0$ (`IntroMetric.no_nearest_point`), мада је у $\mathbb{R}^n$ за (4) довољно да је скуп затворен (`IntroMetric.nearest_in_space`). Пресликавање $t \mapsto (\cos t, \sin t)$ преводи $[0, 2\pi)$ инјективно на целу јединичну кружницу, али тачке непосредно изнад и непосредно испод $(1, 0)$ долазе са два краја интервала: инверзно пресликавање ту кида кружницу (`IntroMetric.circle_tears`).
+
+## 🔗 4. Повезаност
+
+### А. Један комад
+
+**Дефиниција.** Метрички простор је **повезан** ако није унија два дисјунктна отворена скупа од којих ниједан није празан. Скуп у метричком простору је повезан ако је повезан као простор за себе (`IntroMetric.connected_iff`).
+
+Повезани скупови на правој су интервали, појединачне тачке и празан скуп (`IntroMetric.connected_on_line`).
+
+**Теорема.** Слика повезаног скупа при непрекидном пресликавању је повезана. Зато непрекидна реална функција на повезаном скупу узима, са сваке две вредности, и сваку вредност између њих (`IntroMetric.image_connected`).
+
+*Доказ.* Ако два таква скупа деле $f(A)$, онда њихове инверзне слике деле $A$, а оне су отворене по §1.В. ∎
+
+### Б. Цео број не може да скочи
+
+**Теорема.** Ако непрекидна функција на повезаном скупу има само целобројне вредности, она је константна (`IntroMetric.integer_is_constant`).
+
+*Доказ.* Њене вредности чине интервал, а интервал у ком су само цели бројеви је једна једина тачка. ∎
+
+За интервал је то познато из [лекције](real_numbers_limits_continuity.html), §5.А. Зато се цео број који непрекидно зависи од криве или од површи не мења при деформацији. Такви цели бројеви су тангентни број намотаја затворене криве ([лекција](dg_plane_curves.html), §6.Б), број намотаја око тачке ван криве ([лекција](logarithm_inverse_exponential.html), §3.Б) и укупна кривина затворене површи подељена са $2\pi$, то јест Ојлерова (Euler) карактеристика ([лекција](dg_gauss_bonnet_closed.html), §2.Ђ).
+
+> 💡 **Решен пример**: број намотаја кружнице полупречника $1$ са центром $c$ око тачке $0$ је (`IntroMetric.winding_of_circle`):
+>
+> $$\frac{1}{2\pi i}\oint_{\lvert z - c\rvert = 1}\frac{dz}{z} = \begin{cases} 1, & \lvert c\rvert < 1 \\ 0, & \lvert c\rvert > 1 \end{cases}$$
+>
+> **Провера**: центри за које је $\lvert c\rvert \neq 1$ чине два комада. Број се мења само између њих, код $\lvert c\rvert = 1$, а тада кружница пролази кроз $0$ и интеграл нема вредност.
+
+**Огледало је недостижно.** Нека инвертибилне матрице $A(t)$, $0 \le t \le 1$, непрекидно зависе од $t$ и нека је $A(0) = I$. Тада $\det A(t)$ никад није $0$, па не може да промени знак, и зато је $\det A(1) > 0$ (`IntroMetric.mirror_unreachable`). Огледало има детерминанту $-1$. Зато ниједно непрекидно кретање не претвара леву рукавицу у десну.
+
+### В. Путеви
+
+Скуп је **путно повезан** ако су сваке две његове тачке спојене путем који лежи у њему, то јест непрекидном сликом интервала $[0, 1]$. Такав скуп је повезан, а за отворене скупове у $\mathbb{R}^n$ важи и обрнуто (`IntroMetric.path_connected`). За друге скупове то не мора да важи. График функције $\sin\frac1x$ за $x > 0$, заједно са дужи од $(0, -1)$ до $(0, 1)$, јесте повезан, али ниједан пут у њему не води од те дужи до графика (`IntroMetric.sine_curve`).
+
+Једна тачка дели праву на два дела, а раван не: $\mathbb{R} \setminus \{p\}$ није повезан скуп, а $\mathbb{R}^n \setminus \{p\}$ је путно повезан за $n \ge 2$ (`IntroMetric.punctured_space`).
+
+**Дуж није квадрат.** Ниједно непрекидно пресликавање не преводи $[0, 1]$ инјективно на цео $[0, 1]^2$ (`IntroMetric.segment_not_square`). *Доказ.* По §3.В би и његов инверз био непрекидан. Избацимо из квадрата слику тачке $\frac12$. Остатак квадрата је и даље повезан (`IntroMetric.punctured_square`), а инверз би га превео на $[0, 1]$ без тачке $\frac12$, што није повезан скуп. ∎ Хилбертова (Hilbert) крива заиста испуњава цео квадрат, па кроз неке тачке мора да прође више пута ([лекција](mapping_sphere_s2.html), §3.А).
+
+## ⚖️ 5. Избор норме
+
+### А. Све норме су еквивалентне
+
+**Теорема.** За сваке две норме $N$ и $M$ на $\mathbb{R}^n$ постоје позитивни бројеви $c$ и $C$ такви да је (`IntroMetric.norms_equivalent`)
+
+$$c\,N(x) \ \le\ M(x) \ \le\ C\,N(x) \qquad (x \in \mathbb{R}^n)$$
+
+*Доказ помоћу компактности сфере.* Довољно је сваку норму $N$ упоредити са еуклидском. Неједнакост троугла, а затим Коши–Шварцова неједнакост, дају горње ограничење (`IntroMetric.norm_is_continuous`):
+
+$$N(x) \ \le\ \sum_k\lvert x_k\rvert\,N(e_k) \ \le\ C\,\lVert x\rVert_2, \qquad C^2 = \sum_kN(e_k)^2$$
+
+Зато је ${\lvert N(x) - N(y)\rvert} \le N(x - y) \le C\,{\lVert x - y\rVert_2}$, па је $N$ непрекидна функција. Сфера $\lVert x\rVert_2 = 1$ је компактна и $N$ је на њој позитивна, па по §3.В постоји $c > 0$ такво да је на сфери $N \ge c$. Сваки други вектор је умножак неког вектора сфере, па је $N(x) \ge c\,\lVert x\rVert_2$. ∎
+
+Дакле, све норме на $\mathbb{R}^n$ имају исте конвергентне низове, исте отворене скупове и исте компактне скупове (`IntroMetric.same_limits`, `IntroMetric.same_open_sets`). Када је реч о граничним вредностима, друга норма мења константе и ништа више.
+
+### Б. Константе
+
+За три норме из §1.А константе су познате (`IntroMetric.norm_chain`):
+
+$$\lVert x\rVert_\infty \ \le\ \lVert x\rVert_2 \ \le\ \lVert x\rVert_1 \ \le\ \sqrt n\;\lVert x\rVert_2 \ \le\ n\,\lVert x\rVert_\infty$$
+
+Ниједна од њих не може да се побољша (`IntroMetric.best_constants`): за $(1, 0, \dots, 0)$ све три норме су $1$, а за $(1, 1, \dots, 1)$ оне су $1$, $\sqrt n$ и $n$.
+
+> 💡 **Решен пример**: у равни су константе $\sqrt2$ и $2$. За $x = (3, -4)$ ланац неједнакости гласи $4 \le 5 \le 7 \le 7.07 \le 8$ (`IntroMetric.plane_constants`). **Провера** на слици из §1.Б: лопта таксија лежи у лопти птице, а ова у лопти краља. Испрекидана лопта таксија, полупречника $2$, садржи лопту краља и додирује њена темена $(\pm1, \pm1)$.
+
+**За функције је избор важан.** На $[0, 1]$ је и интеграл функције $\lvert f\rvert$ норма (`IntroMetric.integral_norm`). Степени $x^n$ тамо имају највећу вредност $1$, а интеграл (`IntroMetric.norms_disagree`)
+
+$$\int_0^1\lvert x^n\rvert\,dx = \frac{1}{n + 1}$$
+
+Зато у тој норми теже ка $0$, а у норми $\max\lvert f\rvert$ не, и ниједан умножак прве норме не ограничава другу. У простору функција мора се рећи у којој норми низ конвергира.
+
+## 🧭 6. Где књига ово користи
+
+| Из ове лекције | Где је књига користи |
+| :--- | :--- |
+| комплетност (§2.А) | [§](qm_math_toolbox.html), §1.А: Банахови и Хилбертови простори; [§](mapping_sphere_s2.html), §3.А: Хилбертова крива као равномерни лимес изломљених линија |
+| Банахова теорема (§2.Б) | [§](fractals.html), §3.В: самосличан скуп као непокретна тачка; [§](ehg_continuity_legendre_parallel.html), §4.Б: непокретна тачка сличности; [§](qm_atoms_perturbation.html), §2.Б: енергијски ниво нађен итерацијом |
+| Пикар–Линделефова теорема (§2.Г) | [§](dg_plane_curves.html), §1.Г, и [§](dg_space_curves.html), §2.В: кривина одређује криву; [§](ehg_epicycles_epispheres.html), §3.В: крива константне геодезијске кривине је лук епицикла; [§](qm_math_toolbox.html), §2.А: Дајсонов (Dyson) ред |
+| затворен и ограничен није довољно (§3.Б) | [§](qm_math_toolbox.html), §2.Д: слаба компактност; [§](energy_landscapes_morse.html), §3.А: Пале–Смејлов (Palais–Smale) услов |
+| непрекидан инверз (§3.В) | [§](topological_gluing.html), §1.А: препознавање слепљеног простора |
+| позитиван минимум (§3.В) | [§](lyapunov_stability.html), §3.А: најмања вредност функције $V$ на сфери |
+| цео број који не може да скочи (§4.Б) | [§](dg_plane_curves.html), §6.Б: тангентни број намотаја; [§](dg_gauss_bonnet_closed.html), §2.Ђ: Ојлерова карактеристика |
+| повезани скупови (§4) | [§](ehg_order_topology.html), §3.Б: унутрашњост и спољашњост полигона |
+| еквивалентне норме (§5.А) | [§](lyapunov_stability.html), §1.Б: стабилност не зависи од норме |
+
+## ✅ 7. Шта Lean проверава
+
+Датотека [`IntroMetric.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroMetric.lean) проверава сваку дефиницију, теорему, пример и контрапример ове лекције и решења задатака. Три њена тврђења:
+
+```lean
+theorem banach [CompleteSpace X] [Nonempty X] {T : X → X} {q : ℝ}
+    (hq0 : 0 ≤ q) (hq : q < 1)
+    (hT : ∀ x y, dist (T x) (T y) ≤ q * dist x y) :
+    ∃ p, T p = p ∧ (∀ y, T y = y → y = p) ∧
+      ∀ x₀, Tendsto (fun n => T^[n] x₀) atTop (𝓝 p) ∧
+        (∀ n, dist (T^[n] x₀) p ≤ q ^ n / (1 - q) * dist x₀ (T x₀)) ∧
+        ∀ n, dist (T^[n + 1] x₀) p ≤
+          q / (1 - q) * dist (T^[n] x₀) (T^[n + 1] x₀)
+
+theorem heine_borel {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin n))} :
+    IsCompact K ↔ IsClosed K ∧ ∃ R : ℝ, ∀ x ∈ K, ‖x‖ ≤ R
+
+theorem norms_equivalent {n : ℕ} {N M : (Fin n → ℝ) → ℝ} (hN : IsNorm N)
+    (hM : IsNorm M) :
+    ∃ c > 0, ∃ C > 0, ∀ x, c * N x ≤ M x ∧ M x ≤ C * N x
+```
+
+Овде је `X` било који метрички простор из §1.А (`IntroMetric.metric_iff`), `T^[n] x₀` је $n$-та итерација, а `EuclideanSpace ℝ (Fin n)` и `Fin n → ℝ` су $\mathbb{R}^n$ са еуклидском нормом и без ње. Банахова теорема, грешка Пикарових итерација и еквивалентност норми доказане су као у тексту; Хајне–Борелова и Рисова теорема преузете су из Mathlib-а.
+
+Lean не проверава две слике, ни то да три цела броја из §4.Б непрекидно зависе од криве, односно површи; то се наводи из тамо поменутих лекција.
+
+## 📊 8. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Метрика | $d(x, z) \le d(x, y) + d(y, z)$ | једно растојање за тачке и за функције |
+| Непрекидност | $V$ отворен $\Rightarrow f^{-1}(V)$ отворен | растојање није потребно |
+| Комплетност | $d(x_m, x_n) \to 0 \Rightarrow x_n \to p \in X$ | ниједна тачка не недостаје |
+| Банахова теорема | $d(x_n, p) \le \frac{q^n}{1 - q}\,d(x_0, x_1)$ | једна непокретна тачка, налази се итерацијом |
+| Интегрална једначина | $y = y_0 + \int_{x_0}^xf(t, y)\,dt$ | диференцијална једначина као непокретна тачка |
+| Липшицов услов | ${\lVert f(x, y) - f(x, z)\rVert} \le L\,{\lVert y - z\rVert}$ | држи решења раздвојена |
+| Пикарове итерације | ${\lVert u_n - y\rVert} \le \frac{(L{\lvert x - x_0\rvert})^n}{n!}\,b$ | за $y' = y$ то је ред за $e^x$ |
+| Компактност | $x_{n_k} \to p \in K$ | довољно је коначно много скупова покривача |
+| Хајне–Борелова теорема | затворен и ограничен у $\mathbb{R}^n$ | не важи у $\ell^2$: ${\lVert e_m - e_n\rVert} = \sqrt2$ |
+| Повезаност | $N(A) \subseteq \mathbb{Z} \Rightarrow N$ константна | цео број не може да скочи |
+| Еквивалентне норме | $c\,N(x) \le M(x) \le C\,N(x)$ | у $\mathbb{R}^n$ норма мења само константе |
+
+## 🧪 9. Проверите разумевање
+
+* Које су тачке равни подједнако удаљене од $(0, 0)$ и од $(2, 2)$, за птицу и за такси? — *За птицу је то права $x + y = 2$, огледало које те две тачке преводи једну у другу. За такси је то део те праве између $(0, 2)$ и $(2, 0)$ и, што је изненађење, још две целе четвртине равни, једна за $x \le 0$, $y \ge 2$, друга за $x \ge 2$, $y \le 0$. Од $(-1, 3)$, на пример, оба пута имају дужину $4$* (`IntroMetric.ex_bisector`).
+* Итерирајте $T(x) = 1 + \frac1x$ полазећи од $x_0 = 2$. Који се бројеви појављују, шта им је гранична вредност и од ког $n$ надаље прво ограничење из §2.Б обећава грешку мању од $10^{-3}$? — *$T$ пресликава $\big[\frac32, 2\big]$ у себе, и тамо је ${\lvert Tx - Ty\rvert} = \frac{\lvert x - y\rvert}{xy} \le \frac49\,{\lvert x - y\rvert}$. Итерације $\frac32, \frac53, \frac85, \frac{13}{8}, \dots$ су количници суседних Фибоначијевих (Fibonacci) бројева. Гранична вредност задовољава $x^2 = x + 1$, па је то златни пресек $\frac{1 + \sqrt5}{2} = 1.6180$. Ограничење $\frac{(4/9)^n}{1 - 4/9}\cdot\frac12$ пада испод $10^{-3}$ код $n = 9$* (`IntroMetric.ex_golden`).
+* Осцилатор $y' = v$, $v' = -y$ почиње са $y(0) = 1$, $v(0) = 0$. Израчунајте прве четири Пикарове итерације за пар $(y, v)$. Које је решење? — *Од $(1, 0)$ добијају се $(1, -x)$, $\big(1 - \frac{x^2}{2}, -x\big)$, $\big(1 - \frac{x^2}{2}, -x + \frac{x^3}{6}\big)$ и $\big(1 - \frac{x^2}{2} + \frac{x^4}{24}, -x + \frac{x^3}{6}\big)$. То су почеци редова за решење $(\cos x, -\sin x)$. За сваки систем $y' = Ay$ итерације корак по корак сабирају ред за експонент матрице $A$* ([лекција](linear_systems_matrix_exponential.html), §1.А; `IntroMetric.ex_oscillator`).
+* Које од кривих $x^2 + xy + y^2 = 1$, $xy = 1$, $y = x^2$ су компактне? — *Све три су задате једначинама, па су затворене. Из идентитета $2(x^2 + xy + y^2) = x^2 + y^2 + (x + y)^2$ следи $x^2 + y^2 \le 2$ на првој кривој, елипси, па је она компактна. Хипербола садржи тачке $\big(n, \frac1n\big)$, а парабола тачке $(n, n^2)$, па оне нису ограничене* (`IntroMetric.ex_conics`).
+* Постоји ли непрекидна реална функција на равни која у сваке две различите тачке има различите вредности? — *Не. Претпоставимо да је $f$ таква, нека је $f(a) < f(b)$ и нека је $m$ на средини између те две вредности. Раван је повезана, па је $f(p) = m$ за неко $p$. Раван без $p$ је и даље повезана и садржи $a$ и $b$, па $f$ тамо још једном узима вредност $m$* (`IntroMetric.ex_plane_to_line`).
+* Мерите растојања на правој са $d(x, y) = \lvert\arctan x - \arctan y\rvert$. Који су скупови сада отворени и да ли је простор комплетан? — *Отворени су исти скупови као и пре, јер су $\arctan$ и његов инверз непрекидни. Али $1, 2, 3, \dots$ је сада Кошијев низ, јер $\arctan n \to \frac\pi2$, а граничну вредност нема. Зато простор није комплетан: комплетност је својство растојања, а не отворених скупова* (`IntroMetric.ex_arctan`).
+
+> 🔷 **У Lean-у**: Банахова теорема је [`ContractingWith.fixedPoint`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/MetricSpace/Contracting.html#ContractingWith.fixedPoint), претпоставке Пикар–Линделефове теореме су [`IsPicardLindelof`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/ODE/PicardLindelof.html#IsPicardLindelof), Хајне–Борелова теорема је [`Metric.isCompact_iff_isClosed_bounded`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/MetricSpace/Bounded.html#Metric.isCompact_iff_isClosed_bounded), а Рисова [`FiniteDimensional.of_isCompact_closedBall`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Normed/Module/FiniteDimension.html#FiniteDimensional.of_isCompact_closedBall). Још није у Mathlib-у: решење на целом интервалу када је исто $L$ добро за свако $y$, константе између две норме и то да дуж није квадрат; наша датотека доказује сва три тврђења. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Лепљење и класификација површи](topological_gluing.html) (простори без растојања) · [Фрактали и димензија](fractals.html) (контракције скупова) · [Равне криве и број намотаја](dg_plane_curves.html) (тангентни број намотаја) · [Линеарни системи и експонент матрице](linear_systems_matrix_exponential.html) (једначина $y' = Ay$) · [Љапуновљева стабилност](lyapunov_stability.html) (минимум на сфери) · [Мапирање сфере и S2](mapping_sphere_s2.html) (дуж која испуњава квадрат)
+
+> 📚 **Извори**: Adnađević, Kadelburg, *Matematička analiza II*, Matematički fakultet, Beograd 2008
+</script>
+
+</body>
+</html>
