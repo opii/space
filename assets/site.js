@@ -80,6 +80,9 @@
         { file: 'real_numbers_limits_continuity.html', chapter: 'analysis-one', emoji: '🐢', hue: 120,
           en: 'Real Numbers, Limits and Continuity', sr: 'Реални бројеви, лимеси и непрекидност',
           keys: { en: 'least upper bound, supremum · completeness of the real numbers · limit of a sequence · Cauchy sequence · nested intervals · Bolzano–Weierstrass theorem · arithmetic and geometric mean · number e · Heron\'s iteration, square root · continuity, epsilon and delta · sin x / x · symbols o and O · intermediate value theorem, bisection · uniform continuity', sr: 'супремум, горње ограничење · потпуност скупа реалних бројева · гранична вредност низа, лимес · Кошијев низ · угњеждени интервали · Болцано–Вајерштрасова теорема · аритметичка и геометријска средина · број e · Херонова итерација, квадратни корен · непрекидност, епсилон и делта · sin x / x · симболи o и O · теорема о међувредности, бисекција · равномерна непрекидност' } },
+        { file: 'derivative_taylor_kinematics.html', chapter: 'analysis-one', emoji: '🚀', hue: 10,
+          en: 'The Derivative, Taylor\'s Formula and Kinematics', sr: 'Извод, Тејлорова формула и кинематика',
+          keys: { en: 'derivative · tangent line · chain rule · table of derivatives · mean value theorem · Rolle and Lagrange · L\'Hôpital\'s rule · Taylor\'s formula · convex function · maximum and minimum · velocity and acceleration · projectile · Kepler\'s second law · osculating circle', sr: 'извод · тангента · извод сложене функције · таблица извода · теорема о средњој вредности · Рол и Лагранж · Лопиталово правило · Тејлорова формула · конвексна функција · максимум и минимум · брзина и убрзање · коси хитац · други Кеплеров закон · оскулаторна кружница' } },
         // foundations
         { file: 'ehg_map.html', chapter: 'foundations', emoji: '🏛️', hue: 215,
           en: 'Map of the Foundations (Lučić)', sr: 'Мапа заснивања (Лучић)',

@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Derivative, Taylor's Formula and Kinematics — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="derivative_taylor_kinematics.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🚀 The Derivative, Taylor's Formula and Kinematics
+
+> 🧭 **[Analysis 1: Functions of One Variable](index.html#ch-analysis-one)** — a curve seen up close: first a straight line, then a circle. Start at the [map of the course](intro_map.html).
+
+A derivative is a velocity: it says how a thing changes at one moment. After this lesson you can differentiate the formulas of the book, compute $\sin 0.1$ with a proved bound for the error, tell a minimum from a place where a function only pauses, and split the acceleration of a car into what the pedals do and what the steering wheel does. The lesson ends at the curvature, where the chapter on curves begins.
+
+## 🧰 0. Math You Will Meet Here
+
+* **Limits and continuity**: the symbols $o$ and $O$, the intermediate value theorem, and Weierstrass's theorem on the largest and the smallest value ([lesson](real_numbers_limits_continuity.html), §4 and §5).
+* **Vectors**: length, scalar product and vector product, the parts of a vector along two perpendicular directions ([lesson](vectors_lines_planes.html)).
+* **Two maps of the plane**: the mirror in the line $y = x$, which exchanges the coordinates, and the quarter turn to the left $J(x, y) = (-y, x)$ ([lesson](affine_maps_mirrors_shears.html)).
+* **From school**: the formulas for $\sin(x + y)$ and $\cos(x + y)$, and $\ln x$ as the inverse function of $e^x$.
+
+---
+
+## 🔍 1. The Derivative
+
+### A. The Best Straight Line
+
+Let $f$ be defined on an open interval around $x$. The number $f'(x)$ is the **derivative** of $f$ at $x$ if
+
+$$f(x + h) = f(x) + f'(x)\,h + o(h) \quad\Longleftrightarrow\quad f'(x) = \lim_{h \to 0}\frac{f(x + h) - f(x)}{h}$$
+
+The two forms say the same (`IntroDerivative.derivative_definition`). The right one computes the number. The left one says what it is good for: near $x$ the function is a polynomial of the first degree, up to an error that is small even in comparison with $h$. The graph of this polynomial is the **tangent**. Every other line through the point misses the graph by more, for all small $h \neq 0$ (`IntroDerivative.best_line`). The values of $f$ may also be vectors; then $f'(x)$ is a vector. If the variable is the time, the derivative is the **velocity** and is written with a dot, $\dot s(t)$. In several variables, where one cannot divide by $h$, only the left form survives.
+
+> 💡 **Intuition**: put the graph under a microscope. The stronger you magnify, the straighter it looks, and the derivative is the slope that remains.
+
+> 💡 **Worked example**: a stone falls by $s(t) = \frac g2t^2$ with $g = 9.81$ m/s². Since $s(t + h) = s(t) + gt\,h + \frac g2h^2$, its velocity is $gt$, after two seconds $19.62$ m/s. **Sanity check**: its mean velocity over the next $0.1$ s is $20.11$ m/s, and over the next $0.01$ s it is $19.67$ m/s (`IntroDerivative.falling_stone`).
+
+The trace of a matrix was a derivative of this kind, the speed at which a flow changes the volume ([lesson](matrices_linear_maps_determinant.html), §4.F).
+
+In the left form let $h \to 0$: then $f(x + h) \to f(x)$. So a function with a derivative at $x$ is continuous at $x$ (`IntroDerivative.differentiable_continuous`). The converse fails. The function $\lvert x\rvert$ is continuous, but at $0$ its quotients are $1$ on the right and $-1$ on the left (`IntroDerivative.abs_corner`): no magnification straightens a corner.
+
+### B. The Rules
+
+**Theorem.** If $f$ and $g$ have derivatives at $x$, then (`IntroDerivative.linear_rule`, `IntroDerivative.product_rule`, `IntroDerivative.quotient_rule`)
+
+$$(af + bg)' = af' + bg', \qquad (fg)' = f'g + fg', \qquad \Big(\frac fg\Big)' = \frac{f'g - fg'}{g^2}$$
+
+the last one where $g(x) \neq 0$. If $f$ has a derivative at $x$ and $g$ has one at $f(x)$, then (`IntroDerivative.chain_rule`)
+
+$$(g \circ f)'(x) = g'(f(x))\,f'(x)$$
+
+*Proof of the product rule*: multiply the two expansions. The terms with $h$ are $(f'g + fg')\,h$; the rest, $f'g'h^2$ and the products with an $o(h)$, is $o(h)$. ∎
+
+*Proof of the chain rule*: a step $h$ moves $f$ by $k = f'(x)\,h + o(h)$, and a step $k$ moves $g$ by $g'(f(x))\,k + o(k)$. Since $k = O(h)$, the term $o(k)$ is $o(h)$, and what remains is $g'(f(x))\,f'(x)\,h + o(h)$. ∎
+
+The popular proof writes $\frac{\Delta g}{h} = \frac{\Delta g}{\Delta f}\cdot\frac{\Delta f}{h}$ and breaks down where $\Delta f = 0$. The proof above divides by nothing.
+
+> 💡 **Intuition**: rates multiply. A car that burns $0.06$ litres per kilometre and drives $100$ kilometres per hour burns $6$ litres per hour.
+
+**The inverse function.** Let $f$ be continuous and one-to-one on an open interval around $x$, with the inverse $g$, and let $f'(x) \neq 0$. Then (`IntroDerivative.inverse_rule`)
+
+$$g'(f(x)) = \frac{1}{f'(x)}$$
+
+The graph of $g$ is the image of the graph of $f$ in the mirror $y = x$, and the mirror takes the direction $(1, m)$ to $(m, 1)$, which has the slope $\frac1m$ (`IntroDerivative.mirror_slope`). Where $f'(x) = 0$, the horizontal tangent becomes a vertical one, and $g$ has no derivative (`IntroDerivative.inverse_vertical`). This happens to $\sqrt[3]x$ at $0$ (`IntroDerivative.cube_root_vertical`).
+
+### C. The Table
+
+Two limits are enough for the whole table (`IntroDerivative.two_limits`):
+
+$$\lim_{h \to 0}\frac{\sin h}{h} = 1, \qquad \lim_{h \to 0}\frac{e^h - 1}{h} = 1$$
+
+The first one came from comparing areas ([lesson](real_numbers_limits_continuity.html), §4.B). The second one comes from the inequality $1 + h \le e^h$, used for $h$ and for $-h$: it gives $h \le e^h - 1 \le \frac{h}{1 - h}$ for $h < 1$ (`IntroDerivative.exp_first_order`). With $e^{x + h} = e^xe^h$, with $\sin(x + h) = \sin x\cos h + \cos x\sin h$ and with $0 \le 1 - \cos h \le \frac{h^2}{2}$ (`IntroDerivative.cos_first_order`) we get the derivatives of $e^x$ and $\sin x$ at every point, and with the rules of §1.B all the others (`IntroDerivative.table`, `IntroDerivative.table_hyperbolic`):
+
+| $f$ | $f'$ | $f$ | $f'$ |
+| :--- | :--- | :--- | :--- |
+| $x^\alpha$ | $\alpha x^{\alpha - 1}$ | $\sinh x$ | $\cosh x$ |
+| $e^x$ | $e^x$ | $\cosh x$ | $\sinh x$ |
+| $a^x$ | $a^x\ln a$ | $\tanh x$ | $1/\cosh^2x$ |
+| $\ln x$ | $1/x$ | $\arcsin x$ | $1/\sqrt{1 - x^2}$ |
+| $\sin x$ | $\cos x$ | $\arctan x$ | $1/(1 + x^2)$ |
+| $\cos x$ | $-\sin x$ | $\operatorname{arsinh}x$ | $1/\sqrt{1 + x^2}$ |
+| $\tan x$ | $1/\cos^2x$ | $\operatorname{artanh}x$ | $1/(1 - x^2)$ |
+
+Each entry holds where both sides are defined. A power with a real exponent needs $x > 0$, and $x^n$ with a natural $n$ allows every $x$. For example, $y = \tan x$ has the derivative $\frac{1}{\cos^2x} = 1 + y^2$, so the inverse function $\arctan y$ has the derivative $\frac{1}{1 + y^2}$.
+
+## 🛣️ 2. From One Point to an Interval
+
+### A. Four Theorems, One Picture
+
+Let $f$ and $g$ be continuous on $[a, b]$, with derivatives on $(a, b)$.
+
+* **Fermat.** If $f$ has a largest or a smallest value at an interior point $c$ and a derivative there, then $f'(c) = 0$ (`IntroDerivative.fermat`). Otherwise $f(c + h) - f(c) = f'(c)\,h + o(h)$ would change its sign with $h$. At an end this is false: on $[0, 1]$ the function $x$ is largest at $1$, with the derivative $1$ (`IntroDerivative.fermat_interior`).
+* **Rolle.** If $f(a) = f(b)$, then $f'(c) = 0$ for some $c$ in $(a, b)$ (`IntroDerivative.rolle`). By Weierstrass $f$ has a largest and a smallest value. If one of them is taken inside, use Fermat; if not, $f$ is constant. One corner can spoil it, as $\lvert x\rvert$ on $[-1, 1]$ shows (`IntroDerivative.rolle_needs_derivative`).
+* **Cauchy.** The point $(f(t), g(t))$ moves in the plane from $A$ to $B$. At some moment its velocity is parallel to the chord $AB$, or zero (`IntroDerivative.cauchy`). This is Rolle's theorem for the determinant of the vector $AB$ and the vector from $A$ to the moving point. Up to a constant factor it is the distance from the line $AB$, with a sign, and it is zero at both ends.
+* **Lagrange.** For $g(t) = t$ the point runs along the graph of $f$, drawn with the axes exchanged. So somewhere the tangent is parallel to the chord (`IntroDerivative.lagrange`).
+
+In formulas, for some $c$ in $(a, b)$:
+
+$$\begin{vmatrix} f(b) - f(a) & f'(c) \\ g(b) - g(a) & g'(c) \end{vmatrix} = 0, \qquad f(b) - f(a) = f'(c)\,(b - a)$$
+
+> 💡 **Worked example**: two cameras stand $12$ km apart, and a car needs $6$ minutes from one to the other. Its mean velocity is $120$ km/h, so at some moment its velocity was exactly $120$ km/h (`IntroDerivative.road_example`). **Sanity check**: with less than $120$ km/h all the way it would have made less than $12$ km in $0.1$ h.
+
+> ⚠️ **Common confusion**: for vectors Lagrange's equation is false. After one lap on a circle the displacement is zero, but the velocity never was (`IntroDerivative.no_vector_mean_value`). Lagrange's theorem for the component of the motion along the displacement leaves an inequality (`IntroDerivative.displacement_bound`): for some $c$ in $(a, b)$
+>
+> $$\lVert r(b) - r(a)\rVert \ \le\ (b - a)\,\lVert\dot r(c)\rVert$$
+
+### B. The Sign of the Derivative
+
+On an interval $f(y) - f(x) = f'(c)\,(y - x)$ with some $c$ between $x$ and $y$. So the sign of $f'$ says how $f$ runs.
+
+* If $f' = 0$ everywhere, $f$ is constant. By the last inequality this is true for vectors too (`IntroDerivative.constant_of_zero`). So two functions with the same derivative differ by a constant (`IntroDerivative.same_derivative`).
+* $f' \ge 0$ everywhere exactly when $f$ does not decrease. If $f' > 0$ everywhere, $f$ increases strictly (`IntroDerivative.increasing`). The converse of the last sentence is false: $x^3$ increases strictly and has the derivative $0$ at $0$ (`IntroDerivative.cube_increasing`).
+
+The interval matters: $\frac{x}{\lvert x\rvert}$ has the derivative $0$ at every $x \neq 0$ and takes the two values $1$ and $-1$ (`IntroDerivative.interval_needed`).
+
+> 💡 **Intuition**: this is how one proves a conservation law. Differentiate the energy along the motion and find zero. Where such laws come from is told by [RP](qm_math_toolbox.html#rp-noether-momentum).
+
+### C. L'Hôpital's Rule
+
+**Theorem.** Let $x$ tend to $a$, from both sides or from one, or to $\pm\infty$. Near the limit point let $f$ and $g$ have derivatives, with $g' \neq 0$. If $f$ and $g$ both tend to $0$, or if $\lvert g\rvert \to \infty$, then (`IntroDerivative.lhopital`, `IntroDerivative.lhopital_infinite`)
+
+$$\lim\frac{f'(x)}{g'(x)} = L \quad\Longrightarrow\quad \lim\frac{f(x)}{g(x)} = L$$
+
+Here $L$ is a number; in the first case it may also be $\pm\infty$.
+
+*Proof.* In the first case, for $x \to a$, put $f(a) = g(a) = 0$. Then $g(x) \neq 0$ by Rolle's theorem, and by Cauchy's theorem $\frac{f(x)}{g(x)} = \frac{f'(c)}{g'(c)}$ with $c$ between $a$ and $x$. So $c$ tends to $a$ together with $x$. In the second case use Cauchy's theorem between $x$ and a fixed $x_0$ near the limit point: $\frac{f(x)}{g(x)} = q + \frac{f(x_0) - q\,g(x_0)}{g(x)}$, where $q$ is a value of $\frac{f'}{g'}$ close to $L$, and the last fraction tends to $0$. ∎
+
+For $\frac{1 - \cos x}{x^2}$ at $0$ the quotient of the derivatives is $\frac{\sin x}{2x} \to \frac12$, the value known from [lesson](real_numbers_limits_continuity.html), §4.B (`IntroDerivative.lhopital_example`). And for every $\alpha > 0$, as $x \to \infty$ (`IntroDerivative.growth`),
+
+$$\frac{\ln x}{x^\alpha} \to 0, \qquad \frac{x^\alpha}{e^x} \to 0$$
+
+The first is the rule, with $\frac{1}{\alpha x^\alpha}$ as the quotient of the derivatives. The second is the first in disguise: with $u = e^x$ it reads $\big(\frac{\ln u}{u^{1/\alpha}}\big)^\alpha \to 0$. Every power beats the logarithm, and the exponential function beats every power.
+
+> ⚠️ **Common confusion**: check the form first. At $0$ the quotient $\frac{\cos x}{1 + x}$ tends to $1$, the quotient of the derivatives to $0$ (`IntroDerivative.lhopital_form`). And the rule works in one direction only: $\frac{x^2\sin(1/x)}{x}$ tends to $0$ at $0$, although the quotient of the derivatives has no limit (`IntroDerivative.lhopital_no_converse`).
+
+## 🔬 3. Taylor's Formula
+
+### A. The Polynomial and Its Error
+
+The tangent uses one derivative. With $n$ of them a polynomial comes much closer.
+
+**Theorem (Peano's remainder).** If $f$, with numbers or vectors as values, has derivatives up to the order $n \ge 1$ at $a$, then (`IntroDerivative.taylor_peano`)
+
+$$f(a + h) = \sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}\,h^k + o(h^n)$$
+
+The sum is the **Taylor polynomial**, where $f^{(0)}$ means $f$. It has the same value and the same first $n$ derivatives at $a$ as $f$ (`IntroDerivative.taylor_polynomial`).
+
+*Proof by induction.* For $n = 1$ the formula is the definition of the derivative. For larger $n$ the derivative of the error is the error of $f'$ in the degree $n - 1$, so it is $o(h^{n-1})$. The error is zero at $h = 0$. By Lagrange's theorem, or by the inequality of §2.A for vectors, it is at most $\lvert h\rvert$ times as large as its derivative at some point between $0$ and $h$. So it is $o(h^n)$. ∎
+
+No other polynomial of degree at most $n$ has an error $o(h^n)$ (`IntroDerivative.expansion_unique`). So the expansion of such a function may be found in any way, by multiplying known ones or by inserting one into another. The polynomial is always Taylor's.
+
+**Theorem (Lagrange's remainder).** Let $f, f', \dots, f^{(n)}$ be continuous on the closed interval between $a$ and $x$, and let $f^{(n+1)}$ exist inside it. Then for some $c$ strictly between $a$ and $x$ (`IntroDerivative.taylor_lagrange`)
+
+$$f(x) = \sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}\,(x - a)^k + \frac{f^{(n+1)}(c)}{(n + 1)!}\,(x - a)^{n+1}$$
+
+For $n = 0$ this is Lagrange's mean value theorem. *Proof*: add a term $K\,(t - a)^{n+1}$ to the polynomial and choose $K$ so that the error is zero also at $t = x$. At $a$ the error is zero together with its first $n$ derivatives. So **Rolle's theorem, used $n + 1$ times**, finds a point $c$ where the derivative of the order $n + 1$ is zero: $f^{(n+1)}(c) = (n + 1)!\,K$. ∎
+
+> 💡 **Intuition**: Peano says how fast the error shrinks, Lagrange says how large it is. The first is for limits, the second for numbers.
+
+### B. Five Expansions
+
+For $h \to 0$ and every $n \ge 1$ (`IntroDerivative.expand_exp`, `IntroDerivative.expand_sin`, `IntroDerivative.expand_cos`, `IntroDerivative.expand_log`, `IntroDerivative.expand_power`):
+
+$$\begin{aligned} e^h &= 1 + h + \frac{h^2}{2!} + \dots + \frac{h^n}{n!} + o(h^n) \\[8pt] \sin h &= h - \frac{h^3}{3!} + \frac{h^5}{5!} - \dots + (-1)^n\frac{h^{2n+1}}{(2n + 1)!} + o(h^{2n+2}) \\[8pt] \cos h &= 1 - \frac{h^2}{2!} + \frac{h^4}{4!} - \dots + (-1)^n\frac{h^{2n}}{(2n)!} + o(h^{2n+1}) \\[8pt] \ln(1 + h) &= h - \frac{h^2}{2} + \frac{h^3}{3} - \dots + (-1)^{n-1}\frac{h^n}{n} + o(h^n) \\[8pt] (1 + h)^\alpha &= 1 + \alpha h + \binom\alpha2h^2 + \dots + \binom\alpha nh^n + o(h^n) \end{aligned}$$
+
+with $\binom\alpha n = \frac{\alpha(\alpha - 1)\cdots(\alpha - n + 1)}{n!}$ for every real $\alpha$. Differentiating the sine is a quarter turn, $\sin'x = \sin\big(x + \frac\pi2\big)$, so its derivatives repeat after four steps (`IntroDerivative.sin_quarter_turn`).
+
+> 💡 **Worked example**: two terms give $\sin 0.1 \approx 0.1 - \frac{0.001}{6} = 0.0998333$. How good is this? The coefficient of $h^4$ is zero, so Lagrange's remainder is the term of the order five, and no derivative of the sine exceeds $1$ in absolute value. For every $x$ (`IntroDerivative.sin_bound`)
+>
+> $$\Big\lvert\sin x - \Big(x - \frac{x^3}{6}\Big)\Big\rvert \ \le\ \frac{\lvert x\rvert^5}{120}$$
+>
+> For $x = 0.1$ the error is below $8.4\cdot10^{-8}$ (`IntroDerivative.sin_tenth`). **Sanity check**: a calculator shows $0.0998334166$, which differs by $8.33\cdot10^{-8}$.
+
+At $10^\circ$ the sine is smaller than the angle by half a per cent (`IntroDerivative.small_angle`). So for a pendulum that swings a little one may write $\theta$ for $\sin\theta$.
+
+> 💡 **Worked example**: a body with the speed $v = \beta c$ has the energy $mc^2/\sqrt{1 - \beta^2}$. The last expansion with $\alpha = -\frac12$ and $h = -\beta^2$ gives (`IntroDerivative.gamma_expansion`)
+>
+> $$\frac{1}{\sqrt{1 - \beta^2}} = 1 + \frac{\beta^2}{2} + \frac{3\beta^4}{8} + o(\beta^4)$$
+>
+> Times $mc^2$ these are the energy at rest, Newton's $\frac12mv^2$, and the first correction to it. At a tenth of the speed of light the correction is $0.75$ per cent of Newton's term. **Sanity check**: there the three terms give $1.0050375$, and the exact value is $1.0050378$.
+
+### C. Convexity
+
+A function on an interval is **convex** if every chord lies on or above its graph. If $f$ has a second derivative on an open interval, four statements say the same (`IntroDerivative.convexity`): $f$ is convex; $f'$ does not decrease; $f'' \ge 0$; the graph lies on or above each of its tangents, that is, for all $x$ and $y$ of the interval
+
+$$f(y) \ \ge\ f(x) + f'(x)\,(y - x)$$
+
+If $f'' > 0$ everywhere, the graph meets each tangent at one point only (`IntroDerivative.strict_convexity`). For example $e^x > 1 + x$ for $x \neq 0$ (`IntroDerivative.exp_above_tangent`). From this inequality it follows in one line that the geometric mean is at most the arithmetic one ([lesson](real_numbers_limits_continuity.html), §3.B).
+
+> 💡 **Intuition**: a convex graph can be given by its points or by its tangents. The second way is Legendre's transformation, which leads from velocities to momenta ([lesson](hamiltonian_quantum_transition.html), §1.A).
+
+### D. Extrema
+
+By Fermat's theorem an extremum inside the interval needs $f'(a) = 0$. Then the first derivative that is not zero decides.
+
+**Theorem.** Let $f'(a) = \dots = f^{(n-1)}(a) = 0$ and $f^{(n)}(a) \neq 0$. If $n$ is even, $f$ has at $a$ a strict local minimum for $f^{(n)}(a) > 0$ and a strict local maximum for $f^{(n)}(a) < 0$. If $n$ is odd, there is no extremum at $a$ (`IntroDerivative.first_nonzero_derivative`). The reason is Taylor's formula:
+
+$$f(a + h) - f(a) = h^n\,\Big(\frac{f^{(n)}(a)}{n!} + o(1)\Big)$$
+
+For small $h$ the bracket has the sign of $f^{(n)}(a)$, and $h^n$ changes its sign with $h$ exactly when $n$ is odd. For $n = 2$ this is the usual test. So $x^4$ has a minimum at $0$, and $x^3$ only pauses there (`IntroDerivative.fourth_power`).
+
+One minimum is invisible to all derivatives (`IntroDerivative.flat_function`):
+
+$$f(x) = e^{-1/x^2} \quad (x \neq 0), \qquad f(0) = 0$$
+
+This function has derivatives of every order, and at $0$ they are all zero, although $f(x) > 0$ for $x \neq 0$. All its Taylor polynomials at $0$ are zero. Taylor's formula speaks about small $h$, not about the whole function; when the polynomials do give the function back is a question for the lesson on series.
+
+## 🛰️ 4. Kinematics
+
+### A. Velocity and Acceleration
+
+A **motion** is a function $r(t)$ whose values are points of the plane or of space. Its velocity is $\dot r$, its **acceleration** $\ddot r$, and its speed $v = \lVert\dot r\rVert$. Vectors are differentiated component by component (`IntroDerivative.velocity_components`), and both products of vectors obey the product rule (`IntroDerivative.dot_rule`, `IntroDerivative.cross_rule`):
+
+$$\frac{d}{dt}\langle u, w\rangle = \langle\dot u, w\rangle + \langle u, \dot w\rangle, \qquad \frac{d}{dt}(u \times w) = \dot u \times w + u \times \dot w$$
+
+Taylor's formula of the second order is (`IntroDerivative.second_order_motion`)
+
+$$r(t + h) = r(t) + h\,\dot r(t) + \frac{h^2}{2}\,\ddot r(t) + o(h^2)$$
+
+If the acceleration is constant, the formula without the last term is exact for every $h$ (`IntroDerivative.constant_acceleration`).
+
+### B. The Projectile
+
+A stone leaves the origin with the speed $v_0$ at the angle $\alpha$ above the horizontal, $0 < \alpha < \frac\pi2$, and from then on has the constant acceleration $(0, -g)$. So $r(t) = \big(v_0t\cos\alpha,\ v_0t\sin\alpha - \frac g2t^2\big)$. Eliminate $t$: the path is a parabola. Its greatest height $H$ and its range $R$ on level ground follow (`IntroDerivative.projectile`):
+
+$$\begin{gathered} y = x\tan\alpha - \frac{g\,x^2}{2v_0^2\cos^2\alpha}, \\[6pt] H = \frac{v_0^2\sin^2\alpha}{2g}, \qquad R = \frac{v_0^2\sin2\alpha}{g} \end{gathered}$$
+
+The energy of one kilogram, $\frac12v^2 + gy$, is constant, because its derivative is $\langle\dot r, \ddot r\rangle + g\dot y = 0$ (`IntroDerivative.projectile`).
+
+> 💡 **Worked example**: for $v_0 = 20$ m/s, $\alpha = 45^\circ$ and $g = 9.81$ m/s² the range is $40.77$ m, the height $10.19$ m, and the flight takes $2.88$ s (`IntroDerivative.projectile_numbers`). **Sanity check**: at the top $v^2$ has fallen from $400$ to $200$, so $\frac12v^2$ has fallen by $100$ J per kilogram, and $gH = 100$ as well.
+
+The derivative of $R$ with respect to $\alpha$ is $\frac{2v_0^2\cos2\alpha}{g}$. It is zero only at $45^\circ$, the angle that throws farthest (`IntroDerivative.best_angle`).
+
+### C. Motion on a Circle
+
+For $r(t) = R\,(\cos\omega t, \sin\omega t)$ two derivatives give (`IntroDerivative.circle_motion`)
+
+$$\ddot r = -\omega^2\,r, \qquad \lVert\ddot r\rVert = \omega^2R = \frac{v^2}{R}$$
+
+The speed is constant, and still there is an acceleration, towards the centre: the velocity turns.
+
+> 💡 **Worked example**: the Moon goes around the Earth in $27.32$ days at the mean distance $384\,400$ km. On a circle this makes $\omega^2R = 0.00272$ m/s². A stone falls with $9.81$ m/s², $3602$ times more. The stone is one radius of the Earth, $6371$ km, away from the centre, and for the Moon the square of the distance in radii is $\big(\frac{384\,400}{6371}\big)^2 = 3640$ (`IntroDerivative.moon_test`). **Sanity check**: the two numbers agree to one per cent, as they should if one force, falling with the square of the distance, moves both the stone and the Moon. Newton made this comparison in the *Principia*, Book III, Proposition 4.
+
+On the circle $r$ is perpendicular to $\dot r$. This is a law: since $\frac{d}{dt}\lVert u\rVert^2 = 2\langle u, \dot u\rangle$, a vector $u(t)$ has constant length exactly when it is perpendicular to its derivative at every moment (`IntroDerivative.constant_length`). In the plane a unit vector is $u = (\cos\alpha, \sin\alpha)$, and the chain rule gives (`IntroDerivative.turning_unit_vector`)
+
+$$\dot u = \dot\alpha\,(-\sin\alpha, \cos\alpha) = \dot\alpha\,Ju$$
+
+> 💡 **Intuition**: a vector of constant length can only turn. The moving frames of the book stand on this line.
+
+### D. Equal Areas
+
+Let the acceleration always point along $r$, towards the centre or away from it. Then
+
+$$\frac{d}{dt}(r \times \dot r) = \dot r \times \dot r + r \times \ddot r = 0$$
+
+and by §2.B the vector $r \times \dot r$ is constant (`IntroDerivative.equal_areas`). If it is not zero, the motion stays in the plane through the centre perpendicular to it. Its length says how fast $r$ sweeps over this plane, because for $h > 0$ the triangle between $r(t)$ and $r(t + h)$ has the area $\frac h2\lVert r \times \dot r\rVert + o(h)$. So in equal times $r$ sweeps equal areas. This is Kepler's second law, and it holds for every central force.
+
+## 🎡 5. Curvature: the Term of the Second Order
+
+### A. How a Path Leaves Its Tangent
+
+To the first order a path is its tangent. How it leaves the tangent is seen in the second order. Take a motion in the plane with $\dot r \neq 0$, its unit tangent $T = \dot r/v$ and the normal $N = JT$ on the left side (`IntroDerivative.tangent_normal`). From $r(t)$ to $r(t + h)$ one goes $\xi$ along $T$ and $\eta$ along $N$. By Taylor's formula $\xi = vh + o(h)$ and $\eta = \frac{h^2}{2}\langle\ddot r, N\rangle + o(h^2)$. So the following limit exists. It is the **curvature** (`IntroDerivative.curvature_as_limit`):
+
+$$\kappa = \lim_{h \to 0}\frac{2\eta}{\xi^2} = \frac{\langle\ddot r, N\rangle}{v^2} = \frac{\det(\dot r, \ddot r)}{v^3}$$
+
+> 📌 **Parameter Index**: $v = \lVert\dot r\rVert$ is the speed; $T$ is the unit tangent, and $N$ is $T$ turned by $90^\circ$ to the left; $\xi$ and $\eta$ are the components of $r(t + h) - r(t)$ along them; $\kappa > 0$ if the path turns left, $\kappa < 0$ if it turns right; the unit of $\kappa$ is one over metre.
+
+The curvature belongs to the path and not to the timetable: another clock gives the same value, and running backwards changes only the sign (`IntroDerivative.curvature_parameter`). A graph is the path $(x, f(x))$, so (`IntroDerivative.curvature_graph`)
+
+$$\kappa = \frac{f''}{(1 + f'^2)^{3/2}}$$
+
+**Theorem (the osculating circle).** Let $\kappa \neq 0$ at the moment $t$. There is exactly one point $C$ whose distance from the moving point is constant to the second order (`IntroDerivative.osculating_circle`):
+
+$$\lVert r(t + h) - C\rVert^2 = \lVert r(t) - C\rVert^2 + o(h^2) \quad\Longleftrightarrow\quad C = r + \frac1\kappa\,N$$
+
+*Proof*: by §3.A the first two derivatives of $\lVert r - C\rVert^2$ must be zero. The first is $2\langle r - C, \dot r\rangle$, so $C$ lies on the normal, $C = r + \varrho N$. The second is $2v^2 + 2\langle r - C, \ddot r\rangle = 2v^2(1 - \varrho\kappa)$, so $\varrho = \frac1\kappa$. ∎
+
+The circle around $C$ through $r(t)$ is the **osculating circle**, with the radius $\frac{1}{\lvert\kappa\rvert}$. For $\kappa = 0$ the second derivative is $2v^2 \neq 0$, so there is no such point (`IntroDerivative.no_osculating_circle`), and the tangent takes the place of the circle.
+
+> 💡 **Intuition**: hold the steering wheel still from this moment on. The car goes on along the osculating circle.
+
+> 💡 **Worked example**: the parabola $y = x^2$ has $\kappa = \frac{2}{(1 + 4x^2)^{3/2}}$ and the centres $C = \big({-4x^3}, 3x^2 + \frac12\big)$ (`IntroDerivative.parabola_circles`). The radius is $\frac12$ at the vertex and $5.59$ at $x = 1$ (`IntroDerivative.parabola_radii`). **Sanity check**: for $x = 1$ the centre is $(-4, 3.5)$, and its distance from the point $(1, 1)$ is $\sqrt{25 + 6.25} = 5.59$.
+
+The figure shows three osculating circles, at $x = 0, \frac12, 1$, and, dashed, the curve on which the centres lie.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">Osculating circles of the parabola y = x<tspan dy="-6.3" font-size="10.8">2</tspan><tspan dy="6.3"></tspan></text>
+  <path d="M 24.40 285.00 L 341.80 285.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 236.00 305.70 L 236.00 59.60" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 135.95 67.39 L 137.10 72.37 L 138.25 77.28 L 139.40 82.14 L 140.55 86.94 L 141.70 91.69 L 142.85 96.37 L 144.00 101.00 L 145.15 105.57 L 146.30 110.09 L 147.45 114.54 L 148.60 118.94 L 149.75 123.28 L 150.90 127.56 L 152.05 131.79 L 153.20 135.96 L 154.35 140.07 L 155.50 144.12 L 156.65 148.12 L 157.80 152.06 L 158.95 155.94 L 160.10 159.77 L 161.25 163.53 L 162.40 167.24 L 163.55 170.89 L 164.70 174.48 L 165.85 178.02 L 167.00 181.50 L 168.15 184.92 L 169.30 188.28 L 170.45 191.59 L 171.60 194.84 L 172.75 198.03 L 173.90 201.16 L 175.05 204.24 L 176.20 207.26 L 177.35 210.22 L 178.50 213.12 L 179.65 215.97 L 180.80 218.76 L 181.95 221.49 L 183.10 224.17 L 184.25 226.78 L 185.40 229.34 L 186.55 231.84 L 187.70 234.28 L 188.85 236.67 L 190.00 239.00 L 191.15 241.27 L 192.30 243.49 L 193.45 245.64 L 194.60 247.74 L 195.75 249.78 L 196.90 251.76 L 198.05 253.69 L 199.20 255.56 L 200.35 257.37 L 201.50 259.12 L 202.65 260.82 L 203.80 262.46 L 204.95 264.04 L 206.10 265.56 L 207.25 267.03 L 208.40 268.44 L 209.55 269.79 L 210.70 271.08 L 211.85 272.32 L 213.00 273.50 L 214.15 274.62 L 215.30 275.69 L 216.45 276.69 L 217.60 277.64 L 218.75 278.53 L 219.90 279.37 L 221.05 280.14 L 222.20 280.86 L 223.35 281.52 L 224.50 282.12 L 225.65 282.67 L 226.80 283.16 L 227.95 283.59 L 229.10 283.96 L 230.25 284.28 L 231.40 284.54 L 232.55 284.74 L 233.70 284.88 L 234.85 284.97 L 236.00 285.00 L 237.15 284.97 L 238.30 284.88 L 239.45 284.74 L 240.60 284.54 L 241.75 284.28 L 242.90 283.96 L 244.05 283.59 L 245.20 283.16 L 246.35 282.67 L 247.50 282.12 L 248.65 281.52 L 249.80 280.86 L 250.95 280.14 L 252.10 279.37 L 253.25 278.53 L 254.40 277.64 L 255.55 276.69 L 256.70 275.69 L 257.85 274.62 L 259.00 273.50 L 260.15 272.32 L 261.30 271.08 L 262.45 269.79 L 263.60 268.44 L 264.75 267.03 L 265.90 265.56 L 267.05 264.04 L 268.20 262.46 L 269.35 260.82 L 270.50 259.12 L 271.65 257.37 L 272.80 255.56 L 273.95 253.69 L 275.10 251.76 L 276.25 249.78 L 277.40 247.74 L 278.55 245.64 L 279.70 243.49 L 280.85 241.27 L 282.00 239.00 L 283.15 236.67 L 284.30 234.28 L 285.45 231.84 L 286.60 229.34 L 287.75 226.78 L 288.90 224.17 L 290.05 221.49 L 291.20 218.76 L 292.35 215.97 L 293.50 213.12 L 294.65 210.22 L 295.80 207.26 L 296.95 204.24 L 298.10 201.16 L 299.25 198.03 L 300.40 194.84 L 301.55 191.59 L 302.70 188.28 L 303.85 184.92 L 305.00 181.50 L 306.15 178.02 L 307.30 174.48 L 308.45 170.89 L 309.60 167.24 L 310.75 163.53 L 311.90 159.77 L 313.05 155.94 L 314.20 152.06 L 315.35 148.12 L 316.50 144.12 L 317.65 140.07 L 318.80 135.96 L 319.95 131.79 L 321.10 127.56 L 322.25 123.28 L 323.40 118.94 L 324.55 114.54 L 325.70 110.09 L 326.85 105.57 L 328.00 101.00 L 329.15 96.37 L 330.30 91.69 L 331.45 86.94 L 332.60 82.14 L 333.75 77.28 L 334.90 72.37 L 336.05 67.39" fill="none" stroke="#e2e8f0" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M 236.00 262.00 L 236.00 261.91 L 235.98 261.65 L 235.92 261.22 L 235.82 260.62 L 235.64 259.84 L 235.38 258.89 L 235.01 257.77 L 234.53 256.48 L 233.90 255.01 L 233.12 253.38 L 232.17 251.56 L 231.03 249.58 L 229.68 247.42 L 228.11 245.09 L 226.30 242.59 L 224.22 239.92 L 221.88 237.07 L 219.23 234.06 L 216.28 230.86 L 213.00 227.50 L 209.37 223.96 L 205.39 220.25 L 201.02 216.37 L 196.26 212.32 L 191.08 208.09 L 185.47 203.69 L 179.41 199.12 L 172.89 194.38 L 165.88 189.46 L 158.38 184.38 L 150.35 179.11 L 141.79 173.68 L 132.68 168.07 L 123.00 162.30 L 112.73 156.34 L 101.86 150.22 L 90.37 143.92 L 78.24 137.46 L 65.46 130.81 L 52.00 124.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5 5"/>
+  <circle cx="236.00" cy="262.00" r="23.00" fill="none" stroke="#fbbf24" stroke-width="2"/>
+  <path d="M 236.00 262.00 L 236.00 285.00" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <circle cx="236.00" cy="262.00" r="3.6" fill="#fbbf24"/>
+  <circle cx="236.00" cy="285.00" r="4" fill="#fbbf24"/>
+  <circle cx="213.00" cy="227.50" r="65.05" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <path d="M 213.00 227.50 L 259.00 273.50" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <circle cx="213.00" cy="227.50" r="3.6" fill="#38bdf8"/>
+  <circle cx="259.00" cy="273.50" r="4" fill="#38bdf8"/>
+  <path d="M 231.64 308.00 L 234.89 304.77 L 238.08 301.48 L 241.21 298.14 L 244.28 294.74 L 247.29 291.29 L 250.24 287.78 L 253.13 284.22 L 255.95 280.62 L 258.71 276.96 L 261.40 273.25 L 264.03 269.49 L 266.59 265.69 L 269.08 261.85 L 271.50 257.96 L 273.85 254.03 L 276.13 250.05 L 278.34 246.04 L 280.48 241.99 L 282.55 237.90 L 284.54 233.77 L 286.46 229.61 L 288.30 225.42 L 290.07 221.19 L 291.77 216.94 L 293.38 212.65 L 294.93 208.33 L 296.39 203.99 L 297.78 199.63 L 299.08 195.23 L 300.31 190.82 L 301.47 186.39 L 302.54 181.93 L 303.53 177.46 L 304.44 172.97 L 305.27 168.46 L 306.03 163.94 L 306.70 159.41 L 307.29 154.87 L 307.80 150.31 L 308.23 145.75 L 308.57 141.18 L 308.84 136.61 L 309.02 132.03 L 309.12 127.45 L 309.15 122.87 L 309.08 118.29 L 308.94 113.71 L 308.72 109.13 L 308.41 104.56 L 308.03 100.00 L 307.56 95.44 L 307.01 90.89 L 306.38 86.35 L 305.67 81.83 L 304.87 77.31 L 304.00 72.82 L 303.05 68.33 L 302.02 63.87 L 300.91 59.42 L 299.72 55.00" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 52.00 124.00 L 282.00 239.00" fill="none" stroke="#f472b6" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <circle cx="52.00" cy="124.00" r="3.6" fill="#f472b6"/>
+  <circle cx="282.00" cy="239.00" r="4" fill="#f472b6"/>
+  <text x="362.0" y="118.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">x = 0:  radius ½</text>
+  <text x="362.0" y="144.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">x = ½:  radius 1.41</text>
+  <text x="362.0" y="170.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">x = 1:  radius 5.59</text>
+  <text x="362.0" y="208.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="13">the centres:</text>
+  <text x="362.0" y="228.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="13">(−4x<tspan dy="-5.5" font-size="9.4">3</tspan><tspan dy="5.5">, 3x</tspan><tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"> + ½)</tspan></text>
+  <text x="38.0" y="112.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">(−4, 3½)</text>
+  <text x="282.0" y="300.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <text x="52.0" y="300.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">−4</text>
+</svg>
+</div>
+
+### B. The Pedals and the Steering Wheel
+
+Differentiate $\dot r = vT$: this gives $\ddot r = \dot v\,T + v\dot T$. The unit vector $T$ can only turn, so in every dimension the second part is perpendicular to the first (`IntroDerivative.acceleration_split`). In the plane $\dot T = v\kappa N$ (`IntroDerivative.tangent_turns`), and so (`IntroDerivative.acceleration_plane`)
+
+$$\ddot r = \dot v\,T + v^2\kappa\,N, \qquad \lVert\ddot r\rVert^2 = \dot v^2 + (v^2\kappa)^2$$
+
+The first part changes the speed: these are the pedals. The second part changes the direction: this is the steering wheel.
+
+> 💡 **Intuition**: the speed enters with its square. Twice as fast through the same bend needs four times as much grip.
+
+> 💡 **Worked example**: the projectile of §4.B always has the acceleration $(0, -9.81)$, but its parts change (`IntroDerivative.projectile_split`). At the start both are $-6.94$ m/s², and the radius of the osculating circle is $57.7$ m. At the top the first part is zero and all of $g$ bends the path, so the radius is $\frac{v^2}{g} = \frac{200}{9.81} = 20.39$ m (`IntroDerivative.projectile_radii`). **Sanity check**: for $45^\circ$ this is $2H$, twice the height $10.19$ m.
+
+In the figure the gold arrow is the same three times. Only its parts change.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <path d="M 28.00 238.00 L 512.00 238.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 62.00 238.00 L 67.20 232.87 L 72.40 227.86 L 77.60 222.99 L 82.80 218.24 L 87.99 213.63 L 93.19 209.15 L 98.39 204.79 L 103.59 200.57 L 108.79 196.47 L 113.99 192.51 L 119.19 188.68 L 124.39 184.97 L 129.58 181.40 L 134.78 177.95 L 139.98 174.64 L 145.18 171.46 L 150.38 168.40 L 155.58 165.48 L 160.78 162.68 L 165.98 160.02 L 171.17 157.48 L 176.37 155.08 L 181.57 152.81 L 186.77 150.66 L 191.97 148.65 L 197.17 146.76 L 202.37 145.01 L 207.57 143.38 L 212.76 141.89 L 217.96 140.52 L 223.16 139.29 L 228.36 138.18 L 233.56 137.21 L 238.76 136.36 L 243.96 135.65 L 249.16 135.06 L 254.35 134.61 L 259.55 134.28 L 264.75 134.09 L 269.95 134.02 L 275.15 134.09 L 280.35 134.28 L 285.55 134.61 L 290.75 135.06 L 295.94 135.65 L 301.14 136.36 L 306.34 137.21 L 311.54 138.18 L 316.74 139.29 L 321.94 140.52 L 327.14 141.89 L 332.34 143.38 L 337.54 145.01 L 342.73 146.76 L 347.93 148.65 L 353.13 150.66 L 358.33 152.81 L 363.53 155.08 L 368.73 157.48 L 373.93 160.02 L 379.13 162.68 L 384.32 165.48 L 389.52 168.40 L 394.72 171.46 L 399.92 174.64 L 405.12 177.95 L 410.32 181.40 L 415.52 184.97 L 420.72 188.68 L 425.91 192.51 L 431.11 196.47 L 436.31 200.57 L 441.51 204.79 L 446.71 209.15 L 451.91 213.63 L 457.11 218.24 L 462.31 222.99 L 467.50 227.86 L 472.70 232.87 L 477.90 238.00" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2 5"/>
+  <path d="M 62.00 238.00 L 110.79 189.21" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 117.15 182.85 L 113.46 191.88 L 108.12 186.54 Z" fill="#e2e8f0"/>
+  <path d="M 34.53 265.47 L 62.00 292.94" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <path d="M 89.47 265.47 L 62.00 292.94" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <path d="M 62.00 238.00 L 62.00 283.94" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 62.00 292.94 L 58.22 283.94 L 65.78 283.94 Z" fill="#fbbf24"/>
+  <path d="M 62.00 238.00 L 42.31 257.69" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 34.53 265.47 L 39.04 254.42 L 45.58 260.96 Z" fill="#f472b6"/>
+  <path d="M 62.00 238.00 L 81.69 257.69" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 89.47 265.47 L 78.42 260.96 L 84.96 254.42 Z" fill="#38bdf8"/>
+  <circle cx="62.00" cy="238.00" r="4" fill="#e2e8f0"/>
+  <path d="M 269.95 134.02 L 316.11 134.02" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 325.11 134.02 L 316.11 137.80 L 316.11 130.24 Z" fill="#e2e8f0"/>
+  <path d="M 269.95 134.02 L 269.95 177.96" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 269.95 188.96 L 265.33 177.96 L 274.57 177.96 Z" fill="#38bdf8"/>
+  <path d="M 269.95 134.02 L 269.95 179.96" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 269.95 188.96 L 266.17 179.96 L 273.73 179.96 Z" fill="#fbbf24"/>
+  <circle cx="269.95" cy="134.02" r="4" fill="#e2e8f0"/>
+  <path d="M 379.35 162.80 L 426.54 187.63" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 434.50 191.82 L 424.78 190.97 L 428.30 184.28 Z" fill="#e2e8f0"/>
+  <path d="M 401.99 174.71 L 379.35 217.74" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <path d="M 356.71 205.83 L 379.35 217.74" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <path d="M 379.35 162.80 L 379.35 208.74" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 379.35 217.74 L 375.57 208.74 L 383.13 208.74 Z" fill="#fbbf24"/>
+  <path d="M 379.35 162.80 L 392.25 169.59" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 401.99 174.71 L 390.10 173.68 L 394.40 165.50 Z" fill="#f472b6"/>
+  <path d="M 379.35 162.80 L 361.83 196.09" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 356.71 205.83 L 357.75 193.94 L 365.92 198.24 Z" fill="#38bdf8"/>
+  <circle cx="379.35" cy="162.80" r="4" fill="#e2e8f0"/>
+  <path d="M 26.00 30.00 L 43.00 30.00" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 52.00 30.00 L 43.00 33.78 L 43.00 26.22 Z" fill="#e2e8f0"/>
+  <text x="60.0" y="34.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5">velocity</text>
+  <path d="M 26.00 51.00 L 43.00 51.00" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 52.00 51.00 L 43.00 54.78 L 43.00 47.22 Z" fill="#fbbf24"/>
+  <text x="60.0" y="55.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12.5">acceleration (0, −9.81)</text>
+  <path d="M 26.00 72.00 L 41.00 72.00" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 52.00 72.00 L 41.00 76.62 L 41.00 67.38 Z" fill="#f472b6"/>
+  <text x="60.0" y="76.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12.5">its part along the path</text>
+  <text x="338.0" y="76.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">−6.94</text>
+  <text x="408.0" y="76.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">0</text>
+  <text x="478.0" y="76.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">+4.57</text>
+  <path d="M 26.00 93.00 L 41.00 93.00" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 52.00 93.00 L 41.00 97.62 L 41.00 88.38 Z" fill="#38bdf8"/>
+  <text x="60.0" y="97.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12.5">its part across the path</text>
+  <text x="338.0" y="97.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">−6.94</text>
+  <text x="408.0" y="97.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">−9.81</text>
+  <text x="478.0" y="97.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">−8.68</text>
+  <text x="338.0" y="55.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">t = 0 s</text>
+  <text x="408.0" y="55.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">t = 1.44 s</text>
+  <text x="478.0" y="55.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">t = 2.2 s</text>
+  <text x="408.0" y="34.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">m/s<tspan dy="-4.8" font-size="8.3">2</tspan><tspan dy="4.8"></tspan></text>
+  <text x="45.0" y="229.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">t = 0 s</text>
+  <text x="270.0" y="123.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">t = 1.44 s</text>
+  <text x="389.3" y="153.8" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">t = 2.2 s</text>
+</svg>
+</div>
+
+Divided by $v$, that is, per unit of length, the turning of the tangent is $\frac{dT}{ds} = \kappa N$. Here [lesson](dg_plane_curves.html), §1.B, begins. In space there is no left side: the path itself points out a normal only where $\dot T \neq 0$ ([lesson](dg_space_curves.html), §7.A).
+
+## 🧭 6. Where the Book Uses This
+
+| From this lesson | Where the book uses it |
+| :--- | :--- |
+| the derivative as the linear part (§1.A) | [§](lyapunov_stability.html), §2.A: a field near its equilibrium |
+| the sign of the derivative (§2.B) | derivative zero: [§](linear_systems_matrix_exponential.html), §1.C: a linear system has only one solution through every point, and [§](lagrangian_mechanics_inertia.html), §2.C: Noether's theorem; not positive: [§](lyapunov_stability.html), §3.A: a function that only falls fences the motion in |
+| Taylor's formula (§3.A) | [§](mirrors_transport_lie_riemann.html), §1.B: a shift is the exponential of the derivative; [§](local_curvature_quantum_gravity.html), §1.B: what a small circle lacks measures the curvature |
+| the next term (§3.B) | [§](lagrangian_mechanics_inertia.html), §1.B: the small swings of a pendulum; [§](spin_orbit_coupling.html), §4.A: the energy of a fast electron in the atom |
+| convexity (§3.C) | [§](hamiltonian_quantum_transition.html), §1.A: Legendre's transformation |
+| extrema and the flat function (§3.D) | [§](normal_modes_small_oscillations.html), §1.A: the second-order term of a potential is a stiffness; [§](energy_landscapes_morse.html), §1.A: minima, passes and peaks; [§](dg_space_curves.html), §7.B: two plane pieces glued into one smooth curve in space |
+| a vector of constant length (§4.C) | [§](dg_plane_curves.html), §1.B: the unit tangent; [§](dg_space_curves.html), §1.B: the frames that move along a curve |
+| equal areas (§4.D) | [§](lagrangian_mechanics_inertia.html), §2.C: Kepler's second law from a symmetry; [§](dg_plane_curves.html), §2.A: the area that a curve sweeps |
+| the curvature and its circle (§5.A) | [§](dg_plane_curves.html), §1.C: the turning angle; [§](pursuit_geometry.html), §1.D: the centres of the tractrix lie on a catenary; [§](local_curvature_quantum_gravity.html), §1.D: the same for a surface |
+| the two parts of the acceleration (§5.B) | [§](dg_covariant_riemann.html), §1.B and §3.A: keep the part that is tangent to the surface, and §7.B: the acceleration in a rotating frame |
+
+## ✅ 7. What Lean Checks
+
+The file [`IntroDerivative.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroDerivative.lean) checks every definition, theorem, example and counterexample of this lesson and the answers of the exercises. Three of its statements:
+
+```lean
+theorem chain_rule {f g : ℝ → ℝ} {f' g' x : ℝ} (hg : HasDerivAt g g' (f x))
+    (hf : HasDerivAt f f' x) :
+    HasDerivAt (fun t => g (f t)) (g' * f') x
+
+theorem taylor_lagrange {n : ℕ} {F : ℕ → ℝ → ℝ} {a x : ℝ} (hax : a ≠ x)
+    (hc : ∀ k ≤ n, ContinuousOn (F k) (uIcc a x))
+    (hF : ∀ k ≤ n, ∀ t ∈ uIoo a x, HasDerivAt (F k) (F (k + 1) t) t) :
+    ∃ c ∈ uIoo a x, F 0 x =
+      ∑ k ∈ Finset.range (n + 1), (x - a) ^ k / k ! * F k a +
+        (x - a) ^ (n + 1) / (n + 1)! * F (n + 1) c
+
+theorem osculating_circle {r u : ℝ → E2} {w : E2} {t : ℝ}
+    (hr : ∀ᶠ s in 𝓝 t, HasDerivAt r (u s) s) (hu : HasDerivAt u w t)
+    (h0 : u t ≠ 0) (hκ : curvature (u t) w ≠ 0) (C : E2) :
+    (fun h => ‖r (t + h) - C‖ ^ 2 - ‖r t - C‖ ^ 2) =o[𝓝 0]
+        (fun h : ℝ => h ^ 2) ↔
+      C = r t + (1 / curvature (u t) w) • normal (u t)
+```
+
+`HasDerivAt f m x` says that $f$ has the derivative $m$ at $x$. In the second statement `F 0` is $f$, and `F 1`, `F 2`, … are its successive derivatives; `uIcc a x` and `uIoo a x` are the closed and the open interval between $a$ and $x$, in either order. In the third one `E2` is the plane, `u` the velocity and `w` the acceleration at the moment `t`; `curvature (u t) w` is $\det(\dot r, \ddot r)/v^3$, and `normal (u t)` is $N$. The product rule, the chain rule, the four theorems of §2.A, L'Hôpital's rule for $\lvert g\rvert \to \infty$ and both forms of Taylor's formula are proved as in the text.
+
+Not checked by Lean:
+
+* the two figures;
+* two proofs told in words: for the table and for L'Hôpital's rule in the case $\frac00$ Lean takes the theorems of Mathlib;
+* that the swept area is the sum of the small triangles of §4.D, a matter of integrals;
+* the physics behind the numbers: the energy of a fast body, the data of the Moon and the circle for its orbit; and the history.
+
+## 📊 8. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Derivative | $f(x + h) = f(x) + f'(x)h + o(h)$ | the best line; a velocity |
+| Chain rule | $(g \circ f)' = g'(f)\,f'$ | rates multiply |
+| Inverse function | $g'(f(x)) = 1/f'(x)$ | the mirror $y = x$ |
+| Lagrange | $f(b) - f(a) = f'(c)(b - a)$ | somewhere the tangent is parallel to the chord |
+| Derivative zero | $f' = 0 \Rightarrow f(x) = f(y)$ | a conservation law, on an interval |
+| L'Hôpital | $\lim\frac{f'}{g'} = L \Rightarrow \lim\frac fg = L$ | only for $\frac00$ or $\lvert g\rvert \to \infty$ |
+| Taylor's formula | $\sum_{k \le n}\frac{f^{(k)}(a)}{k!}h^k + o(h^n)$ | the best polynomial of degree $n$ |
+| Lagrange's remainder | $\frac{f^{(n+1)}(c)}{(n + 1)!}h^{n+1}$ | the size of the error |
+| Convexity | $f'' \ge 0$ | the graph lies above its tangents |
+| Extrema | first $f^{(n)}(a) \neq 0$ | $n$ even: by its sign; $n$ odd: none |
+| Constant length | $\langle u, \dot u\rangle = 0$ | the vector can only turn |
+| Central acceleration | $r \times \dot r$ is constant | equal areas in equal times |
+| Curvature | $\kappa = \det(\dot r, \ddot r)/v^3$ | how fast a path leaves its tangent |
+| Osculating circle | $C = r + \frac1\kappa N$ | contact of the second order |
+| Acceleration | $\ddot r = \dot vT + v^2\kappa N$ | the pedals and the steering wheel |
+
+## 🧪 9. Check Your Understanding
+
+* Find the derivative of $\frac1x$ from the definition with $o(h)$. — *For $x \neq 0$ we have $\frac{1}{x + h} = \frac1x - \frac{h}{x^2} + \frac{h^2}{x^2(x + h)}$, and the last term is $o(h)$. So the derivative is $-\frac{1}{x^2}$* (`IntroDerivative.ex_reciprocal`).
+* How many real solutions does the equation $x^5 + x = 1$ have? — *One. The left side is $0$ at $0$ and $2$ at $1$, so there is a solution between them. Its derivative $5x^4 + 1$ is positive, so there is no second one* (`IntroDerivative.ex_one_root`).
+* Find the extrema of $x^4 - 4x^3$. — *The derivative $4x^2(x - 3)$ is zero at $0$ and at $3$. At $3$ the second derivative is $36$: a minimum, with the value $-27$, the smallest of all. At $0$ the second derivative is zero and the third is $-24$: no extremum* (`IntroDerivative.ex_quartic`).
+* Compute $\sqrt{1.1}$ from the expansion of $(1 + h)^{1/2}$ to the second order. How large is the error? — *$1 + \frac h2 - \frac{h^2}{8}$ gives $1.04875$. Lagrange's remainder is $\frac{h^3}{16}(1 + c)^{-5/2}$, so the error lies between $0$ and $6.25\cdot10^{-5}$. A calculator shows $1.0488088$* (`IntroDerivative.ex_square_root`).
+* A car goes at $90$ km/h through a bend of the radius $125$ m and brakes with $2$ m/s². How large is its acceleration? — *$v = 25$ m/s, so the part across the road is $\frac{25^2}{125} = 5$ m/s². With the part $2$ m/s² along the road this makes $\sqrt{29} \approx 5.39$ m/s²* (`IntroDerivative.ex_car`).
+* Where is the curve $y = e^x$ bent most? — *With $s = e^{2x}$ we have $\kappa^2 = \frac{s}{(1 + s)^3}$, and its derivative has the sign of $1 - 2s$. So the maximum is at $s = \frac12$, that is $x = -\frac12\ln2 \approx -0.347$, with $\kappa = \frac{2}{3\sqrt3} \approx 0.385$ and the radius $2.60$* (`IntroDerivative.ex_exponential`).
+
+> 🔷 **In Lean**: Mathlib has the derivative with its expansion in $o(h)$ ([`hasDerivAt_iff_isLittleO`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/Deriv/Basic.html#hasDerivAt_iff_isLittleO)), Lagrange's theorem ([`exists_deriv_eq_slope`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/Deriv/MeanValue.html#exists_deriv_eq_slope)), Taylor's formula with Lagrange's remainder ([`taylor_mean_remainder_lagrange`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/Taylor.html#taylor_mean_remainder_lagrange)), L'Hôpital's rule for $\frac00$ ([`HasDerivAt.lhopital_zero_nhdsNE`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/LHopital.html#HasDerivAt.lhopital_zero_nhdsNE)) and the test $f'' \ge 0$ for a convex function ([`convexOn_of_deriv2_nonneg`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Convex/Deriv.html#convexOn_of_deriv2_nonneg)). Not yet in Mathlib: L'Hôpital's rule for $\lvert g\rvert \to \infty$, and the curvature of a plane curve with its osculating circle. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Plane Curves: Winding Numbers & the Whitney–Graustein Theorem](dg_plane_curves.html) (the curvature determines the curve) · [Curves, Arclength & Elastic Energy](dg_curves_elastica.html) (a curve as a motion, and its bending energy) · [Space Curves: Frames](dg_space_curves.html) (moving frames in space) · [Lagrangian Mechanics](lagrangian_mechanics_inertia.html) (from accelerations to an action) · [Lyapunov Stability](lyapunov_stability.html) (the sign of a derivative along a flow) · [Linear Systems and the Exponential of a Matrix](linear_systems_matrix_exponential.html) (the equation $\dot x = Ax$) · [Hamiltonian Mechanics](hamiltonian_quantum_transition.html) (convex functions and momenta)
+
+> 📚 **Sources**: Adnađević, Kadelburg, *Matematička analiza I*, Matematički fakultet, Beograd 2008 · Newton, *Principia*, Book III, Proposition 4 (the Moon and the falling stone) · NASA, *Moon Fact Sheet* (the distance and the period of the Moon)
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🚀 Извод, Тејлорова формула и кинематика
+
+> 🧭 **[Анализа 1: функције једне променљиве](index.html#ch-analysis-one)** — крива гледана изблиза: прво права, па кружница. Почните од [мапе курса](intro_map.html).
+
+Извод је брзина: каже како се нешто мења у једном тренутку. После ове лекције моћи ћете да диференцирате формуле из књиге, да израчунате $\sin 0.1$ са доказаном оценом грешке, да разликујете минимум од места на коме функција само застане и да убрзање аутомобила раставите на оно што раде педале и оно што ради волан. Лекција се завршава кривином, а од ње почиње глава о кривама.
+
+## 🧰 0. Математика коју ћете овде срести
+
+* **Граничне вредности и непрекидност**: симболи $o$ и $O$, теорема о међувредности и Вајерштрасова (Weierstrass) теорема о највећој и најмањој вредности ([лекција](real_numbers_limits_continuity.html), §4 и §5).
+* **Вектори**: дужина, скаларни и векторски производ, делови вектора дуж два међусобно нормална правца ([лекција](vectors_lines_planes.html)).
+* **Два пресликавања равни**: огледало у правој $y = x$, које размењује координате, и четвртина обрта улево $J(x, y) = (-y, x)$ ([лекција](affine_maps_mirrors_shears.html)).
+* **Из школе**: формуле за $\sin(x + y)$ и $\cos(x + y)$; функција $\ln x$ је инверзна функцији $e^x$.
+
+---
+
+## 🔍 1. Извод
+
+### А. Најбоља права
+
+Нека је функција $f$ дефинисана на отвореном интервалу око тачке $x$. Број $f'(x)$ је **извод** функције $f$ у тачки $x$ ако важи
+
+$$f(x + h) = f(x) + f'(x)\,h + o(h) \quad\Longleftrightarrow\quad f'(x) = \lim_{h \to 0}\frac{f(x + h) - f(x)}{h}$$
+
+Оба облика кажу исто (`IntroDerivative.derivative_definition`). Десни израчунава број. Леви каже чему тај број служи: близу $x$ функција је полином првог степена, до на грешку која је мала чак и у поређењу са $h$. График тог полинома је **тангента**. Свака друга права кроз исту тачку одступа од графика више, за свако довољно мало $h \neq 0$ (`IntroDerivative.best_line`). Вредности функције $f$ могу бити и вектори; тада је и $f'(x)$ вектор. Ако је променљива време, извод је **брзина** и пише се са тачком, $\dot s(t)$. Код више променљивих, где не може да се дели са $h$, остаје само леви облик.
+
+> 💡 **Интуиција**: ставите график под микроскоп. Што га јаче увећавате, то изгледа правије, а извод је нагиб који на крају остане.
+
+> 💡 **Решен пример**: камен пада по закону $s(t) = \frac g2t^2$, где је $g = 9.81$ m/s². Пошто је $s(t + h) = s(t) + gt\,h + \frac g2h^2$, његова брзина је $gt$, то јест $19.62$ m/s после две секунде. **Провера**: његова средња брзина у наредних $0.1$ s износи $20.11$ m/s, а у наредних $0.01$ s износи $19.67$ m/s (`IntroDerivative.falling_stone`).
+
+И траг матрице је био један такав извод: брзина којом ток мења запремину ([лекција](matrices_linear_maps_determinant.html), §4.Ђ).
+
+Кад у левом облику $h \to 0$, онда $f(x + h) \to f(x)$. Зато је функција која има извод у тачки $x$ непрекидна у тачки $x$ (`IntroDerivative.differentiable_continuous`). Обрнуто не важи. Функција $\lvert x\rvert$ је непрекидна, али су њени количници у тачки $0$ једнаки $1$ здесна и $-1$ слева (`IntroDerivative.abs_corner`): никакво увећање неће исправити ћошак.
+
+### Б. Правила
+
+**Теорема.** Ако $f$ и $g$ имају изводе у тачки $x$, онда је (`IntroDerivative.linear_rule`, `IntroDerivative.product_rule`, `IntroDerivative.quotient_rule`)
+
+$$(af + bg)' = af' + bg', \qquad (fg)' = f'g + fg', \qquad \Big(\frac fg\Big)' = \frac{f'g - fg'}{g^2}$$
+
+при чему последње правило важи тамо где је $g(x) \neq 0$. Ако $f$ има извод у тачки $x$, а $g$ у тачки $f(x)$, онда је (`IntroDerivative.chain_rule`)
+
+$$(g \circ f)'(x) = g'(f(x))\,f'(x)$$
+
+*Доказ за извод производа*: помножимо два развоја. Чланови са $h$ дају $(f'g + fg')\,h$; остатак, то јест $f'g'h^2$ и производи са неким $o(h)$, јесте $o(h)$. ∎
+
+*Доказ за извод сложене функције*: корак $h$ мења вредност функције $f$ за $k = f'(x)\,h + o(h)$, а корак $k$ мења вредност функције $g$ за $g'(f(x))\,k + o(k)$. Пошто је $k = O(h)$, члан $o(k)$ је $o(h)$, па остаје $g'(f(x))\,f'(x)\,h + o(h)$. ∎
+
+Популарни доказ пише $\frac{\Delta g}{h} = \frac{\Delta g}{\Delta f}\cdot\frac{\Delta f}{h}$ и руши се тамо где је $\Delta f = 0$. Горњи доказ ни са чим не дели.
+
+> 💡 **Интуиција**: брзине промене се множе. Аутомобил који троши $0.06$ литра по километру и прелази $100$ километара на сат троши $6$ литара на сат.
+
+**Извод инверзне функције.** Нека је $f$ непрекидна и инјективна на отвореном интервалу око $x$, нека је $g$ њена инверзна функција и нека је $f'(x) \neq 0$. Тада је (`IntroDerivative.inverse_rule`)
+
+$$g'(f(x)) = \frac{1}{f'(x)}$$
+
+График функције $g$ је слика графика функције $f$ у огледалу $y = x$, а то огледало правац $(1, m)$ преводи у правац $(m, 1)$, који има нагиб $\frac1m$ (`IntroDerivative.mirror_slope`). Тамо где је $f'(x) = 0$, хоризонтална тангента постаје вертикална и $g$ нема извод (`IntroDerivative.inverse_vertical`). То се догађа функцији $\sqrt[3]x$ у тачки $0$ (`IntroDerivative.cube_root_vertical`).
+
+### В. Таблица
+
+За целу таблицу довољне су две граничне вредности (`IntroDerivative.two_limits`):
+
+$$\lim_{h \to 0}\frac{\sin h}{h} = 1, \qquad \lim_{h \to 0}\frac{e^h - 1}{h} = 1$$
+
+Прву смо добили поређењем површина ([лекција](real_numbers_limits_continuity.html), §4.Б). Друга следи из неједнакости $1 + h \le e^h$, примењене на $h$ и на $-h$: она даје $h \le e^h - 1 \le \frac{h}{1 - h}$ за $h < 1$ (`IntroDerivative.exp_first_order`). Једнакости $e^{x + h} = e^xe^h$ и $\sin(x + h) = \sin x\cos h + \cos x\sin h$, уз неједнакост $0 \le 1 - \cos h \le \frac{h^2}{2}$ (`IntroDerivative.cos_first_order`), дају изводе функција $e^x$ и $\sin x$ у свакој тачки, а правила из §1.Б све остале (`IntroDerivative.table`, `IntroDerivative.table_hyperbolic`):
+
+| $f$ | $f'$ | $f$ | $f'$ |
+| :--- | :--- | :--- | :--- |
+| $x^\alpha$ | $\alpha x^{\alpha - 1}$ | $\sinh x$ | $\cosh x$ |
+| $e^x$ | $e^x$ | $\cosh x$ | $\sinh x$ |
+| $a^x$ | $a^x\ln a$ | $\tanh x$ | $1/\cosh^2x$ |
+| $\ln x$ | $1/x$ | $\arcsin x$ | $1/\sqrt{1 - x^2}$ |
+| $\sin x$ | $\cos x$ | $\arctan x$ | $1/(1 + x^2)$ |
+| $\cos x$ | $-\sin x$ | $\operatorname{arsinh}x$ | $1/\sqrt{1 + x^2}$ |
+| $\tan x$ | $1/\cos^2x$ | $\operatorname{artanh}x$ | $1/(1 - x^2)$ |
+
+Свака формула важи тамо где су обе њене стране дефинисане. Степен са реалним експонентом тражи $x > 0$, а $x^n$ са природним $n$ дозвољава свако $x$. На пример, $y = \tan x$ има извод $\frac{1}{\cos^2x} = 1 + y^2$, па инверзна функција $\arctan y$ има извод $\frac{1}{1 + y^2}$.
+
+## 🛣️ 2. Од једне тачке до интервала
+
+### А. Четири теореме, једна слика
+
+Нека су $f$ и $g$ непрекидне на $[a, b]$ и нека имају изводе на $(a, b)$.
+
+* **Фермаова (Fermat) теорема.** Ако $f$ у унутрашњој тачки $c$ има највећу или најмању вредност, а има и извод, онда је $f'(c) = 0$ (`IntroDerivative.fermat`). Иначе би $f(c + h) - f(c) = f'(c)\,h + o(h)$ мењало знак заједно са $h$. На крају интервала то не важи: на $[0, 1]$ је функција $x$ највећа у тачки $1$, а извод јој је тамо $1$ (`IntroDerivative.fermat_interior`).
+* **Ролова (Rolle) теорема.** Ако је $f(a) = f(b)$, онда је $f'(c) = 0$ за неко $c$ из $(a, b)$ (`IntroDerivative.rolle`). По Вајерштрасовој теореми $f$ има највећу и најмању вредност. Ако се бар једна од њих достиже унутар интервала, примените Фермаову теорему; ако не, $f$ је константна. Један ћошак може све да поквари, као што показује $\lvert x\rvert$ на $[-1, 1]$ (`IntroDerivative.rolle_needs_derivative`).
+* **Кошијева (Cauchy) теорема.** Тачка $(f(t), g(t))$ креће се у равни од $A$ до $B$. У неком тренутку њена брзина је паралелна тетиви $AB$, или је нула (`IntroDerivative.cauchy`). То је Ролова теорема за детерминанту вектора $AB$ и вектора од $A$ до покретне тачке. До на сталан чинилац, та детерминанта је растојање од праве $AB$, са знаком, и на оба краја је нула.
+* **Лагранжева (Lagrange) теорема о средњој вредности.** За $g(t) = t$ тачка се креће дуж графика функције $f$, нацртаног са замењеним осама. Зато је негде тангента паралелна тетиви (`IntroDerivative.lagrange`).
+
+Записано формулама, за неко $c$ из $(a, b)$ важи:
+
+$$\begin{vmatrix} f(b) - f(a) & f'(c) \\ g(b) - g(a) & g'(c) \end{vmatrix} = 0, \qquad f(b) - f(a) = f'(c)\,(b - a)$$
+
+> 💡 **Решен пример**: две камере стоје на растојању од $12$ km, а аутомобил од једне до друге стигне за $6$ минута. Његова средња брзина је $120$ km/h, па му је у неком тренутку брзина била тачно $120$ km/h (`IntroDerivative.road_example`). **Провера**: да је целим путем возио спорије од $120$ km/h, прешао би мање од $12$ km за $0.1$ h.
+
+> ⚠️ **Честа забуна**: за векторе Лагранжева једнакост не важи. После једног обиласка кружнице померај је нула, а брзина ни у једном тренутку није била нула (`IntroDerivative.no_vector_mean_value`). Од Лагранжеве теореме, примењене на компоненту кретања дуж помераја, остаје неједнакост (`IntroDerivative.displacement_bound`): за неко $c$ из $(a, b)$ важи
+>
+> $$\lVert r(b) - r(a)\rVert \ \le\ (b - a)\,\lVert\dot r(c)\rVert$$
+
+### Б. Знак извода
+
+На интервалу је $f(y) - f(x) = f'(c)\,(y - x)$ за неко $c$ између $x$ и $y$. Зато знак извода $f'$ говори о току функције $f$.
+
+* Ако је свуда $f' = 0$, функција $f$ је константна. По горњој неједнакости то важи и за векторе (`IntroDerivative.constant_of_zero`). Зато се две функције са истим изводом разликују за константу (`IntroDerivative.same_derivative`).
+* Свуда је $f' \ge 0$ тачно када $f$ не опада. Ако је свуда $f' > 0$, онда $f$ строго расте (`IntroDerivative.increasing`). Обрат последње реченице не важи: $x^3$ строго расте, а има извод $0$ у тачки $0$ (`IntroDerivative.cube_increasing`).
+
+Интервал је важан: $\frac{x}{\lvert x\rvert}$ има извод $0$ у свакој тачки $x \neq 0$, а узима две вредности, $1$ и $-1$ (`IntroDerivative.interval_needed`).
+
+> 💡 **Интуиција**: овако се доказује закон одржања. Диференцирајте енергију дуж кретања и добићете нулу. Одакле такви закони долазе, каже [ослонац](qm_math_toolbox.html#rp-noether-momentum).
+
+### В. Лопиталово (L'Hôpital) правило
+
+**Теорема.** Нека $x$ тежи ка $a$, са обе стране или са једне, или ка $\pm\infty$. У близини те граничне тачке нека $f$ и $g$ имају изводе и нека је $g' \neq 0$. Ако и $f$ и $g$ теже ка $0$, или ако $\lvert g\rvert \to \infty$, онда важи (`IntroDerivative.lhopital`, `IntroDerivative.lhopital_infinite`)
+
+$$\lim\frac{f'(x)}{g'(x)} = L \quad\Longrightarrow\quad \lim\frac{f(x)}{g(x)} = L$$
+
+Овде је $L$ број; у првом случају може бити и $\pm\infty$.
+
+*Доказ.* У првом случају, кад $x \to a$, ставимо $f(a) = g(a) = 0$. Тада је $g(x) \neq 0$ по Роловој теореми, а по Кошијевој теореми је $\frac{f(x)}{g(x)} = \frac{f'(c)}{g'(c)}$ за неко $c$ између $a$ и $x$. Зато $c$ тежи ка $a$ заједно са $x$. У другом случају применимо Кошијеву теорему између $x$ и фиксиране тачке $x_0$ у близини граничне тачке: $\frac{f(x)}{g(x)} = q + \frac{f(x_0) - q\,g(x_0)}{g(x)}$, где је $q$ једна вредност количника $\frac{f'}{g'}$, блиска броју $L$, а последњи разломак тежи ка $0$. ∎
+
+За $\frac{1 - \cos x}{x^2}$ у тачки $0$ количник извода је $\frac{\sin x}{2x} \to \frac12$, и то је вредност коју већ знамо из [лекције](real_numbers_limits_continuity.html), §4.Б (`IntroDerivative.lhopital_example`). А за свако $\alpha > 0$, кад $x \to \infty$, важи (`IntroDerivative.growth`)
+
+$$\frac{\ln x}{x^\alpha} \to 0, \qquad \frac{x^\alpha}{e^x} \to 0$$
+
+Прво следи непосредно из правила, јер је количник извода $\frac{1}{\alpha x^\alpha}$. Друго је прво у другом руху: за $u = e^x$ оно гласи $\big(\frac{\ln u}{u^{1/\alpha}}\big)^\alpha \to 0$. Сваки степен побеђује логаритам, а експоненцијална функција побеђује сваки степен.
+
+> ⚠️ **Честа забуна**: прво проверите да ли је израз заиста неодређеног облика. У тачки $0$ количник $\frac{\cos x}{1 + x}$ тежи ка $1$, а количник извода ка $0$ (`IntroDerivative.lhopital_form`). Уз то, правило важи само у једном смеру: $\frac{x^2\sin(1/x)}{x}$ тежи ка $0$ у тачки $0$, иако количник извода нема граничну вредност (`IntroDerivative.lhopital_no_converse`).
+
+## 🔬 3. Тејлорова формула
+
+### А. Полином и његова грешка
+
+Тангента користи један извод. Са $n$ извода полином прилази графику много ближе.
+
+**Теорема (Пеанов (Peano) облик остатка).** Ако функција $f$, чије су вредности бројеви или вектори, има изводе до реда $n \ge 1$ у тачки $a$, онда је (`IntroDerivative.taylor_peano`)
+
+$$f(a + h) = \sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}\,h^k + o(h^n)$$
+
+Збир је **Тејлоров (Taylor) полином**, где $f^{(0)}$ означава $f$. Он има исту вредност и истих првих $n$ извода у тачки $a$ као и $f$ (`IntroDerivative.taylor_polynomial`).
+
+*Доказ индукцијом.* За $n = 1$ формула је дефиниција извода. За веће $n$ извод грешке је грешка функције $f'$ за степен $n - 1$, па је $o(h^{n-1})$. За $h = 0$ грешка је нула. По Лагранжевој теореми, или по неједнакости из §2.А за векторе, она је највише $\lvert h\rvert$ пута већа од свог извода у некој тачки између $0$ и $h$. Зато је грешка $o(h^n)$. ∎
+
+Ниједан други полином степена највише $n$ нема грешку $o(h^n)$ (`IntroDerivative.expansion_unique`). Зато се развој такве функције може наћи на било који начин: множењем познатих развоја или уметањем једног у други. Полином је увек Тејлоров.
+
+**Теорема (Лагранжев облик остатка).** Нека су $f, f', \dots, f^{(n)}$ непрекидне на затвореном интервалу између $a$ и $x$, и нека унутар њега постоји $f^{(n+1)}$. Тада за неко $c$ строго између $a$ и $x$ важи (`IntroDerivative.taylor_lagrange`)
+
+$$f(x) = \sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}\,(x - a)^k + \frac{f^{(n+1)}(c)}{(n + 1)!}\,(x - a)^{n+1}$$
+
+За $n = 0$ то је Лагранжева теорема о средњој вредности. *Доказ*: полиному додајмо члан $K\,(t - a)^{n+1}$ и изаберимо $K$ тако да грешка буде нула и за $t = x$. У тачки $a$ грешка је нула заједно са својих првих $n$ извода. Зато **Ролова теорема, примењена $n + 1$ пута**, налази тачку $c$ у којој је извод реда $n + 1$ једнак нули: $f^{(n+1)}(c) = (n + 1)!\,K$. ∎
+
+> 💡 **Интуиција**: Пеано каже колико брзо се грешка смањује, а Лагранж колика је она. Први облик је за граничне вредности, други за бројеве.
+
+### Б. Пет развоја
+
+Кад $h \to 0$, за свако $n \ge 1$ важи (`IntroDerivative.expand_exp`, `IntroDerivative.expand_sin`, `IntroDerivative.expand_cos`, `IntroDerivative.expand_log`, `IntroDerivative.expand_power`):
+
+$$\begin{aligned} e^h &= 1 + h + \frac{h^2}{2!} + \dots + \frac{h^n}{n!} + o(h^n) \\[8pt] \sin h &= h - \frac{h^3}{3!} + \frac{h^5}{5!} - \dots + (-1)^n\frac{h^{2n+1}}{(2n + 1)!} + o(h^{2n+2}) \\[8pt] \cos h &= 1 - \frac{h^2}{2!} + \frac{h^4}{4!} - \dots + (-1)^n\frac{h^{2n}}{(2n)!} + o(h^{2n+1}) \\[8pt] \ln(1 + h) &= h - \frac{h^2}{2} + \frac{h^3}{3} - \dots + (-1)^{n-1}\frac{h^n}{n} + o(h^n) \\[8pt] (1 + h)^\alpha &= 1 + \alpha h + \binom\alpha2h^2 + \dots + \binom\alpha nh^n + o(h^n) \end{aligned}$$
+
+где је $\binom\alpha n = \frac{\alpha(\alpha - 1)\cdots(\alpha - n + 1)}{n!}$ за сваки реалан број $\alpha$. Диференцирање синуса је четвртина обрта, $\sin'x = \sin\big(x + \frac\pi2\big)$, па се његови изводи понављају после четири корака (`IntroDerivative.sin_quarter_turn`).
+
+> 💡 **Решен пример**: два члана дају $\sin 0.1 \approx 0.1 - \frac{0.001}{6} = 0.0998333$. Колико је то тачно? Коефицијент уз $h^4$ је нула, па је остатак у Лагранжевом облику члан петог реда, а ниједан извод синуса по апсолутној вредности није већи од $1$. За свако $x$ важи (`IntroDerivative.sin_bound`)
+>
+> $$\Big\lvert\sin x - \Big(x - \frac{x^3}{6}\Big)\Big\rvert \ \le\ \frac{\lvert x\rvert^5}{120}$$
+>
+> За $x = 0.1$ грешка је мања од $8.4\cdot10^{-8}$ (`IntroDerivative.sin_tenth`). **Провера**: калкулатор показује $0.0998334166$, а разлика је $8.33\cdot10^{-8}$.
+
+За угао од $10^\circ$ синус је мањи од угла за пола процента (`IntroDerivative.small_angle`). Зато за клатно које се мало њише сме да се пише $\theta$ уместо $\sin\theta$.
+
+> 💡 **Решен пример**: тело које се креће брзином $v = \beta c$ има енергију $mc^2/\sqrt{1 - \beta^2}$. Последњи развој, за $\alpha = -\frac12$ и $h = -\beta^2$, даје (`IntroDerivative.gamma_expansion`)
+>
+> $$\frac{1}{\sqrt{1 - \beta^2}} = 1 + \frac{\beta^2}{2} + \frac{3\beta^4}{8} + o(\beta^4)$$
+>
+> Помножени са $mc^2$, ти чланови су енергија мировања, Њутнова (Newton) кинетичка енергија $\frac12mv^2$ и прва поправка уз њу. При десетини брзине светлости поправка износи $0.75$ процента Њутновог члана. **Провера**: тада три члана дају $1.0050375$, а тачна вредност је $1.0050378$.
+
+### В. Конвексност
+
+Функција на интервалу је **конвексна** ако свака тетива лежи на њеном графику или изнад њега. Ако $f$ има други извод на отвореном интервалу, четири тврђења кажу исто (`IntroDerivative.convexity`): $f$ је конвексна; $f'$ не опада; $f'' \ge 0$; график лежи на свакој својој тангенти или изнад ње, то јест за све $x$ и $y$ из интервала важи
+
+$$f(y) \ \ge\ f(x) + f'(x)\,(y - x)$$
+
+Ако је свуда $f'' > 0$, график сваку своју тангенту додирује само у једној тачки (`IntroDerivative.strict_convexity`). На пример, $e^x > 1 + x$ за $x \neq 0$ (`IntroDerivative.exp_above_tangent`). Из те неједнакости у једном реду следи да геометријска средина није већа од аритметичке ([лекција](real_numbers_limits_continuity.html), §3.Б).
+
+> 💡 **Интуиција**: конвексан график може да се зада својим тачкама или својим тангентама. Други начин је Лежандрова (Legendre) трансформација, која води од брзина до импулса ([лекција](hamiltonian_quantum_transition.html), §1.А).
+
+### Г. Екстремуми
+
+По Фермаовој теореми екстремум унутар интервала захтева $f'(a) = 0$. Тада одлучује први извод који није нула.
+
+**Теорема.** Нека је $f'(a) = \dots = f^{(n-1)}(a) = 0$ и $f^{(n)}(a) \neq 0$. Ако је $n$ паран број, $f$ у тачки $a$ има строги локални минимум за $f^{(n)}(a) > 0$, а строги локални максимум за $f^{(n)}(a) < 0$. Ако је $n$ непаран број, у тачки $a$ нема екстремума (`IntroDerivative.first_nonzero_derivative`). Разлог је Тејлорова формула:
+
+$$f(a + h) - f(a) = h^n\,\Big(\frac{f^{(n)}(a)}{n!} + o(1)\Big)$$
+
+За мало $h$ израз у загради има знак броја $f^{(n)}(a)$, а $h^n$ мења знак заједно са $h$ тачно када је $n$ непаран број. За $n = 2$ то је уобичајени критеријум. Зато $x^4$ има минимум у тачки $0$, а $x^3$ ту само застане (`IntroDerivative.fourth_power`).
+
+Један минимум је невидљив за све изводе (`IntroDerivative.flat_function`):
+
+$$f(x) = e^{-1/x^2} \quad (x \neq 0), \qquad f(0) = 0$$
+
+Ова функција има изводе сваког реда, и у тачки $0$ сви су нула, иако је $f(x) > 0$ за $x \neq 0$. Сви њени Тејлорови полиноми у тачки $0$ су нула. Тејлорова формула говори о малом $h$, а не о целој функцији; када полиноми заиста враћају функцију, питање је за лекцију о редовима.
+
+## 🛰️ 4. Кинематика
+
+### А. Брзина и убрзање
+
+**Кретање** је функција $r(t)$ чије су вредности тачке равни или простора. Његова брзина је $\dot r$, његово **убрзање** $\ddot r$, а интензитет брзине $v = \lVert\dot r\rVert$. Вектори се диференцирају компоненту по компоненту (`IntroDerivative.velocity_components`), а за оба производа вектора важи правило за извод производа (`IntroDerivative.dot_rule`, `IntroDerivative.cross_rule`):
+
+$$\frac{d}{dt}\langle u, w\rangle = \langle\dot u, w\rangle + \langle u, \dot w\rangle, \qquad \frac{d}{dt}(u \times w) = \dot u \times w + u \times \dot w$$
+
+Тејлорова формула другог реда гласи (`IntroDerivative.second_order_motion`)
+
+$$r(t + h) = r(t) + h\,\dot r(t) + \frac{h^2}{2}\,\ddot r(t) + o(h^2)$$
+
+Ако је убрзање константно, формула без последњег члана тачна је за свако $h$ (`IntroDerivative.constant_acceleration`).
+
+### Б. Коси хитац
+
+Камен полази из координатног почетка брзином $v_0$, под углом $\alpha$ према хоризонтали, $0 < \alpha < \frac\pi2$, и од тада има константно убрзање $(0, -g)$. Зато је $r(t) = \big(v_0t\cos\alpha,\ v_0t\sin\alpha - \frac g2t^2\big)$. Елиминишите $t$: путања је парабола. Одатле следе њена највећа висина $H$ и домет $R$ на равном терену (`IntroDerivative.projectile`):
+
+$$\begin{gathered} y = x\tan\alpha - \frac{g\,x^2}{2v_0^2\cos^2\alpha}, \\[6pt] H = \frac{v_0^2\sin^2\alpha}{2g}, \qquad R = \frac{v_0^2\sin2\alpha}{g} \end{gathered}$$
+
+Енергија једног килограма, $\frac12v^2 + gy$, константна је, јер је њен извод $\langle\dot r, \ddot r\rangle + g\dot y = 0$ (`IntroDerivative.projectile`).
+
+> 💡 **Решен пример**: за $v_0 = 20$ m/s, $\alpha = 45^\circ$ и $g = 9.81$ m/s² домет је $40.77$ m, висина $10.19$ m, а лет траје $2.88$ s (`IntroDerivative.projectile_numbers`). **Провера**: на врху је $v^2$ пало са $400$ на $200$, па је $\frac12v^2$ пало за $100$ J по килограму, а и $gH = 100$.
+
+Извод домета $R$ по углу $\alpha$ је $\frac{2v_0^2\cos2\alpha}{g}$. Он је нула само за $45^\circ$, а то је угао под којим камен одлети најдаље (`IntroDerivative.best_angle`).
+
+### В. Кретање по кружници
+
+За $r(t) = R\,(\cos\omega t, \sin\omega t)$ двоструко диференцирање даје (`IntroDerivative.circle_motion`)
+
+$$\ddot r = -\omega^2\,r, \qquad \lVert\ddot r\rVert = \omega^2R = \frac{v^2}{R}$$
+
+Интензитет брзине је сталан, а убрзање ипак постоји, усмерено ка центру: брзина се окреће.
+
+> 💡 **Решен пример**: Месец обиђе Земљу за $27.32$ дана, на средњем растојању од $384\,400$ km. На кружници то даје $\omega^2R = 0.00272$ m/s². Камен пада са $9.81$ m/s², $3602$ пута више. Камен је од центра Земље удаљен један њен полупречник, $6371$ km, а квадрат Месечевог растојања, мереног тим полупречником, износи $\big(\frac{384\,400}{6371}\big)^2 = 3640$ (`IntroDerivative.moon_test`). **Провера**: та два броја се слажу до на један проценат, као што и треба ако једна иста сила, која опада са квадратом растојања, покреће и камен и Месец. То поређење направио је Њутн у делу *Principia*, књига III, став 4.
+
+На кружници је $r$ нормално на $\dot r$. То је општи закон: пошто је $\frac{d}{dt}\lVert u\rVert^2 = 2\langle u, \dot u\rangle$, вектор $u(t)$ има сталну дужину тачно када је у сваком тренутку нормалан на свој извод (`IntroDerivative.constant_length`). У равни је јединични вектор $u = (\cos\alpha, \sin\alpha)$, а правило за извод сложене функције даје (`IntroDerivative.turning_unit_vector`)
+
+$$\dot u = \dot\alpha\,(-\sin\alpha, \cos\alpha) = \dot\alpha\,Ju$$
+
+> 💡 **Интуиција**: вектор сталне дужине може само да се окреће. На томе почивају покретни репери ове књиге.
+
+### Г. Једнаке површине
+
+Нека је убрзање увек усмерено дуж $r$, ка центру или од њега. Тада је
+
+$$\frac{d}{dt}(r \times \dot r) = \dot r \times \dot r + r \times \ddot r = 0$$
+
+па је по §2.Б вектор $r \times \dot r$ константан (`IntroDerivative.equal_areas`). Ако није нула, кретање остаје у равни кроз центар која је нормална на тај вектор. Његова дужина каже којом брзином $r$ пребрисава ту раван, јер за $h > 0$ троугао разапет векторима $r(t)$ и $r(t + h)$ има површину $\frac h2\lVert r \times \dot r\rVert + o(h)$. Зато $r$ за једнака времена пребрише једнаке површине. То је други Кеплеров (Kepler) закон, и он важи за сваку централну силу.
+
+## 🎡 5. Кривина: члан другог реда
+
+### А. Како путања напушта своју тангенту
+
+До првог реда путања се поклапа са својом тангентом. Како је напушта, види се у другом реду. Узмимо кретање у равни са $\dot r \neq 0$, његов јединични тангентни вектор $T = \dot r/v$ и нормалу $N = JT$ на левој страни (`IntroDerivative.tangent_normal`). Од $r(t)$ до $r(t + h)$ стиже се померањем за $\xi$ дуж $T$ и за $\eta$ дуж $N$. По Тејлоровој формули је $\xi = vh + o(h)$ и $\eta = \frac{h^2}{2}\langle\ddot r, N\rangle + o(h^2)$. Зато постоји следећа гранична вредност. То је **кривина** (`IntroDerivative.curvature_as_limit`):
+
+$$\kappa = \lim_{h \to 0}\frac{2\eta}{\xi^2} = \frac{\langle\ddot r, N\rangle}{v^2} = \frac{\det(\dot r, \ddot r)}{v^3}$$
+
+> 📌 **Индекс параметара**: $v = \lVert\dot r\rVert$ је интензитет брзине; $T$ је јединични тангентни вектор, а $N$ је $T$ окренут за $90^\circ$ улево; $\xi$ и $\eta$ су компоненте вектора $r(t + h) - r(t)$ дуж њих; $\kappa > 0$ ако путања скреће улево, $\kappa < 0$ ако скреће удесно; јединица за $\kappa$ је један кроз метар.
+
+Кривина припада путањи, а не реду вожње: други часовник даје исту вредност, а кретање у супротном смеру мења само знак (`IntroDerivative.curvature_parameter`). График је путања $(x, f(x))$, па је (`IntroDerivative.curvature_graph`)
+
+$$\kappa = \frac{f''}{(1 + f'^2)^{3/2}}$$
+
+**Теорема (оскулаторна кружница).** Нека је $\kappa \neq 0$ у тренутку $t$. Постоји тачно једна тачка $C$ чије је растојање од покретне тачке константно до другог реда (`IntroDerivative.osculating_circle`):
+
+$$\lVert r(t + h) - C\rVert^2 = \lVert r(t) - C\rVert^2 + o(h^2) \quad\Longleftrightarrow\quad C = r + \frac1\kappa\,N$$
+
+*Доказ*: по §3.А прва два извода функције $\lVert r - C\rVert^2$ морају бити нула. Први је $2\langle r - C, \dot r\rangle$, па $C$ лежи на нормали, $C = r + \varrho N$. Други је $2v^2 + 2\langle r - C, \ddot r\rangle = 2v^2(1 - \varrho\kappa)$, па је $\varrho = \frac1\kappa$. ∎
+
+Кружница са центром $C$ која пролази кроз $r(t)$ јесте **оскулаторна кружница**, а полупречник јој је $\frac{1}{\lvert\kappa\rvert}$. За $\kappa = 0$ други извод је $2v^2 \neq 0$, па таква тачка не постоји (`IntroDerivative.no_osculating_circle`), а место кружнице заузима тангента.
+
+> 💡 **Интуиција**: од овог тренутка држите волан непомично. Аутомобил наставља по оскулаторној кружници.
+
+> 💡 **Решен пример**: парабола $y = x^2$ има кривину $\kappa = \frac{2}{(1 + 4x^2)^{3/2}}$ и центре $C = \big({-4x^3}, 3x^2 + \frac12\big)$ (`IntroDerivative.parabola_circles`). Полупречник је $\frac12$ у темену, а $5.59$ за $x = 1$ (`IntroDerivative.parabola_radii`). **Провера**: за $x = 1$ центар је $(-4, 3.5)$, а његово растојање од тачке $(1, 1)$ је $\sqrt{25 + 6.25} = 5.59$.
+
+Слика приказује три оскулаторне кружнице, за $x = 0, \frac12, 1$, и испрекидану криву на којој леже њихови центри.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">Оскулаторне кружнице параболе y = x<tspan dy="-6.3" font-size="10.8">2</tspan><tspan dy="6.3"></tspan></text>
+  <path d="M 24.40 285.00 L 341.80 285.00" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 236.00 305.70 L 236.00 59.60" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 135.95 67.39 L 137.10 72.37 L 138.25 77.28 L 139.40 82.14 L 140.55 86.94 L 141.70 91.69 L 142.85 96.37 L 144.00 101.00 L 145.15 105.57 L 146.30 110.09 L 147.45 114.54 L 148.60 118.94 L 149.75 123.28 L 150.90 127.56 L 152.05 131.79 L 153.20 135.96 L 154.35 140.07 L 155.50 144.12 L 156.65 148.12 L 157.80 152.06 L 158.95 155.94 L 160.10 159.77 L 161.25 163.53 L 162.40 167.24 L 163.55 170.89 L 164.70 174.48 L 165.85 178.02 L 167.00 181.50 L 168.15 184.92 L 169.30 188.28 L 170.45 191.59 L 171.60 194.84 L 172.75 198.03 L 173.90 201.16 L 175.05 204.24 L 176.20 207.26 L 177.35 210.22 L 178.50 213.12 L 179.65 215.97 L 180.80 218.76 L 181.95 221.49 L 183.10 224.17 L 184.25 226.78 L 185.40 229.34 L 186.55 231.84 L 187.70 234.28 L 188.85 236.67 L 190.00 239.00 L 191.15 241.27 L 192.30 243.49 L 193.45 245.64 L 194.60 247.74 L 195.75 249.78 L 196.90 251.76 L 198.05 253.69 L 199.20 255.56 L 200.35 257.37 L 201.50 259.12 L 202.65 260.82 L 203.80 262.46 L 204.95 264.04 L 206.10 265.56 L 207.25 267.03 L 208.40 268.44 L 209.55 269.79 L 210.70 271.08 L 211.85 272.32 L 213.00 273.50 L 214.15 274.62 L 215.30 275.69 L 216.45 276.69 L 217.60 277.64 L 218.75 278.53 L 219.90 279.37 L 221.05 280.14 L 222.20 280.86 L 223.35 281.52 L 224.50 282.12 L 225.65 282.67 L 226.80 283.16 L 227.95 283.59 L 229.10 283.96 L 230.25 284.28 L 231.40 284.54 L 232.55 284.74 L 233.70 284.88 L 234.85 284.97 L 236.00 285.00 L 237.15 284.97 L 238.30 284.88 L 239.45 284.74 L 240.60 284.54 L 241.75 284.28 L 242.90 283.96 L 244.05 283.59 L 245.20 283.16 L 246.35 282.67 L 247.50 282.12 L 248.65 281.52 L 249.80 280.86 L 250.95 280.14 L 252.10 279.37 L 253.25 278.53 L 254.40 277.64 L 255.55 276.69 L 256.70 275.69 L 257.85 274.62 L 259.00 273.50 L 260.15 272.32 L 261.30 271.08 L 262.45 269.79 L 263.60 268.44 L 264.75 267.03 L 265.90 265.56 L 267.05 264.04 L 268.20 262.46 L 269.35 260.82 L 270.50 259.12 L 271.65 257.37 L 272.80 255.56 L 273.95 253.69 L 275.10 251.76 L 276.25 249.78 L 277.40 247.74 L 278.55 245.64 L 279.70 243.49 L 280.85 241.27 L 282.00 239.00 L 283.15 236.67 L 284.30 234.28 L 285.45 231.84 L 286.60 229.34 L 287.75 226.78 L 288.90 224.17 L 290.05 221.49 L 291.20 218.76 L 292.35 215.97 L 293.50 213.12 L 294.65 210.22 L 295.80 207.26 L 296.95 204.24 L 298.10 201.16 L 299.25 198.03 L 300.40 194.84 L 301.55 191.59 L 302.70 188.28 L 303.85 184.92 L 305.00 181.50 L 306.15 178.02 L 307.30 174.48 L 308.45 170.89 L 309.60 167.24 L 310.75 163.53 L 311.90 159.77 L 313.05 155.94 L 314.20 152.06 L 315.35 148.12 L 316.50 144.12 L 317.65 140.07 L 318.80 135.96 L 319.95 131.79 L 321.10 127.56 L 322.25 123.28 L 323.40 118.94 L 324.55 114.54 L 325.70 110.09 L 326.85 105.57 L 328.00 101.00 L 329.15 96.37 L 330.30 91.69 L 331.45 86.94 L 332.60 82.14 L 333.75 77.28 L 334.90 72.37 L 336.05 67.39" fill="none" stroke="#e2e8f0" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M 236.00 262.00 L 236.00 261.91 L 235.98 261.65 L 235.92 261.22 L 235.82 260.62 L 235.64 259.84 L 235.38 258.89 L 235.01 257.77 L 234.53 256.48 L 233.90 255.01 L 233.12 253.38 L 232.17 251.56 L 231.03 249.58 L 229.68 247.42 L 228.11 245.09 L 226.30 242.59 L 224.22 239.92 L 221.88 237.07 L 219.23 234.06 L 216.28 230.86 L 213.00 227.50 L 209.37 223.96 L 205.39 220.25 L 201.02 216.37 L 196.26 212.32 L 191.08 208.09 L 185.47 203.69 L 179.41 199.12 L 172.89 194.38 L 165.88 189.46 L 158.38 184.38 L 150.35 179.11 L 141.79 173.68 L 132.68 168.07 L 123.00 162.30 L 112.73 156.34 L 101.86 150.22 L 90.37 143.92 L 78.24 137.46 L 65.46 130.81 L 52.00 124.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5 5"/>
+  <circle cx="236.00" cy="262.00" r="23.00" fill="none" stroke="#fbbf24" stroke-width="2"/>
+  <path d="M 236.00 262.00 L 236.00 285.00" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <circle cx="236.00" cy="262.00" r="3.6" fill="#fbbf24"/>
+  <circle cx="236.00" cy="285.00" r="4" fill="#fbbf24"/>
+  <circle cx="213.00" cy="227.50" r="65.05" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <path d="M 213.00 227.50 L 259.00 273.50" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <circle cx="213.00" cy="227.50" r="3.6" fill="#38bdf8"/>
+  <circle cx="259.00" cy="273.50" r="4" fill="#38bdf8"/>
+  <path d="M 231.64 308.00 L 234.89 304.77 L 238.08 301.48 L 241.21 298.14 L 244.28 294.74 L 247.29 291.29 L 250.24 287.78 L 253.13 284.22 L 255.95 280.62 L 258.71 276.96 L 261.40 273.25 L 264.03 269.49 L 266.59 265.69 L 269.08 261.85 L 271.50 257.96 L 273.85 254.03 L 276.13 250.05 L 278.34 246.04 L 280.48 241.99 L 282.55 237.90 L 284.54 233.77 L 286.46 229.61 L 288.30 225.42 L 290.07 221.19 L 291.77 216.94 L 293.38 212.65 L 294.93 208.33 L 296.39 203.99 L 297.78 199.63 L 299.08 195.23 L 300.31 190.82 L 301.47 186.39 L 302.54 181.93 L 303.53 177.46 L 304.44 172.97 L 305.27 168.46 L 306.03 163.94 L 306.70 159.41 L 307.29 154.87 L 307.80 150.31 L 308.23 145.75 L 308.57 141.18 L 308.84 136.61 L 309.02 132.03 L 309.12 127.45 L 309.15 122.87 L 309.08 118.29 L 308.94 113.71 L 308.72 109.13 L 308.41 104.56 L 308.03 100.00 L 307.56 95.44 L 307.01 90.89 L 306.38 86.35 L 305.67 81.83 L 304.87 77.31 L 304.00 72.82 L 303.05 68.33 L 302.02 63.87 L 300.91 59.42 L 299.72 55.00" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 52.00 124.00 L 282.00 239.00" fill="none" stroke="#f472b6" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <circle cx="52.00" cy="124.00" r="3.6" fill="#f472b6"/>
+  <circle cx="282.00" cy="239.00" r="4" fill="#f472b6"/>
+  <text x="362.0" y="118.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">x = 0:  полупречник ½</text>
+  <text x="362.0" y="144.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">x = ½:  полупречник 1,41</text>
+  <text x="362.0" y="170.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" font-weight="bold">x = 1:  полупречник 5,59</text>
+  <text x="362.0" y="208.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="13">центри:</text>
+  <text x="362.0" y="228.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="13">(−4x<tspan dy="-5.5" font-size="9.4">3</tspan><tspan dy="5.5">, 3x</tspan><tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"> + ½)</tspan></text>
+  <text x="38.0" y="112.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">(−4, 3½)</text>
+  <text x="282.0" y="300.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <text x="52.0" y="300.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">−4</text>
+</svg>
+</div>
+
+### Б. Педале и волан
+
+Диференцирајмо $\dot r = vT$: добијамо $\ddot r = \dot v\,T + v\dot T$. Јединични вектор $T$ може само да се окреће, па је у свакој димензији други део нормалан на први (`IntroDerivative.acceleration_split`). У равни је $\dot T = v\kappa N$ (`IntroDerivative.tangent_turns`), па је (`IntroDerivative.acceleration_plane`)
+
+$$\ddot r = \dot v\,T + v^2\kappa\,N, \qquad \lVert\ddot r\rVert^2 = \dot v^2 + (v^2\kappa)^2$$
+
+Први део мења интензитет брзине: то су педале. Други део мења правац: то је волан.
+
+> 💡 **Интуиција**: брзина улази са квадратом. Двапут већа брзина у истој кривини тражи четири пута јаче приањање.
+
+> 💡 **Решен пример**: камен из §4.Б све време има убрзање $(0, -9.81)$, али се делови тог убрзања мењају (`IntroDerivative.projectile_split`). На почетку су оба $-6.94$ m/s², а полупречник оскулаторне кружнице је $57.7$ m. На врху је први део нула и цело $g$ савија путању, па је полупречник $\frac{v^2}{g} = \frac{200}{9.81} = 20.39$ m (`IntroDerivative.projectile_radii`). **Провера**: за $45^\circ$ то је $2H$, двострука висина од $10.19$ m.
+
+На слици је златна стрелица сва три пута иста. Мењају се само њени делови.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <path d="M 28.00 238.00 L 512.00 238.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M 62.00 238.00 L 67.20 232.87 L 72.40 227.86 L 77.60 222.99 L 82.80 218.24 L 87.99 213.63 L 93.19 209.15 L 98.39 204.79 L 103.59 200.57 L 108.79 196.47 L 113.99 192.51 L 119.19 188.68 L 124.39 184.97 L 129.58 181.40 L 134.78 177.95 L 139.98 174.64 L 145.18 171.46 L 150.38 168.40 L 155.58 165.48 L 160.78 162.68 L 165.98 160.02 L 171.17 157.48 L 176.37 155.08 L 181.57 152.81 L 186.77 150.66 L 191.97 148.65 L 197.17 146.76 L 202.37 145.01 L 207.57 143.38 L 212.76 141.89 L 217.96 140.52 L 223.16 139.29 L 228.36 138.18 L 233.56 137.21 L 238.76 136.36 L 243.96 135.65 L 249.16 135.06 L 254.35 134.61 L 259.55 134.28 L 264.75 134.09 L 269.95 134.02 L 275.15 134.09 L 280.35 134.28 L 285.55 134.61 L 290.75 135.06 L 295.94 135.65 L 301.14 136.36 L 306.34 137.21 L 311.54 138.18 L 316.74 139.29 L 321.94 140.52 L 327.14 141.89 L 332.34 143.38 L 337.54 145.01 L 342.73 146.76 L 347.93 148.65 L 353.13 150.66 L 358.33 152.81 L 363.53 155.08 L 368.73 157.48 L 373.93 160.02 L 379.13 162.68 L 384.32 165.48 L 389.52 168.40 L 394.72 171.46 L 399.92 174.64 L 405.12 177.95 L 410.32 181.40 L 415.52 184.97 L 420.72 188.68 L 425.91 192.51 L 431.11 196.47 L 436.31 200.57 L 441.51 204.79 L 446.71 209.15 L 451.91 213.63 L 457.11 218.24 L 462.31 222.99 L 467.50 227.86 L 472.70 232.87 L 477.90 238.00" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2 5"/>
+  <path d="M 62.00 238.00 L 110.79 189.21" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 117.15 182.85 L 113.46 191.88 L 108.12 186.54 Z" fill="#e2e8f0"/>
+  <path d="M 34.53 265.47 L 62.00 292.94" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <path d="M 89.47 265.47 L 62.00 292.94" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <path d="M 62.00 238.00 L 62.00 283.94" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 62.00 292.94 L 58.22 283.94 L 65.78 283.94 Z" fill="#fbbf24"/>
+  <path d="M 62.00 238.00 L 42.31 257.69" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 34.53 265.47 L 39.04 254.42 L 45.58 260.96 Z" fill="#f472b6"/>
+  <path d="M 62.00 238.00 L 81.69 257.69" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 89.47 265.47 L 78.42 260.96 L 84.96 254.42 Z" fill="#38bdf8"/>
+  <circle cx="62.00" cy="238.00" r="4" fill="#e2e8f0"/>
+  <path d="M 269.95 134.02 L 316.11 134.02" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 325.11 134.02 L 316.11 137.80 L 316.11 130.24 Z" fill="#e2e8f0"/>
+  <path d="M 269.95 134.02 L 269.95 177.96" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 269.95 188.96 L 265.33 177.96 L 274.57 177.96 Z" fill="#38bdf8"/>
+  <path d="M 269.95 134.02 L 269.95 179.96" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 269.95 188.96 L 266.17 179.96 L 273.73 179.96 Z" fill="#fbbf24"/>
+  <circle cx="269.95" cy="134.02" r="4" fill="#e2e8f0"/>
+  <path d="M 379.35 162.80 L 426.54 187.63" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 434.50 191.82 L 424.78 190.97 L 428.30 184.28 Z" fill="#e2e8f0"/>
+  <path d="M 401.99 174.71 L 379.35 217.74" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <path d="M 356.71 205.83 L 379.35 217.74" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <path d="M 379.35 162.80 L 379.35 208.74" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 379.35 217.74 L 375.57 208.74 L 383.13 208.74 Z" fill="#fbbf24"/>
+  <path d="M 379.35 162.80 L 392.25 169.59" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 401.99 174.71 L 390.10 173.68 L 394.40 165.50 Z" fill="#f472b6"/>
+  <path d="M 379.35 162.80 L 361.83 196.09" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 356.71 205.83 L 357.75 193.94 L 365.92 198.24 Z" fill="#38bdf8"/>
+  <circle cx="379.35" cy="162.80" r="4" fill="#e2e8f0"/>
+  <path d="M 26.00 30.00 L 43.00 30.00" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 52.00 30.00 L 43.00 33.78 L 43.00 26.22 Z" fill="#e2e8f0"/>
+  <text x="60.0" y="34.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5">брзина</text>
+  <path d="M 26.00 51.00 L 43.00 51.00" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 52.00 51.00 L 43.00 54.78 L 43.00 47.22 Z" fill="#fbbf24"/>
+  <text x="60.0" y="55.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12.5">убрзање (0, −9,81)</text>
+  <path d="M 26.00 72.00 L 41.00 72.00" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 52.00 72.00 L 41.00 76.62 L 41.00 67.38 Z" fill="#f472b6"/>
+  <text x="60.0" y="76.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12.5">његов део дуж путање</text>
+  <text x="338.0" y="76.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">−6,94</text>
+  <text x="408.0" y="76.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">0</text>
+  <text x="478.0" y="76.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">+4,57</text>
+  <path d="M 26.00 93.00 L 41.00 93.00" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 52.00 93.00 L 41.00 97.62 L 41.00 88.38 Z" fill="#38bdf8"/>
+  <text x="60.0" y="97.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12.5">његов део попреко на путању</text>
+  <text x="338.0" y="97.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">−6,94</text>
+  <text x="408.0" y="97.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">−9,81</text>
+  <text x="478.0" y="97.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle">−8,68</text>
+  <text x="338.0" y="55.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">t = 0 s</text>
+  <text x="408.0" y="55.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">t = 1,44 s</text>
+  <text x="478.0" y="55.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">t = 2,2 s</text>
+  <text x="408.0" y="34.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">m/s<tspan dy="-4.8" font-size="8.3">2</tspan><tspan dy="4.8"></tspan></text>
+  <text x="45.0" y="229.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">t = 0 s</text>
+  <text x="270.0" y="123.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5" text-anchor="middle">t = 1,44 s</text>
+  <text x="389.3" y="153.8" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11.5">t = 2,2 s</text>
+</svg>
+</div>
+
+Окретање тангенте подељено са $v$, то јест узето по јединици дужине, износи $\frac{dT}{ds} = \kappa N$. Ту почиње [лекција](dg_plane_curves.html), §1.Б. У простору нема леве стране: сама путања издваја једну нормалу само тамо где је $\dot T \neq 0$ ([лекција](dg_space_curves.html), §7.А).
+
+## 🧭 6. Где књига ово користи
+
+| Из ове лекције | Где је књига користи |
+| :--- | :--- |
+| извод као линеарни део (§1.А) | [§](lyapunov_stability.html), §2.А: поље у близини равнотеже |
+| знак извода (§2.Б) | извод нула: [§](linear_systems_matrix_exponential.html), §1.В: линеаран систем има само једно решење кроз сваку тачку, и [§](lagrangian_mechanics_inertia.html), §2.В: Нетерина (Noether) теорема; извод који није позитиван: [§](lyapunov_stability.html), §3.А: функција која само опада ограђује кретање |
+| Тејлорова формула (§3.А) | [§](mirrors_transport_lie_riemann.html), §1.Б: помак је експоненцијала извода; [§](local_curvature_quantum_gravity.html), §1.Б: оно што малој кружници недостаје мери кривину |
+| следећи члан (§3.Б) | [§](lagrangian_mechanics_inertia.html), §1.Б: мала колебања клатна; [§](spin_orbit_coupling.html), §4.А: енергија брзог електрона у атому |
+| конвексност (§3.В) | [§](hamiltonian_quantum_transition.html), §1.А: Лежандрова трансформација |
+| екстремуми и минимум невидљив за изводе (§3.Г) | [§](normal_modes_small_oscillations.html), §1.А: члан другог реда у потенцијалу је крутост; [§](energy_landscapes_morse.html), §1.А: минимуми, превоји и врхови; [§](dg_space_curves.html), §7.Б: два равна комада спојена у једну глатку просторну криву |
+| вектор сталне дужине (§4.В) | [§](dg_plane_curves.html), §1.Б: јединични тангентни вектор; [§](dg_space_curves.html), §1.Б: репери који се крећу дуж криве |
+| једнаке површине (§4.Г) | [§](lagrangian_mechanics_inertia.html), §2.В: други Кеплеров закон из симетрије; [§](dg_plane_curves.html), §2.А: површина коју крива пребрише |
+| кривина и њена кружница (§5.А) | [§](dg_plane_curves.html), §1.В: угао скретања; [§](pursuit_geometry.html), §1.Г: центри кривине трактрисе леже на ланчаници; [§](local_curvature_quantum_gravity.html), §1.Г: исто за површ |
+| два дела убрзања (§5.Б) | [§](dg_covariant_riemann.html), §1.Б и §3.А: задржава се део тангентан на површ, и §7.Б: убрзање у ротирајућем систему |
+
+## ✅ 7. Шта Lean проверава
+
+Датотека [`IntroDerivative.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroDerivative.lean) проверава сваку дефиницију, теорему, пример и контрапример ове лекције и решења задатака. Три њена тврђења:
+
+```lean
+theorem chain_rule {f g : ℝ → ℝ} {f' g' x : ℝ} (hg : HasDerivAt g g' (f x))
+    (hf : HasDerivAt f f' x) :
+    HasDerivAt (fun t => g (f t)) (g' * f') x
+
+theorem taylor_lagrange {n : ℕ} {F : ℕ → ℝ → ℝ} {a x : ℝ} (hax : a ≠ x)
+    (hc : ∀ k ≤ n, ContinuousOn (F k) (uIcc a x))
+    (hF : ∀ k ≤ n, ∀ t ∈ uIoo a x, HasDerivAt (F k) (F (k + 1) t) t) :
+    ∃ c ∈ uIoo a x, F 0 x =
+      ∑ k ∈ Finset.range (n + 1), (x - a) ^ k / k ! * F k a +
+        (x - a) ^ (n + 1) / (n + 1)! * F (n + 1) c
+
+theorem osculating_circle {r u : ℝ → E2} {w : E2} {t : ℝ}
+    (hr : ∀ᶠ s in 𝓝 t, HasDerivAt r (u s) s) (hu : HasDerivAt u w t)
+    (h0 : u t ≠ 0) (hκ : curvature (u t) w ≠ 0) (C : E2) :
+    (fun h => ‖r (t + h) - C‖ ^ 2 - ‖r t - C‖ ^ 2) =o[𝓝 0]
+        (fun h : ℝ => h ^ 2) ↔
+      C = r t + (1 / curvature (u t) w) • normal (u t)
+```
+
+`HasDerivAt f m x` каже да $f$ има извод $m$ у тачки $x$. У другом тврђењу `F 0` је $f$, а `F 1`, `F 2`, … су њени узастопни изводи; `uIcc a x` и `uIoo a x` су затворени и отворени интервал између $a$ и $x$, у било ком поретку. У трећем је `E2` раван, `u` брзина, а `w` убрзање у тренутку `t`; `curvature (u t) w` је $\det(\dot r, \ddot r)/v^3$, а `normal (u t)` је $N$. Правило за извод производа, правило за извод сложене функције, четири теореме из §2.А, Лопиталово правило за $\lvert g\rvert \to \infty$ и оба облика Тејлорове формуле доказани су као у тексту.
+
+Lean не проверава:
+
+* две слике;
+* два доказа испричана речима: за таблицу и за Лопиталово правило у случају $\frac00$ Lean узима теореме из Mathlib-а;
+* да је пребрисана површина збир малих троуглова из §4.Г, што је ствар интеграла;
+* физику иза бројева: енергију брзог тела, податке о Месецу и кружницу као његову орбиту; ни историју.
+
+## 📊 8. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Извод | $f(x + h) = f(x) + f'(x)h + o(h)$ | најбоља права; брзина |
+| Извод сложене функције | $(g \circ f)' = g'(f)\,f'$ | брзине промене се множе |
+| Извод инверзне функције | $g'(f(x)) = 1/f'(x)$ | огледало $y = x$ |
+| Лагранжева теорема | $f(b) - f(a) = f'(c)(b - a)$ | негде је тангента паралелна тетиви |
+| Извод нула | $f' = 0 \Rightarrow f(x) = f(y)$ | закон одржања, на интервалу |
+| Лопиталово правило | $\lim\frac{f'}{g'} = L \Rightarrow \lim\frac fg = L$ | само за $\frac00$ или $\lvert g\rvert \to \infty$ |
+| Тејлорова формула | $\sum_{k \le n}\frac{f^{(k)}(a)}{k!}h^k + o(h^n)$ | најбољи полином степена $n$ |
+| Лагранжев облик остатка | $\frac{f^{(n+1)}(c)}{(n + 1)!}h^{n+1}$ | величина грешке |
+| Конвексност | $f'' \ge 0$ | график лежи изнад својих тангенти |
+| Екстремуми | први по реду $f^{(n)}(a) \neq 0$ | $n$ парно: одлучује његов знак; $n$ непарно: нема екстремума |
+| Стална дужина | $\langle u, \dot u\rangle = 0$ | вектор може само да се окреће |
+| Централно убрзање | $r \times \dot r$ је константно | једнаке површине за једнака времена |
+| Кривина | $\kappa = \det(\dot r, \ddot r)/v^3$ | колико брзо путања напушта своју тангенту |
+| Оскулаторна кружница | $C = r + \frac1\kappa N$ | додир другог реда |
+| Убрзање | $\ddot r = \dot vT + v^2\kappa N$ | педале и волан |
+
+## 🧪 9. Проверите разумевање
+
+* Нађите извод функције $\frac1x$ из дефиниције са $o(h)$. — *За $x \neq 0$ је $\frac{1}{x + h} = \frac1x - \frac{h}{x^2} + \frac{h^2}{x^2(x + h)}$, а последњи члан је $o(h)$. Зато је извод $-\frac{1}{x^2}$* (`IntroDerivative.ex_reciprocal`).
+* Колико реалних решења има једначина $x^5 + x = 1$? — *Једно. Лева страна је $0$ у тачки $0$, а $2$ у тачки $1$, па између њих постоји решење. Њен извод $5x^4 + 1$ је позитиван, па другог решења нема* (`IntroDerivative.ex_one_root`).
+* Нађите екстремуме функције $x^4 - 4x^3$. — *Извод $4x^2(x - 3)$ је нула у тачкама $0$ и $3$. У тачки $3$ други извод је $36$: то је минимум, са вредношћу $-27$, најмањом од свих. У тачки $0$ други извод је нула, а трећи је $-24$: ту нема екстремума* (`IntroDerivative.ex_quartic`).
+* Израчунајте $\sqrt{1.1}$ помоћу развоја функције $(1 + h)^{1/2}$ до другог реда. Колика је грешка? — *$1 + \frac h2 - \frac{h^2}{8}$ даје $1.04875$. Остатак у Лагранжевом облику је $\frac{h^3}{16}(1 + c)^{-5/2}$, па грешка лежи између $0$ и $6.25\cdot10^{-5}$. Калкулатор показује $1.0488088$* (`IntroDerivative.ex_square_root`).
+* Аутомобил вози брзином од $90$ km/h кроз кривину полупречника $125$ m и притом кочи са $2$ m/s². Колико је његово убрзање? — *$v = 25$ m/s, па је део убрзања попреко на пут $\frac{25^2}{125} = 5$ m/s². Са делом од $2$ m/s² дуж пута то даје $\sqrt{29} \approx 5.39$ m/s²* (`IntroDerivative.ex_car`).
+* Где је крива $y = e^x$ највише савијена? — *Уз ознаку $s = e^{2x}$ је $\kappa^2 = \frac{s}{(1 + s)^3}$, а извод тог израза има знак броја $1 - 2s$. Зато је максимум за $s = \frac12$, то јест за $x = -\frac12\ln2 \approx -0.347$, где је $\kappa = \frac{2}{3\sqrt3} \approx 0.385$, а полупречник $2.60$* (`IntroDerivative.ex_exponential`).
+
+> 🔷 **У Lean-у**: Mathlib има извод са развојем у $o(h)$ ([`hasDerivAt_iff_isLittleO`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/Deriv/Basic.html#hasDerivAt_iff_isLittleO)), Лагранжеву теорему ([`exists_deriv_eq_slope`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/Deriv/MeanValue.html#exists_deriv_eq_slope)), Тејлорову формулу са остатком у Лагранжевом облику ([`taylor_mean_remainder_lagrange`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/Taylor.html#taylor_mean_remainder_lagrange)), Лопиталово правило за $\frac00$ ([`HasDerivAt.lhopital_zero_nhdsNE`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/LHopital.html#HasDerivAt.lhopital_zero_nhdsNE)) и критеријум $f'' \ge 0$ за конвексну функцију ([`convexOn_of_deriv2_nonneg`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Convex/Deriv.html#convexOn_of_deriv2_nonneg)). Још није у Mathlib-у: Лопиталово правило за $\lvert g\rvert \to \infty$ и кривина равне криве са њеном оскулаторном кружницом. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Равне криве и број намотаја](dg_plane_curves.html) (кривина одређује криву) · [Криве и Ојлерова еластика](dg_curves_elastica.html) (крива као кретање и њена енергија савијања) · [Просторне криве и вртложне нити](dg_space_curves.html) (покретни репери у простору) · [Лагранжева механика](lagrangian_mechanics_inertia.html) (од убрзања до дејства) · [Љапуновљева стабилност](lyapunov_stability.html) (знак извода дуж тока) · [Линеарни системи и експонент матрице](linear_systems_matrix_exponential.html) (једначина $\dot x = Ax$) · [Хамилтонова механика](hamiltonian_quantum_transition.html) (конвексне функције и импулси)
+
+> 📚 **Извори**: Adnađević, Kadelburg, *Matematička analiza I*, Matematički fakultet, Beograd 2008 · Newton, *Principia*, књига III, став 4 (Месец и камен који пада) · NASA, *Moon Fact Sheet* (растојање и период Месеца)
+</script>
+
+</body>
+</html>
