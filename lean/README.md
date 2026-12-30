@@ -51,6 +51,8 @@ Small statements from the site **space**, checked by Lean 4 against Mathlib, plu
   and the discrete theorem for a mesh of triangles.
 - `SpaceLean/HyperbolicTriangle.lean` — every triangle of the hyperbolic plane: its area and the rotation left by the
   translations along its sides are the defect; the laws of sines and cosines, and Wigner's angle from the three sides.
+- `SpaceLean/Stokes.lean` — Stokes' theorem on Mathlib's manifolds with boundary: forms on a manifold and their exterior
+  derivative, the orientation, the integral by a partition of unity and its independence of the choice, and the theorem.
 - `SpaceLean/Mirrors.lean` and `SpaceLean/HilbertCurve.lean` — the plane built from its reflections (the three motions,
   pencils, epicycles, for Euclid's plane and the hyperbolic plane at once), and Hilbert's curve with its best constant.
 - `SpaceLean/Intro*.lean` — Part Zero, the introductory course: one file for each of its lessons, with the definitions and

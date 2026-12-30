@@ -24,6 +24,7 @@ import SpaceLean.NormalForms
 import SpaceLean.MatrixExp
 import SpaceLean.Logarithm
 import SpaceLean.Manifolds
+import SpaceLean.Stokes
 import SpaceLean.Bundles
 import SpaceLean.Lorentz
 import SpaceLean.Stability
@@ -67,7 +68,7 @@ plane both are in `SurfaceMetric.lean`.)
 | `euler-gluing` · The Euler characteristic adds under gluing | `topological_gluing` | Lean, formula | `RP_euler_gluing` |
 | `holder-dimension` · A Hölder map raises the dimension at most 1/α times | `fractals` | Lean | `RP_holder_dimension` |
 | `hilbert-curve` · The Hilbert curve is continuous, onto and Hölder with the exponent ½ | `mapping_sphere_s2` | Lean | `RP_hilbert_curve` |
-| `stokes` · Stokes' theorem: the integral of a derivative is an integral over the boundary | `manifolds_differential_forms` | Lean, formula | `RP_stokes` |
+| `stokes` · Stokes' theorem: the integral of a derivative is an integral over the boundary | `manifolds_differential_forms` | Lean | `RP_stokes` |
 | `holonomy-curvature` · Holonomy is the enclosed curvature | `mirrors_transport_lie_riemann` | Lean | `RP_holonomy_curvature` |
 | `torsion-loop` · Torsion is the translation by which a loop fails to close | `rotating_frames_torsion_crystals` | Lean | `RP_torsion_loop` |
 | `small-loop` · Curvature is the holonomy of a small loop | `bundles_connection` | Lean | `RP_small_loop` |
@@ -1452,12 +1453,51 @@ theorem RP_torsion_loop_defects :
 
 /-! ## `stokes` · Stokes' theorem: the integral of a derivative is an integral over the boundary -/
 
-/-- **Reference Point `stokes`** (Lean, formula). Green's formula on a rectangle: for `ω = P dx + Q dy`
+open Stokes in
+open scoped Manifold ContDiff in
+/-- **Reference Point `stokes`** (Lean). Stokes' theorem. `M` is a smooth manifold with boundary of the
+dimension `n + 1`, in Mathlib's sense: its charts are open sets of the half-space `0 ≤ x₀`. It is
+oriented by the sign of the form `Ω`, and `∂M` by the rule "outward direction first". `α` is a form of
+the degree `n` and of the class `C¹` that vanishes outside a compact set `K`. Then the integral of
+`dα` over `M` is the integral of `α` over `∂M`, whatever charts and partitions of unity (`P`, `P'`) are used
+to compute the two sides. -/
+theorem RP_stokes {n : ℕ} {M : Type*} [TopologicalSpace M] [T2Space M]
+    [ChartedSpace (EuclideanHalfSpace (n + 1)) M] [IsManifold (𝓡∂ (n + 1)) ∞ M]
+    {Ω : Form (𝓡∂ (n + 1)) M (n + 1)} (hΩ : Orients Ω) {K : Set M} (hK : IsCompact K)
+    {α : Form (𝓡∂ (n + 1)) M n} (hα : Smooth 1 α) (h0 : ∀ x ∉ K, α x = 0)
+    (P P' : Pieces (𝓡∂ (n + 1)) K) :
+    P.integral Ω (d α) = P'.boundary Ω α :=
+  Stokes.stokes_boundary hΩ hK hα h0 P P'
+
+open Stokes in
+open scoped Manifold ContDiff in
+/-- Companion of `stokes`: a manifold without boundary, whose charts are open sets of `ℝⁿ⁺¹`. There the
+integral of a derivative is zero. -/
+theorem RP_stokes_no_boundary {n : ℕ} {M : Type*} [TopologicalSpace M] [T2Space M]
+    [ChartedSpace (Coords (n + 1)) M] [IsManifold (𝓡 (n + 1)) ∞ M]
+    {Ω : Form (𝓡 (n + 1)) M (n + 1)} (hΩ : Orients Ω) {K : Set M} (hK : IsCompact K)
+    {α : Form (𝓡 (n + 1)) M n} (hα : Smooth 1 α) (h0 : ∀ x ∉ K, α x = 0)
+    (P : Pieces (𝓡 (n + 1)) K) :
+    P.integral Ω (d α) = 0 :=
+  Stokes.stokes_no_boundary hΩ hK hα h0 P
+
+open Stokes in
+open scoped Manifold ContDiff in
+/-- Companion of `stokes`: the integral over a manifold exists and depends on no choice. Every compact set
+has finitely many charts with a smooth partition of unity, and any two such choices give a
+continuous form of the top degree the same integral. -/
+theorem RP_stokes_integral {n : ℕ} {H M : Type*} [TopologicalSpace H] [TopologicalSpace M]
+    [T2Space M] [SigmaCompactSpace M] [ChartedSpace H M] {I : ModelWithCorners ℝ (Coords (n + 1)) H}
+    [IsManifold I ∞ M] {Ω : Form I M (n + 1)} (hΩ : Orients Ω) {K : Set M} (hK : IsCompact K) :
+    Nonempty (Pieces I K) ∧ ∀ α : Form I M (n + 1),
+      (∀ c, ContinuousOn (loc α c) (extChartAt I c).target) → (∀ x ∉ K, α x = 0) →
+      ∀ P P' : Pieces I K, P.integral Ω α = P'.integral Ω α :=
+  ⟨Stokes.pieces_exist hK, fun _ hα h0 P P' => Stokes.integral_unique hΩ hK hα h0 P P'⟩
+
+/-- Companion of `stokes`, the second formula: Green's formula on a rectangle. For `ω = P dx + Q dy`
 with differentiable coefficients and an integrable `∂Q/∂x - ∂P/∂y`, the integral of `dω` over
-`[a₁, b₁] × [a₂, b₂]` is the integral of `ω` around its boundary, run anticlockwise. The theorem
-on an oriented manifold with boundary is Lee, *Introduction to Smooth Manifolds*, chapter 16;
-Mathlib has neither the integral of a form over a manifold nor an orientation of one. -/
-theorem RP_stokes (P Q : ℝ × ℝ → ℝ) (P' Q' : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ) (a₁ a₂ b₁ b₂ : ℝ)
+`[a₁, b₁] × [a₂, b₂]` is the integral of `ω` around its boundary, run anticlockwise. -/
+theorem RP_stokes_green (P Q : ℝ × ℝ → ℝ) (P' Q' : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ) (a₁ a₂ b₁ b₂ : ℝ)
     (hP : ∀ p, HasFDerivAt P (P' p) p) (hQ : ∀ p, HasFDerivAt Q (Q' p) p)
     (hi : MeasureTheory.IntegrableOn (fun p => Q' p (1, 0) - P' p (0, 1))
       (Set.uIcc a₁ b₁ ×ˢ Set.uIcc a₂ b₂)) :
@@ -1477,13 +1517,17 @@ theorem RP_stokes_surface {ι V : Type*} [Fintype ι] [DecidableEq ι] [NormedAd
     ∑ i, Loops.sweep α (r i) = ∑ e ∈ g.innerᶜ, Loops.along α (edge r e) :=
   Loops.form_stokes hU hα hr hm g
 
-open scoped ContDiff in
-/-- Companion of `stokes`: `d ∘ d = 0` for a smooth form on `ℝⁿ`, the reason why the boundary of a
-boundary carries nothing. -/
-theorem RP_stokes_closed {n k : ℕ}
-    (η : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) [⋀^Fin k]→L[ℝ] ℝ)
-    (h : ContDiff ℝ ∞ η) : extDeriv (extDeriv η) = 0 :=
-  Manifolds.d_squared_zero η h
+open Stokes in
+open scoped Manifold ContDiff in
+/-- Companion of `stokes`: `d ∘ d = 0` on a manifold, and therefore the boundary of a boundary carries
+nothing, `∫_∂M dβ = 0`. -/
+theorem RP_stokes_closed {n : ℕ} {M : Type*} [TopologicalSpace M] [T2Space M]
+    [ChartedSpace (EuclideanHalfSpace (n + 1 + 1)) M] [IsManifold (𝓡∂ (n + 1 + 1)) ∞ M]
+    {Ω : Form (𝓡∂ (n + 1 + 1)) M (n + 1 + 1)} (hΩ : Orients Ω) {K : Set M} (hK : IsCompact K)
+    {β : Form (𝓡∂ (n + 1 + 1)) M n} (hβ : Smooth 2 β) (h0 : ∀ x ∉ K, β x = 0)
+    (P : Pieces (𝓡∂ (n + 1 + 1)) K) :
+    (∀ x, d (d β) x = 0) ∧ P.boundary Ω (d β) = 0 :=
+  ⟨Stokes.d_d hβ, Stokes.boundary_twice hΩ hK hβ h0 P⟩
 
 /-- Companion of `stokes`, the example: for `ω = -y dx + x dy` on `[0, a] × [0, b]` both sides are
 twice the area. -/
