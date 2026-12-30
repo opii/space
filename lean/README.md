@@ -37,6 +37,12 @@ Small statements from the site **space**, checked by Lean 4 against Mathlib, plu
   space (the action, the Euler–Lagrange equation, Noether's theorem, geodesics, Hamilton's equations); and the flow of a
   vector field (its derivative in the starting point, Liouville's formula and theorem, Hamiltonian flows with the Poisson
   bracket, Poincaré's recurrence theorem, and the bracket of two fields as the gap of four short flows).
+- `SpaceLean/Riemann.lean` and `SpaceLean/Vacuum.lean` — the geometry of a metric of any dimension and signature in a chart
+  (Koszul's formula, the Riemann and Ricci tensors with their symmetries, Gauss's equation, parallel transport, geodesics,
+  Jacobi fields, the Ricci flow of an Einstein metric), and on it Schwarzschild's theorem, with a cosmological constant too,
+  its tides, and the Ricci tensor of the flat expanding universe.
+- `SpaceLean/Mirrors.lean` and `SpaceLean/HilbertCurve.lean` — the plane built from its reflections (the three motions,
+  pencils, epicycles, for Euclid's plane and the hyperbolic plane at once), and Hilbert's curve with its best constant.
 - `SpaceLean/Intro*.lean` — Part Zero, the introductory course: one file for each of its lessons, with the definitions and
   theorems of the lesson stated in full (most of them are Mathlib's, restated in the words of the lesson) and with its
   worked examples. What the files do not check is listed in the lesson, under "What Lean Checks", and on the map of the
