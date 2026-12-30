@@ -22,6 +22,10 @@ maps and checks that the maps agree:
   half-plane it is the Möbius map `w ↦ (a w + b)/(c w + d)`, the action of `SL(2, ℝ)` of Mathlib.
   The matrices `A` and `-A` give the same motion, `diag (e^{η/2}, e^{-η/2})` is the translation by
   `η`, and the rotation matrix of the angle `θ/2` is the rotation by `θ`.
+* **Every motion is a matrix.** An isometry of Mathlib's half-plane is a matrix of determinant `1`
+  or `-1` (`isometry_iff`), a mirror is a matrix of determinant `-1` and trace `0` (`mirror_iff`),
+  and the products of two mirrors are the matrices of determinant `1` (`two_mirrors_iff`), each
+  motion from exactly two of them (`same_motion_iff`).
 * **Epicycles on the maps.** The plane section `x₂ = -κ (x₀ - 1)` of the hyperboloid (the curve of
   curvature `κ` of `Epicycles.section_tangent_chord`) is a circle on the disc and on the
   half-plane, and an ellipse on Klein's disc.
@@ -744,5 +748,596 @@ theorem klein_half :
   have h : Real.log (1 / 3) = -Real.log 3 := by rw [one_div, Real.log_inv]
   rw [h, abs_neg, abs_of_pos (Real.log_pos (by norm_num))]
   ring
+
+/-! ## Every motion is a matrix, and two mirrors
+
+Mathlib's half-plane is a metric space on which `SL(2, ℝ)` acts by isometries. Here is the converse:
+every isometry is a matrix of determinant `1` or `-1`; the mirrors, told by distances alone, are the
+matrices of determinant `-1` and trace `0`; the products of two mirrors are exactly the matrices of
+determinant `1`, and two of these are the same motion only if they are equal up to the sign. -/
+
+/-- The point `t i` of the imaginary axis. -/
+private noncomputable def axis (t : ℝ) (ht : 0 < t) : UpperHalfPlane := UpperHalfPlane.mk ⟨0, t⟩ ht
+
+private lemma form (z w : UpperHalfPlane) :
+    2 * z.im * w.im * (cosh (dist z w) - 1) =
+      (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2 := by
+  have hz := z.im_pos
+  have hw := w.im_pos
+  rw [UpperHalfPlane.cosh_dist, Complex.dist_eq_re_im, Real.sq_sqrt (by positivity)]
+  field_simp
+  simp
+
+private lemma axis_re (t : ℝ) (ht : 0 < t) : (axis t ht).re = 0 := rfl
+private lemma axis_im (t : ℝ) (ht : 0 < t) : (axis t ht).im = t := rfl
+
+/-- An isometry that keeps `i` and `2i` keeps the height of every point, and
+its distance from the axis. -/
+private lemma two_fixed {f : UpperHalfPlane → UpperHalfPlane} (hf : Isometry f)
+    (h1 : f (axis 1 one_pos) = axis 1 one_pos)
+    (h2 : f (axis 2 two_pos) = axis 2 two_pos) (z : UpperHalfPlane) :
+    (f z).im = z.im ∧ (f z).re ^ 2 = z.re ^ 2 := by
+  have hz := z.im_pos
+  have hw := (f z).im_pos
+  have a1 := form z (axis 1 one_pos)
+  have b1 := form (f z) (axis 1 one_pos)
+  have a2 := form z (axis 2 two_pos)
+  have b2 := form (f z) (axis 2 two_pos)
+  have d1 : dist (f z) (axis 1 one_pos) = dist z (axis 1 one_pos) := by
+    conv_lhs => rw [← h1]
+    exact hf.dist_eq _ _
+  have d2 : dist (f z) (axis 2 two_pos) = dist z (axis 2 two_pos) := by
+    conv_lhs => rw [← h2]
+    exact hf.dist_eq _ _
+  rw [d1] at b1
+  rw [d2] at b2
+  rw [axis_re, axis_im] at a1 b1 a2 b2
+  set r := cosh (dist z (axis 1 one_pos)) - 1
+  set s := cosh (dist z (axis 2 two_pos)) - 1
+  set x := z.re
+  set y := z.im
+  set u := (f z).re
+  set v := (f z).im
+  have e1 : 3 = y * (4 * s + 4 - (2 * r + 2)) := by linarith
+  have e2 : 3 = v * (4 * s + 4 - (2 * r + 2)) := by linarith
+  have hne : 4 * s + 4 - (2 * r + 2) ≠ 0 := by
+    rintro h
+    rw [h, mul_zero] at e1
+    norm_num at e1
+  have hv : v = y := mul_right_cancel₀ hne (e2.symm.trans e1)
+  refine ⟨hv, ?_⟩
+  rw [hv] at b1
+  linarith
+
+/-- An isometry that keeps `i` and `2i` is the identity or the mirror in the
+imaginary axis. -/
+private theorem identity_or_mirror {f : UpperHalfPlane → UpperHalfPlane} (hf : Isometry f)
+    (h1 : f (axis 1 one_pos) = axis 1 one_pos)
+    (h2 : f (axis 2 two_pos) = axis 2 two_pos) :
+    (∀ z, f z = z) ∨ ∀ z, f z = UpperHalfPlane.J • z := by
+  have hJre : ∀ z : UpperHalfPlane, (UpperHalfPlane.J • z).re = -z.re := fun z => by
+    have := congrArg Complex.re (UpperHalfPlane.coe_J_smul z)
+    simpa using this
+  have hJim : ∀ z : UpperHalfPlane, (UpperHalfPlane.J • z).im = z.im := fun z => by
+    have := congrArg Complex.im (UpperHalfPlane.coe_J_smul z)
+    simpa using this
+  have key := two_fixed hf h1 h2
+  -- the test point `1 + i`
+  let p : UpperHalfPlane := UpperHalfPlane.mk ⟨1, 1⟩ one_pos
+  have pre : p.re = 1 := rfl
+  have pim : p.im = 1 := rfl
+  have hp := key p
+  have hsq : (f p).re = 1 ∨ (f p).re = -1 := by
+    have := hp.2
+    rw [pre, one_pow] at this
+    exact sq_eq_one_iff.mp this
+  -- the distance to `p` tells `z` from its mirror image
+  have tell : ∀ z : UpperHalfPlane, ∀ e : ℝ, (f p).re = e → e ^ 2 = 1 →
+      (f z).re = e * z.re := by
+    intro z e he h1e
+    have a := form z p
+    have b := form (f z) (f p)
+    rw [hf.dist_eq, (key z).1, (key p).1, he] at b
+    rw [pre] at a
+    have hz := (key z).2
+    have : z.re * 1 = (f z).re * e := by nlinarith
+    calc (f z).re = (f z).re * e ^ 2 := by rw [h1e, mul_one]
+      _ = e * ((f z).re * e) := by ring
+      _ = e * z.re := by rw [← this, mul_one]
+  rcases hsq with h | h
+  · left
+    intro z
+    exact UpperHalfPlane.ext (Complex.ext
+      (by simpa using tell z 1 h (by norm_num)) (key z).1)
+  · right
+    intro z
+    refine UpperHalfPlane.ext (Complex.ext ?_ ?_)
+    · change (f z).re = (UpperHalfPlane.J • z).re
+      rw [tell z (-1) h (by norm_num), hJre z, neg_one_mul]
+    · exact (key z).1.trans (hJim z).symm
+
+/-- Every point at the distance of `2i` from `i` is the image of `2i` under a
+rotation about `i`. -/
+private lemma rotate (w : UpperHalfPlane) (h : dist w (axis 1 one_pos) =
+    dist (axis 2 two_pos) (axis 1 one_pos)) :
+    ∃ k : SpecialLinearGroup (Fin 2) ℝ, k • axis 1 one_pos = axis 1 one_pos ∧
+      k • axis 2 two_pos = w := by
+  have hw := w.im_pos
+  have a := form w (axis 1 one_pos)
+  have b := form (axis 2 two_pos) (axis 1 one_pos)
+  rw [h] at a
+  rw [axis_re, axis_im, axis_re, axis_im] at b
+  rw [axis_re, axis_im] at a
+  set u := w.re with hu
+  set v := w.im with hv
+  have hr : cosh (dist (axis 2 two_pos) (axis 1 one_pos)) - 1 = 1 / 4 := by
+    linarith
+  rw [hr] at a
+  -- `u² + v² + 1 = 5v/2`
+  have e : u ^ 2 + v ^ 2 + 1 = 5 / 2 * v := by linarith
+  set α := 2 / 3 * ((u ^ 2 + v ^ 2) / v - 1 / 2) with hα
+  set β := 2 / 3 * (1 / v - 1 / 2) with hβ
+  set γ := 2 / 3 * (u / v) with hγ
+  have hsum : α + β = 1 := by
+    rw [hα, hβ]
+    field_simp
+    linarith
+  have hprod : α * β = γ ^ 2 := by
+    rw [hα, hβ, hγ]
+    field_simp
+    nlinarith
+  have hαβ : 0 ≤ α ∧ 0 ≤ β := by
+    constructor <;> nlinarith [sq_nonneg γ, sq_nonneg (α - β)]
+  obtain ⟨c, s, hc, hs, hcs⟩ : ∃ c s : ℝ, c ^ 2 = α ∧ s ^ 2 = β ∧
+      c * s = γ := by
+    have hroot : √α * √β = |γ| := by
+      rw [← Real.sqrt_mul hαβ.1, hprod, Real.sqrt_sq_eq_abs]
+    rcases le_total 0 γ with hg | hg
+    · exact ⟨√α, √β, Real.sq_sqrt hαβ.1, Real.sq_sqrt hαβ.2, by
+        rw [hroot, abs_of_nonneg hg]⟩
+    · exact ⟨√α, -√β, Real.sq_sqrt hαβ.1, by
+        rw [neg_sq, Real.sq_sqrt hαβ.2], by
+        rw [mul_neg, hroot, abs_of_nonpos hg, neg_neg]⟩
+  let k : SpecialLinearGroup (Fin 2) ℝ := ⟨!![c, -s; s, c], by
+    rw [Matrix.det_fin_two_of]; nlinarith⟩
+  have k00 : k 0 0 = c := rfl
+  have k01 : k 0 1 = -s := rfl
+  have k10 : k 1 0 = s := rfl
+  have k11 : k 1 1 = c := rfl
+  have hcs1 : c ^ 2 + s ^ 2 = 1 := by rw [hc, hs, hsum]
+  have h1 : s ^ 2 * v = 2 / 3 - v / 3 := by
+    rw [hs, hβ]; field_simp
+  have h2 : c * s * v = 2 / 3 * u := by
+    rw [hcs, hγ]; field_simp
+  have h3 : c ^ 2 * v = 2 / 3 * (u ^ 2 + v ^ 2) - v / 3 := by
+    rw [hc, hα]; field_simp
+  refine ⟨k, UpperHalfPlane.ext ?_, UpperHalfPlane.ext ?_⟩
+  · rw [UpperHalfPlane.coe_specialLinearGroup_apply, k00, k01, k10, k11]
+    have hne : ((algebraMap ℝ ℝ s : ℝ) : ℂ) * (axis 1 one_pos : UpperHalfPlane) +
+        ((algebraMap ℝ ℝ c : ℝ) : ℂ) ≠ 0 := by
+      intro h0
+      have r0 := congrArg Complex.re h0
+      have i0 := congrArg Complex.im h0
+      simp [axis] at r0 i0
+      rw [r0, i0] at hcs1
+      norm_num at hcs1
+    rw [div_eq_iff hne]
+    apply Complex.ext <;> simp [axis]
+  · rw [UpperHalfPlane.coe_specialLinearGroup_apply, k00, k01, k10, k11]
+    have hne : ((algebraMap ℝ ℝ s : ℝ) : ℂ) * (axis 2 two_pos : UpperHalfPlane) +
+        ((algebraMap ℝ ℝ c : ℝ) : ℂ) ≠ 0 := by
+      intro h0
+      have r0 := congrArg Complex.re h0
+      have i0 := congrArg Complex.im h0
+      simp [axis] at r0 i0
+      rw [r0, i0] at hcs1
+      norm_num at hcs1
+    rw [div_eq_iff hne]
+    have hv0 : v ≠ 0 := hw.ne'
+    have hu2 : u ^ 2 = 5 / 2 * v - 1 - v ^ 2 := by linarith
+    have hc' : c ^ 2 = 4 / 3 - 2 / (3 * v) := by
+      rw [hc, hα, hu2]; field_simp; ring
+    have hs' : s ^ 2 = 2 / (3 * v) - 1 / 3 := by
+      rw [hs, hβ]; field_simp
+    have hcs' : c * s = 2 * u / (3 * v) := by
+      rw [hcs, hγ]; field_simp
+    have zero : ∀ X : ℝ, c * X = 0 → s * X = 0 → X = 0 := fun X p q => by
+      have e' : (c ^ 2 + s ^ 2) * X = c * (c * X) + s * (s * X) := by ring
+      rw [hcs1, p, q] at e'; linarith
+    apply Complex.ext
+    · simp only [axis]
+      have h0 := zero (u * c - v * (s * 2) + s)
+        (by
+          have e' : c * (u * c - v * (s * 2) + s) =
+              u * c ^ 2 - 2 * v * (c * s) + c * s := by ring
+          rw [e', hc', hcs']; field_simp; ring)
+        (by
+          have e' : s * (u * c - v * (s * 2) + s) =
+              u * (c * s) - 2 * v * s ^ 2 + s ^ 2 := by ring
+          rw [e', hs', hcs']; field_simp; rw [hu2]; ring)
+      simp
+      rw [← hu, ← hv]; linarith
+    · simp only [axis]
+      have h0 := zero (u * (s * 2) + v * c - c * 2)
+        (by
+          have e' : c * (u * (s * 2) + v * c - c * 2) =
+              2 * u * (c * s) + v * c ^ 2 - 2 * c ^ 2 := by ring
+          rw [e', hc', hcs']; field_simp; rw [hu2]; ring)
+        (by
+          have e' : s * (u * (s * 2) + v * c - c * 2) =
+              2 * u * s ^ 2 + v * (c * s) - 2 * (c * s) := by ring
+          rw [e', hs', hcs']; field_simp; ring)
+      simp
+      rw [← hu, ← hv]; linarith
+
+/-! ### Matrices of determinant `1` and `-1` -/
+
+/-- The action of a matrix of determinant one. -/
+private lemma coe_pos {g : GL (Fin 2) ℝ} (h : g.val.det = 1) (z : UpperHalfPlane) :
+    (↑(g • z) : ℂ) = ((g 0 0 : ℂ) * z + g 0 1) / ((g 1 0 : ℂ) * z + g 1 1) := by
+  rw [UpperHalfPlane.coe_smul_of_det_pos (by change 0 < g.val.det; rw [h]; exact one_pos)]
+  rfl
+
+/-- The action of a matrix of determinant minus one: the conjugate number is put in. -/
+private lemma coe_neg {g : GL (Fin 2) ℝ} (h : g.val.det = -1) (z : UpperHalfPlane) :
+    (↑(g • z) : ℂ) = ((g 0 0 : ℂ) * (starRingEnd ℂ) z + g 0 1) /
+      ((g 1 0 : ℂ) * (starRingEnd ℂ) z + g 1 1) := by
+  have hn : ¬ 0 < g.det.val := by
+    change ¬ 0 < g.val.det
+    rw [h]; norm_num
+  rw [UpperHalfPlane.coe_smul, UpperHalfPlane.σ, ite_eq_right hn]
+  simp [UpperHalfPlane.num, UpperHalfPlane.denom]
+
+/-- Mathlib's mirror `UpperHalfPlane.J` keeps distances. -/
+private lemma isometry_J : Isometry (fun z : UpperHalfPlane => UpperHalfPlane.J • z) := by
+  refine Isometry.of_dist_eq fun z w => ?_
+  have hz : (UpperHalfPlane.J • z).im = z.im := by
+    have := congrArg Complex.im (UpperHalfPlane.coe_J_smul z)
+    simpa using this
+  have hw : (UpperHalfPlane.J • w).im = w.im := by
+    have := congrArg Complex.im (UpperHalfPlane.coe_J_smul w)
+    simpa using this
+  rw [UpperHalfPlane.dist_eq, UpperHalfPlane.dist_eq, hz, hw, UpperHalfPlane.coe_J_smul,
+    UpperHalfPlane.coe_J_smul, dist_neg_neg, Complex.dist_conj_conj]
+
+/-- A matrix of determinant one as an element of `SL(2, ℝ)`. -/
+private def sl (g : GL (Fin 2) ℝ) (h : g.val.det = 1) : SpecialLinearGroup (Fin 2) ℝ := ⟨g.val, h⟩
+
+private lemma sl_smul {g : GL (Fin 2) ℝ} (h : g.val.det = 1) (z : UpperHalfPlane) :
+    sl g h • z = g • z := by
+  refine UpperHalfPlane.ext ?_
+  rw [UpperHalfPlane.coe_specialLinearGroup_apply, coe_pos h]
+  rfl
+
+private lemma toGL_smul (g : SpecialLinearGroup (Fin 2) ℝ) (z : UpperHalfPlane) :
+    (SpecialLinearGroup.toGL g) • z = g • z := by
+  refine UpperHalfPlane.ext ?_
+  rw [UpperHalfPlane.coe_specialLinearGroup_apply, coe_pos (g := SpecialLinearGroup.toGL g) g.2]
+  rfl
+
+private lemma isometry_pos {g : GL (Fin 2) ℝ} (h : g.val.det = 1) :
+    Isometry (fun z : UpperHalfPlane => g • z) := by
+  have := isometry_smul UpperHalfPlane (sl g h)
+  simpa only [sl_smul h] using this
+
+private lemma isometry_neg {g : GL (Fin 2) ℝ} (h : g.val.det = -1) :
+    Isometry (fun z : UpperHalfPlane => g • z) := by
+  have hd : (g * UpperHalfPlane.J).val.det = 1 := by
+    rw [Units.val_mul, Matrix.det_mul, h, UpperHalfPlane.val_J, Matrix.det_fin_two_of]
+    norm_num
+  have hJ : UpperHalfPlane.J * UpperHalfPlane.J = 1 := by rw [← sq, UpperHalfPlane.J_sq]
+  have : (fun z : UpperHalfPlane => g • z)
+      = (fun z => (g * UpperHalfPlane.J) • z) ∘ fun z => UpperHalfPlane.J • z := by
+    funext z
+    change g • z = (g * UpperHalfPlane.J) • (UpperHalfPlane.J • z)
+    rw [← mul_smul, mul_assoc, hJ, mul_one]
+  rw [this]
+  exact (isometry_pos hd).comp isometry_J
+
+/-- **The isometries of the half-plane are matrices.** A map of the hyperbolic
+plane keeps all distances exactly when it is the action of a real matrix of
+determinant `1` or `-1`: `z ↦ (a z + b)/(c z + d)` in the first case, and the
+same with the conjugate of `z` in the second. -/
+theorem isometry_iff {f : UpperHalfPlane → UpperHalfPlane} : Isometry f ↔
+    ∃ g : GL (Fin 2) ℝ, (g.val.det = 1 ∨ g.val.det = -1) ∧ ∀ z, f z = g • z := by
+  constructor
+  · intro hf
+    -- bring the images of `i` and `2i` back
+    set i := axis 1 one_pos with hi
+    set j := axis 2 two_pos with hj
+    set a := (f i).toSL2R with ha
+    have hai : a • i = f i := by
+      have h1 : i = UpperHalfPlane.I := UpperHalfPlane.ext rfl
+      have := UpperHalfPlane.toSL2R_smul_I (f i)
+      rw [← ha] at this
+      rw [h1]
+      rw [h1] at this
+      exact this
+    have d1 : dist (a⁻¹ • f j) i = dist j i := by
+      rw [show i = a⁻¹ • f i from (inv_smul_eq_iff.mpr hai.symm).symm]
+      rw [dist_smul, hf.dist_eq]
+      rw [inv_smul_eq_iff.mpr hai.symm]
+    obtain ⟨k, hk1, hk2⟩ := rotate _ d1
+    have hF : Isometry (fun z => (a * k)⁻¹ • f z) :=
+      (isometry_smul UpperHalfPlane (a * k)⁻¹).comp hf
+    have F1 : (a * k)⁻¹ • f i = i := by
+      rw [inv_smul_eq_iff, mul_smul, hk1, hai]
+    have F2 : (a * k)⁻¹ • f j = j := by
+      rw [inv_smul_eq_iff, mul_smul, hk2, smul_inv_smul]
+    rcases identity_or_mirror hF F1 F2 with h | h
+    · refine ⟨SpecialLinearGroup.toGL (a * k), Or.inl (a * k).2, fun z => ?_⟩
+      rw [toGL_smul]
+      exact inv_smul_eq_iff.mp (h z)
+    · refine ⟨SpecialLinearGroup.toGL (a * k) * UpperHalfPlane.J, Or.inr ?_, fun z => ?_⟩
+      · rw [Units.val_mul, Matrix.det_mul, UpperHalfPlane.val_J, Matrix.det_fin_two_of]
+        have : (SpecialLinearGroup.toGL (a * k)).val.det = 1 := (a * k).2
+        rw [this]; norm_num
+      · rw [mul_smul, toGL_smul]
+        exact inv_smul_eq_iff.mp (h z)
+  · rintro ⟨g, h | h, hg⟩
+    · exact (funext hg : f = fun z => g • z) ▸ isometry_pos h
+    · exact (funext hg : f = fun z => g • z) ▸ isometry_neg h
+
+/-! ### Mirrors, and motions as two mirrors -/
+
+/-- A fixed point of a matrix of determinant one. -/
+private lemma fixed_pos {g : GL (Fin 2) ℝ} (h : g.val.det = 1) (z : UpperHalfPlane) :
+    g • z = z ↔ 2 * g 1 0 * z.re + (g 1 1 - g 0 0) = 0 ∧
+      g 1 0 * (z.re ^ 2 + z.im ^ 2) + g 0 1 = 0 := by
+  have hy := z.im_pos
+  have hne : (g 1 0 : ℂ) * z + g 1 1 ≠ 0 := UpperHalfPlane.denom_ne_zero g z
+  rw [UpperHalfPlane.ext_iff, coe_pos h, div_eq_iff hne, Complex.ext_iff]
+  simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+    Complex.ofReal_re, Complex.ofReal_im, UpperHalfPlane.coe_re, UpperHalfPlane.coe_im]
+  constructor
+  · rintro ⟨h1, h2⟩
+    have e : 2 * g 1 0 * z.re + (g 1 1 - g 0 0) = 0 := by
+      have : z.im * (2 * g 1 0 * z.re + (g 1 1 - g 0 0)) = 0 := by
+        linear_combination -h2
+      exact (mul_eq_zero.mp this).resolve_left hy.ne'
+    exact ⟨e, by linear_combination h1 + z.re * e⟩
+  · rintro ⟨e, e'⟩
+    constructor
+    · linear_combination e' - z.re * e
+    · linear_combination -z.im * e
+
+/-- A fixed point of a matrix of determinant minus one: the trace is zero. -/
+private lemma fixed_neg {g : GL (Fin 2) ℝ} (h : g.val.det = -1) (z : UpperHalfPlane) :
+    g • z = z ↔ g 0 0 + g 1 1 = 0 ∧
+      2 * g 0 0 * z.re + g 0 1 - g 1 0 * (z.re ^ 2 + z.im ^ 2) = 0 := by
+  have hy := z.im_pos
+  have hne : (g 1 0 : ℂ) * (starRingEnd ℂ) z + g 1 1 ≠ 0 := by
+    have := UpperHalfPlane.denom_ne_zero g z
+    intro h0
+    apply this
+    have h1 := congrArg (starRingEnd ℂ) h0
+    simpa [UpperHalfPlane.denom] using h1
+  rw [UpperHalfPlane.ext_iff, coe_neg h, div_eq_iff hne, Complex.ext_iff]
+  simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+    Complex.ofReal_re, Complex.ofReal_im, UpperHalfPlane.coe_re, UpperHalfPlane.coe_im,
+    Complex.conj_re, Complex.conj_im]
+  constructor
+  · rintro ⟨h1, h2⟩
+    have e : g 0 0 + g 1 1 = 0 := by
+      have : z.im * (g 0 0 + g 1 1) = 0 := by linear_combination -h2
+      exact (mul_eq_zero.mp this).resolve_left hy.ne'
+    exact ⟨e, by linear_combination h1 + z.re * e⟩
+  · rintro ⟨e, e'⟩
+    constructor
+    · linear_combination e' - z.re * e
+    · linear_combination -z.im * e
+
+/-- A matrix of determinant one that keeps two different points keeps all. -/
+private lemma fixed_all {g : GL (Fin 2) ℝ} (h : g.val.det = 1) {p q : UpperHalfPlane}
+    (hpq : p ≠ q) (hp : g • p = p) (hq : g • q = q) (z : UpperHalfPlane) : g • z = z := by
+  obtain ⟨p1, p2⟩ := (fixed_pos h p).mp hp
+  obtain ⟨q1, q2⟩ := (fixed_pos h q).mp hq
+  have hc : g 1 0 = 0 := by
+    by_contra hc
+    apply hpq
+    have ex : p.re = q.re := by
+      have : g 1 0 * (p.re - q.re) = 0 := by linear_combination (p1 - q1) / 2
+      linarith [(mul_eq_zero.mp this).resolve_left hc]
+    have ey : p.im ^ 2 = q.im ^ 2 := by
+      have : g 1 0 * (p.im ^ 2 - q.im ^ 2) = 0 := by
+        rw [ex] at p2
+        linear_combination p2 - q2
+      linarith [(mul_eq_zero.mp this).resolve_left hc]
+    have ey' : p.im = q.im :=
+      (pow_left_inj₀ p.im_pos.le q.im_pos.le two_ne_zero).mp ey
+    exact UpperHalfPlane.ext (Complex.ext ex ey')
+  rw [fixed_pos h]
+  rw [hc] at p1 p2 ⊢
+  exact ⟨by linarith, by linarith⟩
+
+/-- **A mirror, told by distances alone**: an isometry of the hyperbolic plane
+that is not the identity and keeps two different points. -/
+def IsMirror (m : UpperHalfPlane → UpperHalfPlane) : Prop :=
+  Isometry m ∧ (∃ z, m z ≠ z) ∧ ∃ p q : UpperHalfPlane, p ≠ q ∧ m p = p ∧ m q = q
+
+/-- **Mirrors are the matrices of determinant `-1` and trace `0`.** -/
+theorem mirror_iff {m : UpperHalfPlane → UpperHalfPlane} : IsMirror m ↔
+    ∃ g : GL (Fin 2) ℝ, g.val.det = -1 ∧ g.val.trace = 0 ∧ ∀ z, m z = g • z := by
+  constructor
+  · rintro ⟨hm, ⟨z, hz⟩, p, q, hpq, hp, hq⟩
+    obtain ⟨g, h | h, hg⟩ := isometry_iff.mp hm
+    · rw [hg] at hp hq hz
+      exact absurd (fixed_all h hpq hp hq z) hz
+    · refine ⟨g, h, ?_, hg⟩
+      rw [hg] at hp
+      rw [Matrix.trace_fin_two]
+      exact ((fixed_neg h p).mp hp).1
+  · rintro ⟨g, h, ht, hg⟩
+    rw [Matrix.trace_fin_two] at ht
+    change g 0 0 + g 1 1 = 0 at ht
+    have hd : g 0 0 ^ 2 + g 0 1 * g 1 0 = 1 := by
+      have h' := h
+      rw [Matrix.det_fin_two] at h'
+      change g 0 0 * g 1 1 - g 0 1 * g 1 0 = -1 at h'
+      linear_combination -h' + g 0 0 * ht
+    refine ⟨isometry_iff.mpr ⟨g, Or.inr h, hg⟩, ?_, ?_⟩
+    · by_contra hall
+      push Not at hall
+      have at' : ∀ z : UpperHalfPlane,
+          2 * g 0 0 * z.re + g 0 1 - g 1 0 * (z.re ^ 2 + z.im ^ 2) = 0 :=
+        fun z => ((fixed_neg h z).mp ((hg z).symm.trans (hall z))).2
+      have e1 := at' (UpperHalfPlane.mk ⟨0, 1⟩ one_pos)
+      have e2 := at' (UpperHalfPlane.mk ⟨0, 2⟩ two_pos)
+      have e3 := at' (UpperHalfPlane.mk ⟨1, 1⟩ one_pos)
+      change 2 * g 0 0 * 0 + g 0 1 - g 1 0 * (0 ^ 2 + 1 ^ 2) = 0 at e1
+      change 2 * g 0 0 * 0 + g 0 1 - g 1 0 * (0 ^ 2 + 2 ^ 2) = 0 at e2
+      change 2 * g 0 0 * 1 + g 0 1 - g 1 0 * (1 ^ 2 + 1 ^ 2) = 0 at e3
+      have c0 : g 1 0 = 0 := by linarith
+      have b0 : g 0 1 = 0 := by linarith
+      have a0 : g 0 0 = 0 := by linarith
+      rw [a0, b0] at hd
+      norm_num at hd
+    · -- two points of the axis
+      have fix : ∀ (x y : ℝ) (hy : 0 < y),
+          2 * g 0 0 * x + g 0 1 - g 1 0 * (x ^ 2 + y ^ 2) = 0 →
+          m (UpperHalfPlane.mk ⟨x, y⟩ hy) = UpperHalfPlane.mk ⟨x, y⟩ hy := by
+        intro x y hy he
+        rw [hg]
+        exact (fixed_neg h _).mpr ⟨ht, he⟩
+      by_cases hc : g 1 0 = 0
+      · rw [hc, mul_zero, add_zero] at hd
+        have hx : 2 * g 0 0 * (-(g 0 1 * g 0 0) / 2) + g 0 1 = 0 := by
+          linear_combination -g 0 1 * hd
+        refine ⟨_, _, ?_, fix (-(g 0 1 * g 0 0) / 2) 1 one_pos ?_,
+          fix (-(g 0 1 * g 0 0) / 2) 2 two_pos ?_⟩
+        · intro he
+          have := congrArg UpperHalfPlane.im he
+          change (1 : ℝ) = 2 at this
+          norm_num at this
+        · rw [hc]; linarith
+        · rw [hc]; linarith
+      · have hc' : 0 < |g 1 0| := abs_pos.mpr hc
+        have hs : |g 1 0| ^ 2 = g 1 0 ^ 2 := sq_abs _
+        refine ⟨_, _, ?_, fix (g 0 0 / g 1 0) (1 / |g 1 0|) (by positivity) ?_,
+          fix (g 0 0 / g 1 0 + 3 / (5 * g 1 0)) (4 / (5 * |g 1 0|)) (by positivity) ?_⟩
+        · intro he
+          have := congrArg UpperHalfPlane.re he
+          change g 0 0 / g 1 0 = g 0 0 / g 1 0 + 3 / (5 * g 1 0) at this
+          have h3 : 3 / (5 * g 1 0) = 0 := by linarith
+          rw [div_eq_zero_iff] at h3
+          rcases h3 with h3 | h3
+          · norm_num at h3
+          · exact hc (by linarith)
+        · rw [div_pow, div_pow, one_pow, hs]
+          field_simp
+          linear_combination hd
+        · rw [div_pow, mul_pow, hs]
+          field_simp
+          linear_combination 25 * hd
+
+/-- The product of two matrices of determinant minus one. -/
+private lemma det_mul_neg {g h : GL (Fin 2) ℝ} (hg : g.val.det = -1)
+    (hh : h.val.det = -1) : (g * h).val.det = 1 := by
+  rw [Units.val_mul, Matrix.det_mul, hg, hh]; norm_num
+
+/-- **Two mirrors are a matrix of determinant one, and every such matrix is two
+mirrors.** The products of two mirrors of the hyperbolic plane are the maps
+`z ↦ (a z + b)/(c z + d)` with `a d - b c = 1`. -/
+theorem two_mirrors_iff {f : UpperHalfPlane → UpperHalfPlane} :
+    (∃ m n, IsMirror m ∧ IsMirror n ∧ ∀ z, f z = n (m z)) ↔
+      ∃ g : SpecialLinearGroup (Fin 2) ℝ, ∀ z, f z = g • z := by
+  constructor
+  · rintro ⟨m, n, hm, hn, hf⟩
+    obtain ⟨g, hg, -, hm⟩ := mirror_iff.mp hm
+    obtain ⟨h, hh, -, hn⟩ := mirror_iff.mp hn
+    refine ⟨sl (h * g) (det_mul_neg hh hg), fun z => ?_⟩
+    rw [sl_smul, mul_smul, hf, hn, hm]
+  · rintro ⟨g, hg⟩
+    -- a mirror `M` such that `M g` has the trace zero
+    obtain ⟨p, q, r, hd, ht⟩ : ∃ p q r : ℝ, p ^ 2 + q * r = 1 ∧
+        p * (g 0 0 - g 1 1) + q * g 1 0 + r * g 0 1 = 0 := by
+      by_cases hc : g 1 0 = 0
+      · by_cases hb : g 0 1 = 0
+        · exact ⟨0, 1, 1, by norm_num, by rw [hb, hc]; ring⟩
+        · exact ⟨1, 0, -(g 0 0 - g 1 1) / g 0 1, by norm_num, by
+            field_simp; ring⟩
+      · exact ⟨1, -(g 0 0 - g 1 1) / g 1 0, 0, by norm_num, by
+          field_simp; ring⟩
+    let M : GL (Fin 2) ℝ := .mkOfDetNeZero !![p, q; r, -p] (by
+      rw [Matrix.det_fin_two_of]; intro h0; nlinarith)
+    have hM : M.val = !![p, q; r, -p] := rfl
+    have hMd : M.val.det = -1 := by
+      rw [hM, Matrix.det_fin_two_of]; linear_combination -hd
+    have hMM : M * M = 1 := by
+      ext i j
+      rw [Units.val_mul, hM]
+      fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;>
+        first | linear_combination hd | ring
+    let G := SpecialLinearGroup.toGL g
+    have hG : G.val.det = 1 := g.2
+    refine ⟨fun z => (M * G) • z, fun z => M • z, ?_, ?_, fun z => ?_⟩
+    · refine mirror_iff.mpr ⟨M * G, ?_, ?_, fun _ => rfl⟩
+      · rw [Units.val_mul, Matrix.det_mul, hMd, hG]; norm_num
+      · rw [Units.val_mul, hM, Matrix.trace_fin_two, Matrix.mul_apply, Matrix.mul_apply,
+          Fin.sum_univ_two, Fin.sum_univ_two]
+        change p * g 0 0 + q * g 1 0 + (r * g 0 1 + -p * g 1 1) = 0
+        linear_combination ht
+    · refine mirror_iff.mpr ⟨M, hMd, ?_, fun _ => rfl⟩
+      rw [hM, Matrix.trace_fin_two]
+      simp
+    · change f z = M • ((M * G) • z)
+      rw [← mul_smul, ← mul_assoc, hMM, one_mul, hg, toGL_smul]
+
+/-- **Exactly two matrices.** Two matrices of determinant one act as the same
+motion exactly when they are equal up to the sign. -/
+theorem same_motion_iff (g h : SpecialLinearGroup (Fin 2) ℝ) :
+    (∀ z : UpperHalfPlane, g • z = h • z) ↔ h = g ∨ h = -g := by
+  constructor
+  · intro H
+    have fix : ∀ z : UpperHalfPlane, SpecialLinearGroup.toGL (g⁻¹ * h) • z = z := by
+      intro z
+      rw [toGL_smul, mul_smul, ← H z, inv_smul_smul]
+    set k := g⁻¹ * h with hk
+    have e : ∀ z : UpperHalfPlane, 2 * k 1 0 * z.re + (k 1 1 - k 0 0) = 0 ∧
+        k 1 0 * (z.re ^ 2 + z.im ^ 2) + k 0 1 = 0 :=
+      fun z => (fixed_pos (g := SpecialLinearGroup.toGL k) k.2 z).mp (fix z)
+    have e1 := e (UpperHalfPlane.mk ⟨0, 1⟩ one_pos)
+    have e2 := e (UpperHalfPlane.mk ⟨0, 2⟩ two_pos)
+    change 2 * k 1 0 * 0 + (k 1 1 - k 0 0) = 0 ∧ k 1 0 * (0 ^ 2 + 1 ^ 2) + k 0 1 = 0 at e1
+    change 2 * k 1 0 * 0 + (k 1 1 - k 0 0) = 0 ∧ k 1 0 * (0 ^ 2 + 2 ^ 2) + k 0 1 = 0 at e2
+    have c0 : k 1 0 = 0 := by linarith [e1.2, e2.2]
+    have b0 : k 0 1 = 0 := by linarith [e1.2, e2.2]
+    have ad : k 1 1 = k 0 0 := by linarith [e1.1]
+    have hdet : k 0 0 ^ 2 = 1 := by
+      have := k.2
+      rw [Matrix.det_fin_two] at this
+      change k 0 0 * k 1 1 - k 0 1 * k 1 0 = 1 at this
+      rw [ad, b0] at this
+      linarith
+    have hh : h = g * k := by rw [hk, mul_inv_cancel_left]
+    rcases sq_eq_one_iff.mp hdet with h1 | h1
+    · left
+      have : k = 1 := by
+        ext i j
+        fin_cases i <;> fin_cases j <;> simp [h1, c0, b0, ad]
+      rw [hh, this, mul_one]
+    · right
+      have : k = -1 := by
+        ext i j
+        fin_cases i <;> fin_cases j <;> simp [h1, c0, b0, ad]
+      rw [hh, this, mul_neg, mul_one]
+  · rintro (rfl | rfl) z
+    · rfl
+    · refine UpperHalfPlane.ext ?_
+      rw [UpperHalfPlane.coe_specialLinearGroup_apply, UpperHalfPlane.coe_specialLinearGroup_apply]
+      simp only [SpecialLinearGroup.coe_neg, Matrix.neg_apply, map_neg,
+        Complex.ofReal_neg]
+      rw [neg_mul, neg_mul, ← neg_add, ← neg_add, neg_div_neg_eq]
+
+/-- A motion turns nothing over: no matrix of determinant one is a mirror. -/
+theorem mirror_ne_motion {m : UpperHalfPlane → UpperHalfPlane} (hm : IsMirror m)
+    (g : SpecialLinearGroup (Fin 2) ℝ) :
+    ∃ z, m z ≠ g • z := by
+  obtain ⟨-, ⟨z, hz⟩, p, q, hpq, hp, hq⟩ := hm
+  by_contra hall
+  push Not at hall
+  have h : (SpecialLinearGroup.toGL g).val.det = 1 := g.2
+  rw [hall, ← toGL_smul] at hp hq hz
+  exact hz (fixed_all h hpq hp hq z)
 
 end Models

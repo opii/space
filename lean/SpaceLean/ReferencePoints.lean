@@ -23,6 +23,7 @@ import SpaceLean.Stability
 import SpaceLean.Transforms
 import SpaceLean.NormalModes
 import SpaceLean.Fourier
+import SpaceLean.IntroAffine
 
 /-!
 # Reference Points: the statements of the spine on which the physics hangs (lesson `bridges_map`, the Bridge)
@@ -48,7 +49,7 @@ Mathlib has no absolute plane, no curvature of a metric and no parallel transpor
 | `epicycle-curvature` · An epicycle is a curve of constant curvature | `ehg_epicycles_epispheres` | Lean, formula | `RP_epicycle_curvature` |
 | `three-epispheres` · The three epispheres carry the three geometries of constant curvature | `ehg_epicycles_epispheres` | Lean, formula | `RP_three_epispheres` |
 | `four-maps` · Four maps, one distance | `poincare_curves` | Lean, formula | `RP_four_maps` |
-| `determinant-one-motion` · Poincaré's observation: a matrix of determinant one is a motion | `poincare_curves` | Lean, formula | `RP_determinant_one_motion` |
+| `determinant-one-motion` · Poincaré's observation: a matrix of determinant one is a motion | `poincare_curves` | Lean | `RP_determinant_one_motion` |
 | `conformal-curvature` · Curvature of a conformal metric | `dg_surfaces_curvature` | Lean, formula | `RP_conformal_curvature` |
 | `gauss-bonnet-disc` · Curvature inside and turning along the edge make one full turn | `gauss_bonnet` | Lean, formula | `RP_gauss_bonnet_disc` |
 | `gauss-bonnet-closed` · The total curvature of a closed surface is fixed by its topology | `gauss_bonnet` | Lean, formula | `RP_gauss_bonnet_closed` |
@@ -293,8 +294,8 @@ theorem RP_four_maps_maps (x : Fin 3 → ℝ) (hx : Models.OnSheet x) (d φ : �
 /-- **Reference Point `determinant-one-motion`** (Lean, formula). Write a vector of `ℝ^{1,2}` as the symmetric matrix
 `X = !![x₀ + x₂, x₁; x₁, x₀ - x₂]`, with `det X = -⟪x, x⟫`. For a real matrix `A` of determinant
 one the map `X ↦ A X Aᵀ` keeps the product `⟪·, ·⟫` and the upper sheet, on the half-plane it is
-the Möbius map `w ↦ (a w + b)/(c w + d)`, and `-A` gives the same map. That the motions of the
-hyperbolic plane are the products of mirrors is Lučić, §34. -/
+the Möbius map `w ↦ (a w + b)/(c w + d)`, and `-A` gives the same map. That every product of two
+mirrors is such a map is `RP_determinant_one_motion_all`. -/
 theorem RP_determinant_one_motion (A : Matrix (Fin 2) (Fin 2) ℝ) (hA : A.det = 1) :
     (∀ x : Fin 3 → ℝ, (Models.symMat x).det = -HyperbolicQuantum.mink x x) ∧
     (∀ x : Fin 3 → ℝ, Models.symMat (Models.sl2Act A x) = A * Models.symMat x * Aᵀ) ∧
@@ -325,6 +326,32 @@ theorem RP_determinant_one_motion_mathlib (g : Matrix.SpecialLinearGroup (Fin 2)
     g • Models.toHalf x hx
       = Models.toHalf (Models.sl2Act g x) (Models.sl2Act_sheet g.det_coe hx) :=
   Models.toHalf_smul g hx
+
+/-- **Every motion, from exactly two matrices.** A mirror of the half-plane is an isometry that is not
+the identity and keeps two different points (`Models.IsMirror`). The products of two mirrors are
+exactly the actions of the matrices of determinant one, and two such matrices are one motion exactly
+when they are equal up to the sign. -/
+theorem RP_determinant_one_motion_all :
+    (∀ f : UpperHalfPlane → UpperHalfPlane,
+      (∃ m n, Models.IsMirror m ∧ Models.IsMirror n ∧ ∀ z, f z = n (m z)) ↔
+        ∃ g : Matrix.SpecialLinearGroup (Fin 2) ℝ, ∀ z, f z = g • z) ∧
+    (∀ g h : Matrix.SpecialLinearGroup (Fin 2) ℝ,
+      (∀ z : UpperHalfPlane, g • z = h • z) ↔ h = g ∨ h = -g) :=
+  ⟨fun _ => Models.two_mirrors_iff, Models.same_motion_iff⟩
+
+/-- **The trace test.** For a matrix of determinant one other than `1` and `-1`: a trace of absolute
+value less than `2` means one fixed point inside the plane and none on its edge (a rotation), equal
+to `2` none inside and one on the edge (a horocyclic rotation), greater than `2` none inside and two
+on the edge (a translation along the line between them). -/
+theorem RP_determinant_one_motion_trace {g : GL (Fin 2) ℝ} (h : g.val.det = 1)
+    (h1 : g ≠ 1) (h2 : g ≠ -1) :
+    (|g.val.trace| < 2 ∧ (∃! z : UpperHalfPlane, g • z = z) ∧
+      ∀ c : OnePoint ℝ, g • c ≠ c) ∨
+    (|g.val.trace| = 2 ∧ (∀ z : UpperHalfPlane, g • z ≠ z) ∧
+      ∃! c : OnePoint ℝ, g • c = c) ∨
+    (2 < |g.val.trace| ∧ (∀ z : UpperHalfPlane, g • z ≠ z) ∧
+      ∃ p q : OnePoint ℝ, p ≠ q ∧ ∀ c, g • c = c ↔ c = p ∨ c = q) :=
+  IntroAffine.half_plane_types h h1 h2
 
 /-! ## `moving-projection` · Two nearby mirrors of a moving projection -/
 
