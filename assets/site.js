@@ -622,7 +622,14 @@
             html = `<pre>${escapeHtml(text)}</pre>`;
         }
         return html
-            .replace(/(\d+)/g, (_, idx) => renderTex(math[+idx]))
+            // An inline formula keeps the punctuation that touches it: no line begins with its comma or ends with its bracket.
+            // KaTeX lets a formula break between its parts (.base); inside .keep each of these places gets a <wbr>.
+            .replace(/([(\[„“«]*)(\d+)([.,;:!?)\]…”“»-]*)/g, (_, open, idx, close) => {
+                const m = math[+idx];
+                const tex = renderTex(m);
+                if (m.display || !(open || close)) return open + tex + close;
+                return `<span class="keep">${open}${tex.replace(/<\/span><span class="base">/g, '</span><wbr><span class="base">')}${close}</span>`;
+            })
             .replace(/(\d+)/g, (_, idx) => svgs[+idx]);
     }
 

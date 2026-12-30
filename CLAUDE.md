@@ -31,6 +31,7 @@ informal); answer in Serbian. The owner likes light, modern UI and dislikes dark
 - Renderer: marked **15.0.12** (pinned) + KaTeX **0.16.8**. `$…$` / `$$…$$` math and whole `<svg>…</svg>` blocks are
   parked before marked runs, so Markdown never touches them. Put every `$$` block on its own line(s) with a blank line
   before and after. Never use `$` for currency without checking the page still renders.
+  An inline formula keeps the brackets and the punctuation that touch it (class `keep`): no line begins with its comma.
 - The text column is narrowest on a screen 1280 px wide, 648 px, because the contents panel on the right appears there
   (766 px on a screen of 1440 px). A wider formula or code block scrolls sideways, so break a long formula into rows
   (`\begin{gathered} … \\[4pt] … \end{gathered}`, or `aligned`) and keep code lines within 78 characters. A table that
