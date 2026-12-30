@@ -86,3 +86,5 @@ import SpaceLean.Epispheres
 import SpaceLean.GluedSurface
 import SpaceLean.HyperbolicTriangle
 import SpaceLean.Stokes
+import SpaceLean.Curves
+import SpaceLean.Elastica
