@@ -606,6 +606,7 @@
             wrap.className = 'table-wrap';
             table.replaceWith(wrap);
             wrap.appendChild(table);
+            table.querySelectorAll('td code').forEach(allowNameBreaks);
         });
 
         root.querySelectorAll('svg').forEach((svg) => {
@@ -642,6 +643,38 @@
             if (/^https?:\/\//.test(href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; return; }
             numberCitation(a, href);
         });
+    }
+
+    /**
+     * Offers a line break in a Lean name: after its namespace and, if the rest is long, after the underscore nearest
+     * to the middle. Only a "tight" table uses it (site.css).
+     */
+    function allowNameBreaks(code) {
+        const name = code.textContent;
+        if (code.children.length || /\s/.test(name)) return;
+        const dot = name.lastIndexOf('.') + 1;
+        const cuts = dot >= 4 && name.length - dot >= 5 ? [dot] : [];
+        const from = cuts.length ? dot : 0;
+        if (name.length - from > 22) {
+            const off = (i) => Math.abs(i - (from + name.length) / 2);
+            const after = Array.from(name).map((c, i) => (c === '_' ? i + 1 : 0)).filter((i) => i > from + 3);
+            if (after.length) cuts.push(after.reduce((x, y) => (off(y) < off(x) ? y : x)));
+        }
+        if (!cuts.length) return;
+        const ends = [...cuts, name.length];
+        code.replaceChildren(...[0, ...cuts].flatMap((i, k) => (k ? [document.createElement('wbr')] : []).concat(name.slice(i, ends[k]))));
+    }
+
+    /**
+     * A table that cannot shrink to the narrowest text column (648 px, on a screen 1280 px wide) becomes "tight":
+     * less room between the columns, and Lean names that break where allowNameBreaks lets them.
+     */
+    const NARROWEST_COLUMN = 648;
+    function fitTables(article) {
+        const tables = Array.from(article.querySelectorAll('.table-wrap > table'));
+        tables.forEach((tb) => { tb.classList.remove('tight'); tb.style.width = '0'; });
+        const wide = tables.map((tb) => tb.offsetWidth > NARROWEST_COLUMN);
+        tables.forEach((tb, i) => { tb.style.width = ''; tb.classList.toggle('tight', wide[i]); });
     }
 
     /**
@@ -894,6 +927,8 @@
         frag.appendChild(footer);
 
         shell.page.replaceChildren(frag);
+        fitTables(article);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (article.isConnected) fitTables(article); });
         renderToc(article);
     }
 

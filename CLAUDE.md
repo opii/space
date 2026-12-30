@@ -31,7 +31,10 @@ informal); answer in Serbian. The owner likes light, modern UI and dislikes dark
   before and after. Never use `$` for currency without checking the page still renders.
 - The text column is narrowest on a screen 1280 px wide, 648 px, because the contents panel on the right appears there
   (766 px on a screen of 1440 px). A wider formula or code block scrolls sideways, so break a long formula into rows
-  (`\begin{gathered} … \\[4pt] … \end{gathered}`, or `aligned`) and keep code lines within 78 characters.
+  (`\begin{gathered} … \\[4pt] … \end{gathered}`, or `aligned`) and keep code lines within 78 characters. A table that
+  cannot shrink to 648 px becomes "tight" by itself (`fitTables` in `assets/site.js`: less padding, and long Lean names
+  that break after the namespace or near the middle); a long formula in a cell takes `\allowbreak` after a comma, and a
+  table with six columns of words is better turned, rows for columns.
 - The book has two parts and a bridge between them: see "Textbook architecture" below. The home page draws every
   chapter under the anchor `#ch-<id>` (`index.html#ch-connections`); the 🧭 line of a lesson links there, and so does
   the chapter label above its title. The old parts I–VI are gone: nothing in the text says "Part IV" any more.
