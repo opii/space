@@ -29,6 +29,7 @@
     // The home page gives each chapter the anchor #ch-<id>.
     const CHAPTERS = [
         { id: 'algebra', tier: 'intro', letter: { en: 'I', sr: 'I' }, en: 'Algebra and Linear Algebra', sr: 'Алгебра и линеарна алгебра' },
+        { id: 'analysis-one', tier: 'intro', letter: { en: 'II', sr: 'II' }, en: 'Analysis 1: Functions of One Variable', sr: 'Анализа 1: функције једне променљиве' },
         { id: 'foundations', tier: 'spine', en: 'Foundations: Absolute Geometry from Mirrors', sr: 'Заснивање: апсолутна геометрија из огледала' },
         { id: 'curves-surfaces', tier: 'spine', en: 'Curves and Surfaces', sr: 'Криве и површи' },
         { id: 'topology', tier: 'spine', en: 'Topology, Dimension and Space-Filling Curves', sr: 'Топологија, димензија и криве које покривају површ' },
@@ -75,6 +76,10 @@
         { file: 'eigenvalues_quadratic_forms_conics.html', chapter: 'algebra', emoji: '☄️', hue: 15,
           en: 'Eigenvalues, Quadratic Forms and Conics', sr: 'Сопствене вредности, квадратне форме и конике',
           keys: { en: 'eigenvalue and eigenvector · characteristic polynomial · diagonal form · symmetric matrix · quadratic form · principal axes · law of inertia, signature · positive definite · ellipse, hyperbola, parabola · focus, directrix, eccentricity · orbit, perihelion · quadric, hyperboloid, paraboloid · saddle, ruled surface · Gaussian curvature', sr: 'сопствена вредност и сопствени вектор · карактеристични полином · дијагонални облик · симетрична матрица · квадратна форма · главне осе · закон инерције, сигнатура · позитивно дефинитна форма · елипса, хипербола, парабола · жижа, директриса, ексцентрицитет · орбита, перихел · квадрика, хиперболоид, параболоид · седло, праволинијска површ · Гаусова кривина' } },
+        // analysis-one
+        { file: 'real_numbers_limits_continuity.html', chapter: 'analysis-one', emoji: '🐢', hue: 120,
+          en: 'Real Numbers, Limits and Continuity', sr: 'Реални бројеви, лимеси и непрекидност',
+          keys: { en: 'least upper bound, supremum · completeness of the real numbers · limit of a sequence · Cauchy sequence · nested intervals · Bolzano–Weierstrass theorem · arithmetic and geometric mean · number e · Heron\'s iteration, square root · continuity, epsilon and delta · sin x / x · symbols o and O · intermediate value theorem, bisection · uniform continuity', sr: 'супремум, горње ограничење · потпуност скупа реалних бројева · гранична вредност низа, лимес · Кошијев низ · угњеждени интервали · Болцано–Вајерштрасова теорема · аритметичка и геометријска средина · број e · Херонова итерација, квадратни корен · непрекидност, епсилон и делта · sin x / x · симболи o и O · теорема о међувредности, бисекција · равномерна непрекидност' } },
         // foundations
         { file: 'ehg_map.html', chapter: 'foundations', emoji: '🏛️', hue: 215,
           en: 'Map of the Foundations (Lučić)', sr: 'Мапа заснивања (Лучић)',

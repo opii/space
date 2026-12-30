@@ -72,6 +72,7 @@ Three levels: **part** (the mathematical spine; the physical applications) → *
 | :--- | :--- |
 | **Part Zero · The introductory course** | |
 | I · Algebra and linear algebra | `intro_map` · `groups_rings_fields` · `vectors_lines_planes` · `matrices_linear_maps_determinant` · `affine_maps_mirrors_shears` · `eigenvalues_quadratic_forms_conics` |
+| II · Analysis 1 | `real_numbers_limits_continuity` |
 | **Part One · The mathematical spine** | |
 | 1 · Foundations: absolute geometry from mirrors (Lučić) | `ehg_map` · `ehg_order_topology` · `ehg_congruence_pencils_bundles` · `ehg_continuity_legendre_parallel` · `ehg_hyperbolic_horosphere` · `ehg_epicycles_epispheres` · `poincare_curves` |
 | 2 · Curves and surfaces (Pinkall & Gross) | `dg_map` · `dg_curves_elastica` · `dg_plane_curves` · `dg_space_curves` · `dna_ribbons_linking` · `dg_surfaces_curvature` · `pursuit_geometry` · `dg_gauss_bonnet_closed` · `gauss_bonnet` · `dg_variations_willmore` · `discrete_geometry` |

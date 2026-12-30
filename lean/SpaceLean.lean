@@ -61,3 +61,4 @@ import SpaceLean.IntroVectors
 import SpaceLean.IntroMatrices
 import SpaceLean.IntroAffine
 import SpaceLean.IntroConics
+import SpaceLean.IntroLimits

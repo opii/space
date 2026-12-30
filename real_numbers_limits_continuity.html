@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Numbers, Limits and Continuity — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="real_numbers_limits_continuity.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🐢 Real Numbers, Limits and Continuity
+
+> 🧭 **[Analysis 1: Functions of One Variable](index.html#ch-analysis-one)** — the one axiom that separates the real numbers from the fractions, the limit, the inequality of the means, and three theorems about continuous functions on a closed interval. Start at the [map of the course](intro_map.html).
+
+No fraction has the square $2$, although fractions come as near to it as we like: the line of the fractions has holes. One axiom closes all of them, and every theorem about limits rests on it. After this lesson you can prove that a sequence converges without knowing its limit, compare the arithmetic and the geometric mean, compute $\sqrt2$ in four steps with an error of $1.6\cdot10^{-12}$, and solve $\cos x = x$ with a guaranteed number of decimals.
+
+## 🧰 0. Math You Will Meet Here
+
+* **Ordered field**: numbers with the four operations ([lesson](groups_rings_fields.html), §5.A) and an order that respects them. The fractions $\mathbb{Q}$ and the real numbers $\mathbb{R}$ are ordered fields.
+* **Distance on the line**: $\lvert x - y\rvert$, with $\lvert x + y\rvert \le \lvert x\rvert + \lvert y\rvert$.
+* **The mirror $x \mapsto -x$**: it turns every inequality around, so each statement about upper bounds gives one about lower bounds.
+* **From school**: proof by induction; sine, cosine and tangent on the unit circle, with the arc as the measure of the angle.
+
+---
+
+## 🕳️ 1. The Least Upper Bound
+
+### A. The Axiom
+
+A number $M$ is an **upper bound** of a set $S$ of real numbers if $x \le M$ for all $x \in S$. The least upper bound is the **supremum** of $S$. In a form that can be tested (`IntroLimits.sup_definition`):
+
+$$s = \sup S \quad\iff\quad \big(\forall x \in S:\ x \le s\big) \ \wedge\ \big(\forall\varepsilon > 0\ \ \exists x \in S:\ x > s - \varepsilon\big)$$
+
+**Axiom of the least upper bound.** A set of real numbers that is not empty and has an upper bound has a supremum in $\mathbb{R}$ (`IntroLimits.sup_axiom`):
+
+$$S \neq \emptyset, \quad \exists M\ \ \forall x \in S:\ x \le M \qquad\Longrightarrow\qquad \sup S \in \mathbb{R}$$
+
+The mirror gives the greatest lower bound, the **infimum**: $\inf S = -\sup(-S)$ (`IntroLimits.inf_by_mirror`).
+
+The real numbers are an ordered field with this axiom. Such a field can be built from the fractions, and there is only one: every ordered field with the axiom is isomorphic to $\mathbb{R}$, in exactly one way (`IntroLimits.reals_unique`). So analysis needs the rules of arithmetic, the order and this axiom, and nothing else.
+
+**Archimedes.** Every real number is exceeded by a natural number. *Proof*: otherwise the natural numbers would have a supremum $s$; some $n$ would be larger than $s - 1$, and then $n + 1 > s$. It follows that below every $\varepsilon > 0$ lies some $\frac1n$, and that between two real numbers there is always a fraction (`IntroLimits.archimedes`, `IntroLimits.fraction_between`).
+
+> 💡 **Intuition**: an upper bound is a wall to the right of the set. Push the wall to the left until it touches the set. The axiom says that there is a number at the place where it stops.
+
+### B. The Hole in the Fractions
+
+No fraction has the square $2$: in $p^2 = 2q^2$ the prime $2$ divides the left side an even number of times and the right side an odd number of times (`IntroLimits.no_fraction`). This breaks the axiom in $\mathbb{Q}$. Let $S$ be the set of all fractions with $x^2 < 2$. It contains $1$ and has the upper bound $2$. Suppose that a fraction $s$ were its supremum. Then $s \ge 1$, and one formula moves it towards the hole (`IntroLimits.hole_step`):
+
+$$s' = \frac{2s + 2}{s + 2}, \qquad s' - s = \frac{2 - s^2}{s + 2}, \qquad s'^2 - 2 = \frac{2\,(s^2 - 2)}{(s + 2)^2}$$
+
+* If $s^2 < 2$, then $s' > s$ and still $s'^2 < 2$: an element of $S$ above $s$, so $s$ was no upper bound.
+* If $s^2 > 2$, then $s' < s$ and still $s'^2 > 2$: an upper bound below $s$, so $s$ was not the least.
+
+So $S$ has no supremum among the fractions (`IntroLimits.rational_hole`). Among the real numbers it has one, $\sqrt2$ (`IntroLimits.sqrt_two_is_sup`).
+
+> 💡 **Worked example**: from $s = 1$ the formula gives $\frac43, \frac75, \frac{24}{17}$, from $s = 2$ it gives $\frac32, \frac{10}{7}, \frac{17}{12}$ (`IntroLimits.hole_values`). **Sanity check**: $\big(\frac{24}{17}\big)^2 = 1.993$ and $\big(\frac{17}{12}\big)^2 = 2.007$. The two sequences come to the hole from both sides and never reach it.
+
+## 🏃 2. Sequences
+
+### A. The Limit
+
+**Definition.** A sequence $x_1, x_2, x_3, \dots$ of real numbers has the **limit** $a$, written $x_n \to a$, if (`IntroLimits.limit_definition`)
+
+$$\forall\varepsilon > 0\ \ \exists n_0\ \ \forall n \ge n_0: \qquad \lvert x_n - a\rvert < \varepsilon$$
+
+Whatever tolerance $\varepsilon$ is asked for, from some place on all terms meet it. There is at most one limit (`IntroLimits.limit_unique`). The first example is $\frac1n \to 0$: every $n_0 > \frac1\varepsilon$ serves, and Archimedes provides one (`IntroLimits.one_over_n`).
+
+**Rules.** If $x_n \to a$ and $y_n \to b$, then (`IntroLimits.limit_rules`)
+
+$$x_n + y_n \to a + b, \qquad x_ny_n \to ab, \qquad \frac{x_n}{y_n} \to \frac ab \quad (b \neq 0)$$
+
+If $x_n \le y_n$ from some place on, then $a \le b$ (`IntroLimits.limit_keeps_le`). A strict inequality may become an equality: $\frac1n > 0$, but the limit is $0$ (`IntroLimits.strict_not_kept`). And a sequence between two others with the same limit has that limit too. This is the **squeeze** (`IntroLimits.squeeze`):
+
+$$x_n \le y_n \le z_n, \quad x_n \to a, \quad z_n \to a \qquad\Longrightarrow\qquad y_n \to a$$
+
+### B. Powers, and Achilles
+
+**Bernoulli's inequality** is proved by induction (`IntroLimits.bernoulli`):
+
+$$(1 + h)^n \ge 1 + nh \qquad (h \ge -1)$$
+
+For $0 < \lvert q\rvert < 1$ write $\frac{1}{\lvert q\rvert} = 1 + h$ with $h > 0$. Then $\lvert q\rvert^n \le \frac{1}{1 + nh}$, and the squeeze gives (`IntroLimits.geometric_sequence`)
+
+$$q^n \to 0 \qquad (\lvert q\rvert < 1)$$
+
+For $\lvert q\rvert > 1$ the powers pass every bound (`IntroLimits.geometric_unbounded`).
+
+> 💡 **Worked example**: Achilles runs ten times as fast as the tortoise, which starts $100$ m ahead. Each time he reaches the place where it was, it has moved on. After $n$ stages he has run $100, 110, 111, \dots$ metres, by the rule $x_{n+1} = 100 + \frac{x_n}{10}$ with $x_0 = 0$, so $x_n = \frac{1000}{9}\big(1 - \frac{1}{10^n}\big) \to \frac{1000}{9}$. He draws level at $111.1\ldots$ m, and from the sixth stage on he is less than a millimetre away (`IntroLimits.achilles_limit`). **Sanity check**: by the rules the limit satisfies $x = 100 + \frac{x}{10}$, and $\frac{1000}{9}$ is the only solution.
+
+### C. Five Faces of One Axiom
+
+How can a sequence be seen to converge when its limit is not known? The axiom answers in several ways, and each of them is the whole axiom again.
+
+**Theorem.** In an ordered field the following say the same (`IntroLimits.five_faces`):
+
+1. every set that is not empty and has an upper bound has a supremum;
+2. every bounded increasing sequence converges;
+3. Archimedes' statement holds, and nested closed intervals $[a_1, b_1] \supseteq [a_2, b_2] \supseteq \dots$ have a common point;
+4. every bounded sequence has a convergent subsequence (**Bolzano and Weierstrass**);
+5. Archimedes' statement holds, and every **Cauchy sequence** converges, that is, every sequence with
+
+$$\forall\varepsilon > 0\ \ \exists n_0\ \ \forall m, n \ge n_0: \qquad \lvert x_m - x_n\rvert < \varepsilon$$
+
+*Proof.*
+
+* (1) ⇒ (2): the limit is the supremum $s$ of the terms. Some term exceeds $s - \varepsilon$, and all later ones lie between it and $s$.
+* (2) ⇒ (3): the left ends increase and stay below every right end, so their limit lies in all the intervals. And the natural numbers are not bounded, since a sequence with steps of length $1$ does not converge.
+* (3) ⇒ (1), by **halving**: take an interval from an element of $S$ to an upper bound of $S$. If its middle is an upper bound, keep the left half, otherwise the right half, and so on. By Archimedes the lengths fall below every $\varepsilon$, so the common point is the supremum.
+* (2) ⇒ (4): every sequence has a monotone subsequence, and if it is bounded, it converges by (2), after the mirror when it decreases. To find it, call a term a peak if no later term is larger. Infinitely many peaks form a subsequence that never increases; after the last of finitely many peaks every term is followed by a larger one.
+* (4) ⇒ (5): the natural numbers, with steps of length $1$, have no convergent subsequence, so they are not bounded. A Cauchy sequence is bounded, and the limit of a subsequence draws all the terms to itself.
+* (5) ⇒ (2): a bounded increasing sequence that is not a Cauchy sequence climbs by some fixed $\varepsilon$ infinitely often, and by Archimedes it passes its bound. ∎
+
+So in $\mathbb{R}$ all five are at our disposal (`IntroLimits.monotone_converges`, `IntroLimits.nested_intervals`, `IntroLimits.bolzano_weierstrass`, `IntroLimits.cauchy_criterion`). If the lengths of nested intervals tend to $0$, the common point is only one, and both ends tend to it. This is how a number is computed, and it will happen three more times below: for $e$, for $\sqrt2$ and for a root of an equation. In geometry the third face is the axiom of continuity of the line ([lesson](ehg_continuity_legendre_parallel.html), §1.A).
+
+The words count. The open intervals $\big(0, \frac1n\big)$ are nested and have no common point (`IntroLimits.open_intervals_miss`). The bounded sequence $(-1)^n$ has no limit; only some of its subsequences have (`IntroLimits.minus_one_powers`).
+
+> ⚠️ **Common confusion**: Cauchy's condition asks for more than small steps. The steps $\sqrt{n + 1} - \sqrt n$ tend to $0$, and yet $\sqrt n$ passes every bound (`IntroLimits.steps_not_enough`).
+
+## ⚖️ 3. The Inequality of the Means
+
+### A. Two Numbers
+
+For all real $a$ and $b$ (`IntroLimits.means_identity`)
+
+$$\Big(\frac{a + b}{2}\Big)^2 - ab = \Big(\frac{a - b}{2}\Big)^2$$
+
+**Theorem.** For $a, b \ge 0$ the **arithmetic mean** is at least the **geometric mean**, with equality exactly for $a = b$ (`IntroLimits.means_two`, `IntroLimits.means_two_equality`):
+
+$$\frac{a + b}{2} \ \ge\ \sqrt{ab}$$
+
+The identity asks nothing about signs. So $ab \le \big(\frac{a + b}{2}\big)^2$ holds for all real numbers, also for one positive and one negative, with equality only for $a = b$ (`IntroLimits.means_signed`). In this form the inequality returns in the theory of curvature (§6).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="36.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">The three means of a = 1 and b = 4</text>
+  <path d="M 64.00 272.00 L 464.00 272.00" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 464.00 272.00 L 463.93 266.76 L 463.73 261.53 L 463.38 256.31 L 462.90 251.09 L 462.29 245.89 L 461.54 240.71 L 460.65 235.55 L 459.63 230.42 L 458.47 225.31 L 457.19 220.24 L 455.76 215.20 L 454.21 210.20 L 452.53 205.24 L 450.72 200.33 L 448.78 195.46 L 446.71 190.65 L 444.52 185.90 L 442.20 181.20 L 439.76 176.57 L 437.21 172.00 L 434.53 167.50 L 431.73 163.07 L 428.83 158.72 L 425.80 154.44 L 422.67 150.25 L 419.43 146.14 L 416.08 142.11 L 412.63 138.17 L 409.07 134.33 L 405.42 130.58 L 401.67 126.93 L 397.83 123.37 L 393.89 119.92 L 389.86 116.57 L 385.75 113.33 L 381.56 110.20 L 377.28 107.17 L 372.93 104.27 L 368.50 101.47 L 364.00 98.79 L 359.43 96.24 L 354.80 93.80 L 350.10 91.48 L 345.35 89.29 L 340.54 87.22 L 335.67 85.28 L 330.76 83.47 L 325.80 81.79 L 320.80 80.24 L 315.76 78.81 L 310.69 77.53 L 305.58 76.37 L 300.45 75.35 L 295.29 74.46 L 290.11 73.71 L 284.91 73.10 L 279.69 72.62 L 274.47 72.27 L 269.24 72.07 L 264.00 72.00 L 258.76 72.07 L 253.53 72.27 L 248.31 72.62 L 243.09 73.10 L 237.89 73.71 L 232.71 74.46 L 227.55 75.35 L 222.42 76.37 L 217.31 77.53 L 212.24 78.81 L 207.20 80.24 L 202.20 81.79 L 197.24 83.47 L 192.33 85.28 L 187.46 87.22 L 182.65 89.29 L 177.90 91.48 L 173.20 93.80 L 168.57 96.24 L 164.00 98.79 L 159.50 101.47 L 155.07 104.27 L 150.72 107.17 L 146.44 110.20 L 142.25 113.33 L 138.14 116.57 L 134.11 119.92 L 130.17 123.37 L 126.33 126.93 L 122.58 130.58 L 118.93 134.33 L 115.37 138.17 L 111.92 142.11 L 108.57 146.14 L 105.33 150.25 L 102.20 154.44 L 99.17 158.72 L 96.27 163.07 L 93.47 167.50 L 90.79 172.00 L 88.24 176.57 L 85.80 181.20 L 83.48 185.90 L 81.29 190.65 L 79.22 195.46 L 77.28 200.33 L 75.47 205.24 L 73.79 210.20 L 72.24 215.20 L 70.81 220.24 L 69.53 225.31 L 68.37 230.42 L 67.35 235.55 L 66.46 240.71 L 65.71 245.89 L 65.10 251.09 L 64.62 256.31 L 64.27 261.53 L 64.07 266.76 L 64.00 272.00" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 264.00 272.00 L 264.00 72.00" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 144.00 112.00 L 264.00 272.00" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <path d="M 144.00 272.00 L 220.80 214.40" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="3 3"/>
+  <path d="M 144.00 272.00 L 144.00 112.00" fill="none" stroke="#fbbf24" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M 144.00 112.00 L 220.80 214.40" fill="none" stroke="#f472b6" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M 152.00 272.00 L 152.00 264.00 L 144.00 264.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 216.60 208.80 L 211.00 213.00 L 215.20 218.60" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="64.00" cy="272.00" r="3.2" fill="#e2e8f0"/>
+  <circle cx="464.00" cy="272.00" r="3.2" fill="#e2e8f0"/>
+  <circle cx="144.00" cy="272.00" r="3.2" fill="#e2e8f0"/>
+  <circle cx="264.00" cy="272.00" r="3.2" fill="#e2e8f0"/>
+  <circle cx="144.00" cy="112.00" r="3.2" fill="#e2e8f0"/>
+  <circle cx="264.00" cy="72.00" r="3.2" fill="#e2e8f0"/>
+  <text x="135.0" y="208.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="end">G</text>
+  <text x="273.0" y="122.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">A</text>
+  <text x="191.4" y="162.2" fill="#f472b6" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">H</text>
+  <text x="104.0" y="294.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">a = 1</text>
+  <text x="304.0" y="294.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">b = 4</text>
+  <text x="216.0" y="265.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">1.5</text>
+  <text x="296.0" y="156.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13">A = (a + b)/2 = 2.5</text>
+  <text x="296.0" y="180.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">G = √(ab) = 2</text>
+  <text x="296.0" y="204.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">H = 2ab/(a + b) = 1.6</text>
+  <text x="296.0" y="236.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">A<tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"> = G</tspan><tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"> + 1.5</tspan><tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"></tspan></text>
+</svg>
+</div>
+
+Put $a$ and $b$ side by side as the diameter of a semicircle. The radius $A$ is the arithmetic mean, the half-chord $G$ above the point of division is the geometric mean, and the identity is the theorem of Pythagoras (`IntroLimits.semicircle`). The projection $H$ of the half-chord on the radius to its upper end is the **harmonic mean** $\frac{2}{1/a + 1/b}$, the smallest of the three (`IntroLimits.harmonic_two`). For $a = 1$ and $b = 4$ the three are $2.5$, $2$ and $1.6$ (`IntroLimits.means_one_four`).
+
+> 💡 **Worked example**: a car goes to a town at $40$ km/h and comes back at $60$ km/h. Its mean speed is not $50$ but the harmonic mean $\frac{2}{1/40 + 1/60} = 48$ km/h, for every length of the way (`IntroLimits.mean_speed`). **Sanity check**: for $120$ km the two drives take $3$ h and $2$ h, and $\frac{240}{5} = 48$.
+
+### B. Any Number of Numbers
+
+**Theorem.** For $x_1, \dots, x_n \ge 0$ (`IntroLimits.means`, `IntroLimits.means_root`)
+
+$$\sqrt[n]{x_1x_2\cdots x_n} \ \le\ \frac{x_1 + x_2 + \dots + x_n}{n}$$
+
+with equality exactly when all the numbers are equal.
+
+*Proof by smoothing.* Let $A$ be the arithmetic mean. If the numbers are not all equal, some $x_i$ lies below $A$ and some $x_j$ above. If one of the numbers is $0$, the left side is $0 < A$. Otherwise replace $x_i$ by $A$ and $x_j$ by $x_i + x_j - A$. The sum stays, and the product of the two grows (`IntroLimits.smoothing_step`):
+
+$$A\,(x_i + x_j - A) - x_ix_j = (A - x_i)(x_j - A) > 0$$
+
+Each step makes one more number equal to $A$. When all of them are, the product is $A^n$, and at the start it was smaller. ∎
+
+> 💡 **Intuition**: for a fixed sum the product is largest when everybody gets the same share, and a small transfer from a rich number to a poor one raises it.
+
+Once the exponential function is known, a proof of George Pólya takes one line: multiply the inequalities $1 + t \le e^t$ for $t = \frac{x_k}{A} - 1$. On the left stands $\frac{x_1\cdots x_n}{A^n}$, on the right $e^0 = 1$ (`IntroLimits.polya`). And the theorem for the numbers $\frac{1}{x_k}$ puts the harmonic mean of $n$ positive numbers below the geometric one (`IntroLimits.harmonic`).
+
+### C. First Use: the Number e
+
+Take $n$ numbers $1 + \frac1n$ and one number $1$. Their product is $\big(1 + \frac1n\big)^n$ and their arithmetic mean is $\frac{n + 2}{n + 1} = 1 + \frac{1}{n + 1}$. So $\big(1 + \frac1n\big)^n$ increases. In the same way $n + 1$ numbers $\frac{n}{n + 1}$ and one number $1$ show that $\big(1 + \frac1n\big)^{n + 1}$ decreases (`IntroLimits.euler_increasing`, `IntroLimits.euler_decreasing`):
+
+$$\Big(1 + \frac1n\Big)^n < \Big(1 + \frac{1}{n + 1}\Big)^{n + 1}, \qquad \Big(1 + \frac{1}{n + 1}\Big)^{n + 2} < \Big(1 + \frac1n\Big)^{n + 1}$$
+
+The intervals between the two sequences are nested, and the length of the $n$-th is at most $\frac4n$. Their common point is the number $e$ (`IntroLimits.euler_limit`, `IntroLimits.euler_between`):
+
+$$e = \lim_{n \to \infty}\Big(1 + \frac1n\Big)^n, \qquad \Big(1 + \frac1n\Big)^n < e < \Big(1 + \frac1n\Big)^{n + 1}$$
+
+> 💡 **Worked example**: for $n = 2, 10, 100, 1000$ the left ends are $2.25$, $2.5937$, $2.7048$, $2.71692$, and $n = 1000$ gives $2.71692 < e < 2.71965$ (`IntroLimits.euler_values`, `IntroLimits.euler_enclosure`). **Sanity check**: $e = 2.71828\ldots$ lies inside. The method is slow, since the length $\frac4n$ gains one decimal for ten times the work.
+
+### D. Second Use: Heron's Iteration
+
+To compute $\sqrt c$ for $c > 0$ take any $x > 0$. The numbers $x$ and $\frac cx$ have the geometric mean $\sqrt c$, and Heron's step replaces $x$ by their arithmetic mean. For $c = 2$ this is $x \mapsto \frac12\big(x + \frac2x\big)$. In general (`IntroLimits.heron_above`, `IntroLimits.heron_error`)
+
+$$h(x) = \frac12\Big(x + \frac cx\Big) \ \ge\ \sqrt c, \qquad h(x) - \sqrt c = \frac{(x - \sqrt c)^2}{2x}$$
+
+After the first step all values are at least $\sqrt c$. From then on the root lies in $\big[\frac cx, x\big]$, the next interval lies inside this one, and it is at most half as long (`IntroLimits.heron_nested`). So the iteration converges to $\sqrt c$ from every start (`IntroLimits.heron_limit`).
+
+> 💡 **Worked example**: for $c = 2$ the start $x = 1$ gives (`IntroLimits.heron_steps`)
+>
+> $$\begin{gathered} 1, \qquad \frac32, \qquad \frac{17}{12} = 1.416667, \qquad \frac{577}{408} = 1.414215686, \\[10pt] \frac{665857}{470832} = 1.41421356237469 \end{gathered}$$
+>
+> The last three errors are $2.5\cdot10^{-3}$, $2.1\cdot10^{-6}$ and $1.6\cdot10^{-12}$ (`IntroLimits.heron_errors`). The number of correct digits doubles at every step, because the new error is the square of the old one, divided by $2x$. **Sanity check**: $\frac{(2.1\cdot10^{-6})^2}{2\sqrt2} = 1.6\cdot10^{-12}$.
+
+## 🎚️ 4. Limits of Functions and Continuity
+
+### A. Epsilon and Delta
+
+Let $f$ be defined on a set $D$ of real numbers, and let some sequence in $D \setminus \{a\}$ tend to $a$. Then $\lim_{x \to a} f(x) = L$ means (`IntroLimits.function_limit_definition`)
+
+$$\forall\varepsilon > 0\ \ \exists\delta > 0\ \ \forall x \in D: \qquad 0 < \lvert x - a\rvert < \delta \ \Longrightarrow\ \lvert f(x) - L\rvert < \varepsilon$$
+
+The same can be said by sequences: $f(x_n) \to L$ for every sequence in $D \setminus \{a\}$ that tends to $a$ (`IntroLimits.function_limit_sequences`). So there is at most one limit, and the rules and the squeeze of §2.A hold for functions too (`IntroLimits.function_limit_unique`, `IntroLimits.function_limit_rules`).
+
+**Definition.** For $a \in D$ the function $f$ is **continuous at** $a$ if $\lim_{x \to a} f(x) = f(a)$. In both languages (`IntroLimits.continuous_definition`):
+
+$$\begin{gathered} \forall\varepsilon > 0\ \ \exists\delta > 0\ \ \forall x \in D: \quad \lvert x - a\rvert < \delta \ \Longrightarrow\ \lvert f(x) - f(a)\rvert < \varepsilon, \\[4pt] x_n \in D, \quad x_n \to a \quad\Longrightarrow\quad f(x_n) \to f(a) \end{gathered}$$
+
+It is **continuous on** $D$ if it is continuous at every point of $D$. Sums, products, compositions and quotients with a denominator other than $0$ keep continuity (`IntroLimits.continuous_rules`). Polynomials, $\lvert x\rvert$, $\sqrt x$, sine, cosine and the exponential function are continuous (`IntroLimits.continuous_examples`).
+
+> 📌 **Parameter Index**: $\varepsilon$ is the tolerance for the values, and it is given first. The answer to it is $n_0$, the place in a sequence, or $\delta$, the tolerance for the argument. The answer may depend on $\varepsilon$ and on the point $a$; $D$ is the domain of $f$.
+
+> 💡 **Worked example**: a square plate of side $3$ m must have the area $9$ m² up to $\varepsilon = 0.01$ m². How exactly must it be cut? If $\lvert x - 3\rvert < 1$, then $\lvert x^2 - 9\rvert = \lvert x + 3\rvert\,\lvert x - 3\rvert < 7\,\lvert x - 3\rvert$. So $\delta = \min\big(1, \frac\varepsilon7\big)$ serves: here $1.4$ mm (`IntroLimits.square_tolerance`). **Sanity check**: $3.0014^2 = 9.0084$.
+
+Not every bounded function has a limit. Near $0$ the function $\sin\frac1x$ takes the value $0$ at the points $\frac{1}{2\pi n}$ and the value $1$ at the points $\frac{1}{2\pi n + \pi/2}$, so it has no limit at $0$ (`IntroLimits.sin_inverse_no_limit`).
+
+### B. The Limit of sin x / x
+
+Let $0 < x < \frac\pi2$ be an angle at the centre of the unit circle. The triangle with two radii as sides lies in the sector, and the sector lies in the right triangle with the height $\tan x$ over one of the radii. Comparing the areas (`IntroLimits.sector_between`, `IntroLimits.sine_between`):
+
+$$\frac{\sin x}{2} < \frac x2 < \frac{\tan x}{2} \qquad\Longrightarrow\qquad \cos x < \frac{\sin x}{x} < 1$$
+
+The mirror $x \mapsto -x$ changes neither $\cos x$ nor $\frac{\sin x}{x}$, so the same holds on the left of $0$ (`IntroLimits.sine_between_abs`). Since $\cos x \to 1$, the squeeze gives the first of the two limits, and $1 - \cos x = 2\sin^2\frac x2$ gives the second (`IntroLimits.sine_limit`, `IntroLimits.cosine_limit`):
+
+$$\lim_{x \to 0}\frac{\sin x}{x} = 1, \qquad \lim_{x \to 0}\frac{1 - \cos x}{x^2} = \frac12$$
+
+For $x = 0.1$ the quotient is $0.99833$, between $\cos x = 0.99500$ and $1$ (`IntroLimits.sine_tenth`).
+
+> ⚠️ **Common confusion**: the limit is $1$ only when the angle is measured by its arc. In degrees it is $\frac{\pi}{180} = 0.01745$ (`IntroLimits.sine_degrees`), and this factor would follow the sine into every formula of analysis.
+
+### C. The Symbols o, O and ∼
+
+Let $g(x) \neq 0$ near $a$, where $a$ may also be $\infty$. As $x \to a$ (`IntroLimits.symbols`)
+
+$$\begin{gathered} f = o(g) \iff \frac fg \to 0, \qquad f = O(g) \iff \exists C:\ \lvert f\rvert \le C\,\lvert g\rvert, \\[10pt] f \sim g \iff \frac fg \to 1 \iff f - g = o(g) \end{gathered}$$
+
+where the bound with $C$ is asked only near $a$. The function $1 - \cos x$ shows all three as $x \to 0$. It is $o(x)$: small even in comparison with $x$. It is $O(x^2)$: it does not exceed $\frac12x^2$. And $1 - \cos x \sim \frac{x^2}{2}$, by the limit above (`IntroLimits.symbols_cosine`).
+
+> ⚠️ **Common confusion**: $f \sim g$ speaks about the quotient, not about the difference. As $n \to \infty$ we have $n^2 + n \sim n^2$, although the difference $n$ passes every bound (`IntroLimits.symbols_square`).
+
+## 🎯 5. Three Theorems on a Closed Interval
+
+### A. Every Value in Between
+
+**The intermediate value theorem.** A continuous function on $[a, b]$ takes every value $d$ between $f(a)$ and $f(b)$ (`IntroLimits.intermediate_values`).
+
+*Proof by bisection.* Replace $f$ by $f - d$ or by $d - f$. Then $f(a) \le 0 \le f(b)$, and we look for a zero. Halve the interval and keep the half at whose ends $f$ still has the two signs. After $n$ steps the interval $[a_n, b_n]$ has
+
+$$f(a_n) \le 0 \le f(b_n), \qquad b_n - a_n = \frac{b - a}{2^n}, \qquad \Big\lvert\frac{a_n + b_n}{2} - c\Big\rvert \le \frac{b - a}{2^{n + 1}}$$
+
+where $c$ is the common point of these nested intervals. Both ends tend to $c$. By continuity $f(c) \le 0$ and $f(c) \ge 0$, so $f(c) = 0$ (`IntroLimits.bisection`). ∎
+
+The proof is also a method: it finds a zero and says how far away it can still be.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">Seven halvings for cos x = x</text>
+  <path d="M 62.00 152.00 L 496.00 152.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 62.00 152.00 L 62.00 46.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 62.00 52.00 L 69.00 52.01 L 76.00 52.06 L 83.00 52.12 L 90.00 52.22 L 97.00 52.35 L 104.00 52.50 L 111.00 52.68 L 118.00 52.89 L 125.00 53.12 L 132.00 53.39 L 139.00 53.68 L 146.00 53.99 L 153.00 54.34 L 160.00 54.71 L 167.00 55.11 L 174.00 55.53 L 181.00 55.99 L 188.00 56.47 L 195.00 56.97 L 202.00 57.50 L 209.00 58.06 L 216.00 58.65 L 223.00 59.26 L 230.00 59.89 L 237.00 60.56 L 244.00 61.24 L 251.00 61.96 L 258.00 62.69 L 265.00 63.45 L 272.00 64.24 L 279.00 65.05 L 286.00 65.89 L 293.00 66.75 L 300.00 67.63 L 307.00 68.54 L 314.00 69.47 L 321.00 70.42 L 328.00 71.39 L 335.00 72.39 L 342.00 73.41 L 349.00 74.45 L 356.00 75.52 L 363.00 76.60 L 370.00 77.71 L 377.00 78.83 L 384.00 79.98 L 391.00 81.14 L 398.00 82.33 L 405.00 83.53 L 412.00 84.76 L 419.00 86.00 L 426.00 87.26 L 433.00 88.54 L 440.00 89.84 L 447.00 91.15 L 454.00 92.48 L 461.00 93.83 L 468.00 95.20 L 475.00 96.57 L 482.00 97.97" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 62.00 152.00 L 482.00 52.00" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 372.42 78.09 L 372.42 300.00" fill="none" stroke="#f472b6" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <circle cx="372.42" cy="78.09" r="4.2" fill="#f472b6"/>
+  <text x="213.2" y="78.4" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">y = cos x</text>
+  <text x="238.4" y="128.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">y = x</text>
+  <text x="62.0" y="166.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0</text>
+  <text x="482.0" y="166.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <text x="380.4" y="104.1" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">0.739085…</text>
+  <path d="M 62.00 184.00 L 482.00 184.00" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 62.00 179.50 L 62.00 188.50" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 482.00 179.50 L 482.00 188.50" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="50.0" y="188.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0</text>
+  <path d="M 272.00 200.50 L 482.00 200.50" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 272.00 196.00 L 272.00 205.00" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 482.00 196.00 L 482.00 205.00" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="50.0" y="204.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1</text>
+  <text x="70.0" y="204.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">[1/2, 1]</text>
+  <path d="M 272.00 217.00 L 377.00 217.00" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 272.00 212.50 L 272.00 221.50" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 377.00 212.50 L 377.00 221.50" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="50.0" y="221.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">2</text>
+  <text x="70.0" y="221.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">[1/2, 3/4]</text>
+  <path d="M 324.50 233.50 L 377.00 233.50" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 324.50 229.00 L 324.50 238.00" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 377.00 229.00 L 377.00 238.00" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="50.0" y="237.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">3</text>
+  <text x="70.0" y="237.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">[5/8, 3/4]</text>
+  <path d="M 350.75 250.00 L 377.00 250.00" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 350.75 245.50 L 350.75 254.50" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 377.00 245.50 L 377.00 254.50" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="50.0" y="254.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">4</text>
+  <text x="70.0" y="254.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">[11/16, 3/4]</text>
+  <path d="M 363.88 266.50 L 377.00 266.50" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 363.88 262.00 L 363.88 271.00" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 377.00 262.00 L 377.00 271.00" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="50.0" y="270.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">5</text>
+  <text x="70.0" y="270.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">[23/32, 3/4]</text>
+  <path d="M 370.44 283.00 L 377.00 283.00" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 370.44 278.50 L 370.44 287.50" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 377.00 278.50 L 377.00 287.50" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="50.0" y="287.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">6</text>
+  <text x="70.0" y="287.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">[47/64, 3/4]</text>
+  <path d="M 370.44 299.50 L 373.72 299.50" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 370.44 295.00 L 370.44 304.00" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 373.72 295.00 L 373.72 304.00" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="50.0" y="303.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">7</text>
+  <text x="70.0" y="303.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">[47/64, 95/128]</text>
+</svg>
+</div>
+
+> 💡 **Worked example**: solve $\cos x = x$. The function $x - \cos x$ is $-1$ at $0$ and positive at $1$. Its signs at the middles $\frac12, \frac34, \frac58, \frac{11}{16}, \frac{23}{32}, \frac{47}{64}, \frac{95}{128}$ leave the interval $\big[\frac{47}{64}, \frac{95}{128}\big]$, about $[0.7344, 0.7422]$ (`IntroLimits.cos_bisection`). For six decimals the error may be at most $\frac12\cdot10^{-6}$. The middle of the $n$-th interval guarantees this from $n = 20$ on, because $2^{20} = 1048576 > 10^6$ (`IntroLimits.twenty_steps`). The only solution is $0.739085\ldots$ (`IntroLimits.cos_fixed`). **Sanity check**: $\cos 0.739085 = 0.739085$ to six decimals.
+
+Two consequences are used all the time. Every $y \ge 0$ has exactly one root $\sqrt[n]y \ge 0$ (`IntroLimits.roots_exist`). And a continuous function on an interval whose values are all integers is constant, because between two different integers it would take a value that is no integer (`IntroLimits.integer_valued`). So a number of turns cannot jump.
+
+Both hypotheses matter (`IntroLimits.intermediate_values_fail`). A function that jumps from $-1$ to $1$ has no zero. And on the fractions the continuous function $x^2 - 2$ changes its sign between $1$ and $2$ without a zero: it passes through the hole of §1.B.
+
+### B. A Largest and a Smallest Value
+
+**Theorem (Weierstrass).** A continuous function on $[a, b]$ has a smallest value $f(c)$ and a largest value $f(d)$, and its values fill the interval between them (`IntroLimits.extreme_values`):
+
+$$f\big([a, b]\big) = \big[f(c), f(d)\big], \qquad c, d \in [a, b]$$
+
+*Proof.* Let $M$ be the supremum of the values, or $\infty$ if they have no upper bound, and choose points with $f(x_n) \to M$. By Bolzano and Weierstrass a subsequence tends to some $d$, and $d$ belongs to $[a, b]$, because $\le$ survives the limit. By continuity $f(d) = M$, so $M$ is a number and a value of $f$. The mirror $f \mapsto -f$ gives the smallest value, and §5.A the values between. ∎
+
+Without the hypotheses the theorem fails (`IntroLimits.extreme_values_fail`). On $(0, 1]$ the continuous function $\frac1x$ has no upper bound. On $[0, 1)$ the function $x$ has the supremum $1$ and no largest value; and if we close the interval but put the value $0$ at $1$, the function has a jump and still no largest value.
+
+### C. One δ for All Points
+
+In the definition of continuity $\delta$ may depend on the point. A function is **uniformly continuous** on $D$ if one $\delta$ serves for all points (`IntroLimits.uniform_definition`):
+
+$$\forall\varepsilon > 0\ \ \exists\delta > 0\ \ \forall x, y \in D: \qquad \lvert x - y\rvert < \delta \ \Longrightarrow\ \lvert f(x) - f(y)\rvert < \varepsilon$$
+
+**Theorem (Heine and Cantor).** A continuous function on $[a, b]$ is uniformly continuous (`IntroLimits.uniform_on_closed`).
+
+*Proof by contradiction.* Suppose that for some $\varepsilon$ no $\delta$ serves. Then there are points with $\lvert x_n - y_n\rvert < \frac1n$ and $\lvert f(x_n) - f(y_n)\rvert \ge \varepsilon$. A subsequence of the $x_n$ tends to some $c \in [a, b]$, and the $y_n$ with the same numbers tend to $c$ too. So both values tend to $f(c)$, and their difference tends to $0$: a contradiction. ∎
+
+On $(0, 1]$ this fails (`IntroLimits.uniform_fails`). For $\frac1x$ the points $\frac1n$ and $\frac{1}{n + 1}$ come together while the values stay $1$ apart. The function $\sin\frac1x$ fails although it is bounded: its points of §4.A come together too. On the whole line $x^2$ fails, because $\big(n + \frac1n\big)^2 - n^2 > 2$.
+
+> 💡 **Intuition**: on a closed bounded interval no sequence can escape: some subsequence has its limit inside (`IntroLimits.no_escape`). Two of the three proofs use only this. In higher dimensions and for spaces of functions the same property is called compactness.
+
+## 🧭 6. Where the Book Uses This
+
+| From this lesson | Where the book uses it |
+| :--- | :--- |
+| the axiom and nested intervals (§1.A, §2.C) | [§](ehg_continuity_legendre_parallel.html), §1.A: the two axioms of continuity of the line, and §1.B: Dedekind's cut; [§](fractals.html), §2.A: Cantor's set, and §3.A: a measure as an infimum |
+| Cauchy sequences (§2.C) | [§](qm_math_toolbox.html), §1.A: the spaces of quantum mechanics are complete; [§](mapping_sphere_s2.html), §3.A: Hilbert's curve is the limit of polygons |
+| the identity of the means (§3.A) | [§](dg_surfaces_curvature.html), §3.D: for the principal curvatures $\kappa_1$, $\kappa_2$ it reads $H^2 - K = \big(\frac{\kappa_1 - \kappa_2}{2}\big)^2 \ge 0$, on saddles too, with equality at the umbilic points of §3.E; [§](dg_variations_willmore.html), §4.C: together with Gauss–Bonnet it gives the bound $4\pi$ for Willmore's energy of a closed surface |
+| the number $e$ (§3.C) | [§](logarithm_inverse_exponential.html), §1.C: interest added every day |
+| $\varepsilon$ and $\delta$ (§4.A) | [§](lyapunov_stability.html), §1.A: stability is this game, played for all times at once |
+| $o$, $O$, $\sim$ (§4.C) | [§](lyapunov_stability.html), §2.A: the linear part of a field; [§](local_curvature_quantum_gravity.html), §1.B: circles measure curvature; [§](primes_logarithm_congruences.html), §2.B: the prime number theorem |
+| intermediate values (§5.A) | [§](bundles_connection.html), §1.C: every section of the Möbius band has a zero; [§](qm_spectrum_scattering.html), §2.B: every well on a line holds a particle; [§](qm_examples_one_particle.html), §4.B: the least depth that holds a neutron |
+| bisection (§5.A) | [§](energy_landscapes_morse.html), §4.A: the widest distance that a soap film can span |
+| an integer that cannot jump (§5.A) | [§](dg_plane_curves.html), §6.B: the turning number of a curve; [§](dg_gauss_bonnet_closed.html), §2.F: the proof of Gauss–Bonnet |
+| the smallest and the largest value (§5.B) | [§](lyapunov_stability.html), §3.A: the lowest place on the rim of the bowl; [§](dg_variations_willmore.html), §4.C: the highest and the lowest point of a closed surface |
+
+## ✅ 7. What Lean Checks
+
+The file [`IntroLimits.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroLimits.lean) checks every definition, theorem, example and counterexample of this lesson and the answers of the exercises. Three of its statements:
+
+```lean
+theorem means {x : Fin n → ℝ} (hn : 0 < n) (hx : ∀ k, 0 ≤ x k) :
+    ∏ k, x k ≤ ((∑ k, x k) / n) ^ n ∧
+    (∏ k, x k = ((∑ k, x k) / n) ^ n ↔ ∀ i j, x i = x j)
+
+theorem intermediate_values {f : ℝ → ℝ} {a b d : ℝ} (hab : a ≤ b)
+    (hf : ContinuousOn f (Icc a b))
+    (hd : f a ≤ d ∧ d ≤ f b ∨ f b ≤ d ∧ d ≤ f a) :
+    ∃ c ∈ Icc a b, f c = d
+
+theorem uniform_on_closed {f : ℝ → ℝ} {a b : ℝ}
+    (hf : ContinuousOn f (Icc a b)) : ∀ ε > 0, ∃ δ > 0,
+      ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, |x - y| < δ → |f x - f y| < ε
+```
+
+The proofs are those of the text: smoothing for the first, bisection for the second, a convergent subsequence for the third. The five faces are proved equivalent in every ordered field, along the arrows of §2.C, and the area of the sector in §4.B is computed in polar coordinates. `Icc a b` is the closed interval $[a, b]$.
+
+Lean does not check the two figures and the history. What Mathlib already has is taken from there and not proved again, above all the construction of $\mathbb{R}$ from Cauchy sequences of fractions, the rules for limits, and the continuity of the elementary functions.
+
+## 📊 8. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Supremum | $x \le s$ on $S$, and $x > s - \varepsilon$ for some $x \in S$ | the wall that touches the set |
+| Limit | $\lvert x_n - a\rvert < \varepsilon$ for $n \ge n_0(\varepsilon)$ | from some place on within every tolerance |
+| Bounded and increasing | $x_n \to \sup x_n$ | convergence without a known limit |
+| Nested intervals | $\bigcap [a_n, b_n] \neq \emptyset$ | how a number is computed |
+| Cauchy's criterion | $\lvert x_m - x_n\rvert < \varepsilon$ for $m, n \ge n_0$ | the terms come close to each other |
+| Means of two numbers | $\big(\frac{a + b}{2}\big)^2 - ab = \big(\frac{a - b}{2}\big)^2$ | arithmetic $\ge$ geometric, equal for $a = b$ |
+| Means of $n$ numbers | $\sqrt[n]{x_1\cdots x_n} \le \frac{x_1 + \dots + x_n}{n}$ | equal shares give the largest product |
+| The number $e$ | $\big(1 + \frac1n\big)^n < e < \big(1 + \frac1n\big)^{n + 1}$ | nested intervals of the length $\le \frac4n$ |
+| Heron's step | $h(x) - \sqrt c = \frac{(x - \sqrt c)^2}{2x}$ | the error is squared |
+| Continuity | $x_n \to a \Rightarrow f(x_n) \to f(a)$ | the limit is the value |
+| Sine | $\frac{\sin x}{x} \to 1$ | the arc and the half-chord agree in the small |
+| Symbols | $\frac fg \to 0$, $\ \lvert f\rvert \le C\lvert g\rvert$, $\ \frac fg \to 1$ | $f = o(g)$, $\ f = O(g)$, $\ f \sim g$ |
+| Intermediate values | $f(a) \le d \le f(b) \Rightarrow f(c) = d$ | found by halving, with a known error |
+| Extreme values | $f([a, b]) = [f(c), f(d)]$ | a largest and a smallest value exist |
+| Uniform continuity | $\lvert x - y\rvert < \delta \Rightarrow \lvert f(x) - f(y)\rvert < \varepsilon$ | one $\delta$ for the whole interval |
+
+## 🧪 9. Check Your Understanding
+
+* Find the supremum and the infimum of the numbers $\frac{n}{n + 1}$, $n = 1, 2, 3, \dots$ Which of them belongs to the set? — *$\frac{n}{n + 1} = 1 - \frac{1}{n + 1}$ increases, so the smallest number is $\frac12$, for $n = 1$. The supremum is $1$: for $\varepsilon > 0$ take $\frac1n < \varepsilon$. It is not reached* (`IntroLimits.ex_bounds`).
+* Find the limit of $\sqrt{n^2 + n} - n$. — *Multiply and divide by the sum of the two terms: $\frac{n}{\sqrt{n^2 + n} + n} = \frac{1}{\sqrt{1 + 1/n} + 1} \to \frac12$. For $n = 100$ the value is $0.4988$* (`IntroLimits.ex_conjugate`).
+* In the *Metrica* Heron finds the area of the triangle with the sides $7$, $8$, $9$. By his formula it is $\sqrt{12\cdot5\cdot4\cdot3} = \sqrt{720}$, and he starts from $27$, since $27^2 = 729$. What does one step give, and how large is the error? — *$\frac12\big(27 + \frac{720}{27}\big) = 26\frac56$, with the square $720\frac{1}{36}$. The error is $\frac{(27 - \sqrt{720})^2}{54} = 0.00052$* (`IntroLimits.ex_heron`).
+* Which triangle with the perimeter $12$ has the largest area? — *By the same formula the square of the area is $6(6 - a)(6 - b)(6 - c)$. The three factors in brackets have the sum $6$, so their product is at most $2^3$, with equality only for $a = b = c = 4$. The largest area is $\sqrt{48} = 4\sqrt3 \approx 6.93$, that of the equilateral triangle* (`IntroLimits.ex_triangle`).
+* Show that at every moment two opposite points of the equator have the same temperature. — *Let $T(\varphi)$ be the temperature at the longitude $\varphi$, continuous and with the period $2\pi$. The function $g(\varphi) = T(\varphi) - T(\varphi + \pi)$ has $g(\pi) = -g(0)$, so it takes the value $0$ between $0$ and $\pi$* (`IntroLimits.ex_equator`).
+* The graph of $\sqrt x$ is vertical at $0$. Is $\sqrt x$ uniformly continuous on $[0, \infty)$? — *Yes: $\lvert\sqrt x - \sqrt y\rvert^2 \le \lvert\sqrt x - \sqrt y\rvert\,(\sqrt x + \sqrt y) = \lvert x - y\rvert$, so $\delta = \varepsilon^2$ serves; for $\varepsilon = 0.01$ it is $0.0001$. A bound $\lvert\sqrt x - \sqrt y\rvert \le C\,\lvert x - y\rvert$ does not hold for any $C$* (`IntroLimits.ex_square_root`).
+
+> 🔷 **In Lean**: [`Real.exists_isLUB`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Order/Archimedean/Real/Basic.html#Real.exists_isLUB) (the axiom of the least upper bound, a theorem about the real numbers that Mathlib has built) · [`Real.geom_mean_le_arith_mean_weighted`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/MeanInequalities.html#Real.geom_mean_le_arith_mean_weighted) (the inequality of the means with weights) · [`IsCompact.uniformContinuousOn_of_continuous`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/UniformSpace/HeineCantor.html#IsCompact.uniformContinuousOn_of_continuous) (the theorem of Heine and Cantor on compact sets). Not yet in Mathlib: the five faces of the axiom as one theorem, and the convergence of Heron's iteration; both are proved in our file. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Continuity, Saccheri–Legendre & Ten Faces of the Parallel Postulate](ehg_continuity_legendre_parallel.html) (the same axiom in geometry) · [The Logarithm](logarithm_inverse_exponential.html) ($e$ and the exponential function) · [Surfaces and Curvature](dg_surfaces_curvature.html) (the means of two curvatures) · [Lyapunov Stability](lyapunov_stability.html) ($\varepsilon$ and $\delta$ for all times) · [Bundles](bundles_connection.html) (intermediate values on the Möbius band) · [Fractals](fractals.html) (suprema and infima that measure)
+
+> 📚 **Sources**: Adnađević, Kadelburg, *Matematička analiza I*, 2008 · Heath, *A History of Greek Mathematics*, vol. II, 1921 (Heron's root of $720$) · Eberl, *Pólya's Proof of the Weighted Arithmetic–Geometric Mean Inequality*, Archive of Formal Proofs
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🐢 Реални бројеви, лимеси и непрекидност
+
+> 🧭 **[Анализа 1: функције једне променљиве](index.html#ch-analysis-one)** — једина аксиома која реалне бројеве разликује од разломака, гранична вредност, неједнакост средина и три теореме о непрекидним функцијама на затвореном интервалу. Почните од [мапе курса](intro_map.html).
+
+Ниједан разломак нема квадрат $2$, иако се разломци том циљу приближавају колико год желимо: права од самих разломака има рупе. Једна аксиома их све затвара, и на њој почива свака теорема о граничним вредностима. После ове лекције моћи ћете да докажете да низ конвергира и када му не знате граничну вредност, да упоредите аритметичку и геометријску средину, да израчунате $\sqrt2$ у четири корака са грешком $1.6\cdot10^{-12}$ и да решите $\cos x = x$ са гарантованим бројем децимала.
+
+## 🧰 0. Математика коју ћете овде срести
+
+* **Уређено поље**: бројеви са четири рачунске операције ([лекција](groups_rings_fields.html), §5.А) и поретком који се са њима слаже. Разломци $\mathbb{Q}$ и реални бројеви $\mathbb{R}$ су уређена поља.
+* **Растојање на правој**: $\lvert x - y\rvert$, уз неједнакост $\lvert x + y\rvert \le \lvert x\rvert + \lvert y\rvert$.
+* **Огледало $x \mapsto -x$**: оно обрће сваку неједнакост, па свако тврђење о горњим ограничењима даје и једно о доњим.
+* **Из школе**: доказ индукцијом; синус, косинус и тангенс на јединичној кружници, где је мера угла дужина лука.
+
+---
+
+## 🕳️ 1. Најмање горње ограничење
+
+### А. Аксиома
+
+Број $M$ је **горње ограничење** (мајоранта) скупа $S$ реалних бројева ако је $x \le M$ за свако $x \in S$. Најмање горње ограничење је **супремум** скупа $S$. У облику који може да се провери (`IntroLimits.sup_definition`):
+
+$$s = \sup S \quad\iff\quad \big(\forall x \in S:\ x \le s\big) \ \wedge\ \big(\forall\varepsilon > 0\ \ \exists x \in S:\ x > s - \varepsilon\big)$$
+
+**Аксиома супремума.** Сваки непразан скуп реалних бројева који има горње ограничење има супремум у $\mathbb{R}$ (`IntroLimits.sup_axiom`):
+
+$$S \neq \emptyset, \quad \exists M\ \ \forall x \in S:\ x \le M \qquad\Longrightarrow\qquad \sup S \in \mathbb{R}$$
+
+Огледало даје и највеће доње ограничење, **инфимум**: $\inf S = -\sup(-S)$ (`IntroLimits.inf_by_mirror`).
+
+Реални бројеви су уређено поље са том аксиомом. Такво поље може да се изгради од разломака, и постоји само једно: свако уређено поље са том аксиомом изоморфно је пољу $\mathbb{R}$, и то на тачно један начин (`IntroLimits.reals_unique`). Анализи су зато потребна правила рачунања, поредак и ова аксиома, и ништа више.
+
+**Архимед.** За сваки реалан број постоји већи природан број. *Доказ*: у супротном би скуп природних бројева имао супремум $s$; неки природан број $n$ био би већи од $s - 1$, а тада је $n + 1 > s$. Одатле следи да испод сваког $\varepsilon > 0$ лежи неко $\frac1n$ и да између свака два реална броја постоји разломак (`IntroLimits.archimedes`, `IntroLimits.fraction_between`).
+
+> 💡 **Интуиција**: горње ограничење је зид десно од скупа. Гурајте зид улево док не додирне скуп. Аксиома каже да на месту где се зид заустави стоји број.
+
+### Б. Рупа међу разломцима
+
+Ниједан разломак нема квадрат $2$: у једнакости $p^2 = 2q^2$ прост број $2$ дели леву страну паран број пута, а десну непаран (`IntroLimits.no_fraction`). Зато у $\mathbb{Q}$ аксиома не важи. Нека је $S$ скуп свих разломака за које је $x^2 < 2$. Он садржи $1$ и има горње ограничење $2$. Претпоставимо да је неки разломак $s$ његов супремум. Тада је $s \ge 1$, а једна формула га помера ка рупи (`IntroLimits.hole_step`):
+
+$$s' = \frac{2s + 2}{s + 2}, \qquad s' - s = \frac{2 - s^2}{s + 2}, \qquad s'^2 - 2 = \frac{2\,(s^2 - 2)}{(s + 2)^2}$$
+
+* Ако је $s^2 < 2$, онда је $s' > s$ и још увек $s'^2 < 2$: то је елемент скупа $S$ већи од $s$, па $s$ није горње ограничење.
+* Ако је $s^2 > 2$, онда је $s' < s$ и још увек $s'^2 > 2$: то је горње ограничење мање од $s$, па $s$ није најмање.
+
+Дакле, $S$ нема супремум међу разломцима (`IntroLimits.rational_hole`). Међу реалним бројевима га има, и то је $\sqrt2$ (`IntroLimits.sqrt_two_is_sup`).
+
+> 💡 **Решен пример**: од $s = 1$ формула даје $\frac43, \frac75, \frac{24}{17}$, а од $s = 2$ даје $\frac32, \frac{10}{7}, \frac{17}{12}$ (`IntroLimits.hole_values`). **Провера**: $\big(\frac{24}{17}\big)^2 = 1.993$ и $\big(\frac{17}{12}\big)^2 = 2.007$. Два низа прилазе рупи, сваки са своје стране, и никад је не достижу.
+
+## 🏃 2. Низови
+
+### А. Гранична вредност
+
+**Дефиниција.** Низ $x_1, x_2, x_3, \dots$ реалних бројева има **граничну вредност** (лимес) $a$, што се пише $x_n \to a$, ако важи (`IntroLimits.limit_definition`)
+
+$$\forall\varepsilon > 0\ \ \exists n_0\ \ \forall n \ge n_0: \qquad \lvert x_n - a\rvert < \varepsilon$$
+
+Колику год толеранцију $\varepsilon$ затражимо, од неког места надаље сви чланови је поштују. Низ има највише једну граничну вредност (`IntroLimits.limit_unique`). Први пример је $\frac1n \to 0$: добро је свако $n_0 > \frac1\varepsilon$, а једно такво обезбеђује Архимед (`IntroLimits.one_over_n`).
+
+**Правила.** Ако $x_n \to a$ и $y_n \to b$, онда (`IntroLimits.limit_rules`)
+
+$$x_n + y_n \to a + b, \qquad x_ny_n \to ab, \qquad \frac{x_n}{y_n} \to \frac ab \quad (b \neq 0)$$
+
+Ако од неког места надаље важи $x_n \le y_n$, онда је $a \le b$ (`IntroLimits.limit_keeps_le`). Строга неједнакост може да пређе у једнакост: $\frac1n > 0$, а гранична вредност је $0$ (`IntroLimits.strict_not_kept`). А низ који лежи између два низа са истом граничном вредношћу има и сам ту граничну вредност. То је **теорема о укљештењу**, позната и као теорема о два жандарма (`IntroLimits.squeeze`):
+
+$$x_n \le y_n \le z_n, \quad x_n \to a, \quad z_n \to a \qquad\Longrightarrow\qquad y_n \to a$$
+
+### Б. Степени и Ахил
+
+**Бернулијева (Bernoulli) неједнакост** доказује се индукцијом (`IntroLimits.bernoulli`):
+
+$$(1 + h)^n \ge 1 + nh \qquad (h \ge -1)$$
+
+За $0 < \lvert q\rvert < 1$ пишимо $\frac{1}{\lvert q\rvert} = 1 + h$, где је $h > 0$. Тада је $\lvert q\rvert^n \le \frac{1}{1 + nh}$, па теорема о укљештењу даје (`IntroLimits.geometric_sequence`)
+
+$$q^n \to 0 \qquad (\lvert q\rvert < 1)$$
+
+За $\lvert q\rvert > 1$ степени премашују свако ограничење (`IntroLimits.geometric_unbounded`).
+
+> 💡 **Решен пример**: Ахил трчи десет пута брже од корњаче, која креће $100$ m испред њега. Кад год стигне на место где је она била, она је већ одмакла. После $n$ етапа претрчао је $100, 110, 111, \dots$ метара, по правилу $x_{n+1} = 100 + \frac{x_n}{10}$, уз $x_0 = 0$, па је $x_n = \frac{1000}{9}\big(1 - \frac{1}{10^n}\big) \to \frac{1000}{9}$. Сустиже је на $111.1\ldots$ m, а од шесте етапе надаље до тог места му недостаје мање од милиметра (`IntroLimits.achilles_limit`). **Провера**: по правилима гранична вредност задовољава $x = 100 + \frac{x}{10}$, а једино решење те једначине је $\frac{1000}{9}$.
+
+### В. Пет лица једне аксиоме
+
+Како видети да низ конвергира ако му не знамо граничну вредност? Аксиома одговара на више начина, а сваки од тих одговора је опет цела аксиома.
+
+**Теорема.** У уређеном пољу следећа тврђења кажу исто (`IntroLimits.five_faces`):
+
+1. сваки непразан скуп који има горње ограничење има супремум;
+2. сваки ограничен растући низ конвергира;
+3. важи Архимедово тврђење, а угњеждени затворени интервали $[a_1, b_1] \supseteq [a_2, b_2] \supseteq \dots$ имају заједничку тачку;
+4. сваки ограничен низ има конвергентан подниз (**Болцано–Вајерштрасова (Bolzano–Weierstrass) теорема**);
+5. важи Архимедово тврђење, а сваки **Кошијев (Cauchy) низ** конвергира, то јест сваки низ за који важи
+
+$$\forall\varepsilon > 0\ \ \exists n_0\ \ \forall m, n \ge n_0: \qquad \lvert x_m - x_n\rvert < \varepsilon$$
+
+*Доказ.*
+
+* (1) ⇒ (2): гранична вредност је супремум $s$ чланова низа. Неки члан је већи од $s - \varepsilon$, а сви каснији леже између њега и $s$.
+* (2) ⇒ (3): леви крајеви расту и остају испод сваког десног краја, па њихова гранична вредност лежи у свим интервалима. Уз то, природни бројеви нису ограничени, јер низ са корацима дужине $1$ не конвергира.
+* (3) ⇒ (1), **половљењем**: узмимо интервал од неког елемента скупа $S$ до неког горњег ограничења скупа $S$. Ако је његово средиште горње ограничење, задржимо леву половину, иначе десну, и тако редом. По Архимеду дужине падају испод сваког $\varepsilon$, па је заједничка тачка супремум.
+* (2) ⇒ (4): сваки низ има монотон подниз, а ако је низ ограничен, тај подниз конвергира по (2), уз огледало када опада. Да бисмо га нашли, члан низа назовимо врхом ако ниједан каснији члан није већи од њега. Бесконачно много врхова чини подниз који никад не расте; ако их је коначно много, после последњег врха за сваким чланом долази неки већи.
+* (4) ⇒ (5): природни бројеви, са корацима дужине $1$, немају конвергентан подниз, па нису ограничени. Кошијев низ је ограничен, а гранична вредност једног подниза привлачи к себи све чланове.
+* (5) ⇒ (2): ограничен растући низ који није Кошијев попне се бесконачно много пута бар за неко исто $\varepsilon$, па по Архимеду премаши своје ограничење. ∎
+
+Дакле, у $\mathbb{R}$ нам је на располагању свих пет (`IntroLimits.monotone_converges`, `IntroLimits.nested_intervals`, `IntroLimits.bolzano_weierstrass`, `IntroLimits.cauchy_criterion`). Ако дужине угњеждених интервала теже ка $0$, заједничка тачка је само једна и оба краја теже њој. Тако се израчунава број, и то ће се у наставку догодити још три пута: за $e$, за $\sqrt2$ и за решење једначине. У геометрији је треће лице аксиома непрекидности праве ([лекција](ehg_continuity_legendre_parallel.html), §1.А).
+
+Свака реч је важна. Отворени интервали $\big(0, \frac1n\big)$ су угњеждени, а немају заједничку тачку (`IntroLimits.open_intervals_miss`). Ограничен низ $(-1)^n$ нема граничну вредност; имају је само неки његови поднизови (`IntroLimits.minus_one_powers`).
+
+> ⚠️ **Честа забуна**: Кошијев услов тражи више од малих корака. Кораци $\sqrt{n + 1} - \sqrt n$ теже ка $0$, а ипак $\sqrt n$ премашује свако ограничење (`IntroLimits.steps_not_enough`).
+
+## ⚖️ 3. Неједнакост средина
+
+### А. Два броја
+
+За све реалне бројеве $a$ и $b$ важи (`IntroLimits.means_identity`)
+
+$$\Big(\frac{a + b}{2}\Big)^2 - ab = \Big(\frac{a - b}{2}\Big)^2$$
+
+**Теорема.** За $a, b \ge 0$ **аритметичка средина** није мања од **геометријске средине**, а једнаке су тачно када је $a = b$ (`IntroLimits.means_two`, `IntroLimits.means_two_equality`):
+
+$$\frac{a + b}{2} \ \ge\ \sqrt{ab}$$
+
+Идентитет не пита за знаке бројева. Зато $ab \le \big(\frac{a + b}{2}\big)^2$ важи за све реалне бројеве, и када је један позитиван а други негативан, са једнакошћу само за $a = b$ (`IntroLimits.means_signed`). У том облику неједнакост се враћа у теорији кривине (§6).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="36.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">Три средине бројева a = 1 и b = 4</text>
+  <path d="M 64.00 272.00 L 464.00 272.00" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 464.00 272.00 L 463.93 266.76 L 463.73 261.53 L 463.38 256.31 L 462.90 251.09 L 462.29 245.89 L 461.54 240.71 L 460.65 235.55 L 459.63 230.42 L 458.47 225.31 L 457.19 220.24 L 455.76 215.20 L 454.21 210.20 L 452.53 205.24 L 450.72 200.33 L 448.78 195.46 L 446.71 190.65 L 444.52 185.90 L 442.20 181.20 L 439.76 176.57 L 437.21 172.00 L 434.53 167.50 L 431.73 163.07 L 428.83 158.72 L 425.80 154.44 L 422.67 150.25 L 419.43 146.14 L 416.08 142.11 L 412.63 138.17 L 409.07 134.33 L 405.42 130.58 L 401.67 126.93 L 397.83 123.37 L 393.89 119.92 L 389.86 116.57 L 385.75 113.33 L 381.56 110.20 L 377.28 107.17 L 372.93 104.27 L 368.50 101.47 L 364.00 98.79 L 359.43 96.24 L 354.80 93.80 L 350.10 91.48 L 345.35 89.29 L 340.54 87.22 L 335.67 85.28 L 330.76 83.47 L 325.80 81.79 L 320.80 80.24 L 315.76 78.81 L 310.69 77.53 L 305.58 76.37 L 300.45 75.35 L 295.29 74.46 L 290.11 73.71 L 284.91 73.10 L 279.69 72.62 L 274.47 72.27 L 269.24 72.07 L 264.00 72.00 L 258.76 72.07 L 253.53 72.27 L 248.31 72.62 L 243.09 73.10 L 237.89 73.71 L 232.71 74.46 L 227.55 75.35 L 222.42 76.37 L 217.31 77.53 L 212.24 78.81 L 207.20 80.24 L 202.20 81.79 L 197.24 83.47 L 192.33 85.28 L 187.46 87.22 L 182.65 89.29 L 177.90 91.48 L 173.20 93.80 L 168.57 96.24 L 164.00 98.79 L 159.50 101.47 L 155.07 104.27 L 150.72 107.17 L 146.44 110.20 L 142.25 113.33 L 138.14 116.57 L 134.11 119.92 L 130.17 123.37 L 126.33 126.93 L 122.58 130.58 L 118.93 134.33 L 115.37 138.17 L 111.92 142.11 L 108.57 146.14 L 105.33 150.25 L 102.20 154.44 L 99.17 158.72 L 96.27 163.07 L 93.47 167.50 L 90.79 172.00 L 88.24 176.57 L 85.80 181.20 L 83.48 185.90 L 81.29 190.65 L 79.22 195.46 L 77.28 200.33 L 75.47 205.24 L 73.79 210.20 L 72.24 215.20 L 70.81 220.24 L 69.53 225.31 L 68.37 230.42 L 67.35 235.55 L 66.46 240.71 L 65.71 245.89 L 65.10 251.09 L 64.62 256.31 L 64.27 261.53 L 64.07 266.76 L 64.00 272.00" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 264.00 272.00 L 264.00 72.00" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 144.00 112.00 L 264.00 272.00" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <path d="M 144.00 272.00 L 220.80 214.40" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="3 3"/>
+  <path d="M 144.00 272.00 L 144.00 112.00" fill="none" stroke="#fbbf24" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M 144.00 112.00 L 220.80 214.40" fill="none" stroke="#f472b6" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M 152.00 272.00 L 152.00 264.00 L 144.00 264.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 216.60 208.80 L 211.00 213.00 L 215.20 218.60" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="64.00" cy="272.00" r="3.2" fill="#e2e8f0"/>
+  <circle cx="464.00" cy="272.00" r="3.2" fill="#e2e8f0"/>
+  <circle cx="144.00" cy="272.00" r="3.2" fill="#e2e8f0"/>
+  <circle cx="264.00" cy="272.00" r="3.2" fill="#e2e8f0"/>
+  <circle cx="144.00" cy="112.00" r="3.2" fill="#e2e8f0"/>
+  <circle cx="264.00" cy="72.00" r="3.2" fill="#e2e8f0"/>
+  <text x="135.0" y="208.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="end">G</text>
+  <text x="273.0" y="122.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">A</text>
+  <text x="191.4" y="162.2" fill="#f472b6" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">H</text>
+  <text x="104.0" y="294.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">a = 1</text>
+  <text x="304.0" y="294.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">b = 4</text>
+  <text x="216.0" y="265.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">1,5</text>
+  <text x="296.0" y="156.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13">A = (a + b)/2 = 2,5</text>
+  <text x="296.0" y="180.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">G = √(ab) = 2</text>
+  <text x="296.0" y="204.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">H = 2ab/(a + b) = 1,6</text>
+  <text x="296.0" y="236.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">A<tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"> = G</tspan><tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"> + 1,5</tspan><tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"></tspan></text>
+</svg>
+</div>
+
+Надовежимо дужи $a$ и $b$ тако да заједно чине пречник полукруга. Полупречник $A$ је аритметичка средина, половина тетиве $G$ изнад деобне тачке је геометријска средина, а идентитет је Питагорина теорема (`IntroLimits.semicircle`). Пројекција $H$ те половине тетиве на полупречник који води до њеног горњег краја је **хармонијска средина** $\frac{2}{1/a + 1/b}$, најмања од три (`IntroLimits.harmonic_two`). За $a = 1$ и $b = 4$ оне износе $2.5$, $2$ и $1.6$ (`IntroLimits.means_one_four`).
+
+> 💡 **Решен пример**: аутомобил иде до града брзином $40$ km/h, а враћа се брзином $60$ km/h. Његова средња брзина није $50$, него хармонијска средина $\frac{2}{1/40 + 1/60} = 48$ km/h, за сваку дужину пута (`IntroLimits.mean_speed`). **Провера**: за $120$ km две вожње трају $3$ h и $2$ h, а $\frac{240}{5} = 48$.
+
+### Б. Произвољно много бројева
+
+**Теорема.** За $x_1, \dots, x_n \ge 0$ важи (`IntroLimits.means`, `IntroLimits.means_root`)
+
+$$\sqrt[n]{x_1x_2\cdots x_n} \ \le\ \frac{x_1 + x_2 + \dots + x_n}{n}$$
+
+а једнакост важи тачно када су сви бројеви једнаки.
+
+*Доказ изравнавањем.* Нека је $A$ аритметичка средина. Ако бројеви нису сви једнаки, неко $x_i$ је мање од $A$, а неко $x_j$ веће. Ако је неки од бројева $0$, лева страна је $0 < A$. Иначе заменимо $x_i$ бројем $A$, а $x_j$ бројем $x_i + x_j - A$. Збир остаје исти, а производ та два броја порасте (`IntroLimits.smoothing_step`):
+
+$$A\,(x_i + x_j - A) - x_ix_j = (A - x_i)(x_j - A) > 0$$
+
+После сваког корака још један број постаје једнак $A$. Када то постану сви, производ је $A^n$, а на почетку је био мањи. ∎
+
+> 💡 **Интуиција**: при сталном збиру производ је највећи када сви добију једнак део, а мали пренос са богатијег броја на сиромашнији га повећава.
+
+Када је позната експоненцијална функција, доказ Џорџа Поље (George Pólya) стаје у један ред: помножимо неједнакости $1 + t \le e^t$ за $t = \frac{x_k}{A} - 1$. Лево стоји $\frac{x_1\cdots x_n}{A^n}$, а десно $e^0 = 1$ (`IntroLimits.polya`). А теорема за бројеве $\frac{1}{x_k}$ ставља хармонијску средину $n$ позитивних бројева испод геометријске (`IntroLimits.harmonic`).
+
+### В. Прва примена: број e
+
+Узмимо $n$ бројева $1 + \frac1n$ и један број $1$. Њихов производ је $\big(1 + \frac1n\big)^n$, а аритметичка средина $\frac{n + 2}{n + 1} = 1 + \frac{1}{n + 1}$. Зато $\big(1 + \frac1n\big)^n$ расте. На исти начин $n + 1$ бројева $\frac{n}{n + 1}$ и један број $1$ показују да $\big(1 + \frac1n\big)^{n + 1}$ опада (`IntroLimits.euler_increasing`, `IntroLimits.euler_decreasing`):
+
+$$\Big(1 + \frac1n\Big)^n < \Big(1 + \frac{1}{n + 1}\Big)^{n + 1}, \qquad \Big(1 + \frac{1}{n + 1}\Big)^{n + 2} < \Big(1 + \frac1n\Big)^{n + 1}$$
+
+Интервали између та два низа су угњеждени, а дужина $n$-тог је највише $\frac4n$. Њихова заједничка тачка је број $e$ (`IntroLimits.euler_limit`, `IntroLimits.euler_between`):
+
+$$e = \lim_{n \to \infty}\Big(1 + \frac1n\Big)^n, \qquad \Big(1 + \frac1n\Big)^n < e < \Big(1 + \frac1n\Big)^{n + 1}$$
+
+> 💡 **Решен пример**: за $n = 2, 10, 100, 1000$ леви крајеви су $2.25$, $2.5937$, $2.7048$, $2.71692$, а $n = 1000$ даје $2.71692 < e < 2.71965$ (`IntroLimits.euler_values`, `IntroLimits.euler_enclosure`). **Провера**: $e = 2.71828\ldots$ лежи унутра. Метод је спор, јер уз дужину $\frac4n$ десет пута већи посао доноси само једну децималу.
+
+### Г. Друга примена: Херонова итерација
+
+Да бисмо израчунали $\sqrt c$ за $c > 0$, узмимо било које $x > 0$. Бројеви $x$ и $\frac cx$ имају геометријску средину $\sqrt c$, а Херонов корак замењује $x$ њиховом аритметичком средином. За $c = 2$ то је $x \mapsto \frac12\big(x + \frac2x\big)$. У општем случају је (`IntroLimits.heron_above`, `IntroLimits.heron_error`)
+
+$$h(x) = \frac12\Big(x + \frac cx\Big) \ \ge\ \sqrt c, \qquad h(x) - \sqrt c = \frac{(x - \sqrt c)^2}{2x}$$
+
+После првог корака ниједна вредност није мања од $\sqrt c$. Одатле надаље корен лежи у $\big[\frac cx, x\big]$, следећи интервал лежи унутар овог и није дужи од његове половине (`IntroLimits.heron_nested`). Зато итерација конвергира ка $\sqrt c$ од сваког почетка (`IntroLimits.heron_limit`).
+
+> 💡 **Решен пример**: за $c = 2$ почетак $x = 1$ даје (`IntroLimits.heron_steps`)
+>
+> $$\begin{gathered} 1, \qquad \frac32, \qquad \frac{17}{12} = 1.416667, \qquad \frac{577}{408} = 1.414215686, \\[10pt] \frac{665857}{470832} = 1.41421356237469 \end{gathered}$$
+>
+> Последње три грешке су $2.5\cdot10^{-3}$, $2.1\cdot10^{-6}$ и $1.6\cdot10^{-12}$ (`IntroLimits.heron_errors`). Број тачних цифара се у сваком кораку удвостручи, јер је нова грешка квадрат старе, подељен са $2x$. **Провера**: $\frac{(2.1\cdot10^{-6})^2}{2\sqrt2} = 1.6\cdot10^{-12}$.
+
+## 🎚️ 4. Граничне вредности функција и непрекидност
+
+### А. Епсилон и делта
+
+Нека је функција $f$ дефинисана на скупу $D$ реалних бројева и нека неки низ из $D \setminus \{a\}$ тежи ка $a$. Тада $\lim_{x \to a} f(x) = L$ значи (`IntroLimits.function_limit_definition`)
+
+$$\forall\varepsilon > 0\ \ \exists\delta > 0\ \ \forall x \in D: \qquad 0 < \lvert x - a\rvert < \delta \ \Longrightarrow\ \lvert f(x) - L\rvert < \varepsilon$$
+
+Исто се може рећи помоћу низова: $f(x_n) \to L$ за сваки низ из $D \setminus \{a\}$ који тежи ка $a$ (`IntroLimits.function_limit_sequences`). Зато постоји највише једна гранична вредност, а правила и теорема о укљештењу из §2.А важе и за функције (`IntroLimits.function_limit_unique`, `IntroLimits.function_limit_rules`).
+
+**Дефиниција.** За $a \in D$ функција $f$ је **непрекидна у тачки** $a$ ако је $\lim_{x \to a} f(x) = f(a)$. На оба језика (`IntroLimits.continuous_definition`):
+
+$$\begin{gathered} \forall\varepsilon > 0\ \ \exists\delta > 0\ \ \forall x \in D: \quad \lvert x - a\rvert < \delta \ \Longrightarrow\ \lvert f(x) - f(a)\rvert < \varepsilon, \\[4pt] x_n \in D, \quad x_n \to a \quad\Longrightarrow\quad f(x_n) \to f(a) \end{gathered}$$
+
+Она је **непрекидна на** $D$ ако је непрекидна у свакој тачки скупа $D$. Збирови, производи, композиције и количници са имениоцем различитим од $0$ чувају непрекидност (`IntroLimits.continuous_rules`). Полиноми, $\lvert x\rvert$, $\sqrt x$, синус, косинус и експоненцијална функција су непрекидни (`IntroLimits.continuous_examples`).
+
+> 📌 **Индекс параметара**: $\varepsilon$ је толеранција за вредности, и задаје се прва. Одговор на њу је $n_0$, место у низу, или $\delta$, толеранција за аргумент. Одговор сме да зависи од $\varepsilon$ и од тачке $a$; $D$ је домен функције $f$.
+
+> 💡 **Решен пример**: квадратна плоча странице $3$ m мора да има површину $9$ m² са толеранцијом $\varepsilon = 0.01$ m². Колико тачно мора да се исече? Ако је $\lvert x - 3\rvert < 1$, онда је $\lvert x^2 - 9\rvert = \lvert x + 3\rvert\,\lvert x - 3\rvert < 7\,\lvert x - 3\rvert$. Зато је добро $\delta = \min\big(1, \frac\varepsilon7\big)$: овде је то $1.4$ mm (`IntroLimits.square_tolerance`). **Провера**: $3.0014^2 = 9.0084$.
+
+Нема свака ограничена функција граничну вредност. Близу $0$ функција $\sin\frac1x$ има вредност $0$ у тачкама $\frac{1}{2\pi n}$ и вредност $1$ у тачкама $\frac{1}{2\pi n + \pi/2}$, па у $0$ нема граничну вредност (`IntroLimits.sin_inverse_no_limit`).
+
+### Б. Гранична вредност sin x / x
+
+Нека је $0 < x < \frac\pi2$ угао са теменом у центру јединичне кружнице. Троугао чије су две странице полупречници лежи у кружном исечку, а исечак лежи у правоуглом троуглу са висином $\tan x$ над једним од полупречника. Поређење површина даје (`IntroLimits.sector_between`, `IntroLimits.sine_between`):
+
+$$\frac{\sin x}{2} < \frac x2 < \frac{\tan x}{2} \qquad\Longrightarrow\qquad \cos x < \frac{\sin x}{x} < 1$$
+
+Огледало $x \mapsto -x$ не мења ни $\cos x$ ни $\frac{\sin x}{x}$, па исто важи и лево од $0$ (`IntroLimits.sine_between_abs`). Пошто $\cos x \to 1$, теорема о укљештењу даје прву од две граничне вредности, а $1 - \cos x = 2\sin^2\frac x2$ даје другу (`IntroLimits.sine_limit`, `IntroLimits.cosine_limit`):
+
+$$\lim_{x \to 0}\frac{\sin x}{x} = 1, \qquad \lim_{x \to 0}\frac{1 - \cos x}{x^2} = \frac12$$
+
+За $x = 0.1$ количник је $0.99833$, између $\cos x = 0.99500$ и $1$ (`IntroLimits.sine_tenth`).
+
+> ⚠️ **Честа забуна**: гранична вредност је $1$ само када се угао мери луком. У степенима је она $\frac{\pi}{180} = 0.01745$ (`IntroLimits.sine_degrees`), а тај чинилац би пратио синус у сваку формулу анализе.
+
+### В. Симболи o, O и ∼
+
+Нека је $g(x) \neq 0$ близу $a$, где $a$ може бити и $\infty$. Кад $x \to a$, пишемо (`IntroLimits.symbols`)
+
+$$\begin{gathered} f = o(g) \iff \frac fg \to 0, \qquad f = O(g) \iff \exists C:\ \lvert f\rvert \le C\,\lvert g\rvert, \\[10pt] f \sim g \iff \frac fg \to 1 \iff f - g = o(g) \end{gathered}$$
+
+где се ограничење са $C$ тражи само близу $a$. Функција $1 - \cos x$ показује сва три кад $x \to 0$. Она је $o(x)$: мала чак и у поређењу са $x$. Она је $O(x^2)$: није већа од $\frac12x^2$. Важи и $1 - \cos x \sim \frac{x^2}{2}$, по граничној вредности нађеној изнад (`IntroLimits.symbols_cosine`).
+
+> ⚠️ **Честа забуна**: $f \sim g$ говори о количнику, а не о разлици. Кад $n \to \infty$, важи $n^2 + n \sim n^2$, иако разлика $n$ премашује свако ограничење (`IntroLimits.symbols_square`).
+
+## 🎯 5. Три теореме на затвореном интервалу
+
+### А. Свака вредност између
+
+**Теорема о међувредности.** Непрекидна функција на $[a, b]$ узима сваку вредност $d$ између $f(a)$ и $f(b)$ (`IntroLimits.intermediate_values`).
+
+*Доказ половљењем (бисекцијом).* Заменимо $f$ функцијом $f - d$ или функцијом $d - f$. Тада је $f(a) \le 0 \le f(b)$, и тражимо нулу. Преполовимо интервал и задржимо половину на чијим крајевима $f$ и даље има та два знака. После $n$ корака за интервал $[a_n, b_n]$ важи
+
+$$f(a_n) \le 0 \le f(b_n), \qquad b_n - a_n = \frac{b - a}{2^n}, \qquad \Big\lvert\frac{a_n + b_n}{2} - c\Big\rvert \le \frac{b - a}{2^{n + 1}}$$
+
+где је $c$ заједничка тачка тих угњеждених интервала. Оба краја теже ка $c$. Због непрекидности је $f(c) \le 0$ и $f(c) \ge 0$, па је $f(c) = 0$ (`IntroLimits.bisection`). ∎
+
+Доказ је уједно и метод: налази нулу и каже колико она још може бити далеко.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">Седам половљења за cos x = x</text>
+  <path d="M 62.00 152.00 L 496.00 152.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 62.00 152.00 L 62.00 46.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 62.00 52.00 L 69.00 52.01 L 76.00 52.06 L 83.00 52.12 L 90.00 52.22 L 97.00 52.35 L 104.00 52.50 L 111.00 52.68 L 118.00 52.89 L 125.00 53.12 L 132.00 53.39 L 139.00 53.68 L 146.00 53.99 L 153.00 54.34 L 160.00 54.71 L 167.00 55.11 L 174.00 55.53 L 181.00 55.99 L 188.00 56.47 L 195.00 56.97 L 202.00 57.50 L 209.00 58.06 L 216.00 58.65 L 223.00 59.26 L 230.00 59.89 L 237.00 60.56 L 244.00 61.24 L 251.00 61.96 L 258.00 62.69 L 265.00 63.45 L 272.00 64.24 L 279.00 65.05 L 286.00 65.89 L 293.00 66.75 L 300.00 67.63 L 307.00 68.54 L 314.00 69.47 L 321.00 70.42 L 328.00 71.39 L 335.00 72.39 L 342.00 73.41 L 349.00 74.45 L 356.00 75.52 L 363.00 76.60 L 370.00 77.71 L 377.00 78.83 L 384.00 79.98 L 391.00 81.14 L 398.00 82.33 L 405.00 83.53 L 412.00 84.76 L 419.00 86.00 L 426.00 87.26 L 433.00 88.54 L 440.00 89.84 L 447.00 91.15 L 454.00 92.48 L 461.00 93.83 L 468.00 95.20 L 475.00 96.57 L 482.00 97.97" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 62.00 152.00 L 482.00 52.00" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 372.42 78.09 L 372.42 300.00" fill="none" stroke="#f472b6" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <circle cx="372.42" cy="78.09" r="4.2" fill="#f472b6"/>
+  <text x="213.2" y="78.4" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">y = cos x</text>
+  <text x="238.4" y="128.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">y = x</text>
+  <text x="62.0" y="166.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0</text>
+  <text x="482.0" y="166.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <text x="380.4" y="104.1" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">0,739085…</text>
+  <path d="M 62.00 184.00 L 482.00 184.00" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 62.00 179.50 L 62.00 188.50" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 482.00 179.50 L 482.00 188.50" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="50.0" y="188.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0</text>
+  <path d="M 272.00 200.50 L 482.00 200.50" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 272.00 196.00 L 272.00 205.00" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 482.00 196.00 L 482.00 205.00" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="50.0" y="204.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1</text>
+  <text x="70.0" y="204.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">[1/2, 1]</text>
+  <path d="M 272.00 217.00 L 377.00 217.00" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 272.00 212.50 L 272.00 221.50" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 377.00 212.50 L 377.00 221.50" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="50.0" y="221.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">2</text>
+  <text x="70.0" y="221.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">[1/2, 3/4]</text>
+  <path d="M 324.50 233.50 L 377.00 233.50" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 324.50 229.00 L 324.50 238.00" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 377.00 229.00 L 377.00 238.00" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="50.0" y="237.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">3</text>
+  <text x="70.0" y="237.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">[5/8, 3/4]</text>
+  <path d="M 350.75 250.00 L 377.00 250.00" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 350.75 245.50 L 350.75 254.50" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 377.00 245.50 L 377.00 254.50" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="50.0" y="254.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">4</text>
+  <text x="70.0" y="254.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">[11/16, 3/4]</text>
+  <path d="M 363.88 266.50 L 377.00 266.50" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 363.88 262.00 L 363.88 271.00" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 377.00 262.00 L 377.00 271.00" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="50.0" y="270.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">5</text>
+  <text x="70.0" y="270.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">[23/32, 3/4]</text>
+  <path d="M 370.44 283.00 L 377.00 283.00" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 370.44 278.50 L 370.44 287.50" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 377.00 278.50 L 377.00 287.50" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="50.0" y="287.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">6</text>
+  <text x="70.0" y="287.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">[47/64, 3/4]</text>
+  <path d="M 370.44 299.50 L 373.72 299.50" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 370.44 295.00 L 370.44 304.00" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 373.72 295.00 L 373.72 304.00" fill="none" stroke="#a855f7" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="50.0" y="303.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">7</text>
+  <text x="70.0" y="303.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11">[47/64, 95/128]</text>
+</svg>
+</div>
+
+> 💡 **Решен пример**: решимо $\cos x = x$. Функција $x - \cos x$ има вредност $-1$ у тачки $0$, а позитивна је у тачки $1$. Њени знаци у средиштима $\frac12, \frac34, \frac58, \frac{11}{16}, \frac{23}{32}, \frac{47}{64}, \frac{95}{128}$ остављају интервал $\big[\frac{47}{64}, \frac{95}{128}\big]$, приближно $[0.7344, 0.7422]$ (`IntroLimits.cos_bisection`). За шест децимала грешка сме да буде највише $\frac12\cdot10^{-6}$. Средиште $n$-тог интервала то гарантује почев од $n = 20$, јер је $2^{20} = 1048576 > 10^6$ (`IntroLimits.twenty_steps`). Једино решење је $0.739085\ldots$ (`IntroLimits.cos_fixed`). **Провера**: $\cos 0.739085 = 0.739085$ на шест децимала.
+
+Две последице се стално користе. Свако $y \ge 0$ има тачно један корен $\sqrt[n]y \ge 0$ (`IntroLimits.roots_exist`). А непрекидна функција која на интервалу има само целобројне вредности је константна, јер би између два различита цела броја узела и вредност која није цео број (`IntroLimits.integer_valued`). Зато број обрта не може да скочи.
+
+Обе претпоставке су важне (`IntroLimits.intermediate_values_fail`). Функција која скаче са $-1$ на $1$ нема нулу. А на разломцима непрекидна функција $x^2 - 2$ мења знак између $1$ и $2$, а нема нулу: пролази кроз рупу из §1.Б.
+
+### Б. Највећа и најмања вредност
+
+**Вајерштрасова теорема.** Непрекидна функција на $[a, b]$ има најмању вредност $f(c)$ и највећу вредност $f(d)$, а њене вредности испуњавају интервал између њих (`IntroLimits.extreme_values`):
+
+$$f\big([a, b]\big) = \big[f(c), f(d)\big], \qquad c, d \in [a, b]$$
+
+*Доказ.* Нека је $M$ супремум вредности, или $\infty$ ако оне немају горње ограничење, и изаберимо тачке такве да $f(x_n) \to M$. По Болцано–Вајерштрасовој теореми један подниз тежи ка неком $d$, а $d$ припада интервалу $[a, b]$, јер се $\le$ чува при преласку на граничну вредност. Због непрекидности је $f(d) = M$, па је $M$ број, и то вредност функције $f$. Огледало $f \mapsto -f$ даје најмању вредност, а §5.А вредности између. ∎
+
+Без претпоставки теорема не важи (`IntroLimits.extreme_values_fail`). На $(0, 1]$ непрекидна функција $\frac1x$ нема горње ограничење. На $[0, 1)$ функција $x$ има супремум $1$, а нема највећу вредност; а ако интервал затворимо, али вредност $0$ ставимо у тачку $1$, функција има скок и опет нема највећу вредност.
+
+### В. Једно δ за све тачке
+
+У дефиницији непрекидности $\delta$ сме да зависи од тачке. Функција је **равномерно непрекидна** на $D$ ако је једно $\delta$ добро за све тачке (`IntroLimits.uniform_definition`):
+
+$$\forall\varepsilon > 0\ \ \exists\delta > 0\ \ \forall x, y \in D: \qquad \lvert x - y\rvert < \delta \ \Longrightarrow\ \lvert f(x) - f(y)\rvert < \varepsilon$$
+
+**Хајне–Канторова (Heine–Cantor) теорема.** Непрекидна функција на $[a, b]$ је равномерно непрекидна (`IntroLimits.uniform_on_closed`).
+
+*Доказ свођењем на противречност.* Претпоставимо да за неко $\varepsilon$ ниједно $\delta$ није добро. Тада постоје тачке за које је $\lvert x_n - y_n\rvert < \frac1n$ и $\lvert f(x_n) - f(y_n)\rvert \ge \varepsilon$. Један подниз низа $x_n$ тежи ка неком $c \in [a, b]$, а чланови $y_n$ са истим индексима такође теже ка $c$. Зато обе вредности теже ка $f(c)$, а њихова разлика ка $0$: противречност. ∎
+
+На $(0, 1]$ то не важи (`IntroLimits.uniform_fails`). За $\frac1x$ се тачке $\frac1n$ и $\frac{1}{n + 1}$ приближавају једна другој, а вредности остају на растојању $1$. Функција $\sin\frac1x$ није равномерно непрекидна иако је ограничена: и њене тачке из §4.А приближавају се једна другој. На целој правој то није ни $x^2$, јер је $\big(n + \frac1n\big)^2 - n^2 > 2$.
+
+> 💡 **Интуиција**: из затвореног ограниченог интервала ниједан низ не може да побегне: неки његов подниз има граничну вредност унутра (`IntroLimits.no_escape`). Два од три доказа користе само то. У вишим димензијама и за просторе функција иста особина се зове компактност.
+
+## 🧭 6. Где књига ово користи
+
+| Из ове лекције | Где је књига користи |
+| :--- | :--- |
+| аксиома и угњеждени интервали (§1.А, §2.В) | [§](ehg_continuity_legendre_parallel.html), §1.А: две аксиоме непрекидности праве, и §1.Б: Дедекиндов (Dedekind) пресек; [§](fractals.html), §2.А: Канторов скуп, и §3.А: мера као инфимум |
+| Кошијеви низови (§2.В) | [§](qm_math_toolbox.html), §1.А: простори квантне механике су комплетни; [§](mapping_sphere_s2.html), §3.А: Хилбертова (Hilbert) крива је лимес изломљених линија |
+| идентитет средина (§3.А) | [§](dg_surfaces_curvature.html), §3.Г: за главне кривине $\kappa_1$, $\kappa_2$ он гласи $H^2 - K = \big(\frac{\kappa_1 - \kappa_2}{2}\big)^2 \ge 0$, и на седлима, а једнакост важи у умбиличким тачкама из §3.Д; [§](dg_variations_willmore.html), §4.В: заједно са Гаус–Бонеовом (Gauss–Bonnet) теоремом даје границу $4\pi$ за Вилморову (Willmore) енергију затворене површи |
+| број $e$ (§3.В) | [§](logarithm_inverse_exponential.html), §1.В: камата која се додаје сваког дана |
+| $\varepsilon$ и $\delta$ (§4.А) | [§](lyapunov_stability.html), §1.А: стабилност је ова игра, одиграна за сва времена одједном |
+| $o$, $O$, $\sim$ (§4.В) | [§](lyapunov_stability.html), §2.А: линеарни део поља; [§](local_curvature_quantum_gravity.html), §1.Б: кружнице мере кривину; [§](primes_logarithm_congruences.html), §2.Б: теорема о простим бројевима |
+| међувредности (§5.А) | [§](bundles_connection.html), §1.В: сваки пресек Мебијусове (Möbius) траке има нулу; [§](qm_spectrum_scattering.html), §2.Б: свака јама на правој држи честицу; [§](qm_examples_one_particle.html), §4.Б: најмања дубина која држи неутрон |
+| бисекција (§5.А) | [§](energy_landscapes_morse.html), §4.А: највеће растојање које сапунска опна може да премости |
+| цео број који не може да скочи (§5.А) | [§](dg_plane_curves.html), §6.Б: тангентни број намотаја криве; [§](dg_gauss_bonnet_closed.html), §2.Ђ: доказ Гаус–Бонеове теореме |
+| најмања и највећа вредност (§5.Б) | [§](lyapunov_stability.html), §3.А: најниже место на рубу чиније; [§](dg_variations_willmore.html), §4.В: највиша и најнижа тачка затворене површи |
+
+## ✅ 7. Шта Lean проверава
+
+Датотека [`IntroLimits.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroLimits.lean) проверава сваку дефиницију, теорему, пример и контрапример ове лекције и решења задатака. Три њена тврђења:
+
+```lean
+theorem means {x : Fin n → ℝ} (hn : 0 < n) (hx : ∀ k, 0 ≤ x k) :
+    ∏ k, x k ≤ ((∑ k, x k) / n) ^ n ∧
+    (∏ k, x k = ((∑ k, x k) / n) ^ n ↔ ∀ i j, x i = x j)
+
+theorem intermediate_values {f : ℝ → ℝ} {a b d : ℝ} (hab : a ≤ b)
+    (hf : ContinuousOn f (Icc a b))
+    (hd : f a ≤ d ∧ d ≤ f b ∨ f b ≤ d ∧ d ≤ f a) :
+    ∃ c ∈ Icc a b, f c = d
+
+theorem uniform_on_closed {f : ℝ → ℝ} {a b : ℝ}
+    (hf : ContinuousOn f (Icc a b)) : ∀ ε > 0, ∃ δ > 0,
+      ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, |x - y| < δ → |f x - f y| < ε
+```
+
+Докази су они из текста: изравнавање за прво, бисекција за друго, конвергентан подниз за треће. Да су пет лица еквивалентна, доказано је у сваком уређеном пољу, дуж стрелица из §2.В, а површина исечка у §4.Б рачуна се у поларним координатама. `Icc a b` је затворени интервал $[a, b]$.
+
+Lean не проверава две слике и историју. Оно што Mathlib већ има преузето је одатле и не доказује се поново, пре свега конструкција поља $\mathbb{R}$ од Кошијевих низова разломака, правила за граничне вредности и непрекидност елементарних функција.
+
+## 📊 8. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Супремум | $x \le s$ на $S$, и $x > s - \varepsilon$ за неко $x \in S$ | зид који додирује скуп |
+| Гранична вредност | $\lvert x_n - a\rvert < \varepsilon$ за $n \ge n_0(\varepsilon)$ | од неког места надаље унутар сваке толеранције |
+| Ограничен растући низ | $x_n \to \sup x_n$ | конвергенција без познате граничне вредности |
+| Угњеждени интервали | $\bigcap [a_n, b_n] \neq \emptyset$ | како се израчунава број |
+| Кошијев критеријум | $\lvert x_m - x_n\rvert < \varepsilon$ за $m, n \ge n_0$ | сви чланови се међусобно приближе |
+| Средине два броја | $\big(\frac{a + b}{2}\big)^2 - ab = \big(\frac{a - b}{2}\big)^2$ | аритметичка $\ge$ геометријска, једнаке за $a = b$ |
+| Средине $n$ бројева | $\sqrt[n]{x_1\cdots x_n} \le \frac{x_1 + \dots + x_n}{n}$ | једнаки делови дају највећи производ |
+| Број $e$ | $\big(1 + \frac1n\big)^n < e < \big(1 + \frac1n\big)^{n + 1}$ | угњеждени интервали дужине $\le \frac4n$ |
+| Херонов корак | $h(x) - \sqrt c = \frac{(x - \sqrt c)^2}{2x}$ | грешка се квадрира |
+| Непрекидност | $x_n \to a \Rightarrow f(x_n) \to f(a)$ | гранична вредност је вредност функције |
+| Синус | $\frac{\sin x}{x} \to 1$ | лук и половина тетиве се у малом слажу |
+| Симболи | $\frac fg \to 0$, $\ \lvert f\rvert \le C\lvert g\rvert$, $\ \frac fg \to 1$ | $f = o(g)$, $\ f = O(g)$, $\ f \sim g$ |
+| Међувредности | $f(a) \le d \le f(b) \Rightarrow f(c) = d$ | налазе се половљењем, са познатом грешком |
+| Екстремне вредности | $f([a, b]) = [f(c), f(d)]$ | постоје највећа и најмања вредност |
+| Равномерна непрекидност | $\lvert x - y\rvert < \delta \Rightarrow \lvert f(x) - f(y)\rvert < \varepsilon$ | једно $\delta$ за цео интервал |
+
+## 🧪 9. Проверите разумевање
+
+* Нађите супремум и инфимум бројева $\frac{n}{n + 1}$, $n = 1, 2, 3, \dots$ Који од њих припада скупу? — *$\frac{n}{n + 1} = 1 - \frac{1}{n + 1}$ расте, па је најмањи број $\frac12$, за $n = 1$. Супремум је $1$: за $\varepsilon > 0$ узмите $\frac1n < \varepsilon$. Он се не достиже* (`IntroLimits.ex_bounds`).
+* Нађите граничну вредност низа $\sqrt{n^2 + n} - n$. — *Помножите и поделите збиром та два израза: $\frac{n}{\sqrt{n^2 + n} + n} = \frac{1}{\sqrt{1 + 1/n} + 1} \to \frac12$. За $n = 100$ вредност је $0.4988$* (`IntroLimits.ex_conjugate`).
+* У делу *Metrica* Херон налази површину троугла са страницама $7$, $8$, $9$. По његовом обрасцу она је $\sqrt{12\cdot5\cdot4\cdot3} = \sqrt{720}$, а он полази од $27$, јер је $27^2 = 729$. Шта даје један корак и колика је грешка? — *$\frac12\big(27 + \frac{720}{27}\big) = 26\frac56$, са квадратом $720\frac{1}{36}$. Грешка је $\frac{(27 - \sqrt{720})^2}{54} = 0.00052$* (`IntroLimits.ex_heron`).
+* Који троугао обима $12$ има највећу површину? — *По истом обрасцу квадрат површине је $6(6 - a)(6 - b)(6 - c)$. Три чиниоца у заградама имају збир $6$, па је њихов производ највише $2^3$, са једнакошћу само за $a = b = c = 4$. Највећа површина је $\sqrt{48} = 4\sqrt3 \approx 6.93$, и има је једнакостранични троугао* (`IntroLimits.ex_triangle`).
+* Покажите да у сваком тренутку неке две наспрамне тачке екватора имају исту температуру. — *Нека је $T(\varphi)$ температура на географској дужини $\varphi$, непрекидна и са периодом $2\pi$. За функцију $g(\varphi) = T(\varphi) - T(\varphi + \pi)$ важи $g(\pi) = -g(0)$, па она узима вредност $0$ између $0$ и $\pi$* (`IntroLimits.ex_equator`).
+* График функције $\sqrt x$ је вертикалан у тачки $0$. Да ли је $\sqrt x$ равномерно непрекидна на $[0, \infty)$? — *Јесте: $\lvert\sqrt x - \sqrt y\rvert^2 \le \lvert\sqrt x - \sqrt y\rvert\,(\sqrt x + \sqrt y) = \lvert x - y\rvert$, па је добро $\delta = \varepsilon^2$; за $\varepsilon = 0.01$ то је $0.0001$. Ограничење $\lvert\sqrt x - \sqrt y\rvert \le C\,\lvert x - y\rvert$ не важи ни за једно $C$* (`IntroLimits.ex_square_root`).
+
+> 🔷 **У Lean-у**: [`Real.exists_isLUB`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/Order/Archimedean/Real/Basic.html#Real.exists_isLUB) (аксиома супремума, овде теорема о реалним бројевима које је Mathlib изградио) · [`Real.geom_mean_le_arith_mean_weighted`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/MeanInequalities.html#Real.geom_mean_le_arith_mean_weighted) (неједнакост средина са тежинама) · [`IsCompact.uniformContinuousOn_of_continuous`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/UniformSpace/HeineCantor.html#IsCompact.uniformContinuousOn_of_continuous) (Хајне–Канторова теорема на компактним скуповима). Још није у Mathlib-у: пет лица аксиоме као једна теорема и конвергенција Херонове итерације; наша датотека доказује и једно и друго. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Непрекидност, Сакери–Лежандр и десет лица аксиоме паралелности](ehg_continuity_legendre_parallel.html) (иста аксиома у геометрији) · [Логаритам: експонент уназад](logarithm_inverse_exponential.html) ($e$ и експоненцијална функција) · [Површи и кривина](dg_surfaces_curvature.html) (средине две кривине) · [Љапуновљева стабилност](lyapunov_stability.html) ($\varepsilon$ и $\delta$ за сва времена) · [Раслојења са конексијом](bundles_connection.html) (међувредности на Мебијусовој траци) · [Фрактали и димензија](fractals.html) (супремуми и инфимуми који мере)
+
+> 📚 **Извори**: Adnađević, Kadelburg, *Matematička analiza I*, 2008 · Heath, *A History of Greek Mathematics*, том II, 1921 (Херонов корен из $720$) · Eberl, *Pólya's Proof of the Weighted Arithmetic–Geometric Mean Inequality*, Archive of Formal Proofs
+</script>
+
+</body>
+</html>
