@@ -31,6 +31,7 @@
         { id: 'algebra', tier: 'intro', letter: { en: 'I', sr: 'I' }, en: 'Algebra and Linear Algebra', sr: 'Алгебра и линеарна алгебра' },
         { id: 'analysis-one', tier: 'intro', letter: { en: 'II', sr: 'II' }, en: 'Analysis 1: Functions of One Variable', sr: 'Анализа 1: функције једне променљиве' },
         { id: 'analysis-two', tier: 'intro', letter: { en: 'III', sr: 'III' }, en: 'Analysis 2: Functions of Several Variables', sr: 'Анализа 2: функције више променљивих' },
+        { id: 'complex-analysis', tier: 'intro', letter: { en: 'IV', sr: 'IV' }, en: 'Complex Analysis', sr: 'Комплексна анализа' },
         { id: 'foundations', tier: 'spine', en: 'Foundations: Absolute Geometry from Mirrors', sr: 'Заснивање: апсолутна геометрија из огледала' },
         { id: 'curves-surfaces', tier: 'spine', en: 'Curves and Surfaces', sr: 'Криве и површи' },
         { id: 'topology', tier: 'spine', en: 'Topology, Dimension and Space-Filling Curves', sr: 'Топологија, димензија и криве које покривају површ' },
@@ -109,6 +110,10 @@
         { file: 'line_surface_integrals_green_stokes.html', chapter: 'analysis-two', emoji: '🌬️', hue: 190,
           en: 'Line and Surface Integrals: Green, Gauss, Stokes', sr: 'Криволинијски и површински интеграли: Грин, Гаус, Стокс',
           keys: { en: 'line integral · work · circulation · potential · curl · Green\'s formula · area of a polygon · element of area · surface integral · flux · Gauss–Ostrogradsky · divergence theorem · Stokes\'s formula · solid angle · Laplacian in polar coordinates · Schwarz\'s lantern', sr: 'криволинијски интеграл · рад · циркулација · потенцијал · ротор · Гринова формула · површина многоугла · елемент површине · површински интеграл · флукс · Гаус–Остроградски · теорема о дивергенцији · Стоксова формула · просторни угао · лапласијан у поларним координатама · Шварцов фењер' } },
+        // complex-analysis
+        { file: 'complex_numbers_holomorphic_functions.html', chapter: 'complex-analysis', emoji: '🧿', hue: 255,
+          en: 'Complex Numbers and Holomorphic Functions', sr: 'Комплексни бројеви и холоморфне функције',
+          keys: { en: 'complex numbers · argument · roots · stereographic projection · Riemann sphere · point at infinity · complex derivative · holomorphic function · Cauchy–Riemann conditions · conformal map · harmonic function · harmonic conjugate · Laplacian · inverse function', sr: 'комплексни бројеви · аргумент · корени · стереографска пројекција · Риманова сфера · бесконачно далека тачка · комплексни извод · холоморфна функција · Коши–Риманови услови · конформно пресликавање · хармонијска функција · хармонијски конјугована функција · лапласијан · инверзна функција' } },
         // foundations
         { file: 'ehg_map.html', chapter: 'foundations', emoji: '🏛️', hue: 215,
           en: 'Map of the Foundations (Lučić)', sr: 'Мапа заснивања (Лучић)',

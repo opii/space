@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complex Numbers and Holomorphic Functions — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="complex_numbers_holomorphic_functions.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🧿 Complex Numbers and Holomorphic Functions
+
+> 🧭 **[Complex Analysis](index.html#ch-complex-analysis)** — a function with a complex derivative is, near every point, a turn with a scaling: it keeps angles, and its real part is a steady temperature. Start at the [map of the course](intro_map.html).
+
+A real function with a derivative looks near every point like a straight line. A complex function with a derivative looks near every point like a rotation of the plane together with a change of scale. This lesson takes that sentence apart: it explains why no shear and no mirror is allowed, why angles are kept, and why each half of such a function solves the equation of a steady temperature. At the end you will be able to recognize a holomorphic function by its matrix, draw its picture of a grid, and rebuild the function from its real part.
+
+## 🧰 0. Math You Will Meet Here
+* **Complex numbers**: sum, product, $\bar z$, $\lvert z\rvert$ and the polar form $z = re^{i\varphi}$ ([lesson](groups_rings_fields.html), §5.D); the exponential function as a power series ([lesson](series_uniform_convergence.html), §4.C).
+* **The differential**: the best linear map near a point, and its matrix of partial derivatives ([lesson](differential_chain_rule_jacobian.html), §2.A); its trace, the divergence, and the Laplacian (§6 there).
+* **Potentials**: the test on a convex set, and the hole that spoils it ([lesson](line_surface_integrals_green_stokes.html), §2).
+
+---
+
+## 🌐 1. The Plane and the Sphere
+### A. Distance, Angle, Roots
+Every complex number $z \ne 0$ has a distance $r = \lvert z\rvert$ from $0$ and an angle $\varphi$, its **argument**, with $z = re^{i\varphi}$. The distance is one number. The argument is known only up to whole turns (`IntroHolomorphic.same_direction`):
+
+$$e^{i\varphi} = e^{i\psi} \iff \varphi - \psi = 2\pi k, \quad k \in \mathbb{Z}$$
+
+The value with $-\pi < \varphi \le \pi$ is the **principal argument** $\operatorname{Arg}z$. It jumps by $2\pi$ along the negative real axis, and no other choice does better: on the plane without the origin there is no continuous angle, because a walk once around $0$ changes it by $2\pi$ (`IntroHolomorphic.no_continuous_argument`). Instead of choosing, one may keep all the values: they are the sheets of the logarithm ([lesson](logarithm_inverse_exponential.html), §2.C).
+
+**Theorem (roots).** Let $n \ge 1$ and $\rho > 0$. The equation $z^n = \rho e^{i\psi}$ has exactly $n$ solutions (`IntroHolomorphic.nth_roots`):
+
+$$z_k = \sqrt[n]{\rho}\;e^{i(\psi + 2\pi k)/n}, \qquad k = 0, 1, \dots, n - 1$$
+
+The length must be the root of the length, and $n$ times the angle must be $\psi$ up to whole turns. Each solution is the one before it, turned by $\frac{2\pi}n$ (`IntroHolomorphic.root_succ`). So for $n \ge 3$ they are the corners of a regular polygon, like the roots of unity of [lesson](groups_rings_fields.html), §5.E.
+
+> 💡 **Worked example**: the cube roots of $8i$. The length is $8$ and the angle $90^\circ$, so the roots have the length $2$ and the angles $30^\circ$, $150^\circ$, $270^\circ$: they are $\sqrt3 + i$, $-\sqrt3 + i$ and $-2i$ (`IntroHolomorphic.cube_roots`). **Sanity check**: $(-2i)^3 = -8i^3 = 8i$, and the sum of the three roots is $0$, the centre of the triangle.
+
+### B. The Point at Infinity
+Put the unit sphere $X^2 + Y^2 + Z^2 = 1$ into space so that the plane of the complex numbers cuts it along the equator. Join the point $z = x + iy$ of the plane with the north pole $N = (0, 0, 1)$. The points of this line are $(tx, ty, 1 - t)$, and $t = 0$ is $N$. For $t \ne 0$ the condition $t^2\lvert z\rvert^2 + (1 - t)^2 = 1$ gives $t = \frac2{\lvert z\rvert^2 + 1}$. So the line meets the sphere in exactly one more point $P(z) = (X, Y, Z)$ (`IntroHolomorphic.sphere_point`, `IntroHolomorphic.sphere_inverse`):
+
+$$\begin{gathered} X = \frac{2x}{\lvert z\rvert^2 + 1}, \qquad Y = \frac{2y}{\lvert z\rvert^2 + 1}, \qquad Z = \frac{\lvert z\rvert^2 - 1}{\lvert z\rvert^2 + 1} \\[10pt] z = \frac{X + iY}{1 - Z} \end{gathered}$$
+
+This is the **stereographic projection**. The unit circle stays where it is, the inside of the circle goes to the southern half of the sphere, and the outside to the northern half. Every point of the sphere except $N$ gets exactly one number. When $\lvert z\rvert$ grows without bound, in whatever direction, $P(z)$ tends to $N$ (`IntroHolomorphic.far_is_north`). So the plane lacks a single point. It is called $\infty$, and the plane with this point is the **Riemann sphere** $\hat{\mathbb{C}} = \mathbb{C} \cup \{\infty\}$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <path d="M 18.00 176.00 L 524.00 176.00" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="296.00" cy="176.00" r="84.00" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+  <path d="M 296.00 92.00 L 44.00 176.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="44.00" cy="176.00" r="4" fill="#e2e8f0"/>
+  <circle cx="245.60" cy="108.80" r="5" fill="#f472b6"/>
+  <path d="M 296.00 92.00 L 363.20 226.40" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="338.00" cy="176.00" r="4" fill="#e2e8f0"/>
+  <circle cx="363.20" cy="226.40" r="5" fill="#fbbf24"/>
+  <path d="M 296.00 92.00 L 464.00 176.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="464.00" cy="176.00" r="4" fill="#e2e8f0"/>
+  <circle cx="363.20" cy="125.60" r="5" fill="#a855f7"/>
+  <circle cx="380.00" cy="176.00" r="4" fill="#e2e8f0"/>
+  <circle cx="296.00" cy="176.00" r="3" fill="#94a3b8"/>
+  <circle cx="296.00" cy="92.00" r="5.5" fill="#e2e8f0"/>
+  <text x="296.0" y="79.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">N = ∞</text>
+  <text x="44.0" y="196.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">−3</text>
+  <text x="292.0" y="194.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">0</text>
+  <text x="334.0" y="196.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">½</text>
+  <text x="389.0" y="196.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">1</text>
+  <text x="464.0" y="196.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">2</text>
+  <text x="237.6" y="99.8" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">P(−3)</text>
+  <text x="373.2" y="120.6" fill="#a855f7" font-family="'Inter', sans-serif" font-size="13">P(2)</text>
+  <text x="373.2" y="238.4" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">P(½)</text>
+  <text x="524.0" y="167.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">real axis</text>
+  <text x="24.0" y="226.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">coordinates (X, Z):</text>
+  <text x="24.0" y="247.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">P(−3) = (−3/5, 4/5)</text>
+  <text x="24.0" y="267.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">P(½) = (4/5, −3/5)</text>
+  <text x="24.0" y="287.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="13">P(2) = (4/5, 3/5)</text>
+  <text x="516.0" y="287.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">outside goes up, inside goes down</text>
+</svg>
+</div>
+
+The sphere and the plane cut by the vertical plane through the real axis. The computed points: $\frac12$ goes to the southern half, $2$ and $-3$ to the northern half, $1$ stays, and the farther the number, the nearer its point is to $N$.
+
+**Theorem.** The stereographic projection sends the circles of the sphere to the circles and the lines of the plane. In detail: the plane $\alpha X + \beta Y + \gamma Z = \delta$ with $\delta^2 < \alpha^2 + \beta^2 + \gamma^2$ cuts the sphere in a circle, and $P(z)$ lies on this circle exactly when
+
+$$(\gamma - \delta)\,(x^2 + y^2) + 2\alpha x + 2\beta y = \gamma + \delta$$
+
+For $\gamma \ne \delta$ this is a circle of the plane. For $\gamma = \delta$ it is a line, and then the cutting plane contains $N$ (`IntroHolomorphic.circles_to_circles`). Every circle and every line of the plane is obtained in this way (`IntroHolomorphic.circles_from_circles`). The proof is one substitution: put the formulas for $X$, $Y$, $Z$ into the equation of the cutting plane and multiply by $\lvert z\rvert^2 + 1$. On the Riemann sphere a line is therefore nothing special: it is a circle through $\infty$.
+
+> 💡 **Worked example**: for $z = 1 + 2i$ we have $\lvert z\rvert^2 = 5$, hence $P(z) = \left(\frac13, \frac23, \frac23\right)$, and the way back gives $\frac{1/3 + 2i/3}{1 - 2/3} = 1 + 2i$. The great circle $X = Z$ belongs to $\lvert z\rvert^2 - 2x = 1$, which is the circle $\lvert z - 1\rvert = \sqrt2$ (`IntroHolomorphic.sphere_example`). **Sanity check**: $\frac19 + \frac49 + \frac49 = 1$. The points $\pm i$ of the equator have $X = Z = 0$, and indeed $\lvert\pm i - 1\rvert = \sqrt2$.
+
+**Mirrors of the sphere.** Three maps of the plane become motions of the sphere (`IntroHolomorphic.inverse_half_turn`):
+
+$$P(\bar z) = (X, -Y, Z), \qquad P\left(\tfrac1{\bar z}\right) = (X, Y, -Z), \qquad P\left(\tfrac1z\right) = (X, -Y, -Z)$$
+
+The first is the mirror in a vertical plane, the second the mirror in the plane of the equator. The map $z \mapsto \frac1z$ is their product, a half-turn about the axis through $1$ and $-1$. It exchanges $0$ and $\infty$. So on the sphere $\frac10 = \infty$ is not a forbidden operation but a half-turn.
+
+---
+
+## 🔎 2. The Complex Derivative
+### A. One Limit, All Directions
+Let $f$ be a complex function defined near the point $z$. Its **complex derivative** at $z$ is the limit (`IntroHolomorphic.derivative_is_limit`)
+
+$$f'(z) = \lim_{h \to 0}\frac{f(z + h) - f(z)}{h}$$
+
+The formula is the one from the first course of analysis. What is new is $h$: it is a complex number, so it may come to $0$ from every direction and along every path, and the limit must always be the same. A function is **holomorphic** on an open set if it has a complex derivative at every point of the set. If the set is the whole plane, the function is **entire**.
+
+The rules for the sum, the product, the quotient and the composition are proved as for real functions (`IntroHolomorphic.rules`). So polynomials are entire, a quotient of polynomials is holomorphic where its denominator is not zero, and
+
+$$\begin{gathered} (z^n)' = nz^{n-1}, \qquad (e^z)' = e^z, \qquad (\sin z)' = \cos z, \qquad (\cos z)' = -\sin z \\[6pt] \cos z = \frac{e^{iz} + e^{-iz}}2, \qquad \sin z = \frac{e^{iz} - e^{-iz}}{2i} \end{gathered}$$
+
+The second row says what the cosine and the sine of a complex number are; for real $z$ it is Euler's formula (`IntroHolomorphic.elementary`).
+
+> ⚠️ **Common confusion**: $\lvert\cos z\rvert \le 1$ holds for real $z$ only. On the imaginary axis $\cos(iy) = \cosh y$, so $\cos(10i) = 11013.23\dots$ (`IntroHolomorphic.cosine_unbounded`).
+
+**The mirror has no complex derivative.** For $f(z) = \bar z$ the quotient is $\frac{\bar h}{h}$. It equals $1$ for real $h$ and $-1$ for imaginary $h$, so it has no limit at any point (`IntroHolomorphic.conj_nowhere`). Yet the mirror is a linear map of the plane, as smooth as a map can be. A complex derivative asks for more than smoothness.
+
+### B. A Turn with a Scaling
+What more? The differential of $f$ at $z$ is a linear map $L$ of the plane into itself. The complex derivative exists exactly when $L$ is the multiplication by a complex number, $L(h) = f'(z)\,h$ (`IntroHolomorphic.derivative_is_differential`). Write $f'(z) = a + ib = \rho e^{i\theta}$. In real coordinates this multiplication has the matrix (`IntroHolomorphic.turn_and_scale`)
+
+$$\begin{pmatrix} a & -b \\ b & a \end{pmatrix} = \rho\begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}, \qquad \det\begin{pmatrix} a & -b \\ b & a \end{pmatrix} = a^2 + b^2 = \lvert f'(z)\rvert^2$$
+
+So near $z$ the function turns small figures by the angle $\theta$, multiplies their lengths by $\rho$ and their areas by $\rho^2$, up to small errors. A shear, a mirror and a squeeze ([lesson](affine_maps_mirrors_shears.html), §1.A) never have a matrix of this kind, apart from the identity and the half-turn, which are turns themselves (`IntroHolomorphic.only_turns`).
+
+**Theorem (Cauchy, Riemann).** Let $f = u + iv$ be differentiable at $z$ as a map of the plane. The following three statements are equivalent (`IntroHolomorphic.cauchy_riemann`):
+
+* $f$ has a complex derivative at $z$;
+* $\dfrac{\partial f}{\partial y} = i\,\dfrac{\partial f}{\partial x}$ at $z$;
+* $\dfrac{\partial u}{\partial x} = \dfrac{\partial v}{\partial y}$ and $\dfrac{\partial u}{\partial y} = -\dfrac{\partial v}{\partial x}$ at $z$.
+
+If they hold, the derivative can be read from the first column alone (`IntroHolomorphic.derivative_value`):
+
+$$f'(z) = \frac{\partial f}{\partial x} = \frac{\partial u}{\partial x} + i\,\frac{\partial v}{\partial x}$$
+
+*Proof.* The columns of the matrix of $L$ are $L(1) = \frac{\partial f}{\partial x}$ and $L(i) = \frac{\partial f}{\partial y}$. If $L$ is the multiplication by $c$, then $L(i) = ci = i\,L(1)$. Conversely, if $L(i) = i\,L(1)$, then $L(h_1 + ih_2) = h_1L(1) + h_2L(i) = (h_1 + ih_2)\,L(1)$, the multiplication by $L(1)$. The third statement is the second one, written for the real and for the imaginary part.
+
+> 💡 **Intuition**: the arrow $i$ is the arrow $1$ turned by a right angle. A holomorphic function must respect this: the image of the vertical step is the image of the horizontal step, turned by a right angle.
+
+> 💡 **Worked example**: the function $\lvert z\rvert^2 = x^2 + y^2$ has $u = x^2 + y^2$ and $v = 0$. The conditions become $2x = 0$ and $2y = 0$. So the derivative exists only at $z = 0$, where it is $0$, and the function is holomorphic on no open set (`IntroHolomorphic.norm_sq`). **Sanity check**: at $0$ the quotient is $\frac{h\bar h}{h} = \bar h$, which tends to $0$.
+
+> ⚠️ **Common confusion**: the two equations at one point do not suffice if $f$ is not differentiable there as a map of the plane. Take $f(z) = \frac{z^5}{\lvert z\rvert^4}$ and $f(0) = 0$. On both axes $f(z) = z$, so at $0$ the equations hold. But for $h = t(1 + i)$ the quotient is $\frac{(1 + i)^4}{\lvert1 + i\rvert^4} = -1$, and for real $h$ it is $1$ (`IntroHolomorphic.conditions_not_enough`). If the partial derivatives are continuous near $z$, this cannot happen ([lesson](differential_chain_rule_jacobian.html), §2.B).
+
+### C. The Trace: the Same Number as a Velocity
+The determinant of the matrix is the factor of area. Its trace has a meaning too, when $f$ is read not as a map but as a **field of velocities**: the point $z$ moves with the velocity $\dot z = f(z)$. The trace is the divergence of this field, the relative rate at which small areas grow ([lesson](differential_chain_rule_jacobian.html), §6.A; `IntroHolomorphic.trace_is_divergence`):
+
+$$\operatorname{div}f = \operatorname{tr}\begin{pmatrix} a & -b \\ b & a \end{pmatrix} = 2a = 2\operatorname{Re}f'(z)$$
+
+A short arrow $\delta$ between two neighbours in this flow obeys $\dot\delta = f'(z)\,\delta$, up to small errors. Its length grows at the relative rate $\operatorname{Re}f'(z)$, and it turns with the speed $\operatorname{Im}f'(z)$ (`IntroHolomorphic.rate_and_turning`). So the one number $f'(z) = a + ib = \rho e^{i\theta}$ has two readings:
+
+| Of a small figure | $f$ as a map | $f$ as a velocity |
+| :--- | :--- | :--- |
+| the direction | is turned by the angle $\theta$ | turns with the speed $b$ |
+| the length | is multiplied by $\rho$ | grows at the relative rate $a$ |
+| the area | is multiplied by the determinant $\rho^2$ | grows at the relative rate $2a$, the trace |
+
+> 💡 **Worked example**: let $\dot z = cz$ with $c = -\frac1{10} + i$. The solution $z(t) = e^{ct}z_0$ is a spiral that winds towards $0$. After one turn, $t = 2\pi$, all lengths are multiplied by $e^{-0.2\pi} = 0.5335$ and all areas by $e^{2\pi\operatorname{tr}} = e^{-0.4\pi} = 0.2846$ (`IntroHolomorphic.spiral`). **Sanity check**: $0.5335^2 = 0.2846$; the area is multiplied by the square of the factor of length. All linear motions of the plane, sorted by the trace and the determinant, are in [lesson](linear_systems_matrix_exponential.html), §3.B.
+
+---
+
+## 📐 3. Angles Are Kept
+### A. Conformal Maps
+The angle from the vector $p$ to the vector $q$ is the argument of the quotient $\frac qp$. Let two curves pass through $z$ with the velocities $p$ and $q$. By the chain rule their images pass through $f(z)$ with the velocities $f'(z)\,p$ and $f'(z)\,q$. If $f'(z) \ne 0$, the quotient has not changed (`IntroHolomorphic.angle_kept`):
+
+$$\frac{f'(z)\,q}{f'(z)\,p} = \frac qp$$
+
+So the images cross at the same angle, counted in the same direction. A map with this property at every point is called **conformal**. The property is so strong that right angles alone force it, up to a mirror.
+
+**Theorem.** Let $f$ be differentiable at $z$ as a map of the plane. Its differential sends perpendicular vectors to perpendicular vectors exactly when $f$ or $\bar f$ has a complex derivative at $z$ (`IntroHolomorphic.conformal_iff`).
+
+*Proof.* Let $p = L(1)$ and $q = L(i)$. From $1 \perp i$ follows $p \perp q$. From $1 + i \perp 1 - i$ follows $0 = \langle p + q,\ p - q\rangle = \lvert p\rvert^2 - \lvert q\rvert^2$. So $p$ and $q$ are perpendicular and equally long, and that leaves $q = ip$ or $q = -ip$. The first is the condition of Cauchy and Riemann for $f$, the second is the same condition for $\bar f$. In both cases $L$ clearly keeps right angles.
+
+> 💡 **Intuition**: a small square has two pairs of perpendicular lines, its sides and its diagonals. If both pairs stay perpendicular, the image is a square again: it can be turned, enlarged or flipped over, but not stretched in one direction.
+
+The hypothesis $f'(z) \ne 0$ is needed. For $n \ge 2$ the map $z \mapsto z^n$ has the derivative $0$ at the origin, and there it multiplies every angle by $n$.
+
+### B. Three Pictures of a Grid
+A holomorphic function is best seen on a net of squares. The image consists of bent squares, and all their angles are right.
+
+**The square.** Under $w = z^2$ the vertical line $x = a \ne 0$ goes onto a parabola that opens to the left, and the horizontal line $y = a \ne 0$ onto one that opens to the right (`IntroHolomorphic.square_grid`). With $w = u + iv$ their equations are
+
+$$u = a^2 - \frac{v^2}{4a^2}, \qquad u = \frac{v^2}{4a^2} - a^2$$
+
+All these parabolas have the same focus, the point $0$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <path d="M 180.00 201.00 L 182.96 201.00 L 185.92 201.00 L 188.88 201.00 L 191.83 201.00 L 194.79 201.00 L 197.75 201.00 L 200.71 201.00 L 203.67 201.00 L 206.62 201.00 L 209.58 201.00 L 212.54 201.00 L 215.50 201.00 L 215.50 198.04 L 215.50 195.08 L 215.50 192.12 L 215.50 189.17 L 215.50 186.21 L 215.50 183.25 L 215.50 180.29 L 215.50 177.33 L 215.50 174.38 L 215.50 171.42 L 215.50 168.46 L 215.50 165.50 L 212.54 165.50 L 209.58 165.50 L 206.62 165.50 L 203.67 165.50 L 200.71 165.50 L 197.75 165.50 L 194.79 165.50 L 191.83 165.50 L 188.88 165.50 L 185.92 165.50 L 182.96 165.50 L 180.00 165.50 L 180.00 168.46 L 180.00 171.42 L 180.00 174.38 L 180.00 177.33 L 180.00 180.29 L 180.00 183.25 L 180.00 186.21 L 180.00 189.17 L 180.00 192.12 L 180.00 195.08 L 180.00 198.04 Z" fill="#fbbf24" fill-opacity="0.55" stroke="#fbbf24" stroke-width="1.6"/>
+  <path d="M 437.25 225.00 L 439.23 224.02 L 441.25 223.04 L 443.31 222.06 L 445.41 221.08 L 447.55 220.10 L 449.73 219.12 L 451.96 218.15 L 454.22 217.17 L 456.53 216.19 L 458.87 215.21 L 461.26 214.23 L 463.69 213.25 L 462.69 210.80 L 461.65 208.35 L 460.57 205.91 L 459.44 203.46 L 458.28 201.01 L 457.08 198.56 L 455.83 196.11 L 454.55 193.67 L 453.22 191.22 L 451.86 188.77 L 450.45 186.32 L 449.00 183.88 L 446.57 185.34 L 444.19 186.81 L 441.84 188.28 L 439.53 189.75 L 437.27 191.22 L 435.05 192.69 L 432.86 194.16 L 430.72 195.62 L 428.62 197.09 L 426.56 198.56 L 424.54 200.03 L 422.56 201.50 L 424.01 203.46 L 425.42 205.42 L 426.79 207.38 L 428.11 209.33 L 429.40 211.29 L 430.64 213.25 L 431.84 215.21 L 433.01 217.17 L 434.13 219.12 L 435.21 221.08 L 436.25 223.04 Z" fill="#fbbf24" fill-opacity="0.55" stroke="#fbbf24" stroke-width="1.6"/>
+  <path d="M 73.50 272.00 L 73.50 59.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 38.00 236.50 L 251.00 236.50" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 404.94 272.00 L 404.87 271.12 L 404.67 270.24 L 404.34 269.36 L 403.88 268.48 L 403.29 267.59 L 402.56 266.71 L 401.70 265.83 L 400.71 264.95 L 399.58 264.07 L 398.33 263.19 L 396.94 262.31 L 395.42 261.43 L 393.77 260.54 L 391.98 259.66 L 390.07 258.78 L 388.02 257.90 L 385.84 257.02 L 383.52 256.14 L 381.08 255.26 L 378.50 254.38 L 375.79 253.49 L 372.95 252.61 L 369.97 251.73 L 366.87 250.85 L 363.63 249.97 L 360.26 249.09 L 356.76 248.21 L 353.12 247.32 L 349.35 246.44 L 345.45 245.56 L 341.42 244.68 L 337.26 243.80 L 332.96 242.92 L 328.53 242.04 L 323.97 241.16 L 319.28 240.28 L 314.46 239.39 L 309.50 238.51 L 304.41 237.63 L 299.19 236.75" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 399.06 272.00 L 399.13 271.12 L 399.33 270.24 L 399.66 269.36 L 400.12 268.48 L 400.71 267.59 L 401.44 266.71 L 402.30 265.83 L 403.29 264.95 L 404.42 264.07 L 405.67 263.19 L 407.06 262.31 L 408.58 261.43 L 410.23 260.54 L 412.02 259.66 L 413.93 258.78 L 415.98 257.90 L 418.16 257.02 L 420.48 256.14 L 422.92 255.26 L 425.50 254.38 L 428.21 253.49 L 431.05 252.61 L 434.03 251.73 L 437.13 250.85 L 440.37 249.97 L 443.74 249.09 L 447.24 248.21 L 450.88 247.32 L 454.65 246.44 L 458.55 245.56 L 462.58 244.68 L 466.74 243.80 L 471.04 242.92 L 475.47 242.04 L 480.03 241.16 L 484.72 240.28 L 489.54 239.39 L 494.50 238.51 L 499.59 237.63 L 504.81 236.75" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 109.00 272.00 L 109.00 59.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 38.00 201.00 L 251.00 201.00" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 413.75 272.00 L 413.68 270.24 L 413.49 268.48 L 413.16 266.71 L 412.69 264.95 L 412.10 263.19 L 411.37 261.43 L 410.51 259.66 L 409.52 257.90 L 408.40 256.14 L 407.14 254.38 L 405.75 252.61 L 404.23 250.85 L 402.58 249.09 L 400.80 247.32 L 398.88 245.56 L 396.83 243.80 L 394.65 242.04 L 392.34 240.28 L 389.89 238.51 L 387.31 236.75 L 384.60 234.99 L 381.76 233.22 L 378.79 231.46 L 375.68 229.70 L 372.44 227.94 L 369.07 226.18 L 365.57 224.41 L 361.93 222.65 L 358.17 220.89 L 354.27 219.12 L 350.23 217.36 L 346.07 215.60 L 341.77 213.84 L 337.35 212.07 L 332.79 210.31 L 328.09 208.55 L 323.27 206.79 L 318.31 205.02 L 313.22 203.26 L 308.00 201.50" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 390.25 272.00 L 390.32 270.24 L 390.51 268.48 L 390.84 266.71 L 391.31 264.95 L 391.90 263.19 L 392.63 261.43 L 393.49 259.66 L 394.48 257.90 L 395.60 256.14 L 396.86 254.38 L 398.25 252.61 L 399.77 250.85 L 401.42 249.09 L 403.20 247.32 L 405.12 245.56 L 407.17 243.80 L 409.35 242.04 L 411.66 240.28 L 414.11 238.51 L 416.69 236.75 L 419.40 234.99 L 422.24 233.22 L 425.21 231.46 L 428.32 229.70 L 431.56 227.94 L 434.93 226.18 L 438.43 224.41 L 442.07 222.65 L 445.83 220.89 L 449.73 219.12 L 453.77 217.36 L 457.93 215.60 L 462.23 213.84 L 466.65 212.07 L 471.21 210.31 L 475.91 208.55 L 480.73 206.79 L 485.69 205.02 L 490.78 203.26 L 496.00 201.50" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 144.50 272.00 L 144.50 59.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 38.00 165.50 L 251.00 165.50" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 428.44 272.00 L 428.37 269.36 L 428.17 266.71 L 427.84 264.07 L 427.38 261.43 L 426.79 258.78 L 426.06 256.14 L 425.20 253.49 L 424.21 250.85 L 423.08 248.21 L 421.83 245.56 L 420.44 242.92 L 418.92 240.28 L 417.27 237.63 L 415.48 234.99 L 413.57 232.34 L 411.52 229.70 L 409.34 227.06 L 407.02 224.41 L 404.58 221.77 L 402.00 219.12 L 399.29 216.48 L 396.45 213.84 L 393.47 211.19 L 390.37 208.55 L 387.13 205.91 L 383.76 203.26 L 380.26 200.62 L 376.62 197.97 L 372.85 195.33 L 368.95 192.69 L 364.92 190.04 L 360.76 187.40 L 356.46 184.76 L 352.03 182.11 L 347.47 179.47 L 342.78 176.82 L 337.96 174.18 L 333.00 171.54 L 327.91 168.89 L 322.69 166.25" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 375.56 272.00 L 375.63 269.36 L 375.83 266.71 L 376.16 264.07 L 376.62 261.43 L 377.21 258.78 L 377.94 256.14 L 378.80 253.49 L 379.79 250.85 L 380.92 248.21 L 382.17 245.56 L 383.56 242.92 L 385.08 240.28 L 386.73 237.63 L 388.52 234.99 L 390.43 232.34 L 392.48 229.70 L 394.66 227.06 L 396.98 224.41 L 399.42 221.77 L 402.00 219.12 L 404.71 216.48 L 407.55 213.84 L 410.53 211.19 L 413.63 208.55 L 416.87 205.91 L 420.24 203.26 L 423.74 200.62 L 427.38 197.97 L 431.15 195.33 L 435.05 192.69 L 439.08 190.04 L 443.24 187.40 L 447.54 184.76 L 451.97 182.11 L 456.53 179.47 L 461.22 176.82 L 466.04 174.18 L 471.00 171.54 L 476.09 168.89 L 481.31 166.25" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 180.00 272.00 L 180.00 59.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 38.00 130.00 L 251.00 130.00" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 449.00 272.00 L 448.93 268.48 L 448.74 264.95 L 448.41 261.43 L 447.94 257.90 L 447.35 254.38 L 446.62 250.85 L 445.76 247.32 L 444.77 243.80 L 443.65 240.28 L 442.39 236.75 L 441.00 233.22 L 439.48 229.70 L 437.83 226.18 L 436.05 222.65 L 434.13 219.12 L 432.08 215.60 L 429.90 212.07 L 427.59 208.55 L 425.14 205.02 L 422.56 201.50 L 419.85 197.98 L 417.01 194.45 L 414.04 190.93 L 410.93 187.40 L 407.69 183.88 L 404.32 180.35 L 400.82 176.82 L 397.18 173.30 L 393.42 169.78 L 389.52 166.25 L 385.48 162.72 L 381.32 159.20 L 377.02 155.68 L 372.60 152.15 L 368.04 148.62 L 363.34 145.10 L 358.52 141.58 L 353.56 138.05 L 348.47 134.53 L 343.25 131.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 355.00 272.00 L 355.07 268.48 L 355.26 264.95 L 355.59 261.43 L 356.06 257.90 L 356.65 254.38 L 357.38 250.85 L 358.24 247.32 L 359.23 243.80 L 360.35 240.28 L 361.61 236.75 L 363.00 233.22 L 364.52 229.70 L 366.17 226.18 L 367.95 222.65 L 369.87 219.12 L 371.92 215.60 L 374.10 212.07 L 376.41 208.55 L 378.86 205.02 L 381.44 201.50 L 384.15 197.98 L 386.99 194.45 L 389.96 190.93 L 393.07 187.40 L 396.31 183.88 L 399.68 180.35 L 403.18 176.82 L 406.82 173.30 L 410.58 169.78 L 414.48 166.25 L 418.52 162.72 L 422.68 159.20 L 426.98 155.68 L 431.40 152.15 L 435.96 148.62 L 440.66 145.10 L 445.48 141.58 L 450.44 138.05 L 455.53 134.53 L 460.75 131.00" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 215.50 272.00 L 215.50 59.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 38.00 94.50 L 251.00 94.50" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 475.44 272.00 L 475.37 267.59 L 475.17 263.19 L 474.84 258.78 L 474.38 254.38 L 473.79 249.97 L 473.06 245.56 L 472.20 241.16 L 471.21 236.75 L 470.08 232.34 L 468.83 227.94 L 467.44 223.53 L 465.92 219.12 L 464.27 214.72 L 462.48 210.31 L 460.57 205.91 L 458.52 201.50 L 456.34 197.09 L 454.02 192.69 L 451.58 188.28 L 449.00 183.88 L 446.29 179.47 L 443.45 175.06 L 440.47 170.66 L 437.37 166.25 L 434.13 161.84 L 430.76 157.44 L 427.26 153.03 L 423.62 148.62 L 419.85 144.22 L 415.95 139.81 L 411.92 135.41 L 407.76 131.00 L 403.46 126.59 L 399.03 122.19 L 394.47 117.78 L 389.78 113.38 L 384.96 108.97 L 380.00 104.56 L 374.91 100.16 L 369.69 95.75" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 328.56 272.00 L 328.63 267.59 L 328.83 263.19 L 329.16 258.78 L 329.62 254.38 L 330.21 249.97 L 330.94 245.56 L 331.80 241.16 L 332.79 236.75 L 333.92 232.34 L 335.17 227.94 L 336.56 223.53 L 338.08 219.12 L 339.73 214.72 L 341.52 210.31 L 343.43 205.91 L 345.48 201.50 L 347.66 197.09 L 349.98 192.69 L 352.42 188.28 L 355.00 183.88 L 357.71 179.47 L 360.55 175.06 L 363.53 170.66 L 366.63 166.25 L 369.87 161.84 L 373.24 157.44 L 376.74 153.03 L 380.38 148.62 L 384.15 144.22 L 388.05 139.81 L 392.08 135.41 L 396.24 131.00 L 400.54 126.59 L 404.97 122.19 L 409.53 117.78 L 414.22 113.38 L 419.04 108.97 L 424.00 104.56 L 429.09 100.16 L 434.31 95.75" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 251.00 272.00 L 251.00 59.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 38.00 59.00 L 251.00 59.00" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 507.75 272.00 L 507.68 266.71 L 507.49 261.43 L 507.16 256.14 L 506.69 250.85 L 506.10 245.56 L 505.37 240.28 L 504.51 234.99 L 503.52 229.70 L 502.40 224.41 L 501.14 219.12 L 499.75 213.84 L 498.23 208.55 L 496.58 203.26 L 494.80 197.97 L 492.88 192.69 L 490.83 187.40 L 488.65 182.11 L 486.34 176.82 L 483.89 171.54 L 481.31 166.25 L 478.60 160.96 L 475.76 155.68 L 472.79 150.39 L 469.68 145.10 L 466.44 139.81 L 463.07 134.53 L 459.57 129.24 L 455.93 123.95 L 452.17 118.66 L 448.27 113.38 L 444.23 108.09 L 440.07 102.80 L 435.77 97.51 L 431.35 92.23 L 426.79 86.94 L 422.09 81.65 L 417.27 76.36 L 412.31 71.07 L 407.22 65.79 L 402.00 60.50" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 296.25 272.00 L 296.32 266.71 L 296.51 261.43 L 296.84 256.14 L 297.31 250.85 L 297.90 245.56 L 298.63 240.28 L 299.49 234.99 L 300.48 229.70 L 301.60 224.41 L 302.86 219.12 L 304.25 213.84 L 305.77 208.55 L 307.42 203.26 L 309.20 197.97 L 311.12 192.69 L 313.17 187.40 L 315.35 182.11 L 317.66 176.82 L 320.11 171.54 L 322.69 166.25 L 325.40 160.96 L 328.24 155.68 L 331.21 150.39 L 334.32 145.10 L 337.56 139.81 L 340.93 134.53 L 344.43 129.24 L 348.07 123.95 L 351.83 118.66 L 355.73 113.38 L 359.77 108.09 L 363.93 102.80 L 368.23 97.51 L 372.65 92.23 L 377.21 86.94 L 381.91 81.65 L 386.73 76.36 L 391.69 71.07 L 396.78 65.79 L 402.00 60.50" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 38.00 272.00 L 251.00 272.00" fill="none" stroke="#f472b6" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 38.00 272.00 L 38.00 59.00" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 402.00 272.00 L 507.75 272.00" fill="none" stroke="#f472b6" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 402.00 272.00 L 296.25 272.00" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="38.00" cy="272.00" r="3.6" fill="#e2e8f0"/>
+  <circle cx="402.00" cy="272.00" r="3.6" fill="#e2e8f0"/>
+  <text x="38.0" y="34.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">the plane of z</text>
+  <text x="402.0" y="34.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">the plane of w = z²</text>
+  <text x="34.0" y="290.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <text x="180.0" y="290.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">1</text>
+  <text x="29.0" y="134.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">i</text>
+  <text x="402.0" y="290.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <text x="496.0" y="290.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">2</text>
+  <text x="308.0" y="290.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">−2</text>
+  <text x="126.0" y="306.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">90° at 0</text>
+  <text x="402.0" y="306.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">180° at 0</text>
+  <path d="M 262.00 160.00 L 283.00 160.00" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 292.00 160.00 L 283.00 163.78 L 283.00 156.22 Z" fill="#e2e8f0"/>
+  <text x="277.0" y="150.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">z²</text>
+</svg>
+</div>
+
+Left, a net of squares in the first quadrant. Right, its image under $w = z^2$: two families of parabolas with the common focus $0$. The gold square and its image show the turn and the scaling. All right angles are kept except the one at $0$, where the derivative is $0$: the angle of $90^\circ$ between the axes becomes $180^\circ$.
+
+**The exponential function.** Under $w = e^z$ vertical lines go to circles about $0$ and horizontal lines to rays from $0$ ([lesson](logarithm_inverse_exponential.html), §2.C).
+
+**The reciprocal.** Under $w = \frac1z$ the line $x = a \ne 0$ goes onto the circle through $0$ with the centre $\frac1{2a}$, and the line $y = a \ne 0$ onto the circle through $0$ with the centre $-\frac i{2a}$. Only the point $0$ itself is missing, since it is the image of $\infty$ (`IntroHolomorphic.reciprocal_grid`).
+
+> 💡 **Worked example**: the lines $x = 1$ and $y = 1$ cross at $1 + i$. Under $\frac1z$ they become two circles of the radius $\frac12$, about $\frac12$ and about $-\frac i2$. The circles meet at $\frac1{1 + i} = \frac{1 - i}2$, where their radii are the vectors $-\frac i2$ and $\frac12$: perpendicular, as they must be (`IntroHolomorphic.reciprocal_example`). **Sanity check**: a radius is perpendicular to its circle, so the circles cross at the same angle as their radii.
+
+### C. The Inverse Function
+**Theorem.** Let $f$ be holomorphic near $z$ and $f'(z) \ne 0$. Then $f$ has near $z$ an inverse function $g$, and (`IntroHolomorphic.inverse_derivative`)
+
+$$g'(f(z)) = \frac1{f'(z)}$$
+
+This is the theorem on the inverse function ([lesson](implicit_function_lagrange_multipliers.html), §1.A), whose hypothesis is here $\det = \lvert f'(z)\rvert^2 \ne 0$. The inverse of a turn by $\theta$ with the scaling $\rho$ is the turn by $-\theta$ with the scaling $\frac1\rho$, so the inverse function has a complex derivative too. The theorem also needs a continuous differential; that $f'$ is always continuous is proved in the lesson on Cauchy's formula.
+
+For the exponential function the inverse is the logarithm. Its principal value $\operatorname{Log}z = \ln\lvert z\rvert + i\operatorname{Arg}z$ is holomorphic on the plane cut along the negative real axis, and so is the square root $\sqrt z = e^{\frac12\operatorname{Log}z}$ (`IntroHolomorphic.log_derivative`):
+
+$$(\operatorname{Log}z)' = \frac1z, \qquad \left(\sqrt z\right)' = \frac1{2\sqrt z}$$
+
+---
+
+## 🌡️ 4. Harmonic Functions
+### A. The Two Halves
+The **Laplacian** of a real function $u$ of two variables is $\Delta u = \frac{\partial^2u}{\partial x^2} + \frac{\partial^2u}{\partial y^2}$ (`IntroHolomorphic.laplacian_xy`). It compares the value of $u$ at a point with the mean over a small circle around it ([lesson](differential_chain_rule_jacobian.html), §6.C). A function of class $C^2$ with $\Delta u = 0$ is **harmonic**. It is a temperature that no longer changes: every point is as warm as its surroundings on the average.
+
+**Theorem.** If $f = u + iv$ is holomorphic on an open set, then $u$ and $v$ are harmonic there (`IntroHolomorphic.re_im_harmonic`). Read as complex numbers, their gradients are (`IntroHolomorphic.gradients`)
+
+$$\nabla u = \overline{f'(z)}, \qquad \nabla v = i\,\nabla u, \qquad \lVert\nabla u\rVert = \lVert\nabla v\rVert = \lvert f'(z)\rvert$$
+
+*Proof.* The conditions of Cauchy and Riemann give $\nabla u = \frac{\partial u}{\partial x} + i\frac{\partial u}{\partial y} = \frac{\partial u}{\partial x} - i\frac{\partial v}{\partial x} = \overline{f'}$ and $\nabla v = -\frac{\partial u}{\partial y} + i\frac{\partial u}{\partial x} = i\,\nabla u$. Differentiate them once more:
+
+$$\Delta u = \frac{\partial}{\partial x}\frac{\partial v}{\partial y} - \frac{\partial}{\partial y}\frac{\partial v}{\partial x} = 0$$
+
+because the mixed derivatives of $v$ agree. This step uses continuous second derivatives; a holomorphic function always has them, by the lesson on Cauchy's formula. For $v$ the computation is the same.
+
+So $\nabla v$ is $\nabla u$ turned by a right angle. Where $f'(z) \ne 0$, the curves $u = \text{const}$ and $v = \text{const}$ cross at right angles. The function $v$ is called a **harmonic conjugate** of $u$.
+
+> 💡 **Worked example**: find the conjugate of $u = x^3 - 3xy^2$. We need $\frac{\partial v}{\partial y} = \frac{\partial u}{\partial x} = 3x^2 - 3y^2$, so $v = 3x^2y - y^3 + c(x)$. We also need $\frac{\partial v}{\partial x} = -\frac{\partial u}{\partial y} = 6xy$, so $c' = 0$. The function is $f = u + iv = z^3$. In the same way $x^2 - y^2$ has the conjugate $2xy$, and $f = z^2$ (`IntroHolomorphic.conjugate_examples`). **Sanity check**: $\Delta u = 6x - 6x = 0$. The paraboloid $x^2 + y^2$ has the Laplacian $4$, so on no open set is it the real part of a holomorphic function (`IntroHolomorphic.no_conjugate_paraboloid`).
+
+### B. When a Conjugate Exists
+A conjugate of $u$ is a potential of the turned gradient, the field $(P, Q) = \left(-\frac{\partial u}{\partial y}, \frac{\partial u}{\partial x}\right)$. The test for a potential ([lesson](line_surface_integrals_green_stokes.html), §2.B) asks that the curl of this field be zero, and the curl is a number we know:
+
+$$\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y} = \frac{\partial^2u}{\partial x^2} + \frac{\partial^2u}{\partial y^2} = \Delta u$$
+
+**Theorem.** On an open convex set every harmonic function $u$ is the real part of a holomorphic function $f$, and $f' = \frac{\partial u}{\partial x} - i\frac{\partial u}{\partial y}$ (`IntroHolomorphic.conjugate_exists`). On a connected open set, two holomorphic functions with the same real part differ by an imaginary constant (`IntroHolomorphic.conjugate_unique`).
+
+> 💡 **Intuition**: let $\nabla u$ be the velocity of a fluid in a thin layer. Then $v(B) - v(A)$ is the amount of fluid that crosses a curve from $A$ to $B$ in a unit of time, from left to right. If nothing is created between two such curves, $\Delta u = 0$, the amount is the same for both: it depends only on the ends.
+
+**The hole.** The word *convex* is needed. On the plane without the origin the function $u = \ln\lvert z\rvert$ is harmonic. Its turned gradient is the field $\frac{(-y,\ x)}{x^2 + y^2}$ with a hole ([lesson](line_surface_integrals_green_stokes.html), §2.C), and the work of this field once around $0$ is $2\pi$. So $\ln\lvert z\rvert$ has no conjugate on the plane without the origin (`IntroHolomorphic.log_no_conjugate`). On the cut plane it has one, the angle $\operatorname{Arg}z$, and $f = \operatorname{Log}z$. In the picture of the fluid there is a spring at $0$ that gives $2\pi$ units of fluid in a unit of time, and every circle around it is crossed by all of them.
+
+### C. New Coordinates Keep Harmonic Functions
+**Theorem.** Let $f$ be holomorphic near $z$ and let $u$ be of class $C^2$ near $f(z)$. Then (`IntroHolomorphic.laplacian_conformal`)
+
+$$\Delta(u \circ f)(z) = \lvert f'(z)\rvert^2\,(\Delta u)(f(z))$$
+
+In particular, $u \circ f$ is harmonic if $u$ is (`IntroHolomorphic.harmonic_comp`).
+
+*Proof.* The second derivative of $t \mapsto u(f(z + th))$ at $t = 0$ is the second derivative of $u$ in the direction $f'(z)\,h$, plus the first derivative of $u$ in the direction $f''(z)\,h^2$. Add the results for $h = 1$ and $h = i$. The last terms cancel, because $1^2 + i^2 = 0$. The vectors $f'(z)$ and $f'(z)\,i$ are perpendicular and have the length $\lvert f'(z)\rvert$, so the first terms add up to $\lvert f'(z)\rvert^2\,\Delta u$.
+
+A question about a steady temperature in a complicated region can therefore be moved by a holomorphic function into a simple one. The powers $z^n$ alone give the harmonic functions $r^n\cos n\varphi$ and $r^n\sin n\varphi$ (`IntroHolomorphic.powers_polar`).
+
+> 💡 **Worked example**: a corner. In the half-plane $\operatorname{Im}w > 0$ the height $\operatorname{Im}w$ is a harmonic function that is zero on the edge. The map $w = z^2$ sends the quadrant $x, y > 0$ onto the half-plane, so $\operatorname{Im}z^2 = 2xy$ is harmonic and zero on both walls of the corner. The size of its gradient is $\lvert f'(z)\rvert = 2\lvert z\rvert$, which tends to $0$ at the corner (`IntroHolomorphic.corner`). **Sanity check**: $\nabla(2xy) = (2y, 2x)$ has the length $2\sqrt{x^2 + y^2}$. A current that flows along the walls almost stops in the corner; that is why dust gathers there.
+
+---
+
+## 🧭 5. Where the Book Uses This
+
+| From this lesson | Where the book uses it |
+| :--- | :--- |
+| the argument up to whole turns, §1.A | [§](logarithm_inverse_exponential.html), §2.C: the sheets of the logarithm; [§](residues_contours.html), §3.D: a cut that makes new integrals computable |
+| the stereographic projection, §1.B | [§](mapping_sphere_s2.html), §2.C: a map of the globe; [§](reflections_spin_quantum_jumps.html), §3.A: the state of a spin as a point of the sphere |
+| the Riemann sphere, §1.B | [§](projective_geometry.html), §6.A: the complex projective line and its Möbius maps |
+| the conditions of Cauchy and Riemann, §2.B | [§](discrete_geometry.html), §5.A: a picture laid on a surface without shearing; [§](qm_spectrum_scattering.html), §2.E: the lowest energy level in a magnetic field |
+| the map $z^2$, §3.B | [§](force_fields_curvature_relativity.html), §1.E: the motion of a spring becomes the motion of a planet |
+| angles are kept, §3.A | [§](discrete_geometry.html), §4.B: a holomorphic map computed with circles that touch |
+| harmonic functions, §4.A | [§](dg_variations_willmore.html), §3.B: a nearly flat soap film |
+| $\Delta$ in new coordinates, §4.C | [§](dg_surfaces_curvature.html), §4.G: the curvature $K = -\frac{\Delta\log\lambda}{\lambda^2}$ of a conformal metric |
+
+---
+
+## ✅ 6. What Lean Checks
+Every theorem, worked example and counterexample of this lesson, and the answer of every exercise, is proved in [`IntroHolomorphic.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroHolomorphic.lean). Two of the theorems:
+
+```lean
+theorem cauchy_riemann {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) :
+    List.TFAE [DifferentiableAt ℂ f z,
+      dY f z = I * dX f z,
+      dX (fun w => (f w).re) z = dY (fun w => (f w).im) z ∧
+        dY (fun w => (f w).re) z = -dX (fun w => (f w).im) z]
+
+theorem laplacian_conformal {f : ℂ → ℂ} {z : ℂ} (hf : AnalyticAt ℂ f z)
+    {u : ℂ → ℝ} (hu : ContDiffAt ℝ 2 u (f z)) :
+    Δ (fun w => u (f w)) z = ‖deriv f z‖ ^ 2 * Δ u (f z)
+```
+
+`DifferentiableAt ℝ` is the differentiability of a map of the plane, `DifferentiableAt ℂ` the existence of the complex derivative, and `dX`, `dY` are the partial derivatives. Two facts of a later lesson are used from Mathlib: a holomorphic function has derivatives of every order, and it is the sum of its Taylor series near every point. Lean does not check the pictures: the regular polygon of the roots, the words about the fluid and the dust, and the statement on small figures "up to small errors", whose exact form is the theorem on the local factor of volume in [lesson](differential_chain_rule_jacobian.html), §2.C.
+
+---
+
+## 📊 7. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Roots | $\sqrt[n]\rho\;e^{i(\psi + 2\pi k)/n}$ | the corners of a regular polygon |
+| Riemann sphere | $z = \frac{X + iY}{1 - Z}$ | the plane and one point $\infty$ |
+| Circles | $(\gamma - \delta)\lvert z\rvert^2 + 2\alpha x + 2\beta y = \gamma + \delta$ | a line is a circle through $\infty$ |
+| Complex derivative | $f(z + h) - f(z) \approx f'(z)\,h$ | a turn by $\theta$ with the scaling $\rho$ |
+| Cauchy and Riemann | $\frac{\partial f}{\partial y} = i\,\frac{\partial f}{\partial x}$ | no shear, no mirror |
+| Determinant and trace | $\lvert f'\rvert^2$ and $2\operatorname{Re}f'$ | factor of area; its rate for a flow |
+| Conformal | $\frac{f'q}{f'p} = \frac qp$ | angles are kept where $f' \ne 0$ |
+| Harmonic | $\Delta u = \Delta v = 0$ | a steady temperature |
+| Conjugate | $\nabla v = i\,\nabla u$ | exists on a convex set |
+| New coordinates | $\Delta(u \circ f) = \lvert f'\rvert^2(\Delta u) \circ f$ | harmonic stays harmonic |
+
+---
+
+## 🧪 8. Check Your Understanding
+* Solve $z^4 = -4$. — *The length is $4$ and the angle $180^\circ$, so the solutions have the length $\sqrt2$ and the angles $45^\circ$, $135^\circ$, $225^\circ$, $315^\circ$. They are $\pm1 \pm i$, with all four choices of signs (`IntroHolomorphic.ex_fourth_roots`).*
+* Which point of the sphere belongs to $3 + 4i$? Which number belongs to the opposite point of the sphere? — *Here $\lvert z\rvert^2 = 25$, so the point is $\left(\frac{6}{26}, \frac{8}{26}, \frac{24}{26}\right) = \left(\frac3{13}, \frac4{13}, \frac{12}{13}\right)$. The opposite point $(-X, -Y, -Z)$ belongs to $-\frac1{\bar z}$, for every $z \ne 0$: it is a product of three mirrors. For $3 + 4i$ this is $-\frac{3 + 4i}{25}$ (`IntroHolomorphic.ex_opposite`).*
+* For which real $a$, $b$ is $(x^2 + ay^2) + bxy\,i$ an entire function? — *The first condition is $2x = bx$, so $b = 2$. The second is $2ay = -by$, so $a = -1$. The function is then $z^2$ (`IntroHolomorphic.ex_polynomial`).*
+* Where does $e^z$ turn small figures by $90^\circ$ and double their lengths? — *The derivative must be $e^z = 2i = 2e^{i\pi/2}$. So $z = \ln2 + i\left(\frac\pi2 + 2\pi k\right)$ with $k \in \mathbb{Z}$, one point in every strip of the height $2\pi$ (`IntroHolomorphic.ex_exponential`).*
+* A holomorphic function on a connected open set has all its values on the unit circle. What can it be? — *Only a constant. Since $f\bar f = 1$, the function $\bar f = \frac1f$ is holomorphic too. So $\frac{\partial f}{\partial y} = i\frac{\partial f}{\partial x}$ and also $\frac{\partial f}{\partial y} = -i\frac{\partial f}{\partial x}$, hence $f' = 0$ (`IntroHolomorphic.both_holomorphic`, `IntroHolomorphic.ex_unit_circle`). A curve can run along a circle; the holomorphic image of a region cannot, unless it is a single point.*
+* The edge of a large plate $y \ge 0$ is kept at the temperature $0$ for $x > 0$ and at $1$ for $x < 0$. Find a steady temperature of the plate and its value at $1 + i\sqrt3$. — *The angle $\varphi = \operatorname{Im}\operatorname{Log}z$ is harmonic, $0$ on the right half of the edge and $\pi$ on the left half. So $T = \frac\varphi\pi$ is a solution. At $1 + i\sqrt3$ the angle is $60^\circ$, so $T = \frac13$ (`IntroHolomorphic.ex_plate`). The lesson on conformal maps moves this solution to other regions.*
+
+> 🔷 **In Lean**: Mathlib knows that the complex derivative is a differential of this special form ([`HasDerivAt.complexToReal_fderiv`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/RealDeriv.html#HasDerivAt.complexToReal_fderiv)), the conditions of Cauchy and Riemann ([`differentiableAt_complex_iff_differentiableAt_real`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Conformal.html#differentiableAt_complex_iff_differentiableAt_real)), conformal maps ([`conformalAt_iff_differentiableAt_or_differentiableAt_comp_conj`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Conformal.html#conformalAt_iff_differentiableAt_or_differentiableAt_comp_conj)) and harmonic functions ([`InnerProductSpace.HarmonicAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Harmonic/Basic.html#InnerProductSpace.HarmonicAt)), which on a disc are real parts of holomorphic ones ([`InnerProductSpace.HarmonicOnNhd.exists_analyticOnNhd_ball_re_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Harmonic/Analytic.html#InnerProductSpace.HarmonicOnNhd.exists_analyticOnNhd_ball_re_eq)). Not yet in Mathlib: that the stereographic projection sends circles to circles and lines, the conjugate function on a convex set, and the Laplacian in conformal coordinates; our file proves all three. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [The Logarithm](logarithm_inverse_exponential.html) (the inverse of $e^z$ with all its sheets) · [Residues & Contour Integrals](residues_contours.html) (integrals of holomorphic functions around their poles) · [Mapping the Sphere](mapping_sphere_s2.html) (the stereographic projection among the maps of the Earth) · [Projective Geometry](projective_geometry.html) (the Riemann sphere as a projective line) · [Poincaré's Models](poincare_curves.html) (the hyperbolic plane drawn conformally) · [Surfaces and Curvature](dg_surfaces_curvature.html) (conformal coordinates on a surface).
+
+> 📚 **Sources**: Mateljević, *Kompleksne funkcije 1 & 2*, 2006 · Ahlfors, *Complex Analysis*, 1979 · Needham, *Visual Complex Analysis*, 1997
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🧿 Комплексни бројеви и холоморфне функције
+
+> 🧭 **[Комплексна анализа](index.html#ch-complex-analysis)** — функција са комплексним изводом је у близини сваке тачке ротација са скалирањем: чува углове, а њен реални део је устаљена температура. Почните од [мапе курса](intro_map.html).
+
+Реална функција која има извод личи у близини сваке тачке на праву. Комплексна функција која има извод личи у близини сваке тачке на ротацију равни уз промену размере. Ова лекција разлаже ту реченицу: објашњава зашто нису дозвољени ни смицање ни огледало, зашто се углови чувају и зашто свака половина такве функције решава једначину устаљене температуре. На крају ћете моћи да препознате холоморфну функцију по њеној матрици, да нацртате слику мреже квадрата и да из реалног дела обновите целу функцију.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Комплексни бројеви**: збир, производ, $\bar z$, $\lvert z\rvert$ и поларни облик $z = re^{i\varphi}$ ([лекција](groups_rings_fields.html), §5.Г); експоненцијална функција као степени ред ([лекција](series_uniform_convergence.html), §4.В).
+* **Диференцијал**: најбоље линеарно пресликавање у близини тачке и његова матрица парцијалних извода ([лекција](differential_chain_rule_jacobian.html), §2.А); њен траг, дивергенција, и лапласијан (§6 исте лекције).
+* **Потенцијали**: провера на конвексном скупу и рупа која је квари ([лекција](line_surface_integrals_green_stokes.html), §2).
+
+---
+
+## 🌐 1. Раван и сфера
+### А. Растојање, угао, корени
+Сваки комплексан број $z \ne 0$ има растојање $r = \lvert z\rvert$ од $0$ и угао $\varphi$, свој **аргумент**, тако да је $z = re^{i\varphi}$. Растојање је један број. Аргумент је познат само до на пуне обрте (`IntroHolomorphic.same_direction`):
+
+$$e^{i\varphi} = e^{i\psi} \iff \varphi - \psi = 2\pi k, \quad k \in \mathbb{Z}$$
+
+Вредност за коју је $-\pi < \varphi \le \pi$ зове се **главни аргумент** $\operatorname{Arg}z$. Она скаче за $2\pi$ дуж негативне реалне полуосе, а ниједан други избор није бољи: на равни без координатног почетка нема непрекидног угла, јер га шетња једном око $0$ промени за $2\pi$ (`IntroHolomorphic.no_continuous_argument`). Уместо да се бира, могу се задржати све вредности: то су листови логаритма ([лекција](logarithm_inverse_exponential.html), §2.В).
+
+**Теорема (корени).** Нека је $n \ge 1$ и $\rho > 0$. Једначина $z^n = \rho e^{i\psi}$ има тачно $n$ решења (`IntroHolomorphic.nth_roots`):
+
+$$z_k = \sqrt[n]{\rho}\;e^{i(\psi + 2\pi k)/n}, \qquad k = 0, 1, \dots, n - 1$$
+
+Дужина мора бити корен дужине, а угао помножен са $n$ мора бити $\psi$ до на пуне обрте. Свако решење је претходно решење заокренуто за $\frac{2\pi}n$ (`IntroHolomorphic.root_succ`). Зато су она за $n \ge 3$ темена правилног многоугла, као корени јединице из [лекције](groups_rings_fields.html), §5.Д.
+
+> 💡 **Решен пример**: трећи корени броја $8i$. Дужина је $8$, а угао $90^\circ$, па корени имају дужину $2$ и углове $30^\circ$, $150^\circ$, $270^\circ$: то су $\sqrt3 + i$, $-\sqrt3 + i$ и $-2i$ (`IntroHolomorphic.cube_roots`). **Провера**: $(-2i)^3 = -8i^3 = 8i$, а збир три корена је $0$, центар троугла.
+
+### Б. Бесконачно далека тачка
+Поставимо јединичну сферу $X^2 + Y^2 + Z^2 = 1$ у простор тако да је раван комплексних бројева сече по екватору. Спојимо тачку $z = x + iy$ те равни са северним полом $N = (0, 0, 1)$. Тачке те праве су $(tx, ty, 1 - t)$, а за $t = 0$ добија се $N$. За $t \ne 0$ услов $t^2\lvert z\rvert^2 + (1 - t)^2 = 1$ даје $t = \frac2{\lvert z\rvert^2 + 1}$. Дакле, права сече сферу у тачно још једној тачки $P(z) = (X, Y, Z)$ (`IntroHolomorphic.sphere_point`, `IntroHolomorphic.sphere_inverse`):
+
+$$\begin{gathered} X = \frac{2x}{\lvert z\rvert^2 + 1}, \qquad Y = \frac{2y}{\lvert z\rvert^2 + 1}, \qquad Z = \frac{\lvert z\rvert^2 - 1}{\lvert z\rvert^2 + 1} \\[10pt] z = \frac{X + iY}{1 - Z} \end{gathered}$$
+
+То је **стереографска пројекција**. Јединична кружница остаје на свом месту, њена унутрашњост иде на јужну половину сфере, а спољашњост на северну. Свака тачка сфере осим $N$ добија тачно један број. Кад $\lvert z\rvert$ расте преко сваке границе, у било ком правцу, $P(z)$ тежи ка $N$ (`IntroHolomorphic.far_is_north`). Равни, дакле, недостаје само једна тачка. Она се означава са $\infty$, а раван са том тачком је **Риманова сфера** $\hat{\mathbb{C}} = \mathbb{C} \cup \{\infty\}$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <path d="M 18.00 176.00 L 524.00 176.00" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="296.00" cy="176.00" r="84.00" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+  <path d="M 296.00 92.00 L 44.00 176.00" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="44.00" cy="176.00" r="4" fill="#e2e8f0"/>
+  <circle cx="245.60" cy="108.80" r="5" fill="#f472b6"/>
+  <path d="M 296.00 92.00 L 363.20 226.40" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="338.00" cy="176.00" r="4" fill="#e2e8f0"/>
+  <circle cx="363.20" cy="226.40" r="5" fill="#fbbf24"/>
+  <path d="M 296.00 92.00 L 464.00 176.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="464.00" cy="176.00" r="4" fill="#e2e8f0"/>
+  <circle cx="363.20" cy="125.60" r="5" fill="#a855f7"/>
+  <circle cx="380.00" cy="176.00" r="4" fill="#e2e8f0"/>
+  <circle cx="296.00" cy="176.00" r="3" fill="#94a3b8"/>
+  <circle cx="296.00" cy="92.00" r="5.5" fill="#e2e8f0"/>
+  <text x="296.0" y="79.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">N = ∞</text>
+  <text x="44.0" y="196.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">−3</text>
+  <text x="292.0" y="194.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">0</text>
+  <text x="334.0" y="196.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">½</text>
+  <text x="389.0" y="196.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">1</text>
+  <text x="464.0" y="196.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">2</text>
+  <text x="237.6" y="99.8" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">P(−3)</text>
+  <text x="373.2" y="120.6" fill="#a855f7" font-family="'Inter', sans-serif" font-size="13">P(2)</text>
+  <text x="373.2" y="238.4" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">P(½)</text>
+  <text x="524.0" y="167.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">реална оса</text>
+  <text x="24.0" y="226.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">координате (X, Z):</text>
+  <text x="24.0" y="247.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">P(−3) = (−3/5, 4/5)</text>
+  <text x="24.0" y="267.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">P(½) = (4/5, −3/5)</text>
+  <text x="24.0" y="287.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="13">P(2) = (4/5, 3/5)</text>
+  <text x="516.0" y="287.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">споља иде горе, изнутра доле</text>
+</svg>
+</div>
+
+Сфера и раван пресечене вертикалном равни кроз реалну осу. Израчунате тачке: $\frac12$ иде на јужну половину, $2$ и $-3$ на северну, $1$ остаје на месту, а што је број даљи, то је његова тачка ближа тачки $N$.
+
+**Теорема.** Стереографска пројекција преводи кружнице сфере у кружнице и праве равни. Подробније: раван $\alpha X + \beta Y + \gamma Z = \delta$ за коју је $\delta^2 < \alpha^2 + \beta^2 + \gamma^2$ сече сферу по кружници, а $P(z)$ лежи на тој кружници тачно онда када је
+
+$$(\gamma - \delta)\,(x^2 + y^2) + 2\alpha x + 2\beta y = \gamma + \delta$$
+
+За $\gamma \ne \delta$ то је кружница у равни. За $\gamma = \delta$ то је права, а тада раван пресека садржи $N$ (`IntroHolomorphic.circles_to_circles`). Свака кружница и свака права равни добија се на овај начин (`IntroHolomorphic.circles_from_circles`). Доказ је једна замена: ставите формуле за $X$, $Y$, $Z$ у једначину равни пресека и помножите са $\lvert z\rvert^2 + 1$. На Римановој сфери права, дакле, није ништа посебно: она је кружница кроз $\infty$.
+
+> 💡 **Решен пример**: за $z = 1 + 2i$ је $\lvert z\rvert^2 = 5$, па је $P(z) = \left(\frac13, \frac23, \frac23\right)$, а пут назад даје $\frac{1/3 + 2i/3}{1 - 2/3} = 1 + 2i$. Великој кружници $X = Z$ одговара $\lvert z\rvert^2 - 2x = 1$, а то је кружница $\lvert z - 1\rvert = \sqrt2$ (`IntroHolomorphic.sphere_example`). **Провера**: $\frac19 + \frac49 + \frac49 = 1$. Тачке $\pm i$ на екватору имају $X = Z = 0$, и заиста је $\lvert\pm i - 1\rvert = \sqrt2$.
+
+**Огледала сфере.** Три пресликавања равни постају кретања сфере (`IntroHolomorphic.inverse_half_turn`):
+
+$$P(\bar z) = (X, -Y, Z), \qquad P\left(\tfrac1{\bar z}\right) = (X, Y, -Z), \qquad P\left(\tfrac1z\right) = (X, -Y, -Z)$$
+
+Прво је огледало у вертикалној равни, друго је огледало у равни екватора. Пресликавање $z \mapsto \frac1z$ је њихов производ, полуобрт око осе кроз $1$ и $-1$. Оно размењује $0$ и $\infty$. Зато на сфери $\frac10 = \infty$ није забрањена радња, него полуобрт.
+
+---
+
+## 🔎 2. Комплексни извод
+### А. Једна гранична вредност, сви правци
+Нека је $f$ комплексна функција дефинисана у близини тачке $z$. Њен **комплексни извод** у $z$ је гранична вредност (`IntroHolomorphic.derivative_is_limit`)
+
+$$f'(z) = \lim_{h \to 0}\frac{f(z + h) - f(z)}{h}$$
+
+Формула је иста као у првом курсу анализе. Ново је $h$: то је комплексан број, па може да тежи ка $0$ из сваког правца и дуж сваке путање, а гранична вредност мора увек бити иста. Функција је **холоморфна** на отвореном скупу ако има комплексни извод у свакој његовој тачки. Ако је тај скуп цела раван, функција се зове **цела**.
+
+Правила за збир, производ, количник и сложену функцију доказују се као за реалне функције (`IntroHolomorphic.rules`). Зато су полиноми целе функције, количник полинома је холоморфан тамо где му именилац није нула, а важи и
+
+$$\begin{gathered} (z^n)' = nz^{n-1}, \qquad (e^z)' = e^z, \qquad (\sin z)' = \cos z, \qquad (\cos z)' = -\sin z \\[6pt] \cos z = \frac{e^{iz} + e^{-iz}}2, \qquad \sin z = \frac{e^{iz} - e^{-iz}}{2i} \end{gathered}$$
+
+Други ред каже шта су косинус и синус комплексног броја; за реално $z$ то је Ојлерова (Euler) формула (`IntroHolomorphic.elementary`).
+
+> ⚠️ **Честа забуна**: $\lvert\cos z\rvert \le 1$ важи само за реално $z$. На имагинарној оси је $\cos(iy) = \cosh y$, па је $\cos(10i) = 11013.23\dots$ (`IntroHolomorphic.cosine_unbounded`).
+
+**Огледало нема комплексни извод.** За $f(z) = \bar z$ количник је $\frac{\bar h}{h}$. Он је $1$ за реално $h$ и $-1$ за имагинарно $h$, па ни у једној тачки нема граничну вредност (`IntroHolomorphic.conj_nowhere`). А огледало је линеарно пресликавање равни, глатко колико пресликавање може да буде. Комплексни извод тражи више од глаткости.
+
+### Б. Ротација са скалирањем
+Шта је то више? Диференцијал функције $f$ у $z$ је линеарно пресликавање $L$ равни у њу саму. Комплексни извод постоји тачно онда када је $L$ множење комплексним бројем, $L(h) = f'(z)\,h$ (`IntroHolomorphic.derivative_is_differential`). Нека је $f'(z) = a + ib = \rho e^{i\theta}$. У реалним координатама то множење има матрицу (`IntroHolomorphic.turn_and_scale`)
+
+$$\begin{pmatrix} a & -b \\ b & a \end{pmatrix} = \rho\begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}, \qquad \det\begin{pmatrix} a & -b \\ b & a \end{pmatrix} = a^2 + b^2 = \lvert f'(z)\rvert^2$$
+
+Дакле, у близини тачке $z$ функција окреће мале фигуре за угао $\theta$, множи њихове дужине са $\rho$ и њихове површине са $\rho^2$, до на мале грешке. Смицање, огледало и стискање ([лекција](affine_maps_mirrors_shears.html), §1.А) никада немају матрицу овог облика, осим идентичког пресликавања и полуобрта, који су и сами ротације (`IntroHolomorphic.only_turns`).
+
+**Теорема (Коши (Cauchy), Риман (Riemann)).** Нека је функција $f = u + iv$ диференцијабилна у $z$ као пресликавање равни. Следећа три тврђења су еквивалентна (`IntroHolomorphic.cauchy_riemann`):
+
+* $f$ има комплексни извод у $z$;
+* $\dfrac{\partial f}{\partial y} = i\,\dfrac{\partial f}{\partial x}$ у $z$;
+* $\dfrac{\partial u}{\partial x} = \dfrac{\partial v}{\partial y}$ и $\dfrac{\partial u}{\partial y} = -\dfrac{\partial v}{\partial x}$ у $z$.
+
+Ако она важе, извод се може прочитати већ из прве колоне (`IntroHolomorphic.derivative_value`):
+
+$$f'(z) = \frac{\partial f}{\partial x} = \frac{\partial u}{\partial x} + i\,\frac{\partial v}{\partial x}$$
+
+*Доказ.* Колоне матрице пресликавања $L$ су $L(1) = \frac{\partial f}{\partial x}$ и $L(i) = \frac{\partial f}{\partial y}$. Ако је $L$ множење бројем $c$, онда је $L(i) = ci = i\,L(1)$. Обрнуто, ако је $L(i) = i\,L(1)$, онда је $L(h_1 + ih_2) = h_1L(1) + h_2L(i) = (h_1 + ih_2)\,L(1)$, а то је множење бројем $L(1)$. Треће тврђење је друго, написано за реални и за имагинарни део.
+
+> 💡 **Интуиција**: стрелица $i$ је стрелица $1$ заокренута за прав угао. Холоморфна функција то мора да поштује: слика вертикалног корака је слика хоризонталног корака, заокренута за прав угао.
+
+> 💡 **Решен пример**: функција $\lvert z\rvert^2 = x^2 + y^2$ има $u = x^2 + y^2$ и $v = 0$. Услови постају $2x = 0$ и $2y = 0$. Зато извод постоји само за $z = 0$, где је једнак $0$, и функција није холоморфна ни на једном отвореном скупу (`IntroHolomorphic.norm_sq`). **Провера**: у $0$ количник је $\frac{h\bar h}{h} = \bar h$, а то тежи ка $0$.
+
+> ⚠️ **Честа забуна**: две једнакости у једној тачки нису довољне ако $f$ у њој није диференцијабилна као пресликавање равни. Узмимо $f(z) = \frac{z^5}{\lvert z\rvert^4}$ и $f(0) = 0$. На обе осе је $f(z) = z$, па у $0$ једнакости важе. Али за $h = t(1 + i)$ количник је $\frac{(1 + i)^4}{\lvert1 + i\rvert^4} = -1$, а за реално $h$ је $1$ (`IntroHolomorphic.conditions_not_enough`). Ако су парцијални изводи непрекидни у близини тачке $z$, то не може да се деси ([лекција](differential_chain_rule_jacobian.html), §2.Б).
+
+### В. Траг: исти број као брзина
+Детерминанта матрице је фактор површине. И њен траг има значење, када се $f$ не чита као пресликавање, него као **поље брзина**: тачка $z$ се креће брзином $\dot z = f(z)$. Траг је дивергенција тог поља, релативна брзина којом расту мале површине ([лекција](differential_chain_rule_jacobian.html), §6.А; `IntroHolomorphic.trace_is_divergence`):
+
+$$\operatorname{div}f = \operatorname{tr}\begin{pmatrix} a & -b \\ b & a \end{pmatrix} = 2a = 2\operatorname{Re}f'(z)$$
+
+Кратка стрелица $\delta$ између два суседа у том току задовољава $\dot\delta = f'(z)\,\delta$, до на мале грешке. Њена дужина расте релативном брзином $\operatorname{Re}f'(z)$, а она се окреће брзином $\operatorname{Im}f'(z)$ (`IntroHolomorphic.rate_and_turning`). Зато један број $f'(z) = a + ib = \rho e^{i\theta}$ има два читања:
+
+| Код мале фигуре | $f$ као пресликавање | $f$ као брзина |
+| :--- | :--- | :--- |
+| правац | заокреће се за угао $\theta$ | окреће се брзином $b$ |
+| дужина | множи се са $\rho$ | расте релативном брзином $a$ |
+| површина | множи се детерминантом $\rho^2$ | расте релативном брзином $2a$, а то је траг |
+
+> 💡 **Решен пример**: нека је $\dot z = cz$ за $c = -\frac1{10} + i$. Решење $z(t) = e^{ct}z_0$ је спирала која се намотава ка $0$. После једног обрта, $t = 2\pi$, све дужине су помножене са $e^{-0.2\pi} = 0.5335$, а све површине са $e^{2\pi\operatorname{tr}} = e^{-0.4\pi} = 0.2846$ (`IntroHolomorphic.spiral`). **Провера**: $0.5335^2 = 0.2846$; површина се множи квадратом чиниоца дужине. Сва линеарна кретања равни, разврстана по трагу и детерминанти, налазе се у [лекцији](linear_systems_matrix_exponential.html), §3.Б.
+
+---
+
+## 📐 3. Углови се чувају
+### А. Конформна пресликавања
+Угао од вектора $p$ до вектора $q$ је аргумент количника $\frac qp$. Нека две криве пролазе кроз $z$ брзинама $p$ и $q$. По правилу за извод сложене функције њихове слике пролазе кроз $f(z)$ брзинама $f'(z)\,p$ и $f'(z)\,q$. Ако је $f'(z) \ne 0$, количник се није променио (`IntroHolomorphic.angle_kept`):
+
+$$\frac{f'(z)\,q}{f'(z)\,p} = \frac qp$$
+
+Дакле, слике се секу под истим углом, рачунатим у истом смеру. Пресликавање које то својство има у свакој тачки зове се **конформно**. То својство је толико јако да га намећу већ прави углови, до на огледало.
+
+**Теорема.** Нека је $f$ диференцијабилна у $z$ као пресликавање равни. Њен диференцијал преводи нормалне векторе у нормалне векторе тачно онда када $f$ или $\bar f$ има комплексни извод у $z$ (`IntroHolomorphic.conformal_iff`).
+
+*Доказ.* Нека је $p = L(1)$ и $q = L(i)$. Из $1 \perp i$ следи $p \perp q$. Из $1 + i \perp 1 - i$ следи $0 = \langle p + q,\ p - q\rangle = \lvert p\rvert^2 - \lvert q\rvert^2$. Дакле, $p$ и $q$ су нормални и једнако дуги, па остаје $q = ip$ или $q = -ip$. Прво је Коши–Риманов услов за $f$, а друго је исти услов за $\bar f$. У оба случаја $L$ очигледно чува праве углове.
+
+> 💡 **Интуиција**: мали квадрат има два пара нормалних правих, своје странице и своје дијагонале. Ако оба пара остану нормална, слика је опет квадрат: може да се окрене, увећа или преврне, али не и да се развуче у једном правцу.
+
+Претпоставка $f'(z) \ne 0$ је потребна. За $n \ge 2$ пресликавање $z \mapsto z^n$ има у координатном почетку извод $0$ и тамо сваки угао множи са $n$.
+
+### Б. Три слике мреже
+Холоморфна функција се најбоље види на мрежи квадрата. Слика се састоји од искривљених квадрата, а сви њихови углови су прави.
+
+**Квадрат броја.** Пресликавањем $w = z^2$ вертикална права $x = a \ne 0$ прелази у параболу отворену налево, а хоризонтална права $y = a \ne 0$ у параболу отворену надесно (`IntroHolomorphic.square_grid`). Кад напишемо $w = u + iv$, њихове једначине су
+
+$$u = a^2 - \frac{v^2}{4a^2}, \qquad u = \frac{v^2}{4a^2} - a^2$$
+
+Све те параболе имају исту жижу, тачку $0$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <path d="M 180.00 201.00 L 182.96 201.00 L 185.92 201.00 L 188.88 201.00 L 191.83 201.00 L 194.79 201.00 L 197.75 201.00 L 200.71 201.00 L 203.67 201.00 L 206.62 201.00 L 209.58 201.00 L 212.54 201.00 L 215.50 201.00 L 215.50 198.04 L 215.50 195.08 L 215.50 192.12 L 215.50 189.17 L 215.50 186.21 L 215.50 183.25 L 215.50 180.29 L 215.50 177.33 L 215.50 174.38 L 215.50 171.42 L 215.50 168.46 L 215.50 165.50 L 212.54 165.50 L 209.58 165.50 L 206.62 165.50 L 203.67 165.50 L 200.71 165.50 L 197.75 165.50 L 194.79 165.50 L 191.83 165.50 L 188.88 165.50 L 185.92 165.50 L 182.96 165.50 L 180.00 165.50 L 180.00 168.46 L 180.00 171.42 L 180.00 174.38 L 180.00 177.33 L 180.00 180.29 L 180.00 183.25 L 180.00 186.21 L 180.00 189.17 L 180.00 192.12 L 180.00 195.08 L 180.00 198.04 Z" fill="#fbbf24" fill-opacity="0.55" stroke="#fbbf24" stroke-width="1.6"/>
+  <path d="M 437.25 225.00 L 439.23 224.02 L 441.25 223.04 L 443.31 222.06 L 445.41 221.08 L 447.55 220.10 L 449.73 219.12 L 451.96 218.15 L 454.22 217.17 L 456.53 216.19 L 458.87 215.21 L 461.26 214.23 L 463.69 213.25 L 462.69 210.80 L 461.65 208.35 L 460.57 205.91 L 459.44 203.46 L 458.28 201.01 L 457.08 198.56 L 455.83 196.11 L 454.55 193.67 L 453.22 191.22 L 451.86 188.77 L 450.45 186.32 L 449.00 183.88 L 446.57 185.34 L 444.19 186.81 L 441.84 188.28 L 439.53 189.75 L 437.27 191.22 L 435.05 192.69 L 432.86 194.16 L 430.72 195.62 L 428.62 197.09 L 426.56 198.56 L 424.54 200.03 L 422.56 201.50 L 424.01 203.46 L 425.42 205.42 L 426.79 207.38 L 428.11 209.33 L 429.40 211.29 L 430.64 213.25 L 431.84 215.21 L 433.01 217.17 L 434.13 219.12 L 435.21 221.08 L 436.25 223.04 Z" fill="#fbbf24" fill-opacity="0.55" stroke="#fbbf24" stroke-width="1.6"/>
+  <path d="M 73.50 272.00 L 73.50 59.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 38.00 236.50 L 251.00 236.50" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 404.94 272.00 L 404.87 271.12 L 404.67 270.24 L 404.34 269.36 L 403.88 268.48 L 403.29 267.59 L 402.56 266.71 L 401.70 265.83 L 400.71 264.95 L 399.58 264.07 L 398.33 263.19 L 396.94 262.31 L 395.42 261.43 L 393.77 260.54 L 391.98 259.66 L 390.07 258.78 L 388.02 257.90 L 385.84 257.02 L 383.52 256.14 L 381.08 255.26 L 378.50 254.38 L 375.79 253.49 L 372.95 252.61 L 369.97 251.73 L 366.87 250.85 L 363.63 249.97 L 360.26 249.09 L 356.76 248.21 L 353.12 247.32 L 349.35 246.44 L 345.45 245.56 L 341.42 244.68 L 337.26 243.80 L 332.96 242.92 L 328.53 242.04 L 323.97 241.16 L 319.28 240.28 L 314.46 239.39 L 309.50 238.51 L 304.41 237.63 L 299.19 236.75" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 399.06 272.00 L 399.13 271.12 L 399.33 270.24 L 399.66 269.36 L 400.12 268.48 L 400.71 267.59 L 401.44 266.71 L 402.30 265.83 L 403.29 264.95 L 404.42 264.07 L 405.67 263.19 L 407.06 262.31 L 408.58 261.43 L 410.23 260.54 L 412.02 259.66 L 413.93 258.78 L 415.98 257.90 L 418.16 257.02 L 420.48 256.14 L 422.92 255.26 L 425.50 254.38 L 428.21 253.49 L 431.05 252.61 L 434.03 251.73 L 437.13 250.85 L 440.37 249.97 L 443.74 249.09 L 447.24 248.21 L 450.88 247.32 L 454.65 246.44 L 458.55 245.56 L 462.58 244.68 L 466.74 243.80 L 471.04 242.92 L 475.47 242.04 L 480.03 241.16 L 484.72 240.28 L 489.54 239.39 L 494.50 238.51 L 499.59 237.63 L 504.81 236.75" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 109.00 272.00 L 109.00 59.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 38.00 201.00 L 251.00 201.00" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 413.75 272.00 L 413.68 270.24 L 413.49 268.48 L 413.16 266.71 L 412.69 264.95 L 412.10 263.19 L 411.37 261.43 L 410.51 259.66 L 409.52 257.90 L 408.40 256.14 L 407.14 254.38 L 405.75 252.61 L 404.23 250.85 L 402.58 249.09 L 400.80 247.32 L 398.88 245.56 L 396.83 243.80 L 394.65 242.04 L 392.34 240.28 L 389.89 238.51 L 387.31 236.75 L 384.60 234.99 L 381.76 233.22 L 378.79 231.46 L 375.68 229.70 L 372.44 227.94 L 369.07 226.18 L 365.57 224.41 L 361.93 222.65 L 358.17 220.89 L 354.27 219.12 L 350.23 217.36 L 346.07 215.60 L 341.77 213.84 L 337.35 212.07 L 332.79 210.31 L 328.09 208.55 L 323.27 206.79 L 318.31 205.02 L 313.22 203.26 L 308.00 201.50" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 390.25 272.00 L 390.32 270.24 L 390.51 268.48 L 390.84 266.71 L 391.31 264.95 L 391.90 263.19 L 392.63 261.43 L 393.49 259.66 L 394.48 257.90 L 395.60 256.14 L 396.86 254.38 L 398.25 252.61 L 399.77 250.85 L 401.42 249.09 L 403.20 247.32 L 405.12 245.56 L 407.17 243.80 L 409.35 242.04 L 411.66 240.28 L 414.11 238.51 L 416.69 236.75 L 419.40 234.99 L 422.24 233.22 L 425.21 231.46 L 428.32 229.70 L 431.56 227.94 L 434.93 226.18 L 438.43 224.41 L 442.07 222.65 L 445.83 220.89 L 449.73 219.12 L 453.77 217.36 L 457.93 215.60 L 462.23 213.84 L 466.65 212.07 L 471.21 210.31 L 475.91 208.55 L 480.73 206.79 L 485.69 205.02 L 490.78 203.26 L 496.00 201.50" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 144.50 272.00 L 144.50 59.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 38.00 165.50 L 251.00 165.50" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 428.44 272.00 L 428.37 269.36 L 428.17 266.71 L 427.84 264.07 L 427.38 261.43 L 426.79 258.78 L 426.06 256.14 L 425.20 253.49 L 424.21 250.85 L 423.08 248.21 L 421.83 245.56 L 420.44 242.92 L 418.92 240.28 L 417.27 237.63 L 415.48 234.99 L 413.57 232.34 L 411.52 229.70 L 409.34 227.06 L 407.02 224.41 L 404.58 221.77 L 402.00 219.12 L 399.29 216.48 L 396.45 213.84 L 393.47 211.19 L 390.37 208.55 L 387.13 205.91 L 383.76 203.26 L 380.26 200.62 L 376.62 197.97 L 372.85 195.33 L 368.95 192.69 L 364.92 190.04 L 360.76 187.40 L 356.46 184.76 L 352.03 182.11 L 347.47 179.47 L 342.78 176.82 L 337.96 174.18 L 333.00 171.54 L 327.91 168.89 L 322.69 166.25" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 375.56 272.00 L 375.63 269.36 L 375.83 266.71 L 376.16 264.07 L 376.62 261.43 L 377.21 258.78 L 377.94 256.14 L 378.80 253.49 L 379.79 250.85 L 380.92 248.21 L 382.17 245.56 L 383.56 242.92 L 385.08 240.28 L 386.73 237.63 L 388.52 234.99 L 390.43 232.34 L 392.48 229.70 L 394.66 227.06 L 396.98 224.41 L 399.42 221.77 L 402.00 219.12 L 404.71 216.48 L 407.55 213.84 L 410.53 211.19 L 413.63 208.55 L 416.87 205.91 L 420.24 203.26 L 423.74 200.62 L 427.38 197.97 L 431.15 195.33 L 435.05 192.69 L 439.08 190.04 L 443.24 187.40 L 447.54 184.76 L 451.97 182.11 L 456.53 179.47 L 461.22 176.82 L 466.04 174.18 L 471.00 171.54 L 476.09 168.89 L 481.31 166.25" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 180.00 272.00 L 180.00 59.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 38.00 130.00 L 251.00 130.00" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 449.00 272.00 L 448.93 268.48 L 448.74 264.95 L 448.41 261.43 L 447.94 257.90 L 447.35 254.38 L 446.62 250.85 L 445.76 247.32 L 444.77 243.80 L 443.65 240.28 L 442.39 236.75 L 441.00 233.22 L 439.48 229.70 L 437.83 226.18 L 436.05 222.65 L 434.13 219.12 L 432.08 215.60 L 429.90 212.07 L 427.59 208.55 L 425.14 205.02 L 422.56 201.50 L 419.85 197.98 L 417.01 194.45 L 414.04 190.93 L 410.93 187.40 L 407.69 183.88 L 404.32 180.35 L 400.82 176.82 L 397.18 173.30 L 393.42 169.78 L 389.52 166.25 L 385.48 162.72 L 381.32 159.20 L 377.02 155.68 L 372.60 152.15 L 368.04 148.62 L 363.34 145.10 L 358.52 141.58 L 353.56 138.05 L 348.47 134.53 L 343.25 131.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 355.00 272.00 L 355.07 268.48 L 355.26 264.95 L 355.59 261.43 L 356.06 257.90 L 356.65 254.38 L 357.38 250.85 L 358.24 247.32 L 359.23 243.80 L 360.35 240.28 L 361.61 236.75 L 363.00 233.22 L 364.52 229.70 L 366.17 226.18 L 367.95 222.65 L 369.87 219.12 L 371.92 215.60 L 374.10 212.07 L 376.41 208.55 L 378.86 205.02 L 381.44 201.50 L 384.15 197.98 L 386.99 194.45 L 389.96 190.93 L 393.07 187.40 L 396.31 183.88 L 399.68 180.35 L 403.18 176.82 L 406.82 173.30 L 410.58 169.78 L 414.48 166.25 L 418.52 162.72 L 422.68 159.20 L 426.98 155.68 L 431.40 152.15 L 435.96 148.62 L 440.66 145.10 L 445.48 141.58 L 450.44 138.05 L 455.53 134.53 L 460.75 131.00" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 215.50 272.00 L 215.50 59.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 38.00 94.50 L 251.00 94.50" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 475.44 272.00 L 475.37 267.59 L 475.17 263.19 L 474.84 258.78 L 474.38 254.38 L 473.79 249.97 L 473.06 245.56 L 472.20 241.16 L 471.21 236.75 L 470.08 232.34 L 468.83 227.94 L 467.44 223.53 L 465.92 219.12 L 464.27 214.72 L 462.48 210.31 L 460.57 205.91 L 458.52 201.50 L 456.34 197.09 L 454.02 192.69 L 451.58 188.28 L 449.00 183.88 L 446.29 179.47 L 443.45 175.06 L 440.47 170.66 L 437.37 166.25 L 434.13 161.84 L 430.76 157.44 L 427.26 153.03 L 423.62 148.62 L 419.85 144.22 L 415.95 139.81 L 411.92 135.41 L 407.76 131.00 L 403.46 126.59 L 399.03 122.19 L 394.47 117.78 L 389.78 113.38 L 384.96 108.97 L 380.00 104.56 L 374.91 100.16 L 369.69 95.75" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 328.56 272.00 L 328.63 267.59 L 328.83 263.19 L 329.16 258.78 L 329.62 254.38 L 330.21 249.97 L 330.94 245.56 L 331.80 241.16 L 332.79 236.75 L 333.92 232.34 L 335.17 227.94 L 336.56 223.53 L 338.08 219.12 L 339.73 214.72 L 341.52 210.31 L 343.43 205.91 L 345.48 201.50 L 347.66 197.09 L 349.98 192.69 L 352.42 188.28 L 355.00 183.88 L 357.71 179.47 L 360.55 175.06 L 363.53 170.66 L 366.63 166.25 L 369.87 161.84 L 373.24 157.44 L 376.74 153.03 L 380.38 148.62 L 384.15 144.22 L 388.05 139.81 L 392.08 135.41 L 396.24 131.00 L 400.54 126.59 L 404.97 122.19 L 409.53 117.78 L 414.22 113.38 L 419.04 108.97 L 424.00 104.56 L 429.09 100.16 L 434.31 95.75" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 251.00 272.00 L 251.00 59.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 38.00 59.00 L 251.00 59.00" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 507.75 272.00 L 507.68 266.71 L 507.49 261.43 L 507.16 256.14 L 506.69 250.85 L 506.10 245.56 L 505.37 240.28 L 504.51 234.99 L 503.52 229.70 L 502.40 224.41 L 501.14 219.12 L 499.75 213.84 L 498.23 208.55 L 496.58 203.26 L 494.80 197.97 L 492.88 192.69 L 490.83 187.40 L 488.65 182.11 L 486.34 176.82 L 483.89 171.54 L 481.31 166.25 L 478.60 160.96 L 475.76 155.68 L 472.79 150.39 L 469.68 145.10 L 466.44 139.81 L 463.07 134.53 L 459.57 129.24 L 455.93 123.95 L 452.17 118.66 L 448.27 113.38 L 444.23 108.09 L 440.07 102.80 L 435.77 97.51 L 431.35 92.23 L 426.79 86.94 L 422.09 81.65 L 417.27 76.36 L 412.31 71.07 L 407.22 65.79 L 402.00 60.50" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 296.25 272.00 L 296.32 266.71 L 296.51 261.43 L 296.84 256.14 L 297.31 250.85 L 297.90 245.56 L 298.63 240.28 L 299.49 234.99 L 300.48 229.70 L 301.60 224.41 L 302.86 219.12 L 304.25 213.84 L 305.77 208.55 L 307.42 203.26 L 309.20 197.97 L 311.12 192.69 L 313.17 187.40 L 315.35 182.11 L 317.66 176.82 L 320.11 171.54 L 322.69 166.25 L 325.40 160.96 L 328.24 155.68 L 331.21 150.39 L 334.32 145.10 L 337.56 139.81 L 340.93 134.53 L 344.43 129.24 L 348.07 123.95 L 351.83 118.66 L 355.73 113.38 L 359.77 108.09 L 363.93 102.80 L 368.23 97.51 L 372.65 92.23 L 377.21 86.94 L 381.91 81.65 L 386.73 76.36 L 391.69 71.07 L 396.78 65.79 L 402.00 60.50" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 38.00 272.00 L 251.00 272.00" fill="none" stroke="#f472b6" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 38.00 272.00 L 38.00 59.00" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 402.00 272.00 L 507.75 272.00" fill="none" stroke="#f472b6" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 402.00 272.00 L 296.25 272.00" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="38.00" cy="272.00" r="3.6" fill="#e2e8f0"/>
+  <circle cx="402.00" cy="272.00" r="3.6" fill="#e2e8f0"/>
+  <text x="38.0" y="34.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">раван z</text>
+  <text x="402.0" y="34.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">раван w = z²</text>
+  <text x="34.0" y="290.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <text x="180.0" y="290.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">1</text>
+  <text x="29.0" y="134.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">i</text>
+  <text x="402.0" y="290.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">0</text>
+  <text x="496.0" y="290.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">2</text>
+  <text x="308.0" y="290.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">−2</text>
+  <text x="126.0" y="306.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">90° у 0</text>
+  <text x="402.0" y="306.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">180° у 0</text>
+  <path d="M 262.00 160.00 L 283.00 160.00" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 292.00 160.00 L 283.00 163.78 L 283.00 156.22 Z" fill="#e2e8f0"/>
+  <text x="277.0" y="150.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">z²</text>
+</svg>
+</div>
+
+Лево, мрежа квадрата у првом квадранту. Десно, њена слика при пресликавању $w = z^2$: две фамилије парабола са заједничком жижом $0$. Златни квадрат и његова слика показују ротацију и скалирање. Сви прави углови су сачувани осим онога у $0$, где је извод $0$: угао од $90^\circ$ између оса постаје $180^\circ$.
+
+**Експоненцијална функција.** Пресликавањем $w = e^z$ вертикалне праве прелазе у кружнице око $0$, а хоризонталне у полуправе из $0$ ([лекција](logarithm_inverse_exponential.html), §2.В).
+
+**Реципрочна вредност.** Пресликавањем $w = \frac1z$ права $x = a \ne 0$ прелази у кружницу кроз $0$ са центром $\frac1{2a}$, а права $y = a \ne 0$ у кружницу кроз $0$ са центром $-\frac i{2a}$. Недостаје само тачка $0$, јер је она слика тачке $\infty$ (`IntroHolomorphic.reciprocal_grid`).
+
+> 💡 **Решен пример**: праве $x = 1$ и $y = 1$ секу се у $1 + i$. Пресликавањем $\frac1z$ оне постају две кружнице полупречника $\frac12$, око $\frac12$ и око $-\frac i2$. Кружнице се секу у тачки $\frac1{1 + i} = \frac{1 - i}2$, где су њихови полупречници вектори $-\frac i2$ и $\frac12$: нормални, као што и морају бити (`IntroHolomorphic.reciprocal_example`). **Провера**: полупречник је нормалан на своју кружницу, па се кружнице секу под истим углом као њихови полупречници.
+
+### В. Инверзна функција
+**Теорема.** Нека је $f$ холоморфна у близини тачке $z$ и $f'(z) \ne 0$. Тада $f$ у близини тачке $z$ има инверзну функцију $g$ и важи (`IntroHolomorphic.inverse_derivative`)
+
+$$g'(f(z)) = \frac1{f'(z)}$$
+
+То је теорема о инверзној функцији ([лекција](implicit_function_lagrange_multipliers.html), §1.А), чија претпоставка овде гласи $\det = \lvert f'(z)\rvert^2 \ne 0$. Инверзно пресликавање ротације за $\theta$ са скалирањем $\rho$ је ротација за $-\theta$ са скалирањем $\frac1\rho$, па и инверзна функција има комплексни извод. Теорема тражи и непрекидан диференцијал; да је $f'$ увек непрекидна, доказује се у лекцији о Кошијевој формули.
+
+Инверзна функција експоненцијалне функције је логаритам. Његова главна вредност $\operatorname{Log}z = \ln\lvert z\rvert + i\operatorname{Arg}z$ је холоморфна на равни расеченој дуж негативне реалне полуосе, а исто важи и за квадратни корен $\sqrt z = e^{\frac12\operatorname{Log}z}$ (`IntroHolomorphic.log_derivative`):
+
+$$(\operatorname{Log}z)' = \frac1z, \qquad \left(\sqrt z\right)' = \frac1{2\sqrt z}$$
+
+---
+
+## 🌡️ 4. Хармонијске функције
+### А. Две половине
+**Лапласијан** реалне функције $u$ две променљиве је $\Delta u = \frac{\partial^2u}{\partial x^2} + \frac{\partial^2u}{\partial y^2}$ (`IntroHolomorphic.laplacian_xy`). Он пореди вредност функције $u$ у тачки са средњом вредношћу на малој кружници око ње ([лекција](differential_chain_rule_jacobian.html), §6.В). Функција класе $C^2$ за коју је $\Delta u = 0$ зове се **хармонијска**. То је температура која се више не мења: свака тачка је у просеку топла колико и њена околина.
+
+**Теорема.** Ако је $f = u + iv$ холоморфна на отвореном скупу, онда су на њему $u$ и $v$ хармонијске (`IntroHolomorphic.re_im_harmonic`). Читани као комплексни бројеви, њихови градијенти су (`IntroHolomorphic.gradients`)
+
+$$\nabla u = \overline{f'(z)}, \qquad \nabla v = i\,\nabla u, \qquad \lVert\nabla u\rVert = \lVert\nabla v\rVert = \lvert f'(z)\rvert$$
+
+*Доказ.* Коши–Риманови услови дају $\nabla u = \frac{\partial u}{\partial x} + i\frac{\partial u}{\partial y} = \frac{\partial u}{\partial x} - i\frac{\partial v}{\partial x} = \overline{f'}$ и $\nabla v = -\frac{\partial u}{\partial y} + i\frac{\partial u}{\partial x} = i\,\nabla u$. Диференцирајмо их још једном:
+
+$$\Delta u = \frac{\partial}{\partial x}\frac{\partial v}{\partial y} - \frac{\partial}{\partial y}\frac{\partial v}{\partial x} = 0$$
+
+јер се мешовити изводи функције $v$ поклапају. Овај корак користи непрекидне друге изводе; холоморфна функција их увек има, према лекцији о Кошијевој формули. За $v$ је рачун исти.
+
+Дакле, $\nabla v$ је $\nabla u$ заокренут за прав угао. Тамо где је $f'(z) \ne 0$ криве $u = \text{const}$ и $v = \text{const}$ секу се под правим углом. Функција $v$ зове се **хармонијски конјугована** функцији $u$.
+
+> 💡 **Решен пример**: нађимо функцију хармонијски конјуговану функцији $u = x^3 - 3xy^2$. Треба да буде $\frac{\partial v}{\partial y} = \frac{\partial u}{\partial x} = 3x^2 - 3y^2$, па је $v = 3x^2y - y^3 + c(x)$. Треба да буде и $\frac{\partial v}{\partial x} = -\frac{\partial u}{\partial y} = 6xy$, па је $c' = 0$. Функција је $f = u + iv = z^3$. На исти начин функцији $x^2 - y^2$ је конјугована $2xy$, а $f = z^2$ (`IntroHolomorphic.conjugate_examples`). **Провера**: $\Delta u = 6x - 6x = 0$. Параболоид $x^2 + y^2$ има лапласијан $4$, па ни на једном отвореном скупу није реални део холоморфне функције (`IntroHolomorphic.no_conjugate_paraboloid`).
+
+### Б. Када конјугована функција постоји
+Функција конјугована функцији $u$ је потенцијал заокренутог градијента, поља $(P, Q) = \left(-\frac{\partial u}{\partial y}, \frac{\partial u}{\partial x}\right)$. Провера за потенцијал ([лекција](line_surface_integrals_green_stokes.html), §2.Б) тражи да ротор тог поља буде нула, а тај ротор је број који познајемо:
+
+$$\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y} = \frac{\partial^2u}{\partial x^2} + \frac{\partial^2u}{\partial y^2} = \Delta u$$
+
+**Теорема.** На отвореном конвексном скупу свака хармонијска функција $u$ је реални део неке холоморфне функције $f$, и $f' = \frac{\partial u}{\partial x} - i\frac{\partial u}{\partial y}$ (`IntroHolomorphic.conjugate_exists`). На повезаном отвореном скупу две холоморфне функције са истим реалним делом разликују се за имагинарну константу (`IntroHolomorphic.conjugate_unique`).
+
+> 💡 **Интуиција**: нека је $\nabla u$ брзина течности у танком слоју. Тада је $v(B) - v(A)$ количина течности која у јединици времена пређе криву од $A$ до $B$, слева надесно. Ако између две такве криве ништа не настаје, $\Delta u = 0$, та количина је иста за обе: зависи само од крајева.
+
+**Рупа.** Реч *конвексан* је потребна. На равни без координатног почетка функција $u = \ln\lvert z\rvert$ је хармонијска. Њен заокренути градијент је поље $\frac{(-y,\ x)}{x^2 + y^2}$ са рупом ([лекција](line_surface_integrals_green_stokes.html), §2.В), а рад тог поља једном око $0$ је $2\pi$. Зато $\ln\lvert z\rvert$ нема конјуговану функцију на равни без координатног почетка (`IntroHolomorphic.log_no_conjugate`). На расеченој равни је има: то је угао $\operatorname{Arg}z$, а $f = \operatorname{Log}z$. У слици са течношћу у $0$ је извор који у јединици времена даје $2\pi$ јединица течности, и све оне прелазе сваку кружницу око њега.
+
+### В. Нове координате чувају хармонијске функције
+**Теорема.** Нека је $f$ холоморфна у близини тачке $z$, а $u$ класе $C^2$ у близини тачке $f(z)$. Тада је (`IntroHolomorphic.laplacian_conformal`)
+
+$$\Delta(u \circ f)(z) = \lvert f'(z)\rvert^2\,(\Delta u)(f(z))$$
+
+Посебно, $u \circ f$ је хармонијска ако је $u$ хармонијска (`IntroHolomorphic.harmonic_comp`).
+
+*Доказ.* Други извод функције $t \mapsto u(f(z + th))$ за $t = 0$ је други извод функције $u$ у правцу $f'(z)\,h$ плус први извод функције $u$ у правцу $f''(z)\,h^2$. Саберимо резултате за $h = 1$ и $h = i$. Последњи сабирци се потиру, јер је $1^2 + i^2 = 0$. Вектори $f'(z)$ и $f'(z)\,i$ су нормални и имају дужину $\lvert f'(z)\rvert$, па је збир првих сабирака $\lvert f'(z)\rvert^2\,\Delta u$.
+
+Питање о устаљеној температури у сложеној области може се зато холоморфном функцијом пренети у једноставну. Већ степени $z^n$ дају хармонијске функције $r^n\cos n\varphi$ и $r^n\sin n\varphi$ (`IntroHolomorphic.powers_polar`).
+
+> 💡 **Решен пример**: угао између два зида. У полуравни $\operatorname{Im}w > 0$ висина $\operatorname{Im}w$ је хармонијска функција која је на рубу нула. Пресликавање $w = z^2$ шаље први квадрант $x, y > 0$ на ту полураван, па је $\operatorname{Im}z^2 = 2xy$ хармонијска функција која је нула на оба зида. Дужина њеног градијента је $\lvert f'(z)\rvert = 2\lvert z\rvert$, а то у темену угла тежи ка $0$ (`IntroHolomorphic.corner`). **Провера**: $\nabla(2xy) = (2y, 2x)$ има дужину $2\sqrt{x^2 + y^2}$. Струја која тече дуж зидова близу темена скоро стане; зато се у ћошку скупља прашина.
+
+---
+
+## 🧭 5. Где књига ово користи
+
+| Из ове лекције | Где је књига користи |
+| :--- | :--- |
+| аргумент до на пуне обрте, §1.А | [§](logarithm_inverse_exponential.html), §2.В: листови логаритма; [§](residues_contours.html), §3.Г: рез који чини нове интеграле израчунљивим |
+| стереографска пројекција, §1.Б | [§](mapping_sphere_s2.html), §2.В: мапа глобуса; [§](reflections_spin_quantum_jumps.html), §3.А: стање спина као тачка сфере |
+| Риманова сфера, §1.Б | [§](projective_geometry.html), §6.А: комплексна пројективна права и њена Мебијусова пресликавања |
+| Коши–Риманови услови, §2.Б | [§](discrete_geometry.html), §5.А: слика положена на површ без смицања; [§](qm_spectrum_scattering.html), §2.Д: најнижи енергијски ниво у магнетном пољу |
+| пресликавање $z^2$, §3.Б | [§](force_fields_curvature_relativity.html), §1.Д: кретање опруге постаје кретање планете |
+| углови се чувају, §3.А | [§](discrete_geometry.html), §4.Б: холоморфно пресликавање израчунато помоћу кружница које се додирују |
+| хармонијске функције, §4.А | [§](dg_variations_willmore.html), §3.Б: скоро равна опна од сапунице |
+| $\Delta$ у новим координатама, §4.В | [§](dg_surfaces_curvature.html), §4.Е: кривина $K = -\frac{\Delta\log\lambda}{\lambda^2}$ конформне метрике |
+
+---
+
+## ✅ 6. Шта Lean проверава
+Свака теорема, сваки урађен пример и контрапример ове лекције, као и одговор на сваки задатак, доказани су у [`IntroHolomorphic.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroHolomorphic.lean). Две од тих теорема:
+
+```lean
+theorem cauchy_riemann {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f z) :
+    List.TFAE [DifferentiableAt ℂ f z,
+      dY f z = I * dX f z,
+      dX (fun w => (f w).re) z = dY (fun w => (f w).im) z ∧
+        dY (fun w => (f w).re) z = -dX (fun w => (f w).im) z]
+
+theorem laplacian_conformal {f : ℂ → ℂ} {z : ℂ} (hf : AnalyticAt ℂ f z)
+    {u : ℂ → ℝ} (hu : ContDiffAt ℝ 2 u (f z)) :
+    Δ (fun w => u (f w)) z = ‖deriv f z‖ ^ 2 * Δ u (f z)
+```
+
+`DifferentiableAt ℝ` је диференцијабилност пресликавања равни, `DifferentiableAt ℂ` постојање комплексног извода, а `dX`, `dY` су парцијални изводи. Из Mathlib-а су узете две чињенице једне касније лекције: холоморфна функција има изводе сваког реда, и у близини сваке тачке је збир свог Тејлоровог (Taylor) реда. Lean не проверава слике: правилни многоугао корена, речи о течности и прашини и исказ о малим фигурама „до на мале грешке“, чији је тачан облик теорема о локалном фактору запремине у [лекцији](differential_chain_rule_jacobian.html), §2.В.
+
+---
+
+## 📊 7. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Корени | $\sqrt[n]\rho\;e^{i(\psi + 2\pi k)/n}$ | темена правилног многоугла |
+| Риманова сфера | $z = \frac{X + iY}{1 - Z}$ | раван и једна тачка $\infty$ |
+| Кружнице | $(\gamma - \delta)\lvert z\rvert^2 + 2\alpha x + 2\beta y = \gamma + \delta$ | права је кружница кроз $\infty$ |
+| Комплексни извод | $f(z + h) - f(z) \approx f'(z)\,h$ | ротација за $\theta$ са скалирањем $\rho$ |
+| Коши и Риман | $\frac{\partial f}{\partial y} = i\,\frac{\partial f}{\partial x}$ | без смицања, без огледала |
+| Детерминанта и траг | $\lvert f'\rvert^2$ и $2\operatorname{Re}f'$ | фактор површине; његова брзина за ток |
+| Конформно | $\frac{f'q}{f'p} = \frac qp$ | углови се чувају где је $f' \ne 0$ |
+| Хармонијска | $\Delta u = \Delta v = 0$ | устаљена температура |
+| Конјугована | $\nabla v = i\,\nabla u$ | постоји на конвексном скупу |
+| Нове координате | $\Delta(u \circ f) = \lvert f'\rvert^2(\Delta u) \circ f$ | хармонијска остаје хармонијска |
+
+---
+
+## 🧪 8. Проверите разумевање
+* Решите $z^4 = -4$. — *Дужина је $4$, а угао $180^\circ$, па решења имају дужину $\sqrt2$ и углове $45^\circ$, $135^\circ$, $225^\circ$, $315^\circ$. То су $\pm1 \pm i$, са сва четири избора знакова (`IntroHolomorphic.ex_fourth_roots`).*
+* Која тачка сфере одговара броју $3 + 4i$? Који број одговара супротној тачки сфере? — *Овде је $\lvert z\rvert^2 = 25$, па је то тачка $\left(\frac{6}{26}, \frac{8}{26}, \frac{24}{26}\right) = \left(\frac3{13}, \frac4{13}, \frac{12}{13}\right)$. Супротној тачки $(-X, -Y, -Z)$ одговара $-\frac1{\bar z}$, за свако $z \ne 0$: то је производ три огледала. За $3 + 4i$ то је $-\frac{3 + 4i}{25}$ (`IntroHolomorphic.ex_opposite`).*
+* За које реалне $a$, $b$ је $(x^2 + ay^2) + bxy\,i$ цела функција? — *Први услов је $2x = bx$, па је $b = 2$. Други је $2ay = -by$, па је $a = -1$. Функција је тада $z^2$ (`IntroHolomorphic.ex_polynomial`).*
+* Где $e^z$ окреће мале фигуре за $90^\circ$ и удвостручује њихове дужине? — *Извод мора бити $e^z = 2i = 2e^{i\pi/2}$. Дакле, $z = \ln2 + i\left(\frac\pi2 + 2\pi k\right)$ за $k \in \mathbb{Z}$, по једна тачка у свакој траци висине $2\pi$ (`IntroHolomorphic.ex_exponential`).*
+* Холоморфна функција на повезаном отвореном скупу има све вредности на јединичној кружници. Каква може бити? — *Само константна. Пошто је $f\bar f = 1$, и функција $\bar f = \frac1f$ је холоморфна. Зато је $\frac{\partial f}{\partial y} = i\frac{\partial f}{\partial x}$, а такође и $\frac{\partial f}{\partial y} = -i\frac{\partial f}{\partial x}$, па је $f' = 0$ (`IntroHolomorphic.both_holomorphic`, `IntroHolomorphic.ex_unit_circle`). Крива може да иде по кружници; холоморфна слика области не може, осим ако је једна једина тачка.*
+* Руб велике плоче $y \ge 0$ држи се на температури $0$ за $x > 0$ и на $1$ за $x < 0$. Нађите једну устаљену температуру плоче и њену вредност у $1 + i\sqrt3$. — *Угао $\varphi = \operatorname{Im}\operatorname{Log}z$ је хармонијска функција, једнака $0$ на десној половини руба и $\pi$ на левој. Зато је $T = \frac\varphi\pi$ једно решење. У $1 + i\sqrt3$ угао је $60^\circ$, па је $T = \frac13$ (`IntroHolomorphic.ex_plate`). Лекција о конформним пресликавањима преноси ово решење на друге области.*
+
+> 🔷 **У Lean-у**: Mathlib зна да је комплексни извод диференцијал овог посебног облика ([`HasDerivAt.complexToReal_fderiv`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/RealDeriv.html#HasDerivAt.complexToReal_fderiv)), Коши–Риманове услове ([`differentiableAt_complex_iff_differentiableAt_real`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Conformal.html#differentiableAt_complex_iff_differentiableAt_real)), конформна пресликавања ([`conformalAt_iff_differentiableAt_or_differentiableAt_comp_conj`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Conformal.html#conformalAt_iff_differentiableAt_or_differentiableAt_comp_conj)) и хармонијске функције ([`InnerProductSpace.HarmonicAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Harmonic/Basic.html#InnerProductSpace.HarmonicAt)), које су на кругу реални делови холоморфних ([`InnerProductSpace.HarmonicOnNhd.exists_analyticOnNhd_ball_re_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Harmonic/Analytic.html#InnerProductSpace.HarmonicOnNhd.exists_analyticOnNhd_ball_re_eq)). Још није у Mathlib-у: да стереографска пројекција преводи кружнице у кружнице и праве, конјугована функција на конвексном скупу и лапласијан у конформним координатама; наша датотека доказује све троје. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Логаритам](logarithm_inverse_exponential.html) (инверзна функција функције $e^z$ са свим својим листовима) · [Резидууми и контурни интеграли](residues_contours.html) (интеграли холоморфних функција око њихових полова) · [Картографисање сфере](mapping_sphere_s2.html) (стереографска пројекција међу мапама Земље) · [Пројективна геометрија](projective_geometry.html) (Риманова сфера као пројективна права) · [Поенкареови модели](poincare_curves.html) (хиперболичка раван нацртана конформно) · [Површи и кривина](dg_surfaces_curvature.html) (конформне координате на површи).
+
+> 📚 **Извори**: Mateljević, *Kompleksne funkcije 1 & 2*, 2006 · Ahlfors, *Complex Analysis*, 1979 · Needham, *Visual Complex Analysis*, 1997
+</script>
+
+</body>
+</html>
