@@ -69,3 +69,4 @@ import SpaceLean.IntroIntegral
 import SpaceLean.IntroSeries
 import SpaceLean.IntroGamma
 import SpaceLean.IntroMetric
+import SpaceLean.IntroDifferential
