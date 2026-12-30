@@ -372,6 +372,118 @@ theorem resolvent_rotation {s : ℝ} (hs : 0 < s) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, hc, hsn, hns] <;> field_simp <;> ring
 
+/-! ## The resolvent of every matrix and of every bounded operator -/
+
+section Resolvent
+open NormedSpace
+
+/-- **The resolvent is the Laplace transform of the propagator**, in every complex Banach algebra: matrices, or the
+bounded operators on a Banach space. If `‖e^{ta}‖ ≤ M e^{ωt}` for `t ≥ 0` and `Re s > ω`, then `s` is not in the
+spectrum of `a`, the integral converges absolutely, and it is the inverse of `s - a`. -/
+theorem resolvent_banach {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] [CompleteSpace 𝔸]
+    (a : 𝔸) {M ω : ℝ} (hM : ∀ t : ℝ, 0 ≤ t → ‖exp ((t : ℂ) • a)‖ ≤ M * Real.exp (ω * t))
+    {s : ℂ} (hs : ω < s.re) :
+    s ∉ spectrum ℂ a ∧
+    IntegrableOn (fun t : ℝ => Complex.exp (-s * t) • exp ((t : ℂ) • a)) (Ioi 0) ∧
+    ∫ t in Ioi (0 : ℝ), Complex.exp (-s * t) • exp ((t : ℂ) • a) = resolvent a s := by
+  let +nondep : NormedAlgebra ℚ 𝔸 := .restrictScalars ℚ ℂ 𝔸
+  set F : ℝ → 𝔸 := fun t => Complex.exp (-s * t) • exp ((t : ℂ) • a) with hF
+  set c : 𝔸 := algebraMap ℂ 𝔸 s - a with hc
+  have hcont : Continuous F := by
+    have h1 : Continuous fun t : ℝ => exp ((t : ℂ) • a) := exp_continuous.comp (by fun_prop)
+    exact (by fun_prop : Continuous fun t : ℝ => Complex.exp (-s * t)).smul h1
+  have hM0 : 0 ≤ M := by
+    have := (norm_nonneg _).trans (hM 0 le_rfl)
+    simpa using this
+  have hbound : ∀ t : ℝ, 0 ≤ t → ‖F t‖ ≤ M * Real.exp (-(s.re - ω) * t) := by
+    intro t ht
+    have h1 : ‖Complex.exp (-s * t)‖ = Real.exp (-s.re * t) := by
+      rw [Complex.norm_exp]; simp
+    calc ‖F t‖ ≤ ‖Complex.exp (-s * t)‖ * ‖exp ((t : ℂ) • a)‖ := norm_smul_le _ _
+      _ ≤ Real.exp (-s.re * t) * (M * Real.exp (ω * t)) := by
+          rw [h1]; gcongr; exact hM t ht
+      _ = M * Real.exp (-(s.re - ω) * t) := by
+          rw [show -(s.re - ω) * t = -s.re * t + ω * t by ring, Real.exp_add]; ring
+  have hint : IntegrableOn F (Ioi 0) := by
+    have h1 : IntegrableOn (fun t : ℝ => M * Real.exp (-(s.re - ω) * t)) (Ioi 0) :=
+      (exp_neg_integrableOn_Ioi 0 (by linarith : 0 < s.re - ω)).const_mul M
+    refine h1.mono' hcont.aestronglyMeasurable.restrict ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    exact hbound t (le_of_lt ht)
+  have hderiv : ∀ t : ℝ, HasDerivAt F (-(c * F t)) t := by
+    intro t
+    have h1 : HasDerivAt (fun t : ℝ => exp ((t : ℂ) • a)) (a * exp ((t : ℂ) • a)) t := by
+      have h5 := (hasDerivAt_exp_smul_const' (𝕂 := ℂ) a (t : ℂ)).scomp t
+        Complex.ofRealCLM.hasDerivAt
+      simpa [Function.comp_def] using h5
+    have h2 : HasDerivAt (fun t : ℝ => Complex.exp (-s * t)) (-s * Complex.exp (-s * t)) t := by
+      have h3 : HasDerivAt (fun z : ℂ => Complex.exp (-s * z)) (Complex.exp (-s * t) * (-s)) (t : ℂ) := by
+        simpa using ((hasDerivAt_id (t : ℂ)).const_mul (-s)).cexp
+      have := h3.comp_ofReal
+      rwa [mul_comm] at this
+    have h4 := h2.smul h1
+    convert h4 using 1
+    simp only [hF, hc, sub_mul, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul,
+      mul_smul_comm]
+    module
+  have hlim : Tendsto F atTop (𝓝 0) := by
+    have h1 : Tendsto (fun t : ℝ => M * Real.exp (-(s.re - ω) * t)) atTop (𝓝 0) := by
+      have h2 : Tendsto (fun t : ℝ => (s.re - ω) * t) atTop atTop :=
+        tendsto_id.const_mul_atTop (by linarith)
+      have h3 := (Real.tendsto_exp_neg_atTop_nhds_zero.comp h2).const_mul M
+      rw [mul_zero] at h3
+      refine h3.congr fun t => ?_
+      rw [Function.comp_apply, neg_mul]
+    refine squeeze_zero_norm' ?_ h1
+    filter_upwards [eventually_ge_atTop 0] with t ht using hbound t ht
+  have hF0 : F 0 = 1 := by simp [hF]
+  have hmain : c * ∫ t in Ioi (0 : ℝ), F t = 1 := by
+    have h1 := integral_Ioi_of_hasDerivAt_of_tendsto' (fun t _ => hderiv t)
+      ((hint.const_mul c).neg) hlim
+    rw [hF0, integral_neg, integral_const_mul_of_integrable hint] at h1
+    simpa using h1
+  have hmain' : (∫ t in Ioi (0 : ℝ), F t) * c = 1 := by
+    have hcomm : ∀ t, c * F t = F t * c := by
+      intro t
+      have h1 : Commute c (exp ((t : ℂ) • a)) :=
+        ((Commute.sub_left (Algebra.commutes s a) (Commute.refl a)).smul_right _).exp_right
+      rw [hF]
+      simp only [mul_smul_comm, smul_mul_assoc]
+      rw [h1.eq]
+    rw [← integral_mul_const_of_integrable hint, ← hmain,
+      ← integral_const_mul_of_integrable hint]
+    exact integral_congr_ae (Eventually.of_forall fun t => (hcomm t).symm)
+  let u : 𝔸ˣ := ⟨c, ∫ t in Ioi (0 : ℝ), F t, hmain, hmain'⟩
+  have hu : IsUnit c := ⟨u, rfl⟩
+  refine ⟨fun h => (spectrum.mem_iff.mp h) hu, hint, ?_⟩
+  rw [resolvent, show algebraMap ℂ 𝔸 s - a = (u : 𝔸) from rfl, Ring.inverse_unit]
+  rfl
+
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+open scoped Matrix.Norms.Operator in
+/-- **The resolvent of a matrix, entry by entry.** For every complex square
+matrix `A` and every `s` to the right of all its eigenvalues the transforms of
+the entries of `e^{tA}` are the entries of `(s - A)⁻¹`. -/
+theorem resolvent_matrix (A : Matrix n n ℂ) {s : ℂ}
+    (hs : ∀ l ∈ spectrum ℂ A, l.re < s.re) (i j : n) :
+    IntegrableOn (fun t : ℝ =>
+      Complex.exp (-s * t) * exp ((t : ℂ) • A) i j) (Ioi 0) ∧
+    ∫ t in Ioi (0 : ℝ), Complex.exp (-s * t) * exp ((t : ℂ) • A) i j =
+      (s • (1 : Matrix n n ℂ) - A)⁻¹ i j := by
+  obtain ⟨ω, hω, h⟩ := MatrixExp.exists_rate A hs
+  obtain ⟨M, -, hM⟩ := MatrixExp.growth_bound A h
+  obtain ⟨-, hi, he⟩ := resolvent_banach A hM hω
+  let e : Matrix n n ℂ →L[ℂ] ℂ :=
+    LinearMap.toContinuousLinearMap (Matrix.entryLinearMap ℂ ℂ i j)
+  refine ⟨e.integrable_comp hi, ?_⟩
+  have h1 := e.integral_comp_comm hi
+  rw [he, resolvent, ← Matrix.nonsing_inv_eq_ringInverse] at h1
+  rw [← Algebra.algebraMap_eq_smul_one]
+  exact h1
+
+end Resolvent
+
 /-! ## The worked examples of the lesson, checked without the transform -/
 
 /-- A first-order equation `y' + a y = b`, `y(0) = y₀`: the solution in closed form. -/

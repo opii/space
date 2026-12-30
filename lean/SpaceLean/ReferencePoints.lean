@@ -69,7 +69,7 @@ Mathlib has no absolute plane, no curvature of a metric and no parallel transpor
 | `normal-modes` · A pair of forms has a basis of normal modes | `normal_modes_small_oscillations` | Lean | `RP_normal_modes` |
 | `lyapunov-fence` · A function that does not grow along the flow fences the equilibrium | `lyapunov_stability` | Lean | `RP_lyapunov_fence` |
 | `plancherel` · The Fourier transform is unitary and turns the derivative into a multiplication | `fourier_series_transform` | Lean | `RP_plancherel` |
-| `resolvent-laplace` · The resolvent is the Laplace transform of the propagator | `laplace_z_transforms` | Lean, formula | `RP_resolvent_laplace` |
+| `resolvent-laplace` · The resolvent is the Laplace transform of the propagator | `laplace_z_transforms` | Lean | `RP_resolvent_laplace` |
 | `winding-integral` · The integral of dz/z counts windings | `logarithm_inverse_exponential` | Lean | `RP_winding_integral` |
 | `moving-projection` · Two nearby mirrors of a moving projection | `qm_math_toolbox` | Lean | `RP_moving_projection` |
 | `euler-lagrange` · Stationary action is the Euler–Lagrange equation | `qm_math_toolbox` | Lean, formula | `RP_euler_lagrange` |
@@ -893,11 +893,38 @@ theorem RP_plancherel_euclidean (d : ℕ) :
 
 /-! ## `resolvent-laplace` · The resolvent is the Laplace transform of the propagator -/
 
-/-- **Reference Point `resolvent-laplace`** (Lean, formula). Two cases of
-`∫₀^∞ e^{-st} e^{tA} dt = (s - A)⁻¹`: a real number `a < s`, and the rotation `J = !![0, -1; 1, 0]`
-with `s > 0`, where the transforms of the entries of `e^{tJ}` form the inverse of `s - J`. The
-statement for a general matrix or operator is cited on the page. -/
-theorem RP_resolvent_laplace :
+/-- **Reference Point `resolvent-laplace`** (Lean). Let `a` be an element of a complex Banach algebra, a
+square matrix or a bounded operator on a Banach space, with `‖e^{ta}‖ ≤ M e^{ωt}` for `t ≥ 0`, and let
+`Re s > ω`. Then `s` is not in the spectrum of `a`, the integral converges absolutely, and
+`∫₀^∞ e^{-st} e^{ta} dt = (s - a)⁻¹` (`resolvent a s` in Mathlib). -/
+theorem RP_resolvent_laplace {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸]
+    [CompleteSpace 𝔸] (a : 𝔸) {M ω : ℝ}
+    (hM : ∀ t : ℝ, 0 ≤ t →
+      ‖NormedSpace.exp ((t : ℂ) • a)‖ ≤ M * Real.exp (ω * t))
+    {s : ℂ} (hs : ω < s.re) :
+    s ∉ spectrum ℂ a ∧
+    MeasureTheory.IntegrableOn (fun t : ℝ =>
+      Complex.exp (-s * t) • NormedSpace.exp ((t : ℂ) • a)) (Set.Ioi 0) ∧
+    ∫ t in Set.Ioi (0 : ℝ), Complex.exp (-s * t) • NormedSpace.exp ((t : ℂ) • a) =
+      resolvent a s :=
+  Transforms.resolvent_banach a hM hs
+
+open scoped Matrix.Norms.Operator in
+/-- **For a matrix every `ω` larger than the real parts of the eigenvalues will do**, and to the right of all
+eigenvalues the transforms of the entries of `e^{tA}` are the entries of `(s - A)⁻¹`. -/
+theorem RP_resolvent_laplace_matrix {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℂ) :
+    (∀ ω : ℝ, (∀ l ∈ spectrum ℂ A, l.re < ω) → ∃ M : ℝ, 0 < M ∧ ∀ t : ℝ, 0 ≤ t →
+      ‖NormedSpace.exp ((t : ℂ) • A)‖ ≤ M * Real.exp (ω * t)) ∧
+    ∀ s : ℂ, (∀ l ∈ spectrum ℂ A, l.re < s.re) → ∀ i j : n,
+      ∫ t in Set.Ioi (0 : ℝ),
+        Complex.exp (-s * t) * NormedSpace.exp ((t : ℂ) • A) i j =
+      (s • (1 : Matrix n n ℂ) - A)⁻¹ i j :=
+  ⟨fun _ h => MatrixExp.growth_bound A h, fun _ h i j => (Transforms.resolvent_matrix A h i j).2⟩
+
+/-- **Two cases in the open**: a real number `a < s`, and the rotation `J = !![0, -1; 1, 0]` with `s > 0`,
+where the transforms of the entries of `e^{tJ}` come from the table and form the inverse of `s - J`. -/
+theorem RP_resolvent_laplace_cases :
     (∀ (a s : ℝ), a < s → Transforms.laplace (fun t => Real.exp (a * t)) s = (s - a)⁻¹) ∧
     (∀ s : ℝ, 0 < s →
       (s • (1 : Matrix (Fin 2) (Fin 2) ℝ) - !![0, -1; 1, 0]) *

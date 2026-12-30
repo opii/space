@@ -781,7 +781,7 @@ The table lists all thirty-two. The tool `tools/refpoints.py` computes it from t
 | ⚓ [RP · A pair of forms has a basis of normal modes](normal_modes_small_oscillations.html#rp-normal-modes) | `RP_normal_modes`, `RP_normal_modes_solution` | Lean | [`NormalModes.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/NormalModes.lean): `pair_of_forms`, `mode_solves` |
 | ⚓ [RP · A function that does not grow along the flow fences the equilibrium](lyapunov_stability.html#rp-lyapunov-fence) | `RP_lyapunov_fence`, `RP_lyapunov_fence_energy` | Lean | [`Stability.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Stability.lean): `lyapunov_delta`, `lyapunov_decay`, `energy_derivative` |
 | ⚓ [RP · The Fourier transform is unitary and turns the derivative into a multiplication](fourier_series_transform.html#rp-plancherel) | `RP_plancherel`, `RP_plancherel_euclidean` | Lean | [`Fourier.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Fourier.lean): `plancherel_reference`, `plancherel_euclidean` |
-| ⚓ [RP · The resolvent is the Laplace transform of the propagator](laplace_z_transforms.html#rp-resolvent-laplace) | `RP_resolvent_laplace` | Lean, formula | [`Transforms.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Transforms.lean): `resolvent_scalar`, `resolvent_rotation` |
+| ⚓ [RP · The resolvent is the Laplace transform of the propagator](laplace_z_transforms.html#rp-resolvent-laplace) | `RP_resolvent_laplace`, `RP_resolvent_laplace_matrix`, `RP_resolvent_laplace_cases` | Lean | [`Transforms.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Transforms.lean): `resolvent_banach`, `resolvent_matrix`, `resolvent_scalar`, `resolvent_rotation`; [`MatrixExp.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/MatrixExp.lean): `growth_bound` |
 | ⚓ [RP · The integral of dz/z counts windings](logarithm_inverse_exponential.html#rp-winding-integral) | `RP_winding_integral`, `RP_winding_integral_circle`, `RP_winding_integral_values` | Lean | [`Logarithm.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Logarithm.lean): `lift_log`, `winding_integer`, `winding_circle`, `circle_inside`, `circle_outside`, `all_logarithms` |
 | ⚓ [RP · Two nearby mirrors of a moving projection](qm_math_toolbox.html#rp-moving-projection) | `RP_moving_projection` | Lean | [`HyperbolicQuantum.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/HyperbolicQuantum.lean): `deriv_projection`, `proj_deriv_offdiag`, `kato_generator`, `kato_intertwine` |
 | ⚓ [RP · Stationary action is the Euler–Lagrange equation](qm_math_toolbox.html#rp-euler-lagrange) | `RP_euler_lagrange` | Lean, formula | [`Lagrange.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Lagrange.lean): `first_variation`, `stationary_of_newton` |
@@ -1624,7 +1624,7 @@ theorem definite_pair (a b c p q r : ℝ) (ha : 0 < a)
 
 ### AB. The Exponential of a Matrix: One Solution, Three Geometries, Liouville's Formula ([lesson](linear_systems_matrix_exponential.html))
 
-[Lesson](linear_systems_matrix_exponential.html) solves the linear system $y' = Ay$. Its algebra is in [`MatrixExp.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/MatrixExp.lean). Mathlib has the exponential of a Banach algebra and its derivative ([`hasDerivAt_exp_smul_const'`]($\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$, $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ and $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$L)); the file adds the uniqueness, the closed formulas that follow from it, and the determinant, which Mathlib does not have.
+[Lesson](linear_systems_matrix_exponential.html) solves the linear system $y' = Ay$. Its algebra is in [`MatrixExp.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/MatrixExp.lean). Mathlib has the exponential of a Banach algebra and its derivative ([`hasDerivAt_exp_smul_const'`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Exponential.html#hasDerivAt_exp_smul_const')); the file adds the uniqueness, the closed formulas that follow from it, and the determinant, which Mathlib does not have.
 
 $$\begin{gathered} Y' = AY, \quad Y(0) = \mathbf 1 \ \Longrightarrow\ Y(t) = e^{tA}; \qquad \det e^{A} = e^{\operatorname{tr}A} \\[4pt] A^2 = -K\,\mathbf 1 \ \Longrightarrow\ e^{tA} = c_K(t)\,\mathbf 1 + s_K(t)\,A, \qquad s_K'' + K\,s_K = 0, \quad c_K = s_K' \end{gathered}$$
 
@@ -1643,6 +1643,11 @@ theorem liouville_linear {l : Type*} [DecidableEq l] [Fintype l]
     (S : Matrix (l ⊕ l) (l ⊕ l) ℝ) (hS : Sᵀ = S) (t : ℝ) :
     (exp (t • (Matrix.J l ℝ * S))).det = 1
 
+theorem growth_bound [FiniteDimensional ℂ 𝔸] (a : 𝔸) {ω : ℝ}
+    (h : ∀ l ∈ spectrum ℂ a, l.re < ω) :
+    ∃ M : ℝ, 0 < M ∧ ∀ t : ℝ, 0 ≤ t →
+      ‖exp ((t : ℂ) • a)‖ ≤ M * Real.exp (ω * t)
+
 theorem jacobi_entry (t : ℝ) :
     (exp (t • !![(0:ℝ), 1; -1, 0]) 0 1 = Real.sin t ∧
       deriv (deriv Real.sin) t + Real.sin t = 0) ∧
@@ -1652,9 +1657,9 @@ theorem jacobi_entry (t : ℝ) :
       deriv (deriv Real.sinh) t - Real.sinh t = 0)
 ```
 
-`exp_unique` is the uniqueness of [RP](linear_systems_matrix_exponential.html#rp-exponential-solution) in any real Banach algebra `𝔸`; every closed formula of the file is proved from it, by checking that the right-hand side solves the equation. `exp_of_sq` gives at once the rotation, the shear and the boost (`exp_rotation`, `exp_shear`, `exp_boost`), Euler's formula (`euler`) and the unit quaternions (`quaternion_exp`). `det_exp` is Liouville's formula for every real square matrix, proved from the derivative of a determinant (`hasDerivAt_det`). The file imports seven others, and its bridges say that things computed on different pages are one exponential: the Jacobi fields of [lesson](ehg_exponential_map_curvatures.html) (`jacobi_entry`), the transport along a parallel of [lesson](mirrors_transport_lie_riemann.html) (`latitude_exp`), the groups of [lesson](thurston_geometries.html) (`exp_Lz`, `heis_exp`, `cat_map_exp`), the boost of [lesson](hyperbolic_reflections_born_oppenheimer.html) (`exp_boostX`), the linear Hamiltonian flows of [lesson](hamiltonian_quantum_transition.html) (`liouville_linear`) and the exceptional point of [lesson](reflections_spin_quantum_jumps.html) (`exceptional_point`).
+`exp_unique` is the uniqueness of [RP](linear_systems_matrix_exponential.html#rp-exponential-solution) in any real Banach algebra `𝔸`; every closed formula of the file is proved from it, by checking that the right-hand side solves the equation. `exp_of_sq` gives at once the rotation, the shear and the boost (`exp_rotation`, `exp_shear`, `exp_boost`), Euler's formula (`euler`) and the unit quaternions (`quaternion_exp`). `det_exp` is Liouville's formula for every real square matrix, proved from the derivative of a determinant (`hasDerivAt_det`). `growth_bound` reads the growth from the spectrum: every eigenvalue of $e^{A}$ is $e^{\lambda}$ with an eigenvalue $\lambda$ of $A$ (`spectrum_exp`), and Gelfand's formula does the rest; so $e^{tA} \to 0$ exactly when all eigenvalues have negative real parts (`tendsto_zero_iff`). The file imports seven others, and its bridges say that things computed on different pages are one exponential: the Jacobi fields of [lesson](ehg_exponential_map_curvatures.html) (`jacobi_entry`), the transport along a parallel of [lesson](mirrors_transport_lie_riemann.html) (`latitude_exp`), the groups of [lesson](thurston_geometries.html) (`exp_Lz`, `heis_exp`, `cat_map_exp`), the boost of [lesson](hyperbolic_reflections_born_oppenheimer.html) (`exp_boostX`), the linear Hamiltonian flows of [lesson](hamiltonian_quantum_transition.html) (`liouville_linear`) and the exceptional point of [lesson](reflections_spin_quantum_jumps.html) (`exceptional_point`).
 
-> 💡 **Worked example**: for the matrices $\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$, $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ and $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ the corner entry of $e^{tA}$ is $\sin t$, $t$ and $\sinh t$ (`jacobi_entry`). Sanity check: the determinants are $\cos^2t + \sin^2t$, $1$ and $\cosh^2t - \sinh^2t$, all equal to $1$ (`det_planar`), as `det_exp` demands for the trace zero. Lean does not prove here Duhamel's formula in general, Hermite's interpolation for a matrix of any order, nor the criterion of stability.
+> 💡 **Worked example**: for the matrices $\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$, $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ and $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ the corner entry of $e^{tA}$ is $\sin t$, $t$ and $\sinh t$ (`jacobi_entry`). Sanity check: the determinants are $\cos^2t + \sin^2t$, $1$ and $\cosh^2t - \sinh^2t$, all equal to $1$ (`det_planar`), as `det_exp` demands for the trace zero. Lean does not prove here Duhamel's formula in general, nor Hermite's interpolation for a matrix of any order.
 
 ### AC. The Logarithm: an Area, Sheets, Windings, Matrices ([lesson](logarithm_inverse_exponential.html))
 
@@ -1870,7 +1875,7 @@ The bridges: `Lorentz.boost_eq_exp` uses `MatrixExp.exp_boost`, `Lorentz.boost_e
 
 ### AJ. Stability: Lyapunov's Fence, His Equation, the Pendulum ([lesson](lyapunov_stability.html))
 
-[Lesson](lyapunov_stability.html) asks what happens to the solutions that start near an equilibrium. Its file is [`Stability.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Stability.lean). It defines stability for a flow on a normed space, proves the direct method with an explicit $\delta$ and the decay at a rate, Lyapunov's equation in every dimension, and decides the centre, the node, the saddle and the shear from the definitions.
+[Lesson](lyapunov_stability.html) asks what happens to the solutions that start near an equilibrium. Its file is [`Stability.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Stability.lean). It defines stability for a flow on a normed space, proves the direct method with an explicit $\delta$ and the decay at a rate, Lyapunov's equation in every dimension and the test of a linear system by its eigenvalues, and decides the centre, the node, the saddle and the shear from the definitions.
 
 $$\delta = \varepsilon\sqrt{\frac\alpha\beta}, \qquad A^{\mathsf T}P + PA = -Q, \qquad \dot E = -\,b\,\omega^2$$
 
@@ -1885,6 +1890,10 @@ theorem lyapunov_derivative (A P Q : Matrix n n ℝ) (hPQ : Aᵀ * P + P * A = -
     (y : ℝ → n → ℝ) (t : ℝ) (hy : HasDerivAt y (A *ᵥ y t) t) :
     HasDerivAt (fun u => y u ⬝ᵥ P *ᵥ y u) (-(y t ⬝ᵥ Q *ᵥ y t)) t
 
+theorem asymptoticallyStable_of_eigenvalues (A : Matrix n n ℝ)
+    (h : ∀ l ∈ spectrum ℂ (A.map ((↑) : ℝ → ℂ)), l.re < 0) :
+    IsAsymptoticallyStable fun t (x : n → ℝ) => exp (t • A) *ᵥ x
+
 theorem pendulum_energy (k b : ℝ) (θ ω : ℝ → ℝ) (t : ℝ)
     (hθ : HasDerivAt θ (ω t) t)
     (hω : HasDerivAt ω (-(k * Real.sin (θ t)) - b * ω t) t) :
@@ -1892,7 +1901,7 @@ theorem pendulum_energy (k b : ℝ) (θ ω : ℝ → ℝ) (t : ℝ)
       (-b * ω t ^ 2) t
 ```
 
-The bridges: `Stability.centre_stable` uses `MatrixExp.exp_rotation`, `Stability.saddle_unstable` uses `MatrixExp.exp_boost`, `Stability.shear_unstable` uses `MatrixExp.free_particle`, `Stability.hamiltonian_not_contracting` uses `MatrixExp.det_exp` with `Hamilton.hamiltonian_trace_zero`, and `Stability.jacobi_hyperbolic_exponent` reads the exponent $1$ off `jacobi_hyperbolic` of `Comparison.lean`. [`RP_lyapunov_fence`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) is `Stability.lyapunov_delta` with `Stability.lyapunov_decay`.
+The bridges: `Stability.asymptoticallyStable_of_eigenvalues` and its companion `Stability.unstable_of_eigenvalue` use `MatrixExp.growth_bound` and `MatrixExp.exp_mulVec_eigen`, `Stability.centre_stable` uses `MatrixExp.exp_rotation`, `Stability.saddle_unstable` uses `MatrixExp.exp_boost`, `Stability.shear_unstable` uses `MatrixExp.free_particle`, `Stability.hamiltonian_not_contracting` uses `MatrixExp.det_exp` with `Hamilton.hamiltonian_trace_zero`, and `Stability.jacobi_hyperbolic_exponent` reads the exponent $1$ off `jacobi_hyperbolic` of `Comparison.lean`. [`RP_lyapunov_fence`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) is `Stability.lyapunov_delta` with `Stability.lyapunov_decay`.
 
 > 💡 **Worked example**: for $A = \begin{pmatrix} -1 & 10 \\ 0 & -2 \end{pmatrix}$ and $Q = \mathbf 1$ the solution is $P = \begin{pmatrix} \frac12 & \frac53 \\ \frac53 & \frac{103}{12} \end{pmatrix}$ (`Stability.lyapunov_grows_first`), positive definite between $\frac16$ and $9$ (`Stability.grows_first_positive`). Sanity check: $\det P = \frac{103}{24} - \frac{25}{9} = \frac{109}{72} > 0$. Lyapunov's theorem for a general positive definite function, the theorem on the first approximation and LaSalle's principle are not in Lean.
 
@@ -1913,7 +1922,7 @@ theorem resolvent_scalar (a : ℝ) {s : ℝ} (hs : a < s) :
     laplace (fun t => Real.exp (a * t)) s = (s - a)⁻¹
 ```
 
-Bridges: `Transforms.resolvent_rotation` uses `MatrixExp.exp_rotation`, `Transforms.scalar_flow_stable` lands in `Stability.IsAsymptoticallyStable`, and `Transforms.fib_binet` restates Mathlib's formula of Binet. Proved only in special cases: the rule of convolution (two exponentials) and the resolvent (a number and a rotation); Lerch's theorem and Bromwich's integral are not formalized, and Mathlib has neither transform.
+Bridges: `Transforms.resolvent_rotation` uses `MatrixExp.exp_rotation`, `Transforms.scalar_flow_stable` lands in `Stability.IsAsymptoticallyStable`, and `Transforms.fib_binet` restates Mathlib's formula of Binet. `Transforms.resolvent_banach` is [RP](laplace_z_transforms.html#rp-resolvent-laplace) for every matrix and every bounded operator, with a complex $s$. Proved only in a special case: the rule of convolution (two exponentials); Lerch's theorem and Bromwich's integral are not formalized, and Mathlib has neither transform.
 
 ### AL. Normal Modes: Two Forms, Chains and Molecules ([lesson](normal_modes_small_oscillations.html))
 
@@ -2125,7 +2134,7 @@ A search of the installed Mathlib for the central concepts of this site, under s
 * **The winding number and the residue theorem** ([lesson](logarithm_inverse_exponential.html), [lesson](residues_contours.html)), $\frac{1}{2\pi i}\oint_\gamma\frac{dz}{z - c} = n(\gamma, c)$: Mathlib has the integral around a circle and the exponential as a covering map, but no winding number of a closed plane curve and no residue theorem; the integer is proved in this repository (`Logarithm.winding_integer`, §3.AC). The logarithm of a matrix is missing as well.
 * **Mertens' theorems and the logarithmic integral** ([lesson](primes_logarithm_congruences.html)), $\sum_{p \le x} 1/p = \ln\ln x + M + \varepsilon(x)$ and $\operatorname{Li}(x) = \int_2^x dt/\ln t$: Mathlib has the prime number theorem and Dirichlet's theorem, but not Mertens' formulas, not the logarithmic integral with an error term, and nothing on the race between the residue classes.
 * **Kähler and Calabi–Yau manifolds** ([lesson](string_theory_dimensions.html)), a complex manifold with a compatible closed two-form, and its Chern classes: Mathlib has complex manifolds as manifolds modelled on $\mathbb{C}^n$, but no Kähler metrics, no Chern classes of a complex manifold and no statement of Yau's theorem; its `Kaehler` files are the differentials of a ring, a different notion with the same name.
-* **Lyapunov stability** ([lesson](lyapunov_stability.html)), with the definition by $\varepsilon$ and $\delta$, Lyapunov functions and LaSalle's principle: on flows and on Grönwall's inequality, which Mathlib has. The definitions and the direct method with an explicit $\delta$ are in `Stability.lean`.
+* **Lyapunov stability** ([lesson](lyapunov_stability.html)), with the definition by $\varepsilon$ and $\delta$, Lyapunov functions and LaSalle's principle: on flows and on Grönwall's inequality, which Mathlib has. The definitions, the direct method with an explicit $\delta$ and the test of a linear system by its eigenvalues are in `Stability.lean`.
 * **The Laplace transform and the Z-transform** ([lesson](laplace_z_transforms.html)), $F(s) = \int_0^\infty e^{-st}f(t)\,dt$ and $X(z) = \sum_{n \ge 0}x_nz^{-n}$, with Lerch's uniqueness theorem and Bromwich's inversion integral: on integrals over a half-line and on the Mellin transform, which Mathlib has. Both definitions, the rules and the tables for a real argument are in `Transforms.lean`.
 * **The min-max principle of Courant and Fischer and the modes of a pair of forms** ([lesson](normal_modes_small_oscillations.html)), $\omega_k^2 = \min_{\dim W = k}\max_{a \in W}\frac{a^{\mathsf T}Ka}{a^{\mathsf T}Ma}$: on Rayleigh's quotient of one operator and the spectral theorem, which Mathlib has. The statements that do not need it are in `NormalModes.lean`.
 * **Fourier analysis beyond Plancherel** (lessons [§](fourier_series_transform.html), [§](discrete_fourier_fft.html) and [§](wavelets_time_scale.html)): Mathlib has Parseval on the circle, the unitary transform of $L^2$, inversion, Poisson's formula and the transform on $\mathbb{Z}/N$. It has no uncertainty inequality, no convergence of a Fourier series at a point, no sampling theorem, no fast transform as an algorithm, and no wavelets. The statements that do not need them are in `Fourier.lean`, `DiscreteFourier.lean` and `Wavelets.lean`.
@@ -2958,7 +2967,7 @@ $$2\pi - 2\pi\cos\theta = \int_0^\theta 2\pi\sin u\,du$$
 | ⚓ [Ослонац · Пар форми има базу нормалних модова](normal_modes_small_oscillations.html#rp-normal-modes) | `RP_normal_modes`, `RP_normal_modes_solution` | Lean | [`NormalModes.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/NormalModes.lean): `pair_of_forms`, `mode_solves` |
 | ⚓ [Ослонац · Функција која не расте дуж тока ограђује равнотежу](lyapunov_stability.html#rp-lyapunov-fence) | `RP_lyapunov_fence`, `RP_lyapunov_fence_energy` | Lean | [`Stability.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Stability.lean): `lyapunov_delta`, `lyapunov_decay`, `energy_derivative` |
 | ⚓ [Ослонац · Фуријеова трансформација је унитарна и претвара извод у множење](fourier_series_transform.html#rp-plancherel) | `RP_plancherel`, `RP_plancherel_euclidean` | Lean | [`Fourier.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Fourier.lean): `plancherel_reference`, `plancherel_euclidean` |
-| ⚓ [Ослонац · Резолвента је Лапласова трансформација пропагатора](laplace_z_transforms.html#rp-resolvent-laplace) | `RP_resolvent_laplace` | Lean, формула | [`Transforms.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Transforms.lean): `resolvent_scalar`, `resolvent_rotation` |
+| ⚓ [Ослонац · Резолвента је Лапласова трансформација пропагатора](laplace_z_transforms.html#rp-resolvent-laplace) | `RP_resolvent_laplace`, `RP_resolvent_laplace_matrix`, `RP_resolvent_laplace_cases` | Lean | [`Transforms.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Transforms.lean): `resolvent_banach`, `resolvent_matrix`, `resolvent_scalar`, `resolvent_rotation`; [`MatrixExp.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/MatrixExp.lean): `growth_bound` |
 | ⚓ [Ослонац · Интеграл од dz/z броји намотаје](logarithm_inverse_exponential.html#rp-winding-integral) | `RP_winding_integral`, `RP_winding_integral_circle`, `RP_winding_integral_values` | Lean | [`Logarithm.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Logarithm.lean): `lift_log`, `winding_integer`, `winding_circle`, `circle_inside`, `circle_outside`, `all_logarithms` |
 | ⚓ [Ослонац · Два блиска огледала покретног пројектора](qm_math_toolbox.html#rp-moving-projection) | `RP_moving_projection` | Lean | [`HyperbolicQuantum.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/HyperbolicQuantum.lean): `deriv_projection`, `proj_deriv_offdiag`, `kato_generator`, `kato_intertwine` |
 | ⚓ [Ослонац · Стационарно дејство је Ојлер–Лагранжева једначина](qm_math_toolbox.html#rp-euler-lagrange) | `RP_euler_lagrange` | Lean, формула | [`Lagrange.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Lagrange.lean): `first_variation`, `stationary_of_newton` |
@@ -3801,7 +3810,7 @@ theorem definite_pair (a b c p q r : ℝ) (ha : 0 < a)
 
 ### Ч. Експонент матрице: једно решење, три геометрије, Лиувилова формула ([лекција](linear_systems_matrix_exponential.html))
 
-[Лекција](linear_systems_matrix_exponential.html) решава линеарни систем $y' = Ay$. Њена алгебра је у [`MatrixExp.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/MatrixExp.lean). Mathlib има експонент Банахове алгебре и његов извод ([`hasDerivAt_exp_smul_const'`]($\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$, $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ и $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$L)); датотека додаје јединственост, затворене формуле које из ње следе и детерминанту, коју Mathlib нема.
+[Лекција](linear_systems_matrix_exponential.html) решава линеарни систем $y' = Ay$. Њена алгебра је у [`MatrixExp.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/MatrixExp.lean). Mathlib има експонент Банахове алгебре и његов извод ([`hasDerivAt_exp_smul_const'`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Exponential.html#hasDerivAt_exp_smul_const')); датотека додаје јединственост, затворене формуле које из ње следе и детерминанту, коју Mathlib нема.
 
 $$\begin{gathered} Y' = AY, \quad Y(0) = \mathbf 1 \ \Longrightarrow\ Y(t) = e^{tA}; \qquad \det e^{A} = e^{\operatorname{tr}A} \\[4pt] A^2 = -K\,\mathbf 1 \ \Longrightarrow\ e^{tA} = c_K(t)\,\mathbf 1 + s_K(t)\,A, \qquad s_K'' + K\,s_K = 0, \quad c_K = s_K' \end{gathered}$$
 
@@ -3820,6 +3829,11 @@ theorem liouville_linear {l : Type*} [DecidableEq l] [Fintype l]
     (S : Matrix (l ⊕ l) (l ⊕ l) ℝ) (hS : Sᵀ = S) (t : ℝ) :
     (exp (t • (Matrix.J l ℝ * S))).det = 1
 
+theorem growth_bound [FiniteDimensional ℂ 𝔸] (a : 𝔸) {ω : ℝ}
+    (h : ∀ l ∈ spectrum ℂ a, l.re < ω) :
+    ∃ M : ℝ, 0 < M ∧ ∀ t : ℝ, 0 ≤ t →
+      ‖exp ((t : ℂ) • a)‖ ≤ M * Real.exp (ω * t)
+
 theorem jacobi_entry (t : ℝ) :
     (exp (t • !![(0:ℝ), 1; -1, 0]) 0 1 = Real.sin t ∧
       deriv (deriv Real.sin) t + Real.sin t = 0) ∧
@@ -3829,9 +3843,9 @@ theorem jacobi_entry (t : ℝ) :
       deriv (deriv Real.sinh) t - Real.sinh t = 0)
 ```
 
-`exp_unique` је јединственост из [ослонца](linear_systems_matrix_exponential.html#rp-exponential-solution) у било којој реалној Банаховој алгебри `𝔸`; свака затворена формула датотеке доказана је из ње, провером да десна страна решава једначину. `exp_of_sq` одједном даје ротацију, смицање и буст (`exp_rotation`, `exp_shear`, `exp_boost`), Ојлерову формулу (`euler`) и јединичне кватернионе (`quaternion_exp`). `det_exp` је Лиувилова формула за сваку реалну квадратну матрицу, доказана из извода детерминанте (`hasDerivAt_det`). Датотека увози седам других, а њени мостови кажу да су ствари израчунате на различитим страницама један експонент: Јакобијева поља из [лекције](ehg_exponential_map_curvatures.html) (`jacobi_entry`), пренос дуж паралеле из [лекције](mirrors_transport_lie_riemann.html) (`latitude_exp`), групе из [лекције](thurston_geometries.html) (`exp_Lz`, `heis_exp`, `cat_map_exp`), буст [лекције](hyperbolic_reflections_born_oppenheimer.html) (`exp_boostX`), линеарни хамилтоновски токови [лекције](hamiltonian_quantum_transition.html) (`liouville_linear`) и изузетна тачка [лекције](reflections_spin_quantum_jumps.html) (`exceptional_point`).
+`exp_unique` је јединственост из [ослонца](linear_systems_matrix_exponential.html#rp-exponential-solution) у било којој реалној Банаховој алгебри `𝔸`; свака затворена формула датотеке доказана је из ње, провером да десна страна решава једначину. `exp_of_sq` одједном даје ротацију, смицање и буст (`exp_rotation`, `exp_shear`, `exp_boost`), Ојлерову формулу (`euler`) и јединичне кватернионе (`quaternion_exp`). `det_exp` је Лиувилова формула за сваку реалну квадратну матрицу, доказана из извода детерминанте (`hasDerivAt_det`). `growth_bound` чита раст из спектра: свака сопствена вредност матрице $e^{A}$ је $e^{\lambda}$ са сопственом вредношћу $\lambda$ матрице $A$ (`spectrum_exp`), а остало чини Гељфандова (Gelfand) формула; зато $e^{tA} \to 0$ тачно када све сопствене вредности имају негативне реалне делове (`tendsto_zero_iff`). Датотека увози седам других, а њени мостови кажу да су ствари израчунате на различитим страницама један експонент: Јакобијева поља из [лекције](ehg_exponential_map_curvatures.html) (`jacobi_entry`), пренос дуж паралеле из [лекције](mirrors_transport_lie_riemann.html) (`latitude_exp`), групе из [лекције](thurston_geometries.html) (`exp_Lz`, `heis_exp`, `cat_map_exp`), буст [лекције](hyperbolic_reflections_born_oppenheimer.html) (`exp_boostX`), линеарни хамилтоновски токови [лекције](hamiltonian_quantum_transition.html) (`liouville_linear`) и изузетна тачка [лекције](reflections_spin_quantum_jumps.html) (`exceptional_point`).
 
-> 💡 **Решен пример**: за матрице $\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$, $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ и $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ угаони елемент матрице $e^{tA}$ је $\sin t$, $t$ и $\sinh t$ (`jacobi_entry`). Провера: детерминанте су $\cos^2t + \sin^2t$, $1$ и $\cosh^2t - \sinh^2t$, све једнаке $1$ (`det_planar`), како `det_exp` и захтева за траг нула. Lean овде не доказује Дијамелову формулу у општем облику, Ермитову интерполацију за матрицу било ког реда, нити критеријум стабилности.
+> 💡 **Решен пример**: за матрице $\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$, $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ и $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ угаони елемент матрице $e^{tA}$ је $\sin t$, $t$ и $\sinh t$ (`jacobi_entry`). Провера: детерминанте су $\cos^2t + \sin^2t$, $1$ и $\cosh^2t - \sinh^2t$, све једнаке $1$ (`det_planar`), како `det_exp` и захтева за траг нула. Lean овде не доказује Дијамелову формулу у општем облику, нити Ермитову интерполацију за матрицу било ког реда.
 
 ### Џ. Логаритам: површина, листови, намотаји, матрице ([лекција](logarithm_inverse_exponential.html))
 
@@ -4047,7 +4061,7 @@ theorem mirror_mul (a b : ℝ) : mirror b * mirror a = boost (2 * (b - a))
 
 ### АЂ. Стабилност: Љапуновљева ограда, његова једначина, клатно ([лекција](lyapunov_stability.html))
 
-[Лекција](lyapunov_stability.html) пита шта бива са решењима која крену близу равнотеже. Њена датотека је [`Stability.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Stability.lean). Она дефинише стабилност за ток на нормираном простору, доказује директни метод са експлицитним $\delta$ и опадање задатом брзином, Љапуновљеву једначину у свакој димензији, и из дефиниција одлучује о центру, чвору, седлу и смицању.
+[Лекција](lyapunov_stability.html) пита шта бива са решењима која крену близу равнотеже. Њена датотека је [`Stability.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Stability.lean). Она дефинише стабилност за ток на нормираном простору, доказује директни метод са експлицитним $\delta$ и опадање задатом брзином, Љапуновљеву једначину у свакој димензији и критеријум сопствених вредности за линеаран систем, и из дефиниција одлучује о центру, чвору, седлу и смицању.
 
 $$\delta = \varepsilon\sqrt{\frac\alpha\beta}, \qquad A^{\mathsf T}P + PA = -Q, \qquad \dot E = -\,b\,\omega^2$$
 
@@ -4062,6 +4076,10 @@ theorem lyapunov_derivative (A P Q : Matrix n n ℝ) (hPQ : Aᵀ * P + P * A = -
     (y : ℝ → n → ℝ) (t : ℝ) (hy : HasDerivAt y (A *ᵥ y t) t) :
     HasDerivAt (fun u => y u ⬝ᵥ P *ᵥ y u) (-(y t ⬝ᵥ Q *ᵥ y t)) t
 
+theorem asymptoticallyStable_of_eigenvalues (A : Matrix n n ℝ)
+    (h : ∀ l ∈ spectrum ℂ (A.map ((↑) : ℝ → ℂ)), l.re < 0) :
+    IsAsymptoticallyStable fun t (x : n → ℝ) => exp (t • A) *ᵥ x
+
 theorem pendulum_energy (k b : ℝ) (θ ω : ℝ → ℝ) (t : ℝ)
     (hθ : HasDerivAt θ (ω t) t)
     (hω : HasDerivAt ω (-(k * Real.sin (θ t)) - b * ω t) t) :
@@ -4069,7 +4087,7 @@ theorem pendulum_energy (k b : ℝ) (θ ω : ℝ → ℝ) (t : ℝ)
       (-b * ω t ^ 2) t
 ```
 
-Мостови: `Stability.centre_stable` користи `MatrixExp.exp_rotation`, `Stability.saddle_unstable` користи `MatrixExp.exp_boost`, `Stability.shear_unstable` користи `MatrixExp.free_particle`, `Stability.hamiltonian_not_contracting` користи `MatrixExp.det_exp` са `Hamilton.hamiltonian_trace_zero`, а `Stability.jacobi_hyperbolic_exponent` чита експонент $1$ са `jacobi_hyperbolic` из `Comparison.lean`. [`RP_lyapunov_fence`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) је `Stability.lyapunov_delta` са `Stability.lyapunov_decay`.
+Мостови: `Stability.asymptoticallyStable_of_eigenvalues` и пратећа теорема `Stability.unstable_of_eigenvalue` користе `MatrixExp.growth_bound` и `MatrixExp.exp_mulVec_eigen`, `Stability.centre_stable` користи `MatrixExp.exp_rotation`, `Stability.saddle_unstable` користи `MatrixExp.exp_boost`, `Stability.shear_unstable` користи `MatrixExp.free_particle`, `Stability.hamiltonian_not_contracting` користи `MatrixExp.det_exp` са `Hamilton.hamiltonian_trace_zero`, а `Stability.jacobi_hyperbolic_exponent` чита експонент $1$ са `jacobi_hyperbolic` из `Comparison.lean`. [`RP_lyapunov_fence`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) је `Stability.lyapunov_delta` са `Stability.lyapunov_decay`.
 
 > 💡 **Решен пример**: за $A = \begin{pmatrix} -1 & 10 \\ 0 & -2 \end{pmatrix}$ и $Q = \mathbf 1$ решење је $P = \begin{pmatrix} \frac12 & \frac53 \\ \frac53 & \frac{103}{12} \end{pmatrix}$ (`Stability.lyapunov_grows_first`), позитивно дефинитно између $\frac16$ и $9$ (`Stability.grows_first_positive`). Провера: $\det P = \frac{103}{24} - \frac{25}{9} = \frac{109}{72} > 0$. Љапуновљева теорема за општу позитивно дефинитну функцију, теорема о првој апроксимацији и Ласалов принцип нису у Lean-у.
 
@@ -4090,7 +4108,7 @@ theorem resolvent_scalar (a : ℝ) {s : ℝ} (hs : a < s) :
     laplace (fun t => Real.exp (a * t)) s = (s - a)⁻¹
 ```
 
-Мостови: `Transforms.resolvent_rotation` користи `MatrixExp.exp_rotation`, `Transforms.scalar_flow_stable` стиже у `Stability.IsAsymptoticallyStable`, а `Transforms.fib_binet` препричава Бинеову формулу из Mathlib-а. Доказано само у посебним случајевима: правило конволуције (две експоненцијалне функције) и резолвента (број и ротација); Лерхова теорема и Бромвичов интеграл нису формализовани, а Mathlib нема ниједну од две трансформације.
+Мостови: `Transforms.resolvent_rotation` користи `MatrixExp.exp_rotation`, `Transforms.scalar_flow_stable` стиже у `Stability.IsAsymptoticallyStable`, а `Transforms.fib_binet` препричава Бинеову формулу из Mathlib-а. `Transforms.resolvent_banach` је [ослонац](laplace_z_transforms.html#rp-resolvent-laplace) за сваку матрицу и сваки ограничен оператор, са комплексним $s$. Доказано само у посебном случају: правило конволуције (две експоненцијалне функције); Лерхова теорема и Бромвичов интеграл нису формализовани, а Mathlib нема ниједну од две трансформације.
 
 ### АЖ. Нормални модови: две форме, ланци и молекули ([лекција](normal_modes_small_oscillations.html))
 
@@ -4302,7 +4320,7 @@ $$\Delta A\;\Delta B \ \ge\ \frac12\,\bigl\lvert\langle\psi, [A, B]\,\psi\rangle
 * **Број намотаја и теорема о резидуумима** ([лекција](logarithm_inverse_exponential.html), [лекција](residues_contours.html)), $\frac{1}{2\pi i}\oint_\gamma\frac{dz}{z - c} = n(\gamma, c)$: Mathlib има интеграл око круга и експонент као наткривање, али нема број намотаја затворене равне криве ни теорему о резидуумима; цео број је доказан у овом репозиторијуму (`Logarithm.winding_integer`, §3.Џ). Недостаје и логаритам матрице.
 * **Мертенсове теореме и интегрални логаритам** ([лекција](primes_logarithm_congruences.html)), $\sum_{p \le x} 1/p = \ln\ln x + M + \varepsilon(x)$ и $\operatorname{Li}(x) = \int_2^x dt/\ln t$: Mathlib има теорему о простим бројевима и Дирихлеову теорему, али нема Мертенсове формуле, интегрални логаритам са оценом грешке, нити ишта о трци између класа остатака.
 * **Келерове и Калаби–Јау многострукости** ([лекција](string_theory_dimensions.html)), комплексна многострукост са сагласном затвореном 2-формом, и њене Чернове класе: Mathlib има комплексне многострукости као многострукости моделоване на $\mathbb{C}^n$, али нема Келерове метрике, Чернове класе комплексне многострукости ни исказ Јауове теореме; његове датотеке `Kaehler` су диференцијали прстена, други појам са истим именом.
-* **Љапуновљева стабилност** ([лекција](lyapunov_stability.html)), са дефиницијом помоћу $\varepsilon$ и $\delta$, Љапуновљевим функцијама и Ласаловим принципом: на токовима и на Гронваловој неједнакости, које Mathlib има. Дефиниције и директни метод са експлицитним $\delta$ су у `Stability.lean`.
+* **Љапуновљева стабилност** ([лекција](lyapunov_stability.html)), са дефиницијом помоћу $\varepsilon$ и $\delta$, Љапуновљевим функцијама и Ласаловим принципом: на токовима и на Гронваловој неједнакости, које Mathlib има. Дефиниције, директни метод са експлицитним $\delta$ и критеријум сопствених вредности за линеаран систем су у `Stability.lean`.
 * **Лапласова трансформација и Z-трансформација** ([лекција](laplace_z_transforms.html)), $F(s) = \int_0^\infty e^{-st}f(t)\,dt$ и $X(z) = \sum_{n \ge 0}x_nz^{-n}$, са Лерховом теоремом о јединствености и Бромвичовим интегралом инверзије: на интегралима по полуправој и на Мелиновој трансформацији, које Mathlib има. Обе дефиниције, правила и таблице за реалан аргумент су у `Transforms.lean`.
 * **Принцип минимакса Куранта и Фишера и модови пара форми** ([лекција](normal_modes_small_oscillations.html)), $\omega_k^2 = \min_{\dim W = k}\max_{a \in W}\frac{a^{\mathsf T}Ka}{a^{\mathsf T}Ma}$: на Рејлијевом количнику једног оператора и на спектралној теореми, које Mathlib има. Искази којима он није потребан су у `NormalModes.lean`.
 * **Фуријеова анализа иза Планшерела** (лекције [§](fourier_series_transform.html), [§](discrete_fourier_fft.html) и [§](wavelets_time_scale.html)): Mathlib има Парсевала на кругу, унитарну трансформацију простора $L^2$, инверзију, Поасонову формулу и трансформацију на $\mathbb{Z}/N$. Нема неједнакост неодређености, конвергенцију Фуријеовог реда у тачки, теорему одабирања, брзу трансформацију као алгоритам, ни таласиће. Искази којима то није потребно су у `Fourier.lean`, `DiscreteFourier.lean` и `Wavelets.lean`.

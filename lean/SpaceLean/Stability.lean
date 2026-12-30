@@ -253,6 +253,114 @@ theorem grows_first_eigenvalues :
 
 end LyapunovEquation
 
+/-! ## The eigenvalues of a linear system -/
+
+section Eigenvalues
+open Matrix
+open scoped Matrix.Norms.Operator
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+/-- **The eigenvalues decide.** If every (complex) eigenvalue of the real matrix `A` has a negative real
+part, then `‖e^{tA} x‖ ≤ C e^{-ct} ‖x‖` with `c > 0`. -/
+theorem decay_of_eigenvalues (A : Matrix n n ℝ)
+    (h : ∀ l ∈ spectrum ℂ (A.map ((↑) : ℝ → ℂ)), l.re < 0) :
+    ∃ C > 0, ∃ c > 0, ∀ (x : n → ℝ) (t : ℝ), 0 ≤ t →
+      ‖exp (t • A) *ᵥ x‖ ≤ C * Real.exp (-(c * t)) * ‖x‖ := by
+  obtain ⟨ω, hω, h⟩ := MatrixExp.exists_rate _ h
+  obtain ⟨M, hM0, hM⟩ := MatrixExp.growth_bound _ h
+  refine ⟨M, hM0, -ω, by linarith, fun x t ht => ?_⟩
+  refine (Matrix.linfty_opNorm_mulVec _ _).trans ?_
+  gcongr
+  rw [← MatrixExp.norm_map_ofReal, MatrixExp.exp_map_ofReal]
+  refine (hM t ht).trans (le_of_eq ?_)
+  ring_nf
+
+theorem asymptoticallyStable_of_eigenvalues (A : Matrix n n ℝ)
+    (h : ∀ l ∈ spectrum ℂ (A.map ((↑) : ℝ → ℂ)), l.re < 0) :
+    IsAsymptoticallyStable fun t (x : n → ℝ) => exp (t • A) *ᵥ x := by
+  obtain ⟨C, hC, c, hc, h⟩ := decay_of_eigenvalues A h
+  exact asymptoticallyStable_of_decay _ C c hC hc h
+
+/-- **One eigenvalue on the right is enough for instability.** -/
+theorem unstable_of_eigenvalue (A : Matrix n n ℝ) {l : ℂ}
+    (hl : l ∈ spectrum ℂ (A.map ((↑) : ℝ → ℂ))) (h : 0 < l.re) :
+    IsUnstable fun t (x : n → ℝ) => exp (t • A) *ᵥ x := by
+  -- an eigenvector, with complex coordinates
+  obtain ⟨z, hz0, hz⟩ : ∃ z : n → ℂ, z ≠ 0 ∧ A.map ((↑) : ℝ → ℂ) *ᵥ z = l • z := by
+    rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not] at hl
+    obtain ⟨z, hz0, hz⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hl
+    refine ⟨z, hz0, ?_⟩
+    rw [Matrix.sub_mulVec, Algebra.algebraMap_eq_smul_one, Matrix.smul_mulVec, Matrix.one_mulVec] at hz
+    exact (sub_eq_zero.mp hz).symm
+  intro hst
+  obtain ⟨δ, hδ, hs⟩ := hst 1 one_pos
+  set r : ℝ := δ / (2 * (‖z‖ + 1)) with hr
+  have hz1 : 0 < ‖z‖ := norm_pos_iff.mpr hz0
+  have hr0 : 0 < r := by positivity
+  have hrz : r * ‖z‖ < δ := by
+    rw [hr, div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
+    nlinarith
+  set x : n → ℝ := fun i => r * (z i).re with hx
+  set y : n → ℝ := fun i => r * (z i).im with hy
+  have hxn : ‖x‖ < δ := by
+    refine lt_of_le_of_lt ((pi_norm_le_iff_of_nonneg (by positivity)).mpr fun i => ?_) hrz
+    rw [hx, Real.norm_eq_abs, abs_mul, abs_of_pos hr0]
+    gcongr
+    exact (Complex.abs_re_le_norm _).trans (norm_le_pi_norm z i)
+  have hyn : ‖y‖ < δ := by
+    refine lt_of_le_of_lt ((pi_norm_le_iff_of_nonneg (by positivity)).mpr fun i => ?_) hrz
+    rw [hy, Real.norm_eq_abs, abs_mul, abs_of_pos hr0]
+    gcongr
+    exact (Complex.abs_im_le_norm _).trans (norm_le_pi_norm z i)
+  -- the two real motions are the parts of one complex one
+  have key : ∀ (t : ℝ) (i : n), (((exp (t • A) *ᵥ x) i : ℝ) : ℂ) +
+      ((exp (t • A) *ᵥ y) i : ℝ) * Complex.I = r * (Complex.exp (t * l) * z i) := by
+    intro t i
+    have h1 : exp ((t : ℂ) • A.map ((↑) : ℝ → ℂ)) *ᵥ z = Complex.exp (t * l) • z :=
+      MatrixExp.exp_mulVec_eigen (by rw [Matrix.smul_mulVec, hz, smul_smul])
+    have h2 := congrFun h1 i
+    rw [← MatrixExp.exp_map_ofReal] at h2
+    simp only [Pi.smul_apply, smul_eq_mul] at h2
+    rw [← h2]
+    simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, hx, hy]
+    push_cast
+    rw [Finset.sum_mul, ← Finset.sum_add_distrib, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    conv_rhs => rw [← Complex.re_add_im (z j)]
+    ring
+  -- so the complex one stays below 2
+  have hle : ∀ t : ℝ, 0 ≤ t → r * (Real.exp (t * l.re) * ‖z‖) ≤ 2 := by
+    intro t ht
+    have h1 : ‖(fun i => (r : ℂ) * (Complex.exp (t * l) * z i))‖ ≤ 2 := by
+      refine (pi_norm_le_iff_of_nonneg (by norm_num)).mpr fun i => ?_
+      rw [← key t i]
+      have hx1 := (norm_le_pi_norm (exp (t • A) *ᵥ x) i).trans (hs x hxn t ht).le
+      have hy1 := (norm_le_pi_norm (exp (t • A) *ᵥ y) i).trans (hs y hyn t ht).le
+      calc _ ≤ ‖(((exp (t • A) *ᵥ x) i : ℝ) : ℂ)‖ + ‖((exp (t • A) *ᵥ y) i : ℝ) * Complex.I‖ :=
+            norm_add_le _ _
+        _ ≤ 1 + 1 := by
+            gcongr
+            · rwa [Complex.norm_real]
+            · rwa [norm_mul, Complex.norm_I, mul_one, Complex.norm_real]
+        _ = 2 := by norm_num
+    have h2 : (fun i => (r : ℂ) * (Complex.exp (t * l) * z i)) = ((r : ℂ) * Complex.exp (t * l)) • z := by
+      ext i; simp [mul_assoc]
+    rw [h2, norm_smul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr0,
+      Complex.norm_exp] at h1
+    have h3 : ((t : ℂ) * l).re = t * l.re := by simp
+    rw [h3] at h1
+    linarith [mul_assoc r (Real.exp (t * l.re)) ‖z‖]
+  -- but it grows
+  have h4 := hle (2 / (r * ‖z‖ * l.re)) (by positivity)
+  have h5 : 2 / (r * ‖z‖ * l.re) * l.re = 2 / (r * ‖z‖) := by field_simp
+  rw [h5] at h4
+  have h6 := Real.add_one_le_exp (2 / (r * ‖z‖))
+  have h7 : r * ‖z‖ * (2 / (r * ‖z‖)) = 2 := by field_simp
+  have h8 : 0 < r * ‖z‖ := by positivity
+  nlinarith
+
+end Eigenvalues
+
 /-! ## Flows of the plane -/
 
 section Plane

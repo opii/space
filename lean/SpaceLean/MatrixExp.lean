@@ -8,6 +8,9 @@ Linear systems and the exponential of a matrix (lesson `linear_systems_matrix_ex
   `exp_jordan3`, `exp_of_split`.
 * The plane: rotation, shear, boost; the trace-free case `exp_planar`.
 * Liouville: `det_exp`, `det (e^A) = e^{tr A}` for every real square matrix (a TODO of Mathlib).
+* The spectrum decides the growth: `spectrum_exp` (every eigenvalue of `e^A` is `e^λ` with an
+  eigenvalue `λ` of `A`) and `growth_bound` (`‖e^{tA}‖ ≤ M e^{ωt}` for every `ω` larger than the
+  real parts of the eigenvalues), for matrices and every finite-dimensional complex algebra.
 * Bridges to the other files: Jacobi fields (`Comparison`), transport along a parallel and a
   horocycle and the rotation about an axis (`Transport`), Nil and the cat map (`Thurston`), the
   boost (`HyperbolicQuantum`), linear Hamiltonian flows (`Hamilton`), the exceptional point
@@ -733,5 +736,239 @@ theorem quaternion_exp (q : Quaternion ℝ) (hq : q * q = -1) (t : ℝ) :
     exp (t • q) = Real.cos t • (1 : Quaternion ℝ) + Real.sin t • q :=
   exp_of_sq q 1 (by rw [hq]; simp) Real.cos Real.sin (fun t => Real.hasDerivAt_sin t)
     (fun t => by simpa using Real.hasDerivAt_cos t) Real.sin_zero Real.cos_zero t
+
+/-! ## The spectrum decides the growth -/
+
+section Growth
+open Filter Topology Set
+
+section Algebra
+variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸]
+
+/-- An eigenvector of `a` is an eigenvector of `e^a`. -/
+theorem exp_mul_eigen [CompleteSpace 𝔸] {a w : 𝔸} {l : ℂ} (h : a * w = l • w) :
+    exp a * w = Complex.exp l • w := by
+  have hp : ∀ n : ℕ, a ^ n * w = l ^ n • w := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih => rw [pow_succ', mul_assoc, ih, mul_smul_comm, h, smul_smul, ← pow_succ]
+  have h1 := (exp_series_hasSum_exp' (𝕂 := ℂ) a).mul_right w
+  have h2 := (exp_series_hasSum_exp' (𝕂 := ℂ) l).smul_const w
+  rw [Complex.exp_eq_exp_ℂ]
+  refine h1.unique ?_
+  convert h2 using 2 with n
+  rw [smul_mul_assoc, hp, smul_eq_mul, smul_smul]
+
+/-- **The spectrum of `e^a`**, in a finite-dimensional algebra (matrices): each of its points is
+`e^λ` with `λ` in the spectrum of `a`. -/
+theorem spectrum_exp [FiniteDimensional ℂ 𝔸] (a : 𝔸) {μ : ℂ}
+    (hμ : μ ∈ spectrum ℂ (exp a)) : ∃ l ∈ spectrum ℂ a, μ = Complex.exp l := by
+  have : CompleteSpace 𝔸 := FiniteDimensional.completeSpace ℂ 𝔸
+  -- multiplication by `e^a - μ` has a kernel
+  obtain ⟨x, hx0, hx⟩ : ∃ x : 𝔸, x ≠ 0 ∧ exp a * x = μ • x := by
+    by_contra hcon
+    push Not at hcon
+    refine (spectrum.mem_iff.mp hμ) ?_
+    set c : 𝔸 := algebraMap ℂ 𝔸 μ - exp a with hc
+    have inj : Function.Injective (LinearMap.mulLeft ℂ c) := by
+      rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+      intro x hx
+      by_contra hx0
+      refine hcon x hx0 ?_
+      have h2 : c * x = 0 := hx
+      rw [hc, sub_mul, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul] at h2
+      exact (sub_eq_zero.mp h2).symm
+    obtain ⟨y, hy⟩ := LinearMap.injective_iff_surjective.mp inj 1
+    have hy : c * y = 1 := hy
+    have hy' : y * c = 1 := by
+      apply inj
+      change c * (y * c) = c * 1
+      rw [← mul_assoc, hy, one_mul, mul_one]
+    exact ⟨⟨c, y, hy, hy'⟩, rfl⟩
+  -- its kernel is kept by `a`, so it contains an eigenvector of `a`
+  let W : Submodule ℂ 𝔸 := Module.End.eigenspace (LinearMap.mulLeft ℂ (exp a)) μ
+  have mem : ∀ y : 𝔸, y ∈ W ↔ exp a * y = μ • y := fun y => Module.End.mem_eigenspace_iff
+  have hW : ∀ y ∈ W, LinearMap.mulLeft ℂ a y ∈ W := by
+    intro y hy
+    rw [mem] at hy ⊢
+    change exp a * (a * y) = μ • (a * y)
+    rw [← mul_assoc, ← ((Commute.refl a).exp_right).eq, mul_assoc, hy, mul_smul_comm]
+  have : Nontrivial W := ⟨⟨⟨x, (mem x).mpr hx⟩, 0, fun h => hx0 (congrArg Subtype.val h)⟩⟩
+  obtain ⟨l, hl⟩ := Module.End.exists_eigenvalue ((LinearMap.mulLeft ℂ a).restrict hW)
+  obtain ⟨⟨w, hwW⟩, hw⟩ := hl.exists_hasEigenvector
+  have hw0 : w ≠ 0 := fun h => hw.2 (Subtype.ext h)
+  have hlw : a * w = l • w := congrArg Subtype.val hw.apply_eq_smul
+  refine ⟨l, ?_, ?_⟩
+  · rw [spectrum.mem_iff]
+    intro hu
+    have : (algebraMap ℂ 𝔸 l - a) * w = 0 := by
+      rw [sub_mul, hlw, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul, sub_self]
+    exact hw0 ((hu.mul_right_eq_zero).mp this)
+  · have h1 := (mem w).mp hwW
+    rw [exp_mul_eigen hlw] at h1
+    exact (smul_left_injective ℂ hw0 h1).symm
+
+/-- **The rate of growth is read from the spectrum.** If every `λ` of the spectrum of `a` has a real part
+below `ω`, then `‖e^{ta}‖ ≤ M e^{ωt}` for `t ≥ 0`. Proof: by the last theorem and Gelfand's formula the powers of
+`e^a` are in the end smaller than those of `e^ω`. -/
+theorem growth_bound [FiniteDimensional ℂ 𝔸] (a : 𝔸) {ω : ℝ}
+    (h : ∀ l ∈ spectrum ℂ a, l.re < ω) :
+    ∃ M : ℝ, 0 < M ∧ ∀ t : ℝ, 0 ≤ t → ‖exp ((t : ℂ) • a)‖ ≤ M * Real.exp (ω * t) := by
+  let +nondep : NormedAlgebra ℚ 𝔸 := .restrictScalars ℚ ℂ 𝔸
+  have : CompleteSpace 𝔸 := FiniteDimensional.completeSpace ℂ 𝔸
+  rcases subsingleton_or_nontrivial 𝔸 with hs | hn
+  · exact ⟨1, one_pos, fun t _ => by
+      rw [Subsingleton.elim (exp ((t : ℂ) • a)) 0, norm_zero]; positivity⟩
+  -- the spectral radius of `e^a` is less than `e^ω`
+  have hr : spectralRadius ℂ (exp a) < (Real.toNNReal (Real.exp ω) : ENNReal) := by
+    apply spectralRadius_lt_of_forall_mem_spectrum_lt
+    intro z hz
+    obtain ⟨l, hl, rfl⟩ := spectrum_exp a hz
+    rw [← ofReal_norm, Complex.norm_exp, ENNReal.ofReal]
+    exact_mod_cast (Real.toNNReal_lt_toNNReal_iff (Real.exp_pos ω)).mpr
+      (Real.exp_lt_exp.mpr (h l hl))
+  -- so the powers of `e^a` are bounded by those of `e^ω`
+  have h1 : ∀ᶠ n : ℕ in atTop, ‖exp a ^ n‖ ≤ Real.exp ω ^ n := by
+    have h2 := (pow_norm_pow_one_div_tendsto_nhds_spectralRadius (exp a)).eventually_lt_const hr
+    filter_upwards [h2, eventually_gt_atTop 0] with n hn hn0
+    have h3 : ‖exp a ^ n‖ ^ (1 / n : ℝ) < Real.exp ω := by
+      rw [ENNReal.ofReal] at hn
+      have := ENNReal.coe_lt_coe.mp hn
+      exact (Real.toNNReal_lt_toNNReal_iff (Real.exp_pos ω)).mp this
+    have h4 : ‖exp a ^ n‖ = (‖exp a ^ n‖ ^ (1 / n : ℝ)) ^ n := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg _), one_div,
+        inv_mul_cancel₀ (by exact_mod_cast hn0.ne'), Real.rpow_one]
+    rw [h4]
+    exact pow_le_pow_left₀ (Real.rpow_nonneg (norm_nonneg _) _) h3.le n
+  obtain ⟨N, hN⟩ := eventually_atTop.mp h1
+  -- a bound for all powers
+  obtain ⟨C, hC0, hC⟩ : ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ‖exp a ^ n‖ ≤ C * Real.exp ω ^ n := by
+    refine ⟨1 + ∑ k ∈ Finset.range N, ‖exp a ^ k‖ / Real.exp ω ^ k, by positivity, fun n => ?_⟩
+    have hs : 0 ≤ ∑ k ∈ Finset.range N, ‖exp a ^ k‖ / Real.exp ω ^ k := by positivity
+    rcases lt_or_ge n N with hn | hn
+    · have h5 : ‖exp a ^ n‖ / Real.exp ω ^ n ≤ ∑ k ∈ Finset.range N, ‖exp a ^ k‖ / Real.exp ω ^ k :=
+        Finset.single_le_sum (f := fun k => ‖exp a ^ k‖ / Real.exp ω ^ k)
+          (fun k _ => by positivity) (Finset.mem_range.mpr hn)
+      rw [div_le_iff₀ (by positivity)] at h5
+      nlinarith [pow_pos (Real.exp_pos ω) n]
+    · have := hN n hn
+      nlinarith [pow_pos (Real.exp_pos ω) n]
+  -- and a bound for the part of `t` after the last whole number
+  obtain ⟨K, hK⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_bound_of_continuousOn
+    (f := fun r : ℝ => exp ((r : ℂ) • a))
+    ((exp_continuous.comp (by fun_prop)).continuousOn)
+  have hK0 : 0 ≤ K := (norm_nonneg _).trans (hK 0 (by simp))
+  refine ⟨C * Real.exp |ω| * (K + 1), by positivity, fun t ht => ?_⟩
+  set n := ⌊t⌋₊ with hn
+  have hn1 : (n : ℝ) ≤ t := Nat.floor_le ht
+  have hn2 : t < n + 1 := Nat.lt_floor_add_one t
+  have hsplit : (t : ℂ) • a = n • a + ((t - n : ℝ) : ℂ) • a := by
+    rw [← Nat.cast_smul_eq_nsmul ℂ, ← add_smul]
+    congr 1
+    push_cast
+    ring
+  have hcomm : Commute (n • a) (((t - n : ℝ) : ℂ) • a) :=
+    ((Commute.refl a).smul_right _).smul_left _
+  have h6 : ‖exp (((t - n : ℝ) : ℂ) • a)‖ ≤ K := hK (t - n) ⟨by linarith, by linarith⟩
+  have h7 : Real.exp ω ^ n ≤ Real.exp |ω| * Real.exp (ω * t) := by
+    rw [← Real.exp_natCast_mul, ← Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    have : ω * (n - t) ≤ |ω| := by
+      calc ω * (n - t) ≤ |ω * (n - t)| := le_abs_self _
+        _ = |ω| * |n - t| := abs_mul _ _
+        _ ≤ |ω| * 1 := by
+            apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
+            rw [abs_le]; constructor <;> linarith
+        _ = |ω| := mul_one _
+    linarith
+  rw [hsplit, exp_add_of_commute hcomm, exp_nsmul]
+  calc ‖exp a ^ n * exp (((t - n : ℝ) : ℂ) • a)‖
+      ≤ ‖exp a ^ n‖ * ‖exp (((t - n : ℝ) : ℂ) • a)‖ := norm_mul_le _ _
+    _ ≤ (C * Real.exp ω ^ n) * K := by gcongr; exact hC n
+    _ ≤ (C * (Real.exp |ω| * Real.exp (ω * t))) * (K + 1) := by gcongr; linarith
+    _ = C * Real.exp |ω| * (K + 1) * Real.exp (ω * t) := by ring
+
+end Algebra
+
+open Matrix
+open scoped Matrix.Norms.Operator
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+/-- The real parts of the eigenvalues of a matrix leave room below any larger number. -/
+theorem exists_rate (A : Matrix n n ℂ) {r : ℝ}
+    (h : ∀ l ∈ spectrum ℂ A, l.re < r) :
+    ∃ ω < r, ∀ l ∈ spectrum ℂ A, l.re < ω := by
+  have hf : (spectrum ℂ A).Finite := Matrix.finite_spectrum A
+  obtain ⟨ω, h1, h2⟩ := Order.exists_between_finsets
+    (hf.toFinset.image Complex.re) {r} (by simpa using h)
+  exact ⟨ω, h2 r (by simp), fun l hl => h1 l.re
+    (Finset.mem_image_of_mem _ (hf.mem_toFinset.mpr hl))⟩
+
+/-- The norm of a real matrix does not change when its entries are read as
+complex numbers. -/
+theorem norm_map_ofReal (A : Matrix n n ℝ) : ‖A.map ((↑) : ℝ → ℂ)‖ = ‖A‖ := by
+  simp [Matrix.linfty_opNorm_def]
+
+/-- The exponential of a real matrix, read as a complex one. -/
+theorem exp_map_ofReal (A : Matrix n n ℝ) (t : ℝ) :
+    (exp (t • A)).map ((↑) : ℝ → ℂ) = exp ((t : ℂ) • A.map ((↑) : ℝ → ℂ)) := by
+  have h1 : (t : ℂ) • A.map ((↑) : ℝ → ℂ) = (t • A).map ((↑) : ℝ → ℂ) := by
+    ext i j; simp
+  rw [h1]
+  exact map_exp (Complex.ofRealHom.mapMatrix : Matrix n n ℝ →+* Matrix n n ℂ)
+    (by exact continuous_id.matrix_map Complex.continuous_ofReal) (t • A)
+
+/-- An eigenvector of a matrix is an eigenvector of its exponential. -/
+theorem exp_mulVec_eigen {a : Matrix n n ℂ} {z : n → ℂ} {l : ℂ}
+    (h : a *ᵥ z = l • z) : exp a *ᵥ z = Complex.exp l • z := by
+  rcases isEmpty_or_nonempty n with hn | ⟨⟨i₀⟩⟩
+  · exact Subsingleton.elim _ _
+  have h1 : a * vecMulVec z (Pi.single i₀ 1) = l • vecMulVec z (Pi.single i₀ 1) := by
+    rw [mul_vecMulVec, h, smul_vecMulVec]
+  have h2 := exp_mul_eigen h1
+  rw [mul_vecMulVec, ← smul_vecMulVec] at h2
+  ext i
+  have h3 := congrFun (congrFun h2 i) i₀
+  simp only [vecMulVec_apply, Pi.single_eq_same, mul_one] at h3
+  exact h3
+
+/-- **The criterion of stability**: `e^{tA} → 0` for `t → ∞` exactly when every eigenvalue of `A` has a negative
+real part. -/
+theorem tendsto_zero_iff (A : Matrix n n ℂ) :
+    Tendsto (fun t : ℝ => exp ((t : ℂ) • A)) atTop (𝓝 0) ↔ ∀ l ∈ spectrum ℂ A, l.re < 0 := by
+  constructor
+  · intro h l hl
+    by_contra hneg
+    have hneg : 0 ≤ l.re := not_lt.mp hneg
+    obtain ⟨z, hz0, hz⟩ : ∃ z : n → ℂ, z ≠ 0 ∧ A *ᵥ z = l • z := by
+      rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not] at hl
+      obtain ⟨z, hz0, hz⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hl
+      refine ⟨z, hz0, ?_⟩
+      rw [Matrix.sub_mulVec, Algebra.algebraMap_eq_smul_one, Matrix.smul_mulVec,
+        Matrix.one_mulVec] at hz
+      exact (sub_eq_zero.mp hz).symm
+    have hzn : 0 < ‖z‖ := norm_pos_iff.mpr hz0
+    have h1 : Tendsto (fun t : ℝ => ‖exp ((t : ℂ) • A)‖ * ‖z‖) atTop (𝓝 0) := by
+      simpa using (tendsto_zero_iff_norm_tendsto_zero.mp h).mul_const ‖z‖
+    obtain ⟨t, ht, ht0⟩ := ((h1.eventually_lt_const hzn).and (eventually_ge_atTop 0)).exists
+    have h2 : exp ((t : ℂ) • A) *ᵥ z = Complex.exp (t * l) • z :=
+      exp_mulVec_eigen (by rw [Matrix.smul_mulVec, hz, smul_smul])
+    have h3 : ‖Complex.exp (t * l) • z‖ ≤ ‖exp ((t : ℂ) • A)‖ * ‖z‖ := by
+      rw [← h2]; exact Matrix.linfty_opNorm_mulVec _ _
+    rw [norm_smul, Complex.norm_exp] at h3
+    have h4 : ((t : ℂ) * l).re = t * l.re := by simp
+    rw [h4] at h3
+    have h5 : 1 ≤ Real.exp (t * l.re) := Real.one_le_exp (mul_nonneg ht0 hneg)
+    nlinarith
+  · intro h
+    obtain ⟨ω, hω, h⟩ := exists_rate A h
+    obtain ⟨M, hM0, hM⟩ := growth_bound A h
+    refine squeeze_zero_norm' ((eventually_ge_atTop 0).mono fun t ht => hM t ht) ?_
+    have h1 : Tendsto (fun t : ℝ => Real.exp (ω * t)) atTop (𝓝 0) :=
+      Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg hω)
+    simpa using h1.const_mul M
+
+end Growth
 
 end MatrixExp
