@@ -758,13 +758,15 @@ end Surface
 
 /-! ## The connection form and parallel transport -/
 
-private theorem hasDerivAt_dU {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {f : ℝ × ℝ → V}
+/-- `dU f` is the derivative along the coordinate line in the direction `U`. -/
+theorem hasDerivAt_dU {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {f : ℝ × ℝ → V}
     {p : ℝ × ℝ} (h : DifferentiableAt ℝ f p) : HasDerivAt (fun t => f (t, p.2)) (dU f p) p.1 := by
   have h1 : HasDerivAt (fun t : ℝ => (t, p.2)) ((1 : ℝ), (0 : ℝ)) p.1 :=
     (hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 p.2)
   exact HasFDerivAt.comp_hasDerivAt (f := fun t : ℝ => (t, p.2)) p.1 h.hasFDerivAt h1
 
-private theorem hasDerivAt_dV {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {f : ℝ × ℝ → V}
+/-- `dV f` is the derivative along the coordinate line in the direction `V`. -/
+theorem hasDerivAt_dV {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {f : ℝ × ℝ → V}
     {p : ℝ × ℝ} (h : DifferentiableAt ℝ f p) : HasDerivAt (fun t => f (p.1, t)) (dV f p) p.2 := by
   have h1 : HasDerivAt (fun t : ℝ => (p.1, t)) ((0 : ℝ), (1 : ℝ)) p.2 :=
     (hasDerivAt_const p.2 p.1).prodMk (hasDerivAt_id p.2)
@@ -932,7 +934,8 @@ theorem hasDerivAt_frame {c c' Z : ℝ → ℝ × ℝ} {t : ℝ} (hE : Different
   rw [Complex.I_sq]
   ring
 
-private theorem contDiffAt_om {p : ℝ × ℝ} (h : g.Regular p) :
+/-- The connection form of a regular metric is of class `C¹`. -/
+theorem contDiffAt_om {p : ℝ × ℝ} (h : g.Regular p) :
     ContDiffAt ℝ 1 g.om1 p ∧ ContDiffAt ℝ 1 g.om2 p := by
   obtain ⟨hE, hF, hG, h0, hW⟩ := h
   have c1 : (1 : ℕ∞) + 1 ≤ 2 := by norm_num

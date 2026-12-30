@@ -81,3 +81,4 @@ import SpaceLean.IntroCauchy
 import SpaceLean.IntroConformal
 import SpaceLean.Riemann
 import SpaceLean.Vacuum
+import SpaceLean.Loops

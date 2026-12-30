@@ -41,6 +41,9 @@ Small statements from the site **space**, checked by Lean 4 against Mathlib, plu
   (Koszul's formula, the Riemann and Ricci tensors with their symmetries, Gauss's equation, parallel transport, geodesics,
   Jacobi fields, the Ricci flow of an Einstein metric), and on it Schwarzschild's theorem, with a cosmological constant too,
   its tides, and the Ricci tensor of the flat expanding universe.
+- `SpaceLean/Loops.lean` — what a closed loop measures: the parallel transport around a small parallelogram is
+  `1 - ε² F(u, v) + O(ε³)`, the parallelogram of autoparallels fails to close by `ε² T(u, v) + O(ε³)`, and around a whole
+  region cut into patches a vector turns by the curvature inside.
 - `SpaceLean/Mirrors.lean` and `SpaceLean/HilbertCurve.lean` — the plane built from its reflections (the three motions,
   pencils, epicycles, for Euclid's plane and the hyperbolic plane at once), and Hilbert's curve with its best constant.
 - `SpaceLean/Intro*.lean` — Part Zero, the introductory course: one file for each of its lessons, with the definitions and

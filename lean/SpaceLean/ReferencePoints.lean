@@ -30,6 +30,7 @@ import SpaceLean.NormalModes
 import SpaceLean.Fourier
 import SpaceLean.IntroAffine
 import SpaceLean.Mirrors
+import SpaceLean.Loops
 
 /-!
 # Reference Points: the statements of the spine on which the physics hangs (lesson `bridges_map`, the Bridge)
@@ -64,9 +65,9 @@ plane both are in `SurfaceMetric.lean`.)
 | `holder-dimension` · A Hölder map raises the dimension at most 1/α times | `fractals` | Lean | `RP_holder_dimension` |
 | `hilbert-curve` · The Hilbert curve is continuous, onto and Hölder with the exponent ½ | `mapping_sphere_s2` | Lean | `RP_hilbert_curve` |
 | `stokes` · Stokes' theorem: the integral of a derivative is an integral over the boundary | `manifolds_differential_forms` | Lean, formula | `RP_stokes` |
-| `holonomy-curvature` · Holonomy is the enclosed curvature | `mirrors_transport_lie_riemann` | Lean, formula | `RP_holonomy_curvature` |
-| `torsion-loop` · Torsion is the translation by which a loop fails to close | `rotating_frames_torsion_crystals` | Lean, formula | `RP_torsion_loop` |
-| `small-loop` · Curvature is the holonomy of a small loop | `bundles_connection` | Lean, formula | `RP_small_loop` |
+| `holonomy-curvature` · Holonomy is the enclosed curvature | `mirrors_transport_lie_riemann` | Lean | `RP_holonomy_curvature` |
+| `torsion-loop` · Torsion is the translation by which a loop fails to close | `rotating_frames_torsion_crystals` | Lean | `RP_torsion_loop` |
+| `small-loop` · Curvature is the holonomy of a small loop | `bundles_connection` | Lean | `RP_small_loop` |
 | `jacobi-models` · Jacobi's equation and the three models | `ehg_exponential_map_curvatures` | Lean | `RP_jacobi_models` |
 | `gauss-equation-sign` · Gauss's equation with a sign | `ehg_exponential_map_curvatures` | Lean | `RP_gauss_equation_sign` |
 | `ricci-einstein` · The Ricci flow only rescales an Einstein metric | `perelman_poincare` | Lean | `RP_ricci_einstein` |
@@ -1100,13 +1101,30 @@ theorem RP_winding_integral_values {z : ℂ} (hz : z ≠ 0) (w : ℂ) :
 
 /-! ## `holonomy-curvature` · Holonomy is the enclosed curvature -/
 
-/-- **Reference Point `holonomy-curvature`** (Lean, formula). On the unit sphere, along the latitude of colatitude
+open MeasureTheory IntroStokes in
+/-- **Reference Point `holonomy-curvature`** (Lean). A metric `E du² + 2F du dv + G dv²` of the class
+`C²` on an open set `U` of the plane, and a region `D` cut into finitely many patches of the class
+`C²` in `U` (`Loops.IsCutInto`). The boundary of `D` is the closed path of the outer sides
+`e 0, …, e (n - 1)`, run with `D` on the left. A tangent vector `Z` carried parallel once around it
+comes back turned by `∬_D K dA`: in an orthonormal frame, where `SurfaceMetric.frame` writes it as a
+complex number, it is multiplied by `exp (i ∬_D K dA)`; `dA = √W du dv` with `W = EG - F²`. -/
+theorem RP_holonomy_curvature {ι : Type*} [Fintype ι] [DecidableEq ι] (g : SurfaceMetric)
+    {U : Set (ℝ × ℝ)} (hU : IsOpen U) (reg : ∀ p ∈ U, g.Regular p) {D : Set (ℝ × ℝ)}
+    {r : ι → ℝ × ℝ → ℝ × ℝ} (hD : Loops.IsCutInto D r) (hm : ∀ i, Set.MapsTo (r i) square U)
+    {G : Gluing r} {n : ℕ} {e : ℕ → ι × Fin 4} (b : Loops.Rim G n e) {Z : ℕ → ℝ → ℝ × ℝ}
+    (hZ : ∀ k < n, ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      g.Parallel (edge r (e k)) (deriv (edge r (e k))) (Z k) t)
+    (next : ∀ k < n, Z (k + 1) 0 = Z k 1) :
+    g.frame (edge r (e 0) 0) (Z n 0) =
+      Complex.exp (Complex.I * (∫ p in D, g.K p * √(g.W p) : ℝ)) *
+        g.frame (edge r (e 0) 0) (Z 0 0) :=
+  Loops.rim_holonomy g hU reg hD hm b hZ next
+
+/-- Companion of `holonomy-curvature`, the example. On the unit sphere, along the latitude of colatitude
 `θ`: the transported vector `(sin (s cos θ), cos (s cos θ))` solves the equations of parallel
 transport `a' = cos θ · b`, `b' = -cos θ · a`, and after one lap its angle `2π - 2π cos θ` is the
-area `∫₀^θ 2π sin u du` of the polar cap. The theorem for a disc in any surface is Pinkall &
-Gross, Theorem 10.13; for a coordinate rectangle in any metric it is the companion
-`RP_holonomy_curvature_loop`. -/
-theorem RP_holonomy_curvature (θ : ℝ) :
+area `∫₀^θ 2π sin u du` of the polar cap. -/
+theorem RP_holonomy_curvature_latitude (θ : ℝ) :
     (∀ s : ℝ,
       HasDerivAt (fun s => sin (cos θ * s)) (cos θ * cos (cos θ * s)) s ∧
       HasDerivAt (fun s => cos (cos θ * s)) (-cos θ * sin (cos θ * s)) s) ∧
@@ -1114,8 +1132,8 @@ theorem RP_holonomy_curvature (θ : ℝ) :
   ⟨fun s => Transport.latitude_transport θ s,
     Transport.holonomy_eq_cap_area θ⟩
 
-/-- Companion of `holonomy-curvature`: the theorem for every metric `E du² + 2F du dv + G dv²` of
-the class `C²` and every coordinate rectangle. A tangent vector is carried parallel along the four
+/-- Companion of `holonomy-curvature`: one coordinate rectangle of a metric `E du² + 2F du dv + G dv²`
+of the class `C²`. A tangent vector is carried parallel along the four
 sides, run anticlockwise (`Z₁` along the bottom, `Z₂` up the right side, `Z₃` back along the top,
 `Z₄` down the left side). It comes back turned by the angle `∬ K dA`: in an orthonormal frame,
 where `SurfaceMetric.frame` writes it as a complex number, it is multiplied by `exp (i ∬ K dA)`. -/
@@ -1133,13 +1151,48 @@ theorem RP_holonomy_curvature_loop (g : SurfaceMetric) {a₁ b₁ a₂ b₂ : �
 
 /-! ## `torsion-loop` · Torsion is the translation by which a loop fails to close -/
 
-/-- **Reference Point `torsion-loop`** (Lean, formula). Two circuits that fail to close by a translation:
-around a screw dislocation along the line `w` the displacement `b φ / 2π` jumps by `b` on every
-circle that encloses the line, `(b / 2πi) ∮ dz / (z - w) = b`; and two opposite disclinations of
-angle `Ω` at `c₁`, `c₂` leave the translation of length `2 |sin (Ω/2)| |c₂ - c₁|`. The tensor is
-Mathlib's `CovariantDerivative.torsion`; the expansion of the open parallelogram and the integral
-formula `b = ∮ θ = ∬ dθ` are in lesson `rotating_frames_torsion_crystals`. -/
-theorem RP_torsion_loop :
+open Topology Asymptotics in
+/-- **Reference Point `torsion-loop`** (Lean). A linear connection with symbols `Γ` of the class `C²` in a
+chart of any dimension. From `p` draw the sides `εu` and `εv`, each an autoparallel that carries the
+other vector along (`Loops.IsSide`). The parallelogram with the sides in the order `v`, `u` ends at
+`ε² T(u, v) + O(ε³)` from the one in the order `u`, `v`; `T(u, v) = Γ(u, v) - Γ(v, u)` is the torsion.
+The integral formula is the companion `RP_torsion_loop_burgers`. -/
+theorem RP_torsion_loop {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {Γ : E → E →L[ℝ] E →L[ℝ] E} {p u v : E} (hΓ : ContDiffAt ℝ 2 Γ p)
+    {γ₁ V₁ W₁ γ₂ V₂ W₂ γ₃ V₃ W₃ γ₄ V₄ W₄ : ℝ → ℝ → E}
+    (h₁ : ∀ᶠ ε in 𝓝[>] (0 : ℝ), Loops.IsSide Γ ε p u v (γ₁ ε) (V₁ ε) (W₁ ε))
+    (h₂ : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      Loops.IsSide Γ ε (γ₁ ε ε) (W₁ ε ε) (V₁ ε ε) (γ₂ ε) (V₂ ε) (W₂ ε))
+    (h₃ : ∀ᶠ ε in 𝓝[>] (0 : ℝ), Loops.IsSide Γ ε p v u (γ₃ ε) (V₃ ε) (W₃ ε))
+    (h₄ : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      Loops.IsSide Γ ε (γ₃ ε ε) (W₃ ε ε) (V₃ ε ε) (γ₄ ε) (V₄ ε) (W₄ ε)) :
+    (fun ε => γ₄ ε ε - γ₂ ε ε - ε ^ 2 • (Γ p u v - Γ p v u)) =O[𝓝[>] 0] fun ε : ℝ => ε ^ 3 :=
+  Loops.torsion_loop hΓ h₁ h₂ h₃ h₄
+
+open MeasureTheory IntroStokes in
+/-- Companion of `torsion-loop`, the Burgers vector. The connection is flat on `U`, with a parallel frame
+`f` and the dual coframe `θ`. Then for every surface glued from finitely many patches the circuit
+`∮ θ` around its boundary is the integral of the torsion over it, in every component `l`. -/
+theorem RP_torsion_loop_burgers {ι E G : Type*} [Fintype ι] [DecidableEq ι] [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup G] [NormedSpace ℝ G] {Γ : E → E →L[ℝ] E →L[ℝ] E}
+    {U : Set E} (hU : IsOpen U) {f : E → G →L[ℝ] E} {θ : E → E →L[ℝ] G}
+    (hf : DifferentiableOn ℝ f U) (hθ : ContDiffOn ℝ 1 θ U)
+    (left : ∀ x ∈ U, ∀ a, θ x (f x a) = a) (right : ∀ x ∈ U, ∀ X, f x (θ x X) = X)
+    (par : ∀ x ∈ U, ∀ a X, fderiv ℝ f x X a + Γ x X (f x a) = 0) {r : ι → ℝ × ℝ → E}
+    (hr : ∀ i, ∀ p ∈ square, ContDiffAt ℝ 2 (r i) p) (hm : ∀ i, Set.MapsTo (r i) square U)
+    (g : Gluing r) (l : G →L[ℝ] ℝ) :
+    ∑ e ∈ g.innerᶜ, Loops.along (fun x => l ∘L θ x) (edge r e) =
+      ∑ i, ∫ u in (0 : ℝ)..1, ∫ v in (0 : ℝ)..1, l (θ (r i (u, v))
+        (Γ (r i (u, v)) (ru (r i) (u, v)) (rv (r i) (u, v)) -
+          Γ (r i (u, v)) (rv (r i) (u, v)) (ru (r i) (u, v)))) :=
+  Loops.burgers hU hθ (fun _ hx X Y => Loops.coframe_parallel hU hf
+    (hθ.differentiableOn one_ne_zero) left right par hx X Y) hr hm g l
+
+/-- Companion of `torsion-loop`, two defects of crystals. Around a screw dislocation along the line `w`
+the displacement `b φ / 2π` jumps by `b` on every circle that encloses the line,
+`(b / 2πi) ∮ dz / (z - w) = b`; and two opposite disclinations of angle `Ω` at `c₁`, `c₂` leave the
+translation of length `2 |sin (Ω/2)| |c₂ - c₁|`. -/
+theorem RP_torsion_loop_defects :
     (∀ (b c w : ℂ) (R : ℝ), w ∈ Metric.ball c R →
       b / (2 * π * Complex.I) * (∮ z in C(c, R), (z - w)⁻¹) = b) ∧
     (∀ (Ω : ℝ) (c₁ c₂ : ℂ),
@@ -1162,6 +1215,17 @@ theorem RP_stokes (P Q : ℝ × ℝ → ℝ) (P' Q' : ℝ × ℝ → ℝ × ℝ 
         - (∫ x in a₁..b₁, P (x, b₂)) - ∫ y in a₂..b₂, Q (a₁, y) :=
   Manifolds.green P Q P' Q' a₁ a₂ b₁ b₂ hP hQ hi
 
+open MeasureTheory IntroStokes in
+/-- Companion of `stokes`, for 1-forms on a surface. The surface is glued from finitely many patches of the
+class `C²` in a normed space of any dimension, and `α` is of the class `C¹` around it: the integral of
+`dα` over the surface is the integral of `α` along the outer sides. -/
+theorem RP_stokes_surface {ι V : Type*} [Fintype ι] [DecidableEq ι] [NormedAddCommGroup V]
+    [NormedSpace ℝ V] {α : V → V →L[ℝ] ℝ} {U : Set V} (hU : IsOpen U) (hα : ContDiffOn ℝ 1 α U)
+    {r : ι → ℝ × ℝ → V} (hr : ∀ i, ∀ p ∈ square, ContDiffAt ℝ 2 (r i) p)
+    (hm : ∀ i, Set.MapsTo (r i) square U) (g : Gluing r) :
+    ∑ i, Loops.sweep α (r i) = ∑ e ∈ g.innerᶜ, Loops.along α (edge r e) :=
+  Loops.form_stokes hU hα hr hm g
+
 open scoped ContDiff in
 /-- Companion of `stokes`: `d ∘ d = 0` for a smooth form on `ℝⁿ`, the reason why the boundary of a
 boundary carries nothing. -/
@@ -1180,13 +1244,45 @@ theorem RP_stokes_rotation (a b : ℝ) :
 
 /-! ## `small-loop` · Curvature is the holonomy of a small loop -/
 
-/-- **Reference Point `small-loop`** (Lean, formula). The computation in models. For the constant field
-`B` on the rectangle `[0, a] × [0, b]`, the loop integral of the potential is the flux `B a b`
-in the symmetric gauge and in Landau's gauge; the curvature does not see a change of gauge `dχ`
-(the mixed second derivatives of `χ` agree). The expansion `P = 1 - ε² F(u, v) + O(ε³)` for a
-variable connection is Kobayashi & Nomizu, vol. I, chapters II and III; Mathlib has no parallel
-transport and no curvature of a connection. -/
-theorem RP_small_loop :
+open Topology Asymptotics in
+/-- **Reference Point `small-loop`** (Lean). A connection `d + A` of the class `C²` on a bundle with any
+normed fibre `G`, written in a frame over a chart of any dimension. The parallel transport around
+the parallelogram `p → p + εu → p + εu + εv → p + εv → p` is `1 - ε² F(u, v) + O(ε³)`, with the
+curvature `F = dA + A ∧ A` (`Loops.curvature`). The second formula, for a complex line, is the
+companion `RP_small_loop_line`. -/
+theorem RP_small_loop {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup G] [NormedSpace ℝ G] {A : E → E →L[ℝ] G →L[ℝ] G} {p u v : E}
+    (hA : ContDiffAt ℝ 2 A p) {M₁ M₂ M₃ M₄ : ℝ → ℝ → G →L[ℝ] G}
+    (h₁ : ∀ᶠ ε in 𝓝[>] (0 : ℝ), Loops.IsTransport A p u ε (M₁ ε))
+    (h₂ : ∀ᶠ ε in 𝓝[>] (0 : ℝ), Loops.IsTransport A (p + ε • u) v ε (M₂ ε))
+    (h₃ : ∀ᶠ ε in 𝓝[>] (0 : ℝ), Loops.IsTransport A (p + ε • u + ε • v) (-u) ε (M₃ ε))
+    (h₄ : ∀ᶠ ε in 𝓝[>] (0 : ℝ), Loops.IsTransport A (p + ε • v) (-v) ε (M₄ ε)) :
+    (fun ε => M₄ ε ε * M₃ ε ε * M₂ ε ε * M₁ ε ε - (1 - ε ^ 2 • Loops.curvature A p u v))
+      =O[𝓝[>] 0] fun ε : ℝ => ε ^ 3 :=
+  Loops.small_loop hA h₁ h₂ h₃ h₄
+
+open MeasureTheory IntroStokes in
+/-- Companion of `small-loop`, the second formula. The fibre is one complex line, `A = -iα`, and `D` is a
+surface of the chart glued from finitely many patches, with the outer sides `e 0, …, e (n - 1)`. The
+transport once around the boundary multiplies by `exp (i ∮ α) = exp (i ∬_D dα)`. -/
+theorem RP_small_loop_line {ι V : Type*} [Fintype ι] [DecidableEq ι] [NormedAddCommGroup V]
+    [NormedSpace ℝ V] {α : V → V →L[ℝ] ℝ} {U : Set V} (hU : IsOpen U) (hα : ContDiffOn ℝ 1 α U)
+    {r : ι → ℝ × ℝ → V} (hr : ∀ i, ∀ p ∈ square, ContDiffAt ℝ 2 (r i) p)
+    (hm : ∀ i, Set.MapsTo (r i) square U) {g : Gluing r} {n : ℕ} {e : ℕ → ι × Fin 4}
+    (b : Loops.Rim g n e) {Z : ℕ → ℝ → ℂ}
+    (hZ : ∀ k < n, ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivWithinAt (Z k)
+      (Complex.I * α (edge r (e k) t) (deriv (edge r (e k)) t) * Z k t) (Set.Icc 0 1) t)
+    (next : ∀ k < n, Z (k + 1) 0 = Z k 1) :
+    Z n 0 = Complex.exp (Complex.I *
+        (∑ k ∈ Finset.range n, Loops.along α (edge r (e k)) : ℝ)) * Z 0 0 ∧
+      Z n 0 = Complex.exp (Complex.I * (∑ i, Loops.sweep α (r i) : ℝ)) * Z 0 0 :=
+  Loops.line_holonomy hU hα hr hm b hZ next
+
+/-- Companion of `small-loop`, the computation in models. For the constant field `B` on the rectangle
+`[0, a] × [0, b]`, the loop integral of the potential is the flux `B a b` in the symmetric gauge
+and in Landau's gauge; the curvature does not see a change of gauge `dχ` (the mixed second
+derivatives of `χ` agree). -/
+theorem RP_small_loop_models :
     (∀ B a b : ℝ,
       (∫ _x in (0:ℝ)..a, -(B / 2) * (0:ℝ)) + (∫ _y in (0:ℝ)..b, B / 2 * a)
         - (∫ _x in (0:ℝ)..a, -(B / 2) * b) - (∫ _y in (0:ℝ)..b, B / 2 * (0:ℝ)) = B * a * b) ∧
