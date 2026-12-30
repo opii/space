@@ -21,6 +21,7 @@ import SpaceLean.Dimension
 import SpaceLean.Pursuit
 import SpaceLean.GaussBonnet
 import SpaceLean.Lagrange
+import SpaceLean.Variations
 import SpaceLean.Hamilton
 import SpaceLean.Schwarzschild
 import SpaceLean.FineStructure

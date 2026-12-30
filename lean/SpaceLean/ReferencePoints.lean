@@ -12,6 +12,7 @@ import SpaceLean.Surfaces
 import SpaceLean.Dimension
 import SpaceLean.GaussBonnet
 import SpaceLean.Lagrange
+import SpaceLean.Variations
 import SpaceLean.Hamilton
 import SpaceLean.RicciFlow
 import SpaceLean.NormalForms
@@ -74,9 +75,9 @@ on a piece of the plane both are in `SurfaceMetric.lean`.)
 | `resolvent-laplace` · The resolvent is the Laplace transform of the propagator | `laplace_z_transforms` | Lean | `RP_resolvent_laplace` |
 | `winding-integral` · The integral of dz/z counts windings | `logarithm_inverse_exponential` | Lean | `RP_winding_integral` |
 | `moving-projection` · Two nearby mirrors of a moving projection | `qm_math_toolbox` | Lean | `RP_moving_projection` |
-| `euler-lagrange` · Stationary action is the Euler–Lagrange equation | `qm_math_toolbox` | Lean, formula | `RP_euler_lagrange` |
+| `euler-lagrange` · Stationary action is the Euler–Lagrange equation | `qm_math_toolbox` | Lean | `RP_euler_lagrange` |
 | `liouville-symplectic` · A Hamiltonian flow keeps the symplectic form, and with it the volume | `qm_math_toolbox` | Lean, formula | `RP_liouville_symplectic` |
-| `noether-momentum` · A symmetry conserves its momentum; on a circle the momentum is an integer | `qm_math_toolbox` | Lean, formula | `RP_noether_momentum` |
+| `noether-momentum` · A symmetry conserves its momentum; on a circle the momentum is an integer | `qm_math_toolbox` | Lean | `RP_noether_momentum` |
 -/
 
 open Real Matrix
@@ -414,35 +415,91 @@ theorem RP_moving_projection {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] (P
 
 /-! ## `noether-momentum` · A symmetry conserves its momentum; on a circle the momentum is an integer -/
 
-/-- **Reference Point `noether-momentum`** (Lean, formula). A momentum whose derivative vanishes along the motion
-keeps its value (the Euler–Lagrange equation of a cyclic coordinate says exactly that the
-derivative vanishes), and the wave `e^{ikχ}` on a circle is single-valued exactly when `k` is an
-integer. Noether's theorem itself is cited from Gustafson & Sigal, §26.8. -/
-theorem RP_noether_momentum :
-    (∀ p : ℝ → ℝ, (∀ t, HasDerivAt p 0 t) → ∀ t, p t = p 0) ∧
+/-- **Reference Point `noether-momentum`** (Lean). Let `L(q, q', t)` be a differentiable Lagrangian
+that does not change when `q` is shifted along `e`. Then along every solution of the Euler–Lagrange
+equations the momentum `∂L/∂q' · e` keeps its value. On a circle the equation `-iħ f' = p f`, that
+is `f' = i (p / ħ) f`, has a solution other than zero with the period `2π` exactly when `p = n ħ`
+with an integer `n`; the reason is that `e^{2πik} = 1` exactly for an integer `k`. -/
+theorem RP_noether_momentum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
+    (∀ (L : E × E × ℝ → ℝ) (e : E), Differentiable ℝ L →
+      (∀ x v t (s : ℝ), L (x + s • e, v, t) = L (x, v, t)) → ∀ (φ : ℝ → E) (a b : ℝ),
+        (∀ t ∈ Set.Icc a b, Variations.EulerLagrange L φ t) →
+          ∀ t ∈ Set.Icc a b, Variations.momentum L φ t e = Variations.momentum L φ a e) ∧
+    (∀ ħ p : ℝ, ħ ≠ 0 → ((∃ f : ℝ → ℂ, f ≠ 0 ∧ (∀ x, f (x + 2 * π) = f x) ∧
+      ∀ x, HasDerivAt f (Complex.I * (p / ħ) * f x) x) ↔ ∃ n : ℤ, p = n * ħ)) ∧
     (∀ k : ℝ, Complex.exp (k * (2 * π) * Complex.I) = 1 ↔ ∃ n : ℤ, k = n) :=
-  ⟨fun _ h t => ForceCurvature.kk_momentum_conserved h t, ForceCurvature.charge_quantized⟩
+  ⟨fun _ _ hL hcyc _ _ _ h => Variations.cyclic hL hcyc h,
+    fun _ _ hħ => Variations.momentum_on_circle hħ, ForceCurvature.charge_quantized⟩
+
+/-- Companion of `noether-momentum`: **Noether's theorem** for any family of maps `h_s(x) = H(s, x)`
+of the class `C²` with `h_0 = id`. If it leaves the Lagrangian unchanged,
+`L(h_s(x), Dh_s(x) v, t) = L(x, v, t)`, the momentum in the direction `d h_s / ds` at `s = 0` is
+conserved along every solution. -/
+theorem RP_noether_momentum_symmetry {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {L : E × E × ℝ → ℝ} (hL : Differentiable ℝ L) {H : ℝ × E → E} (hH : ContDiff ℝ 2 H)
+    (h0 : ∀ x, H (0, x) = x)
+    (hinv : ∀ s x v t, L (H (s, x), fderiv ℝ (fun y => H (s, y)) x v, t) = L (x, v, t))
+    {φ : ℝ → E} (hφ : Differentiable ℝ φ) {a b : ℝ}
+    (h : ∀ t ∈ Set.Icc a b, Variations.EulerLagrange L φ t) :
+    ∀ t ∈ Set.Icc a b, Variations.momentum L φ t (deriv (fun s => H (s, φ t)) 0) =
+      Variations.momentum L φ a (deriv (fun s => H (s, φ a)) 0) :=
+  Variations.noether hL hH h0 hinv hφ h
+
+/-- Companion of `noether-momentum`: the Hamiltonian form. If `H(e^{sA} q, e^{-sA*} p) = H(q, p)` for
+every `s`, then the bracket of `H` with `Q(q, p) = ⟪p, A q⟫` is zero and `Q` is conserved along every
+solution of Hamilton's equations. -/
+theorem RP_noether_momentum_bracket {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    [CompleteSpace V] {H : V × V → ℝ} (hH : Differentiable ℝ H) (A : V →L[ℝ] V)
+    (hinv : ∀ (s : ℝ) (q p : V), H (NormedSpace.exp (s • A) q,
+      NormedSpace.exp (s • -ContinuousLinearMap.adjoint A) p) = H (q, p)) :
+    (∀ x : V × V, fderiv ℝ H x (A x.1, -ContinuousLinearMap.adjoint A x.2) = 0) ∧
+      ∀ (φ : ℝ → V × V) (a b : ℝ), Differentiable ℝ φ →
+        (∀ t ∈ Set.Icc a b, Variations.EulerLagrange (Variations.phaseL H) φ t) →
+          ∀ t ∈ Set.Icc a b, inner ℝ (φ t).2 (A (φ t).1) = inner ℝ (φ a).2 (A (φ a).1) :=
+  Variations.noether_hamiltonian hH A hinv
 
 /-! ## `euler-lagrange` · Stationary action is the Euler–Lagrange equation -/
 
-/-- **Reference Point `euler-lagrange`** (Lean, formula). For one coordinate and `L = m v² / 2 - V(q)`: the
-derivative of the action along a variation `η` that vanishes at both ends,
-`∫ (m q' η' - V'(q) η)`, equals `-∫ (m q'' + V'(q)) η` after one integration by parts; so it
-vanishes along every such `η` when `q` solves Newton's equation, the Euler–Lagrange equation of
-this `L`. The converse is the fundamental lemma of the calculus of variations, Mathlib's
-`ae_eq_zero_of_integral_contDiff_smul_eq_zero`; the theorem for a general Lagrangian is cited on
-the page (Gustafson & Sigal, Example 26.8 and Problem 26.9; Gelfand & Fomin, §4). -/
-theorem RP_euler_lagrange {m a b : ℝ} {q q' q'' η η' V' : ℝ → ℝ}
-    (hq' : ∀ t ∈ Set.uIcc a b, HasDerivAt q' (q'' t) t)
-    (hη : ∀ t ∈ Set.uIcc a b, HasDerivAt η (η' t) t)
-    (hq'' : ContinuousOn q'' (Set.uIcc a b)) (hη' : ContinuousOn η' (Set.uIcc a b))
-    (hV : ContinuousOn (fun t => V' (q t)) (Set.uIcc a b)) (ha : η a = 0) (hb : η b = 0) :
-    (∫ t in a..b, (m * q' t * η' t - V' (q t) * η t)
-        = -∫ t in a..b, (m * q'' t + V' (q t)) * η t) ∧
-      ((∀ t, m * q'' t + V' (q t) = 0) →
-        ∫ t in a..b, (m * q' t * η' t - V' (q t) * η t) = 0) :=
-  ⟨Lagrange.first_variation hq' hη hq'' hη' hV ha hb,
-    fun newton => Lagrange.stationary_of_newton hq' hη hq'' hη' hV ha hb newton⟩
+/-- **Reference Point `euler-lagrange`** (Lean). Let the Lagrangian `L(x, v, t)` and the path `φ`
+be of the class `C²`, with values in any real normed space (`ℝᵐ` on the page). Along every variation
+`ξ` of the class `C¹` that vanishes at both ends the derivative of the action is
+`∫ (∂L/∂x - d/dt ∂L/∂v) · ξ dt`; and `φ` is a critical point of the action among the paths with the
+same ends exactly when it solves the Euler–Lagrange equation on the whole interval. -/
+theorem RP_euler_lagrange {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {L : E × E × ℝ → ℝ} (hL : ContDiff ℝ 2 L) {φ : ℝ → E} (hφ : ContDiff ℝ 2 φ) {a b : ℝ}
+    (hab : a < b) :
+    (∀ ξ : ℝ → E, ContDiff ℝ 1 ξ → ξ a = 0 → ξ b = 0 →
+      HasDerivAt (fun s : ℝ => Variations.action L a b (φ + s • ξ))
+        (∫ t in a..b, (Variations.dX L (Variations.jet φ t) -
+          deriv (Variations.momentum L φ) t) (ξ t)) 0) ∧
+    ((∀ ξ : ℝ → E, ContDiff ℝ 1 ξ → ξ a = 0 → ξ b = 0 →
+      HasDerivAt (fun s : ℝ => Variations.action L a b (φ + s • ξ)) 0 0) ↔
+        ∀ t ∈ Set.Icc a b, Variations.EulerLagrange L φ t) :=
+  ⟨fun _ hξ ha hb => Variations.first_variation isOpen_univ hL.contDiffOn hφ hξ
+      (fun _ _ => Set.mem_univ _) ha hb,
+    Variations.critical_iff isOpen_univ hL.contDiffOn hφ hab fun _ _ => Set.mem_univ _⟩
+
+/-- Companion of `euler-lagrange`: a free motion. For a metric `g` of any signature, of the class
+`C²` on an open set, the critical paths of `∫ g(φ', φ') / 2 dt` are the solutions of the equation of
+a geodesic, with the Christoffel symbols of the first kind. -/
+theorem RP_euler_lagrange_geodesic {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {g : E → E →L[ℝ] E →L[ℝ] ℝ} (hs : ∀ x u v, g x u v = g x v u) {U : Set E} (hU : IsOpen U)
+    (hg : ContDiffOn ℝ 2 g U) {φ : ℝ → E} (hφ : ContDiff ℝ 2 φ) {a b : ℝ} (hab : a < b)
+    (hφU : ∀ t ∈ Set.Icc a b, φ t ∈ U) :
+    (∀ ξ : ℝ → E, ContDiff ℝ 1 ξ → ξ a = 0 → ξ b = 0 →
+      HasDerivAt (fun s : ℝ => Variations.action (Variations.kinetic g) a b (φ + s • ξ)) 0 0) ↔
+      ∀ t ∈ Set.Icc a b, ∀ w, g (φ t) (deriv (deriv φ) t) w +
+        Variations.christoffel g (φ t) (deriv φ t) (deriv φ t) w = 0 :=
+  Variations.geodesic_critical hs hU hg hφ hab hφU
+
+/-- Companion of `euler-lagrange`: Hamilton's equations `q' = ∂H/∂p`, `p' = -∂H/∂q` are the
+Euler–Lagrange equations of the action `∫ (p · q' - H) dt` in the phase space. -/
+theorem RP_euler_lagrange_hamilton {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    {H : V × V → ℝ} (hH : Differentiable ℝ H) {φ : ℝ → V × V} (hφ : Differentiable ℝ φ) {t : ℝ} :
+    Variations.EulerLagrange (Variations.phaseL H) φ t ↔
+      ∀ w, inner ℝ w (deriv φ t).1 = fderiv ℝ H (φ t) (0, w) ∧
+        inner ℝ (deriv φ t).2 w = -fderiv ℝ H (φ t) (w, 0) :=
+  Variations.hamilton_iff hH hφ
 
 /-! ## `liouville-symplectic` · A Hamiltonian flow keeps the symplectic form, and with it the volume -/
 

@@ -25,8 +25,9 @@ import Mathlib
   condition for a sleeping top (`sleeping_top`), and the stability of the rotation about the
   three principal axes (`tennis_racket`).
 
-The theorem that a path is stationary exactly when it solves the Euler–Lagrange equation is cited
-in lesson `qm_math_toolbox` (RP `euler-lagrange`); its last step is Mathlib's `ae_eq_zero_of_integral_contDiff_smul_eq_zero`.
+The theorems for every Lagrangian are in `Variations.lean`: a path is stationary exactly when it
+solves the Euler–Lagrange equation (`Variations.critical_iff`), and Noether's theorem
+(`Variations.noether`).
 -/
 
 open Real intervalIntegral
