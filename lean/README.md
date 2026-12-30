@@ -59,6 +59,9 @@ Small statements from the site **space**, checked by Lean 4 against Mathlib, plu
 - `SpaceLean/Linking.lean` and `SpaceLean/Ribbon.lean` — the signed area that a map of a torus sweeps on the unit
   sphere is a whole multiple of `4π`, so Gauss's linking integral is a whole number that survives every deformation;
   the theorem of Călugăreanu, White and Fuller `Lk = Tw + Wr` for every closed ribbon, with its examples.
+- `SpaceLean/OrderGeometry.lean` — a plane given by the axioms of incidence and order alone, with the theorem of
+  Sylvester and Gallai, the two sides of a line, models (the Cartesian plane, a hemisphere) and counterexamples, the
+  even–odd rule for polygons, orientation, and the five regular polyhedra.
 - `SpaceLean/Mirrors.lean` and `SpaceLean/HilbertCurve.lean` — the plane built from its reflections (the three motions,
   pencils, epicycles, for Euclid's plane and the hyperbolic plane at once), and Hilbert's curve with its best constant.
 - `SpaceLean/Intro*.lean` — Part Zero, the introductory course: one file for each of its lessons, with the definitions and
