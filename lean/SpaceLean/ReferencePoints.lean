@@ -12,6 +12,7 @@ import SpaceLean.Surfaces
 import SpaceLean.Dimension
 import SpaceLean.HilbertCurve
 import SpaceLean.GaussBonnet
+import SpaceLean.GluedSurface
 import SpaceLean.Lagrange
 import SpaceLean.Variations
 import SpaceLean.Hamilton
@@ -60,8 +61,8 @@ plane both are in `SurfaceMetric.lean`.)
 | `four-maps` · Four maps, one distance | `poincare_curves` | Lean | `RP_four_maps` |
 | `determinant-one-motion` · Poincaré's observation: a matrix of determinant one is a motion | `poincare_curves` | Lean | `RP_determinant_one_motion` |
 | `conformal-curvature` · Curvature of a conformal metric | `dg_surfaces_curvature` | Lean | `RP_conformal_curvature` |
-| `gauss-bonnet-disc` · Curvature inside and turning along the edge make one full turn | `gauss_bonnet` | Lean, formula | `RP_gauss_bonnet_disc` |
-| `gauss-bonnet-closed` · The total curvature of a closed surface is fixed by its topology | `gauss_bonnet` | Lean, formula | `RP_gauss_bonnet_closed` |
+| `gauss-bonnet-disc` · Curvature inside and turning along the edge make one full turn | `gauss_bonnet` | Lean | `RP_gauss_bonnet_disc` |
+| `gauss-bonnet-closed` · The total curvature of a closed surface is fixed by its topology | `gauss_bonnet` | Lean | `RP_gauss_bonnet_closed` |
 | `euler-gluing` · The Euler characteristic adds under gluing | `topological_gluing` | Lean, formula | `RP_euler_gluing` |
 | `holder-dimension` · A Hölder map raises the dimension at most 1/α times | `fractals` | Lean | `RP_holder_dimension` |
 | `hilbert-curve` · The Hilbert curve is continuous, onto and Hölder with the exponent ½ | `mapping_sphere_s2` | Lean | `RP_hilbert_curve` |
@@ -795,15 +796,52 @@ theorem RP_conformal_curvature_values {F : ℝ × ℝ → ℝ} {p : ℝ × ℝ} 
 
 /-! ## `gauss-bonnet-disc` · Curvature inside and turning along the edge make one full turn -/
 
-/-- **Reference Point `gauss-bonnet-disc`** (Lean, formula). The formula of a geodesic triangle on the model
-surfaces. In the half-plane (`K = -1`) the triangle above the unit half-circle between
-`x = -cos α` and `x = cos β`, with a vertex at infinity, has the area `π - α - β`: its defect.
-Every other triangle is a difference of two such, with the defect `π - α - β - γ`. On the sphere
-of the radius `R` the count of the three pairs of lunes gives the area `R² (α + β + γ - π)`: its
-excess. The theorem for a disc in any surface is Pinkall & Gross, Theorem 10.6 (smooth boundary),
-and do Carmo, §4-5 (corners); for a coordinate rectangle in any metric it is the companion
-`RP_gauss_bonnet_disc_rectangle`. -/
-theorem RP_gauss_bonnet_disc :
+/-- **Reference Point `gauss-bonnet-disc`** (Lean). `S` is a surface glued from finitely many patches
+(`Glued.Surface`) in a space of any dimension with a metric of the class `C²`; its rim has as many
+vertices as sides (`loops`), and it is a disc: `V - E + F = 1`. Then the curvature inside, the
+geodesic curvature of the rim, counted toward the disc, and the exterior angles add up to `2π`. If
+the sides of the rim are geodesics, the angles inside add up to `(n - 2) π` and the curvature
+inside. -/
+theorem RP_gauss_bonnet_disc {V ι ν : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [Fintype ι]
+    [DecidableEq ι] [Fintype ν] [DecidableEq ν] {B : V → V →L[ℝ] V →L[ℝ] ℝ} {r : ι → ℝ × ℝ → V}
+    {vertex : ι × Fin 4 → ν} (S : Glued.Surface B r vertex) (loops : S.rim.card = S.innerᶜ.card)
+    (disc : S.chi = 1) :
+    (∑ i, Glued.total B (r i) + ∑ e ∈ S.innerᶜ, Glued.bending B (r e.1) e.2 +
+        ∑ x ∈ S.rim, (π - Glued.angleAt B r vertex x) = 2 * π) ∧
+      ((∀ e ∉ S.inner, Glued.bending B (r e.1) e.2 = 0) →
+        ∑ x ∈ S.rim, Glued.angleAt B r vertex x =
+          (S.rim.card - 2) * π + ∑ i, Glued.total B (r i)) :=
+  ⟨by simpa [disc] using Glued.gauss_bonnet S loops, Glued.geodesic_polygon S loops disc⟩
+
+/-- Companion of `gauss-bonnet-disc`: a surface of any shape, with any number of closed polygons as its
+rim, orientable or not. On the right side stands `2π χ`, with `χ = V - E + F`. -/
+theorem RP_gauss_bonnet_disc_region {V ι ν : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [Fintype ι] [DecidableEq ι] [Fintype ν] [DecidableEq ν] {B : V → V →L[ℝ] V →L[ℝ] ℝ}
+    {r : ι → ℝ × ℝ → V} {vertex : ι × Fin 4 → ν} (S : Glued.Surface B r vertex)
+    (loops : S.rim.card = S.innerᶜ.card) :
+    ∑ i, Glued.total B (r i) + ∑ e ∈ S.innerᶜ, Glued.bending B (r e.1) e.2 +
+      ∑ x ∈ S.rim, (π - Glued.angleAt B r vertex x) = 2 * π * S.chi :=
+  Glued.gauss_bonnet S loops
+
+/-- Companion of `gauss-bonnet-disc`, constant curvature: on a surface of the curvature `κ` the angles of
+a polygon with `n` geodesic sides add up to `(n - 2) π + κ · area`. In the hyperbolic plane the
+area is the defect, on the sphere the excess. -/
+theorem RP_gauss_bonnet_disc_area {V ι ν : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [Fintype ι] [DecidableEq ι] [Fintype ν] [DecidableEq ν] {B : V → V →L[ℝ] V →L[ℝ] ℝ}
+    {r : ι → ℝ × ℝ → V} {vertex : ι × Fin 4 → ν} (S : Glued.Surface B r vertex)
+    (loops : S.rim.card = S.innerᶜ.card) (disc : S.chi = 1)
+    (geodesic : ∀ e ∉ S.inner, Glued.bending B (r e.1) e.2 = 0) {κ : ℝ}
+    (hκ : ∀ i, ∀ p ∈ IntroStokes.square, (Glued.pull B (r i)).K p = κ) :
+    ∑ x ∈ S.rim, Glued.angleAt B r vertex x =
+      (S.rim.card - 2) * π + κ * ∑ i, Glued.area B (r i) :=
+  Glued.polygon_area S loops disc geodesic hκ
+
+/-- Companion of `gauss-bonnet-disc`: the formula of a geodesic triangle on the model surfaces. In the
+half-plane (`K = -1`) the triangle above the unit half-circle between `x = -cos α` and
+`x = cos β`, with a vertex at infinity, has the area `π - α - β`: its defect. Every other triangle
+is a difference of two such, with the defect `π - α - β - γ`. On the sphere of the radius `R` the
+count of the three pairs of lunes gives the area `R² (α + β + γ - π)`: its excess. -/
+theorem RP_gauss_bonnet_disc_models :
     (∀ α β : ℝ, 0 ≤ α → 0 ≤ β → α + β ≤ π →
       ∫ x in (-cos α)..(cos β), 1 / √(1 - x ^ 2) = π - α - β) ∧
     (∀ α β γ φ : ℝ, (π - α - (γ + φ)) - (π - (π - β) - φ) = π - α - β - γ) ∧
@@ -854,15 +892,59 @@ theorem RP_gauss_bonnet_disc_rectangle (g : SurfaceMetric) {a₁ b₁ a₂ b₂ 
 
 /-! ## `gauss-bonnet-closed` · The total curvature of a closed surface is fixed by its topology -/
 
-/-- **Reference Point `gauss-bonnet-closed`** (Lean, formula). The count that turns the formulas of the faces into
-the formula of the surface: if the total curvature `C`, the `2E` corners of the faces and the sum
-`S` of all the angles satisfy `C + (π · 2E - S) = 2π F`, and the angles around every vertex add up
-to `2π`, so that `S = 2π V`, then `C = 2π (V - E + F)`. Two surfaces: the round sphere of the
-radius `R` has the total curvature `4π`, and the torus of revolution, where `K dA = cos v du dv`,
-has `0`. That the curvatures of the edges cancel, and the theorem itself, are on the page; Mathlib
-has no Gaussian curvature of a surface and no Euler characteristic of a surface cut into
-polygons. -/
-theorem RP_gauss_bonnet_closed :
+/-- **Reference Point `gauss-bonnet-closed`** (Lean). `S` is a surface glued from finitely many patches
+(`Glued.Surface`), all of whose sides are glued and around all of whose vertices the patches fill
+the tangent plane: a closed surface, orientable or not, in a space of any dimension with a metric
+of the class `C²`. Its total curvature is `2π χ`, with `χ = V - E + F`; for the genus `g`, where
+`χ = 2 - 2g`, this is `4π (1 - g)`. -/
+theorem RP_gauss_bonnet_closed {V ι ν : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [Fintype ι]
+    [DecidableEq ι] [Fintype ν] [DecidableEq ν] {B : V → V →L[ℝ] V →L[ℝ] ℝ} {r : ι → ℝ × ℝ → V}
+    {vertex : ι × Fin 4 → ν} (S : Glued.Surface B r vertex) (sides : S.inner = Finset.univ)
+    (points : S.rim = ∅) :
+    ∑ i, Glued.total B (r i) = 2 * π * S.chi ∧
+      ∀ g : ℕ, S.chi = 2 - 2 * g → ∑ i, Glued.total B (r i) = 4 * π * (1 - g) := by
+  refine ⟨Glued.closed_gauss_bonnet S sides points, fun g hg => ?_⟩
+  rw [Glued.closed_gauss_bonnet S sides points, hg]
+  push_cast
+  ring
+
+/-- Companion of `gauss-bonnet-closed`: cone points. If all sides are glued, but at some vertices the
+angles do not fill `2π`, what is missing there counts as curvature. -/
+theorem RP_gauss_bonnet_closed_cones {V ι ν : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [Fintype ι] [DecidableEq ι] [Fintype ν] [DecidableEq ν] {B : V → V →L[ℝ] V →L[ℝ] ℝ}
+    {r : ι → ℝ × ℝ → V} {vertex : ι × Fin 4 → ν} (S : Glued.Surface B r vertex)
+    (sides : S.inner = Finset.univ) :
+    ∑ i, Glued.total B (r i) + ∑ x ∈ S.rim, (2 * π - Glued.angleAt B r vertex x) = 2 * π * S.chi :=
+  Glued.cone_points S sides
+
+/-- Companion of `gauss-bonnet-closed`: creases, and no space around the surface. Finitely many patches,
+each with a metric of its own, only share their sides in pairs, `2E = 4F`. The curvature inside,
+the geodesic curvatures of all the sides, seen from their patches, and what is missing from `2π` at
+the vertices add up to `2π (V - E + F)`. If the two curvatures of every side cancel and the angles
+at every vertex fill `2π`, what remains is the theorem for an abstract surface. -/
+theorem RP_gauss_bonnet_closed_creases {V ι ν : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [Fintype ι] [Fintype ν] [DecidableEq ν] {B : ι → V → V →L[ℝ] V →L[ℝ] ℝ} {r : ι → ℝ × ℝ → V}
+    (hs : ∀ i x X Y, B i x X Y = B i x Y X) (h : ∀ i, Glued.IsPatch (B i) (r i))
+    (vertex : ι × Fin 4 → ν) {E : ℕ} (pairs : 2 * E = 4 * Fintype.card ι) :
+    ∑ i, Glued.total (B i) (r i) + ∑ i, ∑ k, Glued.bending (B i) (r i) k +
+        ∑ x, (2 * π - ∑ e with vertex e = x, Glued.corner (B e.1) (r e.1) e.2) =
+      2 * π * (Fintype.card ν - E + Fintype.card ι) :=
+  Glued.creases hs h vertex pairs
+
+/-- Companion of `gauss-bonnet-closed`: a map of the plane with the period `1` in both variables closes one
+patch to a torus, and its total curvature is `0`, however the torus is bent and in every metric. -/
+theorem RP_gauss_bonnet_closed_torus {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {B : V → V →L[ℝ] V →L[ℝ] ℝ} (hs : ∀ x X Y, B x X Y = B x Y X) {r : ℝ × ℝ → V}
+    (h : Glued.IsPatch B r) (hu : ∀ u v, r (u + 1, v) = r (u, v))
+    (hv : ∀ u v, r (u, v + 1) = r (u, v)) : Glued.total B r = 0 :=
+  Glued.torus hs h hu hv
+
+/-- Companion of `gauss-bonnet-closed`: the count of the lesson, and two surfaces. If the total curvature
+`C`, the `2E` corners of the faces and the sum `S` of all the angles satisfy
+`C + (π · 2E - S) = 2π F`, and the angles around every vertex add up to `2π`, so that `S = 2π V`,
+then `C = 2π (V - E + F)`. The round sphere of the radius `R` has the total curvature `4π`, and
+the torus of revolution, where `K dA = cos v du dv`, has `0`. -/
+theorem RP_gauss_bonnet_closed_count :
     (∀ V E F S C : ℝ, C + (π * (2 * E) - S) = 2 * π * F → S = 2 * π * V →
       C = 2 * π * (V - E + F)) ∧
     (∀ R : ℝ, R ≠ 0 →

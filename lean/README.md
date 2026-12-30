@@ -46,6 +46,9 @@ Small statements from the site **space**, checked by Lean 4 against Mathlib, plu
   region cut into patches a vector turns by the curvature inside.
 - `SpaceLean/Epispheres.lean` — circles, horocycles, equidistant curves and their surfaces as one level of a pole: the law
   of the tangent and the chord with its converse, and the curvature `-1 + κ²` of an episphere in every dimension.
+- `SpaceLean/GluedSurface.lean` — the theorem of Gauss and Bonnet for every surface glued from finitely many smooth patches:
+  closed or with a boundary, orientable or not, with cone points or creases; polygons with geodesic sides, every torus,
+  and the discrete theorem for a mesh of triangles.
 - `SpaceLean/Mirrors.lean` and `SpaceLean/HilbertCurve.lean` — the plane built from its reflections (the three motions,
   pencils, epicycles, for Euclid's plane and the hyperbolic plane at once), and Hilbert's curve with its best constant.
 - `SpaceLean/Intro*.lean` — Part Zero, the introductory course: one file for each of its lessons, with the definitions and
