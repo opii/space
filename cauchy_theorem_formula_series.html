@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cauchy's Theorem, His Formula and Series — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="cauchy_theorem_formula_series.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🛟 Cauchy's Theorem, His Formula and Series
+
+> 🧭 **[Complex Analysis](index.html#ch-complex-analysis)** — a holomorphic function on a disc is determined by its values on the rim; from this follow all its derivatives, its power series and the theorem that every polynomial has a zero. Start at the [map of the course](intro_map.html).
+
+A real function may be changed at one place and stay as it was everywhere else. A holomorphic function cannot: its values on one small circle fix it at every point it can reach. The reason is a theorem on integrals, which Cauchy published in 1825: the integral of a holomorphic function does not change when its path is moved. This lesson proves it, draws from it Cauchy's formula and the series of Taylor and Laurent, and stops where the calculus of residues begins.
+
+## 🧰 0. Math You Will Meet Here
+* **Holomorphic functions**: the complex derivative as a turn with a scaling, and the conditions of Cauchy and Riemann ([lesson](complex_numbers_holomorphic_functions.html), §2).
+* **Line integrals**: work and flux, the test for a potential on a convex set, and the hole that spoils it ([lesson](line_surface_integrals_green_stokes.html), §1–§3).
+* **Power series**: the radius of convergence ([lesson](series_uniform_convergence.html), §4.A) and what a uniform limit keeps (§3.B there).
+
+---
+
+## 🧵 1. The Integral Along a Path
+### A. Two Real Integrals in One
+Let $\gamma(t)$, $a \le t \le b$, be a path in the plane: continuous, with a continuous velocity except at a few corners. The integral of a continuous function $f$ along it is (`IntroCauchy.pathIntegral`)
+
+$$\int_\gamma f(z)\,dz = \int_a^b f(\gamma(t))\,\gamma'(t)\,dt$$
+
+Each small step $dz = \gamma'(t)\,dt$ is multiplied by the number $f(z)$, so it is turned and scaled before the steps are added. What does the sum measure? Write $f = u + iv$, and let $\mathbf F = (u, -v)$ be the field of the arrows $\bar f$. Then (`IntroCauchy.work_and_flux`)
+
+$$\int_\gamma f(z)\,dz = \int_\gamma\langle\mathbf F, T\rangle\,ds + i\int_\gamma\langle\mathbf F, n\rangle\,ds$$
+
+Here $T$ is the unit tangent and $n = -iT$ the unit normal on the right side of the path. The real part is the **work** of the field $\bar f$ along the path, and the imaginary part is its **flux** through the path. One complex integral carries both.
+
+If $\lvert f\rvert \le M$ on a path of the length $L$, no sum of steps can be longer than this (`IntroCauchy.path_bound`):
+
+$$\left\lvert\int_\gamma f(z)\,dz\right\rvert \le M\,L$$
+
+### B. With a Primitive Only the Ends Matter
+**Theorem.** Let $F' = f$ on an open set $U$, and let $\gamma$ run in $U$ from $p$ to $q$. Then (`IntroCauchy.along_primitive`)
+
+$$\int_\gamma f(z)\,dz = F(q) - F(p)$$
+
+So the integral along a closed path in $U$ is zero (`IntroCauchy.closed_path`).
+
+*Proof.* By the chain rule $f(\gamma(t))\,\gamma'(t)$ is the derivative of $F(\gamma(t))$, and the formula of Newton and Leibniz does the rest. ∎
+
+> 💡 **Worked example**: go from $0$ to $1 + i$. For $z^2$ every path gives $\frac{(1 + i)^3}{3} = \frac{-2 + 2i}{3}$ (`IntroCauchy.square_any_path`). The function $\bar z$ has no primitive: along the diagonal its integral is $1$, along the two sides $0 \to 1 \to 1 + i$ it is $\frac12 + \left(\frac12 + i\right) = 1 + i$ (`IntroCauchy.conj_two_ways`). **Sanity check**: the difference is $i = 2i\cdot\frac12$, and $\frac12$ is the area between the two paths. In the same way the integral of $\bar z$ around a circle of the radius $R$ is $2i\cdot\pi R^2$ (`IntroCauchy.conj_circle`).
+
+### C. One Power Is Different
+Run once around the circle $\lvert z - c\rvert = R$, anticlockwise: $z = c + Re^{it}$ with $0 \le t \le 2\pi$ (`IntroCauchy.circle_is_path`). For every integer $n$ (`IntroCauchy.circle_powers`)
+
+$$\oint_{\lvert z - c\rvert = R}(z - c)^n\,dz = \begin{cases} 2\pi i, & n = -1 \\ 0, & n \ne -1 \end{cases}$$
+
+For $n \ne -1$ there is the primitive $\frac{(z - c)^{n+1}}{n + 1}$. For $n = -1$ the primitive would be a logarithm, and a logarithm gains $2\pi i$ in every turn: this is [RP](logarithm_inverse_exponential.html#rp-winding-integral). The radius does not matter at all.
+
+> 💡 **Intuition**: for $f = \frac1z$ the arrows $\bar f = \frac z{\lvert z\rvert^2}$ point away from $0$: a source. Its work around the circle is $0$ and its flux is $2\pi$, so the integral is $2\pi i$. For $f = -\frac iz$ all arrows are turned by a right angle, and the source becomes a whirl: the integral is $2\pi$, work and no flux (`IntroCauchy.source_and_whirl`).
+
+---
+
+## 🧷 2. Cauchy's Theorem
+### A. A Region Without a Hole
+**Theorem (Cauchy).** Let $f$ be holomorphic on an open **convex** set $U$. Then $f$ has a primitive on $U$, and along every closed path $\gamma$ in $U$ (`IntroCauchy.primitive_convex`, `IntroCauchy.cauchy_convex`)
+
+$$\oint_\gamma f(z)\,dz = 0$$
+
+*Proof.* We look for a function $F$ whose differential at $z$ is $h \mapsto f(z)\,h$. By the lemma of Poincaré it exists on a convex set if the derivative of this differential is symmetric ([lesson](line_surface_integrals_green_stokes.html), §2.B). In the direction $k$ the derivative of $f(z)\,h$ is $f'(z)\,k\,h$, and $kh = hk$. ∎
+
+In coordinates the test is a pair of equations, one for the work of $(u, -v)$ and one for its flux. They are exactly the conditions of Cauchy and Riemann.
+
+The proof did not suppose that $f'$ is continuous. This is **Goursat's** remark, and the argument that he gave is short. Cut a triangle with the perimeter $L$ into four by the lines through the midpoints of its sides. The integral around it is the sum of the four small ones, so one of these has at least a quarter of its modulus. Repeat. After $n$ steps the perimeter is $\frac L{2^n}$ and at least $\frac1{4^n}$ of the modulus is left. The triangles shrink to a point $p$, and near $p$ the function $f$ is linear up to an error of at most $\varepsilon\lvert z - p\rvert$. A linear function has a primitive, so only the error counts, and it gives at most $\varepsilon\left(\frac L{2^n}\right)^2$. Hence the first integral is at most $\varepsilon L^2$, for every $\varepsilon > 0$: it is zero.
+
+For a disc it is enough that $f$ is holomorphic inside and continuous up to the circle (`IntroCauchy.cauchy_disc`).
+
+> ⚠️ **Common confusion**: it is not enough that $f$ is holomorphic *on the path*. The function $\frac1z$ is holomorphic at every point of the unit circle, and its integral is $2\pi i$. The theorem speaks about the whole region inside.
+
+### B. The Path May Be Moved
+**Theorem (deformation).** Let $f$ be holomorphic on an open set $U$, which may have holes. Let $\gamma_s$, $0 \le s \le 1$, be closed paths in $U$ that change smoothly with $s$. Then (`IntroCauchy.deformation`)
+
+$$\oint_{\gamma_0}f(z)\,dz = \oint_{\gamma_1}f(z)\,dz$$
+
+*Proof.* Write $\gamma_s(t) = H(s, t)$ with $0 \le t \le 1$ and $H$ of class $C^2$. By the product rule
+
+$$\frac{\partial}{\partial s}\left(f(H)\,\frac{\partial H}{\partial t}\right) = f'(H)\,\frac{\partial H}{\partial s}\,\frac{\partial H}{\partial t} + f(H)\,\frac{\partial^2H}{\partial s\,\partial t} = \frac{\partial}{\partial t}\left(f(H)\,\frac{\partial H}{\partial s}\right)$$
+
+So the rate at which the integral changes with $s$ is $\int_0^1\frac{\partial}{\partial t}\left(f(H)\,\frac{\partial H}{\partial s}\right)dt$. This is the difference of the values at $t = 1$ and $t = 0$, and on a closed path these two points are the same. ∎
+
+> 💡 **Intuition**: think of a rubber band on a board with nails. While it slides over the free board, the integral stays the same. It can change only when the band jumps over a nail, a point where $f$ is not holomorphic.
+
+In particular, a circle may be carried into another circle, with another centre and another radius, if no circle on the way touches a nail (`IntroCauchy.moving_circle`).
+
+> 💡 **Worked example**: a path without ends can be moved too. The function $e^{-z^2}$ is entire, and on the line $z = x + ib$ its integral does not depend on $b$: $\int_{-\infty}^\infty e^{-(x + ib)^2}\,dx = \sqrt\pi$ (`IntroCauchy.gaussian_shifted`). The two lines are the long sides of a rectangle, and on its short sides, far away, $\lvert e^{-z^2}\rvert = e^{y^2 - x^2}$ is negligible. Since $e^{-(x + ib)^2} = e^{b^2}e^{-x^2}(\cos2bx - i\sin2bx)$, the real part says $\int_{-\infty}^\infty e^{-x^2}\cos2bx\,dx = \sqrt\pi\,e^{-b^2}$. **Sanity check**: [lesson](integral_shortcuts_gauss_gamma_beta.html), §3.D, found the same value by a differential equation.
+
+### C. The Converse, and Limits
+**Theorem (Morera).** A continuous function on an open set $U$ is holomorphic exactly when its integral around every rectangle in $U$ is zero (`IntroCauchy.morera`).
+
+If the integrals vanish, the way along two sides of a rectangle defines a primitive on a small disc, and by §3.B the derivative of a holomorphic function is holomorphic.
+
+**Theorem (Weierstrass).** Let $f_n$ be holomorphic on $U$, and let $f_n \to f$ uniformly near every point of $U$. Then $f$ is holomorphic, and $f_n' \to f'$ in the same way (`IntroCauchy.uniform_limit`).
+
+A uniform limit may be taken under the integral, so the integrals of $f$ around rectangles are zero, and Morera's theorem applies. On the line both statements are false. The smooth functions $\sqrt{x^2 + \frac1{n^2}}$ tend to $\lvert x\rvert$ with an error of at most $\frac1n$ (`IntroCauchy.corner_limit`), and the limit has a corner. And the small waves $\frac{\sin nx}n$ tend to $0$, but their slopes do not ([lesson](series_uniform_convergence.html), §3.B).
+
+---
+
+## 🎯 3. Cauchy's Formula
+### A. The Rim Knows the Inside
+**Theorem (Cauchy's formula).** Let $f$ be continuous on the closed disc $\lvert z - c\rvert \le R$ and holomorphic inside it. For every $w$ with $\lvert w - c\rvert < R$ (`IntroCauchy.cauchy_formula`)
+
+$$f(w) = \frac1{2\pi i}\oint_{\lvert z - c\rvert = R}\frac{f(z)}{z - w}\,dz$$
+
+*Proof.* The function $\frac{f(z)}{z - w}$ is holomorphic in the disc without the point $w$. So the path may be moved to a small circle $\lvert z - w\rvert = \varepsilon$. There $f(z) = f(w) + \delta(z)$, and the largest value of $\lvert\delta\rvert$ tends to $0$ with $\varepsilon$. The constant $f(w)$ gives $2\pi i\,f(w)$, by §1.C. The rest is at most $2\pi\varepsilon\cdot\frac{\max\lvert\delta\rvert}\varepsilon = 2\pi\max\lvert\delta\rvert$, which tends to $0$. ∎
+
+> 💡 **Worked example**: $\oint_{\lvert z\rvert = 2}\frac{e^z}{z - 1}\,dz = 2\pi i\,e$, because $1$ lies inside and $f(z) = e^z$ (`IntroCauchy.exp_over_circle`). **Sanity check**: near $1$ we have $e^z = e + e\,(z - 1) + \dots$, and after the division only $\frac e{z - 1}$ has an integral different from zero.
+
+For $w = c$ the formula becomes the **mean value property** (`IntroCauchy.mean_value`):
+
+$$f(c) = \frac1{2\pi}\int_0^{2\pi}f(c + Re^{i\theta})\,d\theta$$
+
+The value at the centre is the mean of the values on the rim. The real part inherits this, and every harmonic function on a disc is such a real part ([lesson](complex_numbers_holomorphic_functions.html), §4.B). So the steady temperature at the centre of a round plate is the mean temperature of its edge.
+
+### B. One Derivative Gives All
+**Theorem.** Under the same hypotheses $f$ has derivatives of every order in the disc, and (`IntroCauchy.derivative_formula`)
+
+$$f^{(n)}(w) = \frac{n!}{2\pi i}\oint_{\lvert z - c\rvert = R}\frac{f(z)}{(z - w)^{n+1}}\,dz$$
+
+So the derivative of a holomorphic function is holomorphic again, and in particular continuous (`IntroCauchy.all_derivatives`). On the right side $w$ stands only in $\frac1{z - w}$, and this simple function can be differentiated under the integral as often as we like. On the line nothing like this holds: $x\lvert x\rvert$ has the derivative $2\lvert x\rvert$, and that one has a corner (`IntroCauchy.one_derivative_only`).
+
+> 💡 **Intuition**: a corner is a local accident. But every value inside is a mean over a whole circle, and a mean irons all accidents out.
+
+### C. Taylor's Series Reaches the Nearest Obstacle
+**Theorem (Taylor).** If $f$ is holomorphic on the disc $\lvert z - c\rvert < R$, then on this disc (`IntroCauchy.taylor`)
+
+$$f(z) = \sum_{n=0}^\infty\frac{f^{(n)}(c)}{n!}\,(z - c)^n$$
+
+*Proof.* Take a circle with the centre $c$ between $z$ and the rim, and let $\zeta$ run over it. In Cauchy's formula expand
+
+$$\frac1{\zeta - z} = \frac1{(\zeta - c) - (z - c)} = \sum_{n=0}^\infty\frac{(z - c)^n}{(\zeta - c)^{n+1}}$$
+
+This geometric series converges uniformly on the circle, because $\lvert z - c\rvert < \lvert\zeta - c\rvert$. So we may integrate term by term, and part B names the integrals. ∎
+
+No remainder has to be estimated: the theorem itself says how far the series converges. If $f$ is holomorphic inside the circle about $c$ through a point $b$, and $\lvert f\rvert \to \infty$ at $b$, the radius of convergence is exactly $\lvert b - c\rvert$ (`IntroCauchy.taylor_radius`). It is not larger, because the sum of a power series is bounded near every point inside its disc. For a quotient $\frac hg$ of entire functions, $b$ is the nearest zero of $g$, if $h$ is not zero there (`IntroCauchy.quotient_radius`).
+
+> 💡 **Worked example**: $\frac1{1 + z^2}$ is infinite only at $i$ and $-i$. About a real point $x$ its radius is the distance to them, $\sqrt{1 + x^2}$ (`IntroCauchy.radius_real_centre`): $1$ about $0$, $\sqrt2$ about $1$, $\sqrt5$ about $2$. This is the full answer to the puzzle of [lesson](series_uniform_convergence.html), §4.D. **Sanity check**: with $s = z - 1$ the denominator is $s^2 + 2s + 2$, its zeros are $s = -1 \pm i$, and both have the modulus $\sqrt2$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <path d="M 14.00 160.00 L 372.00 160.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 96.00 12.00 L 96.00 308.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.35"/>
+  <circle cx="96.00" cy="160.00" r="58.00" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+  <path d="M 96.00 160.00 L 96.00 102.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <circle cx="154.00" cy="160.00" r="82.02" fill="none" stroke="#fbbf24" stroke-width="2.4"/>
+  <path d="M 154.00 160.00 L 96.00 102.00" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <circle cx="212.00" cy="160.00" r="129.69" fill="none" stroke="#a855f7" stroke-width="2.4"/>
+  <path d="M 212.00 160.00 L 96.00 102.00" fill="none" stroke="#a855f7" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <circle cx="96.00" cy="160.00" r="4.5" fill="#38bdf8"/>
+  <text x="103.0" y="178.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">0</text>
+  <circle cx="154.00" cy="160.00" r="4.5" fill="#fbbf24"/>
+  <text x="161.0" y="178.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">1</text>
+  <circle cx="212.00" cy="160.00" r="4.5" fill="#a855f7"/>
+  <text x="219.0" y="178.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">2</text>
+  <circle cx="96.00" cy="102.00" r="6" fill="#f472b6"/>
+  <text x="84.0" y="94.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="16" font-weight="bold" text-anchor="end">i</text>
+  <circle cx="96.00" cy="218.00" r="6" fill="#f472b6"/>
+  <text x="84.0" y="236.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="16" font-weight="bold" text-anchor="end">−i</text>
+  <text x="384.0" y="46.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">the function</text>
+  <text x="384.0" y="68.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="16" font-weight="bold">1/(1 + z<tspan dy="-6.7" font-size="11.5">2</tspan><tspan dy="6.7">)</tspan></text>
+  <text x="384.0" y="104.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">is infinite only</text>
+  <text x="384.0" y="122.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">at i and at −i</text>
+  <text x="384.0" y="164.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">radius about</text>
+  <text x="384.0" y="190.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">0:  1</text>
+  <text x="384.0" y="214.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">1:  √2 = 1.414</text>
+  <text x="384.0" y="238.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">2:  √5 = 2.236</text>
+  <text x="384.0" y="276.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">every circle passes</text>
+  <text x="384.0" y="294.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">through both points</text>
+</svg>
+</div>
+
+The function $\frac z{e^z - 1}$, with the value $1$ at $0$, carries the Bernoulli numbers in its series. It is infinite where $e^z = 1$ and $z \ne 0$, and the nearest such points are $\pm2\pi i$. So the radius is $2\pi$ (`IntroCauchy.bernoulli_radius`), and we know it without knowing a single coefficient.
+
+---
+
+## 🏛️ 4. What Follows
+### A. Bounded Means Constant
+Let $\lvert f\rvert \le M$ on the circle $\lvert z - c\rvert = R$. The formula for the derivatives and the bound of §1.A give **Cauchy's inequalities** (`IntroCauchy.cauchy_inequality`):
+
+$$\bigl\lvert f^{(n)}(c)\bigr\rvert \le \frac{n!\,M}{R^n}$$
+
+> 💡 **Worked example**: for $f(z) = e^z$ and $c = 0$ every derivative is $1$, and $\lvert e^z\rvert \le e^R$ on the circle. So $1 \le \frac{n!\,e^R}{R^n}$ for every $R$. The best choice is $R = n$, and it gives $n! \ge \left(\frac ne\right)^n$ (`IntroCauchy.factorial_bound`). **Sanity check**: for $n = 10$ this says $3628800 \ge 453999$. The quotient $7.99$ is close to $\sqrt{20\pi} = 7.93$, the factor that Stirling's formula adds ([lesson](integral_shortcuts_gauss_gamma_beta.html), §6.A).
+
+**Theorem (Liouville).** A bounded entire function is constant (`IntroCauchy.liouville`).
+
+*Proof.* If $\lvert f\rvert \le M$ everywhere, then $\lvert f'(c)\rvert \le \frac MR$ for every $R$. So $f'(c) = 0$ at every point $c$. ∎
+
+In the same way an entire function with $\lvert f(z)\rvert \le A + B\lvert z\rvert^n$ is a polynomial of degree at most $n$ (`IntroCauchy.polynomial_growth`).
+
+**Theorem (the fundamental theorem of algebra).** A complex polynomial that is not constant has a zero (`IntroCauchy.fundamental_algebra`).
+
+*Proof.* If $p$ had no zero, $\frac1p$ would be entire. Far away $\lvert p(z)\rvert$ is large, so $\frac1p$ would be bounded, hence constant. ∎
+
+Divide by $z - z_1$, where $z_1$ is the zero, and repeat: a polynomial of degree $n \ge 1$ is a product of $n$ linear factors. No algebra finds the zero here; the theorem only says that it cannot be missing.
+
+### B. A Small Piece Determines the Whole
+**Theorem (uniqueness).** Let $f$ and $g$ be holomorphic on a connected open set $U$. If they agree at points $z_k \ne a$ which tend to a point $a$ of $U$, they are equal on $U$ (`IntroCauchy.uniqueness`).
+
+*Proof.* Expand $f - g$ about $a$. If some coefficient were not zero, and the $m$-th were the first of them, then $f - g = (z - a)^mh(z)$ with $h(a) \ne 0$. So near $a$ there would be no zero except perhaps $a$ itself. Hence all coefficients vanish, and $f = g$ on a disc. From one disc to the next this spreads over the connected set $U$. ∎
+
+Two consequences are used all the time. First, two entire functions that agree on the real line are equal (`IntroCauchy.from_the_line`). An identity such as $\sin^2x + \cos^2x = 1$ passes to all complex numbers without a new proof (`IntroCauchy.sin_cos_plane`). Second, a function given on a small region extends to a larger connected region in at most one holomorphic way. This is **analytic continuation**.
+
+> ⚠️ **Common confusion**: the point $a$ must lie in $U$. The function $\sin\frac1z$ is zero at the points $\frac1{\pi k}$, which tend to $0$, and still it is not the constant zero (`IntroCauchy.sine_of_inverse`). Here $0$ is outside the region.
+
+### C. No Summit Inside
+**Theorem.** Let $f$ be holomorphic and not constant on a connected open set $U$. Then the image of every open part of $U$ is open (`IntroCauchy.open_mapping`), and $\lvert f\rvert$ has no largest value in $U$ (`IntroCauchy.maximum_modulus`).
+
+The second part follows from the first. Around $f(c)$ there is a whole disc of values, and some of them lie farther from $0$ than $f(c)$. So on a closed disc $\lvert f\rvert$ is largest on the rim.
+
+**Theorem (Schwarz's lemma).** Let $f$ be holomorphic on the unit disc, with $\lvert f\rvert \le 1$ and $f(0) = 0$. Then (`IntroCauchy.schwarz`)
+
+$$\lvert f(z)\rvert \le \lvert z\rvert, \qquad \lvert f'(0)\rvert \le 1$$
+
+If $\lvert f(z)\rvert = \lvert z\rvert$ at one point $z \ne 0$, then $f$ is a rotation, $f(z) = e^{i\alpha}z$.
+
+*Proof.* The quotient $g(z) = \frac{f(z)}z$ with $g(0) = f'(0)$ is holomorphic on the disc (§5.A). On the circle $\lvert z\rvert = r$ it is at most $\frac1r$, so also inside. Let $r \to 1$: then $\lvert g\rvert \le 1$. If $\lvert g\rvert = 1$ at a point inside, $g$ is constant. ∎
+
+> 💡 **Intuition**: a holomorphic map of the disc into itself that keeps the centre can only pull points towards the centre. Without a distinguished centre this becomes the lemma of Schwarz and Pick: such a map never lengthens hyperbolic distances ([lesson](residues_contours.html), §5.B).
+
+---
+
+## 🕳️ 5. Isolated Singularities
+### A. Three Kinds
+Let $f$ be holomorphic near $c$, except at the point $c$ itself. Only three things can happen (`IntroCauchy.three_kinds`):
+
+| Kind | Near $c$ | Example at $0$ |
+| :--- | :--- | :--- |
+| **removable** | $f$ is bounded; it has a limit, and with this value it is holomorphic at $c$ too (`IntroCauchy.removable`) | $\frac{\sin z}z$, with the value $1$ (`IntroCauchy.sine_quotient`) |
+| **pole** | $\lvert f\rvert \to \infty$, and $f(z) = \frac{g(z)}{(z - c)^m}$ with $m \ge 1$, $g$ holomorphic, $g(c) \ne 0$ (`IntroCauchy.pole_form`) | $\frac1{z^2}$ |
+| **essential** | in every disc around $c$ the values come as near as we like to every complex number | $e^{1/z}$ |
+
+The last row is the theorem of **Casorati and Weierstrass**.
+
+*Proof.* Suppose that near $c$ the values stay away from some number $w$, $\lvert f(z) - w\rvert \ge \varepsilon$. Then $\frac1{f(z) - w}$ is bounded, so its singularity is removable. Call the extended function $h$. If $h(c) \ne 0$, then $f = w + \frac1h$ has a removable singularity. If $h(c) = 0$, it has a pole. ∎
+
+> 💡 **Worked example**: near $0$ the modulus $\lvert e^{1/z}\rvert$ tends to $\infty$ along the positive real axis and to $0$ along the negative one, and on the imaginary axis it is $1$ (`IntroCauchy.essential_axes`). In every disc around $0$ the function takes each value $w \ne 0$ infinitely often (`IntroCauchy.essential_example`): solve $\frac1z = \operatorname{Log}w + 2\pi ik$ for large $k$. **Sanity check**: for $w = 1$ the solutions are $z = \frac1{2\pi ik}$, and they tend to $0$.
+
+### B. Laurent's Series
+**Theorem (Laurent).** Let $f$ be holomorphic in the ring $r < \lvert z - c\rvert < R$, where $0 \le r < R$. There it is a sum of powers with positive and negative exponents (`IntroCauchy.laurent`):
+
+$$f(z) = \sum_{n=-\infty}^\infty a_n(z - c)^n, \qquad a_n = \frac1{2\pi i}\oint_{\lvert\zeta - c\rvert = \rho}\frac{f(\zeta)}{(\zeta - c)^{n+1}}\,d\zeta$$
+
+Every $\rho$ between $r$ and $R$ gives the same coefficients (`IntroCauchy.coeff_radius`).
+
+*Proof.* Take circles of the radii $s$ and $S$ in the ring, with $s < \lvert z - c\rvert < S$. For the region between them Cauchy's formula has two terms (`IntroCauchy.ring_formula`):
+
+$$2\pi i\,f(z) = \oint_{\lvert\zeta - c\rvert = S}\frac{f(\zeta)}{\zeta - z}\,d\zeta - \oint_{\lvert\zeta - c\rvert = s}\frac{f(\zeta)}{\zeta - z}\,d\zeta$$
+
+On the outer circle the geometric series of §3.C gives the powers with $n \ge 0$. On the inner circle $\zeta$ is nearer to $c$ than $z$. So we expand in powers of $\frac{\zeta - c}{z - c}$, and this gives the negative exponents (`IntroCauchy.inner_series`). ∎
+
+The coefficients are unique: an expansion found by any trick is the series of Laurent (`IntroCauchy.laurent_unique`).
+
+> 💡 **Worked example**: one function can have two such series. For $f(z) = \frac1{z(z - 1)} = \frac1{z - 1} - \frac1z$ the geometric series gives $-\frac1z - 1 - z - z^2 - \dots$ in the ring $0 < \lvert z\rvert < 1$, and $\frac1{z^2} + \frac1{z^3} + \frac1{z^4} + \dots$ in the ring $\lvert z\rvert > 1$ (`IntroCauchy.two_rings`). The coefficient of $\frac1z$ is $-1$ in the first and $0$ in the second. **Sanity check**: a small circle holds only the pole $0$ and gives $2\pi i\cdot(-1)$. A large circle holds both poles and gives $2\pi i\,(-1 + 1) = 0$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <circle cx="152.00" cy="160.00" r="138.60" fill="#a855f7" fill-opacity="0.13" stroke="none"/>
+  <circle cx="152.00" cy="160.00" r="66.00" fill="#050811" stroke="none"/>
+  <circle cx="152.00" cy="160.00" r="66.00" fill="#38bdf8" fill-opacity="0.16" stroke="none"/>
+  <path d="M 8.00 160.00 L 296.00 160.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.5"/>
+  <circle cx="152.00" cy="160.00" r="66.00" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <circle cx="152.00" cy="160.00" r="33.00" fill="none" stroke="#38bdf8" stroke-width="2.6"/>
+  <circle cx="152.00" cy="160.00" r="99.00" fill="none" stroke="#a855f7" stroke-width="2.6"/>
+  <path d="M 145.44 127.66 L 154.11 122.50 L 154.69 131.68 Z" fill="#38bdf8"/>
+  <path d="M 142.12 61.49 L 150.85 56.41 L 151.35 65.60 Z" fill="#a855f7"/>
+  <circle cx="152.00" cy="160.00" r="5.5" fill="#f472b6"/>
+  <text x="152.0" y="180.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">0</text>
+  <circle cx="218.00" cy="160.00" r="5.5" fill="#f472b6"/>
+  <text x="226.0" y="178.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">1</text>
+  <text x="312.0" y="40.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="17" font-weight="bold">1/(z(z − 1))</text>
+  <text x="312.0" y="62.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">poles 0 and 1</text>
+  <text x="312.0" y="104.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">0 < |z| < 1</text>
+  <text x="312.0" y="128.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="15">−1/z − 1 − z − z<tspan dy="-6.3" font-size="10.8">2</tspan><tspan dy="6.3"> − …</tspan></text>
+  <text x="312.0" y="152.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">integral: −2πi</text>
+  <text x="312.0" y="200.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">|z| > 1</text>
+  <text x="312.0" y="224.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="15">1/z<tspan dy="-6.3" font-size="10.8">2</tspan><tspan dy="6.3"> + 1/z</tspan><tspan dy="-6.3" font-size="10.8">3</tspan><tspan dy="6.3"> + 1/z</tspan><tspan dy="-6.3" font-size="10.8">4</tspan><tspan dy="6.3"> + …</tspan></text>
+  <text x="312.0" y="248.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">no term 1/z, integral: 0</text>
+  <text x="312.0" y="290.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">dashed: |z| = 1</text>
+</svg>
+</div>
+
+For $n = -1$ the formula for the coefficients reads (`IntroCauchy.residue_formula`)
+
+$$\oint_{\lvert z - c\rvert = \rho}f(z)\,dz = 2\pi i\,a_{-1}$$
+
+Of the whole series only one number survives the integration. For example $e^{1/z} = 1 + \frac1z + \frac1{2z^2} + \dots$, so its integral around every circle with the centre $0$ is $2\pi i$ (`IntroCauchy.essential_integral`). If the ring reaches down to the point $c$, that is if $r = 0$, the number $a_{-1}$ is called the **residue** of $f$ at $c$. What can be computed with it is the subject of [lesson](residues_contours.html).
+
+---
+
+## 🧭 6. Where the Book Uses This
+
+| From this lesson | Where the book uses it |
+| :--- | :--- |
+| the path may be moved, §2.B | [§](residues_contours.html), §3: real integrals from closed paths; [§](laplace_z_transforms.html), §3.D: the way back from a Laplace transform; [§](riemann_zeta.html), §2.B: the formula for the primes |
+| Cauchy's formula, §3.A | [§](qm_math_toolbox.html), §2.D: a function of an operator; [§](qm_spectrum_scattering.html), §1.C: the probability of a measured value; [§](qm_mean_field_fock.html), §2.I: a gas with a fixed number of particles |
+| Liouville's theorem, §4.A | [§](qm_spectrum_scattering.html), §1.F: the bound states in a growing potential form a basis |
+| every polynomial has a zero, §4.A | [§](eigenvalues_quadratic_forms_conics.html), §1.A, and [§](normal_forms_jordan_schur.html), §1.B: every complex matrix has an eigenvalue, so it can be made triangular |
+| uniqueness, §4.B | [§](riemann_zeta.html), §1.B: there is only one zeta function; [§](qm_paths_semiclassics.html), §2.B: from the Gaussian to Fresnel's integral |
+| Schwarz's lemma, §4.C | [§](residues_contours.html), §5.B: holomorphic maps and hyperbolic distances |
+| the coefficient of $\frac1z$, §5.B | [§](logarithm_inverse_exponential.html), §3.C: why residues exist; [§](residues_contours.html), §2: the residue theorem |
+
+---
+
+## ✅ 7. What Lean Checks
+Every theorem, worked example and counterexample of this lesson, and the answer of every exercise, is proved in [`IntroCauchy.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroCauchy.lean). Two of the theorems:
+
+```lean
+theorem primitive_convex {U : Set ℂ} (hU : IsOpen U) (hc : Convex ℝ U)
+    {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f U) :
+    ∃ F : ℂ → ℂ, ∀ z ∈ U, HasDerivAt F (f z) z
+
+theorem laurent {f : ℂ → ℂ} {c : ℂ} {r R : ℝ} (hr0 : 0 ≤ r)
+    (hf : DifferentiableOn ℂ f (openRing c r R)) {ρ : ℝ} (hρ1 : r < ρ)
+    (hρ2 : ρ < R) {w : ℂ} (hw : w ∈ openRing c r R) :
+    HasSum (fun n : ℤ => laurentCoeff f c ρ n * (w - c) ^ n) (f w)
+```
+
+The first is Cauchy's theorem; the hypothesis `DifferentiableOn ℂ f U` contains no word about the continuity of the derivative. In the second `openRing c r R` is the ring $r < \lvert z - c\rvert < R$ and `laurentCoeff` the integral for $a_n$. Mathlib has the theorems for a disc, but neither Laurent's series nor the theorem of Casorati and Weierstrass, so the file proves them. The families of paths in the theorem on deformation are twice continuously differentiable. Only told, and not checked in the form of the text, are Goursat's triangles (Mathlib proves the same by the divergence theorem) and the words about plates, nails and rubber bands.
+
+---
+
+## 📊 8. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Integral along a path | $\int_a^bf(\gamma)\,\gamma'\,dt$ | work and flux of the field $\bar f$ |
+| Primitive | $\int_\gamma f\,dz = F(q) - F(p)$ | only the ends matter |
+| The exception | $\oint\frac{dz}{z - c} = 2\pi i$ | a logarithm climbs one floor |
+| Cauchy's theorem | $\oint_\gamma f\,dz = 0$ | no hole, no integral |
+| Deformation | $\oint_{\gamma_0} = \oint_{\gamma_1}$ | move the path, do not cross a singularity |
+| Cauchy's formula | $f(w) = \frac1{2\pi i}\oint\frac{f(z)}{z - w}\,dz$ | the rim knows the inside |
+| Derivatives | $\frac{n!}{2\pi i}\oint\frac{f(z)}{(z - w)^{n+1}}\,dz$ | one derivative gives all |
+| Taylor's radius | $\lvert b - c\rvert$ | the distance to the nearest singularity |
+| Liouville | $\lvert f\rvert \le M \Rightarrow f' = 0$ | bounded means constant |
+| Schwarz | $\lvert f(z)\rvert \le \lvert z\rvert$ | the disc is only pulled together |
+| Laurent | $\sum_{n=-\infty}^\infty a_n(z - c)^n$ | a series for a ring |
+| What is left | $\oint f\,dz = 2\pi i\,a_{-1}$ | the residue |
+
+---
+
+## 🧪 9. Check Your Understanding
+* Compute $\oint_{\lvert z\rvert = 1}\frac{e^z}{z^3}\,dz$. — *By the formula for the second derivative, with $f(z) = e^z$ and $w = 0$, it is $\frac{2\pi i}{2!}f''(0) = \pi i$ (`IntroCauchy.ex_cube`). Laurent's series says the same: in $\frac1{z^3} + \frac1{z^2} + \frac1{2z} + \dots$ the coefficient of $\frac1z$ is $\frac12$.*
+* How far does the Taylor series of $\frac1{z^2 - 2z + 2}$ converge about $0$, and how far about $3$? — *The function is infinite at $1 \pm i$. From $0$ the distance is $\sqrt2$, from $3$ it is $\lvert2 \mp i\rvert = \sqrt5$ (`IntroCauchy.ex_radius`).*
+* An entire function satisfies $\lvert f(z)\rvert \le 5 + \lvert z\rvert$. What can it be? — *$f(z) = a + bz$ with $\lvert b\rvert \le 1$. By Cauchy's inequalities $\lvert f^{(n)}(0)\rvert \le n!\,\frac{5 + R}{R^n}$ for every $R$. For $n \ge 2$ the right side tends to $0$, for $n = 1$ it tends to $1$ (`IntroCauchy.ex_growth`).*
+* Compute $\int_0^{2\pi}e^{\cos\varphi}\cos(\sin\varphi)\,d\varphi$. — *On the unit circle $z = e^{i\varphi}$ the real part of $e^z$ is $e^{\cos\varphi}\cos(\sin\varphi)$. Its mean is the real part of the value at the centre, $e^0 = 1$. So the integral is $2\pi$ (`IntroCauchy.ex_mean`).*
+* A holomorphic map of the unit disc into itself has $f(0) = 0$ and $f\left(\frac12\right) = \frac i2$. Find $f\left(\frac13\right)$. — *Here $\left\lvert f\left(\frac12\right)\right\rvert = \frac12$, so by Schwarz's lemma $f$ is a rotation, $f(z) = iz$, and $f\left(\frac13\right) = \frac i3$ (`IntroCauchy.ex_rotation`).*
+* Expand $\frac1{z(z - 1)}$ in powers of $z - 1$ for $0 < \lvert z - 1\rvert < 1$, and compute its integral over a small circle around $1$. — *With $s = z - 1$ the function is $\frac1s\cdot\frac1{1 + s} = \frac1s - 1 + s - s^2 + \dots$, so the integral is $2\pi i$ (`IntroCauchy.ex_second_pole`). Around $0$ it was $-2\pi i$. The two cancel on a large circle, as §5.B says.*
+
+> 🔷 **In Lean**: Mathlib has a primitive on every convex set ([`Convex.exists_forall_hasDerivWithinAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/CurveIntegral/Poincare.html#Convex.exists_forall_hasDerivWithinAt)), Cauchy's theorem and his formula for a disc ([`Complex.circleIntegral_eq_zero_of_differentiable_on_off_countable`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/CauchyIntegral.html#Complex.circleIntegral_eq_zero_of_differentiable_on_off_countable), [`DifferentiableOn.circleIntegral_sub_inv_smul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/CauchyIntegral.html#DifferentiableOn.circleIntegral_sub_inv_smul)), Taylor's theorem ([`Complex.hasSum_taylorSeries_on_ball`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/TaylorSeries.html#Complex.hasSum_taylorSeries_on_ball)), Liouville's theorem ([`Differentiable.exists_const_forall_eq_of_bounded`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Liouville.html#Differentiable.exists_const_forall_eq_of_bounded)), a zero of every polynomial ([`Complex.exists_root`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Polynomial/Basic.html#Complex.exists_root)) and Schwarz's lemma ([`Complex.norm_le_norm_of_mapsTo_ball`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Schwarz.html#Complex.norm_le_norm_of_mapsTo_ball)). Not yet in Mathlib: Laurent's series in a ring, the theorem of Casorati and Weierstrass, and the theorems of Picard; the first two are proved in our file. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Complex Numbers and Holomorphic Functions](complex_numbers_holomorphic_functions.html) (the conditions behind the theorem) · [Residues & Contour Integrals](residues_contours.html) (what one coefficient can compute) · [The Logarithm](logarithm_inverse_exponential.html) (the integral of $\frac{dz}z$) · [Line and Surface Integrals](line_surface_integrals_green_stokes.html) (potentials, and the hole) · [Series and Uniform Convergence](series_uniform_convergence.html) (the radius of convergence) · [Riemann Zeta Function](riemann_zeta.html) (a famous continuation) · [The Mathematical Toolbox](qm_math_toolbox.html) (Cauchy's formula with an operator).
+
+> 📚 **Sources**: Mateljević, *Kompleksne funkcije 1 & 2*, 2006 · Ahlfors, *Complex Analysis*, 1979 · Needham, *Visual Complex Analysis*, 1997
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🛟 Кошијева теорема, формула и редови
+
+> 🧭 **[Комплексна анализа](index.html#ch-complex-analysis)** — холоморфна функција на кругу одређена је својим вредностима на рубу; одатле следе сви њени изводи, њен степени ред и теорема да сваки полином има нулу. Почните од [мапе курса](intro_map.html).
+
+Реална функција може да се промени на једном месту, а да свуда другде остане каква је била. Холоморфна функција то не може: њене вредности на једној малој кружници одређују је у свакој тачки до које може да стигне. Разлог је теорема о интегралима коју је Коши (Cauchy) објавио 1825: интеграл холоморфне функције не мења се кад се пут помери. Ова лекција је доказује, из ње изводи Кошијеву формулу и редове Тејлора (Taylor) и Лорана (Laurent), и стаје тамо где почиње рачун са резидуумима.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Холоморфне функције**: комплексни извод као ротација са скалирањем и Коши–Риманови услови ([лекција](complex_numbers_holomorphic_functions.html), §2).
+* **Криволинијски интеграли**: рад и флукс, провера да ли постоји потенцијал на конвексном скупу и рупа која је квари ([лекција](line_surface_integrals_green_stokes.html), §1–§3).
+* **Степени редови**: полупречник конвергенције ([лекција](series_uniform_convergence.html), §4.А) и шта равномерна гранична вредност чува (§3.Б исте лекције).
+
+---
+
+## 🧵 1. Интеграл дуж пута
+### А. Два реална интеграла у једном
+Нека је $\gamma(t)$, $a \le t \le b$, пут у равни: непрекидан, са непрекидном брзином осим у неколико углова. Интеграл непрекидне функције $f$ дуж њега је (`IntroCauchy.pathIntegral`)
+
+$$\int_\gamma f(z)\,dz = \int_a^b f(\gamma(t))\,\gamma'(t)\,dt$$
+
+Сваки мали корак $dz = \gamma'(t)\,dt$ множи се бројем $f(z)$, па се заокрене и скалира пре него што се кораци саберу. Шта мери тај збир? Напишимо $f = u + iv$ и нека је $\mathbf F = (u, -v)$ поље стрелица $\bar f$. Тада је (`IntroCauchy.work_and_flux`)
+
+$$\int_\gamma f(z)\,dz = \int_\gamma\langle\mathbf F, T\rangle\,ds + i\int_\gamma\langle\mathbf F, n\rangle\,ds$$
+
+Овде је $T$ јединични тангентни вектор, а $n = -iT$ јединична нормала на десној страни пута. Реални део је **рад** поља $\bar f$ дуж пута, а имагинарни део је његов **флукс** кроз пут. Један комплексни интеграл носи обоје.
+
+Ако је $\lvert f\rvert \le M$ на путу дужине $L$, ниједан збир корака не може бити дужи од овога (`IntroCauchy.path_bound`):
+
+$$\left\lvert\int_\gamma f(z)\,dz\right\rvert \le M\,L$$
+
+### Б. Кад постоји примитивна функција, важни су само крајеви
+**Теорема.** Нека је $F' = f$ на отвореном скупу $U$ и нека $\gamma$ иде у $U$ од $p$ до $q$. Тада је (`IntroCauchy.along_primitive`)
+
+$$\int_\gamma f(z)\,dz = F(q) - F(p)$$
+
+Зато је интеграл дуж затвореног пута у $U$ једнак нули (`IntroCauchy.closed_path`).
+
+*Доказ.* По правилу за извод сложене функције $f(\gamma(t))\,\gamma'(t)$ је извод функције $F(\gamma(t))$, а остало ради Њутн–Лајбницова формула. ∎
+
+> 💡 **Решен пример**: идите од $0$ до $1 + i$. За $z^2$ сваки пут даје $\frac{(1 + i)^3}{3} = \frac{-2 + 2i}{3}$ (`IntroCauchy.square_any_path`). Функција $\bar z$ нема примитивну функцију: дуж дијагонале њен интеграл је $1$, а дуж двеју страница $0 \to 1 \to 1 + i$ он је $\frac12 + \left(\frac12 + i\right) = 1 + i$ (`IntroCauchy.conj_two_ways`). **Провера**: разлика је $i = 2i\cdot\frac12$, а $\frac12$ је површина између та два пута. Исто тако је интеграл функције $\bar z$ по кружници полупречника $R$ једнак $2i\cdot\pi R^2$ (`IntroCauchy.conj_circle`).
+
+### В. Један степен је другачији
+Обиђите једном кружницу $\lvert z - c\rvert = R$ у позитивном смеру: $z = c + Re^{it}$ за $0 \le t \le 2\pi$ (`IntroCauchy.circle_is_path`). За сваки цео број $n$ је (`IntroCauchy.circle_powers`)
+
+$$\oint_{\lvert z - c\rvert = R}(z - c)^n\,dz = \begin{cases} 2\pi i, & n = -1 \\ 0, & n \ne -1 \end{cases}$$
+
+За $n \ne -1$ постоји примитивна функција $\frac{(z - c)^{n+1}}{n + 1}$. За $n = -1$ примитивна функција би био логаритам, а логаритам у сваком обрту добије $2\pi i$: то је [ослонац](logarithm_inverse_exponential.html#rp-winding-integral). Полупречник уопште није важан.
+
+> 💡 **Интуиција**: за $f = \frac1z$ стрелице $\bar f = \frac z{\lvert z\rvert^2}$ показују од тачке $0$: то је извор. Његов рад око кружнице је $0$, а флукс је $2\pi$, па је интеграл $2\pi i$. За $f = -\frac iz$ све стрелице су заокренуте за прав угао и извор постаје вртлог: интеграл је $2\pi$, само рад, без флукса (`IntroCauchy.source_and_whirl`).
+
+---
+
+## 🧷 2. Кошијева теорема
+### А. Област без рупе
+**Теорема (Коши).** Нека је $f$ холоморфна на отвореном **конвексном** скупу $U$. Тада $f$ има примитивну функцију на $U$ и дуж сваког затвореног пута $\gamma$ у $U$ важи (`IntroCauchy.primitive_convex`, `IntroCauchy.cauchy_convex`)
+
+$$\oint_\gamma f(z)\,dz = 0$$
+
+*Доказ.* Тражимо функцију $F$ чији је диференцијал у $z$ пресликавање $h \mapsto f(z)\,h$. По Поенкареовој леми она на конвексном скупу постоји ако је извод тог диференцијала симетричан ([лекција](line_surface_integrals_green_stokes.html), §2.Б). У правцу $k$ извод израза $f(z)\,h$ је $f'(z)\,k\,h$, а $kh = hk$. ∎
+
+У координатама је та провера пар једначина, једна за рад поља $(u, -v)$ и једна за његов флукс. То су тачно Коши–Риманови услови.
+
+Доказ није претпоставио да је $f'$ непрекидан. То је примедба **Гурсаа (Goursat)**, а његов доказ је кратак. Исеците троугао обима $L$ на четири троугла правим линијама кроз средишта страница. Интеграл око њега је збир четири мала, па један од њих има бар четвртину његовог модула. Поновите. После $n$ корака обим је $\frac L{2^n}$, а остало је бар $\frac1{4^n}$ модула. Троуглови се скупљају у тачку $p$, а у близини тачке $p$ функција $f$ је линеарна до на грешку од највише $\varepsilon\lvert z - p\rvert$. Линеарна функција има примитивну функцију, па се рачуна само грешка, а она даје највише $\varepsilon\left(\frac L{2^n}\right)^2$. Зато је први интеграл највише $\varepsilon L^2$, за свако $\varepsilon > 0$: он је нула.
+
+За круг је довољно да је $f$ холоморфна унутра и непрекидна до кружнице (`IntroCauchy.cauchy_disc`).
+
+> ⚠️ **Честа забуна**: није довољно да је $f$ холоморфна *на путу*. Функција $\frac1z$ је холоморфна у свакој тачки јединичне кружнице, а њен интеграл је $2\pi i$. Теорема говори о целој области унутра.
+
+### Б. Пут се може померити
+**Теорема (деформација).** Нека је $f$ холоморфна на отвореном скупу $U$, који може имати рупе. Нека су $\gamma_s$, $0 \le s \le 1$, затворени путеви у $U$ који се глатко мењају са $s$. Тада је (`IntroCauchy.deformation`)
+
+$$\oint_{\gamma_0}f(z)\,dz = \oint_{\gamma_1}f(z)\,dz$$
+
+*Доказ.* Напишимо $\gamma_s(t) = H(s, t)$, где је $0 \le t \le 1$, а $H$ класе $C^2$. По правилу за извод производа је
+
+$$\frac{\partial}{\partial s}\left(f(H)\,\frac{\partial H}{\partial t}\right) = f'(H)\,\frac{\partial H}{\partial s}\,\frac{\partial H}{\partial t} + f(H)\,\frac{\partial^2H}{\partial s\,\partial t} = \frac{\partial}{\partial t}\left(f(H)\,\frac{\partial H}{\partial s}\right)$$
+
+Дакле, брзина којом се интеграл мења са $s$ је $\int_0^1\frac{\partial}{\partial t}\left(f(H)\,\frac{\partial H}{\partial s}\right)dt$. То је разлика вредности за $t = 1$ и $t = 0$, а на затвореном путу те две тачке су иста тачка. ∎
+
+> 💡 **Интуиција**: замислите гумену траку на дасци са ексерима. Док клизи по слободној дасци, интеграл остаје исти. Може да се промени само кад трака прескочи ексер, тачку у којој $f$ није холоморфна.
+
+Посебно, кружница се може превести у другу кружницу, са другим центром и другим полупречником, ако ниједна кружница на том путу не додирне ексер (`IntroCauchy.moving_circle`).
+
+> 💡 **Решен пример**: и пут без крајева може да се помери. Функција $e^{-z^2}$ је цела, а њен интеграл по правој $z = x + ib$ не зависи од $b$: $\int_{-\infty}^\infty e^{-(x + ib)^2}\,dx = \sqrt\pi$ (`IntroCauchy.gaussian_shifted`). Две праве су дуге странице једног правоугаоника, а на његовим кратким страницама, далеко, $\lvert e^{-z^2}\rvert = e^{y^2 - x^2}$ је занемарљиво. Пошто је $e^{-(x + ib)^2} = e^{b^2}e^{-x^2}(\cos2bx - i\sin2bx)$, реални део каже да је $\int_{-\infty}^\infty e^{-x^2}\cos2bx\,dx = \sqrt\pi\,e^{-b^2}$. **Провера**: [лекција](integral_shortcuts_gauss_gamma_beta.html), §3.Г, нашла је исту вредност помоћу диференцијалне једначине.
+
+### В. Обрат и граничне вредности
+**Теорема (Морера (Morera)).** Непрекидна функција на отвореном скупу $U$ је холоморфна тачно онда када јој је интеграл око сваког правоугаоника у $U$ једнак нули (`IntroCauchy.morera`).
+
+Ако су ти интеграли нула, пут дуж двеју страница правоугаоника дефинише примитивну функцију на малом кругу, а по §3.Б извод холоморфне функције је холоморфан.
+
+**Теорема (Вајерштрас (Weierstrass)).** Нека су $f_n$ холоморфне на $U$ и нека $f_n \to f$ равномерно у близини сваке тачке скупа $U$. Тада је $f$ холоморфна и $f_n' \to f'$ на исти начин (`IntroCauchy.uniform_limit`).
+
+Равномерна гранична вредност сме да се узме под интегралом, па су интеграли функције $f$ око правоугаоника једнаки нули, и примењује се Морерина теорема. На правој су оба тврђења нетачна. Глатке функције $\sqrt{x^2 + \frac1{n^2}}$ теже ка $\lvert x\rvert$ са грешком од највише $\frac1n$ (`IntroCauchy.corner_limit`), а гранична функција има угао. А мали таласи $\frac{\sin nx}n$ теже ка $0$, али њихови нагиби не теже ([лекција](series_uniform_convergence.html), §3.Б).
+
+---
+
+## 🎯 3. Кошијева формула
+### А. Руб зна шта је унутра
+**Теорема (Кошијева формула).** Нека је $f$ непрекидна на затвореном кругу $\lvert z - c\rvert \le R$ и холоморфна унутар њега. За свако $w$ за које је $\lvert w - c\rvert < R$ важи (`IntroCauchy.cauchy_formula`)
+
+$$f(w) = \frac1{2\pi i}\oint_{\lvert z - c\rvert = R}\frac{f(z)}{z - w}\,dz$$
+
+*Доказ.* Функција $\frac{f(z)}{z - w}$ је холоморфна у кругу без тачке $w$. Зато се пут може померити на малу кружницу $\lvert z - w\rvert = \varepsilon$. Тамо је $f(z) = f(w) + \delta(z)$, а највећа вредност модула $\lvert\delta\rvert$ тежи ка $0$ заједно са $\varepsilon$. Константа $f(w)$ даје $2\pi i\,f(w)$, по §1.В. Остатак је највише $2\pi\varepsilon\cdot\frac{\max\lvert\delta\rvert}\varepsilon = 2\pi\max\lvert\delta\rvert$, а то тежи ка $0$. ∎
+
+> 💡 **Решен пример**: $\oint_{\lvert z\rvert = 2}\frac{e^z}{z - 1}\,dz = 2\pi i\,e$, јер је $1$ унутра, а $f(z) = e^z$ (`IntroCauchy.exp_over_circle`). **Провера**: у близини тачке $1$ је $e^z = e + e\,(z - 1) + \dots$, а после дељења само $\frac e{z - 1}$ има интеграл различит од нуле.
+
+За $w = c$ формула постаје **својство средње вредности** (`IntroCauchy.mean_value`):
+
+$$f(c) = \frac1{2\pi}\int_0^{2\pi}f(c + Re^{i\theta})\,d\theta$$
+
+Вредност у центру је средња вредност вредности на рубу. То својство наслеђује и реални део, а свака хармонијска функција на кругу је такав реални део ([лекција](complex_numbers_holomorphic_functions.html), §4.Б). Зато је устаљена температура у центру округле плоче средња температура њеног руба.
+
+### Б. Један извод даје све
+**Теорема.** Под истим претпоставкама $f$ има у кругу изводе сваког реда и важи (`IntroCauchy.derivative_formula`)
+
+$$f^{(n)}(w) = \frac{n!}{2\pi i}\oint_{\lvert z - c\rvert = R}\frac{f(z)}{(z - w)^{n+1}}\,dz$$
+
+Дакле, извод холоморфне функције је опет холоморфан, па посебно и непрекидан (`IntroCauchy.all_derivatives`). На десној страни $w$ стоји само у $\frac1{z - w}$, а та једноставна функција може се под интегралом диференцирати колико год пута желимо. На правој ништа слично не важи: $x\lvert x\rvert$ има извод $2\lvert x\rvert$, а тај извод има угао (`IntroCauchy.one_derivative_only`).
+
+> 💡 **Интуиција**: угао је локална незгода. Али свака вредност унутра је средња вредност по целој кружници, а средња вредност испегла све незгоде.
+
+### В. Тејлоров ред стиже до најближе препреке
+**Теорема (Тејлор).** Ако је $f$ холоморфна на кругу $\lvert z - c\rvert < R$, онда је на том кругу (`IntroCauchy.taylor`)
+
+$$f(z) = \sum_{n=0}^\infty\frac{f^{(n)}(c)}{n!}\,(z - c)^n$$
+
+*Доказ.* Узмите кружницу са центром $c$ између $z$ и руба и нека $\zeta$ иде по њој. У Кошијевој формули развијте
+
+$$\frac1{\zeta - z} = \frac1{(\zeta - c) - (z - c)} = \sum_{n=0}^\infty\frac{(z - c)^n}{(\zeta - c)^{n+1}}$$
+
+Тај геометријски ред конвергира равномерно на кружници, јер је $\lvert z - c\rvert < \lvert\zeta - c\rvert$. Зато смемо да интегралимо члан по члан, а део Б каже чему су ти интеграли једнаки. ∎
+
+Никакав остатак не треба процењивати: сама теорема каже докле ред конвергира. Ако је $f$ холоморфна унутар кружнице са центром $c$ кроз тачку $b$, а $\lvert f\rvert \to \infty$ у $b$, полупречник конвергенције је тачно $\lvert b - c\rvert$ (`IntroCauchy.taylor_radius`). Већи не може бити, јер је збир степеног реда ограничен у близини сваке тачке унутар свог круга. За количник $\frac hg$ целих функција $b$ је најближа нула функције $g$, ако $h$ у њој није нула (`IntroCauchy.quotient_radius`).
+
+> 💡 **Решен пример**: $\frac1{1 + z^2}$ је бесконачна само у $i$ и $-i$. Око реалне тачке $x$ њен полупречник је растојање до њих, $\sqrt{1 + x^2}$ (`IntroCauchy.radius_real_centre`): $1$ око $0$, $\sqrt2$ око $1$, $\sqrt5$ око $2$. То је потпун одговор на загонетку из [лекције](series_uniform_convergence.html), §4.Г. **Провера**: за $s = z - 1$ именилац је $s^2 + 2s + 2$, његове нуле су $s = -1 \pm i$ и обе имају модул $\sqrt2$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <path d="M 14.00 160.00 L 372.00 160.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 96.00 12.00 L 96.00 308.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.35"/>
+  <circle cx="96.00" cy="160.00" r="58.00" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+  <path d="M 96.00 160.00 L 96.00 102.00" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <circle cx="154.00" cy="160.00" r="82.02" fill="none" stroke="#fbbf24" stroke-width="2.4"/>
+  <path d="M 154.00 160.00 L 96.00 102.00" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <circle cx="212.00" cy="160.00" r="129.69" fill="none" stroke="#a855f7" stroke-width="2.4"/>
+  <path d="M 212.00 160.00 L 96.00 102.00" fill="none" stroke="#a855f7" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <circle cx="96.00" cy="160.00" r="4.5" fill="#38bdf8"/>
+  <text x="103.0" y="178.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">0</text>
+  <circle cx="154.00" cy="160.00" r="4.5" fill="#fbbf24"/>
+  <text x="161.0" y="178.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">1</text>
+  <circle cx="212.00" cy="160.00" r="4.5" fill="#a855f7"/>
+  <text x="219.0" y="178.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">2</text>
+  <circle cx="96.00" cy="102.00" r="6" fill="#f472b6"/>
+  <text x="84.0" y="94.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="16" font-weight="bold" text-anchor="end">i</text>
+  <circle cx="96.00" cy="218.00" r="6" fill="#f472b6"/>
+  <text x="84.0" y="236.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="16" font-weight="bold" text-anchor="end">−i</text>
+  <text x="384.0" y="46.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">функција</text>
+  <text x="384.0" y="68.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="16" font-weight="bold">1/(1 + z<tspan dy="-6.7" font-size="11.5">2</tspan><tspan dy="6.7">)</tspan></text>
+  <text x="384.0" y="104.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">бесконачна је само</text>
+  <text x="384.0" y="122.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">у i и у −i</text>
+  <text x="384.0" y="164.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">полупречник око</text>
+  <text x="384.0" y="190.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">0:  1</text>
+  <text x="384.0" y="214.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">1:  √2 = 1,414</text>
+  <text x="384.0" y="238.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">2:  √5 = 2,236</text>
+  <text x="384.0" y="276.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">сваки круг пролази</text>
+  <text x="384.0" y="294.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">кроз обе тачке</text>
+</svg>
+</div>
+
+Функција $\frac z{e^z - 1}$, са вредношћу $1$ у $0$, носи у свом реду Бернулијеве (Bernoulli) бројеве. Бесконачна је тамо где је $e^z = 1$ и $z \ne 0$, а најближе такве тачке су $\pm2\pi i$. Зато је полупречник $2\pi$ (`IntroCauchy.bernoulli_radius`), и ми га знамо, а не знамо ниједан коефицијент.
+
+---
+
+## 🏛️ 4. Шта одатле следи
+### А. Ограничена значи константна
+Нека је $\lvert f\rvert \le M$ на кружници $\lvert z - c\rvert = R$. Формула за изводе и ограничење из §1.А дају **Кошијеве неједнакости** (`IntroCauchy.cauchy_inequality`):
+
+$$\bigl\lvert f^{(n)}(c)\bigr\rvert \le \frac{n!\,M}{R^n}$$
+
+> 💡 **Решен пример**: за $f(z) = e^z$ и $c = 0$ сваки извод је $1$, а на кружници је $\lvert e^z\rvert \le e^R$. Зато је $1 \le \frac{n!\,e^R}{R^n}$ за свако $R$. Најбољи избор је $R = n$ и он даје $n! \ge \left(\frac ne\right)^n$ (`IntroCauchy.factorial_bound`). **Провера**: за $n = 10$ то каже да је $3628800 \ge 453999$. Количник $7.99$ је близу броја $\sqrt{20\pi} = 7.93$, чиниоца који додаје Стирлингова (Stirling) формула ([лекција](integral_shortcuts_gauss_gamma_beta.html), §6.А).
+
+**Теорема (Лиувил (Liouville)).** Ограничена цела функција је константна (`IntroCauchy.liouville`).
+
+*Доказ.* Ако је свуда $\lvert f\rvert \le M$, онда је $\lvert f'(c)\rvert \le \frac MR$ за свако $R$. Зато је $f'(c) = 0$ у свакој тачки $c$. ∎
+
+Исто тако је цела функција за коју је $\lvert f(z)\rvert \le A + B\lvert z\rvert^n$ полином степена највише $n$ (`IntroCauchy.polynomial_growth`).
+
+**Теорема (основна теорема алгебре).** Комплексан полином који није константан има нулу (`IntroCauchy.fundamental_algebra`).
+
+*Доказ.* Кад полином $p$ не би имао нулу, $\frac1p$ би била цела функција. Далеко је $\lvert p(z)\rvert$ велико, па би $\frac1p$ била ограничена, дакле константна. ∎
+
+Поделите са $z - z_1$, где је $z_1$ та нула, и поновите: полином степена $n \ge 1$ је производ $n$ линеарних чинилаца. Никаква алгебра овде не налази нулу; теорема само каже да она не може да недостаје.
+
+### Б. Мали комад одређује целину
+**Теорема (јединственост).** Нека су $f$ и $g$ холоморфне на повезаном отвореном скупу $U$. Ако се поклапају у тачкама $z_k \ne a$ које теже тачки $a$ скупа $U$, оне су једнаке на целом $U$ (`IntroCauchy.uniqueness`).
+
+*Доказ.* Развијте $f - g$ око $a$. Кад неки коефицијент не би био нула, а $m$-ти је први такав, било би $f - g = (z - a)^mh(z)$, где је $h(a) \ne 0$. Зато у близини тачке $a$ не би било нула, осим можда саме тачке $a$. Дакле, сви коефицијенти су нула и $f = g$ на једном кругу. Са круга на круг то се шири по повезаном скупу $U$. ∎
+
+Две последице користе се стално. Прва: две целе функције које се поклапају на реалној правој су једнаке (`IntroCauchy.from_the_line`). Идентитет као што је $\sin^2x + \cos^2x = 1$ прелази на све комплексне бројеве без новог доказа (`IntroCauchy.sin_cos_plane`). Друга: функција задата на малој области може се проширити на већу повезану област на највише један холоморфан начин. То је **аналитичко продужење**.
+
+> ⚠️ **Честа забуна**: тачка $a$ мора припадати скупу $U$. Функција $\sin\frac1z$ је нула у тачкама $\frac1{\pi k}$, које теже ка $0$, а ипак није константна нула (`IntroCauchy.sine_of_inverse`). Овде је $0$ ван области.
+
+### В. Унутра нема врха
+**Теорема.** Нека је $f$ холоморфна и није константна на повезаном отвореном скупу $U$. Тада је слика сваког отвореног дела скупа $U$ отворена (`IntroCauchy.open_mapping`), а $\lvert f\rvert$ нема највећу вредност у $U$ (`IntroCauchy.maximum_modulus`).
+
+Други део следи из првог. Око $f(c)$ постоји цео круг вредности, а неке од њих су даље од $0$ него $f(c)$. Зато је на затвореном кругу $\lvert f\rvert$ највеће на рубу.
+
+**Теорема (Шварцова (Schwarz) лема).** Нека је $f$ холоморфна на јединичном кругу и нека је $\lvert f\rvert \le 1$ и $f(0) = 0$. Тада је (`IntroCauchy.schwarz`)
+
+$$\lvert f(z)\rvert \le \lvert z\rvert, \qquad \lvert f'(0)\rvert \le 1$$
+
+Ако је $\lvert f(z)\rvert = \lvert z\rvert$ у једној тачки $z \ne 0$, онда је $f$ ротација, $f(z) = e^{i\alpha}z$.
+
+*Доказ.* Количник $g(z) = \frac{f(z)}z$, са $g(0) = f'(0)$, холоморфан је на кругу (§5.А). На кружници $\lvert z\rvert = r$ он је највише $\frac1r$, па је такав и унутра. Нека $r \to 1$: тада је $\lvert g\rvert \le 1$. Ако је $\lvert g\rvert = 1$ у некој тачки унутра, $g$ је константна. ∎
+
+> 💡 **Интуиција**: холоморфно пресликавање круга у самог себе које чува центар може само да привлачи тачке ка центру. Кад центар није посебно изабран, то постаје Шварц–Пикова лема: такво пресликавање никад не продужава хиперболичка растојања ([лекција](residues_contours.html), §5.Б).
+
+---
+
+## 🕳️ 5. Изоловани сингуларитети
+### А. Три врсте
+Нека је $f$ холоморфна у близини тачке $c$, осим у самој тачки $c$. Могу се десити само три ствари (`IntroCauchy.three_kinds`):
+
+| Врста | У близини тачке $c$ | Пример у $0$ |
+| :--- | :--- | :--- |
+| **отклоњив** | $f$ је ограничена; има граничну вредност и са том вредношћу је холоморфна и у $c$ (`IntroCauchy.removable`) | $\frac{\sin z}z$, са вредношћу $1$ (`IntroCauchy.sine_quotient`) |
+| **пол** | $\lvert f\rvert \to \infty$ и $f(z) = \frac{g(z)}{(z - c)^m}$, где је $m \ge 1$, $g$ холоморфна, $g(c) \ne 0$ (`IntroCauchy.pole_form`) | $\frac1{z^2}$ |
+| **есенцијални** | у сваком кругу око $c$ вредности прилазе сваком комплексном броју колико год желимо | $e^{1/z}$ |
+
+Последњи ред је теорема **Казоратија (Casorati) и Вајерштраса**.
+
+*Доказ.* Претпоставимо да се у близини тачке $c$ вредности држе даље од неког броја $w$, $\lvert f(z) - w\rvert \ge \varepsilon$. Тада је $\frac1{f(z) - w}$ ограничена, па јој је сингуларитет отклоњив. Означимо проширену функцију са $h$. Ако је $h(c) \ne 0$, онда $f = w + \frac1h$ има отклоњив сингуларитет. Ако је $h(c) = 0$, има пол. ∎
+
+> 💡 **Решен пример**: у близини тачке $0$ модул $\lvert e^{1/z}\rvert$ тежи ка $\infty$ дуж позитивне реалне полуосе, а ка $0$ дуж негативне, док је на имагинарној оси једнак $1$ (`IntroCauchy.essential_axes`). У сваком кругу око $0$ функција узима сваку вредност $w \ne 0$ бесконачно много пута (`IntroCauchy.essential_example`): решите $\frac1z = \operatorname{Log}w + 2\pi ik$ за велико $k$. **Провера**: за $w = 1$ решења су $z = \frac1{2\pi ik}$ и она теже ка $0$.
+
+### Б. Лоранов ред
+**Теорема (Лоран).** Нека је $f$ холоморфна у прстену $r < \lvert z - c\rvert < R$, где је $0 \le r < R$. Тамо је она збир степена са позитивним и негативним изложиоцима (`IntroCauchy.laurent`):
+
+$$f(z) = \sum_{n=-\infty}^\infty a_n(z - c)^n, \qquad a_n = \frac1{2\pi i}\oint_{\lvert\zeta - c\rvert = \rho}\frac{f(\zeta)}{(\zeta - c)^{n+1}}\,d\zeta$$
+
+Свако $\rho$ између $r$ и $R$ даје исте коефицијенте (`IntroCauchy.coeff_radius`).
+
+*Доказ.* Узмите у прстену кружнице полупречника $s$ и $S$ тако да је $s < \lvert z - c\rvert < S$. За област између њих Кошијева формула има два члана (`IntroCauchy.ring_formula`):
+
+$$2\pi i\,f(z) = \oint_{\lvert\zeta - c\rvert = S}\frac{f(\zeta)}{\zeta - z}\,d\zeta - \oint_{\lvert\zeta - c\rvert = s}\frac{f(\zeta)}{\zeta - z}\,d\zeta$$
+
+На спољашњој кружници геометријски ред из §3.В даје степене за $n \ge 0$. На унутрашњој кружници $\zeta$ је ближе тачки $c$ него $z$. Зато развијамо по степенима количника $\frac{\zeta - c}{z - c}$, а то даје негативне изложиоце (`IntroCauchy.inner_series`). ∎
+
+Коефицијенти су једнозначно одређени: развој нађен било којим триком јесте Лоранов ред (`IntroCauchy.laurent_unique`).
+
+> 💡 **Решен пример**: једна функција може имати два таква реда. За $f(z) = \frac1{z(z - 1)} = \frac1{z - 1} - \frac1z$ геометријски ред даје $-\frac1z - 1 - z - z^2 - \dots$ у прстену $0 < \lvert z\rvert < 1$, а $\frac1{z^2} + \frac1{z^3} + \frac1{z^4} + \dots$ у прстену $\lvert z\rvert > 1$ (`IntroCauchy.two_rings`). Коефицијент уз $\frac1z$ је $-1$ у првом, а $0$ у другом. **Провера**: мала кружница обухвата само пол $0$ и даје $2\pi i\cdot(-1)$. Велика кружница обухвата оба пола и даје $2\pi i\,(-1 + 1) = 0$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <circle cx="152.00" cy="160.00" r="138.60" fill="#a855f7" fill-opacity="0.13" stroke="none"/>
+  <circle cx="152.00" cy="160.00" r="66.00" fill="#050811" stroke="none"/>
+  <circle cx="152.00" cy="160.00" r="66.00" fill="#38bdf8" fill-opacity="0.16" stroke="none"/>
+  <path d="M 8.00 160.00 L 296.00 160.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.5"/>
+  <circle cx="152.00" cy="160.00" r="66.00" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <circle cx="152.00" cy="160.00" r="33.00" fill="none" stroke="#38bdf8" stroke-width="2.6"/>
+  <circle cx="152.00" cy="160.00" r="99.00" fill="none" stroke="#a855f7" stroke-width="2.6"/>
+  <path d="M 145.44 127.66 L 154.11 122.50 L 154.69 131.68 Z" fill="#38bdf8"/>
+  <path d="M 142.12 61.49 L 150.85 56.41 L 151.35 65.60 Z" fill="#a855f7"/>
+  <circle cx="152.00" cy="160.00" r="5.5" fill="#f472b6"/>
+  <text x="152.0" y="180.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">0</text>
+  <circle cx="218.00" cy="160.00" r="5.5" fill="#f472b6"/>
+  <text x="226.0" y="178.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">1</text>
+  <text x="312.0" y="40.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="17" font-weight="bold">1/(z(z − 1))</text>
+  <text x="312.0" y="62.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">полови 0 и 1</text>
+  <text x="312.0" y="104.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">0 < |z| < 1</text>
+  <text x="312.0" y="128.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="15">−1/z − 1 − z − z<tspan dy="-6.3" font-size="10.8">2</tspan><tspan dy="6.3"> − …</tspan></text>
+  <text x="312.0" y="152.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">интеграл: −2πi</text>
+  <text x="312.0" y="200.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="15" font-weight="bold">|z| > 1</text>
+  <text x="312.0" y="224.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="15">1/z<tspan dy="-6.3" font-size="10.8">2</tspan><tspan dy="6.3"> + 1/z</tspan><tspan dy="-6.3" font-size="10.8">3</tspan><tspan dy="6.3"> + 1/z</tspan><tspan dy="-6.3" font-size="10.8">4</tspan><tspan dy="6.3"> + …</tspan></text>
+  <text x="312.0" y="248.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">нема члана 1/z, интеграл: 0</text>
+  <text x="312.0" y="290.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">испрекидано: |z| = 1</text>
+</svg>
+</div>
+
+За $n = -1$ формула за коефицијенте гласи (`IntroCauchy.residue_formula`)
+
+$$\oint_{\lvert z - c\rvert = \rho}f(z)\,dz = 2\pi i\,a_{-1}$$
+
+Од целог реда интеграљење преживи само један број. На пример, $e^{1/z} = 1 + \frac1z + \frac1{2z^2} + \dots$, па је интеграл те функције по свакој кружници са центром $0$ једнак $2\pi i$ (`IntroCauchy.essential_integral`). Ако прстен допире до тачке $c$, то јест ако је $r = 0$, број $a_{-1}$ зове се **резидуум** функције $f$ у $c$. Шта се њиме може израчунати, тема је [лекције](residues_contours.html).
+
+---
+
+## 🧭 6. Где књига ово користи
+
+| Из ове лекције | Где је књига користи |
+| :--- | :--- |
+| пут се може померити, §2.Б | [§](residues_contours.html), §3: реални интеграли помоћу затворених путева; [§](laplace_z_transforms.html), §3.Г: пут назад из Лапласове трансформације; [§](riemann_zeta.html), §2.Б: формула за просте бројеве |
+| Кошијева формула, §3.А | [§](qm_math_toolbox.html), §2.Г: функција оператора; [§](qm_spectrum_scattering.html), §1.В: вероватноћа измерене вредности; [§](qm_mean_field_fock.html), §2.З: гас са задатим бројем честица |
+| Лиувилова теорема, §4.А | [§](qm_spectrum_scattering.html), §1.Ђ: везана стања у потенцијалу који расте чине базу |
+| сваки полином има нулу, §4.А | [§](eigenvalues_quadratic_forms_conics.html), §1.А, и [§](normal_forms_jordan_schur.html), §1.Б: свака комплексна матрица има сопствену вредност, па се може свести на троугаону |
+| јединственост, §4.Б | [§](riemann_zeta.html), §1.Б: постоји само једна зета функција; [§](qm_paths_semiclassics.html), §2.Б: од Гаусове функције до Френеловог интеграла |
+| Шварцова лема, §4.В | [§](residues_contours.html), §5.Б: холоморфна пресликавања и хиперболичка растојања |
+| коефицијент уз $\frac1z$, §5.Б | [§](logarithm_inverse_exponential.html), §3.В: зашто постоје резидууми; [§](residues_contours.html), §2: теорема о резидуумима |
+
+---
+
+## ✅ 7. Шта Lean проверава
+Свака теорема, решен пример и контрапример ове лекције, као и одговор на сваки задатак, доказани су у датотеци [`IntroCauchy.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroCauchy.lean). Две од тих теорема:
+
+```lean
+theorem primitive_convex {U : Set ℂ} (hU : IsOpen U) (hc : Convex ℝ U)
+    {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f U) :
+    ∃ F : ℂ → ℂ, ∀ z ∈ U, HasDerivAt F (f z) z
+
+theorem laurent {f : ℂ → ℂ} {c : ℂ} {r R : ℝ} (hr0 : 0 ≤ r)
+    (hf : DifferentiableOn ℂ f (openRing c r R)) {ρ : ℝ} (hρ1 : r < ρ)
+    (hρ2 : ρ < R) {w : ℂ} (hw : w ∈ openRing c r R) :
+    HasSum (fun n : ℤ => laurentCoeff f c ρ n * (w - c) ^ n) (f w)
+```
+
+Прва је Кошијева теорема; претпоставка `DifferentiableOn ℂ f U` не каже ништа о непрекидности извода. У другој је `openRing c r R` прстен $r < \lvert z - c\rvert < R$, а `laurentCoeff` интеграл за $a_n$. Mathlib има теореме за круг, али нема ни Лоранов ред ни теорему Казоратија и Вајерштраса, па их датотека доказује. Фамилије путева у теореми о деформацији су два пута непрекидно диференцијабилне. Само испричани, а не проверени у облику из текста, јесу Гурсаови троуглови (Mathlib исто доказује помоћу теореме о дивергенцији) и речи о плочама, ексерима и гуменим тракама.
+
+---
+
+## 📊 8. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Интеграл дуж пута | $\int_a^bf(\gamma)\,\gamma'\,dt$ | рад и флукс поља $\bar f$ |
+| Примитивна функција | $\int_\gamma f\,dz = F(q) - F(p)$ | важни су само крајеви |
+| Изузетак | $\oint\frac{dz}{z - c} = 2\pi i$ | логаритам се пење за један спрат |
+| Кошијева теорема | $\oint_\gamma f\,dz = 0$ | без рупе нема ни интеграла |
+| Деформација | $\oint_{\gamma_0} = \oint_{\gamma_1}$ | померајте пут, не прелазите преко сингуларитета |
+| Кошијева формула | $f(w) = \frac1{2\pi i}\oint\frac{f(z)}{z - w}\,dz$ | руб зна шта је унутра |
+| Изводи | $\frac{n!}{2\pi i}\oint\frac{f(z)}{(z - w)^{n+1}}\,dz$ | један извод даје све |
+| Тејлоров полупречник | $\lvert b - c\rvert$ | растојање до најближег сингуларитета |
+| Лиувил | $\lvert f\rvert \le M \Rightarrow f' = 0$ | ограничена значи константна |
+| Шварц | $\lvert f(z)\rvert \le \lvert z\rvert$ | круг се само скупља |
+| Лоран | $\sum_{n=-\infty}^\infty a_n(z - c)^n$ | ред за прстен |
+| Шта остаје | $\oint f\,dz = 2\pi i\,a_{-1}$ | резидуум |
+
+---
+
+## 🧪 9. Проверите разумевање
+* Израчунајте $\oint_{\lvert z\rvert = 1}\frac{e^z}{z^3}\,dz$. — *По формули за други извод, за $f(z) = e^z$ и $w = 0$, то је $\frac{2\pi i}{2!}f''(0) = \pi i$ (`IntroCauchy.ex_cube`). Исто каже и Лоранов ред: у реду $\frac1{z^3} + \frac1{z^2} + \frac1{2z} + \dots$ коефицијент уз $\frac1z$ је $\frac12$.*
+* Докле конвергира Тејлоров ред функције $\frac1{z^2 - 2z + 2}$ око $0$, а докле око $3$? — *Функција је бесконачна у $1 \pm i$. Од $0$ је растојање $\sqrt2$, а од $3$ је $\lvert2 \mp i\rvert = \sqrt5$ (`IntroCauchy.ex_radius`).*
+* За целу функцију је $\lvert f(z)\rvert \le 5 + \lvert z\rvert$. Каква може бити? — *$f(z) = a + bz$, где је $\lvert b\rvert \le 1$. По Кошијевим неједнакостима је $\lvert f^{(n)}(0)\rvert \le n!\,\frac{5 + R}{R^n}$ за свако $R$. За $n \ge 2$ десна страна тежи ка $0$, а за $n = 1$ тежи ка $1$ (`IntroCauchy.ex_growth`).*
+* Израчунајте $\int_0^{2\pi}e^{\cos\varphi}\cos(\sin\varphi)\,d\varphi$. — *На јединичној кружници $z = e^{i\varphi}$ реални део функције $e^z$ је $e^{\cos\varphi}\cos(\sin\varphi)$. Његова средња вредност је реални део вредности у центру, $e^0 = 1$. Зато је интеграл $2\pi$ (`IntroCauchy.ex_mean`).*
+* Холоморфно пресликавање јединичног круга у самог себе има $f(0) = 0$ и $f\left(\frac12\right) = \frac i2$. Нађите $f\left(\frac13\right)$. — *Овде је $\left\lvert f\left(\frac12\right)\right\rvert = \frac12$, па је по Шварцовој леми $f$ ротација, $f(z) = iz$, и $f\left(\frac13\right) = \frac i3$ (`IntroCauchy.ex_rotation`).*
+* Развијте $\frac1{z(z - 1)}$ по степенима израза $z - 1$ за $0 < \lvert z - 1\rvert < 1$ и израчунајте њен интеграл по малој кружници око $1$. — *За $s = z - 1$ функција је $\frac1s\cdot\frac1{1 + s} = \frac1s - 1 + s - s^2 + \dots$, па је интеграл $2\pi i$ (`IntroCauchy.ex_second_pole`). Око $0$ био је $-2\pi i$. На великој кружници они се поништавају, као што каже §5.Б.*
+
+> 🔷 **У Lean-у**: Mathlib има примитивну функцију на сваком конвексном скупу ([`Convex.exists_forall_hasDerivWithinAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/CurveIntegral/Poincare.html#Convex.exists_forall_hasDerivWithinAt)), Кошијеву теорему и његову формулу за круг ([`Complex.circleIntegral_eq_zero_of_differentiable_on_off_countable`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/CauchyIntegral.html#Complex.circleIntegral_eq_zero_of_differentiable_on_off_countable), [`DifferentiableOn.circleIntegral_sub_inv_smul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/CauchyIntegral.html#DifferentiableOn.circleIntegral_sub_inv_smul)), Тејлорову теорему ([`Complex.hasSum_taylorSeries_on_ball`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/TaylorSeries.html#Complex.hasSum_taylorSeries_on_ball)), Лиувилову теорему ([`Differentiable.exists_const_forall_eq_of_bounded`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Liouville.html#Differentiable.exists_const_forall_eq_of_bounded)), нулу сваког полинома ([`Complex.exists_root`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Polynomial/Basic.html#Complex.exists_root)) и Шварцову лему ([`Complex.norm_le_norm_of_mapsTo_ball`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Schwarz.html#Complex.norm_le_norm_of_mapsTo_ball)). Још није у Mathlib-у: Лоранов ред у прстену, теорема Казоратија и Вајерштраса и Пикарове (Picard) теореме; прве две доказује наша датотека. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Комплексни бројеви и холоморфне функције](complex_numbers_holomorphic_functions.html) (услови иза ове теореме) · [Резидууми и контурни интеграли](residues_contours.html) (шта један коефицијент може да израчуна) · [Логаритам](logarithm_inverse_exponential.html) (интеграл израза $\frac{dz}z$) · [Криволинијски и површински интеграли](line_surface_integrals_green_stokes.html) (потенцијали и рупа) · [Редови и равномерна конвергенција](series_uniform_convergence.html) (полупречник конвергенције) · [Риманова зета функција](riemann_zeta.html) (једно чувено продужење) · [Математички алат](qm_math_toolbox.html) (Кошијева формула са оператором).
+
+> 📚 **Извори**: Mateljević, *Kompleksne funkcije 1 & 2*, 2006 · Ahlfors, *Complex Analysis*, 1979 · Needham, *Visual Complex Analysis*, 1997
+</script>
+
+</body>
+</html>
