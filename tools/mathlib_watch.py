@@ -112,6 +112,17 @@ WATCH = [
     # the three collections of quantum examples (no pull request is known, 2026-12-29)
     ('Schrödinger operators with explicit potentials: Landau levels, periodic potentials (Bloch, Floquet), the Airy function', [],
      r'(SchrodingerOperator|LandauLevel|Floquet|AiryFunction|Airy)', r'schrödinger operators|landau level|bloch and floquet|airy'),
+    # the introductory course (no pull request is known, 2026-12-30); all of it is proved in lean/SpaceLean/Intro*.lean
+    ('Motions of the plane: their list with glide reflections, their finite groups, a rotation as three shears', [],
+     r'(GlideReflection|PlaneIsometr|EuclideanGeometry/.*Classification|FrieseGroup|FriezeGroup|WallpaperGroup)',
+     r'glide reflections|finite groups of motions|three shears'),
+    ('Great circles as shortest curves, the spherical law of cosines, the distance of skew lines', [],
+     r'(GreatCircle|SphericalGeometry|SphericalTriangle|SkewLines)', r'spherical law of cosines|great circles are|skew lines'),
+    ('Row reduction: every matrix has an echelon form', [], r'(RowReduction|GaussElimination|GaussianElimination|Echelon/Exist)',
+     r'row steps'),
+    ("Conics and quadrics: their lists, focus and directrix; Sylvester's criterion by the corners", [],
+     r'(ConicSection|Geometry/.*Conic|Quadric(Surface|Classification)|SylvesterCriterion|PrincipalMinor|LeadingMinor)',
+     r'test by the corners|curves and surfaces of the second order|focus and directrix'),
 ]
 
 
