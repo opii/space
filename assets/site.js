@@ -103,6 +103,9 @@
         { file: 'implicit_function_lagrange_multipliers.html', chapter: 'analysis-two', emoji: '🎚️', hue: 45,
           en: 'Implicit Functions and Lagrange\'s Multipliers', sr: 'Имплицитне функције и Лагранжеви множиоци',
           keys: { en: 'implicit function · inverse function theorem · Newton\'s method · folium of Descartes · level set · regular point · tangent space · determinant one and trace zero · skew matrices · Lagrange multipliers · extrema under conditions · largest product · Gibbs weights · maximum entropy', sr: 'имплицитна функција · теорема о инверзној функцији · Њутнов метод · Декартов лист · скуп нивоа · регуларна тачка · тангентни простор · детерминанта један и траг нула · кососиметричне матрице · Лагранжеви множиоци · условни екстремуми · највећи производ · Гибсове тежине · највећа ентропија' } },
+        { file: 'multiple_integrals_change_of_variables.html', chapter: 'analysis-two', emoji: '🥧', hue: 80,
+          en: 'Multiple Integrals and Change of Variables', sr: 'Вишеструки интеграли и смена променљивих',
+          keys: { en: 'double integral · Fubini\'s theorem · order of integration · change of variables · Jacobian · polar coordinates · cylindrical coordinates · spherical coordinates · volume under a flow · Liouville\'s theorem · Beta and Gamma · centre of mass · moment of inertia · Newton\'s shell theorem', sr: 'двоструки интеграл · Фубинијева теорема · редослед интеграције · смена променљивих · јакобијан · поларне координате · цилиндричне координате · сферне координате · запремина дуж тока · Лиувилова теорема · бета-функција и гама-функција · центар масе · момент инерције · Њутнова теорема за љуску' } },
         // foundations
         { file: 'ehg_map.html', chapter: 'foundations', emoji: '🏛️', hue: 215,
           en: 'Map of the Foundations (Lučić)', sr: 'Мапа заснивања (Лучић)',

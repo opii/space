@@ -401,7 +401,7 @@ theorem kato_rellich_small {a b lam : ℝ} (ha : a < 1) (h : b / (1 - a) < |lam|
 
 /-- **§2.C, hydrogen: the singular part of the Coulomb potential is square-integrable.** In
 spherical coordinates `∫_{|x| ≤ 1} |x|⁻² dx` is the radial integral of `4π r² · r⁻²` over
-`(0, 1]`, and that is `4π`. (The passage to spherical coordinates is not formalized.) -/
+`(0, 1]`, and that is `4π`. (The passage to spherical coordinates is `IntroMultiple.ball_integral`.) -/
 theorem coulomb_local_square :
     ∫ r in Set.Ioc (0 : ℝ) 1, 4 * Real.pi * r ^ 2 * (1 / r) ^ 2 = 4 * Real.pi := by
   have h : ∫ r in Set.Ioc (0 : ℝ) 1, 4 * Real.pi * r ^ 2 * (1 / r) ^ 2 =

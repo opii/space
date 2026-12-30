@@ -72,3 +72,4 @@ import SpaceLean.IntroGamma
 import SpaceLean.IntroMetric
 import SpaceLean.IntroDifferential
 import SpaceLean.IntroImplicit
+import SpaceLean.IntroMultiple

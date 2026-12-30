@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiple Integrals and Change of Variables — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="multiple_integrals_change_of_variables.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🥧 Multiple Integrals and Change of Variables
+
+> 🧭 **[Analysis 2: Functions of Several Variables](index.html#ch-analysis-two)** — integrals over regions of the plane and of space, slice by slice or in coordinates that fit the region. Start at the [map of the course](intro_map.html).
+
+Cut a round pie by circles and by rays. Two pieces of the same length between the same two rays are not equally large: the piece twice as far from the centre is twice as large. This is the factor $r$ in $r\,dr\,d\varphi$. After this lesson you can compute an integral over a region slice by slice or in new variables, and say how fast a flow changes a volume. You can also find centres of mass and moments of inertia, and prove Newton's theorem: a homogeneous ball attracts everything outside it as if its whole mass were in its centre.
+
+## 🧰 0. Math You Will Meet Here
+
+* **The definite integral** as a limit of sums, substitution, and integrals over $(0, \infty)$ ([lesson](integral_rules_techniques.html), §1.B, §3.A and §4).
+* **The determinant** as the factor of volume, and the trace as the speed at which a flow changes volume ([lesson](matrices_linear_maps_determinant.html), §4.E and §4.F).
+* **The differential** of a map and the divergence of a field ([lesson](differential_chain_rule_jacobian.html), §2.A and §6.A).
+* **Polar and spherical coordinates** ([lesson](vectors_lines_planes.html), §1.C).
+
+---
+
+## 🧊 1. Slices in Two Directions
+
+### A. The Double Integral
+
+Cut the sides of the box $[a, b] \times [c, d]$ at points $a = x_0 \le x_1 \le \dots \le x_m = b$ and $c = y_0 \le y_1 \le \dots \le y_n = d$, and choose a point $\xi_{ij}$ in every cell of this grid. Over the cells stand columns of the heights $f(\xi_{ij})$; a negative height gives a negative volume. All the columns together have the volume (`IntroMultiple.IsGrid`, `IntroMultiple.gridSum`)
+
+$$\sigma = \sum_{i=0}^{m-1}\sum_{j=0}^{n-1}f(\xi_{ij})\,(x_{i+1} - x_i)(y_{j+1} - y_j)$$
+
+The number $I$ is the **double integral** $\iint f\,dx\,dy$ over the box if all sums with small cells are close to it. That is, for every $\varepsilon > 0$ there is a $\delta > 0$ such that $\lvert\sigma - I\rvert < \varepsilon$ whenever all sides of the cells are shorter than $\delta$, however the points $\xi_{ij}$ are chosen (`IntroMultiple.HasDouble`). There is at most one such number (`IntroMultiple.box_unique`), and for a continuous $f$ there is one (`IntroMultiple.box_continuous`). The proof is the one for a single variable, by uniform continuity ([lesson](integral_rules_techniques.html), §1.B).
+
+The integral over a region $D$ inside the box is the integral of the function that equals $f$ on $D$ and $0$ outside $D$ (`IntroMultiple.region_by_zero`). For $f = 1$ it is the area of $D$. Such a function jumps at the edge of $D$, and some regions are unbounded. So from here on all integrals are **Lebesgue's**; for a continuous function on a box they have the same values. *Measurable* is every set and every function that can be made from boxes and continuous functions by countably many steps; others do not occur here. *Integrable* means that $f$ is measurable and the integral of $\lvert f\rvert$ is finite. In $\mathbb{R}^n$ everything is the same; the volume of a cell is the product of its $n$ side lengths.
+
+### B. Fubini's Theorem
+
+**Theorem (Fubini).** Let $f$ be integrable over the box, for example continuous. Then the double integral is found in two steps, in either order (`IntroMultiple.fubini`):
+
+$$\iint f\,dx\,dy = \int_a^b\Big(\int_c^df(x, y)\,dy\Big)\,dx = \int_c^d\Big(\int_a^bf(x, y)\,dx\Big)\,dy$$
+
+For a fixed $x$ the inner integral is the area of one slice, and the outer integral adds the slices. (If $f$ is not continuous, the inner integral may fail to exist for some $x$. These $x$ form a set of the length $0$, and such a set does not change the outer integral.) The sums show the reason for the theorem: a table of numbers has the same total whether it is added by rows or by columns.
+
+**Tonelli's criterion** says when a measurable $f$ is integrable: it is enough that one of the two iterated integrals of $\lvert f\rvert$ is finite (`IntroMultiple.tonelli`).
+
+For a region between two graphs the borders enter the inner integral. Let $g \le h$ be continuous on $[a, b]$, and let $f$ be continuous on the region $D$ of the points with $a \le x \le b$ and $g(x) \le y \le h(x)$. Then (`IntroMultiple.fubini_region`; with $x$ and $y$ exchanged, `IntroMultiple.fubini_region_swap`)
+
+$$\iint_Df\,dx\,dy = \int_a^b\int_{g(x)}^{h(x)}f(x, y)\,dy\,dx$$
+
+> 💡 **Worked example**: the integral $\int_0^1\int_x^1e^{-y^2}\,dy\,dx$ can be computed only in the reverse order, because no formula gives this inner integral. The region is the triangle $0 \le x \le y \le 1$. In the reverse order $x$ runs from $0$ to $y$, and the inner integral brings the factor $y$ that was missing (`IntroMultiple.one_order_only`):
+>
+> $$\int_0^1\int_0^ye^{-y^2}\,dx\,dy = \int_0^1y\,e^{-y^2}\,dy = \frac{1 - e^{-1}}2 = 0.31606$$
+>
+> **Sanity check**: the triangle has the area $\frac12$, and on it $e^{-y^2}$ lies between $e^{-1} = 0.368$ and $1$. So the value must lie between $0.184$ and $0.5$.
+
+### C. Two Orders, Two Values
+
+On the unit square take the function
+
+$$f(x, y) = \frac{x^2 - y^2}{(x^2 + y^2)^2} = \frac{\partial}{\partial y}\,\frac{y}{x^2 + y^2}$$
+
+This primitive gives the first iterated integral below. The second one has the opposite sign, because an exchange of $x$ and $y$ changes the sign of $f$ (`IntroMultiple.two_orders_differ`):
+
+$$\int_0^1\int_0^1f\,dy\,dx = \int_0^1\frac{dx}{1 + x^2} = \frac\pi4, \qquad \int_0^1\int_0^1f\,dx\,dy = -\frac\pi4$$
+
+Fubini's theorem is not wrong: its hypothesis fails, because $f$ is not integrable. For small $x$ even the part $y \le x$ of a slice, where $f \ge 0$, is too large (`IntroMultiple.two_orders_reason`):
+
+$$\int_0^x\lvert f(x, y)\rvert\,dy = \frac1{2x}, \qquad \int_0^1\frac{dx}{2x} = \infty$$
+
+> ⚠️ **Common confusion**: two finite iterated integrals do not yet make a double integral. First show that $\lvert f\rvert$ has a finite integral, then change the order. The same care is needed for series ([lesson](series_uniform_convergence.html), §2.C).
+
+## 🔍 2. Change of Variables
+
+### A. The Factor Is a Determinant
+
+Let $x = \Phi(u)$ express the old variables ${x = (x_1, \dots, x_n)}$ by new ones, ${u = (u_1, \dots, u_n)}$. Near a point $\Phi$ is almost linear. So it turns a small cube into nearly a box with skew edges and multiplies its volume by nearly $\lvert\det D\Phi\rvert$, the absolute value of the **Jacobian** of $\Phi$ ([lesson](differential_chain_rule_jacobian.html), §2.C).
+
+**Theorem.** Let $\Phi$ be one-to-one on a measurable set $U \subset \mathbb{R}^n$ and differentiable at its points. Then $f$ is integrable over $\Phi(U)$ exactly when $f(\Phi(u))\,\lvert\det D\Phi(u)\rvert$ is integrable over $U$, and in this case (`IntroMultiple.change_of_variables`)
+
+$$\int_{\Phi(U)}f(x)\,dx = \int_Uf(\Phi(u))\,\lvert\det D\Phi(u)\rvert\,du$$
+
+> 📌 **Parameter Index**: $u$ are the new variables, and $U$ is the set over which they run; $\Phi(U)$ is the given region; $D\Phi(u)$ is the matrix of the derivatives $\frac{\partial x_i}{\partial u_j}$; $dx = dx_1\cdots dx_n$ and $du = du_1\cdots du_n$.
+
+The idea of the proof, for a continuous $f$: cut $U$ into small cubes. On each of them $\Phi$ is nearly linear and $f \circ \Phi$ is nearly constant. Add over the cubes and refine. For $f = 1$ the theorem gives the volume of $\Phi(U)$. In dimension one it is the rule of substitution (`IntroMultiple.change_one_dim`). There a decreasing $\Phi$ exchanges the ends of the interval; here the absolute value takes care of this.
+
+> ⚠️ **Common confusion**: the determinant contains the derivatives of the old variables by the new ones, not the other way round. And if $\Phi$ is not one-to-one, a part of the region is counted twice ([lesson](matrices_linear_maps_determinant.html), §4.E).
+
+> 💡 **Worked example**: the square $D$ of the points with $\lvert x\rvert + \lvert y\rvert \le 1$ stands on a corner. The new variables $u = x + y$ and $v = x - y$ run over $[-1, 1] \times [-1, 1]$. Since $x = \frac{u + v}2$ and $y = \frac{u - v}2$, the determinant is $-\frac12$, and (`IntroMultiple.diamond_example`)
+>
+> $$\iint_De^{x + y}\,dx\,dy = \frac12\int_{-1}^1\int_{-1}^1e^u\,du\,dv = e - \frac1e = 2.3504$$
+>
+> **Sanity check**: the area of $D$ is $2$, so the mean value of $e^{x + y}$ is $1.1752$. This is a little more than the value $1$ in the centre, because the exponential function gains more on one side than it loses on the other.
+
+### B. The Speed of Volume
+
+A determinant belongs to one map. A field $v$ gives a map $\Phi_t$ for every time $t$, and together these maps are the **flow** of $v$ (`IntroMultiple.IsFlow`): the point $\Phi_t(x)$ is the place that $x$ reaches in the time $t$ when it always moves with the velocity $v$ of the place where it is. Let $v$ be continuously differentiable on $\mathbb{R}^n$ and satisfy a Lipschitz condition ${\lVert v(x) - v(y)\rVert} \le L\,{\lVert x - y\rVert}$. Then it has exactly one flow, defined for all times (`IntroMultiple.flow_exists`). The reason is the theorem of Picard and Lindelöf: with one constant $L$ for the whole space, every point has exactly one solution on every interval of time ([lesson](metric_spaces_compactness.html), §2.D).
+
+**Theorem.** For such a field $v$, every bounded measurable set $S$ and every time $t$ (`IntroMultiple.flow_volume`)
+
+$$\frac{d}{dt}\operatorname{vol}(\Phi_t(S)) = \int_{\Phi_t(S)}\operatorname{div}v\,dx$$
+
+> 💡 **Intuition**: on a line, take an interval whose ends are now at $a$ and $b$. Its length grows at the rate $v(b) - v(a)$, the difference of the velocities of the ends, and this is $\int_a^bv'(x)\,dx$ (`IntroMultiple.flow_one_dim`). So the theorem extends the formula of Newton and Leibniz.
+
+*Proof for a flow of class $C^2$.* To move for the time $t$ and then for the time $s$ is to move for the time $s + t$, so $\Phi_s \circ \Phi_t = \Phi_{s+t}$ (`IntroMultiple.flow_add`). In particular $\Phi_{-t}$ brings every point back, so $\Phi_t$ is one-to-one. By part A the volume of $\Phi_t(S)$ is then the integral of $\det D\Phi_t(x)$ over $S$. At every point this determinant is positive and changes at the rate $\operatorname{div}v(\Phi_t(x))\,\det D\Phi_t(x)$ ([lesson](differential_chain_rule_jacobian.html), §6.B). Differentiate under the integral ([lesson](integral_shortcuts_gauss_gamma_beta.html), §2.A):
+
+$$\frac{d}{dt}\int_S\det D\Phi_t(x)\,dx = \int_S\operatorname{div}v(\Phi_t(x))\,\det D\Phi_t(x)\,dx$$
+
+By part A, read from right to left, the last integral is the integral of $\operatorname{div}v$ over $\Phi_t(S)$. ∎ Lean proves the theorem without a condition on the flow: for a short time $h$ it compares the flow with the straight step $x \mapsto x + h\,v(x)$, whose determinant is $1 + h\operatorname{div}v + O(h^2)$.
+
+If $\operatorname{div}v$ is a constant $c$, then $\operatorname{vol}(\Phi_t(S)) = e^{ct}\operatorname{vol}(S)$ (`IntroMultiple.flow_const_div`). For a linear field $v = Ax$ this constant is $\operatorname{tr}A$ (`IntroMultiple.dvg_linear`), as in [lesson](matrices_linear_maps_determinant.html), §4.F. For the pendulum with friction it is negative, and every area in its plane of states shrinks ([lesson](differential_chain_rule_jacobian.html), §10; `IntroMultiple.pendulum_area`).
+
+A flow keeps all volumes **exactly when** $\operatorname{div}v = 0$ everywhere (`IntroMultiple.flow_keeps_volume`): around a point with a positive divergence a small ball would grow, around one with a negative divergence it would shrink. The field of Hamilton's equations of mechanics has the divergence $0$, because the mixed second derivatives of the energy are equal. So its flow keeps every volume in the space of positions and momenta. This is **Liouville's theorem** (`IntroMultiple.liouville`; [lesson](hamiltonian_quantum_transition.html), §2.C). Without the Lipschitz condition a flow may end after a finite time. As long as it lasts, the volume of $\Phi_t(S)$ is the integral of $e^{\int_0^t\operatorname{div}v(\Phi_s(x))\,ds}$ over $S$ (`Flows.flow_volume`), and Liouville's theorem holds (`Flows.hamilton_flow`).
+
+> 💡 **Worked example**: the field $v = (\sin x, y)$ has the divergence $\cos x + 1$. The rectangle $0 \le x \le \frac\pi2$, $0 \le y \le 1$ begins to grow at the rate (`IntroMultiple.flow_rectangle`)
+>
+> $$\int_0^1\int_0^{\pi/2}(\cos x + 1)\,dx\,dy = 1 + \frac\pi2 = 2.5708$$
+>
+> **Sanity check**: look at the sides. The right side has the length $1$ and moves outwards with the speed $\sin\frac\pi2 = 1$. The upper side has the length $\frac\pi2$ and moves with the speed $1$. The other two sides stay. Together they sweep $1 + \frac\pi2$ as well. The lesson on line and surface integrals shows that the edge always agrees with the inside.
+
+## 🥧 3. Coordinates That Fit the Region
+
+### A. Polar Coordinates
+
+For $x = r\cos\varphi$, $y = r\sin\varphi$ the determinant is $r$ (`IntroMultiple.polar_det`). The pairs with $r > 0$ and $-\pi < \varphi < \pi$ give every point of the plane once, except the points of a half-line, and a half-line has the area $0$. So for every integrable $f$ (`IntroMultiple.polar_integral`)
+
+$$\iint_{\mathbb{R}^2}f\,dx\,dy = \int_{-\pi}^\pi\int_0^\infty f(r\cos\varphi, r\sin\varphi)\,r\,dr\,d\varphi$$
+
+For a region integrate over the pairs $(r, \varphi)$ that belong to it. Any other interval of angles of the length $2\pi$ serves as well (`IntroMultiple.polar_region`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <path d="M 36.00 262.00 L 36.00 66.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.9"/>
+  <path d="M 73.00 262.00 L 73.00 66.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 110.00 262.00 L 110.00 66.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 147.00 262.00 L 147.00 66.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 184.00 262.00 L 184.00 66.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 221.00 262.00 L 221.00 66.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 36.00 262.00 L 221.00 262.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.9"/>
+  <path d="M 36.00 196.67 L 221.00 196.67" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <text x="30.0" y="200.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">30°</text>
+  <path d="M 36.00 131.33 L 221.00 131.33" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <text x="30.0" y="135.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">60°</text>
+  <path d="M 36.00 66.00 L 221.00 66.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <text x="30.0" y="70.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">90°</text>
+  <text x="110.0" y="277.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <text x="184.0" y="277.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">2</text>
+  <text x="221.0" y="277.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">r</text>
+  <text x="30.0" y="56.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">φ</text>
+  <path d="M 110.00 196.67 L 147.00 196.67 L 147.00 131.33 L 110.00 131.33 Z" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.4" stroke-linejoin="round"/>
+  <text x="128.5" y="168.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0.2618</text>
+  <path d="M 184.00 196.67 L 221.00 196.67 L 221.00 131.33 L 184.00 131.33 Z" fill="#f472b6" fill-opacity="0.35" stroke="#f472b6" stroke-width="1.4" stroke-linejoin="round"/>
+  <text x="202.5" y="168.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0.2618</text>
+  <path d="M 356.50 262.00 L 356.48 260.67 L 356.41 259.35 L 356.30 258.03 L 356.15 256.71 L 355.96 255.40 L 355.72 254.10 L 355.44 252.80 L 355.12 251.52 L 354.76 250.24 L 354.35 248.98 L 353.90 247.73 L 353.42 246.50 L 352.89 245.29 L 352.32 244.09 L 351.72 242.91 L 351.07 241.75 L 350.39 240.61 L 349.67 239.50 L 348.92 238.41 L 348.13 237.35 L 347.31 236.31 L 346.45 235.30 L 345.56 234.31 L 344.64 233.36 L 343.69 232.44 L 342.70 231.55 L 341.69 230.69 L 340.65 229.87 L 339.59 229.08 L 338.50 228.33 L 337.39 227.61 L 336.25 226.93 L 335.09 226.28 L 333.91 225.68 L 332.71 225.11 L 331.50 224.58 L 330.27 224.10 L 329.02 223.65 L 327.76 223.24 L 326.48 222.88 L 325.20 222.56 L 323.90 222.28 L 322.60 222.04 L 321.29 221.85 L 319.97 221.70 L 318.65 221.59 L 317.33 221.52 L 316.00 221.50" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 397.00 262.00 L 396.96 259.35 L 396.83 256.70 L 396.61 254.06 L 396.31 251.43 L 395.92 248.81 L 395.44 246.20 L 394.88 243.61 L 394.24 241.04 L 393.51 238.49 L 392.70 235.96 L 391.81 233.47 L 390.83 231.00 L 389.78 228.57 L 388.65 226.17 L 387.44 223.82 L 386.15 221.50 L 384.79 219.23 L 383.35 217.00 L 381.84 214.82 L 380.26 212.69 L 378.61 210.61 L 376.90 208.59 L 375.12 206.63 L 373.28 204.72 L 371.37 202.88 L 369.41 201.10 L 367.39 199.39 L 365.31 197.74 L 363.18 196.16 L 361.00 194.65 L 358.77 193.21 L 356.50 191.85 L 354.18 190.56 L 351.83 189.35 L 349.43 188.22 L 347.00 187.17 L 344.53 186.19 L 342.04 185.30 L 339.51 184.49 L 336.96 183.76 L 334.39 183.12 L 331.80 182.56 L 329.19 182.08 L 326.57 181.69 L 323.94 181.39 L 321.30 181.17 L 318.65 181.04 L 316.00 181.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 437.50 262.00 L 437.43 258.02 L 437.24 254.05 L 436.91 250.09 L 436.46 246.14 L 435.88 242.21 L 435.17 238.30 L 434.33 234.41 L 433.36 230.55 L 432.27 226.73 L 431.05 222.95 L 429.71 219.20 L 428.25 215.50 L 426.67 211.86 L 424.97 208.26 L 423.15 204.73 L 421.22 201.25 L 419.18 197.84 L 417.02 194.50 L 414.76 191.23 L 412.39 188.04 L 409.92 184.92 L 407.35 181.89 L 404.68 178.94 L 401.91 176.09 L 399.06 173.32 L 396.11 170.65 L 393.08 168.08 L 389.96 165.61 L 386.77 163.24 L 383.50 160.98 L 380.16 158.82 L 376.75 156.78 L 373.27 154.85 L 369.74 153.03 L 366.14 151.33 L 362.50 149.75 L 358.80 148.29 L 355.05 146.95 L 351.27 145.73 L 347.45 144.64 L 343.59 143.67 L 339.70 142.83 L 335.79 142.12 L 331.86 141.54 L 327.91 141.09 L 323.95 140.76 L 319.98 140.57 L 316.00 140.50" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 478.00 262.00 L 477.91 256.70 L 477.65 251.40 L 477.22 246.12 L 476.61 240.85 L 475.84 235.61 L 474.89 230.40 L 473.77 225.21 L 472.48 220.07 L 471.02 214.97 L 469.40 209.93 L 467.62 204.94 L 465.67 200.01 L 463.56 195.14 L 461.29 190.35 L 458.87 185.63 L 456.30 181.00 L 453.57 176.45 L 450.70 172.00 L 447.68 167.64 L 444.52 163.38 L 441.23 159.23 L 437.80 155.19 L 434.24 151.26 L 430.55 147.45 L 426.74 143.76 L 422.81 140.20 L 418.77 136.77 L 414.62 133.48 L 410.36 130.32 L 406.00 127.30 L 401.55 124.43 L 397.00 121.70 L 392.37 119.13 L 387.65 116.71 L 382.86 114.44 L 377.99 112.33 L 373.06 110.38 L 368.07 108.60 L 363.03 106.98 L 357.93 105.52 L 352.79 104.23 L 347.60 103.11 L 342.39 102.16 L 337.15 101.39 L 331.88 100.78 L 326.60 100.35 L 321.30 100.09 L 316.00 100.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 518.50 262.00 L 518.39 255.37 L 518.07 248.76 L 517.52 242.15 L 516.77 235.57 L 515.80 229.01 L 514.61 222.49 L 513.21 216.02 L 511.60 209.59 L 509.78 203.22 L 507.75 196.91 L 505.52 190.67 L 503.09 184.51 L 500.45 178.43 L 497.62 172.44 L 494.59 166.54 L 491.37 160.75 L 487.96 155.07 L 484.37 149.50 L 480.60 144.05 L 476.65 138.73 L 472.53 133.54 L 468.25 128.48 L 463.80 123.57 L 459.19 118.81 L 454.43 114.20 L 449.52 109.75 L 444.46 105.47 L 439.27 101.35 L 433.95 97.40 L 428.50 93.63 L 422.93 90.04 L 417.25 86.63 L 411.46 83.41 L 405.56 80.38 L 399.57 77.55 L 393.49 74.91 L 387.33 72.48 L 381.09 70.25 L 374.78 68.22 L 368.41 66.40 L 361.98 64.79 L 355.51 63.39 L 348.99 62.20 L 342.43 61.23 L 335.85 60.48 L 329.24 59.93 L 322.63 59.61 L 316.00 59.50" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 316.00 262.00 L 518.50 262.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.9"/>
+  <path d="M 316.00 262.00 L 491.37 160.75" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 316.00 262.00 L 417.25 86.63" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 316.00 262.00 L 316.00 59.50" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.9"/>
+  <path d="M 386.15 221.50 L 385.70 220.74 L 385.25 219.98 L 384.79 219.23 L 384.31 218.48 L 383.84 217.74 L 383.35 217.00 L 382.85 216.27 L 382.35 215.54 L 381.84 214.82 L 381.32 214.10 L 380.80 213.39 L 380.26 212.69 L 379.72 211.99 L 379.17 211.30 L 378.61 210.61 L 378.05 209.93 L 377.48 209.26 L 376.90 208.59 L 376.31 207.93 L 375.72 207.28 L 375.12 206.63 L 374.51 205.99 L 373.90 205.35 L 373.28 204.72 L 372.65 204.10 L 372.01 203.49 L 371.37 202.88 L 370.72 202.28 L 370.07 201.69 L 369.41 201.10 L 368.74 200.52 L 368.07 199.95 L 367.39 199.39 L 366.70 198.83 L 366.01 198.28 L 365.31 197.74 L 364.61 197.20 L 363.90 196.68 L 363.18 196.16 L 362.46 195.65 L 361.73 195.15 L 361.00 194.65 L 360.26 194.16 L 359.52 193.69 L 358.77 193.21 L 358.02 192.75 L 357.26 192.30 L 356.50 191.85 L 376.75 156.78 L 377.89 157.45 L 379.03 158.13 L 380.16 158.82 L 381.28 159.53 L 382.40 160.25 L 383.50 160.98 L 384.60 161.72 L 385.69 162.47 L 386.77 163.24 L 387.84 164.02 L 388.91 164.81 L 389.96 165.61 L 391.01 166.42 L 392.05 167.24 L 393.08 168.08 L 394.10 168.93 L 395.11 169.78 L 396.11 170.65 L 397.10 171.53 L 398.08 172.42 L 399.06 173.32 L 400.02 174.23 L 400.97 175.15 L 401.91 176.09 L 402.85 177.03 L 403.77 177.98 L 404.68 178.94 L 405.58 179.92 L 406.47 180.90 L 407.35 181.89 L 408.22 182.89 L 409.07 183.90 L 409.92 184.92 L 410.76 185.95 L 411.58 186.99 L 412.39 188.04 L 413.19 189.09 L 413.98 190.16 L 414.76 191.23 L 415.53 192.31 L 416.28 193.40 L 417.02 194.50 L 417.75 195.60 L 418.47 196.72 L 419.18 197.84 L 419.87 198.97 L 420.55 200.11 L 421.22 201.25 Z" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.4" stroke-linejoin="round"/>
+  <text x="387.6" y="194.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0.3272</text>
+  <path d="M 456.30 181.00 L 455.40 179.47 L 454.50 177.96 L 453.57 176.45 L 452.63 174.96 L 451.67 173.47 L 450.70 172.00 L 449.71 170.53 L 448.70 169.08 L 447.68 167.64 L 446.64 166.21 L 445.59 164.79 L 444.52 163.38 L 443.44 161.98 L 442.34 160.60 L 441.23 159.23 L 440.10 157.87 L 438.96 156.52 L 437.80 155.19 L 436.63 153.86 L 435.44 152.55 L 434.24 151.26 L 433.02 149.97 L 431.79 148.71 L 430.55 147.45 L 429.29 146.21 L 428.03 144.98 L 426.74 143.76 L 425.45 142.56 L 424.14 141.37 L 422.81 140.20 L 421.48 139.04 L 420.13 137.90 L 418.77 136.77 L 417.40 135.66 L 416.02 134.56 L 414.62 133.48 L 413.21 132.41 L 411.79 131.36 L 410.36 130.32 L 408.92 129.30 L 407.47 128.29 L 406.00 127.30 L 404.53 126.33 L 403.04 125.37 L 401.55 124.43 L 400.04 123.50 L 398.53 122.60 L 397.00 121.70 L 417.25 86.63 L 419.16 87.74 L 421.05 88.88 L 422.93 90.04 L 424.80 91.21 L 426.66 92.41 L 428.50 93.63 L 430.33 94.86 L 432.15 96.12 L 433.95 97.40 L 435.74 98.69 L 437.51 100.01 L 439.27 101.35 L 441.02 102.70 L 442.75 104.07 L 444.46 105.47 L 446.16 106.88 L 447.85 108.31 L 449.52 109.75 L 451.17 111.22 L 452.81 112.70 L 454.43 114.20 L 456.03 115.72 L 457.62 117.26 L 459.19 118.81 L 460.74 120.38 L 462.28 121.97 L 463.80 123.57 L 465.30 125.19 L 466.78 126.83 L 468.25 128.48 L 469.69 130.15 L 471.12 131.84 L 472.53 133.54 L 473.93 135.25 L 475.30 136.98 L 476.65 138.73 L 477.99 140.49 L 479.31 142.26 L 480.60 144.05 L 481.88 145.85 L 483.14 147.67 L 484.37 149.50 L 485.59 151.34 L 486.79 153.20 L 487.96 155.07 L 489.12 156.95 L 490.26 158.84 L 491.37 160.75 Z" fill="#f472b6" fill-opacity="0.35" stroke="#f472b6" stroke-width="1.4" stroke-linejoin="round"/>
+  <text x="444.9" y="137.1" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0.5890</text>
+  <text x="397.0" y="277.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <text x="478.0" y="277.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">2</text>
+  <text x="518.5" y="277.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">x</text>
+  <text x="306.0" y="63.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">y</text>
+  <path d="M 236.00 164.00 L 300.00 164.00" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 293.61 161.15 L 300.00 164.00 L 293.61 166.85" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="268.0" y="153.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">x = r cos φ</text>
+  <text x="268.0" y="182.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">y = r sin φ</text>
+  <text x="128.5" y="36.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5" text-anchor="middle">equal rectangles</text>
+  <text x="417.2" y="36.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5" text-anchor="middle">factor: the mean radius</text>
+  <text x="128.5" y="302.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">Δr Δφ = 0.5 · π/6</text>
+  <text x="417.2" y="302" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle"><tspan fill="#38bdf8">1.25</tspan> · 0.2618<tspan dx="14" fill="#f472b6">2.25</tspan> · 0.2618</text>
+</svg>
+</div>
+
+Left, the plane of the numbers $r$ and $\varphi$ with two equal rectangles, $\Delta r = 0.5$ and $\Delta\varphi = \frac\pi6$. Right, the two pieces of the pie that belong to them. The area of such a piece is exactly $\bar r\,\Delta r\,\Delta\varphi$, where $\bar r$ is the mean of its two radii (`IntroMultiple.polar_cell`, `IntroMultiple.polar_example`).
+
+> 💡 **Worked example**: the body between the paraboloid $z = x^2 + y^2$ and the plane $z = 1$ stands over the unit disc and consists of columns of the height $1 - r^2$. Its volume is (`IntroMultiple.paraboloid_volume`)
+>
+> $$\int_{-\pi}^\pi\int_0^1(1 - r^2)\,r\,dr\,d\varphi = 2\pi\,\Big(\frac12 - \frac14\Big) = \frac\pi2$$
+>
+> **Sanity check**: now cut horizontally. At the height $z$ the slice is a disc of the area $\pi z$, and $\int_0^1\pi z\,dz = \frac\pi2$. This is one half of the cylinder around the body.
+
+### B. Cylindrical and Spherical Coordinates
+
+**Cylindrical coordinates** are polar coordinates in the plane $(x, y)$ together with the height $z$. The factor is again $r$ (`IntroMultiple.cylinder_det`, `IntroMultiple.cylinder_integral`). **Spherical coordinates** are the distance $r$ from the origin, the angle $\theta$ from the positive $z$-axis, $0 < \theta < \pi$, and the angle $\varphi$ around this axis (`IntroMultiple.spherical_det`, `IntroMultiple.spherical_integral`; both integrals exist together, `IntroMultiple.spherical_integrable`):
+
+$$\begin{gathered} x = r\sin\theta\cos\varphi, \quad y = r\sin\theta\sin\varphi, \quad z = r\cos\theta \\[4pt] dx\,dy\,dz = r^2\sin\theta\,dr\,d\theta\,d\varphi \end{gathered}$$
+
+> 💡 **Intuition**: spherical coordinates are polar coordinates twice. The first time they lie in a half-plane through the axis, with the factor $r$. The second time they go around the axis, and the distance from the axis is $r\sin\theta$. The product is $r^2\sin\theta$.
+
+On the sphere of the radius $R$ a ring of the width $R\,d\theta$ has the length $2\pi R\sin\theta$. It rises by $R\sin\theta\,d\theta$, so its area is $2\pi R$ times its height, near the pole as well as at the equator. This is Archimedes' theorem ([lesson](mapping_sphere_s2.html), §2.E), and it gives the whole sphere the area $4\pi R^2$ (`IntroMultiple.sphere_zone`). For a function of the distance only, thin shells suffice (`IntroMultiple.radial_integral`):
+
+$$\iiint_{\mathbb{R}^3}g(\lVert x\rVert)\,dx = 4\pi\int_0^\infty g(r)\,r^2\,dr$$
+
+For a ball around the origin the upper limit is its radius (`IntroMultiple.ball_integral`). In the plane the shells are thin rings of the area $2\pi r\,dr$ (`IntroMultiple.polar_radial`, `IntroMultiple.disc_integral`).
+
+### C. Bodies
+
+| Body | Its points | Volume |
+| :--- | :--- | :--- |
+| ball | $r \le R$ | $\frac43\pi R^3$ |
+| sector of a ball | $r \le R$, $\ \theta \le \alpha$ | $\frac23\pi R^3(1 - \cos\alpha)$ |
+| cone | $0 \le z \le h$, $\ x^2 + y^2 \le \big(\frac{Rz}h\big)^2$ | $\frac13\pi R^2h$ |
+| cap of a ball | $r \le R$, $\ z \ge R - h$ | $\frac13\pi h^2(3R - h)$ |
+| ellipsoid | $\frac{x^2}{a^2} + \frac{y^2}{b^2} + \frac{z^2}{c^2} \le 1$ | $\frac43\pi abc$ |
+
+In the table $0 \le \alpha \le \pi$, and the height of the cap is $h \le 2R$. The ball and the sector are boxes in spherical coordinates (`IntroMultiple.ball_volume`, `IntroMultiple.sector_volume`). The cone and the cap are piles of horizontal discs (`IntroMultiple.revolution_volume`, `IntroMultiple.cone_volume`, `IntroMultiple.cap_volume`). The ellipsoid needs no new integral: it is the image of the unit ball under the linear map $\operatorname{diag}(a, b, c)$ (`IntroMultiple.ellipsoid_volume`).
+
+> 💡 **Worked example**: a sector with $\alpha < 90^\circ$ is a cone with a cap on top. The cone has the base radius $R\sin\alpha$ and the height $R\cos\alpha$, and the height of the cap is $R(1 - \cos\alpha)$. For $R = 1$ and $\alpha = 60^\circ$ the table gives $\frac\pi8 + \frac{5\pi}{24} = \frac\pi3$, which is the volume of the sector (`IntroMultiple.sector_check`). **Sanity check**: this is a quarter of the ball, and by Archimedes' theorem the cap covers a quarter of the sphere.
+
+## 🔔 4. Three Promises Kept
+
+[Lesson](integral_shortcuts_gauss_gamma_beta.html) left three proofs for this place.
+
+### A. The Gaussian Integral
+
+By Fubini's theorem the square of the integral is a double integral. The function $e^{-x^2 - y^2}$ depends only on the distance from the origin, so polar coordinates fit (`IntroMultiple.gauss_polar`):
+
+$$\Big(\int_{-\infty}^\infty e^{-x^2}\,dx\Big)^2 = \iint_{\mathbb{R}^2}e^{-x^2 - y^2}\,dx\,dy = 2\pi\int_0^\infty e^{-r^2}\,r\,dr = \pi$$
+
+No formula gives the primitive of $e^{-x^2}$. But the plane brings the factor $r$, and $r\,e^{-r^2}$ has the primitive $-\frac12e^{-r^2}$.
+
+### B. Beta from Gamma
+
+For $p, q > 0$ the product $\Gamma(p)\,\Gamma(q)$ is the double integral of $x^{p-1}y^{q-1}e^{-(x + y)}$ over the quarter $x, y > 0$. New variables are the sum $s = x + y$ and the share $u = \frac xs$, so $x = su$ and $y = s(1 - u)$. The strip $s > 0$, $0 < u < 1$ goes one-to-one onto the quarter, with the factor $s$ (`IntroMultiple.sum_share`):
+
+$$\det\begin{pmatrix} u & s \\ 1 - u & -s \end{pmatrix} = -s, \qquad dx\,dy = s\,ds\,du$$
+
+The powers of $s$ make $s^{p-1}s^{q-1}s = s^{p+q-1}$, and the double integral becomes a product of two integrals (`IntroMultiple.gamma_product`):
+
+$$\begin{aligned} \Gamma(p)\,\Gamma(q) &= \int_0^\infty s^{p+q-1}e^{-s}\,ds\,\int_0^1u^{p-1}(1 - u)^{q-1}\,du \\[4pt] &= \Gamma(p + q)\,\mathrm B(p, q) \end{aligned}$$
+
+### C. Shells in Every Dimension
+
+In $\mathbb{R}^n$, $n \ge 1$, a ball of the radius $r$ has the volume $\omega_nr^n$, where $\omega_n$ is the volume of the unit ball. So a thin shell has the volume $n\,\omega_nr^{n-1}\,dr$, and for a function of the distance only (`IntroMultiple.shells`)
+
+$$\int_{\mathbb{R}^n}g(\lVert x\rVert)\,dx = n\,\omega_n\int_0^\infty g(r)\,r^{n-1}\,dr$$
+
+For $n = 2$ and $n = 3$ the factors are $2\pi r$ and $4\pi r^2$. For $g(r) = e^{-r^2}$ the left side is $\pi^{n/2}$ by Fubini's theorem, and the formula gives $\omega_n$ ([lesson](integral_shortcuts_gauss_gamma_beta.html), §6.B; `IntroGamma.ball_volume`).
+
+## ⚖️ 5. Mass, Centre, Inertia
+
+### A. The Centre of Mass
+
+Let a bounded body $K$ have the density $\rho(x) \ge 0$ at the point $x$, so that a small piece of it has the mass $dm = \rho\,dx$. If the whole mass $M$ is finite and not zero, the **centre of mass** is the point $c$ with (`IntroMultiple.centre`)
+
+$$M = \int_Kdm, \qquad c = \frac1M\int_Kx\,dm$$
+
+**Symmetry finds the centre.** If a motion carries the body into itself and keeps its density, then it keeps the centre too. This is the change of variables with ${\lvert\det\rvert = 1}$ (`IntroMultiple.centre_motion`). So the centre lies on every axis and in every plane of symmetry of the body.
+
+> 💡 **Worked example**: the centre of the homogeneous half-ball $r \le R$, $z \ge 0$ lies on the $z$-axis. The slice at the height $z$ has the area $\pi(R^2 - z^2)$, so the height of the centre is (`IntroMultiple.half_ball_centre`)
+>
+> $$\frac1{\frac23\pi R^3}\int_0^Rz\cdot\pi(R^2 - z^2)\,dz = \frac{\frac14\pi R^4}{\frac23\pi R^3} = \frac38R$$
+>
+> **Sanity check**: the lower slices are larger than the upper ones, so the centre must lie below $\frac12R$.
+
+### B. The Moment of Inertia
+
+A body turns about an axis with the angular velocity $\omega$. A piece $dm$ at the distance $\ell$ from the axis has the speed $\omega\ell$. So the kinetic energy is $\frac12I\omega^2$, with the **moment of inertia**
+
+$$I = \int_K\ell^2\,dm$$
+
+Let a homogeneous **ball** of the mass $M$ and the radius $R$ have its centre in the origin. By symmetry its moments about the three coordinate axes are equal. Their sum is twice the integral of $r^2 = x^2 + y^2 + z^2$, because each of the three squares occurs in two of them (`IntroMultiple.ball_inertia`):
+
+$$3I = 2\cdot\frac M{\frac43\pi R^3}\cdot4\pi\int_0^Rr^2\,r^2\,dr = \frac65MR^2, \qquad I = \frac25MR^2$$
+
+A homogeneous **disc**, and also a full cylinder, has about its own axis (`IntroMultiple.disc_inertia`, `IntroMultiple.cylinder_inertia`)
+
+$$I = \frac M{\pi R^2}\cdot2\pi\int_0^Rr^2\,r\,dr = \frac12MR^2$$
+
+**Theorem on parallel axes** (Huygens, Steiner). Let $I_0$ be the moment about an axis through the centre of mass. The moment about a parallel axis at the distance $d$ is (`IntroMultiple.parallel_axes`)
+
+$$I = I_0 + Md^2$$
+
+*Proof.* Let the first axis be the $z$-axis, and let the second one go through $(a, b, 0)$. Then $(x - a)^2 + (y - b)^2 = x^2 + y^2 - 2ax - 2by + d^2$. The integrals of $x$ and $y$ over the mass are zero, because the centre lies on the $z$-axis. ∎
+
+> 💡 **Worked example**: a ball, a full cylinder and a thin ring roll from rest down a slope, without sliding, and lose the height $h = 1$ m. Who is the fastest at the bottom? With $I = kMR^2$ and $\omega = \frac vR$ the energy $Mgh$ is shared by the motion of the centre and the rotation (`IntroMultiple.rolling_speed`):
+>
+> $$Mgh = \frac{Mv^2}2 + \frac{kMv^2}2, \qquad v = \sqrt{\frac{2gh}{1 + k}}$$
+>
+> The mass and the radius do not matter. For $g = 9.81$ m/s² the ball ($k = \frac25$) reaches $3.74$ m/s, the cylinder ($k = \frac12$) $3.62$ m/s and the ring ($k = 1$) $3.13$ m/s (`IntroMultiple.rolling_race`). **Sanity check**: a body that slides without friction and does not turn has $k = 0$ and reaches $4.43$ m/s, the speed of a free fall.
+
+> 💡 **Intuition**: the number $k$ says where the mass sits. For the Earth it is $0.3308$, less than the $\frac25$ of a homogeneous ball. So the Earth is denser near its centre.
+
+## 🪐 6. Newton's Theorem
+
+### A. One Shell
+
+A point mass $m$ has at the distance $s$ the gravitational potential $-\frac{Gm}s$. Take a thin homogeneous shell of the mass $M$ and the radius $R$, and a point at the distance $r > 0$ from its centre. The ring of the shell at the angle $\theta$ has the part $\frac12\sin\theta\,d\theta$ of the mass (§3.B), and all its points have the same distance $s$ from the given point. By the law of cosines (`IntroMultiple.shell_distance`)
+
+$$s^2 = R^2 + r^2 - 2Rr\cos\theta, \qquad s\,ds = Rr\sin\theta\,d\theta$$
+
+With $s$ as the new variable the denominator disappears (`IntroMultiple.shell_potential`):
+
+$$V(r) = -\frac{GM}2\int_0^\pi\frac{\sin\theta\,d\theta}s = -\frac{GM}{2Rr}\int_{\lvert R - r\rvert}^{R + r}ds = -\frac{GM}{\max(r, R)}$$
+
+The last interval has the length $2R$ for $r \ge R$ and $2r$ for $r \le R$. **Outside, the shell attracts as if its mass were in the centre. Inside, the potential is constant, and there is no force.** The integral of the forces gives the same, $\frac{GM}{r^2}$ and $0$ (`IntroMultiple.shell_force`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <circle cx="108" cy="82" r="64" fill="#fbbf24" fill-opacity="0.08" stroke="#fbbf24" stroke-width="2.4"/>
+  <ellipse cx="147.40" cy="82" rx="9" ry="50.43" fill="none" stroke="#a855f7" stroke-width="2.4"/>
+  <path d="M 108.00 82.00 L 274.40 82.00" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 108.00 82.00 L 147.40 31.57" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 147.40 31.57 L 274.40 82.00" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 125.00 82.00 L 124.98 81.23 L 124.93 80.46 L 124.84 79.69 L 124.72 78.93 L 124.56 78.18 L 124.37 77.43 L 124.15 76.69 L 123.89 75.96 L 123.60 75.25 L 123.28 74.55 L 122.93 73.86 L 122.54 73.19 L 122.13 72.54 L 121.68 71.91 L 121.21 71.30 L 120.71 70.71 L 120.19 70.15 L 119.64 69.61 L 119.06 69.09 L 118.47 68.60" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="129.0" y="75.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">θ</text>
+  <text x="120.7" y="53.8" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">R</text>
+  <text x="214.9" y="49.8" fill="#a855f7" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">s</text>
+  <text x="211.7" y="97.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">r</text>
+  <circle cx="108.00" cy="82.00" r="2.6" fill="#e2e8f0"/>
+  <circle cx="274.40" cy="82.00" r="4" fill="#38bdf8"/>
+  <text x="314.0" y="32.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="13">s² = R² + r² − 2Rr cos θ</text>
+  <text x="314.0" y="62.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">outside: as if the whole mass</text>
+  <text x="314.0" y="78.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">were in the centre</text>
+  <text x="314.0" y="104.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">inside: a constant potential,</text>
+  <text x="314.0" y="120.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">no force</text>
+  <path d="M 108.00 226.00 L 511.20 226.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 108.00 168.00 L 108.00 296.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 172.00 86.00 L 172.00 288.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <path d="M 108.00 226.00 L 172.00 226.00" fill="none" stroke="#f472b6" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 172.00 176.00 L 174.83 180.14 L 177.65 183.79 L 180.48 187.02 L 183.31 189.89 L 186.13 192.45 L 188.96 194.75 L 191.79 196.83 L 194.61 198.70 L 197.44 200.40 L 200.27 201.94 L 203.09 203.35 L 205.92 204.64 L 208.75 205.82 L 211.57 206.91 L 214.40 207.91 L 217.23 208.83 L 220.05 209.69 L 222.88 210.48 L 225.71 211.22 L 228.53 211.90 L 231.36 212.54 L 234.19 213.14 L 237.01 213.70 L 239.84 214.22 L 242.67 214.71 L 245.49 215.17 L 248.32 215.60 L 251.15 216.01 L 253.97 216.39 L 256.80 216.75 L 259.63 217.09 L 262.45 217.42 L 265.28 217.72 L 268.11 218.01 L 270.93 218.29 L 273.76 218.55 L 276.59 218.79 L 279.41 219.03 L 282.24 219.25 L 285.07 219.47 L 287.89 219.67 L 290.72 219.87 L 293.55 220.05 L 296.37 220.23 L 299.20 220.40 L 302.03 220.56 L 304.85 220.72 L 307.68 220.86 L 310.51 221.01 L 313.33 221.14 L 316.16 221.27 L 318.99 221.40 L 321.81 221.52 L 324.64 221.64 L 327.47 221.75 L 330.29 221.86 L 333.12 221.96 L 335.95 222.06 L 338.77 222.15 L 341.60 222.25 L 344.43 222.34 L 347.25 222.42 L 350.08 222.51 L 352.91 222.59 L 355.73 222.66 L 358.56 222.74 L 361.39 222.81 L 364.21 222.88 L 367.04 222.95 L 369.87 223.01 L 372.69 223.08 L 375.52 223.14 L 378.35 223.20 L 381.17 223.26 L 384.00 223.31 L 386.83 223.37 L 389.65 223.42 L 392.48 223.47 L 395.31 223.52 L 398.13 223.57 L 400.96 223.61 L 403.79 223.66 L 406.61 223.70 L 409.44 223.75 L 412.27 223.79 L 415.09 223.83 L 417.92 223.87 L 420.75 223.91 L 423.57 223.94 L 426.40 223.98 L 429.23 224.02 L 432.05 224.05 L 434.88 224.08 L 437.71 224.12 L 440.53 224.15 L 443.36 224.18 L 446.19 224.21 L 449.01 224.24 L 451.84 224.27 L 454.67 224.30 L 457.49 224.32 L 460.32 224.35 L 463.15 224.38 L 465.97 224.40 L 468.80 224.43 L 471.63 224.45 L 474.45 224.47 L 477.28 224.50 L 480.11 224.52 L 482.93 224.54 L 485.76 224.56 L 488.59 224.59 L 491.41 224.61 L 494.24 224.63 L 497.07 224.65 L 499.89 224.67 L 502.72 224.69 L 505.55 224.70 L 508.37 224.72 L 511.20 224.74" fill="none" stroke="#f472b6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 108.00 288.00 L 172.00 288.00 L 172.00 288.00 L 174.83 285.38 L 177.65 282.97 L 180.48 280.75 L 183.31 278.69 L 186.13 276.78 L 188.96 275.01 L 191.79 273.36 L 194.61 271.81 L 197.44 270.36 L 200.27 269.01 L 203.09 267.73 L 205.92 266.52 L 208.75 265.39 L 211.57 264.31 L 214.40 263.29 L 217.23 262.33 L 220.05 261.41 L 222.88 260.54 L 225.71 259.71 L 228.53 258.92 L 231.36 258.17 L 234.19 257.45 L 237.01 256.76 L 239.84 256.10 L 242.67 255.47 L 245.49 254.86 L 248.32 254.28 L 251.15 253.72 L 253.97 253.18 L 256.80 252.67 L 259.63 252.17 L 262.45 251.69 L 265.28 251.23 L 268.11 250.78 L 270.93 250.35 L 273.76 249.94 L 276.59 249.54 L 279.41 249.15 L 282.24 248.77 L 285.07 248.41 L 287.89 248.06 L 290.72 247.72 L 293.55 247.39 L 296.37 247.06 L 299.20 246.75 L 302.03 246.45 L 304.85 246.16 L 307.68 245.87 L 310.51 245.59 L 313.33 245.32 L 316.16 245.06 L 318.99 244.81 L 321.81 244.56 L 324.64 244.32 L 327.47 244.08 L 330.29 243.85 L 333.12 243.63 L 335.95 243.41 L 338.77 243.19 L 341.60 242.99 L 344.43 242.78 L 347.25 242.58 L 350.08 242.39 L 352.91 242.20 L 355.73 242.02 L 358.56 241.84 L 361.39 241.66 L 364.21 241.49 L 367.04 241.32 L 369.87 241.15 L 372.69 240.99 L 375.52 240.83 L 378.35 240.68 L 381.17 240.53 L 384.00 240.38 L 386.83 240.23 L 389.65 240.09 L 392.48 239.95 L 395.31 239.81 L 398.13 239.68 L 400.96 239.54 L 403.79 239.42 L 406.61 239.29 L 409.44 239.16 L 412.27 239.04 L 415.09 238.92 L 417.92 238.80 L 420.75 238.69 L 423.57 238.57 L 426.40 238.46 L 429.23 238.35 L 432.05 238.24 L 434.88 238.14 L 437.71 238.03 L 440.53 237.93 L 443.36 237.83 L 446.19 237.73 L 449.01 237.64 L 451.84 237.54 L 454.67 237.45 L 457.49 237.35 L 460.32 237.26 L 463.15 237.17 L 465.97 237.08 L 468.80 237.00 L 471.63 236.91 L 474.45 236.83 L 477.28 236.75 L 480.11 236.66 L 482.93 236.58 L 485.76 236.50 L 488.59 236.43 L 491.41 236.35 L 494.24 236.27 L 497.07 236.20 L 499.89 236.13 L 502.72 236.05 L 505.55 235.98 L 508.37 235.91 L 511.20 235.84" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="101.0" y="180.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">GM/R²</text>
+  <path d="M 105.00 176.00 L 111.00 176.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="101.0" y="292.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">−GM/R</text>
+  <text x="101.0" y="230.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0</text>
+  <path d="M 172.00 223.00 L 172.00 229.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="181.0" y="240.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">R</text>
+  <path d="M 236.00 223.00 L 236.00 229.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="236.0" y="240.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">2R</text>
+  <path d="M 300.00 223.00 L 300.00 229.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="300.0" y="240.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">3R</text>
+  <text x="516.2" y="230.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">r</text>
+  <text x="211.7" y="193.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">strength of gravity  GM/r²</text>
+  <text x="242.4" y="279.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12">potential  −GM/r</text>
+</svg>
+</div>
+
+Above, the shell with one ring, whose points are all at the distance $s$ from the blue point. Below, in the same scale, the strength of its gravity in pink and its potential in blue. The strength jumps at the shell; the potential only has a corner there.
+
+> 💡 **Intuition**: inside the shell look through a narrow double cone in two opposite directions. The two pieces of the shell that you see are equally inclined to the line of sight. So their areas are in proportion to $s^2$, and the pull of a piece of a given area is in proportion to $\frac1{s^2}$. The two pulls are equal and opposite.
+
+### B. Every Round Body
+
+Let the density $\rho$ of a body depend only on the distance $s$ from its centre, and let its mass be finite. Add the potentials of its shells at the distance $r > 0$: the shells with $s \le r$ act from the centre, and each of the others adds its constant (`IntroMultiple.newton_theorem`, `IntroMultiple.newton_split`)
+
+$$V(r) = -\frac{G\,M(r)}r - 4\pi G\int_r^\infty\rho(s)\,s\,ds, \qquad M(r) = 4\pi\int_0^r\rho(s)\,s^2\,ds$$
+
+> 📌 **Parameter Index**: $r$ is the distance of the given point from the centre; $s$ is the radius of a shell and $\rho(s)$ its density; $M(r)$ is the mass of all shells with $s \le r$; $G$ is the gravitational constant.
+
+If the whole body lies within the distance $r$, only the first term remains, with the whole mass. If the whole body lies farther from the centre than $r$, only the second term remains, and it does not depend on $r$: in a round hollow there is no gravity (`IntroMultiple.newton_cases`; for the centre itself, `IntroMultiple.newton_centre`).
+
+The strength of gravity is the derivative of the potential. For a continuous $\rho$ the two terms with $\rho(r)$ cancel (`IntroMultiple.gravity_below`):
+
+$$g(r) = V'(r) = \frac{G\,M(r)}{r^2}$$
+
+**Only the mass below you pulls, as if it were in the centre.** The same holds for a round cloud of charge: its inner part acts from the centre, and this is how the electrons of an atom screen the nucleus (`IntroMultiple.newton_regions`).
+
+In a homogeneous ball $M(r) = M\frac{r^3}{R^3}$, so $g(r) = \frac{GM}{R^3}\,r$ grows in proportion to $r$ up to the surface, and then falls as $\frac{GM}{r^2}$ (`IntroMultiple.ball_potential`, `IntroMultiple.ball_gravity`).
+
+> 💡 **Worked example**: let the Earth be a homogeneous ball with a straight tunnel from pole to pole. A stone let go at one end moves by $\ddot r = -\frac{GM}{R^3}\,r$, as on a spring: $r = R\cos\omega t$ with $\omega^2 = \frac{GM}{R^3}$ (`IntroMultiple.tunnel_motion`). For $GM = 3.986004\cdot10^{14}$ m³/s² and $R = 6.371\cdot10^6$ m it reaches the other end after the time (`IntroMultiple.tunnel_time`)
+>
+> $$\frac\pi\omega = \pi\sqrt{\frac{R^3}{GM}} = 2530\,\mathrm{s}$$
+>
+> This is about $42$ minutes. **Sanity check**: a satellite that circles just above the ground would need $\frac{2\pi}\omega$, about $84$ minutes, for one turn. At the height of $400$ km, near which the International Space Station flies, the same formula gives $92$ minutes. NASA states $90$ to $93$.
+
+## 🧭 7. Where the Book Uses This
+
+| From this lesson | Where the book uses it |
+| :--- | :--- |
+| the order of integration (§1.B) | [§](laplace_z_transforms.html), §3.A: the transform of a convolution is a product |
+| the factor $\lvert\det D\Phi\rvert$ (§2.A) | [§](manifolds_differential_forms.html), §3.C and §4.B: a form carries the determinant with its sign; [§](dg_surfaces_curvature.html), §2.A: why an area is the integral of a 2-form; [§](dg_plane_curves.html), §2.A: the area swept by a ray |
+| the speed of volume (§2.B) | [§](hamiltonian_quantum_transition.html), §2.C: Liouville's theorem; [§](pulsars_kerr_observables.html), §3.B: the brightness of the light from a disc around a black hole |
+| polar coordinates (§3.A) | [§](ehg_exponential_map_curvatures.html), §1.A: on a curved surface another function takes the place of $r$; [§](local_curvature_quantum_gravity.html), §1.A: the volume of a small ball |
+| the area of the sphere (§3.B) | [§](mapping_sphere_s2.html), §2.E: a map of the globe with true areas; [§](gauss_bonnet.html), §2.A: the area of a spherical triangle |
+| functions of the distance (§3.B) | [§](qm_spectrum_scattering.html), §3.C: the energy of hydrogen |
+| moments of inertia (§5.B) | [§](lagrangian_mechanics_inertia.html), §4.A and §4.B: the tensor of inertia and its principal axes |
+| Newton's theorem (§6) | [§](qm_atoms_perturbation.html), §1.F: electrons screen the nucleus; [§](qm_examples_atoms_many_body.html), §2.B: the repulsion of the two electrons of helium; [§](schwarzschild_kerr_relativity.html), §2.A: Birkhoff's theorem, its relative in general relativity |
+
+## ✅ 8. What Lean Checks
+
+The file [`IntroMultiple.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroMultiple.lean) proves the theorems, the examples and the answers of the exercises, with the hypotheses of the text. Three of its statements:
+
+```lean
+theorem change_of_variables {n : ℕ} {U : Set (Fin n → ℝ)}
+    (hU : MeasurableSet U) {Φ : (Fin n → ℝ) → Fin n → ℝ}
+    {J : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ}
+    (hΦ : ∀ u ∈ U, HasFDerivWithinAt Φ
+      (LinearMap.toContinuousLinearMap (J u).mulVecLin) U u)
+    (hi : InjOn Φ U) (f : (Fin n → ℝ) → ℝ) :
+    volume (Φ '' U) = ∫⁻ u in U, ENNReal.ofReal |(J u).det| ∧
+    (IntegrableOn f (Φ '' U) ↔
+      IntegrableOn (fun u => |(J u).det| * f (Φ u)) U) ∧
+    ∫ x in Φ '' U, f x = ∫ u in U, |(J u).det| * f (Φ u)
+
+theorem flow_volume (hc : ContDiff ℝ 1 v) (hv : LipschitzWith K v)
+    (h : IsFlow v Φ) {S : Set (Fin n → ℝ)} (hb : Bornology.IsBounded S)
+    (hS : MeasurableSet S) (t : ℝ) :
+    HasDerivAt (fun s => volume.real (Φ s '' S))
+      (∫ x in Φ t '' S, dvg v x) t
+
+theorem newton_theorem {ρ : ℝ → ℝ}
+    (hρ : IntegrableOn (fun s => s ^ 2 * ρ s) (Ioi 0)) {x : ℝ × ℝ × ℝ}
+    (hx : 0 < len x) :
+    ∫ y, ρ (len y) / len (x - y) =
+      4 * π * ∫ s in Ioi 0, s ^ 2 * ρ s / max (len x) s
+```
+
+In the first theorem `J u` is the matrix $D\Phi(u)$, and `∫⁻` is the integral of a function without negative values, which may be infinite. In the second one `IsFlow v Φ` says that `Φ` is the flow of `v`, `dvg v` is the divergence, and `volume.real` is the volume as a real number. `LipschitzWith K v` is the Lipschitz condition with the constant `K`, for the largest difference of the coordinates as the distance; another norm changes only the constant. In the third one `len` is the length of a vector, and a shell of the radius `s` counts with the factor $\frac1{\max(r, s)}$, where $r$ is the length of `x`.
+
+Not checked by Lean:
+
+* the words of two proofs: the change of variables is a theorem of Mathlib, and the proof of §2.B is told for a flow of class $C^2$, while Lean goes the other way that is named there;
+* the area on a sphere (§3.B) and the sum over a thin shell (§6.A) as such: Lean checks the integrals over the angle $\theta$; the theorem of §6.B it proves for the integral over space;
+* the look through the double cone, the figures, the physics behind the formulas, such as the potential $-\frac{Gm}s$ and the energy of a rolling body, and the measured numbers.
+
+## 📊 9. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Fubini | $\iint f = \int\big(\int f\,dy\big)\,dx$ | slices, in either order, if $\lvert f\rvert$ has a finite integral |
+| Change of variables | $dx = \lvert\det D\Phi\rvert\,du$ | $\Phi$ one-to-one, old variables by new ones |
+| Speed of volume | $\frac{d}{dt}\operatorname{vol}(\Phi_t(S)) = \int_{\Phi_t(S)}\operatorname{div}v\,dx$ | divergence zero: volumes stay |
+| Polar, cylindrical | $r\,dr\,d\varphi$, $\ r\,dr\,d\varphi\,dz$ | pieces grow with the distance |
+| Spherical | $r^2\sin\theta\,dr\,d\theta\,d\varphi$ | polar coordinates twice |
+| Function of the distance | $\int g(\lVert x\rVert)\,dx = n\,\omega_n\int_0^\infty g(r)\,r^{n-1}\,dr$ | the space as a pile of shells |
+| Beta | $\Gamma(p)\,\Gamma(q) = \Gamma(p + q)\,\mathrm B(p, q)$ | sum and share |
+| Centre of mass | $c = \frac1M\int x\,dm$ | lies on every axis of symmetry |
+| Moment of inertia | $\frac25MR^2$, $\ \frac12MR^2$, $\ I_0 + Md^2$ | ball, disc, parallel axis |
+| Newton's theorem | $g(r) = \frac{G\,M(r)}{r^2}$ | only the mass below pulls |
+
+## 🧪 10. Check Your Understanding
+
+* Compute $\int_0^1\int_{\sqrt y}^1\sqrt{1 + x^3}\,dx\,dy$. — *Change the order: the region is also ${0 \le x \le 1}$, ${0 \le y \le x^2}$. The inner integral brings the factor $x^2$, and $\int_0^1x^2\sqrt{1 + x^3}\,dx = \frac29\big(2\sqrt2 - 1\big) = 0.4063$* (`IntroMultiple.ex_order`).
+* What is the area of the ellipse $2x^2 + 2xy + 2y^2 \le 3$? — *If $a > 0$ and $ac > b^2$, a linear map with the determinant $\sqrt{ac - b^2}$ carries the region ${ax^2 + 2bxy + cy^2 \le 1}$ to the unit disc. So this region has the area $\frac\pi{\sqrt{ac - b^2}}$ (`IntroMultiple.ellipse_area`). Here $a = c = \frac23$ and $b = \frac13$, and the area is $\pi\sqrt3 = 5.4414$. This agrees with the semi-axes $1$ and $\sqrt3$ found in [lesson](eigenvalues_quadratic_forms_conics.html), §2.B* (`IntroMultiple.ex_ellipse`).
+* A hole is drilled through a ball of the radius $R$ along a diameter, and a ring of the height $h$ remains. How does its volume depend on $R$? — *It does not. The hole has the radius $\sqrt{R^2 - h^2/4}$. So the slice of the ring at the height $z$ has the area $\pi(R^2 - z^2) - \pi(R^2 - \frac{h^2}4) = \pi(\frac{h^2}4 - z^2)$, without $R$. The volume is $\frac16\pi h^3$: a ring of the height $6$ cm has $113$ cm³, whether it is cut from an orange or from the Earth* (`IntroMultiple.ex_ring`).
+* A thin hollow ball joins the race of §5.B. Which place does it take? — *Its rings have the radius $R\sin\theta$, so $I = \frac M2\int_0^\pi R^2\sin^2\theta\,\sin\theta\,d\theta = \frac23MR^2$. With $k = \frac23$ it reaches $3.43$ m/s. This is the third place, behind the full cylinder and before the ring* (`IntroMultiple.ex_hollow`).
+* Above the half-circle $y = \sqrt{1 - x^2}$, $-1 < x < 1$, lies a strip without an upper end. What is its area if the element of area is $\frac{dx\,dy}{y^2}$? — *The inner integral is $\int_{\sqrt{1 - x^2}}^\infty\frac{dy}{y^2} = \frac1{\sqrt{1 - x^2}}$, and then $\arcsin1 - \arcsin(-1) = \pi$. In the hyperbolic plane this is the true area, and the strip is a triangle with three angles equal to zero ([lesson](gauss_bonnet.html), §4.A)* (`IntroMultiple.ex_ideal`).
+* Do you weigh more or less at the bottom of a deep mine? — *By §6.B ${g = \frac{G\,M(r)}{r^2}}$ with $M'(r) = 4\pi r^2\rho(r)$, so $g'(r) = 4\pi G\,\big(\rho(r) - \frac23\bar\rho(r)\big)$, where $\bar\rho(r)$ is the mean density of the part below. In a homogeneous ball $g' > 0$, and on the way down you would lose weight. But the rock at the surface has about $2.7$ g/cm³, less than two thirds of the mean density $5.51$ of the Earth. So ${g' < 0}$ there, and in a real mine you weigh more* (`IntroMultiple.ex_mine`).
+
+> 🔷 **In Lean**: Mathlib has Fubini's theorem ([`MeasureTheory.integral_prod`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/Prod.html#MeasureTheory.integral_prod)), the change of variables ([`MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Function/Jacobian.html#MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul)), polar coordinates ([`integral_comp_polarCoord_symm`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/PolarCoord.html#integral_comp_polarCoord_symm)) and the volume of a ball in every dimension ([`EuclideanSpace.volume_ball`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.html#EuclideanSpace.volume_ball)). Not yet in Mathlib: cylindrical and spherical coordinates, the speed of volume under a flow, and Newton's theorem; the file of this lesson proves them. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Shortcuts: Gauss, Gamma and Beta](integral_shortcuts_gauss_gamma_beta.html) (the three promises of §4) · [Manifolds and Differential Forms](manifolds_differential_forms.html) (the determinant with its sign) · [Hamiltonian Mechanics](hamiltonian_quantum_transition.html) (a flow that keeps volumes) · [Lagrangian Mechanics](lagrangian_mechanics_inertia.html) (the tensor of inertia) · [Mapping the Sphere](mapping_sphere_s2.html) (maps with true areas) · [Gauss–Bonnet](gauss_bonnet.html) (areas on the sphere and in the hyperbolic plane) · [Atoms and Perturbation](qm_atoms_perturbation.html) (electrons that screen the nucleus)
+
+> 📚 **Sources**: Adnađević, Kadelburg, *Matematička analiza II*, Matematički fakultet, Beograd 2008 · Spivak, *Calculus on Manifolds*, 1965 · NASA, *Earth Fact Sheet* ($GM$, the mean radius, the mass and the moment of inertia of the Earth) · NASA, *Space Station Orbit Tutorial*
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🥧 Вишеструки интеграли и смена променљивих
+
+> 🧭 **[Анализа 2: функције више променљивих](index.html#ch-analysis-two)** — интеграли по областима равни и простора, кришку по кришку или у координатама које одговарају области. Почните од [мапе курса](intro_map.html).
+
+Исеците округлу питу кружницама око центра и полуправама из центра. Два комада исте дужине између исте две полуправе нису једнако велика: онај који је двапут даље од центра двапут је већи. То је чинилац $r$ у изразу $r\,dr\,d\varphi$. После ове лекције моћи ћете да израчунате интеграл по области кришку по кришку или помоћу нових променљивих и да кажете којом брзином ток мења запремину. Моћи ћете и да нађете центар масе и момент инерције, и да докажете Њутнову (Newton) теорему: хомогена лопта привлачи све изван себе као да јој је сва маса у центру.
+
+## 🧰 0. Математика коју ћете овде срести
+
+* **Одређени интеграл** као гранична вредност сума, смена променљиве и интеграли по интервалу $(0, \infty)$ ([лекција](integral_rules_techniques.html), §1.Б, §3.А и §4).
+* **Детерминанта** као фактор запремине, а траг као брзина којом ток мења запремину ([лекција](matrices_linear_maps_determinant.html), §4.Д и §4.Ђ).
+* **Диференцијал** пресликавања и дивергенција поља ([лекција](differential_chain_rule_jacobian.html), §2.А и §6.А).
+* **Поларне и сферне координате** ([лекција](vectors_lines_planes.html), §1.В).
+
+---
+
+## 🧊 1. Кришке у два правца
+
+### А. Двоструки интеграл
+
+Поделимо странице правоугаоника $[a, b] \times [c, d]$ тачкама $a = x_0 \le x_1 \le \dots \le x_m = b$ и $c = y_0 \le y_1 \le \dots \le y_n = d$, па у свакој ћелији тако добијене мреже изаберимо тачку $\xi_{ij}$. Над ћелијама стоје стубови висине $f(\xi_{ij})$; негативна висина даје негативну запремину. Сви стубови заједно имају запремину (`IntroMultiple.IsGrid`, `IntroMultiple.gridSum`)
+
+$$\sigma = \sum_{i=0}^{m-1}\sum_{j=0}^{n-1}f(\xi_{ij})\,(x_{i+1} - x_i)(y_{j+1} - y_j)$$
+
+Број $I$ је **двоструки (двојни) интеграл** $\iint f\,dx\,dy$ по правоугаонику ако су му блиске све суме са малим ћелијама. То значи да за свако $\varepsilon > 0$ постоји $\delta > 0$ такво да је $\lvert\sigma - I\rvert < \varepsilon$ кад год су све странице ћелија краће од $\delta$, ма како да су изабране тачке $\xi_{ij}$ (`IntroMultiple.HasDouble`). Постоји највише један такав број (`IntroMultiple.box_unique`), а за непрекидну функцију $f$ он заиста постоји (`IntroMultiple.box_continuous`). Доказ је исти као за једну променљиву, помоћу равномерне непрекидности ([лекција](integral_rules_techniques.html), §1.Б).
+
+Интеграл по области $D$ унутар правоугаоника је интеграл функције која је једнака $f$ на $D$, а $0$ ван $D$ (`IntroMultiple.region_by_zero`). За $f = 1$ то је површина области $D$. Таква функција има скок на рубу области $D$, а неке области нису ограничене. Зато су одавде надаље сви интеграли **Лебегови (Lebesgue)**; за непрекидну функцију на правоугаонику вредности су им исте. *Мерљиви* су сви скупови и све функције који се од правоугаоника и непрекидних функција добијају у пребројиво много корака; други се овде не јављају. Функција $f$ је *интеграбилна* ако је мерљива и ако је интеграл функције $\lvert f\rvert$ коначан. У $\mathbb{R}^n$ је све исто; запремина ћелије је производ дужина њених $n$ страница.
+
+### Б. Фубинијева теорема
+
+**Теорема (Фубини (Fubini)).** Нека је $f$ интеграбилна на правоугаонику, на пример непрекидна. Тада се двоструки интеграл рачуна у два корака, било којим редоследом (`IntroMultiple.fubini`):
+
+$$\iint f\,dx\,dy = \int_a^b\Big(\int_c^df(x, y)\,dy\Big)\,dx = \int_c^d\Big(\int_a^bf(x, y)\,dx\Big)\,dy$$
+
+За фиксирано $x$ унутрашњи интеграл је површина једне кришке, а спољашњи сабира кришке. (Ако $f$ није непрекидна, унутрашњи интеграл за нека $x$ не мора да постоји. Та $x$ чине скуп дужине $0$, а такав скуп не мења спољашњи интеграл.) Суме показују зашто теорема важи: табела бројева има исти збир било да се сабира по врстама или по колонама.
+
+**Тонелијев (Tonelli) критеријум** каже када је мерљива функција $f$ интеграбилна: довољно је да један од два поновљена (узастопна) интеграла функције $\lvert f\rvert$ буде коначан (`IntroMultiple.tonelli`).
+
+Ако је област између два графика, њене границе улазе у унутрашњи интеграл. Нека су функције $g \le h$ непрекидне на $[a, b]$ и нека је $f$ непрекидна на области $D$ коју чине тачке за које је $a \le x \le b$ и $g(x) \le y \le h(x)$. Тада је (`IntroMultiple.fubini_region`; кад $x$ и $y$ замене улоге, `IntroMultiple.fubini_region_swap`)
+
+$$\iint_Df\,dx\,dy = \int_a^b\int_{g(x)}^{h(x)}f(x, y)\,dy\,dx$$
+
+> 💡 **Решен пример**: интеграл $\int_0^1\int_x^1e^{-y^2}\,dy\,dx$ може да се израчуна само обрнутим редоследом, јер за овај унутрашњи интеграл нема формуле. Област је троугао $0 \le x \le y \le 1$. У обрнутом редоследу $x$ иде од $0$ до $y$, а унутрашњи интеграл доноси чинилац $y$ који је недостајао (`IntroMultiple.one_order_only`):
+>
+> $$\int_0^1\int_0^ye^{-y^2}\,dx\,dy = \int_0^1y\,e^{-y^2}\,dy = \frac{1 - e^{-1}}2 = 0.31606$$
+>
+> **Провера**: површина троугла је $\frac12$, а на њему је $e^{-y^2}$ између $e^{-1} = 0.368$ и $1$. Зато вредност мора да буде између $0.184$ и $0.5$.
+
+### В. Два редоследа, две вредности
+
+На јединичном квадрату узмимо функцију
+
+$$f(x, y) = \frac{x^2 - y^2}{(x^2 + y^2)^2} = \frac{\partial}{\partial y}\,\frac{y}{x^2 + y^2}$$
+
+Та примитивна функција даје први од следећа два поновљена интеграла. Други има супротан знак, јер кад $x$ и $y$ замене места, функција $f$ промени знак (`IntroMultiple.two_orders_differ`):
+
+$$\int_0^1\int_0^1f\,dy\,dx = \int_0^1\frac{dx}{1 + x^2} = \frac\pi4, \qquad \int_0^1\int_0^1f\,dx\,dy = -\frac\pi4$$
+
+Фубинијева теорема није погрешна: њена претпоставка није испуњена, јер $f$ није интеграбилна. За мало $x$ превелик је већ део кришке на коме је $y \le x$, а тамо је $f \ge 0$ (`IntroMultiple.two_orders_reason`):
+
+$$\int_0^x\lvert f(x, y)\rvert\,dy = \frac1{2x}, \qquad \int_0^1\frac{dx}{2x} = \infty$$
+
+> ⚠️ **Честа забуна**: два коначна поновљена интеграла још не чине двоструки интеграл. Прво покажите да функција $\lvert f\rvert$ има коначан интеграл, па тек онда мењајте редослед. Иста пажња потребна је и код редова ([лекција](series_uniform_convergence.html), §2.В).
+
+## 🔍 2. Смена променљивих
+
+### А. Фактор је детерминанта
+
+Нека $x = \Phi(u)$ изражава старе променљиве ${x = (x_1, \dots, x_n)}$ помоћу нових, ${u = (u_1, \dots, u_n)}$. У близини сваке тачке $\Phi$ је скоро линеарно пресликавање. Зато од мале коцке прави приближно паралелепипед и множи јој запремину приближно са $\lvert\det D\Phi\rvert$, апсолутном вредношћу **јакобијана** пресликавања $\Phi$ ([лекција](differential_chain_rule_jacobian.html), §2.В).
+
+**Теорема.** Нека је $\Phi$ инјективно на мерљивом скупу $U \subset \mathbb{R}^n$ и диференцијабилно у његовим тачкама. Тада је функција $f$ интеграбилна на $\Phi(U)$ тачно када је функција $f(\Phi(u))\,\lvert\det D\Phi(u)\rvert$ интеграбилна на $U$, и у том случају је (`IntroMultiple.change_of_variables`)
+
+$$\int_{\Phi(U)}f(x)\,dx = \int_Uf(\Phi(u))\,\lvert\det D\Phi(u)\rvert\,du$$
+
+> 📌 **Индекс параметара**: $u$ су нове променљиве, а $U$ је скуп по коме се оне крећу; $\Phi(U)$ је дата област; $D\Phi(u)$ је матрица чији су елементи изводи $\frac{\partial x_i}{\partial u_j}$; $dx = dx_1\cdots dx_n$ и $du = du_1\cdots du_n$.
+
+Идеја доказа, за непрекидну функцију $f$: поделимо $U$ на мале коцке. На свакој од њих $\Phi$ је скоро линеарно, а $f \circ \Phi$ скоро константно. Саберимо по коцкама и уситњавајмо поделу. За $f = 1$ теорема даје запремину скупа $\Phi(U)$. У димензији један то је правило смене променљиве (`IntroMultiple.change_one_dim`). Ако је тамо $\Phi$ опадајућа функција, крајеви интервала замене места; овде се за то брине апсолутна вредност.
+
+> ⚠️ **Честа забуна**: у детерминанти стоје изводи старих променљивих по новим, а не обрнуто. А ако $\Phi$ није инјективно, неки део области рачуна се двапут ([лекција](matrices_linear_maps_determinant.html), §4.Д).
+
+> 💡 **Решен пример**: квадрат $D$, који чине тачке за које је $\lvert x\rvert + \lvert y\rvert \le 1$, стоји на темену. Нове променљиве $u = x + y$ и $v = x - y$ крећу се по квадрату $[-1, 1] \times [-1, 1]$. Пошто је $x = \frac{u + v}2$ и $y = \frac{u - v}2$, детерминанта је $-\frac12$, па је (`IntroMultiple.diamond_example`)
+>
+> $$\iint_De^{x + y}\,dx\,dy = \frac12\int_{-1}^1\int_{-1}^1e^u\,du\,dv = e - \frac1e = 2.3504$$
+>
+> **Провера**: површина квадрата $D$ је $2$, па је средња вредност функције $e^{x + y}$ једнака $1.1752$. То је мало више од вредности $1$ у центру, јер експоненцијална функција на једној страни добије више него што на другој изгуби.
+
+### Б. Брзина којом се мења запремина
+
+Детерминанта припада једном пресликавању. Поље $v$ даје пресликавање $\Phi_t$ за свако време $t$, а сва та пресликавања заједно чине **ток** поља $v$ (`IntroMultiple.IsFlow`): $\Phi_t(x)$ је место на које тачка $x$ стигне за време $t$ ако се стално креће брзином коју поље $v$ има на њеном месту. Нека је $v$ непрекидно диференцијабилно на $\mathbb{R}^n$ и нека задовољава Липшицов (Lipschitz) услов ${\lVert v(x) - v(y)\rVert} \le L\,{\lVert x - y\rVert}$. Тада има тачно један ток, дефинисан за свако време (`IntroMultiple.flow_exists`). Разлог је Пикар–Линделефова (Picard–Lindelöf) теорема: пошто једна константа $L$ важи за цео простор, за сваку тачку постоји тачно једно решење на сваком временском интервалу ([лекција](metric_spaces_compactness.html), §2.Г).
+
+**Теорема.** За такво поље $v$, сваки ограничен мерљив скуп $S$ и свако време $t$ важи (`IntroMultiple.flow_volume`)
+
+$$\frac{d}{dt}\operatorname{vol}(\Phi_t(S)) = \int_{\Phi_t(S)}\operatorname{div}v\,dx$$
+
+> 💡 **Интуиција**: на правој узмите интервал чији су крајеви сада у тачкама $a$ и $b$. Дужина му расте брзином $v(b) - v(a)$, а то је разлика брзина његових крајева, једнака $\int_a^bv'(x)\,dx$ (`IntroMultiple.flow_one_dim`). Зато је теорема уопштење Њутн–Лајбницове (Newton–Leibniz) формуле.
+
+*Доказ за ток класе $C^2$.* Кретање за време $t$, а затим за време $s$, исто је што и кретање за време $s + t$, па је $\Phi_s \circ \Phi_t = \Phi_{s+t}$ (`IntroMultiple.flow_add`). Посебно, $\Phi_{-t}$ враћа сваку тачку на њено место, па је $\Phi_t$ инјективно. По делу А запремина скупа $\Phi_t(S)$ је зато интеграл функције $\det D\Phi_t(x)$ по скупу $S$. Та детерминанта је у свакој тачки позитивна и мења се брзином $\operatorname{div}v(\Phi_t(x))\,\det D\Phi_t(x)$ ([лекција](differential_chain_rule_jacobian.html), §6.Б). Диференцирајмо под знаком интеграла ([лекција](integral_shortcuts_gauss_gamma_beta.html), §2.А):
+
+$$\frac{d}{dt}\int_S\det D\Phi_t(x)\,dx = \int_S\operatorname{div}v(\Phi_t(x))\,\det D\Phi_t(x)\,dx$$
+
+По теореми из дела А, читаној здесна налево, последњи интеграл је интеграл функције $\operatorname{div}v$ по скупу $\Phi_t(S)$. ∎ Lean доказује теорему без икаквог услова о току: за кратко време $h$ пореди ток са праволинијским кораком $x \mapsto x + h\,v(x)$, чија је детерминанта $1 + h\operatorname{div}v + O(h^2)$.
+
+Ако је $\operatorname{div}v$ константа $c$, онда је $\operatorname{vol}(\Phi_t(S)) = e^{ct}\operatorname{vol}(S)$ (`IntroMultiple.flow_const_div`). За линеарно поље $v = Ax$ та константа је $\operatorname{tr}A$ (`IntroMultiple.dvg_linear`), као у [лекцији](matrices_linear_maps_determinant.html), §4.Ђ. За клатно са трењем она је негативна, па се свака површина у његовој равни стања смањује ([лекција](differential_chain_rule_jacobian.html), §10; `IntroMultiple.pendulum_area`).
+
+Ток чува све запремине **тачно када** је свуда $\operatorname{div}v = 0$ (`IntroMultiple.flow_keeps_volume`): око тачке са позитивном дивергенцијом мала лопта би расла, а око тачке са негативном смањивала би се. Поље Хамилтонових (Hamilton) једначина механике има дивергенцију $0$, јер су мешовити други изводи енергије једнаки. Зато његов ток чува сваку запремину у простору положаја и импулса. То је **Лиувилова (Liouville) теорема** (`IntroMultiple.liouville`; [лекција](hamiltonian_quantum_transition.html), §2.В). Без Липшицовог услова ток може да се прекине после коначног времена. Док ток траје, запремина скупа $\Phi_t(S)$ је интеграл функције $e^{\int_0^t\operatorname{div}v(\Phi_s(x))\,ds}$ по скупу $S$ (`Flows.flow_volume`), и важи Лиувилова теорема (`Flows.hamilton_flow`).
+
+> 💡 **Решен пример**: поље $v = (\sin x, y)$ има дивергенцију $\cos x + 1$. Правоугаоник $0 \le x \le \frac\pi2$, $0 \le y \le 1$ почиње да расте брзином (`IntroMultiple.flow_rectangle`)
+>
+> $$\int_0^1\int_0^{\pi/2}(\cos x + 1)\,dx\,dy = 1 + \frac\pi2 = 2.5708$$
+>
+> **Провера**: погледајмо странице. Десна има дужину $1$ и помера се ка споља брзином $\sin\frac\pi2 = 1$. Горња има дужину $\frac\pi2$ и помера се брзином $1$. Друге две остају на месту. Заједно пребрисују површину брзином $1 + \frac\pi2$, што је исти број. Лекција о криволинијским и површинским интегралима показује да се руб увек слаже са унутрашњошћу.
+
+## 🥧 3. Координате које одговарају области
+
+### А. Поларне координате
+
+За $x = r\cos\varphi$, $y = r\sin\varphi$ детерминанта је $r$ (`IntroMultiple.polar_det`). Парови са $r > 0$ и $-\pi < \varphi < \pi$ дају сваку тачку равни тачно једном, осим тачака једне полуправе, а полуправа има површину $0$. Зато за сваку интеграбилну функцију $f$ важи (`IntroMultiple.polar_integral`)
+
+$$\iint_{\mathbb{R}^2}f\,dx\,dy = \int_{-\pi}^\pi\int_0^\infty f(r\cos\varphi, r\sin\varphi)\,r\,dr\,d\varphi$$
+
+За област се интеграли по паровима $(r, \varphi)$ који јој припадају. Једнако је добар и сваки други интервал углова дужине $2\pi$ (`IntroMultiple.polar_region`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <path d="M 36.00 262.00 L 36.00 66.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.9"/>
+  <path d="M 73.00 262.00 L 73.00 66.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 110.00 262.00 L 110.00 66.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 147.00 262.00 L 147.00 66.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 184.00 262.00 L 184.00 66.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 221.00 262.00 L 221.00 66.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 36.00 262.00 L 221.00 262.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.9"/>
+  <path d="M 36.00 196.67 L 221.00 196.67" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <text x="30.0" y="200.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">30°</text>
+  <path d="M 36.00 131.33 L 221.00 131.33" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <text x="30.0" y="135.3" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">60°</text>
+  <path d="M 36.00 66.00 L 221.00 66.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <text x="30.0" y="70.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">90°</text>
+  <text x="110.0" y="277.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <text x="184.0" y="277.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">2</text>
+  <text x="221.0" y="277.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">r</text>
+  <text x="30.0" y="56.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">φ</text>
+  <path d="M 110.00 196.67 L 147.00 196.67 L 147.00 131.33 L 110.00 131.33 Z" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.4" stroke-linejoin="round"/>
+  <text x="128.5" y="168.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0,2618</text>
+  <path d="M 184.00 196.67 L 221.00 196.67 L 221.00 131.33 L 184.00 131.33 Z" fill="#f472b6" fill-opacity="0.35" stroke="#f472b6" stroke-width="1.4" stroke-linejoin="round"/>
+  <text x="202.5" y="168.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">0,2618</text>
+  <path d="M 356.50 262.00 L 356.48 260.67 L 356.41 259.35 L 356.30 258.03 L 356.15 256.71 L 355.96 255.40 L 355.72 254.10 L 355.44 252.80 L 355.12 251.52 L 354.76 250.24 L 354.35 248.98 L 353.90 247.73 L 353.42 246.50 L 352.89 245.29 L 352.32 244.09 L 351.72 242.91 L 351.07 241.75 L 350.39 240.61 L 349.67 239.50 L 348.92 238.41 L 348.13 237.35 L 347.31 236.31 L 346.45 235.30 L 345.56 234.31 L 344.64 233.36 L 343.69 232.44 L 342.70 231.55 L 341.69 230.69 L 340.65 229.87 L 339.59 229.08 L 338.50 228.33 L 337.39 227.61 L 336.25 226.93 L 335.09 226.28 L 333.91 225.68 L 332.71 225.11 L 331.50 224.58 L 330.27 224.10 L 329.02 223.65 L 327.76 223.24 L 326.48 222.88 L 325.20 222.56 L 323.90 222.28 L 322.60 222.04 L 321.29 221.85 L 319.97 221.70 L 318.65 221.59 L 317.33 221.52 L 316.00 221.50" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 397.00 262.00 L 396.96 259.35 L 396.83 256.70 L 396.61 254.06 L 396.31 251.43 L 395.92 248.81 L 395.44 246.20 L 394.88 243.61 L 394.24 241.04 L 393.51 238.49 L 392.70 235.96 L 391.81 233.47 L 390.83 231.00 L 389.78 228.57 L 388.65 226.17 L 387.44 223.82 L 386.15 221.50 L 384.79 219.23 L 383.35 217.00 L 381.84 214.82 L 380.26 212.69 L 378.61 210.61 L 376.90 208.59 L 375.12 206.63 L 373.28 204.72 L 371.37 202.88 L 369.41 201.10 L 367.39 199.39 L 365.31 197.74 L 363.18 196.16 L 361.00 194.65 L 358.77 193.21 L 356.50 191.85 L 354.18 190.56 L 351.83 189.35 L 349.43 188.22 L 347.00 187.17 L 344.53 186.19 L 342.04 185.30 L 339.51 184.49 L 336.96 183.76 L 334.39 183.12 L 331.80 182.56 L 329.19 182.08 L 326.57 181.69 L 323.94 181.39 L 321.30 181.17 L 318.65 181.04 L 316.00 181.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 437.50 262.00 L 437.43 258.02 L 437.24 254.05 L 436.91 250.09 L 436.46 246.14 L 435.88 242.21 L 435.17 238.30 L 434.33 234.41 L 433.36 230.55 L 432.27 226.73 L 431.05 222.95 L 429.71 219.20 L 428.25 215.50 L 426.67 211.86 L 424.97 208.26 L 423.15 204.73 L 421.22 201.25 L 419.18 197.84 L 417.02 194.50 L 414.76 191.23 L 412.39 188.04 L 409.92 184.92 L 407.35 181.89 L 404.68 178.94 L 401.91 176.09 L 399.06 173.32 L 396.11 170.65 L 393.08 168.08 L 389.96 165.61 L 386.77 163.24 L 383.50 160.98 L 380.16 158.82 L 376.75 156.78 L 373.27 154.85 L 369.74 153.03 L 366.14 151.33 L 362.50 149.75 L 358.80 148.29 L 355.05 146.95 L 351.27 145.73 L 347.45 144.64 L 343.59 143.67 L 339.70 142.83 L 335.79 142.12 L 331.86 141.54 L 327.91 141.09 L 323.95 140.76 L 319.98 140.57 L 316.00 140.50" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 478.00 262.00 L 477.91 256.70 L 477.65 251.40 L 477.22 246.12 L 476.61 240.85 L 475.84 235.61 L 474.89 230.40 L 473.77 225.21 L 472.48 220.07 L 471.02 214.97 L 469.40 209.93 L 467.62 204.94 L 465.67 200.01 L 463.56 195.14 L 461.29 190.35 L 458.87 185.63 L 456.30 181.00 L 453.57 176.45 L 450.70 172.00 L 447.68 167.64 L 444.52 163.38 L 441.23 159.23 L 437.80 155.19 L 434.24 151.26 L 430.55 147.45 L 426.74 143.76 L 422.81 140.20 L 418.77 136.77 L 414.62 133.48 L 410.36 130.32 L 406.00 127.30 L 401.55 124.43 L 397.00 121.70 L 392.37 119.13 L 387.65 116.71 L 382.86 114.44 L 377.99 112.33 L 373.06 110.38 L 368.07 108.60 L 363.03 106.98 L 357.93 105.52 L 352.79 104.23 L 347.60 103.11 L 342.39 102.16 L 337.15 101.39 L 331.88 100.78 L 326.60 100.35 L 321.30 100.09 L 316.00 100.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 518.50 262.00 L 518.39 255.37 L 518.07 248.76 L 517.52 242.15 L 516.77 235.57 L 515.80 229.01 L 514.61 222.49 L 513.21 216.02 L 511.60 209.59 L 509.78 203.22 L 507.75 196.91 L 505.52 190.67 L 503.09 184.51 L 500.45 178.43 L 497.62 172.44 L 494.59 166.54 L 491.37 160.75 L 487.96 155.07 L 484.37 149.50 L 480.60 144.05 L 476.65 138.73 L 472.53 133.54 L 468.25 128.48 L 463.80 123.57 L 459.19 118.81 L 454.43 114.20 L 449.52 109.75 L 444.46 105.47 L 439.27 101.35 L 433.95 97.40 L 428.50 93.63 L 422.93 90.04 L 417.25 86.63 L 411.46 83.41 L 405.56 80.38 L 399.57 77.55 L 393.49 74.91 L 387.33 72.48 L 381.09 70.25 L 374.78 68.22 L 368.41 66.40 L 361.98 64.79 L 355.51 63.39 L 348.99 62.20 L 342.43 61.23 L 335.85 60.48 L 329.24 59.93 L 322.63 59.61 L 316.00 59.50" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 316.00 262.00 L 518.50 262.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.9"/>
+  <path d="M 316.00 262.00 L 491.37 160.75" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 316.00 262.00 L 417.25 86.63" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.45"/>
+  <path d="M 316.00 262.00 L 316.00 59.50" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.9"/>
+  <path d="M 386.15 221.50 L 385.70 220.74 L 385.25 219.98 L 384.79 219.23 L 384.31 218.48 L 383.84 217.74 L 383.35 217.00 L 382.85 216.27 L 382.35 215.54 L 381.84 214.82 L 381.32 214.10 L 380.80 213.39 L 380.26 212.69 L 379.72 211.99 L 379.17 211.30 L 378.61 210.61 L 378.05 209.93 L 377.48 209.26 L 376.90 208.59 L 376.31 207.93 L 375.72 207.28 L 375.12 206.63 L 374.51 205.99 L 373.90 205.35 L 373.28 204.72 L 372.65 204.10 L 372.01 203.49 L 371.37 202.88 L 370.72 202.28 L 370.07 201.69 L 369.41 201.10 L 368.74 200.52 L 368.07 199.95 L 367.39 199.39 L 366.70 198.83 L 366.01 198.28 L 365.31 197.74 L 364.61 197.20 L 363.90 196.68 L 363.18 196.16 L 362.46 195.65 L 361.73 195.15 L 361.00 194.65 L 360.26 194.16 L 359.52 193.69 L 358.77 193.21 L 358.02 192.75 L 357.26 192.30 L 356.50 191.85 L 376.75 156.78 L 377.89 157.45 L 379.03 158.13 L 380.16 158.82 L 381.28 159.53 L 382.40 160.25 L 383.50 160.98 L 384.60 161.72 L 385.69 162.47 L 386.77 163.24 L 387.84 164.02 L 388.91 164.81 L 389.96 165.61 L 391.01 166.42 L 392.05 167.24 L 393.08 168.08 L 394.10 168.93 L 395.11 169.78 L 396.11 170.65 L 397.10 171.53 L 398.08 172.42 L 399.06 173.32 L 400.02 174.23 L 400.97 175.15 L 401.91 176.09 L 402.85 177.03 L 403.77 177.98 L 404.68 178.94 L 405.58 179.92 L 406.47 180.90 L 407.35 181.89 L 408.22 182.89 L 409.07 183.90 L 409.92 184.92 L 410.76 185.95 L 411.58 186.99 L 412.39 188.04 L 413.19 189.09 L 413.98 190.16 L 414.76 191.23 L 415.53 192.31 L 416.28 193.40 L 417.02 194.50 L 417.75 195.60 L 418.47 196.72 L 419.18 197.84 L 419.87 198.97 L 420.55 200.11 L 421.22 201.25 Z" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.4" stroke-linejoin="round"/>
+  <text x="387.6" y="194.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0,3272</text>
+  <path d="M 456.30 181.00 L 455.40 179.47 L 454.50 177.96 L 453.57 176.45 L 452.63 174.96 L 451.67 173.47 L 450.70 172.00 L 449.71 170.53 L 448.70 169.08 L 447.68 167.64 L 446.64 166.21 L 445.59 164.79 L 444.52 163.38 L 443.44 161.98 L 442.34 160.60 L 441.23 159.23 L 440.10 157.87 L 438.96 156.52 L 437.80 155.19 L 436.63 153.86 L 435.44 152.55 L 434.24 151.26 L 433.02 149.97 L 431.79 148.71 L 430.55 147.45 L 429.29 146.21 L 428.03 144.98 L 426.74 143.76 L 425.45 142.56 L 424.14 141.37 L 422.81 140.20 L 421.48 139.04 L 420.13 137.90 L 418.77 136.77 L 417.40 135.66 L 416.02 134.56 L 414.62 133.48 L 413.21 132.41 L 411.79 131.36 L 410.36 130.32 L 408.92 129.30 L 407.47 128.29 L 406.00 127.30 L 404.53 126.33 L 403.04 125.37 L 401.55 124.43 L 400.04 123.50 L 398.53 122.60 L 397.00 121.70 L 417.25 86.63 L 419.16 87.74 L 421.05 88.88 L 422.93 90.04 L 424.80 91.21 L 426.66 92.41 L 428.50 93.63 L 430.33 94.86 L 432.15 96.12 L 433.95 97.40 L 435.74 98.69 L 437.51 100.01 L 439.27 101.35 L 441.02 102.70 L 442.75 104.07 L 444.46 105.47 L 446.16 106.88 L 447.85 108.31 L 449.52 109.75 L 451.17 111.22 L 452.81 112.70 L 454.43 114.20 L 456.03 115.72 L 457.62 117.26 L 459.19 118.81 L 460.74 120.38 L 462.28 121.97 L 463.80 123.57 L 465.30 125.19 L 466.78 126.83 L 468.25 128.48 L 469.69 130.15 L 471.12 131.84 L 472.53 133.54 L 473.93 135.25 L 475.30 136.98 L 476.65 138.73 L 477.99 140.49 L 479.31 142.26 L 480.60 144.05 L 481.88 145.85 L 483.14 147.67 L 484.37 149.50 L 485.59 151.34 L 486.79 153.20 L 487.96 155.07 L 489.12 156.95 L 490.26 158.84 L 491.37 160.75 Z" fill="#f472b6" fill-opacity="0.35" stroke="#f472b6" stroke-width="1.4" stroke-linejoin="round"/>
+  <text x="444.9" y="137.1" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0,5890</text>
+  <text x="397.0" y="277.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <text x="478.0" y="277.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">2</text>
+  <text x="518.5" y="277.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">x</text>
+  <text x="306.0" y="63.5" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">y</text>
+  <path d="M 236.00 164.00 L 300.00 164.00" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 293.61 161.15 L 300.00 164.00 L 293.61 166.85" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="268.0" y="153.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">x = r cos φ</text>
+  <text x="268.0" y="182.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">y = r sin φ</text>
+  <text x="128.5" y="36.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5" text-anchor="middle">једнаки правоугаоници</text>
+  <text x="417.2" y="36.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5" text-anchor="middle">фактор: средњи полупречник</text>
+  <text x="128.5" y="302.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">Δr Δφ = 0,5 · π/6</text>
+  <text x="417.2" y="302" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle"><tspan fill="#38bdf8">1,25</tspan> · 0,2618<tspan dx="14" fill="#f472b6">2,25</tspan> · 0,2618</text>
+</svg>
+</div>
+
+Лево је раван бројева $r$ и $\varphi$ и у њој два једнака правоугаоника, $\Delta r = 0.5$ и $\Delta\varphi = \frac\pi6$. Десно су два комада пите који им одговарају. Површина таквог комада је тачно $\bar r\,\Delta r\,\Delta\varphi$, где је $\bar r$ аритметичка средина његова два полупречника (`IntroMultiple.polar_cell`, `IntroMultiple.polar_example`).
+
+> 💡 **Решен пример**: тело између параболоида $z = x^2 + y^2$ и равни $z = 1$ стоји над јединичним диском и састоји се од стубова висине $1 - r^2$. Запремина му је (`IntroMultiple.paraboloid_volume`)
+>
+> $$\int_{-\pi}^\pi\int_0^1(1 - r^2)\,r\,dr\,d\varphi = 2\pi\,\Big(\frac12 - \frac14\Big) = \frac\pi2$$
+>
+> **Провера**: исецимо сада тело хоризонтално. На висини $z$ кришка је диск површине $\pi z$, а $\int_0^1\pi z\,dz = \frac\pi2$. То је половина запремине цилиндра око тог тела.
+
+### Б. Цилиндричне и сферне координате
+
+**Цилиндричне координате** су поларне координате у равни $(x, y)$ заједно са висином $z$. Фактор је опет $r$ (`IntroMultiple.cylinder_det`, `IntroMultiple.cylinder_integral`). **Сферне координате** су растојање $r$ од координатног почетка, угао $\theta$ од позитивног дела $z$-осе, $0 < \theta < \pi$, и угао $\varphi$ око те осе (`IntroMultiple.spherical_det`, `IntroMultiple.spherical_integral`; ако један од два интеграла постоји, постоји и други, `IntroMultiple.spherical_integrable`):
+
+$$\begin{gathered} x = r\sin\theta\cos\varphi, \quad y = r\sin\theta\sin\varphi, \quad z = r\cos\theta \\[4pt] dx\,dy\,dz = r^2\sin\theta\,dr\,d\theta\,d\varphi \end{gathered}$$
+
+> 💡 **Интуиција**: сферне координате су поларне координате двапут. Први пут леже у полуравни чији је руб оса, и фактор је $r$. Други пут иду око осе, а растојање од осе је $r\sin\theta$. Производ је $r^2\sin\theta$.
+
+На сфери полупречника $R$ прстен ширине $R\,d\theta$ има дужину $2\pi R\sin\theta$. Висина му је $R\sin\theta\,d\theta$, па је његова површина производ броја $2\pi R$ и те висине, близу пола исто као и на екватору. То је Архимедова теорема ([лекција](mapping_sphere_s2.html), §2.Д), и по њој цела сфера има површину $4\pi R^2$ (`IntroMultiple.sphere_zone`). За функцију која зависи само од растојања довољне су танке љуске (`IntroMultiple.radial_integral`):
+
+$$\iiint_{\mathbb{R}^3}g(\lVert x\rVert)\,dx = 4\pi\int_0^\infty g(r)\,r^2\,dr$$
+
+За лопту око координатног почетка горња граница је њен полупречник (`IntroMultiple.ball_integral`). У равни су љуске танки прстенови површине $2\pi r\,dr$ (`IntroMultiple.polar_radial`, `IntroMultiple.disc_integral`).
+
+### В. Тела
+
+| Тело | Његове тачке | Запремина |
+| :--- | :--- | :--- |
+| лопта | $r \le R$ | $\frac43\pi R^3$ |
+| сектор лопте | $r \le R$, $\ \theta \le \alpha$ | $\frac23\pi R^3(1 - \cos\alpha)$ |
+| купа | $0 \le z \le h$, $\ x^2 + y^2 \le \big(\frac{Rz}h\big)^2$ | $\frac13\pi R^2h$ |
+| калота лопте | $r \le R$, $\ z \ge R - h$ | $\frac13\pi h^2(3R - h)$ |
+| елипсоид | $\frac{x^2}{a^2} + \frac{y^2}{b^2} + \frac{z^2}{c^2} \le 1$ | $\frac43\pi abc$ |
+
+У табели је $0 \le \alpha \le \pi$, а за висину калоте важи $h \le 2R$. Лопта и сектор су у сферним координатама квадри (`IntroMultiple.ball_volume`, `IntroMultiple.sector_volume`). Купа и калота су наслагани хоризонтални дискови (`IntroMultiple.revolution_volume`, `IntroMultiple.cone_volume`, `IntroMultiple.cap_volume`). Елипсоиду не треба нов интеграл: он је слика јединичне лопте при линеарном пресликавању $\operatorname{diag}(a, b, c)$ (`IntroMultiple.ellipsoid_volume`).
+
+> 💡 **Решен пример**: сектор са $\alpha < 90^\circ$ је купа на чијој основи лежи калота. Полупречник основе купе је $R\sin\alpha$, а висина $R\cos\alpha$, док је висина калоте $R(1 - \cos\alpha)$. За $R = 1$ и $\alpha = 60^\circ$ табела даје $\frac\pi8 + \frac{5\pi}{24} = \frac\pi3$, а то је запремина сектора (`IntroMultiple.sector_check`). **Провера**: то је четвртина лопте, а по Архимедовој теореми калота покрива четвртину сфере.
+
+## 🔔 4. Три испуњена обећања
+
+[Лекција](integral_shortcuts_gauss_gamma_beta.html) је три доказа оставила за ово место.
+
+### А. Гаусов интеграл
+
+По Фубинијевој теореми квадрат Гаусовог (Gauss) интеграла је двоструки интеграл. Функција $e^{-x^2 - y^2}$ зависи само од растојања од координатног почетка, па јој одговарају поларне координате (`IntroMultiple.gauss_polar`):
+
+$$\Big(\int_{-\infty}^\infty e^{-x^2}\,dx\Big)^2 = \iint_{\mathbb{R}^2}e^{-x^2 - y^2}\,dx\,dy = 2\pi\int_0^\infty e^{-r^2}\,r\,dr = \pi$$
+
+За примитивну функцију функције $e^{-x^2}$ нема формуле. Али раван доноси чинилац $r$, а $r\,e^{-r^2}$ има примитивну функцију $-\frac12e^{-r^2}$.
+
+### Б. Бета-функција из гама-функције
+
+За $p, q > 0$ производ $\Gamma(p)\,\Gamma(q)$ је двоструки интеграл функције $x^{p-1}y^{q-1}e^{-(x + y)}$ по четвртини равни $x, y > 0$. За нове променљиве узмимо збир $s = x + y$ и удео $u = \frac xs$, па је $x = su$ и $y = s(1 - u)$. Трака $s > 0$, $0 < u < 1$ пресликава се бијективно на ту четвртину, са фактором $s$ (`IntroMultiple.sum_share`):
+
+$$\det\begin{pmatrix} u & s \\ 1 - u & -s \end{pmatrix} = -s, \qquad dx\,dy = s\,ds\,du$$
+
+Степени броја $s$ дају $s^{p-1}s^{q-1}s = s^{p+q-1}$, а двоструки интеграл постаје производ два интеграла (`IntroMultiple.gamma_product`):
+
+$$\begin{aligned} \Gamma(p)\,\Gamma(q) &= \int_0^\infty s^{p+q-1}e^{-s}\,ds\,\int_0^1u^{p-1}(1 - u)^{q-1}\,du \\[4pt] &= \Gamma(p + q)\,\mathrm B(p, q) \end{aligned}$$
+
+### В. Љуске у свакој димензији
+
+У $\mathbb{R}^n$, $n \ge 1$, лопта полупречника $r$ има запремину $\omega_nr^n$, где је $\omega_n$ запремина јединичне лопте. Зато танка љуска има запремину $n\,\omega_nr^{n-1}\,dr$, а за функцију која зависи само од растојања важи (`IntroMultiple.shells`)
+
+$$\int_{\mathbb{R}^n}g(\lVert x\rVert)\,dx = n\,\omega_n\int_0^\infty g(r)\,r^{n-1}\,dr$$
+
+За $n = 2$ и $n = 3$ фактори су $2\pi r$ и $4\pi r^2$. За $g(r) = e^{-r^2}$ лева страна је по Фубинијевој теореми $\pi^{n/2}$, па формула даје $\omega_n$ ([лекција](integral_shortcuts_gauss_gamma_beta.html), §6.Б; `IntroGamma.ball_volume`).
+
+## ⚖️ 5. Маса, центар, инерција
+
+### А. Центар масе
+
+Нека ограничено тело $K$ има густину $\rho(x) \ge 0$ у тачки $x$, тако да мали део тела има масу $dm = \rho\,dx$. Ако је укупна маса $M$ коначна и није нула, **центар масе** је тачка $c$ за коју је (`IntroMultiple.centre`)
+
+$$M = \int_Kdm, \qquad c = \frac1M\int_Kx\,dm$$
+
+**Симетрија налази центар.** Ако неко кретање преводи тело у само себе и чува му густину, онда не помера ни центар. То је смена променљивих са ${\lvert\det\rvert = 1}$ (`IntroMultiple.centre_motion`). Зато центар лежи на свакој оси и у свакој равни симетрије тела.
+
+> 💡 **Решен пример**: центар масе хомогене полулопте $r \le R$, $z \ge 0$ лежи на $z$-оси. Кришка на висини $z$ има површину $\pi(R^2 - z^2)$, па је висина центра (`IntroMultiple.half_ball_centre`)
+>
+> $$\frac1{\frac23\pi R^3}\int_0^Rz\cdot\pi(R^2 - z^2)\,dz = \frac{\frac14\pi R^4}{\frac23\pi R^3} = \frac38R$$
+>
+> **Провера**: доње кришке су веће од горњих, па центар мора да буде на висини мањој од $\frac12R$.
+
+### Б. Момент инерције
+
+Тело се окреће око осе угаоном брзином $\omega$. Његов део масе $dm$ на растојању $\ell$ од осе има брзину $\omega\ell$. Зато је кинетичка енергија $\frac12I\omega^2$, где је **момент инерције**
+
+$$I = \int_K\ell^2\,dm$$
+
+Нека хомогена **лопта** масе $M$ и полупречника $R$ има центар у координатном почетку. Због симетрије су њени моменти око три координатне осе једнаки. Њихов збир је двапут већи од интеграла функције $r^2 = x^2 + y^2 + z^2$, јер се сваки од три квадрата јавља у два момента (`IntroMultiple.ball_inertia`):
+
+$$3I = 2\cdot\frac M{\frac43\pi R^3}\cdot4\pi\int_0^Rr^2\,r^2\,dr = \frac65MR^2, \qquad I = \frac25MR^2$$
+
+Хомоген **диск**, а исто тако и пун цилиндар, има око своје осе момент (`IntroMultiple.disc_inertia`, `IntroMultiple.cylinder_inertia`)
+
+$$I = \frac M{\pi R^2}\cdot2\pi\int_0^Rr^2\,r\,dr = \frac12MR^2$$
+
+**Теорема о паралелним осама** (Хајгенс (Huygens), Штајнер (Steiner)). Нека је $I_0$ момент око осе кроз центар масе. Момент око паралелне осе на растојању $d$ је (`IntroMultiple.parallel_axes`)
+
+$$I = I_0 + Md^2$$
+
+*Доказ.* Нека је прва оса $z$-оса и нека друга пролази кроз $(a, b, 0)$. Тада је $(x - a)^2 + (y - b)^2 = x^2 + y^2 - 2ax - 2by + d^2$. Интеграли функција $x$ и $y$ по маси једнаки су нули, јер центар лежи на $z$-оси. ∎
+
+> 💡 **Решен пример**: лопта, пун цилиндар и танак прстен крећу из мировања и без клизања се котрљају низ стрму раван, а висина им се смањи за $h = 1$ m. Које тело је на дну најбрже? Уз $I = kMR^2$ и $\omega = \frac vR$ енергију $Mgh$ деле кретање центра и окретање (`IntroMultiple.rolling_speed`):
+>
+> $$Mgh = \frac{Mv^2}2 + \frac{kMv^2}2, \qquad v = \sqrt{\frac{2gh}{1 + k}}$$
+>
+> Маса и полупречник нису важни. За $g = 9.81$ m/s² лопта ($k = \frac25$) достиже $3.74$ m/s, цилиндар ($k = \frac12$) $3.62$ m/s, а прстен ($k = 1$) $3.13$ m/s (`IntroMultiple.rolling_race`). **Провера**: тело које клизи без трења и не окреће се има $k = 0$ и достиже $4.43$ m/s, исто као при слободном паду.
+
+> 💡 **Интуиција**: број $k$ каже где се маса налази. За Земљу он износи $0.3308$, мање од вредности $\frac25$ за хомогену лопту. Дакле, Земља је гушћа близу центра.
+
+## 🪐 6. Њутнова теорема
+
+### А. Једна љуска
+
+Тачкаста маса $m$ има на растојању $s$ гравитациони потенцијал $-\frac{Gm}s$. Узмимо танку хомогену љуску масе $M$ и полупречника $R$ и тачку на растојању $r > 0$ од њеног центра. На прстен љуске под углом $\theta$ отпада део $\frac12\sin\theta\,d\theta$ масе (§3.Б), а све његове тачке су на истом растојању $s$ од дате тачке. По косинусној теореми је (`IntroMultiple.shell_distance`)
+
+$$s^2 = R^2 + r^2 - 2Rr\cos\theta, \qquad s\,ds = Rr\sin\theta\,d\theta$$
+
+Кад $s$ постане нова променљива, именилац нестаје (`IntroMultiple.shell_potential`):
+
+$$V(r) = -\frac{GM}2\int_0^\pi\frac{\sin\theta\,d\theta}s = -\frac{GM}{2Rr}\int_{\lvert R - r\rvert}^{R + r}ds = -\frac{GM}{\max(r, R)}$$
+
+Последњи интервал има дужину $2R$ за $r \ge R$, а $2r$ за $r \le R$. **Споља љуска привлачи као да јој је сва маса у центру. Унутра је потенцијал сталан и силе нема.** Интеграл сила даје исто, $\frac{GM}{r^2}$ и $0$ (`IntroMultiple.shell_force`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <circle cx="108" cy="82" r="64" fill="#fbbf24" fill-opacity="0.08" stroke="#fbbf24" stroke-width="2.4"/>
+  <ellipse cx="147.40" cy="82" rx="9" ry="50.43" fill="none" stroke="#a855f7" stroke-width="2.4"/>
+  <path d="M 108.00 82.00 L 274.40 82.00" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 108.00 82.00 L 147.40 31.57" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 147.40 31.57 L 274.40 82.00" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M 125.00 82.00 L 124.98 81.23 L 124.93 80.46 L 124.84 79.69 L 124.72 78.93 L 124.56 78.18 L 124.37 77.43 L 124.15 76.69 L 123.89 75.96 L 123.60 75.25 L 123.28 74.55 L 122.93 73.86 L 122.54 73.19 L 122.13 72.54 L 121.68 71.91 L 121.21 71.30 L 120.71 70.71 L 120.19 70.15 L 119.64 69.61 L 119.06 69.09 L 118.47 68.60" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="129.0" y="75.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">θ</text>
+  <text x="120.7" y="53.8" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">R</text>
+  <text x="214.9" y="49.8" fill="#a855f7" font-family="'Inter', sans-serif" font-size="14" font-weight="bold">s</text>
+  <text x="211.7" y="97.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="middle">r</text>
+  <circle cx="108.00" cy="82.00" r="2.6" fill="#e2e8f0"/>
+  <circle cx="274.40" cy="82.00" r="4" fill="#38bdf8"/>
+  <text x="314.0" y="32.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="13">s² = R² + r² − 2Rr cos θ</text>
+  <text x="314.0" y="62.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">споља: као да је сва маса</text>
+  <text x="314.0" y="78.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">у центру</text>
+  <text x="314.0" y="104.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">унутра: потенцијал је сталан,</text>
+  <text x="314.0" y="120.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12">силе нема</text>
+  <path d="M 108.00 226.00 L 511.20 226.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 108.00 168.00 L 108.00 296.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 172.00 86.00 L 172.00 288.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <path d="M 108.00 226.00 L 172.00 226.00" fill="none" stroke="#f472b6" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 172.00 176.00 L 174.83 180.14 L 177.65 183.79 L 180.48 187.02 L 183.31 189.89 L 186.13 192.45 L 188.96 194.75 L 191.79 196.83 L 194.61 198.70 L 197.44 200.40 L 200.27 201.94 L 203.09 203.35 L 205.92 204.64 L 208.75 205.82 L 211.57 206.91 L 214.40 207.91 L 217.23 208.83 L 220.05 209.69 L 222.88 210.48 L 225.71 211.22 L 228.53 211.90 L 231.36 212.54 L 234.19 213.14 L 237.01 213.70 L 239.84 214.22 L 242.67 214.71 L 245.49 215.17 L 248.32 215.60 L 251.15 216.01 L 253.97 216.39 L 256.80 216.75 L 259.63 217.09 L 262.45 217.42 L 265.28 217.72 L 268.11 218.01 L 270.93 218.29 L 273.76 218.55 L 276.59 218.79 L 279.41 219.03 L 282.24 219.25 L 285.07 219.47 L 287.89 219.67 L 290.72 219.87 L 293.55 220.05 L 296.37 220.23 L 299.20 220.40 L 302.03 220.56 L 304.85 220.72 L 307.68 220.86 L 310.51 221.01 L 313.33 221.14 L 316.16 221.27 L 318.99 221.40 L 321.81 221.52 L 324.64 221.64 L 327.47 221.75 L 330.29 221.86 L 333.12 221.96 L 335.95 222.06 L 338.77 222.15 L 341.60 222.25 L 344.43 222.34 L 347.25 222.42 L 350.08 222.51 L 352.91 222.59 L 355.73 222.66 L 358.56 222.74 L 361.39 222.81 L 364.21 222.88 L 367.04 222.95 L 369.87 223.01 L 372.69 223.08 L 375.52 223.14 L 378.35 223.20 L 381.17 223.26 L 384.00 223.31 L 386.83 223.37 L 389.65 223.42 L 392.48 223.47 L 395.31 223.52 L 398.13 223.57 L 400.96 223.61 L 403.79 223.66 L 406.61 223.70 L 409.44 223.75 L 412.27 223.79 L 415.09 223.83 L 417.92 223.87 L 420.75 223.91 L 423.57 223.94 L 426.40 223.98 L 429.23 224.02 L 432.05 224.05 L 434.88 224.08 L 437.71 224.12 L 440.53 224.15 L 443.36 224.18 L 446.19 224.21 L 449.01 224.24 L 451.84 224.27 L 454.67 224.30 L 457.49 224.32 L 460.32 224.35 L 463.15 224.38 L 465.97 224.40 L 468.80 224.43 L 471.63 224.45 L 474.45 224.47 L 477.28 224.50 L 480.11 224.52 L 482.93 224.54 L 485.76 224.56 L 488.59 224.59 L 491.41 224.61 L 494.24 224.63 L 497.07 224.65 L 499.89 224.67 L 502.72 224.69 L 505.55 224.70 L 508.37 224.72 L 511.20 224.74" fill="none" stroke="#f472b6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 108.00 288.00 L 172.00 288.00 L 172.00 288.00 L 174.83 285.38 L 177.65 282.97 L 180.48 280.75 L 183.31 278.69 L 186.13 276.78 L 188.96 275.01 L 191.79 273.36 L 194.61 271.81 L 197.44 270.36 L 200.27 269.01 L 203.09 267.73 L 205.92 266.52 L 208.75 265.39 L 211.57 264.31 L 214.40 263.29 L 217.23 262.33 L 220.05 261.41 L 222.88 260.54 L 225.71 259.71 L 228.53 258.92 L 231.36 258.17 L 234.19 257.45 L 237.01 256.76 L 239.84 256.10 L 242.67 255.47 L 245.49 254.86 L 248.32 254.28 L 251.15 253.72 L 253.97 253.18 L 256.80 252.67 L 259.63 252.17 L 262.45 251.69 L 265.28 251.23 L 268.11 250.78 L 270.93 250.35 L 273.76 249.94 L 276.59 249.54 L 279.41 249.15 L 282.24 248.77 L 285.07 248.41 L 287.89 248.06 L 290.72 247.72 L 293.55 247.39 L 296.37 247.06 L 299.20 246.75 L 302.03 246.45 L 304.85 246.16 L 307.68 245.87 L 310.51 245.59 L 313.33 245.32 L 316.16 245.06 L 318.99 244.81 L 321.81 244.56 L 324.64 244.32 L 327.47 244.08 L 330.29 243.85 L 333.12 243.63 L 335.95 243.41 L 338.77 243.19 L 341.60 242.99 L 344.43 242.78 L 347.25 242.58 L 350.08 242.39 L 352.91 242.20 L 355.73 242.02 L 358.56 241.84 L 361.39 241.66 L 364.21 241.49 L 367.04 241.32 L 369.87 241.15 L 372.69 240.99 L 375.52 240.83 L 378.35 240.68 L 381.17 240.53 L 384.00 240.38 L 386.83 240.23 L 389.65 240.09 L 392.48 239.95 L 395.31 239.81 L 398.13 239.68 L 400.96 239.54 L 403.79 239.42 L 406.61 239.29 L 409.44 239.16 L 412.27 239.04 L 415.09 238.92 L 417.92 238.80 L 420.75 238.69 L 423.57 238.57 L 426.40 238.46 L 429.23 238.35 L 432.05 238.24 L 434.88 238.14 L 437.71 238.03 L 440.53 237.93 L 443.36 237.83 L 446.19 237.73 L 449.01 237.64 L 451.84 237.54 L 454.67 237.45 L 457.49 237.35 L 460.32 237.26 L 463.15 237.17 L 465.97 237.08 L 468.80 237.00 L 471.63 236.91 L 474.45 236.83 L 477.28 236.75 L 480.11 236.66 L 482.93 236.58 L 485.76 236.50 L 488.59 236.43 L 491.41 236.35 L 494.24 236.27 L 497.07 236.20 L 499.89 236.13 L 502.72 236.05 L 505.55 235.98 L 508.37 235.91 L 511.20 235.84" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="101.0" y="180.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">GM/R²</text>
+  <path d="M 105.00 176.00 L 111.00 176.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="101.0" y="292.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">−GM/R</text>
+  <text x="101.0" y="230.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0</text>
+  <path d="M 172.00 223.00 L 172.00 229.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="181.0" y="240.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">R</text>
+  <path d="M 236.00 223.00 L 236.00 229.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="236.0" y="240.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">2R</text>
+  <path d="M 300.00 223.00 L 300.00 229.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="300.0" y="240.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">3R</text>
+  <text x="516.2" y="230.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">r</text>
+  <text x="211.7" y="193.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">јачина гравитације  GM/r²</text>
+  <text x="242.4" y="279.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12">потенцијал  −GM/r</text>
+</svg>
+</div>
+
+Горе је љуска са једним прстеном, чије су све тачке на растојању $s$ од плаве тачке. Доле су, у истој размери, јачина њене гравитације (розе) и њен потенцијал (плаво). Јачина на љусци има скок, а потенцијал само прелом.
+
+> 💡 **Интуиција**: из тачке унутар љуске погледајте кроз узак двоструки конус у два супротна смера. Два комада љуске која видите подједнако су нагнута према правцу погледа. Зато су им површине сразмерне са $s^2$, а привлачење комада дате површине сразмерно је са $\frac1{s^2}$. Две силе су једнаке и супротне.
+
+### Б. Свако сферно симетрично тело
+
+Нека густина $\rho$ тела зависи само од растојања $s$ од његовог центра и нека му је маса коначна. Саберимо потенцијале свих његових љуски на растојању $r > 0$ од центра: љуске са $s \le r$ делују из центра, а свака од осталих додаје своју константу (`IntroMultiple.newton_theorem`, `IntroMultiple.newton_split`)
+
+$$V(r) = -\frac{G\,M(r)}r - 4\pi G\int_r^\infty\rho(s)\,s\,ds, \qquad M(r) = 4\pi\int_0^r\rho(s)\,s^2\,ds$$
+
+> 📌 **Индекс параметара**: $r$ је растојање дате тачке од центра; $s$ је полупречник љуске, а $\rho(s)$ њена густина; $M(r)$ је укупна маса љуски са $s \le r$; $G$ је гравитациона константа.
+
+Ако је цело тело на растојању највише $r$ од центра, остаје само први члан, са целом масом. Ако је цело тело на растојању већем од $r$, остаје само други члан, а он не зависи од $r$: у сферној шупљини нема гравитације (`IntroMultiple.newton_cases`; за сам центар, `IntroMultiple.newton_centre`).
+
+Јачина гравитације је извод потенцијала. За непрекидну густину $\rho$ два члана са $\rho(r)$ се поништавају (`IntroMultiple.gravity_below`):
+
+$$g(r) = V'(r) = \frac{G\,M(r)}{r^2}$$
+
+**Привлачи вас само маса испод вас, као да је у центру.** Исто важи и за сферно симетричан облак наелектрисања: његов унутрашњи део делује из центра, и на тај начин електрони у атому екранирају језгро (`IntroMultiple.newton_regions`).
+
+У хомогеној лопти је $M(r) = M\frac{r^3}{R^3}$, па $g(r) = \frac{GM}{R^3}\,r$ до површине расте сразмерно са $r$, а затим опада као $\frac{GM}{r^2}$ (`IntroMultiple.ball_potential`, `IntroMultiple.ball_gravity`).
+
+> 💡 **Решен пример**: нека је Земља хомогена лопта са правим тунелом од пола до пола. Камен који пустимо на једном крају креће се по једначини $\ddot r = -\frac{GM}{R^3}\,r$, као на опрузи: $r = R\cos\omega t$, где је $\omega^2 = \frac{GM}{R^3}$ (`IntroMultiple.tunnel_motion`). За $GM = 3.986004\cdot10^{14}$ m³/s² и $R = 6.371\cdot10^6$ m он стиже на други крај после времена (`IntroMultiple.tunnel_time`)
+>
+> $$\frac\pi\omega = \pi\sqrt{\frac{R^3}{GM}} = 2530\,\mathrm{s}$$
+>
+> То је око $42$ минута. **Провера**: сателиту који кружи тик изнад тла за један обилазак би требало $\frac{2\pi}\omega$, око $84$ минута. На висини од $400$ km, близу које лети Међународна свемирска станица, иста формула даје $92$ минута. NASA наводи од $90$ до $93$.
+
+## 🧭 7. Где књига ово користи
+
+| Из ове лекције | Где је књига користи |
+| :--- | :--- |
+| редослед интеграције (§1.Б) | [§](laplace_z_transforms.html), §3.А: трансформација конволуције је производ |
+| фактор $\lvert\det D\Phi\rvert$ (§2.А) | [§](manifolds_differential_forms.html), §3.В и §4.Б: форма носи детерминанту са њеним знаком; [§](dg_surfaces_curvature.html), §2.А: зашто је површина интеграл 2-форме; [§](dg_plane_curves.html), §2.А: површина коју пребрише радијус |
+| брзина којом се мења запремина (§2.Б) | [§](hamiltonian_quantum_transition.html), §2.В: Лиувилова теорема; [§](pulsars_kerr_observables.html), §3.Б: сјај светлости са диска око црне рупе |
+| поларне координате (§3.А) | [§](ehg_exponential_map_curvatures.html), §1.А: на закривљеној површи место чиниоца $r$ заузима друга функција; [§](local_curvature_quantum_gravity.html), §1.А: запремина мале лопте |
+| површина сфере (§3.Б) | [§](mapping_sphere_s2.html), §2.Д: карта глобуса са тачним површинама; [§](gauss_bonnet.html), §2.А: површина сферног троугла |
+| функције растојања (§3.Б) | [§](qm_spectrum_scattering.html), §3.В: енергија водоника |
+| моменти инерције (§5.Б) | [§](lagrangian_mechanics_inertia.html), §4.А и §4.Б: тензор инерције и његове главне осе |
+| Њутнова теорема (§6) | [§](qm_atoms_perturbation.html), §1.Ђ: електрони екранирају језгро; [§](qm_examples_atoms_many_body.html), §2.Б: одбијање два електрона хелијума; [§](schwarzschild_kerr_relativity.html), §2.А: Биркхофова (Birkhoff) теорема, њој сродна у општој релативности |
+
+## ✅ 8. Шта Lean проверава
+
+Датотека [`IntroMultiple.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroMultiple.lean) доказује теореме, примере и решења задатака, под претпоставкама из текста. Три њена тврђења:
+
+```lean
+theorem change_of_variables {n : ℕ} {U : Set (Fin n → ℝ)}
+    (hU : MeasurableSet U) {Φ : (Fin n → ℝ) → Fin n → ℝ}
+    {J : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ}
+    (hΦ : ∀ u ∈ U, HasFDerivWithinAt Φ
+      (LinearMap.toContinuousLinearMap (J u).mulVecLin) U u)
+    (hi : InjOn Φ U) (f : (Fin n → ℝ) → ℝ) :
+    volume (Φ '' U) = ∫⁻ u in U, ENNReal.ofReal |(J u).det| ∧
+    (IntegrableOn f (Φ '' U) ↔
+      IntegrableOn (fun u => |(J u).det| * f (Φ u)) U) ∧
+    ∫ x in Φ '' U, f x = ∫ u in U, |(J u).det| * f (Φ u)
+
+theorem flow_volume (hc : ContDiff ℝ 1 v) (hv : LipschitzWith K v)
+    (h : IsFlow v Φ) {S : Set (Fin n → ℝ)} (hb : Bornology.IsBounded S)
+    (hS : MeasurableSet S) (t : ℝ) :
+    HasDerivAt (fun s => volume.real (Φ s '' S))
+      (∫ x in Φ t '' S, dvg v x) t
+
+theorem newton_theorem {ρ : ℝ → ℝ}
+    (hρ : IntegrableOn (fun s => s ^ 2 * ρ s) (Ioi 0)) {x : ℝ × ℝ × ℝ}
+    (hx : 0 < len x) :
+    ∫ y, ρ (len y) / len (x - y) =
+      4 * π * ∫ s in Ioi 0, s ^ 2 * ρ s / max (len x) s
+```
+
+У првој теореми `J u` је матрица $D\Phi(u)$, а `∫⁻` је интеграл функције без негативних вредности, који сме да буде бесконачан. У другој `IsFlow v Φ` каже да је `Φ` ток поља `v`, `dvg v` је дивергенција, а `volume.real` је запремина као реалан број. `LipschitzWith K v` је Липшицов услов са константом `K`, где је растојање највећа разлика координата; друга норма мења само константу. У трећој је `len` дужина вектора, а љуска полупречника `s` рачуна се са чиниоцем $\frac1{\max(r, s)}$, где је $r$ дужина вектора `x`.
+
+Lean не проверава:
+
+* два доказа онако како су овде испричана: смена променљивих је теорема из Mathlib-а, а доказ у §2.Б испричан је за ток класе $C^2$, док Lean иде другим путем, који је тамо наведен;
+* саму површину на сфери (§3.Б) и сам збир по танкој љусци (§6.А): Lean проверава интеграле по углу $\theta$, а теорему из §6.Б доказује за интеграл по простору;
+* поглед кроз двоструки конус, слике, физику иза формула, као што су потенцијал $-\frac{Gm}s$ и енергија тела које се котрља, и измерене бројеве.
+
+## 📊 9. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Фубинијева теорема | $\iint f = \int\big(\int f\,dy\big)\,dx$ | кришке у оба редоследа, ако $\lvert f\rvert$ има коначан интеграл |
+| Смена променљивих | $dx = \lvert\det D\Phi\rvert\,du$ | $\Phi$ је инјективно, старе променљиве помоћу нових |
+| Брзина промене запремине | $\frac{d}{dt}\operatorname{vol}(\Phi_t(S)) = \int_{\Phi_t(S)}\operatorname{div}v\,dx$ | дивергенција нула: запремине остају исте |
+| Поларне, цилиндричне координате | $r\,dr\,d\varphi$, $\ r\,dr\,d\varphi\,dz$ | комади расту са растојањем |
+| Сферне координате | $r^2\sin\theta\,dr\,d\theta\,d\varphi$ | поларне координате двапут |
+| Функција растојања | $\int g(\lVert x\rVert)\,dx = n\,\omega_n\int_0^\infty g(r)\,r^{n-1}\,dr$ | простор као наслагане љуске |
+| Бета-функција | $\Gamma(p)\,\Gamma(q) = \Gamma(p + q)\,\mathrm B(p, q)$ | збир и удео |
+| Центар масе | $c = \frac1M\int x\,dm$ | лежи на свакој оси симетрије |
+| Момент инерције | $\frac25MR^2$, $\ \frac12MR^2$, $\ I_0 + Md^2$ | лопта, диск, паралелна оса |
+| Њутнова теорема | $g(r) = \frac{G\,M(r)}{r^2}$ | привлачи само маса испод |
+
+## 🧪 10. Проверите разумевање
+
+* Израчунајте $\int_0^1\int_{\sqrt y}^1\sqrt{1 + x^3}\,dx\,dy$. — *Променимо редослед: исту област описују и неједнакости ${0 \le x \le 1}$, ${0 \le y \le x^2}$. Унутрашњи интеграл доноси чинилац $x^2$, а $\int_0^1x^2\sqrt{1 + x^3}\,dx = \frac29\big(2\sqrt2 - 1\big) = 0.4063$* (`IntroMultiple.ex_order`).
+* Колика је површина елипсе $2x^2 + 2xy + 2y^2 \le 3$? — *Ако је $a > 0$ и $ac > b^2$, неко линеарно пресликавање са детерминантом $\sqrt{ac - b^2}$ преводи област ${ax^2 + 2bxy + cy^2 \le 1}$ у јединични диск. Зато та област има површину $\frac\pi{\sqrt{ac - b^2}}$ (`IntroMultiple.ellipse_area`). Овде је $a = c = \frac23$ и $b = \frac13$, па је површина $\pi\sqrt3 = 5.4414$. То се слаже са полуосама $1$ и $\sqrt3$ које је нашла [лекција](eigenvalues_quadratic_forms_conics.html), §2.Б* (`IntroMultiple.ex_ellipse`).
+* Кроз лопту полупречника $R$ избушена је рупа дуж пречника, па је остао прстен висине $h$. Како његова запремина зависи од $R$? — *Не зависи. Полупречник рупе је $\sqrt{R^2 - h^2/4}$. Зато кришка прстена на висини $z$ има површину $\pi(R^2 - z^2) - \pi(R^2 - \frac{h^2}4) = \pi(\frac{h^2}4 - z^2)$, без $R$. Запремина је $\frac16\pi h^3$: прстен висине $6$ cm има $113$ cm³, било да је исечен из поморанџе или из Земље* (`IntroMultiple.ex_ring`).
+* Трци из §5.Б придружује се танка шупља лопта. Које место заузима? — *Њени прстенови имају полупречник $R\sin\theta$, па је $I = \frac M2\int_0^\pi R^2\sin^2\theta\,\sin\theta\,d\theta = \frac23MR^2$. Са $k = \frac23$ она достиже $3.43$ m/s. То је треће место, иза пуног цилиндра и испред прстена* (`IntroMultiple.ex_hollow`).
+* Изнад полукружнице $y = \sqrt{1 - x^2}$, $-1 < x < 1$, лежи трака без горњег краја. Колика јој је површина ако је елемент површине $\frac{dx\,dy}{y^2}$? — *Унутрашњи интеграл је $\int_{\sqrt{1 - x^2}}^\infty\frac{dy}{y^2} = \frac1{\sqrt{1 - x^2}}$, а спољашњи тада износи $\arcsin1 - \arcsin(-1) = \pi$. У хиперболичкој равни то је стварна површина, а трака је троугао чија су сва три угла једнака нули ([лекција](gauss_bonnet.html), §4.А)* (`IntroMultiple.ex_ideal`).
+* Да ли сте на дну дубоког рудника тежи или лакши? — *По §6.Б је ${g = \frac{G\,M(r)}{r^2}}$, уз $M'(r) = 4\pi r^2\rho(r)$, па је $g'(r) = 4\pi G\,\big(\rho(r) - \frac23\bar\rho(r)\big)$, где је $\bar\rho(r)$ средња густина дела испод. У хомогеној лопти је $g' > 0$, па бисте на путу наниже губили на тежини. Али густина стена на површини је око $2.7$ g/cm³, мање од две трећине средње густине Земље, која је $5.51$. Зато је тамо ${g' < 0}$, и у правом руднику сте тежи* (`IntroMultiple.ex_mine`).
+
+> 🔷 **У Lean-у**: Mathlib има Фубинијеву теорему ([`MeasureTheory.integral_prod`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/Prod.html#MeasureTheory.integral_prod)), смену променљивих ([`MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Function/Jacobian.html#MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul)), поларне координате ([`integral_comp_polarCoord_symm`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/PolarCoord.html#integral_comp_polarCoord_symm)) и запремину лопте у свакој димензији ([`EuclideanSpace.volume_ball`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.html#EuclideanSpace.volume_ball)). Још није у Mathlib-у: цилиндричне и сферне координате, брзина којом ток мења запремину и Њутнова теорема; све то доказује датотека ове лекције. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Пречице: Гаус, Гама и Бета](integral_shortcuts_gauss_gamma_beta.html) (три обећања из §4) · [Многострукости и диференцијалне форме](manifolds_differential_forms.html) (детерминанта са својим знаком) · [Хамилтонова механика](hamiltonian_quantum_transition.html) (ток који чува запремине) · [Лагранжева механика](lagrangian_mechanics_inertia.html) (тензор инерције) · [Мапирање сфере](mapping_sphere_s2.html) (карте са тачним површинама) · [Гаус–Боне](gauss_bonnet.html) (површине на сфери и у хиперболичкој равни) · [Атоми, молекули и Фешбах–Шур](qm_atoms_perturbation.html) (електрони који екранирају језгро)
+
+> 📚 **Извори**: Adnađević, Kadelburg, *Matematička analiza II*, Matematički fakultet, Beograd 2008 · Spivak, *Calculus on Manifolds*, 1965 · NASA, *Earth Fact Sheet* ($GM$, средњи полупречник, маса и момент инерције Земље) · NASA, *Space Station Orbit Tutorial*
+</script>
+
+</body>
+</html>
