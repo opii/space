@@ -44,6 +44,8 @@ Small statements from the site **space**, checked by Lean 4 against Mathlib, plu
 - `SpaceLean/Loops.lean` — what a closed loop measures: the parallel transport around a small parallelogram is
   `1 - ε² F(u, v) + O(ε³)`, the parallelogram of autoparallels fails to close by `ε² T(u, v) + O(ε³)`, and around a whole
   region cut into patches a vector turns by the curvature inside.
+- `SpaceLean/Epispheres.lean` — circles, horocycles, equidistant curves and their surfaces as one level of a pole: the law
+  of the tangent and the chord with its converse, and the curvature `-1 + κ²` of an episphere in every dimension.
 - `SpaceLean/Mirrors.lean` and `SpaceLean/HilbertCurve.lean` — the plane built from its reflections (the three motions,
   pencils, epicycles, for Euclid's plane and the hyperbolic plane at once), and Hilbert's curve with its best constant.
 - `SpaceLean/Intro*.lean` — Part Zero, the introductory course: one file for each of its lessons, with the definitions and

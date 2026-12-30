@@ -31,6 +31,7 @@ import SpaceLean.Fourier
 import SpaceLean.IntroAffine
 import SpaceLean.Mirrors
 import SpaceLean.Loops
+import SpaceLean.Epispheres
 
 /-!
 # Reference Points: the statements of the spine on which the physics hangs (lesson `bridges_map`, the Bridge)
@@ -54,8 +55,8 @@ plane both are in `SurfaceMetric.lean`.)
 | `mirror-observable` · A mirror is an observable with two values | `ehg_congruence_pencils_bundles` | Lean | `RP_mirror_observable` |
 | `two-mirrors` · Two mirrors make a motion | `ehg_congruence_pencils_bundles` | Lean | `RP_two_mirrors` |
 | `triangle-defect` · The defect of a triangle is its area and its angle of rotation | `ehg_hyperbolic_horosphere` | Lean, formula | `RP_triangle_defect` |
-| `epicycle-curvature` · An epicycle is a curve of constant curvature | `ehg_epicycles_epispheres` | Lean, formula | `RP_epicycle_curvature` |
-| `three-epispheres` · The three epispheres carry the three geometries of constant curvature | `ehg_epicycles_epispheres` | Lean, formula | `RP_three_epispheres` |
+| `epicycle-curvature` · An epicycle is a curve of constant curvature | `ehg_epicycles_epispheres` | Lean | `RP_epicycle_curvature` |
+| `three-epispheres` · The three epispheres carry the three geometries of constant curvature | `ehg_epicycles_epispheres` | Lean | `RP_three_epispheres` |
 | `four-maps` · Four maps, one distance | `poincare_curves` | Lean | `RP_four_maps` |
 | `determinant-one-motion` · Poincaré's observation: a matrix of determinant one is a motion | `poincare_curves` | Lean | `RP_determinant_one_motion` |
 | `conformal-curvature` · Curvature of a conformal metric | `dg_surfaces_curvature` | Lean | `RP_conformal_curvature` |
@@ -266,14 +267,83 @@ theorem RP_triangle_defect (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
 
 /-! ## `epicycle-curvature` · An epicycle is a curve of constant curvature -/
 
-/-- **Reference Point `epicycle-curvature`** (Lean, formula). In the hyperboloid model of the hyperbolic plane a
-chord of length `c > 0` of an epicycle meets the tangent at its end under the angle `β` with
-`sin β = κ tanh (c/2)`, where `κ = coth r` on a circle of radius `r`, `κ = 1` on a horocycle and
-`κ = tanh d` on an equidistant of height `d`. Here `cosh c = -⟪P, Q⟫` is the distance of the
-ends `P`, `Q` and `cos β = ⟪T, Q⟫ / sinh c` the angle of the chord with the unit tangent `T` at
-`P`. That every epicycle of the hyperbolic plane is a line or one of these three curves is
-Lučić, §17 and §32. -/
-theorem RP_epicycle_curvature :
+/-- **Reference Point `epicycle-curvature`** (Lean). The points of the hyperbolic plane are the vectors
+with `⟪x, x⟫ = -1` in a space of dimension three with a symmetric form (`Epispheres.plane`), and an
+epicycle is a level `⟪x, w⟫ = κ` of a pole `w` with `⟪w, w⟫ = 1 - κ²` (`Epispheres.On`). `P` and `Q`
+are points of the epicycle at the distance `c > 0`, `cosh c = -⟪P, Q⟫`, and `β` is the angle at `P`
+between the unit tangent `T` and the chord, which leaves `P` in the direction
+`(Q - cosh c P) / sinh c`. Then `sin β = κ tanh (c/2)`, with one number `κ` for all chords. -/
+theorem RP_epicycle_curvature {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {B : V →L[ℝ] V →L[ℝ] ℝ} (hs : ∀ X Y, B X Y = B Y X) (hd : Module.finrank ℝ V = 3)
+    {w P Q T : V} {κ c β : ℝ} (hκ : 0 ≤ κ) (hP : Epispheres.On B w κ P) (hQ : Epispheres.On B w κ Q)
+    (hT : B T T = 1) (hPT : B P T = 0) (hTw : B T w = 0) (hc : 0 < c) (hβ₀ : 0 ≤ β) (hβπ : β ≤ π)
+    (dist : -B P Q = cosh c) (angle : cos β = B T ((sinh c)⁻¹ • (Q - cosh c • P))) :
+    sin β = κ * tanh (c / 2) :=
+  Epispheres.tangent_chord hs hd hκ hP hQ hT hPT hTw hc hβ₀ hβπ dist angle
+
+/-- Companion of `epicycle-curvature`: the three values of `κ`. The circle of radius `r` and centre `C`
+has `κ = coth r`, a level of a vector on the light cone, a horocycle, `κ = 1`, the equidistant curve
+at the height `d` over the line `u⊥` has `κ = tanh d`; and every epicycle is one of these. The same
+holds for the epispheres of a space of any dimension. -/
+theorem RP_epicycle_curvature_kinds {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {B : V →L[ℝ] V →L[ℝ] ℝ} :
+    (∀ (C x : V) (r : ℝ), 0 < r → B C C = -1 → B x x = -1 →
+      (-B x C = cosh r ↔ Epispheres.On B (-(sinh r)⁻¹ • C) (cosh r / sinh r) x)) ∧
+    (∀ (w x : V) (s : ℝ), s ≠ 0 → B w w = 0 → B x x = -1 →
+      (B x w = s ↔ Epispheres.On B (s⁻¹ • w) 1 x)) ∧
+    (∀ (u x : V) (d : ℝ), B u u = 1 → B x x = -1 →
+      (B x u = sinh d ↔ Epispheres.On B ((cosh d)⁻¹ • u) (tanh d) x)) ∧
+    (∀ (w : V) (κ : ℝ), 0 ≤ κ → B w w = 1 - κ ^ 2 →
+      (κ < 1 → ∃ u d, 0 ≤ d ∧ B u u = 1 ∧ κ = tanh d ∧ w = (cosh d)⁻¹ • u) ∧
+        (κ = 1 → B w w = 0) ∧
+        (1 < κ → ∃ C r, 0 < r ∧ B C C = -1 ∧ κ = cosh r / sinh r ∧ w = -(sinh r)⁻¹ • C)) :=
+  ⟨fun _ _ _ hr hC hx => Epispheres.sphere_iff hr hC hx,
+    fun _ _ _ hs hw hx => Epispheres.horo_iff hs hw hx,
+    fun _ _ _ hu hx => Epispheres.equidistant_iff hu hx, fun _ _ hκ hw => Epispheres.kinds hκ hw⟩
+
+open Filter Topology in
+/-- Companion of `epicycle-curvature`: `κ` is the limit of `2β / c` for the angles `β` that short chords
+make with the tangent. -/
+theorem RP_epicycle_curvature_limit {κ : ℝ} {β : ℝ → ℝ}
+    (h : ∀ᶠ c in 𝓝[>] (0 : ℝ), 0 ≤ β c ∧ β c ≤ π / 2 ∧ sin (β c) = κ * tanh (c / 2)) :
+    Tendsto (fun c => 2 * β c / c) (𝓝[>] 0) (𝓝 κ) :=
+  Epispheres.curvature_limit h
+
+/-- Companion of `epicycle-curvature`: the frame of an epicycle at unit speed, with the unit normal
+`N = w + κP`, satisfies `P' = T`, `T' = P - κN`, `N' = κT`. In the hyperboloid `T' - P` is the
+covariant acceleration (`Epispheres.covariant_acceleration`), so `κ` is the geodesic curvature, the
+same at every point. -/
+theorem RP_epicycle_curvature_frame {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {B : V →L[ℝ] V →L[ℝ] ℝ} (hs : ∀ X Y, B X Y = B Y X) (hd : Module.finrank ℝ V = 3) {w : V}
+    {κ t : ℝ} {I : Set ℝ} (hI : IsOpen I) {P T T' : ℝ → V} (on : ∀ s ∈ I, Epispheres.On B w κ (P s))
+    (hP : ∀ s ∈ I, HasDerivAt P (T s) s) (unit : ∀ s ∈ I, B (T s) (T s) = 1)
+    (hT : ∀ s ∈ I, HasDerivAt T (T' s) s) (ht : t ∈ I) :
+    Epispheres.Frame B (P t) (T t) (w + κ • P t) ∧ T' t = P t - κ • (w + κ • P t) ∧
+      HasDerivAt (fun s => w + κ • P s) (κ • T t) t :=
+  Epispheres.frame_equations hs hd hI on hP unit hT ht
+
+/-- Companion of `epicycle-curvature`, the converse: a curve of class `C²` with a constant geodesic
+curvature `κ`, run at unit speed over an interval, is an arc of an epicycle of the curvature `κ`,
+because the vector `N - κP` does not change. -/
+theorem RP_epicycle_curvature_converse {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {B : V →L[ℝ] V →L[ℝ] ℝ} (hs : ∀ X Y, B X Y = B Y X) (hd : Module.finrank ℝ V = 3) {κ : ℝ}
+    {I : Set ℝ} (hI : IsOpen I) (hc : IsPreconnected I) (ne : I.Nonempty) {P T N : ℝ → V}
+    (fr : ∀ s ∈ I, Epispheres.Frame B (P s) (T s) (N s)) (hN : ContinuousOn N I)
+    (hP : ∀ s ∈ I, HasDerivAt P (T s) s) (hT : ∀ s ∈ I, HasDerivAt T (P s - κ • N s) s) :
+    ∃ w, ∀ s ∈ I, Epispheres.On B w κ (P s) :=
+  Epispheres.constant_curvature hs hd hI hc ne fr hN hP hT
+
+/-- Companion of `epicycle-curvature`, Euclid's case: on a circle of radius `R` the chord of length `c`
+meets the tangent under the angle `β` with `sin β = κ c / 2`, `κ = 1 / R`. -/
+theorem RP_epicycle_curvature_euclid {O P Q T : EuclideanSpace ℝ (Fin 2)} {R c β : ℝ} (hR : 0 < R)
+    (hP : ‖P - O‖ = R) (hQ : ‖Q - O‖ = R) (hT : ‖T‖ = 1) (hPT : inner ℝ (P - O) T = 0)
+    (hc : 0 < c) (dist : ‖Q - P‖ = c) (hβ₀ : 0 ≤ β) (hβπ : β ≤ π)
+    (angle : cos β = inner ℝ T (Q - P) / c) : sin β = 1 / R * c / 2 :=
+  Epispheres.euclid_tangent_chord hR hP hQ hT hPT hc dist hβ₀ hβπ angle
+
+/-- Companion of `epicycle-curvature`: the law on the three standard curves of the hyperboloid model, the
+circle of radius `r` about `(1, 0, 0)`, the horocycle and the equidistant of height `d`. -/
+theorem RP_epicycle_curvature_curves :
     (∀ r φ c β : ℝ, 0 < r → 0 < c → 0 ≤ β → β ≤ π →
       -HyperbolicQuantum.mink (Epicycles.circlePt r 0) (Epicycles.circlePt r φ) = cosh c →
       cos β = HyperbolicQuantum.mink (Epicycles.circleTan 0) (Epicycles.circlePt r φ) / sinh c →
@@ -290,11 +360,11 @@ theorem RP_epicycle_curvature :
     fun _ _ _ hc h0 hπ hd ha => Epicycles.horo_tangent_chord hc h0 hπ hd ha,
     fun _ _ _ _ hd0 hc h0 hπ hd ha => Epicycles.equi_tangent_chord hd0 hc h0 hπ hd ha⟩
 
-/-- The moving frames of the three epicycles turn at constant rates. In the parameter of the
+/-- Companion of `epicycle-curvature`: the moving frames of the three standard curves. In the parameter of the
 group that slides the curve (the arc length is `sinh r · φ`, `u`, `cosh d · a`) the frame
 equations are `P' = f T`, `T' = f P - f' N`, `N' = f' T` with `f = sinh r`, `1`, `cosh d`; in
 the arc length `T' = P - κ N`, `N' = κ T` with `κ = f'/f = coth r`, `1`, `tanh d`. -/
-theorem RP_epicycle_curvature_frame (r d φ u a : ℝ) :
+theorem RP_epicycle_curvature_curves_frame (r d φ u a : ℝ) :
     (HasDerivAt (fun t => Epicycles.circlePt r t) (sinh r • Epicycles.circleTan φ) φ ∧
       HasDerivAt Epicycles.circleTan
         (sinh r • Epicycles.circlePt r φ - cosh r • Epicycles.circleNor r φ) φ ∧
@@ -325,14 +395,59 @@ theorem RP_epicycle_curvature_section (w x y : Fin 3 → ℝ) :
 
 /-! ## `three-epispheres` · The three epispheres carry the three geometries of constant curvature -/
 
-/-- **Reference Point `three-epispheres`** (Lean, formula). In the hyperboloid model of hyperbolic space the
+open Riemann in
+/-- **Reference Point `three-epispheres`** (Lean). The points of hyperbolic space, of any dimension, are the
+vectors with `⟪x, x⟫ = -1` in a space with a symmetric form `B` that is not degenerate, and `f` is
+a chart of the episphere with the pole `w` and the curvature `κ` (`Epispheres.On`; `κ = coth r`, `1`,
+`tanh d` by `RP_epicycle_curvature_kinds`). The unit normal `n = w + κf` changes by `Dn = κ Df`, so
+every point is umbilic; and with its own distances, the metric `g'` that `B` gives to the chart, the
+episphere has the constant curvature `-1 + κ²`. For the three kinds this is `1/sinh² r`, `0` and
+`-1/cosh² d`. -/
+theorem RP_three_epispheres {V F : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [FiniteDimensional ℝ V] [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    {B : V →L[ℝ] V →L[ℝ] ℝ} (hs : ∀ X Y, B X Y = B Y X) (hn : ∀ X, (∀ Y, B X Y = 0) → X = 0)
+    (hdim : Module.finrank ℝ V = Module.finrank ℝ F + 2) {w : V} {κ : ℝ}
+    {g' : F → F →L[ℝ] F →L[ℝ] ℝ} {U' : Set F} {f : F → V} (hg' : IsMetric g' U')
+    (hf : IsIsometric g' U' (fun _ => B) Set.univ f) (on : ∀ z ∈ U', Epispheres.On B w κ (f z)) :
+    (∀ y ∈ U', B (w + κ • f y) (w + κ • f y) = 1 ∧ B (w + κ • f y) (f y) = 0 ∧
+      (∀ X, B (w + κ • f y) (fderiv ℝ f y X) = 0) ∧
+      ∀ X, fderiv ℝ (fun z => w + κ • f z) y X = κ • fderiv ℝ f y X) ∧
+    HasConstCurv g' U' (-1 + κ ^ 2) ∧
+    (∀ r d : ℝ, sinh r ≠ 0 →
+      -1 + (cosh r / sinh r) ^ 2 = 1 / sinh r ^ 2 ∧ -1 + (1 : ℝ) ^ 2 = 0 ∧
+        -1 + tanh d ^ 2 = -(1 / cosh d ^ 2)) :=
+  ⟨fun _ hy => Epispheres.umbilic hs hg'.isOpen (hf.smooth.differentiableOn (by norm_num)) on hy,
+    Epispheres.episphere_curvature hs hn hdim hg' hf on,
+    fun r d hr => Epicycles.gauss_epispheres r d hr⟩
+
+/-- Companion of `three-epispheres`: the section by the plane `m⊥` is an epicycle. A plane through the
+normal has `⟪w, m⟫ = 0`, and the epicycle has the same pole and the same curvature `κ`; otherwise
+the curvature is `κ / √(1 - ⟪w, m⟫²)`, as in the theorem of Meusnier. -/
+theorem RP_three_epispheres_plane_section {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {B : V →L[ℝ] V →L[ℝ] ℝ} (hs : ∀ X Y, B X Y = B Y X) {w x m : V} {κ : ℝ} (hm : B m m = 1)
+    (h : Epispheres.On B w κ x) (hx : B x m = 0) (cut : B w m ^ 2 < 1) :
+    B (w + κ • x) m = B w m ∧
+      Epispheres.On B ((√(1 - B w m ^ 2))⁻¹ • (w - B w m • m)) (κ / √(1 - B w m ^ 2)) x ∧
+      B ((√(1 - B w m ^ 2))⁻¹ • (w - B w m • m)) m = 0 :=
+  Epispheres.plane_section hs hm h hx cut
+
+/-- Companion of `three-epispheres`: a mirror of the bundle leads from a point `x` of the episphere to any
+other point `y`, and the mirrors of the bundle keep the episphere. -/
+theorem RP_three_epispheres_mirrors {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {B : V →L[ℝ] V →L[ℝ] ℝ} (hs : ∀ X Y, B X Y = B Y X) {w x : V} {κ : ℝ}
+    (hx : Epispheres.On B w κ x) :
+    (∀ u, B u u = 1 → B u w = 0 → Epispheres.On B w κ (Epispheres.mirror B u x)) ∧
+      ∀ y, Epispheres.On B w κ y → 1 < -B x y →
+        ∃ u, B u u = 1 ∧ B u w = 0 ∧ Epispheres.mirror B u x = y :=
+  ⟨fun _ hu huw => Epispheres.mirror_on hs hu huw hx,
+    fun _ hy far => Epispheres.mirror_between hs hx hy far⟩
+
+/-- Companion of `three-epispheres`, the chords. In the hyperboloid model of hyperbolic space the
 Minkowski chords of the three epispheres are: on the sphere of radius `r`, `sinh r` times the
 chords of the unit sphere of Euclidean space; on the horosphere, the chords of the Euclidean
 plane; on the equidistant surface of height `d`, `cosh d` times the chords of the hyperbolic
-plane. Gauss's equation `K = -1 + κ²` with the normal curvatures `coth r`, `1`, `tanh d` gives
-the curvatures `1/sinh² r`, `0`, `-1/cosh² d` of the same three geometries. The synthetic
-theorems are Lučić, Theorems 19.1, 19.3, 32.12 and 32.14. -/
-theorem RP_three_epispheres :
+plane. The synthetic theorems are Lučić, Theorems 19.1, 19.3, 32.12 and 32.14. -/
+theorem RP_three_epispheres_chords :
     (∀ (r : ℝ) (n n' : Fin 3 → ℝ),
       HyperbolicQuantum.mink4 (Epicycles.spherePt r n - Epicycles.spherePt r n')
           (Epicycles.spherePt r n - Epicycles.spherePt r n')
@@ -344,12 +459,8 @@ theorem RP_three_epispheres :
     (∀ (d : ℝ) (p q : Fin 3 → ℝ),
       HyperbolicQuantum.mink4 (Epicycles.equiSurfPt d p - Epicycles.equiSurfPt d q)
           (Epicycles.equiSurfPt d p - Epicycles.equiSurfPt d q)
-        = cosh d ^ 2 * HyperbolicQuantum.mink (p - q) (p - q)) ∧
-    (∀ r d : ℝ, sinh r ≠ 0 →
-      -1 + (cosh r / sinh r) ^ 2 = 1 / sinh r ^ 2 ∧ -1 + (1 : ℝ) ^ 2 = 0 ∧
-        -1 + tanh d ^ 2 = -(1 / cosh d ^ 2)) :=
-  ⟨Epicycles.sphere_chord, HyperbolicQuantum.horo_flat, Epicycles.equiSurf_chord,
-    fun r d hr => Epicycles.gauss_epispheres r d hr⟩
+        = cosh d ^ 2 * HyperbolicQuantum.mink (p - q) (p - q)) :=
+  ⟨Epicycles.sphere_chord, HyperbolicQuantum.horo_flat, Epicycles.equiSurf_chord⟩
 
 /-- The section of each episphere by a plane through a line of its bundle is the epicycle of the
 same kind and size (the model of Lučić, Theorem 19.1). -/

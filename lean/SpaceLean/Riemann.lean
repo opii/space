@@ -1057,7 +1057,7 @@ theorem gauss_equation_flat (hs : ∀ X Y, B X Y = B Y X) (hn : ∀ X, (∀ Y, B
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] in
 /-- The position of a point of the quadric is normal to the quadric, and `B(f, II) = -g'`. -/
-private theorem quadric_position (hs : ∀ X Y, B X Y = B Y X) {c : ℝ}
+theorem quadric_position (hs : ∀ X Y, B X Y = B Y X) {c : ℝ}
     (hg' : IsMetric g' U') (hf : IsIsometric g' U' (fun _ => B) univ f)
     (hq : ∀ z ∈ U', B (f z) (f z) = c) (hy : y ∈ U') :
     (∀ X, B (f y) (fderiv ℝ f y X) = 0) ∧
