@@ -144,6 +144,13 @@ WATCH = [
     ('Vector analysis: the curl, surface integrals, the formulas of Green, Gauss and Stokes with a curved rim, the Laplacian in polar coordinates', [],
      r'(VectorCalculus|/Curl|SurfaceIntegral|GreenTheorem|GreensTheorem|StokesTheorem|PolarLaplacian)',
      r'the curl|integrals over surfaces|formulas of green|laplacian in polar'),
+    ("Complex analysis: Laurent's series in a ring, the theorems of Casorati–Weierstrass and Picard, circles under the stereographic projection, "
+     'the conjugate of a harmonic function', [],
+     r'Analysis/Complex/.*(Laurent|Casorati|EssentialSing|Picard|Stereographic|HarmonicConjugate|ConjugateHarmonic)',
+     r"laurent's|casorati|picard's theorems|circles under|conjugate function|harmonic conjugate"),
+    ("Conformal maps: Riemann's mapping theorem, Rouché's theorem, the conformal bijections of the disc, Dirichlet's problem and Harnack's inequality", [33505],
+     r'Analysis/Complex/.*(RiemannMapping|Rouche|ArgumentPrinciple|Biholomorph|Conformal\w*(Disc|Equiv)|Dirichlet|Harnack|CrossRatio|Moebius)',
+     r"rouch|riemann's mapping|conformal bijections|dirichlet's problem"),
 ]
 
 
