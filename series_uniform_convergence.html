@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Series and Uniform Convergence — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="series_uniform_convergence.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🪆 Series and Uniform Convergence
+
+> 🧭 **[Analysis 1: Functions of One Variable](index.html#ch-analysis-one)** — sums without an end: when they have a value, when their order matters, and when a limit may change places with an integral or a derivative. Start at the [map of the course](intro_map.html).
+
+An infinite sum is a limit, and a limit does not keep every rule of a finite sum. After this lesson you can decide whether a series converges and how much is missing after $n$ terms. You can say what happens when its terms are put in another order, and when it may be integrated or differentiated term by term. At the end Euler's formula follows from the series of $e^z$, and ten short terms give $\pi$ to seven decimals.
+
+## 🧰 0. Math You Will Meet Here
+
+* **Convergence without a known limit**: a bounded increasing sequence converges, and so does every Cauchy sequence ([lesson](real_numbers_limits_continuity.html), §2.C).
+* **Taylor's formula** with Lagrange's remainder ([lesson](derivative_taylor_kinematics.html), §3.A).
+* **Integrals**: the theorem of Newton and Leibniz, and improper integrals ([lesson](integral_rules_techniques.html), §2.A and §4).
+* **Complex numbers**: $\lvert z\rvert$ and the polar form ([lesson](groups_rings_fields.html), §5.D).
+
+---
+
+## 🪆 1. An Infinite Sum Is a Limit
+
+### A. The Definition
+
+Let $a_0, a_1, a_2, \dots$ be real or complex numbers. The **series** $\sum a_k$ **converges** and has the **sum** $s$ if its **partial sums** $s_n$ tend to $s$ (`IntroSeries.SumsTo`):
+
+$$\sum_{k=0}^{\infty}a_k = s \quad:\Longleftrightarrow\quad s_n = a_0 + a_1 + \dots + a_{n-1} \ \longrightarrow\ s \quad (n \to \infty)$$
+
+So for every $\varepsilon > 0$ all partial sums from some place on are closer to $s$ than $\varepsilon$ (`IntroSeries.sum_definition`). If there is no such $s$, the series **diverges**. There is at most one sum (`IntroSeries.sum_unique`). The first terms change its value, but not its existence (`IntroSeries.first_terms`). Convergent series may be added, and multiplied by a number (`IntroSeries.sum_linear`). For vectors and matrices the definition is the same, with a norm in place of the absolute value.
+
+Since $a_n = s_{n+1} - s_n$, the terms of a convergent series tend to $0$ (`IntroSeries.terms_to_zero`). **Cauchy's criterion** says more: the series converges exactly when every block of terms that begins late enough has a small sum (`IntroSeries.cauchy_criterion`):
+
+$$\forall\varepsilon > 0\ \ \exists n_0\ \ \forall n \ge m \ge n_0: \qquad \lvert a_m + a_{m+1} + \dots + a_{n-1}\rvert < \varepsilon$$
+
+**The geometric series.** Multiply $1 + q + \dots + q^{n-1}$ by $1 - q$: everything cancels except $1 - q^n$. So for real and for complex $q$ (`IntroSeries.geometric_partial`, `IntroSeries.geometric_series`)
+
+$$\sum_{k=0}^{n-1}q^k = \frac{1 - q^n}{1 - q} \quad (q \neq 1), \qquad \sum_{k=0}^{\infty}q^k = \frac{1}{1 - q} \quad (\lvert q\rvert < 1)$$
+
+For $\lvert q\rvert \ge 1$ the terms do not tend to $0$, and the series diverges. With $q = \frac{1}{10}$ one finds $0.999\ldots = \frac{9}{10}\big(1 + \frac{1}{10} + \frac{1}{100} + \dots\big) = \frac{9}{10}\cdot\frac{10}{9} = 1$ (`IntroSeries.nines`).
+
+> 💡 **Intuition**: open a Russian doll, and inside stands the same doll, smaller by the factor $q$. The sum contains a copy of itself, $S = 1 + qS$, so $S = \frac{1}{1 - q}$ (`IntroSeries.doll`). This works only if the sum exists. For $q = 2$ the same line would say $1 + 2 + 4 + \dots = -1$.
+
+> 💡 **Worked example**: a ball falls from the height of $1$ m, and after every bounce it rises to $\frac34$ of the height before. Its way is $1 + 2\big(\frac34 + \frac{9}{16} + \dots\big) = 1 + 2\cdot3 = 7$ m. A fall from the height $h$ takes the time $\sqrt{2h/g}$, so the times form a geometric series too, with $q = \frac{\sqrt3}{2}$. For $g = 9.81$ m/s² they add up to (`IntroSeries.bouncing_ball`)
+>
+> $$\sqrt{\frac2g}\,\Big(1 + \frac{2q}{1 - q}\Big) = (7 + 4\sqrt3)\,\sqrt{\frac2g} = 6.29$$
+>
+> seconds. **Sanity check**: the first fall takes $0.452$ s, the first jump up and down $0.782$ s, and every jump is $0.866$ times as long as the one before. And $0.452 + \frac{0.782}{1 - 0.866} = 6.29$.
+
+### B. Positive Terms
+
+If all $a_k \ge 0$, the partial sums never decrease. So the series converges exactly when they are bounded, and the sum is their supremum (`IntroSeries.positive_terms`). One then writes $\sum a_k < \infty$. All tests compare the terms with something known.
+
+**Comparison.** Let $b_k \ge 0$. If $\lvert a_k\rvert \le C\,b_k$ from some $k$ on and $\sum b_k$ converges, then $\sum\lvert a_k\rvert$ converges (`IntroSeries.comparison`). If $a_k \ge b_k$ from some $k$ on and $\sum b_k$ diverges, then $\sum a_k$ diverges (`IntroSeries.comparison_divergent`).
+
+**Ratio and root.** Suppose that one of these limits exists:
+
+$$L = \lim_{k \to \infty}\frac{\lvert a_{k+1}\rvert}{\lvert a_k\rvert}, \qquad L = \lim_{k \to \infty}\sqrt[k]{\lvert a_k\rvert}$$
+
+For $L < 1$ the series $\sum\lvert a_k\rvert$ converges, for $L > 1$ the terms do not tend to $0$ (`IntroSeries.ratio_test`, `IntroSeries.root_test`). The proof is a **comparison with a geometric series**: for a number $q$ between $L$ and $1$ the terms are at most $C\,q^k$.
+
+**Comparison with an integral.** Let $f \ge 0$ decrease on $[1, \infty)$. Over $[k, k + 1]$ the area under $f$ lies between the columns with the heights $f(k + 1)$ and $f(k)$ (`IntroSeries.columns`). So $\sum f(k)$ converges exactly when the integral $\int_1^\infty f(x)\,dx$ does, the limit of the integrals from $1$ to $R$ (`IntroSeries.ImproperIntegral`). And two integrals enclose what is missing after $n \ge 1$ terms (`IntroSeries.integral_test`):
+
+$$\int_{n+1}^\infty f(x)\,dx \ \le\ \sum_{k=n+1}^{\infty}f(k) \ \le\ \int_n^\infty f(x)\,dx$$
+
+The integral of $x^{-p}$ from $1$ to $R$ is $\frac{R^{1-p} - 1}{1 - p}$, and $\ln R$ for $p = 1$ (`IntroSeries.power_integral`). For $p \le 0$ the terms $\frac{1}{k^p}$ do not even tend to $0$. Hence (`IntroSeries.power_sums`)
+
+$$\sum_{k=1}^{\infty}\frac{1}{k^p} < \infty \quad\Longleftrightarrow\quad p > 1$$
+
+For $p > 1$ the sum is the value $\zeta(p)$ of the zeta function ([lesson](riemann_zeta.html), §1.A). For $p = 1$ we have the **harmonic series**. It diverges, but slowly: $H_n = 1 + \frac12 + \dots + \frac1n$ lies between $\ln(n + 1)$ and $1 + \ln n$, so it needs more than $10^{42}$ terms to pass $100$ (`IntroSeries.harmonic_slow`).
+
+> ⚠️ **Common confusion**: terms that tend to $0$ are not enough, as the harmonic series shows. And the limit $L = 1$ decides nothing. The ratios tend to $1$ for $\frac1k$ and for $\frac{1}{k^2}$, but only the second series converges (`IntroSeries.ratio_undecided`).
+
+> 💡 **Worked example**: ten terms of $1 + \frac14 + \frac19 + \dots$ make $1.5498$. The area under $\frac{1}{x^2}$ from $a$ to infinity is $\frac1a$ (`IntroSeries.square_integral`). So between $\frac{1}{11}$ and $\frac{1}{10}$ is missing, and the sum lies between $1.6406$ and $1.6498$ (`IntroSeries.square_sum`). **Sanity check**: it is $\frac{\pi^2}{6} = 1.6449$; two proofs are in [lesson](fourier_series_transform.html), §1.C, and in [lesson](residues_contours.html), §3.C.
+
+### C. Alternating Signs
+
+**Theorem (Leibniz's test).** Let $a_0 \ge a_1 \ge a_2 \ge \dots$ tend to $0$. Then the series $\sum(-1)^ka_k$ converges. What is missing after $n$ terms has the sign of the next term and is not larger (`IntroSeries.alternating`):
+
+$$s = \sum_{k=0}^{\infty}(-1)^ka_k, \qquad 0 \ \le\ (-1)^n(s - s_n) \ \le\ a_n$$
+
+The partial sums jump to and fro, and no jump is longer than the one before. So two neighbours enclose all the later ones: these are **nested intervals**, and their lengths $a_n$ tend to $0$.
+
+> 💡 **Intuition**: a pendulum with friction swings to and fro, and no swing is longer than the one before. It comes to rest between any two neighbouring turning points.
+
+The terms must decrease. In $1 - \frac12 + \frac12 - \frac14 + \frac13 - \frac18 + \dots$ the signs alternate and the terms tend to $0$. But the positive terms are the harmonic series, and the negative ones add up only to $-1$. So the series diverges (`IntroSeries.alternating_hypothesis`).
+
+The example to remember is $1 - \frac12 + \frac13 - \frac14 + \dots$ Its first $2n$ terms are $H_{2n}$ minus twice the terms with even denominators, that is $H_{2n} - H_n$. These are $n$ columns. Over $[n, 2n]$ they stand under the curve $\frac1x$, over $[n + 1, 2n + 1]$ they rise above it. So their sum lies between $\ln\frac{2n + 1}{n + 1}$ and $\ln\frac{2n}{n} = \ln2$, and (`IntroSeries.ln_two`)
+
+$$1 - \frac12 + \frac13 - \dots - \frac{1}{2n} = \frac{1}{n + 1} + \frac{1}{n + 2} + \dots + \frac{1}{2n} \ \longrightarrow\ \ln2$$
+
+> 💡 **Worked example**: ten terms give $0.6456$ and eleven $0.7365$; between them lies $\ln2 = 0.6931$ (`IntroSeries.ln_two_numbers`). **Sanity check**: after ten terms $0.0475$ is missing, less than the next term $\frac{1}{11} = 0.0909$.
+
+---
+
+## 🔀 2. When the Order Matters
+
+### A. Absolute Convergence
+
+A series **converges absolutely** if $\sum\lvert a_k\rvert$ converges (`IntroSeries.AbsConv`). Then $\sum a_k$ converges too, and the triangle inequality survives (`IntroSeries.absolute_convergence`):
+
+$$\Big\lvert\sum_{k=0}^{\infty}a_k\Big\rvert \ \le\ \sum_{k=0}^{\infty}\lvert a_k\rvert$$
+
+The proof is Cauchy's criterion, since the sum of a block is at most the sum of its absolute values. The converse is false: $1 - \frac12 + \frac13 - \dots$ converges, but not absolutely (`IntroSeries.conditional_example`). Such a series is called **conditionally convergent**.
+
+An absolutely convergent series may be treated like a finite sum.
+
+**Theorem.** An absolutely convergent series has the same sum in every order (`IntroSeries.absolute_rearrangement`). Two of them may be multiplied out, with the products collected along the diagonals $k + m = n$. This is **Cauchy's product** (`IntroSeries.cauchy_product`):
+
+$$\Big(\sum_{k=0}^{\infty}a_k\Big)\Big(\sum_{m=0}^{\infty}b_m\Big) = \sum_{n=0}^{\infty}\Big(\sum_{k=0}^{n}a_k\,b_{n-k}\Big)$$
+
+*Proof of the first part.* Choose $N$ so that the absolute values after the first $N$ terms add up to less than $\varepsilon$. In a new order these $N$ terms have all appeared after some number of steps. From then on the new partial sum differs from $s_N$ by less than $\varepsilon$, and so does the old sum $s$. ∎ The product is proved in the same way, from the table of all products $a_kb_m$. Both statements hold for matrices too, if the factors keep their places.
+
+Without absolute convergence the product can diverge. Multiply $1 - \frac{1}{\sqrt2} + \frac{1}{\sqrt3} - \dots$ by itself. The $n$-th diagonal, counted from $0$, has $n + 1$ products of one sign, and by the inequality of the means ([lesson](real_numbers_limits_continuity.html), §3.A) none is smaller than $\frac{2}{n + 2}$ in absolute value. So the sum of every diagonal is at least $1$ in absolute value (`IntroSeries.cauchy_product_fails`).
+
+### B. The Same Terms, Another Sum
+
+Let $S = \ln2$ be the sum of $1 - \frac12 + \frac13 - \dots$ Write one half of this series under it, with a zero before every term, and add the columns (`IntroSeries.zeros_between`, `IntroSeries.three_rows`):
+
+$$\begin{array}{rcccccccccl} S &=& 1 &-\ \frac12 &+\ \frac13 &-\ \frac14 &+\ \frac15 &-\ \frac16 &+\ \frac17 &-\ \frac18 &+\ \dots \\[6pt] \frac12S &=& &+\ \frac12 & &-\ \frac14 & &+\ \frac16 & &-\ \frac18 &+\ \dots \\[6pt] \frac32S &=& 1 & &+\ \frac13 &-\ \frac12 &+\ \frac15 & &+\ \frac17 &-\ \frac14 &+\ \dots \end{array}$$
+
+The last row contains every term of the first row exactly once, two positive ones and then a negative one, again and again. But its sum is $\frac32S$ (`IntroSeries.rearranged`):
+
+$$1 + \frac13 - \frac12 + \frac15 + \frac17 - \frac14 + \dots = \frac32\ln2 = 1.0397\ldots$$
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="32.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">The same terms in two orders</text>
+  <path d="M 52.00 268.00 L 522.00 268.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 52.00 268.00 L 52.00 57.82" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 48.00 256.70 L 52.00 256.70" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <text x="44.0" y="260.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0.5</text>
+  <path d="M 48.00 143.70 L 52.00 143.70" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <text x="44.0" y="147.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1.0</text>
+  <path d="M 67.40 268.00 L 67.40 272.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <text x="67.4" y="284.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <path d="M 206.00 268.00 L 206.00 272.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <text x="206.0" y="284.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">10</text>
+  <path d="M 360.00 268.00 L 360.00 272.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <text x="360.0" y="284.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">20</text>
+  <path d="M 514.00 268.00 L 514.00 272.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <text x="514.0" y="284.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">30</text>
+  <text x="283.0" y="304.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">number of terms</text>
+  <path d="M 52.00 213.05 L 522.00 213.05" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <path d="M 52.00 134.72 L 522.00 134.72" fill="none" stroke="#f472b6" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <path d="M 67.40 143.70 L 82.80 256.70 L 98.20 181.37 L 113.60 237.87 L 129.00 192.67 L 144.40 230.33 L 159.80 198.05 L 175.20 226.30 L 190.60 201.19 L 206.00 223.79 L 221.40 203.24 L 236.80 222.07 L 252.20 204.69 L 267.60 220.83 L 283.00 205.77 L 298.40 219.89 L 313.80 206.60 L 329.20 219.15 L 344.60 207.26 L 360.00 218.56 L 375.40 207.80 L 390.80 218.07 L 406.20 208.24 L 421.60 217.66 L 437.00 208.62 L 452.40 217.31 L 467.80 208.94 L 483.20 217.01 L 498.60 209.22 L 514.00 216.75" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="67.40" cy="143.70" r="2.6" fill="#38bdf8"/>
+  <circle cx="82.80" cy="256.70" r="2.6" fill="#38bdf8"/>
+  <circle cx="98.20" cy="181.37" r="2.6" fill="#38bdf8"/>
+  <circle cx="113.60" cy="237.87" r="2.6" fill="#38bdf8"/>
+  <circle cx="129.00" cy="192.67" r="2.6" fill="#38bdf8"/>
+  <circle cx="144.40" cy="230.33" r="2.6" fill="#38bdf8"/>
+  <circle cx="159.80" cy="198.05" r="2.6" fill="#38bdf8"/>
+  <circle cx="175.20" cy="226.30" r="2.6" fill="#38bdf8"/>
+  <circle cx="190.60" cy="201.19" r="2.6" fill="#38bdf8"/>
+  <circle cx="206.00" cy="223.79" r="2.6" fill="#38bdf8"/>
+  <circle cx="221.40" cy="203.24" r="2.6" fill="#38bdf8"/>
+  <circle cx="236.80" cy="222.07" r="2.6" fill="#38bdf8"/>
+  <circle cx="252.20" cy="204.69" r="2.6" fill="#38bdf8"/>
+  <circle cx="267.60" cy="220.83" r="2.6" fill="#38bdf8"/>
+  <circle cx="283.00" cy="205.77" r="2.6" fill="#38bdf8"/>
+  <circle cx="298.40" cy="219.89" r="2.6" fill="#38bdf8"/>
+  <circle cx="313.80" cy="206.60" r="2.6" fill="#38bdf8"/>
+  <circle cx="329.20" cy="219.15" r="2.6" fill="#38bdf8"/>
+  <circle cx="344.60" cy="207.26" r="2.6" fill="#38bdf8"/>
+  <circle cx="360.00" cy="218.56" r="2.6" fill="#38bdf8"/>
+  <circle cx="375.40" cy="207.80" r="2.6" fill="#38bdf8"/>
+  <circle cx="390.80" cy="218.07" r="2.6" fill="#38bdf8"/>
+  <circle cx="406.20" cy="208.24" r="2.6" fill="#38bdf8"/>
+  <circle cx="421.60" cy="217.66" r="2.6" fill="#38bdf8"/>
+  <circle cx="437.00" cy="208.62" r="2.6" fill="#38bdf8"/>
+  <circle cx="452.40" cy="217.31" r="2.6" fill="#38bdf8"/>
+  <circle cx="467.80" cy="208.94" r="2.6" fill="#38bdf8"/>
+  <circle cx="483.20" cy="217.01" r="2.6" fill="#38bdf8"/>
+  <circle cx="498.60" cy="209.22" r="2.6" fill="#38bdf8"/>
+  <circle cx="514.00" cy="216.75" r="2.6" fill="#38bdf8"/>
+  <path d="M 67.40 143.70 L 82.80 68.37 L 98.20 181.37 L 113.60 136.17 L 129.00 103.88 L 144.40 160.38 L 159.80 135.27 L 175.20 114.72 L 190.60 152.39 L 206.00 135.01 L 221.40 119.94 L 236.80 148.19 L 252.20 134.90 L 267.60 123.00 L 283.00 145.60 L 298.40 134.84 L 313.80 125.01 L 329.20 143.85 L 344.60 134.81 L 360.00 126.44 L 375.40 142.58 L 390.80 134.79 L 406.20 127.50 L 421.60 141.62 L 437.00 134.77 L 452.40 128.31 L 467.80 140.87 L 483.20 134.76 L 498.60 128.97 L 514.00 140.27" fill="none" stroke="#f472b6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="67.40" cy="143.70" r="2.6" fill="#f472b6"/>
+  <circle cx="82.80" cy="68.37" r="2.6" fill="#f472b6"/>
+  <circle cx="98.20" cy="181.37" r="2.6" fill="#f472b6"/>
+  <circle cx="113.60" cy="136.17" r="2.6" fill="#f472b6"/>
+  <circle cx="129.00" cy="103.88" r="2.6" fill="#f472b6"/>
+  <circle cx="144.40" cy="160.38" r="2.6" fill="#f472b6"/>
+  <circle cx="159.80" cy="135.27" r="2.6" fill="#f472b6"/>
+  <circle cx="175.20" cy="114.72" r="2.6" fill="#f472b6"/>
+  <circle cx="190.60" cy="152.39" r="2.6" fill="#f472b6"/>
+  <circle cx="206.00" cy="135.01" r="2.6" fill="#f472b6"/>
+  <circle cx="221.40" cy="119.94" r="2.6" fill="#f472b6"/>
+  <circle cx="236.80" cy="148.19" r="2.6" fill="#f472b6"/>
+  <circle cx="252.20" cy="134.90" r="2.6" fill="#f472b6"/>
+  <circle cx="267.60" cy="123.00" r="2.6" fill="#f472b6"/>
+  <circle cx="283.00" cy="145.60" r="2.6" fill="#f472b6"/>
+  <circle cx="298.40" cy="134.84" r="2.6" fill="#f472b6"/>
+  <circle cx="313.80" cy="125.01" r="2.6" fill="#f472b6"/>
+  <circle cx="329.20" cy="143.85" r="2.6" fill="#f472b6"/>
+  <circle cx="344.60" cy="134.81" r="2.6" fill="#f472b6"/>
+  <circle cx="360.00" cy="126.44" r="2.6" fill="#f472b6"/>
+  <circle cx="375.40" cy="142.58" r="2.6" fill="#f472b6"/>
+  <circle cx="390.80" cy="134.79" r="2.6" fill="#f472b6"/>
+  <circle cx="406.20" cy="127.50" r="2.6" fill="#f472b6"/>
+  <circle cx="421.60" cy="141.62" r="2.6" fill="#f472b6"/>
+  <circle cx="437.00" cy="134.77" r="2.6" fill="#f472b6"/>
+  <circle cx="452.40" cy="128.31" r="2.6" fill="#f472b6"/>
+  <circle cx="467.80" cy="140.87" r="2.6" fill="#f472b6"/>
+  <circle cx="483.20" cy="134.76" r="2.6" fill="#f472b6"/>
+  <circle cx="498.60" cy="128.97" r="2.6" fill="#f472b6"/>
+  <circle cx="514.00" cy="140.27" r="2.6" fill="#f472b6"/>
+  <circle cx="67.40" cy="143.70" r="3.4" fill="#e2e8f0"/>
+  <text x="522.0" y="84.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">1 + 1/3 − 1/2 + 1/5 + 1/7 − 1/4 + …</text>
+  <text x="522.0" y="103.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="end">(3/2) ln 2 = 1.0397</text>
+  <text x="522.0" y="247.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">1 − 1/2 + 1/3 − 1/4 + 1/5 − 1/6 + …</text>
+  <text x="522.0" y="195.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="end">ln 2 = 0.6931</text>
+</svg>
+</div>
+
+Thirty terms make $0.6768$ in the usual order and $1.0152$ in the other (`IntroSeries.two_orders_numbers`).
+
+In general take $p$ positive terms, then $q$ negative ones, and so on (`IntroSeries.blockOrder`). After $n$ rounds the positive terms make $H_{2np} - \frac12H_{np}$ and the negative ones $-\frac12H_{nq}$. Since $H_m - \ln m$ has a limit ([lesson](logarithm_inverse_exponential.html), §1.D), the sum is (`IntroSeries.blocks`)
+
+$$\lim_{n \to \infty}\Big(H_{2np} - \frac12H_{np} - \frac12H_{nq}\Big) = \ln2 + \frac12\ln\frac pq$$
+
+> 💡 **Intuition**: the positive terms alone make $+\infty$, the negative ones alone $-\infty$. The order decides how fast each side is paid out, and the balance depends on it.
+
+### C. Riemann's Theorem
+
+**Theorem (Riemann).** Let a series of real numbers converge, but not absolutely. Then for every real number $S$ there is a permutation $\sigma$ of the places $0, 1, 2, \dots$ with (`IntroSeries.riemann_rearrangement`)
+
+$$\sum_{k=0}^{\infty}a_{\sigma(k)} = S$$
+
+*Proof, by a **greedy** order.* Put the terms $a_k \ge 0$ into one purse and the negative ones into another. Both are bottomless: the first adds up to $+\infty$, the second to $-\infty$ (`IntroSeries.two_purses`). For if one of them were finite, the other would be finite too, and the series would converge absolutely. Now pay $S$. While the sum is at most $S$, take the next term of the first purse, otherwise the next one of the second (`IntroSeries.greedy`). Neither purse can serve alone for ever, so every term gets its place. The sum crosses $S$ again and again, and between two crossings it misses $S$ by at most the term that made the last crossing. The terms tend to $0$, so the sum tends to $S$. ∎
+
+So a convergent series of real numbers keeps its sum in every order exactly when it converges absolutely (`IntroSeries.order_does_not_matter`).
+
+---
+
+## 🎞️ 3. Sequences of Functions
+
+### A. Two Kinds of Convergence
+
+Let $f_1, f_2, \dots$ and $f$ be functions on a set $D$. The $f_n$ tend to $f$ **pointwise** if the first line holds, and **uniformly** if the second does (`IntroSeries.Pointwise`, `IntroSeries.Uniform`):
+
+$$\begin{aligned} &\forall\varepsilon > 0\ \ \forall x \in D\ \ \exists n_0\ \ \forall n \ge n_0: \quad \lvert f_n(x) - f(x)\rvert < \varepsilon \\[4pt] &\forall\varepsilon > 0\ \ \exists n_0\ \ \forall x \in D\ \ \forall n \ge n_0: \quad \lvert f_n(x) - f(x)\rvert < \varepsilon \end{aligned}$$
+
+Two signs have changed places. In the first line $n_0$ may depend on the point, in the second one $n_0$ serves all points. So uniform convergence is a single limit of numbers, that of the largest error (`IntroSeries.uniform_sup`):
+
+$$\sup_{x \in D}\,\lvert f_n(x) - f(x)\rvert \ \longrightarrow\ 0$$
+
+To prove it, one looks for numbers $M_n \to 0$ with $\lvert f_n(x) - f(x)\rvert \le M_n$ for all $x \in D$ (`IntroSeries.uniform_of_bound`).
+
+> 💡 **Intuition**: lay a band around the graph of $f$ that reaches $\varepsilon$ up and $\varepsilon$ down. The convergence is uniform if from some $n$ on the whole graph of $f_n$ lies in the band, however narrow the band is.
+
+Uniform convergence implies pointwise convergence (`IntroSeries.uniform_pointwise`). The converse is false.
+
+**The powers.** For $0 \le x < 1$ the numbers $x^n$ tend to $0$, for $x = 1$ to $1$. This convergence is not uniform on $[0, 1]$. It is not even uniform on $[0, 1)$, since every $x^n$ takes the value $\frac12$ there. But on $[0, a]$ with $a < 1$ it is uniform, because the largest error is $a^n$ (`IntroSeries.powers`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="32.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">x<tspan dy="-6.3" font-size="10.8">n</tspan><tspan dy="6.3"> on [0, 1] and on [0, 0.8]</tspan></text>
+  <rect x="48.00" y="241.40" width="216.00" height="20.60" fill="#fbbf24" fill-opacity="0.22"/>
+  <path d="M 48.00 241.40 L 264.00 241.40" fill="none" stroke="#fbbf24" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 48.00 262.00 L 48.00 56.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 264.00 262.00 L 264.00 56.00" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <path d="M 48.00 262.00 L 49.35 260.71 L 50.70 259.43 L 52.05 258.14 L 53.40 256.85 L 54.75 255.56 L 56.10 254.28 L 57.45 252.99 L 58.80 251.70 L 60.15 250.41 L 61.50 249.12 L 62.85 247.84 L 64.20 246.55 L 65.55 245.26 L 66.90 243.97 L 68.25 242.69 L 69.60 241.40 L 70.95 240.11 L 72.30 238.82 L 73.65 237.54 L 75.00 236.25 L 76.35 234.96 L 77.70 233.68 L 79.05 232.39 L 80.40 231.10 L 81.75 229.81 L 83.10 228.53 L 84.45 227.24 L 85.80 225.95 L 87.15 224.66 L 88.50 223.38 L 89.85 222.09 L 91.20 220.80 L 92.55 219.51 L 93.90 218.22 L 95.25 216.94 L 96.60 215.65 L 97.95 214.36 L 99.30 213.07 L 100.65 211.79 L 102.00 210.50 L 103.35 209.21 L 104.70 207.93 L 106.05 206.64 L 107.40 205.35 L 108.75 204.06 L 110.10 202.78 L 111.45 201.49 L 112.80 200.20 L 114.15 198.91 L 115.50 197.62 L 116.85 196.34 L 118.20 195.05 L 119.55 193.76 L 120.90 192.47 L 122.25 191.19 L 123.60 189.90 L 124.95 188.61 L 126.30 187.32 L 127.65 186.04 L 129.00 184.75 L 130.35 183.46 L 131.70 182.18 L 133.05 180.89 L 134.40 179.60 L 135.75 178.31 L 137.10 177.03 L 138.45 175.74 L 139.80 174.45 L 141.15 173.16 L 142.50 171.88 L 143.85 170.59 L 145.20 169.30 L 146.55 168.01 L 147.90 166.72 L 149.25 165.44 L 150.60 164.15 L 151.95 162.86 L 153.30 161.57 L 154.65 160.29 L 156.00 159.00 L 157.35 157.71 L 158.70 156.43 L 160.05 155.14 L 161.40 153.85 L 162.75 152.56 L 164.10 151.28 L 165.45 149.99 L 166.80 148.70 L 168.15 147.41 L 169.50 146.12 L 170.85 144.84 L 172.20 143.55 L 173.55 142.26 L 174.90 140.97 L 176.25 139.69 L 177.60 138.40 L 178.95 137.11 L 180.30 135.82 L 181.65 134.54 L 183.00 133.25 L 184.35 131.96 L 185.70 130.68 L 187.05 129.39 L 188.40 128.10 L 189.75 126.81 L 191.10 125.53 L 192.45 124.24 L 193.80 122.95 L 195.15 121.66 L 196.50 120.38 L 197.85 119.09 L 199.20 117.80 L 200.55 116.51 L 201.90 115.22 L 203.25 113.94 L 204.60 112.65 L 205.95 111.36 L 207.30 110.07 L 208.65 108.79 L 210.00 107.50 L 211.35 106.21 L 212.70 104.93 L 214.05 103.64 L 215.40 102.35 L 216.75 101.06 L 218.10 99.78 L 219.45 98.49 L 220.80 97.20 L 222.15 95.91 L 223.50 94.62 L 224.85 93.34 L 226.20 92.05 L 227.55 90.76 L 228.90 89.47 L 230.25 88.19 L 231.60 86.90 L 232.95 85.61 L 234.30 84.32 L 235.65 83.04 L 237.00 81.75 L 238.35 80.46 L 239.70 79.18 L 241.05 77.89 L 242.40 76.60 L 243.75 75.31 L 245.10 74.03 L 246.45 72.74 L 247.80 71.45 L 249.15 70.16 L 250.50 68.88 L 251.85 67.59 L 253.20 66.30 L 254.55 65.01 L 255.90 63.72 L 257.25 62.44 L 258.60 61.15 L 259.95 59.86 L 261.30 58.57 L 262.65 57.29 L 264.00 56.00" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 48.00 262.00 L 49.35 261.99 L 50.70 261.97 L 52.05 261.93 L 53.40 261.87 L 54.75 261.80 L 56.10 261.71 L 57.45 261.61 L 58.80 261.49 L 60.15 261.35 L 61.50 261.20 L 62.85 261.03 L 64.20 260.84 L 65.55 260.64 L 66.90 260.42 L 68.25 260.19 L 69.60 259.94 L 70.95 259.67 L 72.30 259.39 L 73.65 259.10 L 75.00 258.78 L 76.35 258.45 L 77.70 258.11 L 79.05 257.74 L 80.40 257.37 L 81.75 256.97 L 83.10 256.56 L 84.45 256.13 L 85.80 255.69 L 87.15 255.23 L 88.50 254.76 L 89.85 254.27 L 91.20 253.76 L 92.55 253.24 L 93.90 252.70 L 95.25 252.14 L 96.60 251.57 L 97.95 250.98 L 99.30 250.38 L 100.65 249.76 L 102.00 249.12 L 103.35 248.47 L 104.70 247.81 L 106.05 247.12 L 107.40 246.42 L 108.75 245.71 L 110.10 244.97 L 111.45 244.22 L 112.80 243.46 L 114.15 242.68 L 115.50 241.88 L 116.85 241.07 L 118.20 240.24 L 119.55 239.40 L 120.90 238.54 L 122.25 237.66 L 123.60 236.77 L 124.95 235.86 L 126.30 234.93 L 127.65 233.99 L 129.00 233.03 L 130.35 232.06 L 131.70 231.07 L 133.05 230.06 L 134.40 229.04 L 135.75 228.00 L 137.10 226.95 L 138.45 225.88 L 139.80 224.79 L 141.15 223.69 L 142.50 222.57 L 143.85 221.44 L 145.20 220.28 L 146.55 219.12 L 147.90 217.94 L 149.25 216.74 L 150.60 215.52 L 151.95 214.29 L 153.30 213.04 L 154.65 211.78 L 156.00 210.50 L 157.35 209.20 L 158.70 207.89 L 160.05 206.57 L 161.40 205.22 L 162.75 203.86 L 164.10 202.49 L 165.45 201.09 L 166.80 199.69 L 168.15 198.26 L 169.50 196.82 L 170.85 195.36 L 172.20 193.89 L 173.55 192.40 L 174.90 190.90 L 176.25 189.38 L 177.60 187.84 L 178.95 186.29 L 180.30 184.72 L 181.65 183.13 L 183.00 181.53 L 184.35 179.91 L 185.70 178.28 L 187.05 176.63 L 188.40 174.96 L 189.75 173.28 L 191.10 171.59 L 192.45 169.87 L 193.80 168.14 L 195.15 166.40 L 196.50 164.63 L 197.85 162.85 L 199.20 161.06 L 200.55 159.25 L 201.90 157.42 L 203.25 155.58 L 204.60 153.72 L 205.95 151.85 L 207.30 149.96 L 208.65 148.05 L 210.00 146.12 L 211.35 144.19 L 212.70 142.23 L 214.05 140.26 L 215.40 138.27 L 216.75 136.27 L 218.10 134.25 L 219.45 132.21 L 220.80 130.16 L 222.15 128.09 L 223.50 126.01 L 224.85 123.91 L 226.20 121.79 L 227.55 119.66 L 228.90 117.51 L 230.25 115.35 L 231.60 113.17 L 232.95 110.97 L 234.30 108.76 L 235.65 106.53 L 237.00 104.28 L 238.35 102.02 L 239.70 99.74 L 241.05 97.45 L 242.40 95.14 L 243.75 92.81 L 245.10 90.47 L 246.45 88.12 L 247.80 85.74 L 249.15 83.35 L 250.50 80.95 L 251.85 78.52 L 253.20 76.09 L 254.55 73.63 L 255.90 71.16 L 257.25 68.67 L 258.60 66.17 L 259.95 63.65 L 261.30 61.12 L 262.65 58.57 L 264.00 56.00" fill="none" stroke="#e2e8f0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 48.00 262.00 L 49.35 262.00 L 50.70 262.00 L 52.05 262.00 L 53.40 262.00 L 54.75 262.00 L 56.10 262.00 L 57.45 262.00 L 58.80 262.00 L 60.15 262.00 L 61.50 262.00 L 62.85 262.00 L 64.20 262.00 L 65.55 262.00 L 66.90 262.00 L 68.25 262.00 L 69.60 262.00 L 70.95 262.00 L 72.30 262.00 L 73.65 262.00 L 75.00 261.99 L 76.35 261.99 L 77.70 261.99 L 79.05 261.99 L 80.40 261.98 L 81.75 261.98 L 83.10 261.98 L 84.45 261.97 L 85.80 261.97 L 87.15 261.96 L 88.50 261.95 L 89.85 261.94 L 91.20 261.93 L 92.55 261.92 L 93.90 261.91 L 95.25 261.90 L 96.60 261.88 L 97.95 261.86 L 99.30 261.84 L 100.65 261.82 L 102.00 261.80 L 103.35 261.77 L 104.70 261.74 L 106.05 261.71 L 107.40 261.68 L 108.75 261.64 L 110.10 261.60 L 111.45 261.55 L 112.80 261.50 L 114.15 261.45 L 115.50 261.39 L 116.85 261.32 L 118.20 261.25 L 119.55 261.18 L 120.90 261.10 L 122.25 261.01 L 123.60 260.92 L 124.95 260.82 L 126.30 260.71 L 127.65 260.60 L 129.00 260.47 L 130.35 260.34 L 131.70 260.20 L 133.05 260.05 L 134.40 259.89 L 135.75 259.72 L 137.10 259.54 L 138.45 259.35 L 139.80 259.14 L 141.15 258.93 L 142.50 258.70 L 143.85 258.46 L 145.20 258.20 L 146.55 257.93 L 147.90 257.64 L 149.25 257.34 L 150.60 257.02 L 151.95 256.68 L 153.30 256.33 L 154.65 255.95 L 156.00 255.56 L 157.35 255.15 L 158.70 254.72 L 160.05 254.26 L 161.40 253.78 L 162.75 253.28 L 164.10 252.76 L 165.45 252.21 L 166.80 251.63 L 168.15 251.03 L 169.50 250.40 L 170.85 249.74 L 172.20 249.05 L 173.55 248.33 L 174.90 247.58 L 176.25 246.80 L 177.60 245.98 L 178.95 245.13 L 180.30 244.24 L 181.65 243.32 L 183.00 242.35 L 184.35 241.35 L 185.70 240.31 L 187.05 239.23 L 188.40 238.10 L 189.75 236.93 L 191.10 235.71 L 192.45 234.45 L 193.80 233.13 L 195.15 231.77 L 196.50 230.36 L 197.85 228.90 L 199.20 227.38 L 200.55 225.80 L 201.90 224.17 L 203.25 222.49 L 204.60 220.74 L 205.95 218.93 L 207.30 217.06 L 208.65 215.12 L 210.00 213.12 L 211.35 211.04 L 212.70 208.90 L 214.05 206.69 L 215.40 204.41 L 216.75 202.05 L 218.10 199.61 L 219.45 197.09 L 220.80 194.50 L 222.15 191.82 L 223.50 189.06 L 224.85 186.21 L 226.20 183.27 L 227.55 180.24 L 228.90 177.12 L 230.25 173.91 L 231.60 170.60 L 232.95 167.19 L 234.30 163.68 L 235.65 160.06 L 237.00 156.34 L 238.35 152.51 L 239.70 148.57 L 241.05 144.52 L 242.40 140.36 L 243.75 136.08 L 245.10 131.67 L 246.45 127.15 L 247.80 122.50 L 249.15 117.72 L 250.50 112.82 L 251.85 107.78 L 253.20 102.60 L 254.55 97.29 L 255.90 91.83 L 257.25 86.24 L 258.60 80.49 L 259.95 74.60 L 261.30 68.56 L 262.65 62.36 L 264.00 56.00" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 48.00 262.00 L 49.35 262.00 L 50.70 262.00 L 52.05 262.00 L 53.40 262.00 L 54.75 262.00 L 56.10 262.00 L 57.45 262.00 L 58.80 262.00 L 60.15 262.00 L 61.50 262.00 L 62.85 262.00 L 64.20 262.00 L 65.55 262.00 L 66.90 262.00 L 68.25 262.00 L 69.60 262.00 L 70.95 262.00 L 72.30 262.00 L 73.65 262.00 L 75.00 262.00 L 76.35 262.00 L 77.70 262.00 L 79.05 262.00 L 80.40 262.00 L 81.75 262.00 L 83.10 262.00 L 84.45 262.00 L 85.80 262.00 L 87.15 262.00 L 88.50 262.00 L 89.85 262.00 L 91.20 262.00 L 92.55 262.00 L 93.90 262.00 L 95.25 262.00 L 96.60 262.00 L 97.95 262.00 L 99.30 262.00 L 100.65 262.00 L 102.00 262.00 L 103.35 262.00 L 104.70 262.00 L 106.05 262.00 L 107.40 262.00 L 108.75 262.00 L 110.10 262.00 L 111.45 262.00 L 112.80 262.00 L 114.15 262.00 L 115.50 262.00 L 116.85 262.00 L 118.20 262.00 L 119.55 262.00 L 120.90 262.00 L 122.25 262.00 L 123.60 262.00 L 124.95 262.00 L 126.30 262.00 L 127.65 262.00 L 129.00 262.00 L 130.35 261.99 L 131.70 261.99 L 133.05 261.99 L 134.40 261.99 L 135.75 261.99 L 137.10 261.99 L 138.45 261.99 L 139.80 261.98 L 141.15 261.98 L 142.50 261.98 L 143.85 261.97 L 145.20 261.97 L 146.55 261.96 L 147.90 261.96 L 149.25 261.95 L 150.60 261.94 L 151.95 261.93 L 153.30 261.92 L 154.65 261.91 L 156.00 261.90 L 157.35 261.88 L 158.70 261.87 L 160.05 261.85 L 161.40 261.83 L 162.75 261.80 L 164.10 261.78 L 165.45 261.75 L 166.80 261.71 L 168.15 261.68 L 169.50 261.63 L 170.85 261.59 L 172.20 261.53 L 173.55 261.47 L 174.90 261.41 L 176.25 261.33 L 177.60 261.25 L 178.95 261.16 L 180.30 261.06 L 181.65 260.95 L 183.00 260.83 L 184.35 260.69 L 185.70 260.54 L 187.05 260.38 L 188.40 260.20 L 189.75 260.00 L 191.10 259.78 L 192.45 259.54 L 193.80 259.27 L 195.15 258.98 L 196.50 258.66 L 197.85 258.31 L 199.20 257.93 L 200.55 257.51 L 201.90 257.05 L 203.25 256.55 L 204.60 256.01 L 205.95 255.41 L 207.30 254.77 L 208.65 254.06 L 210.00 253.30 L 211.35 252.47 L 212.70 251.56 L 214.05 250.58 L 215.40 249.52 L 216.75 248.37 L 218.10 247.12 L 219.45 245.77 L 220.80 244.30 L 222.15 242.72 L 223.50 241.01 L 224.85 239.17 L 226.20 237.18 L 227.55 235.03 L 228.90 232.71 L 230.25 230.22 L 231.60 227.53 L 232.95 224.63 L 234.30 221.52 L 235.65 218.18 L 237.00 214.58 L 238.35 210.72 L 239.70 206.57 L 241.05 202.13 L 242.40 197.36 L 243.75 192.24 L 245.10 186.76 L 246.45 180.90 L 247.80 174.62 L 249.15 167.90 L 250.50 160.71 L 251.85 153.03 L 253.20 144.83 L 254.55 136.06 L 255.90 126.71 L 257.25 116.72 L 258.60 106.07 L 259.95 94.72 L 261.30 82.62 L 262.65 69.73 L 264.00 56.00" fill="none" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 48.00 262.00 L 49.35 262.00 L 50.70 262.00 L 52.05 262.00 L 53.40 262.00 L 54.75 262.00 L 56.10 262.00 L 57.45 262.00 L 58.80 262.00 L 60.15 262.00 L 61.50 262.00 L 62.85 262.00 L 64.20 262.00 L 65.55 262.00 L 66.90 262.00 L 68.25 262.00 L 69.60 262.00 L 70.95 262.00 L 72.30 262.00 L 73.65 262.00 L 75.00 262.00 L 76.35 262.00 L 77.70 262.00 L 79.05 262.00 L 80.40 262.00 L 81.75 262.00 L 83.10 262.00 L 84.45 262.00 L 85.80 262.00 L 87.15 262.00 L 88.50 262.00 L 89.85 262.00 L 91.20 262.00 L 92.55 262.00 L 93.90 262.00 L 95.25 262.00 L 96.60 262.00 L 97.95 262.00 L 99.30 262.00 L 100.65 262.00 L 102.00 262.00 L 103.35 262.00 L 104.70 262.00 L 106.05 262.00 L 107.40 262.00 L 108.75 262.00 L 110.10 262.00 L 111.45 262.00 L 112.80 262.00 L 114.15 262.00 L 115.50 262.00 L 116.85 262.00 L 118.20 262.00 L 119.55 262.00 L 120.90 262.00 L 122.25 262.00 L 123.60 262.00 L 124.95 262.00 L 126.30 262.00 L 127.65 262.00 L 129.00 262.00 L 130.35 262.00 L 131.70 262.00 L 133.05 262.00 L 134.40 262.00 L 135.75 262.00 L 137.10 262.00 L 138.45 262.00 L 139.80 262.00 L 141.15 262.00 L 142.50 262.00 L 143.85 262.00 L 145.20 262.00 L 146.55 262.00 L 147.90 262.00 L 149.25 262.00 L 150.60 262.00 L 151.95 262.00 L 153.30 262.00 L 154.65 262.00 L 156.00 262.00 L 157.35 262.00 L 158.70 262.00 L 160.05 262.00 L 161.40 262.00 L 162.75 262.00 L 164.10 262.00 L 165.45 262.00 L 166.80 262.00 L 168.15 262.00 L 169.50 262.00 L 170.85 262.00 L 172.20 262.00 L 173.55 262.00 L 174.90 262.00 L 176.25 262.00 L 177.60 262.00 L 178.95 262.00 L 180.30 262.00 L 181.65 262.00 L 183.00 262.00 L 184.35 262.00 L 185.70 262.00 L 187.05 262.00 L 188.40 262.00 L 189.75 262.00 L 191.10 262.00 L 192.45 262.00 L 193.80 262.00 L 195.15 262.00 L 196.50 262.00 L 197.85 262.00 L 199.20 262.00 L 200.55 261.99 L 201.90 261.99 L 203.25 261.99 L 204.60 261.99 L 205.95 261.98 L 207.30 261.98 L 208.65 261.97 L 210.00 261.96 L 211.35 261.95 L 212.70 261.94 L 214.05 261.92 L 215.40 261.90 L 216.75 261.87 L 218.10 261.84 L 219.45 261.80 L 220.80 261.74 L 222.15 261.68 L 223.50 261.59 L 224.85 261.49 L 226.20 261.36 L 227.55 261.19 L 228.90 260.99 L 230.25 260.74 L 231.60 260.43 L 232.95 260.04 L 234.30 259.56 L 235.65 258.98 L 237.00 258.25 L 238.35 257.36 L 239.70 256.26 L 241.05 254.91 L 242.40 253.27 L 243.75 251.25 L 245.10 248.79 L 246.45 245.79 L 247.80 242.13 L 249.15 237.69 L 250.50 232.28 L 251.85 225.73 L 253.20 217.78 L 254.55 208.17 L 255.90 196.55 L 257.25 182.53 L 258.60 165.62 L 259.95 145.25 L 261.30 120.75 L 262.65 91.32 L 264.00 56.00" fill="none" stroke="#a855f7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 48.00 262.00 L 260.00 262.00" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="264.00" cy="262.00" r="3.60" fill="#050811" stroke="#fbbf24" stroke-width="1.8"/>
+  <circle cx="264.00" cy="56.00" r="4.0" fill="#fbbf24"/>
+  <text x="48.0" y="279.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0</text>
+  <text x="264.0" y="279.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <text x="41.0" y="245.4" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0.1</text>
+  <text x="41.0" y="60.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1</text>
+  <text x="156.0" y="302.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5" text-anchor="middle">every curve leaves the band</text>
+  <text x="146.0" y="159.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">n = 1</text>
+  <text x="124.9" y="233.7" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">2</text>
+  <text x="189.7" y="233.7" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">5</text>
+  <text x="224.4" y="233.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">11</text>
+  <text x="245.9" y="233.7" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">30</text>
+  <rect x="322.00" y="241.40" width="172.80" height="20.60" fill="#fbbf24" fill-opacity="0.22"/>
+  <path d="M 322.00 241.40 L 494.80 241.40" fill="none" stroke="#fbbf24" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 322.00 262.00 L 322.00 56.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 494.80 262.00 L 494.80 56.00" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <path d="M 322.00 262.00 L 323.08 260.97 L 324.16 259.94 L 325.24 258.91 L 326.32 257.88 L 327.40 256.85 L 328.48 255.82 L 329.56 254.79 L 330.64 253.76 L 331.72 252.73 L 332.80 251.70 L 333.88 250.67 L 334.96 249.64 L 336.04 248.61 L 337.12 247.58 L 338.20 246.55 L 339.28 245.52 L 340.36 244.49 L 341.44 243.46 L 342.52 242.43 L 343.60 241.40 L 344.68 240.37 L 345.76 239.34 L 346.84 238.31 L 347.92 237.28 L 349.00 236.25 L 350.08 235.22 L 351.16 234.19 L 352.24 233.16 L 353.32 232.13 L 354.40 231.10 L 355.48 230.07 L 356.56 229.04 L 357.64 228.01 L 358.72 226.98 L 359.80 225.95 L 360.88 224.92 L 361.96 223.89 L 363.04 222.86 L 364.12 221.83 L 365.20 220.80 L 366.28 219.77 L 367.36 218.74 L 368.44 217.71 L 369.52 216.68 L 370.60 215.65 L 371.68 214.62 L 372.76 213.59 L 373.84 212.56 L 374.92 211.53 L 376.00 210.50 L 377.08 209.47 L 378.16 208.44 L 379.24 207.41 L 380.32 206.38 L 381.40 205.35 L 382.48 204.32 L 383.56 203.29 L 384.64 202.26 L 385.72 201.23 L 386.80 200.20 L 387.88 199.17 L 388.96 198.14 L 390.04 197.11 L 391.12 196.08 L 392.20 195.05 L 393.28 194.02 L 394.36 192.99 L 395.44 191.96 L 396.52 190.93 L 397.60 189.90 L 398.68 188.87 L 399.76 187.84 L 400.84 186.81 L 401.92 185.78 L 403.00 184.75 L 404.08 183.72 L 405.16 182.69 L 406.24 181.66 L 407.32 180.63 L 408.40 179.60 L 409.48 178.57 L 410.56 177.54 L 411.64 176.51 L 412.72 175.48 L 413.80 174.45 L 414.88 173.42 L 415.96 172.39 L 417.04 171.36 L 418.12 170.33 L 419.20 169.30 L 420.28 168.27 L 421.36 167.24 L 422.44 166.21 L 423.52 165.18 L 424.60 164.15 L 425.68 163.12 L 426.76 162.09 L 427.84 161.06 L 428.92 160.03 L 430.00 159.00 L 431.08 157.97 L 432.16 156.94 L 433.24 155.91 L 434.32 154.88 L 435.40 153.85 L 436.48 152.82 L 437.56 151.79 L 438.64 150.76 L 439.72 149.73 L 440.80 148.70 L 441.88 147.67 L 442.96 146.64 L 444.04 145.61 L 445.12 144.58 L 446.20 143.55 L 447.28 142.52 L 448.36 141.49 L 449.44 140.46 L 450.52 139.43 L 451.60 138.40 L 452.68 137.37 L 453.76 136.34 L 454.84 135.31 L 455.92 134.28 L 457.00 133.25 L 458.08 132.22 L 459.16 131.19 L 460.24 130.16 L 461.32 129.13 L 462.40 128.10 L 463.48 127.07 L 464.56 126.04 L 465.64 125.01 L 466.72 123.98 L 467.80 122.95 L 468.88 121.92 L 469.96 120.89 L 471.04 119.86 L 472.12 118.83 L 473.20 117.80 L 474.28 116.77 L 475.36 115.74 L 476.44 114.71 L 477.52 113.68 L 478.60 112.65 L 479.68 111.62 L 480.76 110.59 L 481.84 109.56 L 482.92 108.53 L 484.00 107.50 L 485.08 106.47 L 486.16 105.44 L 487.24 104.41 L 488.32 103.38 L 489.40 102.35 L 490.48 101.32 L 491.56 100.29 L 492.64 99.26 L 493.72 98.23 L 494.80 97.20" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 322.00 262.00 L 323.08 261.99 L 324.16 261.98 L 325.24 261.95 L 326.32 261.92 L 327.40 261.87 L 328.48 261.81 L 329.56 261.75 L 330.64 261.67 L 331.72 261.58 L 332.80 261.49 L 333.88 261.38 L 334.96 261.26 L 336.04 261.13 L 337.12 260.99 L 338.20 260.84 L 339.28 260.68 L 340.36 260.51 L 341.44 260.33 L 342.52 260.14 L 343.60 259.94 L 344.68 259.73 L 345.76 259.51 L 346.84 259.28 L 347.92 259.03 L 349.00 258.78 L 350.08 258.52 L 351.16 258.25 L 352.24 257.96 L 353.32 257.67 L 354.40 257.37 L 355.48 257.05 L 356.56 256.73 L 357.64 256.39 L 358.72 256.05 L 359.80 255.69 L 360.88 255.33 L 361.96 254.95 L 363.04 254.56 L 364.12 254.17 L 365.20 253.76 L 366.28 253.34 L 367.36 252.92 L 368.44 252.48 L 369.52 252.03 L 370.60 251.57 L 371.68 251.10 L 372.76 250.62 L 373.84 250.13 L 374.92 249.63 L 376.00 249.12 L 377.08 248.60 L 378.16 248.07 L 379.24 247.53 L 380.32 246.98 L 381.40 246.42 L 382.48 245.85 L 383.56 245.27 L 384.64 244.68 L 385.72 244.07 L 386.80 243.46 L 387.88 242.84 L 388.96 242.20 L 390.04 241.56 L 391.12 240.91 L 392.20 240.24 L 393.28 239.57 L 394.36 238.88 L 395.44 238.19 L 396.52 237.48 L 397.60 236.77 L 398.68 236.04 L 399.76 235.30 L 400.84 234.56 L 401.92 233.80 L 403.00 233.03 L 404.08 232.25 L 405.16 231.47 L 406.24 230.67 L 407.32 229.86 L 408.40 229.04 L 409.48 228.21 L 410.56 227.37 L 411.64 226.52 L 412.72 225.66 L 413.80 224.79 L 414.88 223.91 L 415.96 223.02 L 417.04 222.12 L 418.12 221.21 L 419.20 220.28 L 420.28 219.35 L 421.36 218.41 L 422.44 217.46 L 423.52 216.49 L 424.60 215.52 L 425.68 214.54 L 426.76 213.54 L 427.84 212.54 L 428.92 211.52 L 430.00 210.50 L 431.08 209.46 L 432.16 208.42 L 433.24 207.36 L 434.32 206.30 L 435.40 205.22 L 436.48 204.13 L 437.56 203.04 L 438.64 201.93 L 439.72 200.81 L 440.80 199.69 L 441.88 198.55 L 442.96 197.40 L 444.04 196.24 L 445.12 195.07 L 446.20 193.89 L 447.28 192.70 L 448.36 191.50 L 449.44 190.29 L 450.52 189.07 L 451.60 187.84 L 452.68 186.60 L 453.76 185.35 L 454.84 184.09 L 455.92 182.81 L 457.00 181.53 L 458.08 180.24 L 459.16 178.94 L 460.24 177.62 L 461.32 176.30 L 462.40 174.96 L 463.48 173.62 L 464.56 172.27 L 465.64 170.90 L 466.72 169.53 L 467.80 168.14 L 468.88 166.75 L 469.96 165.34 L 471.04 163.92 L 472.12 162.50 L 473.20 161.06 L 474.28 159.61 L 475.36 158.16 L 476.44 156.69 L 477.52 155.21 L 478.60 153.72 L 479.68 152.22 L 480.76 150.71 L 481.84 149.19 L 482.92 147.66 L 484.00 146.12 L 485.08 144.57 L 486.16 143.01 L 487.24 141.44 L 488.32 139.86 L 489.40 138.27 L 490.48 136.67 L 491.56 135.06 L 492.64 133.44 L 493.72 131.80 L 494.80 130.16" fill="none" stroke="#e2e8f0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 322.00 262.00 L 323.08 262.00 L 324.16 262.00 L 325.24 262.00 L 326.32 262.00 L 327.40 262.00 L 328.48 262.00 L 329.56 262.00 L 330.64 262.00 L 331.72 262.00 L 332.80 262.00 L 333.88 262.00 L 334.96 262.00 L 336.04 262.00 L 337.12 262.00 L 338.20 262.00 L 339.28 262.00 L 340.36 262.00 L 341.44 262.00 L 342.52 262.00 L 343.60 262.00 L 344.68 262.00 L 345.76 262.00 L 346.84 262.00 L 347.92 261.99 L 349.00 261.99 L 350.08 261.99 L 351.16 261.99 L 352.24 261.99 L 353.32 261.99 L 354.40 261.98 L 355.48 261.98 L 356.56 261.98 L 357.64 261.97 L 358.72 261.97 L 359.80 261.97 L 360.88 261.96 L 361.96 261.96 L 363.04 261.95 L 364.12 261.94 L 365.20 261.93 L 366.28 261.93 L 367.36 261.92 L 368.44 261.91 L 369.52 261.89 L 370.60 261.88 L 371.68 261.87 L 372.76 261.85 L 373.84 261.84 L 374.92 261.82 L 376.00 261.80 L 377.08 261.78 L 378.16 261.76 L 379.24 261.73 L 380.32 261.70 L 381.40 261.68 L 382.48 261.65 L 383.56 261.61 L 384.64 261.58 L 385.72 261.54 L 386.80 261.50 L 387.88 261.46 L 388.96 261.41 L 390.04 261.36 L 391.12 261.31 L 392.20 261.25 L 393.28 261.19 L 394.36 261.13 L 395.44 261.06 L 396.52 260.99 L 397.60 260.92 L 398.68 260.84 L 399.76 260.75 L 400.84 260.67 L 401.92 260.57 L 403.00 260.47 L 404.08 260.37 L 405.16 260.26 L 406.24 260.14 L 407.32 260.02 L 408.40 259.89 L 409.48 259.76 L 410.56 259.61 L 411.64 259.46 L 412.72 259.31 L 413.80 259.14 L 414.88 258.97 L 415.96 258.79 L 417.04 258.60 L 418.12 258.41 L 419.20 258.20 L 420.28 257.98 L 421.36 257.76 L 422.44 257.52 L 423.52 257.28 L 424.60 257.02 L 425.68 256.75 L 426.76 256.47 L 427.84 256.18 L 428.92 255.88 L 430.00 255.56 L 431.08 255.23 L 432.16 254.89 L 433.24 254.54 L 434.32 254.17 L 435.40 253.78 L 436.48 253.39 L 437.56 252.97 L 438.64 252.54 L 439.72 252.10 L 440.80 251.63 L 441.88 251.15 L 442.96 250.65 L 444.04 250.14 L 445.12 249.61 L 446.20 249.05 L 447.28 248.48 L 448.36 247.89 L 449.44 247.27 L 450.52 246.64 L 451.60 245.98 L 452.68 245.30 L 453.76 244.60 L 454.84 243.88 L 455.92 243.13 L 457.00 242.35 L 458.08 241.56 L 459.16 240.73 L 460.24 239.88 L 461.32 239.00 L 462.40 238.10 L 463.48 237.16 L 464.56 236.20 L 465.64 235.21 L 466.72 234.19 L 467.80 233.13 L 468.88 232.05 L 469.96 230.93 L 471.04 229.78 L 472.12 228.60 L 473.20 227.38 L 474.28 226.12 L 475.36 224.83 L 476.44 223.51 L 477.52 222.14 L 478.60 220.74 L 479.68 219.29 L 480.76 217.81 L 481.84 216.29 L 482.92 214.72 L 484.00 213.12 L 485.08 211.46 L 486.16 209.77 L 487.24 208.03 L 488.32 206.24 L 489.40 204.41 L 490.48 202.52 L 491.56 200.59 L 492.64 198.61 L 493.72 196.58 L 494.80 194.50" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 322.00 262.00 L 323.08 262.00 L 324.16 262.00 L 325.24 262.00 L 326.32 262.00 L 327.40 262.00 L 328.48 262.00 L 329.56 262.00 L 330.64 262.00 L 331.72 262.00 L 332.80 262.00 L 333.88 262.00 L 334.96 262.00 L 336.04 262.00 L 337.12 262.00 L 338.20 262.00 L 339.28 262.00 L 340.36 262.00 L 341.44 262.00 L 342.52 262.00 L 343.60 262.00 L 344.68 262.00 L 345.76 262.00 L 346.84 262.00 L 347.92 262.00 L 349.00 262.00 L 350.08 262.00 L 351.16 262.00 L 352.24 262.00 L 353.32 262.00 L 354.40 262.00 L 355.48 262.00 L 356.56 262.00 L 357.64 262.00 L 358.72 262.00 L 359.80 262.00 L 360.88 262.00 L 361.96 262.00 L 363.04 262.00 L 364.12 262.00 L 365.20 262.00 L 366.28 262.00 L 367.36 262.00 L 368.44 262.00 L 369.52 262.00 L 370.60 262.00 L 371.68 262.00 L 372.76 262.00 L 373.84 262.00 L 374.92 262.00 L 376.00 262.00 L 377.08 262.00 L 378.16 262.00 L 379.24 262.00 L 380.32 262.00 L 381.40 262.00 L 382.48 262.00 L 383.56 262.00 L 384.64 262.00 L 385.72 262.00 L 386.80 262.00 L 387.88 262.00 L 388.96 262.00 L 390.04 262.00 L 391.12 262.00 L 392.20 262.00 L 393.28 262.00 L 394.36 262.00 L 395.44 262.00 L 396.52 262.00 L 397.60 262.00 L 398.68 262.00 L 399.76 262.00 L 400.84 262.00 L 401.92 262.00 L 403.00 262.00 L 404.08 262.00 L 405.16 261.99 L 406.24 261.99 L 407.32 261.99 L 408.40 261.99 L 409.48 261.99 L 410.56 261.99 L 411.64 261.99 L 412.72 261.99 L 413.80 261.98 L 414.88 261.98 L 415.96 261.98 L 417.04 261.98 L 418.12 261.97 L 419.20 261.97 L 420.28 261.96 L 421.36 261.96 L 422.44 261.95 L 423.52 261.95 L 424.60 261.94 L 425.68 261.94 L 426.76 261.93 L 427.84 261.92 L 428.92 261.91 L 430.00 261.90 L 431.08 261.89 L 432.16 261.87 L 433.24 261.86 L 434.32 261.85 L 435.40 261.83 L 436.48 261.81 L 437.56 261.79 L 438.64 261.77 L 439.72 261.74 L 440.80 261.71 L 441.88 261.68 L 442.96 261.65 L 444.04 261.61 L 445.12 261.57 L 446.20 261.53 L 447.28 261.49 L 448.36 261.43 L 449.44 261.38 L 450.52 261.32 L 451.60 261.25 L 452.68 261.18 L 453.76 261.10 L 454.84 261.02 L 455.92 260.93 L 457.00 260.83 L 458.08 260.72 L 459.16 260.61 L 460.24 260.48 L 461.32 260.34 L 462.40 260.20 L 463.48 260.04 L 464.56 259.87 L 465.64 259.68 L 466.72 259.48 L 467.80 259.27 L 468.88 259.04 L 469.96 258.79 L 471.04 258.52 L 472.12 258.24 L 473.20 257.93 L 474.28 257.59 L 475.36 257.24 L 476.44 256.86 L 477.52 256.45 L 478.60 256.01 L 479.68 255.54 L 480.76 255.03 L 481.84 254.49 L 482.92 253.92 L 484.00 253.30 L 485.08 252.64 L 486.16 251.93 L 487.24 251.18 L 488.32 250.38 L 489.40 249.52 L 490.48 248.61 L 491.56 247.63 L 492.64 246.59 L 493.72 245.48 L 494.80 244.30" fill="none" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 322.00 262.00 L 323.08 262.00 L 324.16 262.00 L 325.24 262.00 L 326.32 262.00 L 327.40 262.00 L 328.48 262.00 L 329.56 262.00 L 330.64 262.00 L 331.72 262.00 L 332.80 262.00 L 333.88 262.00 L 334.96 262.00 L 336.04 262.00 L 337.12 262.00 L 338.20 262.00 L 339.28 262.00 L 340.36 262.00 L 341.44 262.00 L 342.52 262.00 L 343.60 262.00 L 344.68 262.00 L 345.76 262.00 L 346.84 262.00 L 347.92 262.00 L 349.00 262.00 L 350.08 262.00 L 351.16 262.00 L 352.24 262.00 L 353.32 262.00 L 354.40 262.00 L 355.48 262.00 L 356.56 262.00 L 357.64 262.00 L 358.72 262.00 L 359.80 262.00 L 360.88 262.00 L 361.96 262.00 L 363.04 262.00 L 364.12 262.00 L 365.20 262.00 L 366.28 262.00 L 367.36 262.00 L 368.44 262.00 L 369.52 262.00 L 370.60 262.00 L 371.68 262.00 L 372.76 262.00 L 373.84 262.00 L 374.92 262.00 L 376.00 262.00 L 377.08 262.00 L 378.16 262.00 L 379.24 262.00 L 380.32 262.00 L 381.40 262.00 L 382.48 262.00 L 383.56 262.00 L 384.64 262.00 L 385.72 262.00 L 386.80 262.00 L 387.88 262.00 L 388.96 262.00 L 390.04 262.00 L 391.12 262.00 L 392.20 262.00 L 393.28 262.00 L 394.36 262.00 L 395.44 262.00 L 396.52 262.00 L 397.60 262.00 L 398.68 262.00 L 399.76 262.00 L 400.84 262.00 L 401.92 262.00 L 403.00 262.00 L 404.08 262.00 L 405.16 262.00 L 406.24 262.00 L 407.32 262.00 L 408.40 262.00 L 409.48 262.00 L 410.56 262.00 L 411.64 262.00 L 412.72 262.00 L 413.80 262.00 L 414.88 262.00 L 415.96 262.00 L 417.04 262.00 L 418.12 262.00 L 419.20 262.00 L 420.28 262.00 L 421.36 262.00 L 422.44 262.00 L 423.52 262.00 L 424.60 262.00 L 425.68 262.00 L 426.76 262.00 L 427.84 262.00 L 428.92 262.00 L 430.00 262.00 L 431.08 262.00 L 432.16 262.00 L 433.24 262.00 L 434.32 262.00 L 435.40 262.00 L 436.48 262.00 L 437.56 262.00 L 438.64 262.00 L 439.72 262.00 L 440.80 262.00 L 441.88 262.00 L 442.96 262.00 L 444.04 262.00 L 445.12 262.00 L 446.20 262.00 L 447.28 262.00 L 448.36 262.00 L 449.44 262.00 L 450.52 262.00 L 451.60 262.00 L 452.68 262.00 L 453.76 262.00 L 454.84 262.00 L 455.92 262.00 L 457.00 262.00 L 458.08 262.00 L 459.16 262.00 L 460.24 262.00 L 461.32 262.00 L 462.40 262.00 L 463.48 262.00 L 464.56 262.00 L 465.64 262.00 L 466.72 262.00 L 467.80 262.00 L 468.88 262.00 L 469.96 262.00 L 471.04 262.00 L 472.12 262.00 L 473.20 262.00 L 474.28 261.99 L 475.36 261.99 L 476.44 261.99 L 477.52 261.99 L 478.60 261.99 L 479.68 261.98 L 480.76 261.98 L 481.84 261.98 L 482.92 261.97 L 484.00 261.96 L 485.08 261.96 L 486.16 261.95 L 487.24 261.93 L 488.32 261.92 L 489.40 261.90 L 490.48 261.88 L 491.56 261.86 L 492.64 261.83 L 493.72 261.79 L 494.80 261.74" fill="none" stroke="#a855f7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 322.00 262.00 L 494.80 262.00" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="322.0" y="279.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0</text>
+  <text x="494.8" y="279.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0.8</text>
+  <text x="315.0" y="245.4" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0.1</text>
+  <text x="315.0" y="60.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1</text>
+  <text x="408.4" y="302.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5" text-anchor="middle">from n = 11 on: inside the band</text>
+  <text x="420.0" y="159.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">n = 1</text>
+  <text x="398.9" y="233.7" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">2</text>
+  <text x="463.7" y="233.7" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">5</text>
+  <text x="501.8" y="248.3" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">11</text>
+  <text x="501.8" y="265.7" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">30</text>
+</svg>
+</div>
+
+The gold line is the limit; at $x = 1$ it jumps to $1$. The band reaches up to $\varepsilon = 0.1$. On the left every curve leaves it. On the right the curves lie in it from $n = 11$ on, since $0.8^{11} = 0.086$.
+
+> 💡 **Worked example**: how long must we wait until $x^n < 0.1$? At $x = 0.8$, $0.9$, $0.99$, $0.999$ until $n = 11$, $22$, $230$, $2302$ (`IntroSeries.powers_waiting`). No $n_0$ serves all $x < 1$. **Sanity check**: the condition is $n > \frac{\ln10}{-\ln x}$, near $x = 1$ about $\frac{2.3}{1 - x}$.
+
+### B. What a Uniform Limit Keeps
+
+**Theorem.** Let $f_n \to f$ uniformly on $[a, b]$, and let all $f_n$ be continuous. Then $f$ is continuous (`IntroSeries.limit_continuous`), and (`IntroSeries.limit_integral`)
+
+$$\lim_{n \to \infty}\int_a^bf_n(x)\,dx = \int_a^bf(x)\,dx$$
+
+If the $f_n$ have continuous derivatives with $f_n' \to g$ uniformly on $[a, b]$, and if the numbers $f_n(c)$ converge for one $c \in [a, b]$, then the $f_n$ converge uniformly, and (`IntroSeries.limit_derivative`)
+
+$$\Big(\lim_{n \to \infty}f_n\Big)' = \lim_{n \to \infty}f_n' = g$$
+
+*Proof.* First cut $\varepsilon$ into **three parts**. Choose $n$ with an error below $\frac\varepsilon3$ at all points. This $f_n$ is continuous, so $\lvert f_n(x) - f_n(y)\rvert < \frac\varepsilon3$ for all $y$ close enough to $x$. For these $y$
+
+$$\lvert f(x) - f(y)\rvert \ \le\ \lvert f(x) - f_n(x)\rvert + \lvert f_n(x) - f_n(y)\rvert + \lvert f_n(y) - f(y)\rvert \ <\ \varepsilon$$
+
+Second, an error of at most $M$ in the function makes an error of at most $(b - a)M$ in the integral. Third, by **Newton and Leibniz** $f_n(x) = f_n(c) + \int_c^xf_n'(t)\,dt$. By the second part this tends, uniformly, to a constant plus $\int_c^xg(t)\,dt$, and the derivative of that is $g(x)$. ∎
+
+Each hypothesis is needed.
+
+* **Pointwise is too little.** The limit of $x^n$ on $[0, 1]$ jumps. And the velocities $v_n(t) = 2nt\,(1 - t^2)^{n-1}$, $0 \le t \le 1$, tend to $0$ at every moment, but each of them moves a body by $\int_0^1v_n(t)\,dt = 1$ (`IntroSeries.kick`). The limit of the ways is $1$, the way of the limit is $0$. It is a kick, which no single moment shows.
+* **The interval must be bounded.** A bump of the height $\frac1n$ over $[0, n]$ tends to $0$ uniformly, and its area stays $1$ (`IntroSeries.flat_bump`).
+* **The derivatives must converge.** The small waves $\frac{\sin nx}{n}$ tend to $0$ uniformly, but their slopes $\cos nx$ do not: at $x = \pi$ they are $-1, 1, -1, \dots$ (`IntroSeries.small_waves`).
+
+> 💡 **Intuition**: small errors in the function stay small in the integral. But a small wave can be steep, so the derivative needs its own hypothesis.
+
+One number $C$ with $\lvert v_n(t)\rvert \le C$ for all $n$ and $t$ would have saved the integral, even without uniform convergence (`IntroSeries.common_bound`). This is a case of Lebesgue's theorem on **dominated convergence**, which the lesson on shortcuts uses.
+
+> ⚠️ **Common confusion**: an infinite sum of continuous functions need not be continuous. In 1821 Cauchy's textbook said the opposite, and in 1826 Abel named an exception, $\sin x - \frac{\sin2x}{2} + \frac{\sin3x}{3} - \dots$ Its sum is $\frac x2$ for $-\pi < x < \pi$, but $0$ at $x = \pi$ (`IntroSeries.abel_exception`). This is the sawtooth wave of [lesson](fourier_series_transform.html), §1.B.
+
+### C. Weierstrass's Test
+
+**Theorem (Weierstrass).** Let $\lvert f_k(x)\rvert \le M_k$ for all $x \in D$, and let $\sum M_k$ converge. Then $\sum f_k$ converges uniformly on $D$, absolutely at every point, and (`IntroSeries.weierstrass_test`)
+
+$$\Big\lvert\sum_{k=n}^{\infty}f_k(x)\Big\rvert \ \le\ \sum_{k=n}^{\infty}M_k$$
+
+The right side does not depend on $x$, and that is the whole proof. So a sum of continuous functions is then continuous, and it may be integrated term by term (`IntroSeries.weierstrass_integral`). It may be differentiated term by term if it converges at one point and the derivatives $f_k'$ are continuous with such bounds (`IntroSeries.weierstrass_derivative`).
+
+A construction by steps is a series too, $f_n = f_0 + (f_1 - f_0) + \dots + (f_n - f_{n-1})$. If the steps shrink geometrically, there is a limit, and we know how far it is (`IntroSeries.geometric_steps`):
+
+$$\lvert f_{n+1}(x) - f_n(x)\rvert \le C\,q^n \quad (0 \le q < 1) \qquad\Longrightarrow\qquad \lvert f_n(x) - f(x)\rvert \le \frac{C\,q^n}{1 - q}$$
+
+In this way Koch's curve and Hilbert's curve get their continuity (§6). The same estimate proves the fixed point theorem in the lesson on metric spaces.
+
+Continuity is all that one gets. Let $d(x)$ be the distance from $x$ to the nearest integer, a row of teeth with the slopes $\pm1$ (`IntroSeries.toInteger`). **Takagi's function** adds ever smaller and denser rows (`IntroSeries.takagi`):
+
+$$T(x) = \sum_{k=0}^{\infty}\frac{d(2^kx)}{2^k}$$
+
+It is continuous by Weierstrass's test, and it has a derivative at no point (`IntroSeries.takagi_nowhere`). Look at it between two neighbouring multiples of $2^{-n}$. The first $n$ rows are straight there, with the slopes $\pm1$, and all later rows vanish at both ends. So the slope of the chord is a sum of $n$ numbers $\pm1$, an integer that is even or odd together with $n$ (`IntroSeries.takagi_quotient`). At a point with a derivative the slopes of the chords around it would converge. But integers that are even and odd by turns do not.
+
+---
+
+## 🎯 4. Power Series
+
+### A. The Radius
+
+A **power series** is a series $\sum c_kz^k$ with real or complex $c_k$ and $z$. Its **radius** $R$ is the supremum of all $r \ge 0$ for which the numbers $\lvert c_k\rvert\,r^k$ are bounded; $R$ may be $0$ or $\infty$ (`IntroSeries.radius`).
+
+**Theorem.** For $\lvert z\rvert < R$ the series converges absolutely, and on every smaller disc $\lvert z\rvert \le r < R$ it converges uniformly. For $\lvert z\rvert > R$ its terms are not even bounded, and it diverges (`IntroSeries.radius_theorem`).
+
+The proof is **Abel's lemma**, once more a comparison with a geometric series (`IntroSeries.abel_lemma`). If $\lvert c_k\rvert\,\rho^k \le C$ for all $k$, then for $\lvert z\rvert \le r < \rho$
+
+$$\lvert c_kz^k\rvert \ \le\ C\,\Big(\frac r\rho\Big)^k$$
+
+The right side does not depend on $z$, so Weierstrass's test applies.
+
+> 📌 **Parameter Index**:
+> * $R$: the radius of the series.
+> * $\rho$: any number for which the terms $\lvert c_k\rvert\,\rho^k$ are bounded, and $C$ their bound.
+> * $r$: the radius of a smaller closed disc, on which the convergence is uniform.
+
+Two formulas give the radius (`IntroSeries.radius_ratio`, `IntroSeries.radius_root`):
+
+$$R = \lim_{k \to \infty}\Big\lvert\frac{c_k}{c_{k+1}}\Big\rvert, \qquad \frac1R = \limsup_{k \to \infty}\sqrt[k]{\lvert c_k\rvert}$$
+
+The first holds if the limit exists, $0$ and $\infty$ included. The second, by **Cauchy and Hadamard**, holds always, with $\frac10 = \infty$ and $\frac1\infty = 0$; here $\limsup$ is the largest limit of a subsequence. For $c_k = k!$, $1$, $\frac{1}{k!}$ the radius is $0$, $1$, $\infty$ (`IntroSeries.three_radii`).
+
+> 💡 **Worked example**: let $c_k = \frac{k!}{k^k}$. Then $\frac{c_k}{c_{k+1}} = \frac{(k + 1)^k}{k^k} = \big(1 + \frac1k\big)^k$, so the radius is $e$ (`IntroSeries.radius_e`). **Sanity check**: for $k = 1000$ the quotient is $2.717$, and the formula with the root gives $1/\sqrt[k]{c_k} = 2.706$. Both grow towards $e = 2.718$.
+
+On the circle $\lvert z\rvert = R$ everything is possible. The series $\sum z^k$, $\sum\frac{z^k}{k}$ and $\sum\frac{z^k}{k^2}$ all have the radius $1$. On the circle $\lvert z\rvert = 1$ the first converges nowhere, the second everywhere except at $z = 1$, and the third everywhere (`IntroSeries.on_the_circle`).
+
+### B. Term by Term
+
+**Theorem.** Let $f(z) = \sum c_kz^k$ for $\lvert z\rvert < R$, with $R > 0$. The series of the derivatives has the same radius, and inside it (`IntroSeries.power_series_derivative`, `IntroSeries.power_series_integral`)
+
+$$f'(z) = \sum_{k=1}^{\infty}k\,c_k\,z^{k-1}, \qquad \int_0^xf(t)\,dt = \sum_{k=0}^{\infty}c_k\,\frac{x^{k+1}}{k + 1}$$
+
+> 💡 **Intuition**: inside its disc a power series may be handled like a polynomial that happens to be very long.
+
+So $f$ has derivatives of every order. After $k$ of them put $z = 0$ (`IntroSeries.taylor_coefficients`):
+
+$$c_k = \frac{f^{(k)}(0)}{k!}$$
+
+The coefficients are Taylor's, and a function has at most one power series (`IntroSeries.power_series_unique`). In [lesson](derivative_taylor_kinematics.html), §3.D, it stayed open when Taylor's polynomials give the function back. They do for every function that is the sum of a power series. They do not for the flat function $e^{-1/x^2}$: its Taylor series is $0 + 0 + 0 + \dots$ (`IntroDerivative.flat_function`).
+
+> 💡 **Worked example**: a fair coin shows its first head at the toss number $k$ with the probability $\frac{1}{2^k}$. How many tosses does this take on the average? Differentiate the geometric series and multiply by $q$ (`IntroSeries.first_head`):
+>
+> $$\sum_{k=1}^{\infty}k\,q^k = \frac{q}{(1 - q)^2}, \qquad \sum_{k=1}^{\infty}\frac{k}{2^k} = 2$$
+>
+> **Sanity check**, by the doll: one toss is always needed, and with the probability $\frac12$ everything begins again. So $m = 1 + \frac12m$, and $m = 2$.
+
+Now integrate the geometric series of $\frac{1}{1 + t}$ and of $\frac{1}{1 + t^2}$ (`IntroSeries.log_series`, `IntroSeries.arctan_series`). The third line is **Newton's binomial series**, for every real $\alpha$ (`IntroSeries.binomial_series`):
+
+$$\begin{aligned} \ln(1 + x) &= x - \frac{x^2}{2} + \frac{x^3}{3} - \frac{x^4}{4} + \dots & (-1 < x \le 1) \\[8pt] \arctan x &= x - \frac{x^3}{3} + \frac{x^5}{5} - \frac{x^7}{7} + \dots & (-1 \le x \le 1) \\[8pt] (1 + x)^\alpha &= 1 + \alpha x + \binom\alpha2x^2 + \binom\alpha3x^3 + \dots & (-1 < x < 1) \end{aligned}$$
+
+At the end point $x = 1$ the signs alternate. For all $x \in [0, 1]$ the error of the first series after $n$ terms is at most $\frac{1}{n + 1}$ (`IntroSeries.log_series_uniform`), so the convergence is uniform up to the end. In general **Abel's theorem** says: if $\sum c_k$ converges, then (`IntroSeries.abel_limit`)
+
+$$\lim_{x \to 1,\ x < 1}\ \sum_{k=0}^{\infty}c_kx^k = \sum_{k=0}^{\infty}c_k$$
+
+The converse is false. The sum $1 - x + x^2 - \dots = \frac{1}{1 + x}$ tends to $\frac12$, but $1 - 1 + 1 - \dots$ diverges (`IntroSeries.abel_no_converse`).
+
+### C. Euler's Formula
+
+For real $x$ the remainder of Taylor's formula for $e^x$ tends to $0$, so $e^x$ is the sum of its Taylor series. For complex $z$ the series is the definition (`IntroSeries.exp_series`, `IntroSeries.exp_remainder`):
+
+$$e^z = \sum_{k=0}^{\infty}\frac{z^k}{k!}, \qquad \Big\lvert e^z - \sum_{k=0}^{n-1}\frac{z^k}{k!}\Big\rvert \ \le\ \frac{\lvert z\rvert^n}{n!}\,e^{\lvert z\rvert}$$
+
+The rule for exponents needs nothing but the series. By the binomial theorem the products $\frac{z^k}{k!}\cdot\frac{w^m}{m!}$ with $k + m = n$ add up to $\frac{(z + w)^n}{n!}$, and Cauchy's product gives (`IntroSeries.exp_add`)
+
+$$e^z\,e^w = e^{z+w}$$
+
+For $\sin x$ and $\cos x$ with real $x$ Taylor's remainder tends to $0$ too, so (`IntroSeries.sin_cos_series`)
+
+$$\sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \dots, \qquad \cos x = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \dots$$
+
+**Theorem (Euler).** For every real $\varphi$ (`IntroSeries.euler_formula`)
+
+$$e^{i\varphi} = \cos\varphi + i\sin\varphi$$
+
+*Proof.* The powers of $i$ are $1, i, -1, -i$, and again from the beginning. So the even terms of the series of $e^{i\varphi}$ are the series of $\cos\varphi$, and the odd ones are $i$ times the series of $\sin\varphi$. ∎
+
+In [lesson](groups_rings_fields.html), §5.D, $e^{i\varphi}$ was only a short name. Now it is a value of the exponential function. Hence $\lvert e^{i\varphi}\rvert = 1$ and $e^{i\pi} = -1$, and $e^{i\alpha}e^{i\beta} = e^{i(\alpha + \beta)}$ contains both addition theorems (`IntroSeries.euler_consequences`). The mirror $\varphi \mapsto -\varphi$ keeps the even terms and changes the sign of the odd ones, so (`IntroSeries.euler_mirror`)
+
+$$\cos\varphi = \frac{e^{i\varphi} + e^{-i\varphi}}{2}, \qquad \sin\varphi = \frac{e^{i\varphi} - e^{-i\varphi}}{2i}$$
+
+> 💡 **Intuition**: read $\varphi = t$ as time. The point $e^{it}$ has the velocity $i\,e^{it}$, its own position turned by a right angle (`IntroSeries.circle_motion`). So it runs around the unit circle with the speed $1$, and after the time $t$ it has gone the arc $t$.
+
+The proof uses only $i^2 = -1$. So a real matrix $J$ with $J^2 = -I$ gives, in suitable coordinates, a rotation: $e^{\varphi J} = \cos\varphi\,I + \sin\varphi\,J$. With $J^2 = 0$ the series stops after two terms, and we get a shear. With $J^2 = I$, $J \neq \pm I$, all signs are plus, and we get a squeeze, the boost of relativity. All three are one formula in [lesson](linear_systems_matrix_exponential.html), §3.A (`MatrixExp.exp_of_sq`).
+
+### D. Why the Radius Is 1
+
+The function $\frac{1}{1 + x^2}$ is smooth on the whole line, but its series has the radius $1$ (`IntroSeries.one_over_one_add_sq`):
+
+$$\frac{1}{1 + x^2} = 1 - x^2 + x^4 - x^6 + \dots \qquad (\lvert x\rvert < 1)$$
+
+Nothing on the real line explains this. Let $f(z)$ be the sum of the series in its disc $\lvert z\rvert < R$. Then $(1 + z^2)f(z)$ is the sum of a power series too, and for real $z$ near $0$ it is $1$. A function has only one power series, so in the whole disc (`IntroSeries.why_radius_one`)
+
+$$(1 + z^2)\,f(z) = 1$$
+
+At $z = i$ the left side would be $0$. So $i$ does not lie in the disc, and $R \le 1$.
+
+> 💡 **Intuition**: the disc of convergence grows until it meets a point where the function breaks down. Such a point may lie beside the real line, and then a real series stops for no visible reason.
+
+---
+
+## 🏁 5. How Fast? Two Roads to π
+
+For $x = 1$ the series of the arc tangent is **Leibniz's series** (`IntroSeries.leibniz_series`). Let $s_n$ be the value for $\pi$ from its first $n$ terms. For even $n$ the error is known almost exactly (`IntroSeries.leibniz_error`):
+
+$$\pi = 4\,\Big(1 - \frac13 + \frac15 - \frac17 + \dots\Big), \qquad \frac1n - \frac{1}{4n^3} \ \le\ \pi - s_n \ \le\ \frac1n$$
+
+After $1000$ terms $0.0009999998$ is missing (`IntroSeries.leibniz_thousand`). One more digit costs ten times as many terms.
+
+**Machin's formula** uses small arguments instead. When complex numbers are multiplied, their angles are added. So the first equation gives the second; the angles are too small for a whole turn to be lost (`IntroSeries.machin`):
+
+$$(5 + i)^4\,(239 - i) = 114244\,(1 + i), \qquad \frac\pi4 = 4\arctan\frac15 - \arctan\frac{1}{239}$$
+
+In the series of $\arctan\frac15$ every term is less than $\frac{1}{25}$ of the one before. Let $M_n$ be the value for $\pi$ from $n$ terms of each of the two series (`IntroSeries.machin_errors`):
+
+| $n$ | $3$ | $4$ | $5$ |
+| :--- | :--- | :--- | :--- |
+| $M_n - \pi$ | $2.8\cdot10^{-5}$ | $-8.8\cdot10^{-7}$ | $2.9\cdot10^{-8}$ |
+
+With this formula John Machin found a hundred decimals of $\pi$. They were printed in 1706 in William Jones's *Synopsis Palmariorum Matheseos*.
+
+> 💡 **Worked example**: the series of $e$ is faster still, because its terms fall like $\frac{1}{n!}$. For every $n \ge 1$ (`IntroSeries.e_error`)
+>
+> $$0 \ <\ e - \Big(1 + \frac{1}{1!} + \frac{1}{2!} + \dots + \frac{1}{n!}\Big) \ <\ \frac{1}{n\cdot n!}$$
+>
+> For $n = 9$ the sum is $2.7182815$, and $3.03\cdot10^{-7}$ is missing (`IntroSeries.e_ten_terms`). **Sanity check**: the bound is $\frac{1}{9\cdot9!} = 3.06\cdot10^{-7}$. The limit $\big(1 + \frac1n\big)^n$ gives only $2.71692$ for $n = 1000$ ([lesson](real_numbers_limits_continuity.html), §3.C).
+
+## 🧭 6. Where the Book Uses This
+
+| From this lesson | Where the book uses it |
+| :--- | :--- |
+| the geometric series (§1.A) | [§](fractals.html), §2.B: the area of the snowflake; [§](qm_math_toolbox.html), §1.D: Neumann's series, with an operator in place of $q$ |
+| comparison with an integral (§1.B) | [§](logarithm_inverse_exponential.html), §1.D: $H_n - \ln n$ has a limit; [§](primes_logarithm_congruences.html), §2.D: $\sum\frac1p$ over the primes diverges still more slowly |
+| alternating signs (§1.C) | [§](riemann_zeta.html), §1.B: the series $\eta(s)$ carries the zeta function beyond the place where its own series converges |
+| pointwise, not uniform (§3.A) | [§](fourier_series_transform.html), §1.D: the overshoot at a jump does not shrink |
+| geometric steps (§3.C) | [§](fractals.html), §2.B: Koch's polygons have a continuous limit; [§](mapping_sphere_s2.html), §3.A: Hilbert's curve, with the steps $\sqrt2\cdot2^{-n}$ |
+| integration term by term (§3.C) | [§](residues_contours.html), §1.A: of a whole series only the coefficient $a_{-1}$ survives |
+| the radius, and the derivative (§4.A, §4.B) | [§](laplace_z_transforms.html), §1.C: the Z-transform converges outside a circle, and $n\,a^n$ comes from a derivative |
+| $\sum k\,q^k$ (§4.B) | [§](string_theory_dimensions.html), §2.A: the damped sum $\sum n\,e^{-\varepsilon n}$ and the number $-\frac{1}{12}$ |
+| the exponential series and Cauchy's product (§4.C) | [§](linear_systems_matrix_exponential.html), §1: $e^{tA}$, its derivative, and $e^{A+B} = e^Ae^B$ for $AB = BA$ |
+| Euler's formula (§4.C) | [§](fourier_series_transform.html), §1.A: the waves $e^{inx}$; [§](quaternions_octonions.html), §2.A: a rotation as $e^{\theta\hat n/2}$ |
+
+## ✅ 7. What Lean Checks
+
+The file [`IntroSeries.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroSeries.lean) follows this lesson statement by statement: every definition, theorem, worked example, counterexample and exercise has its theorem there, with the hypotheses of the text. Three of its statements:
+
+```lean
+theorem riemann_rearrangement {s : ℝ} (h : SumsTo f s) (hf : ¬ AbsConv f)
+    (S : ℝ) : ∃ σ : ℕ ≃ ℕ, SumsTo (fun k => f (σ k)) S
+
+theorem limit_continuous {X : Type*} [TopologicalSpace X] {f : ℕ → X → E}
+    {g : X → E} {D : Set X} (h : Uniform f g D)
+    (hf : ∀ n, ContinuousOn (f n) D) : ContinuousOn g D
+
+theorem why_radius_one {c : ℕ → ℝ} {f : ℝ → ℝ} (hc : 0 < radius c)
+    (hf : ∀ x, ENNReal.ofReal ‖x‖ < radius c →
+      SumsTo (fun k => c k * x ^ k) (f x))
+    (h : ∀ᶠ x in 𝓝 0, f x = 1 / (1 + x ^ 2)) :
+    (∀ z : ℂ, ENNReal.ofReal ‖z‖ < radius c →
+      ∃ s, SumsTo (fun k => (c k : ℂ) * z ^ k) s ∧ (1 + z ^ 2) * s = 1) ∧
+    (1 : ℂ) + Complex.I ^ 2 = 0 ∧ radius c = 1
+```
+
+`SumsTo a s` is the definition of §1.A, and `ℕ ≃ ℕ` are the permutations of the places. In the first theorem `f` is a sequence of real numbers; in the second `E` is any space with a norm. The first proof is the greedy one of §2.C, step by step.
+
+Not checked by Lean:
+
+* the law of falling bodies and the probability $\frac{1}{2^k}$ of the coin: they are the hypotheses from which Lean computes;
+* the general form of the last intuition in §4.D, for other functions than $\frac{1}{1 + x^2}$; it belongs to the lesson on Cauchy's formula;
+* the figures and the history.
+
+## 📊 8. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Sum of a series | $\sum a_k = \lim s_n$ | a limit of finite sums |
+| Geometric series | $\sum q^k = \frac{1}{1 - q}$, $\lvert q\rvert < 1$ | $S = 1 + qS$ |
+| Sums of powers | $\sum k^{-p} < \infty \Leftrightarrow p > 1$ | comparison with an integral |
+| Alternating signs | $\lvert s - s_n\rvert \le a_n$ | the next term bounds the error |
+| Absolute convergence | $\sum\lvert a_k\rvert < \infty$ | the order does not matter, products are allowed |
+| Riemann's theorem | $\sum a_{\sigma(k)} = S$ | without it every sum can be reached |
+| Uniform convergence | $\sup_x\lvert f_n(x) - f(x)\rvert \to 0$ | one $n_0$ for all points |
+| Limit and integral | $\int_a^bf_n \to \int_a^bf$ | holds for uniform convergence on $[a, b]$ |
+| Limit and derivative | $f_n' \to g \ \Rightarrow\ (\lim f_n)' = g$ | the derivatives must converge uniformly |
+| Weierstrass's test | $\lvert f_k(x)\rvert \le M_k$, $\sum M_k < \infty$ | a bound that does not depend on the point |
+| Radius | $\frac1R = \limsup\sqrt[k]{\lvert c_k\rvert}$ | inside the disc everything goes term by term |
+| Taylor's coefficients | $c_k = \frac{f^{(k)}(0)}{k!}$ | one function, one power series |
+| Euler's formula | $e^{i\varphi} = \cos\varphi + i\sin\varphi$ | the even and the odd terms of one series |
+
+## 🧪 9. Check Your Understanding
+
+* Compute $\frac{1}{1\cdot2} + \frac{1}{2\cdot3} + \frac{1}{3\cdot4} + \dots$ and bound $1 + \frac14 + \frac19 + \dots$ without an integral. — *From $\frac{1}{k(k + 1)} = \frac1k - \frac{1}{k + 1}$ the first $n$ terms make $1 - \frac{1}{n + 1}$, so the sum is $1$. Since $\frac{1}{(k + 1)^2} < \frac{1}{k(k + 1)}$, the other sum is less than $1 + 1 = 2$* (`IntroSeries.ex_telescope`).
+* Compute $\int_0^1e^{-x^2}dx$ to four decimals. — *Integrate the series of $e^{-x^2}$ term by term: $1 - \frac13 + \frac{1}{10} - \frac{1}{42} + \frac{1}{216} - \frac{1}{1320} + \frac{1}{9360} - \dots$ The signs alternate. Seven terms make $0.74684$, and the next term is $\frac{1}{75600}$, so the integral is $0.7468$* (`IntroSeries.ex_bell`).
+* Take the terms of $1 - \frac12 + \frac13 - \dots$ in the order: one positive, four negative, and so on. What is the sum? — *By §2.B with $p = 1$, $q = 4$ it is $\ln2 + \frac12\ln\frac14 = 0$* (`IntroSeries.ex_four_negatives`).
+* Does $f_n(x) = \frac{nx}{1 + n^2x^2}$ tend to $0$ uniformly on $[0, 1]$? On $\big[\frac12, 1\big]$? — *At every point $f_n(x) \to 0$, but $f_n\big(\frac1n\big) = \frac12$, so not on $[0, 1]$. On $\big[\frac12, 1\big]$ yes, since $f_n(x) \le \frac{1}{nx} \le \frac2n$* (`IntroSeries.ex_moving_bump`).
+* The numbers $1, 2, 6, 20, 70, \dots$ in the middle of Pascal's triangle are $c_k = \binom{2k}{k}$. Find the radius of $\sum c_kx^k$ and the sum at $x = \frac18$. — *$\frac{c_k}{c_{k+1}} = \frac{k + 1}{2(2k + 1)} \to \frac14$. By the binomial series the sum is $\frac{1}{\sqrt{1 - 4x}}$, and at $x = \frac18$ this is $\sqrt2$* (`IntroSeries.ex_middle_binomials`).
+* Why is $e$ irrational? — *If $e = \frac pn$, then $n!\,\big(e - 1 - \frac{1}{1!} - \dots - \frac{1}{n!}\big)$ is an integer. By §5 it lies between $0$ and $\frac1n$, and there is no such integer* (`IntroSeries.ex_e_irrational`).
+
+> 🔷 **In Lean**: [`summable_of_ratio_test_tendsto_lt_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecificLimits/Normed.html#summable_of_ratio_test_tendsto_lt_one) (the ratio test) · [`TendstoUniformlyOn.continuousOn`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/UniformSpace/UniformApproximation.html#TendstoUniformlyOn.continuousOn) (a uniform limit of continuous functions is continuous) · [`tendstoUniformlyOn_tsum_nat`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Normed/Group/FunctionSeries.html#tendstoUniformlyOn_tsum_nat) (Weierstrass's test) · [`FormalMultilinearSeries.radius_inv_eq_limsup`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Analytic/RadiusLiminf.html#FormalMultilinearSeries.radius_inv_eq_limsup) (the formula of Cauchy and Hadamard) · [`Complex.exp_mul_I`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Trigonometric.html#Complex.exp_mul_I) (Euler's formula) · [`Real.four_mul_arctan_inv_5_sub_arctan_inv_239`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/Arctan.html#Real.four_mul_arctan_inv_5_sub_arctan_inv_239) (Machin's formula). Not yet in Mathlib: Riemann's rearrangement theorem and Takagi's function; both are in our file. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Linear Systems and the Exponential of a Matrix](linear_systems_matrix_exponential.html) (the series of $e^z$ with a matrix) · [The Logarithm](logarithm_inverse_exponential.html) (harmonic sums, and the inverse of $e^z$) · [Fourier Series](fourier_series_transform.html) (sums of waves) · [The Zeta Function](riemann_zeta.html) (the sums of powers as a function) · [Residues](residues_contours.html) (series with negative powers) · [The Laplace and Z Transforms](laplace_z_transforms.html) (a sequence as a power series) · [Fractals](fractals.html) and [the Hilbert Curve](mapping_sphere_s2.html) (curves as uniform limits)
+
+> 📚 **Sources**: Adnađević, Kadelburg, *Matematička analiza I*, Matematički fakultet, Beograd 2008 · *John Machin*, MacTutor History of Mathematics Archive (the hundred decimals of $\pi$) · *Cauchy sum theorem*, nLab (Cauchy in 1821 and Abel's exception of 1826)
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🪆 Редови и равномерна конвергенција
+
+> 🧭 **[Анализа 1: функције једне променљиве](index.html#ch-analysis-one)** — збирови без краја: када имају вредност, када је важан редослед чланова и када гранична вредност сме да замени место са интегралом или изводом. Почните од [мапе курса](intro_map.html).
+
+Бесконачан збир је гранична вредност, а гранична вредност не чува свако правило коначног збира. После ове лекције моћи ћете да утврдите да ли ред конвергира и колико још недостаје после $n$ чланова. Знаћете шта се догађа када се чланови испремештају и када збир сме да се интеграли или диференцира члан по члан. На крају из реда за $e^z$ следи Ојлерова (Euler) формула, а десет једноставних чланова даје $\pi$ на седам децимала.
+
+## 🧰 0. Математика коју ћете овде срести
+
+* **Конвергенција без познате граничне вредности**: ограничен растући низ конвергира, а конвергира и сваки Кошијев (Cauchy) низ ([лекција](real_numbers_limits_continuity.html), §2.В).
+* **Тејлорова (Taylor) формула** са остатком у Лагранжевом (Lagrange) облику ([лекција](derivative_taylor_kinematics.html), §3.А).
+* **Интеграли**: Њутн–Лајбницова (Newton–Leibniz) формула и несвојствени интеграли ([лекција](integral_rules_techniques.html), §2.А и §4).
+* **Комплексни бројеви**: $\lvert z\rvert$ и поларни облик ([лекција](groups_rings_fields.html), §5.Г).
+
+---
+
+## 🪆 1. Бесконачан збир је гранична вредност
+
+### А. Дефиниција
+
+Нека су $a_0, a_1, a_2, \dots$ реални или комплексни бројеви. **Ред** $\sum a_k$ **конвергира** и има **збир** $s$ ако његове **парцијалне суме** $s_n$ теже ка $s$ (`IntroSeries.SumsTo`):
+
+$$\sum_{k=0}^{\infty}a_k = s \quad:\Longleftrightarrow\quad s_n = a_0 + a_1 + \dots + a_{n-1} \ \longrightarrow\ s \quad (n \to \infty)$$
+
+Дакле, за свако $\varepsilon > 0$ све парцијалне суме од неког места надаље разликују се од $s$ за мање од $\varepsilon$ (`IntroSeries.sum_definition`). Ако такво $s$ не постоји, ред **дивергира**. Ред има највише један збир (`IntroSeries.sum_unique`). Од првих чланова зависи колики је збир, али не и да ли постоји (`IntroSeries.first_terms`). Конвергентни редови могу да се сабирају и да се множе бројем (`IntroSeries.sum_linear`). За векторе и матрице дефиниција је иста, само на месту апсолутне вредности стоји норма.
+
+Пошто је $a_n = s_{n+1} - s_n$, чланови конвергентног реда теже ка $0$ (`IntroSeries.terms_to_zero`). **Кошијев критеријум конвергенције** каже више: ред конвергира тачно када сваки блок узастопних чланова који почиње довољно далеко има мали збир (`IntroSeries.cauchy_criterion`):
+
+$$\forall\varepsilon > 0\ \ \exists n_0\ \ \forall n \ge m \ge n_0: \qquad \lvert a_m + a_{m+1} + \dots + a_{n-1}\rvert < \varepsilon$$
+
+**Геометријски ред.** Помножите $1 + q + \dots + q^{n-1}$ са $1 - q$: све се поништи осим $1 - q^n$. Зато за реално и за комплексно $q$ важи (`IntroSeries.geometric_partial`, `IntroSeries.geometric_series`)
+
+$$\sum_{k=0}^{n-1}q^k = \frac{1 - q^n}{1 - q} \quad (q \neq 1), \qquad \sum_{k=0}^{\infty}q^k = \frac{1}{1 - q} \quad (\lvert q\rvert < 1)$$
+
+За $\lvert q\rvert \ge 1$ чланови не теже ка $0$, па ред дивергира. За $q = \frac{1}{10}$ добија се $0.999\ldots = \frac{9}{10}\big(1 + \frac{1}{10} + \frac{1}{100} + \dots\big) = \frac{9}{10}\cdot\frac{10}{9} = 1$ (`IntroSeries.nines`).
+
+> 💡 **Интуиција**: отворите руску бабушку, а унутра стоји иста таква, умањена у размери $q$. Збир садржи умањену копију самог себе, $S = 1 + qS$, па је $S = \frac{1}{1 - q}$ (`IntroSeries.doll`). То сме да се ради само ако збир постоји. За $q = 2$ исти рачун би дао $1 + 2 + 4 + \dots = -1$.
+
+> 💡 **Решен пример**: лопта пада са висине од $1$ m, а после сваког одскока попне се на $\frac34$ претходне висине. Њен пут је $1 + 2\big(\frac34 + \frac{9}{16} + \dots\big) = 1 + 2\cdot3 = 7$ m. Пад са висине $h$ траје $\sqrt{2h/g}$, па и времена чине геометријски ред, са $q = \frac{\sqrt3}{2}$. За $g = 9.81$ m/s² њихов збир је (`IntroSeries.bouncing_ball`)
+>
+> $$\sqrt{\frac2g}\,\Big(1 + \frac{2q}{1 - q}\Big) = (7 + 4\sqrt3)\,\sqrt{\frac2g} = 6.29$$
+>
+> секунди. **Провера**: први пад траје $0.452$ s, први скок увис и назад $0.782$ s, а трајање сваког следећег скока је претходно трајање помножено са $0.866$. И заиста је $0.452 + \frac{0.782}{1 - 0.866} = 6.29$.
+
+### Б. Позитивни чланови
+
+Ако су сви чланови ненегативни, $a_k \ge 0$, парцијалне суме никад не опадају. Зато ред конвергира тачно када су оне ограничене, а збир је тада њихов супремум (`IntroSeries.positive_terms`). У том случају пишемо $\sum a_k < \infty$. Сви критеријуми упоређују чланове са нечим што је већ познато.
+
+**Критеријум поређења.** Нека је $b_k \ge 0$. Ако је $\lvert a_k\rvert \le C\,b_k$ од неког $k$ надаље и ако $\sum b_k$ конвергира, онда конвергира и $\sum\lvert a_k\rvert$ (`IntroSeries.comparison`). Ако је $a_k \ge b_k$ од неког $k$ надаље и ако $\sum b_k$ дивергира, онда дивергира и $\sum a_k$ (`IntroSeries.comparison_divergent`).
+
+**Даламберов (d'Alembert) критеријум количника и Кошијев критеријум корена.** Претпоставимо да постоји једна од ових граничних вредности:
+
+$$L = \lim_{k \to \infty}\frac{\lvert a_{k+1}\rvert}{\lvert a_k\rvert}, \qquad L = \lim_{k \to \infty}\sqrt[k]{\lvert a_k\rvert}$$
+
+За $L < 1$ ред $\sum\lvert a_k\rvert$ конвергира, а за $L > 1$ чланови не теже ка $0$ (`IntroSeries.ratio_test`, `IntroSeries.root_test`). Доказ је **поређење са геометријским редом**: за број $q$ између $L$ и $1$ чланови полазног реда нису већи од $C\,q^k$.
+
+**Поређење са интегралом.** Нека функција $f \ge 0$ опада на $[1, \infty)$. Над интервалом $[k, k + 1]$ површина испод графика функције $f$ лежи између површина стубаца са висинама $f(k + 1)$ и $f(k)$ (`IntroSeries.columns`). Зато $\sum f(k)$ конвергира тачно када конвергира интеграл $\int_1^\infty f(x)\,dx$, то јест када интеграли од $1$ до $R$ имају граничну вредност (`IntroSeries.ImproperIntegral`). А **остатак реда**, оно што недостаје после $n \ge 1$ чланова, лежи између два интеграла (`IntroSeries.integral_test`):
+
+$$\int_{n+1}^\infty f(x)\,dx \ \le\ \sum_{k=n+1}^{\infty}f(k) \ \le\ \int_n^\infty f(x)\,dx$$
+
+Интеграл функције $x^{-p}$ од $1$ до $R$ је $\frac{R^{1-p} - 1}{1 - p}$, односно $\ln R$ за $p = 1$ (`IntroSeries.power_integral`). За $p \le 0$ чланови $\frac{1}{k^p}$ уопште не теже ка $0$. Зато је (`IntroSeries.power_sums`)
+
+$$\sum_{k=1}^{\infty}\frac{1}{k^p} < \infty \quad\Longleftrightarrow\quad p > 1$$
+
+За $p > 1$ збир реда је вредност $\zeta(p)$ зета функције ([лекција](riemann_zeta.html), §1.А). За $p = 1$ добијамо **хармонијски ред**. Он дивергира, али споро: $H_n = 1 + \frac12 + \dots + \frac1n$ лежи између $\ln(n + 1)$ и $1 + \ln n$, па је потребно више од $10^{42}$ чланова да би збир премашио $100$ (`IntroSeries.harmonic_slow`).
+
+> ⚠️ **Честа забуна**: није довољно да чланови теже ка $0$, као што показује хармонијски ред. А гранична вредност $L = 1$ не одлучује ништа. Количници теже ка $1$ и за $\frac1k$ и за $\frac{1}{k^2}$, али конвергира само други ред (`IntroSeries.ratio_undecided`).
+
+> 💡 **Решен пример**: збир првих десет чланова реда $1 + \frac14 + \frac19 + \dots$ је $1.5498$. Површина испод криве $\frac{1}{x^2}$ од $a$ до бесконачности је $\frac1a$ (`IntroSeries.square_integral`). Зато недостаје између $\frac{1}{11}$ и $\frac{1}{10}$, па збир реда лежи између $1.6406$ и $1.6498$ (`IntroSeries.square_sum`). **Провера**: он је $\frac{\pi^2}{6} = 1.6449$; два доказа су у [лекцији](fourier_series_transform.html), §1.В, и у [лекцији](residues_contours.html), §3.В.
+
+### В. Знаци који се смењују
+
+**Теорема (Лајбницов критеријум).** Нека бројеви $a_0 \ge a_1 \ge a_2 \ge \dots$ теже ка $0$. Тада алтернирајући ред $\sum(-1)^ka_k$ конвергира. Остатак после $n$ чланова има знак наредног члана, а по апсолутној вредности није већи од њега (`IntroSeries.alternating`):
+
+$$s = \sum_{k=0}^{\infty}(-1)^ka_k, \qquad 0 \ \le\ (-1)^n(s - s_n) \ \le\ a_n$$
+
+Парцијалне суме скачу тамо-амо, а ниједан скок није дужи од претходног. Зато између сваке две узастопне суме леже све касније: то су **угњеждени интервали**, а њихове дужине $a_n$ теже ка $0$.
+
+> 💡 **Интуиција**: клатно са трењем њише се тамо-амо, а ниједан замах није дужи од претходног. Зауставиће се између било које две узастопне тачке обрта.
+
+Апсолутне вредности чланова морају да опадају. У реду $1 - \frac12 + \frac12 - \frac14 + \frac13 - \frac18 + \dots$ знаци се смењују, а чланови теже ка $0$. Али позитивни чланови чине хармонијски ред, а збир негативних је само $-1$. Зато тај ред дивергира (`IntroSeries.alternating_hypothesis`).
+
+Пример који треба запамтити је $1 - \frac12 + \frac13 - \frac14 + \dots$ Збир његових првих $2n$ чланова је $H_{2n}$ умањено за двоструки збир чланова са парним имениоцима, то јест $H_{2n} - H_n$. То је укупна површина $n$ стубаца. Над $[n, 2n]$ они стоје испод криве $\frac1x$, а над $[n + 1, 2n + 1]$ је надвисују. Зато та површина лежи између $\ln\frac{2n + 1}{n + 1}$ и $\ln\frac{2n}{n} = \ln2$, па важи (`IntroSeries.ln_two`)
+
+$$1 - \frac12 + \frac13 - \dots - \frac{1}{2n} = \frac{1}{n + 1} + \frac{1}{n + 2} + \dots + \frac{1}{2n} \ \longrightarrow\ \ln2$$
+
+> 💡 **Решен пример**: десет чланова даје $0.6456$, а једанаест $0.7365$; између њих лежи $\ln2 = 0.6931$ (`IntroSeries.ln_two_numbers`). **Провера**: после десет чланова недостаје $0.0475$, мање од наредног члана $\frac{1}{11} = 0.0909$.
+
+---
+
+## 🔀 2. Када је редослед важан
+
+### А. Апсолутна конвергенција
+
+Ред **апсолутно конвергира** ако конвергира $\sum\lvert a_k\rvert$ (`IntroSeries.AbsConv`). Тада конвергира и $\sum a_k$, а неједнакост троугла остаје на снази (`IntroSeries.absolute_convergence`):
+
+$$\Big\lvert\sum_{k=0}^{\infty}a_k\Big\rvert \ \le\ \sum_{k=0}^{\infty}\lvert a_k\rvert$$
+
+Доказ даје Кошијев критеријум, јер збир једног блока по апсолутној вредности није већи од збира апсолутних вредности његових чланова. Обрнуто не важи: $1 - \frac12 + \frac13 - \dots$ конвергира, али не апсолутно (`IntroSeries.conditional_example`). За такав ред кажемо да **условно конвергира**.
+
+Са апсолутно конвергентним редом сме да се рачуна као са коначним збиром.
+
+**Теорема.** Апсолутно конвергентан ред има исти збир при свакој пермутацији својих чланова (`IntroSeries.absolute_rearrangement`). Два таква реда смеју да се измноже, при чему се производи скупљају дуж дијагонала $k + m = n$. То је **Кошијев производ** (`IntroSeries.cauchy_product`):
+
+$$\Big(\sum_{k=0}^{\infty}a_k\Big)\Big(\sum_{m=0}^{\infty}b_m\Big) = \sum_{n=0}^{\infty}\Big(\sum_{k=0}^{n}a_k\,b_{n-k}\Big)$$
+
+*Доказ првог дела.* Изаберимо $N$ тако да збир апсолутних вредности свих чланова после првих $N$ буде мањи од $\varepsilon$. У новом редоследу се свих тих првих $N$ чланова појави после неког броја корака. Од тада се нова парцијална сума разликује од $s_N$ за мање од $\varepsilon$, а исто тако и стари збир $s$. ∎ Тврђење о производу доказује се на исти начин, из таблице свих производа $a_kb_m$. Оба тврђења важе и за матрице, ако чиниоци задрже своја места.
+
+Без апсолутне конвергенције производ може да дивергира. Помножите ред $1 - \frac{1}{\sqrt2} + \frac{1}{\sqrt3} - \dots$ самим собом. У таблици производа $n$-та дијагонала, бројано од $0$, има $n + 1$ бројева истог знака, а по неједнакости средина ([лекција](real_numbers_limits_continuity.html), §3.А) ниједан од њих по апсолутној вредности није мањи од $\frac{2}{n + 2}$. Зато је збир сваке дијагонале по апсолутној вредности бар $1$ (`IntroSeries.cauchy_product_fails`).
+
+### Б. Исти чланови, други збир
+
+Нека је $S = \ln2$ збир реда $1 - \frac12 + \frac13 - \dots$ Испод њега потпишите исти ред са преполовљеним члановима, са нулом испред сваког, па саберите по колонама (`IntroSeries.zeros_between`, `IntroSeries.three_rows`):
+
+$$\begin{array}{rcccccccccl} S &=& 1 &-\ \frac12 &+\ \frac13 &-\ \frac14 &+\ \frac15 &-\ \frac16 &+\ \frac17 &-\ \frac18 &+\ \dots \\[6pt] \frac12S &=& &+\ \frac12 & &-\ \frac14 & &+\ \frac16 & &-\ \frac18 &+\ \dots \\[6pt] \frac32S &=& 1 & &+\ \frac13 &-\ \frac12 &+\ \frac15 & &+\ \frac17 &-\ \frac14 &+\ \dots \end{array}$$
+
+Последња врста садржи сваки члан прве врсте тачно једном: два позитивна, па један негативан, и тако стално. Али њен збир је $\frac32S$ (`IntroSeries.rearranged`):
+
+$$1 + \frac13 - \frac12 + \frac15 + \frac17 - \frac14 + \dots = \frac32\ln2 = 1.0397\ldots$$
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="32.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">Исти сабирци у два редоследа</text>
+  <path d="M 52.00 268.00 L 522.00 268.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 52.00 268.00 L 52.00 57.82" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 48.00 256.70 L 52.00 256.70" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <text x="44.0" y="260.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0,5</text>
+  <path d="M 48.00 143.70 L 52.00 143.70" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <text x="44.0" y="147.7" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1,0</text>
+  <path d="M 67.40 268.00 L 67.40 272.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <text x="67.4" y="284.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <path d="M 206.00 268.00 L 206.00 272.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <text x="206.0" y="284.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">10</text>
+  <path d="M 360.00 268.00 L 360.00 272.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <text x="360.0" y="284.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">20</text>
+  <path d="M 514.00 268.00 L 514.00 272.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <text x="514.0" y="284.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">30</text>
+  <text x="283.0" y="304.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">број сабирака</text>
+  <path d="M 52.00 213.05 L 522.00 213.05" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <path d="M 52.00 134.72 L 522.00 134.72" fill="none" stroke="#f472b6" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="5 4"/>
+  <path d="M 67.40 143.70 L 82.80 256.70 L 98.20 181.37 L 113.60 237.87 L 129.00 192.67 L 144.40 230.33 L 159.80 198.05 L 175.20 226.30 L 190.60 201.19 L 206.00 223.79 L 221.40 203.24 L 236.80 222.07 L 252.20 204.69 L 267.60 220.83 L 283.00 205.77 L 298.40 219.89 L 313.80 206.60 L 329.20 219.15 L 344.60 207.26 L 360.00 218.56 L 375.40 207.80 L 390.80 218.07 L 406.20 208.24 L 421.60 217.66 L 437.00 208.62 L 452.40 217.31 L 467.80 208.94 L 483.20 217.01 L 498.60 209.22 L 514.00 216.75" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="67.40" cy="143.70" r="2.6" fill="#38bdf8"/>
+  <circle cx="82.80" cy="256.70" r="2.6" fill="#38bdf8"/>
+  <circle cx="98.20" cy="181.37" r="2.6" fill="#38bdf8"/>
+  <circle cx="113.60" cy="237.87" r="2.6" fill="#38bdf8"/>
+  <circle cx="129.00" cy="192.67" r="2.6" fill="#38bdf8"/>
+  <circle cx="144.40" cy="230.33" r="2.6" fill="#38bdf8"/>
+  <circle cx="159.80" cy="198.05" r="2.6" fill="#38bdf8"/>
+  <circle cx="175.20" cy="226.30" r="2.6" fill="#38bdf8"/>
+  <circle cx="190.60" cy="201.19" r="2.6" fill="#38bdf8"/>
+  <circle cx="206.00" cy="223.79" r="2.6" fill="#38bdf8"/>
+  <circle cx="221.40" cy="203.24" r="2.6" fill="#38bdf8"/>
+  <circle cx="236.80" cy="222.07" r="2.6" fill="#38bdf8"/>
+  <circle cx="252.20" cy="204.69" r="2.6" fill="#38bdf8"/>
+  <circle cx="267.60" cy="220.83" r="2.6" fill="#38bdf8"/>
+  <circle cx="283.00" cy="205.77" r="2.6" fill="#38bdf8"/>
+  <circle cx="298.40" cy="219.89" r="2.6" fill="#38bdf8"/>
+  <circle cx="313.80" cy="206.60" r="2.6" fill="#38bdf8"/>
+  <circle cx="329.20" cy="219.15" r="2.6" fill="#38bdf8"/>
+  <circle cx="344.60" cy="207.26" r="2.6" fill="#38bdf8"/>
+  <circle cx="360.00" cy="218.56" r="2.6" fill="#38bdf8"/>
+  <circle cx="375.40" cy="207.80" r="2.6" fill="#38bdf8"/>
+  <circle cx="390.80" cy="218.07" r="2.6" fill="#38bdf8"/>
+  <circle cx="406.20" cy="208.24" r="2.6" fill="#38bdf8"/>
+  <circle cx="421.60" cy="217.66" r="2.6" fill="#38bdf8"/>
+  <circle cx="437.00" cy="208.62" r="2.6" fill="#38bdf8"/>
+  <circle cx="452.40" cy="217.31" r="2.6" fill="#38bdf8"/>
+  <circle cx="467.80" cy="208.94" r="2.6" fill="#38bdf8"/>
+  <circle cx="483.20" cy="217.01" r="2.6" fill="#38bdf8"/>
+  <circle cx="498.60" cy="209.22" r="2.6" fill="#38bdf8"/>
+  <circle cx="514.00" cy="216.75" r="2.6" fill="#38bdf8"/>
+  <path d="M 67.40 143.70 L 82.80 68.37 L 98.20 181.37 L 113.60 136.17 L 129.00 103.88 L 144.40 160.38 L 159.80 135.27 L 175.20 114.72 L 190.60 152.39 L 206.00 135.01 L 221.40 119.94 L 236.80 148.19 L 252.20 134.90 L 267.60 123.00 L 283.00 145.60 L 298.40 134.84 L 313.80 125.01 L 329.20 143.85 L 344.60 134.81 L 360.00 126.44 L 375.40 142.58 L 390.80 134.79 L 406.20 127.50 L 421.60 141.62 L 437.00 134.77 L 452.40 128.31 L 467.80 140.87 L 483.20 134.76 L 498.60 128.97 L 514.00 140.27" fill="none" stroke="#f472b6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="67.40" cy="143.70" r="2.6" fill="#f472b6"/>
+  <circle cx="82.80" cy="68.37" r="2.6" fill="#f472b6"/>
+  <circle cx="98.20" cy="181.37" r="2.6" fill="#f472b6"/>
+  <circle cx="113.60" cy="136.17" r="2.6" fill="#f472b6"/>
+  <circle cx="129.00" cy="103.88" r="2.6" fill="#f472b6"/>
+  <circle cx="144.40" cy="160.38" r="2.6" fill="#f472b6"/>
+  <circle cx="159.80" cy="135.27" r="2.6" fill="#f472b6"/>
+  <circle cx="175.20" cy="114.72" r="2.6" fill="#f472b6"/>
+  <circle cx="190.60" cy="152.39" r="2.6" fill="#f472b6"/>
+  <circle cx="206.00" cy="135.01" r="2.6" fill="#f472b6"/>
+  <circle cx="221.40" cy="119.94" r="2.6" fill="#f472b6"/>
+  <circle cx="236.80" cy="148.19" r="2.6" fill="#f472b6"/>
+  <circle cx="252.20" cy="134.90" r="2.6" fill="#f472b6"/>
+  <circle cx="267.60" cy="123.00" r="2.6" fill="#f472b6"/>
+  <circle cx="283.00" cy="145.60" r="2.6" fill="#f472b6"/>
+  <circle cx="298.40" cy="134.84" r="2.6" fill="#f472b6"/>
+  <circle cx="313.80" cy="125.01" r="2.6" fill="#f472b6"/>
+  <circle cx="329.20" cy="143.85" r="2.6" fill="#f472b6"/>
+  <circle cx="344.60" cy="134.81" r="2.6" fill="#f472b6"/>
+  <circle cx="360.00" cy="126.44" r="2.6" fill="#f472b6"/>
+  <circle cx="375.40" cy="142.58" r="2.6" fill="#f472b6"/>
+  <circle cx="390.80" cy="134.79" r="2.6" fill="#f472b6"/>
+  <circle cx="406.20" cy="127.50" r="2.6" fill="#f472b6"/>
+  <circle cx="421.60" cy="141.62" r="2.6" fill="#f472b6"/>
+  <circle cx="437.00" cy="134.77" r="2.6" fill="#f472b6"/>
+  <circle cx="452.40" cy="128.31" r="2.6" fill="#f472b6"/>
+  <circle cx="467.80" cy="140.87" r="2.6" fill="#f472b6"/>
+  <circle cx="483.20" cy="134.76" r="2.6" fill="#f472b6"/>
+  <circle cx="498.60" cy="128.97" r="2.6" fill="#f472b6"/>
+  <circle cx="514.00" cy="140.27" r="2.6" fill="#f472b6"/>
+  <circle cx="67.40" cy="143.70" r="3.4" fill="#e2e8f0"/>
+  <text x="522.0" y="84.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">1 + 1/3 − 1/2 + 1/5 + 1/7 − 1/4 + …</text>
+  <text x="522.0" y="103.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="end">(3/2) ln 2 = 1,0397</text>
+  <text x="522.0" y="247.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">1 − 1/2 + 1/3 − 1/4 + 1/5 − 1/6 + …</text>
+  <text x="522.0" y="195.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13" font-weight="bold" text-anchor="end">ln 2 = 0,6931</text>
+</svg>
+</div>
+
+Тридесет чланова у уобичајеном редоследу даје $0.6768$, а у другом $1.0152$ (`IntroSeries.two_orders_numbers`).
+
+У општем случају узимајте по $p$ позитивних чланова, па по $q$ негативних, и тако стално (`IntroSeries.blockOrder`). После $n$ кругова позитивни чланови дају $H_{2np} - \frac12H_{np}$, а негативни $-\frac12H_{nq}$. Пошто $H_m - \ln m$ има граничну вредност ([лекција](logarithm_inverse_exponential.html), §1.Г), збир је (`IntroSeries.blocks`)
+
+$$\lim_{n \to \infty}\Big(H_{2np} - \frac12H_{np} - \frac12H_{nq}\Big) = \ln2 + \frac12\ln\frac pq$$
+
+> 💡 **Интуиција**: сами позитивни чланови дају $+\infty$, а сами негативни $-\infty$. Редослед одређује којом се брзином исплаћује која страна, а од тога зависи салдо.
+
+### В. Риманова теорема
+
+**Теорема (Риман (Riemann)).** Нека ред реалних бројева конвергира, али не апсолутно. Тада за сваки реалан број $S$ постоји пермутација $\sigma$ места $0, 1, 2, \dots$ за коју је (`IntroSeries.riemann_rearrangement`)
+
+$$\sum_{k=0}^{\infty}a_{\sigma(k)} = S$$
+
+*Доказ **похлепним** (greedy) редоследом.* Чланове за које је $a_k \ge 0$ ставимо у једну кесу, а негативне у другу. Обе кесе су без дна: збир прве је $+\infty$, а друге $-\infty$ (`IntroSeries.two_purses`). Заиста, кад би једна имала коначан збир, имала би га и друга, па би ред апсолутно конвергирао. Сада исплатимо $S$. Док збир није већи од $S$, узимамо следећи члан из прве кесе, а иначе следећи из друге (`IntroSeries.greedy`). Ниједна кеса не може заувек да плаћа сама, па сваки члан кад-тад добије своје место. Збир стално изнова прелази преко $S$, а између два прелаза одступа од $S$ највише за члан који је направио последњи прелаз. Чланови теже ка $0$, па збир тежи ка $S$. ∎
+
+Дакле, конвергентан ред реалних бројева задржава свој збир при свакој пермутацији чланова тачно када апсолутно конвергира (`IntroSeries.order_does_not_matter`).
+
+---
+
+## 🎞️ 3. Низови функција
+
+### А. Две врсте конвергенције
+
+Нека су $f_1, f_2, \dots$ и $f$ функције на скупу $D$. Функције $f_n$ теже ка $f$ **тачка по тачка** ако важи прво од следећа два тврђења, а **равномерно** ако важи друго (`IntroSeries.Pointwise`, `IntroSeries.Uniform`):
+
+$$\begin{aligned} &\forall\varepsilon > 0\ \ \forall x \in D\ \ \exists n_0\ \ \forall n \ge n_0: \quad \lvert f_n(x) - f(x)\rvert < \varepsilon \\[4pt] &\forall\varepsilon > 0\ \ \exists n_0\ \ \forall x \in D\ \ \forall n \ge n_0: \quad \lvert f_n(x) - f(x)\rvert < \varepsilon \end{aligned}$$
+
+Два знака су заменила места. У првом тврђењу $n_0$ сме да зависи од тачке, а у другом је једно $n_0$ добро за све тачке. Зато се равномерна конвергенција своди на граничну вредност једног низа бројева, низа највећих грешака (`IntroSeries.uniform_sup`):
+
+$$\sup_{x \in D}\,\lvert f_n(x) - f(x)\rvert \ \longrightarrow\ 0$$
+
+Да бисмо је доказали, тражимо бројеве $M_n \to 0$ такве да је $\lvert f_n(x) - f(x)\rvert \le M_n$ за свако $x \in D$ (`IntroSeries.uniform_of_bound`).
+
+> 💡 **Интуиција**: око графика функције $f$ поставите траку која сеже за $\varepsilon$ навише и за $\varepsilon$ наниже. Конвергенција је равномерна ако од неког $n$ надаље цео график функције $f_n$ лежи у траци, ма колико она била уска.
+
+Из равномерне конвергенције следи конвергенција тачка по тачка (`IntroSeries.uniform_pointwise`). Обрнуто не важи.
+
+**Степени.** За $0 \le x < 1$ бројеви $x^n$ теже ка $0$, а за $x = 1$ ка $1$. Та конвергенција није равномерна на $[0, 1]$. Није равномерна чак ни на $[0, 1)$, јер тамо свако $x^n$ узима вредност $\frac12$. Али на $[0, a]$, где је $a < 1$, јесте равномерна, јер је највећа грешка $a^n$ (`IntroSeries.powers`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="32.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">x<tspan dy="-6.3" font-size="10.8">n</tspan><tspan dy="6.3"> на [0; 1] и на [0; 0,8]</tspan></text>
+  <rect x="48.00" y="241.40" width="216.00" height="20.60" fill="#fbbf24" fill-opacity="0.22"/>
+  <path d="M 48.00 241.40 L 264.00 241.40" fill="none" stroke="#fbbf24" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 48.00 262.00 L 48.00 56.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 264.00 262.00 L 264.00 56.00" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <path d="M 48.00 262.00 L 49.35 260.71 L 50.70 259.43 L 52.05 258.14 L 53.40 256.85 L 54.75 255.56 L 56.10 254.28 L 57.45 252.99 L 58.80 251.70 L 60.15 250.41 L 61.50 249.12 L 62.85 247.84 L 64.20 246.55 L 65.55 245.26 L 66.90 243.97 L 68.25 242.69 L 69.60 241.40 L 70.95 240.11 L 72.30 238.82 L 73.65 237.54 L 75.00 236.25 L 76.35 234.96 L 77.70 233.68 L 79.05 232.39 L 80.40 231.10 L 81.75 229.81 L 83.10 228.53 L 84.45 227.24 L 85.80 225.95 L 87.15 224.66 L 88.50 223.38 L 89.85 222.09 L 91.20 220.80 L 92.55 219.51 L 93.90 218.22 L 95.25 216.94 L 96.60 215.65 L 97.95 214.36 L 99.30 213.07 L 100.65 211.79 L 102.00 210.50 L 103.35 209.21 L 104.70 207.93 L 106.05 206.64 L 107.40 205.35 L 108.75 204.06 L 110.10 202.78 L 111.45 201.49 L 112.80 200.20 L 114.15 198.91 L 115.50 197.62 L 116.85 196.34 L 118.20 195.05 L 119.55 193.76 L 120.90 192.47 L 122.25 191.19 L 123.60 189.90 L 124.95 188.61 L 126.30 187.32 L 127.65 186.04 L 129.00 184.75 L 130.35 183.46 L 131.70 182.18 L 133.05 180.89 L 134.40 179.60 L 135.75 178.31 L 137.10 177.03 L 138.45 175.74 L 139.80 174.45 L 141.15 173.16 L 142.50 171.88 L 143.85 170.59 L 145.20 169.30 L 146.55 168.01 L 147.90 166.72 L 149.25 165.44 L 150.60 164.15 L 151.95 162.86 L 153.30 161.57 L 154.65 160.29 L 156.00 159.00 L 157.35 157.71 L 158.70 156.43 L 160.05 155.14 L 161.40 153.85 L 162.75 152.56 L 164.10 151.28 L 165.45 149.99 L 166.80 148.70 L 168.15 147.41 L 169.50 146.12 L 170.85 144.84 L 172.20 143.55 L 173.55 142.26 L 174.90 140.97 L 176.25 139.69 L 177.60 138.40 L 178.95 137.11 L 180.30 135.82 L 181.65 134.54 L 183.00 133.25 L 184.35 131.96 L 185.70 130.68 L 187.05 129.39 L 188.40 128.10 L 189.75 126.81 L 191.10 125.53 L 192.45 124.24 L 193.80 122.95 L 195.15 121.66 L 196.50 120.38 L 197.85 119.09 L 199.20 117.80 L 200.55 116.51 L 201.90 115.22 L 203.25 113.94 L 204.60 112.65 L 205.95 111.36 L 207.30 110.07 L 208.65 108.79 L 210.00 107.50 L 211.35 106.21 L 212.70 104.93 L 214.05 103.64 L 215.40 102.35 L 216.75 101.06 L 218.10 99.78 L 219.45 98.49 L 220.80 97.20 L 222.15 95.91 L 223.50 94.62 L 224.85 93.34 L 226.20 92.05 L 227.55 90.76 L 228.90 89.47 L 230.25 88.19 L 231.60 86.90 L 232.95 85.61 L 234.30 84.32 L 235.65 83.04 L 237.00 81.75 L 238.35 80.46 L 239.70 79.18 L 241.05 77.89 L 242.40 76.60 L 243.75 75.31 L 245.10 74.03 L 246.45 72.74 L 247.80 71.45 L 249.15 70.16 L 250.50 68.88 L 251.85 67.59 L 253.20 66.30 L 254.55 65.01 L 255.90 63.72 L 257.25 62.44 L 258.60 61.15 L 259.95 59.86 L 261.30 58.57 L 262.65 57.29 L 264.00 56.00" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 48.00 262.00 L 49.35 261.99 L 50.70 261.97 L 52.05 261.93 L 53.40 261.87 L 54.75 261.80 L 56.10 261.71 L 57.45 261.61 L 58.80 261.49 L 60.15 261.35 L 61.50 261.20 L 62.85 261.03 L 64.20 260.84 L 65.55 260.64 L 66.90 260.42 L 68.25 260.19 L 69.60 259.94 L 70.95 259.67 L 72.30 259.39 L 73.65 259.10 L 75.00 258.78 L 76.35 258.45 L 77.70 258.11 L 79.05 257.74 L 80.40 257.37 L 81.75 256.97 L 83.10 256.56 L 84.45 256.13 L 85.80 255.69 L 87.15 255.23 L 88.50 254.76 L 89.85 254.27 L 91.20 253.76 L 92.55 253.24 L 93.90 252.70 L 95.25 252.14 L 96.60 251.57 L 97.95 250.98 L 99.30 250.38 L 100.65 249.76 L 102.00 249.12 L 103.35 248.47 L 104.70 247.81 L 106.05 247.12 L 107.40 246.42 L 108.75 245.71 L 110.10 244.97 L 111.45 244.22 L 112.80 243.46 L 114.15 242.68 L 115.50 241.88 L 116.85 241.07 L 118.20 240.24 L 119.55 239.40 L 120.90 238.54 L 122.25 237.66 L 123.60 236.77 L 124.95 235.86 L 126.30 234.93 L 127.65 233.99 L 129.00 233.03 L 130.35 232.06 L 131.70 231.07 L 133.05 230.06 L 134.40 229.04 L 135.75 228.00 L 137.10 226.95 L 138.45 225.88 L 139.80 224.79 L 141.15 223.69 L 142.50 222.57 L 143.85 221.44 L 145.20 220.28 L 146.55 219.12 L 147.90 217.94 L 149.25 216.74 L 150.60 215.52 L 151.95 214.29 L 153.30 213.04 L 154.65 211.78 L 156.00 210.50 L 157.35 209.20 L 158.70 207.89 L 160.05 206.57 L 161.40 205.22 L 162.75 203.86 L 164.10 202.49 L 165.45 201.09 L 166.80 199.69 L 168.15 198.26 L 169.50 196.82 L 170.85 195.36 L 172.20 193.89 L 173.55 192.40 L 174.90 190.90 L 176.25 189.38 L 177.60 187.84 L 178.95 186.29 L 180.30 184.72 L 181.65 183.13 L 183.00 181.53 L 184.35 179.91 L 185.70 178.28 L 187.05 176.63 L 188.40 174.96 L 189.75 173.28 L 191.10 171.59 L 192.45 169.87 L 193.80 168.14 L 195.15 166.40 L 196.50 164.63 L 197.85 162.85 L 199.20 161.06 L 200.55 159.25 L 201.90 157.42 L 203.25 155.58 L 204.60 153.72 L 205.95 151.85 L 207.30 149.96 L 208.65 148.05 L 210.00 146.12 L 211.35 144.19 L 212.70 142.23 L 214.05 140.26 L 215.40 138.27 L 216.75 136.27 L 218.10 134.25 L 219.45 132.21 L 220.80 130.16 L 222.15 128.09 L 223.50 126.01 L 224.85 123.91 L 226.20 121.79 L 227.55 119.66 L 228.90 117.51 L 230.25 115.35 L 231.60 113.17 L 232.95 110.97 L 234.30 108.76 L 235.65 106.53 L 237.00 104.28 L 238.35 102.02 L 239.70 99.74 L 241.05 97.45 L 242.40 95.14 L 243.75 92.81 L 245.10 90.47 L 246.45 88.12 L 247.80 85.74 L 249.15 83.35 L 250.50 80.95 L 251.85 78.52 L 253.20 76.09 L 254.55 73.63 L 255.90 71.16 L 257.25 68.67 L 258.60 66.17 L 259.95 63.65 L 261.30 61.12 L 262.65 58.57 L 264.00 56.00" fill="none" stroke="#e2e8f0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 48.00 262.00 L 49.35 262.00 L 50.70 262.00 L 52.05 262.00 L 53.40 262.00 L 54.75 262.00 L 56.10 262.00 L 57.45 262.00 L 58.80 262.00 L 60.15 262.00 L 61.50 262.00 L 62.85 262.00 L 64.20 262.00 L 65.55 262.00 L 66.90 262.00 L 68.25 262.00 L 69.60 262.00 L 70.95 262.00 L 72.30 262.00 L 73.65 262.00 L 75.00 261.99 L 76.35 261.99 L 77.70 261.99 L 79.05 261.99 L 80.40 261.98 L 81.75 261.98 L 83.10 261.98 L 84.45 261.97 L 85.80 261.97 L 87.15 261.96 L 88.50 261.95 L 89.85 261.94 L 91.20 261.93 L 92.55 261.92 L 93.90 261.91 L 95.25 261.90 L 96.60 261.88 L 97.95 261.86 L 99.30 261.84 L 100.65 261.82 L 102.00 261.80 L 103.35 261.77 L 104.70 261.74 L 106.05 261.71 L 107.40 261.68 L 108.75 261.64 L 110.10 261.60 L 111.45 261.55 L 112.80 261.50 L 114.15 261.45 L 115.50 261.39 L 116.85 261.32 L 118.20 261.25 L 119.55 261.18 L 120.90 261.10 L 122.25 261.01 L 123.60 260.92 L 124.95 260.82 L 126.30 260.71 L 127.65 260.60 L 129.00 260.47 L 130.35 260.34 L 131.70 260.20 L 133.05 260.05 L 134.40 259.89 L 135.75 259.72 L 137.10 259.54 L 138.45 259.35 L 139.80 259.14 L 141.15 258.93 L 142.50 258.70 L 143.85 258.46 L 145.20 258.20 L 146.55 257.93 L 147.90 257.64 L 149.25 257.34 L 150.60 257.02 L 151.95 256.68 L 153.30 256.33 L 154.65 255.95 L 156.00 255.56 L 157.35 255.15 L 158.70 254.72 L 160.05 254.26 L 161.40 253.78 L 162.75 253.28 L 164.10 252.76 L 165.45 252.21 L 166.80 251.63 L 168.15 251.03 L 169.50 250.40 L 170.85 249.74 L 172.20 249.05 L 173.55 248.33 L 174.90 247.58 L 176.25 246.80 L 177.60 245.98 L 178.95 245.13 L 180.30 244.24 L 181.65 243.32 L 183.00 242.35 L 184.35 241.35 L 185.70 240.31 L 187.05 239.23 L 188.40 238.10 L 189.75 236.93 L 191.10 235.71 L 192.45 234.45 L 193.80 233.13 L 195.15 231.77 L 196.50 230.36 L 197.85 228.90 L 199.20 227.38 L 200.55 225.80 L 201.90 224.17 L 203.25 222.49 L 204.60 220.74 L 205.95 218.93 L 207.30 217.06 L 208.65 215.12 L 210.00 213.12 L 211.35 211.04 L 212.70 208.90 L 214.05 206.69 L 215.40 204.41 L 216.75 202.05 L 218.10 199.61 L 219.45 197.09 L 220.80 194.50 L 222.15 191.82 L 223.50 189.06 L 224.85 186.21 L 226.20 183.27 L 227.55 180.24 L 228.90 177.12 L 230.25 173.91 L 231.60 170.60 L 232.95 167.19 L 234.30 163.68 L 235.65 160.06 L 237.00 156.34 L 238.35 152.51 L 239.70 148.57 L 241.05 144.52 L 242.40 140.36 L 243.75 136.08 L 245.10 131.67 L 246.45 127.15 L 247.80 122.50 L 249.15 117.72 L 250.50 112.82 L 251.85 107.78 L 253.20 102.60 L 254.55 97.29 L 255.90 91.83 L 257.25 86.24 L 258.60 80.49 L 259.95 74.60 L 261.30 68.56 L 262.65 62.36 L 264.00 56.00" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 48.00 262.00 L 49.35 262.00 L 50.70 262.00 L 52.05 262.00 L 53.40 262.00 L 54.75 262.00 L 56.10 262.00 L 57.45 262.00 L 58.80 262.00 L 60.15 262.00 L 61.50 262.00 L 62.85 262.00 L 64.20 262.00 L 65.55 262.00 L 66.90 262.00 L 68.25 262.00 L 69.60 262.00 L 70.95 262.00 L 72.30 262.00 L 73.65 262.00 L 75.00 262.00 L 76.35 262.00 L 77.70 262.00 L 79.05 262.00 L 80.40 262.00 L 81.75 262.00 L 83.10 262.00 L 84.45 262.00 L 85.80 262.00 L 87.15 262.00 L 88.50 262.00 L 89.85 262.00 L 91.20 262.00 L 92.55 262.00 L 93.90 262.00 L 95.25 262.00 L 96.60 262.00 L 97.95 262.00 L 99.30 262.00 L 100.65 262.00 L 102.00 262.00 L 103.35 262.00 L 104.70 262.00 L 106.05 262.00 L 107.40 262.00 L 108.75 262.00 L 110.10 262.00 L 111.45 262.00 L 112.80 262.00 L 114.15 262.00 L 115.50 262.00 L 116.85 262.00 L 118.20 262.00 L 119.55 262.00 L 120.90 262.00 L 122.25 262.00 L 123.60 262.00 L 124.95 262.00 L 126.30 262.00 L 127.65 262.00 L 129.00 262.00 L 130.35 261.99 L 131.70 261.99 L 133.05 261.99 L 134.40 261.99 L 135.75 261.99 L 137.10 261.99 L 138.45 261.99 L 139.80 261.98 L 141.15 261.98 L 142.50 261.98 L 143.85 261.97 L 145.20 261.97 L 146.55 261.96 L 147.90 261.96 L 149.25 261.95 L 150.60 261.94 L 151.95 261.93 L 153.30 261.92 L 154.65 261.91 L 156.00 261.90 L 157.35 261.88 L 158.70 261.87 L 160.05 261.85 L 161.40 261.83 L 162.75 261.80 L 164.10 261.78 L 165.45 261.75 L 166.80 261.71 L 168.15 261.68 L 169.50 261.63 L 170.85 261.59 L 172.20 261.53 L 173.55 261.47 L 174.90 261.41 L 176.25 261.33 L 177.60 261.25 L 178.95 261.16 L 180.30 261.06 L 181.65 260.95 L 183.00 260.83 L 184.35 260.69 L 185.70 260.54 L 187.05 260.38 L 188.40 260.20 L 189.75 260.00 L 191.10 259.78 L 192.45 259.54 L 193.80 259.27 L 195.15 258.98 L 196.50 258.66 L 197.85 258.31 L 199.20 257.93 L 200.55 257.51 L 201.90 257.05 L 203.25 256.55 L 204.60 256.01 L 205.95 255.41 L 207.30 254.77 L 208.65 254.06 L 210.00 253.30 L 211.35 252.47 L 212.70 251.56 L 214.05 250.58 L 215.40 249.52 L 216.75 248.37 L 218.10 247.12 L 219.45 245.77 L 220.80 244.30 L 222.15 242.72 L 223.50 241.01 L 224.85 239.17 L 226.20 237.18 L 227.55 235.03 L 228.90 232.71 L 230.25 230.22 L 231.60 227.53 L 232.95 224.63 L 234.30 221.52 L 235.65 218.18 L 237.00 214.58 L 238.35 210.72 L 239.70 206.57 L 241.05 202.13 L 242.40 197.36 L 243.75 192.24 L 245.10 186.76 L 246.45 180.90 L 247.80 174.62 L 249.15 167.90 L 250.50 160.71 L 251.85 153.03 L 253.20 144.83 L 254.55 136.06 L 255.90 126.71 L 257.25 116.72 L 258.60 106.07 L 259.95 94.72 L 261.30 82.62 L 262.65 69.73 L 264.00 56.00" fill="none" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 48.00 262.00 L 49.35 262.00 L 50.70 262.00 L 52.05 262.00 L 53.40 262.00 L 54.75 262.00 L 56.10 262.00 L 57.45 262.00 L 58.80 262.00 L 60.15 262.00 L 61.50 262.00 L 62.85 262.00 L 64.20 262.00 L 65.55 262.00 L 66.90 262.00 L 68.25 262.00 L 69.60 262.00 L 70.95 262.00 L 72.30 262.00 L 73.65 262.00 L 75.00 262.00 L 76.35 262.00 L 77.70 262.00 L 79.05 262.00 L 80.40 262.00 L 81.75 262.00 L 83.10 262.00 L 84.45 262.00 L 85.80 262.00 L 87.15 262.00 L 88.50 262.00 L 89.85 262.00 L 91.20 262.00 L 92.55 262.00 L 93.90 262.00 L 95.25 262.00 L 96.60 262.00 L 97.95 262.00 L 99.30 262.00 L 100.65 262.00 L 102.00 262.00 L 103.35 262.00 L 104.70 262.00 L 106.05 262.00 L 107.40 262.00 L 108.75 262.00 L 110.10 262.00 L 111.45 262.00 L 112.80 262.00 L 114.15 262.00 L 115.50 262.00 L 116.85 262.00 L 118.20 262.00 L 119.55 262.00 L 120.90 262.00 L 122.25 262.00 L 123.60 262.00 L 124.95 262.00 L 126.30 262.00 L 127.65 262.00 L 129.00 262.00 L 130.35 262.00 L 131.70 262.00 L 133.05 262.00 L 134.40 262.00 L 135.75 262.00 L 137.10 262.00 L 138.45 262.00 L 139.80 262.00 L 141.15 262.00 L 142.50 262.00 L 143.85 262.00 L 145.20 262.00 L 146.55 262.00 L 147.90 262.00 L 149.25 262.00 L 150.60 262.00 L 151.95 262.00 L 153.30 262.00 L 154.65 262.00 L 156.00 262.00 L 157.35 262.00 L 158.70 262.00 L 160.05 262.00 L 161.40 262.00 L 162.75 262.00 L 164.10 262.00 L 165.45 262.00 L 166.80 262.00 L 168.15 262.00 L 169.50 262.00 L 170.85 262.00 L 172.20 262.00 L 173.55 262.00 L 174.90 262.00 L 176.25 262.00 L 177.60 262.00 L 178.95 262.00 L 180.30 262.00 L 181.65 262.00 L 183.00 262.00 L 184.35 262.00 L 185.70 262.00 L 187.05 262.00 L 188.40 262.00 L 189.75 262.00 L 191.10 262.00 L 192.45 262.00 L 193.80 262.00 L 195.15 262.00 L 196.50 262.00 L 197.85 262.00 L 199.20 262.00 L 200.55 261.99 L 201.90 261.99 L 203.25 261.99 L 204.60 261.99 L 205.95 261.98 L 207.30 261.98 L 208.65 261.97 L 210.00 261.96 L 211.35 261.95 L 212.70 261.94 L 214.05 261.92 L 215.40 261.90 L 216.75 261.87 L 218.10 261.84 L 219.45 261.80 L 220.80 261.74 L 222.15 261.68 L 223.50 261.59 L 224.85 261.49 L 226.20 261.36 L 227.55 261.19 L 228.90 260.99 L 230.25 260.74 L 231.60 260.43 L 232.95 260.04 L 234.30 259.56 L 235.65 258.98 L 237.00 258.25 L 238.35 257.36 L 239.70 256.26 L 241.05 254.91 L 242.40 253.27 L 243.75 251.25 L 245.10 248.79 L 246.45 245.79 L 247.80 242.13 L 249.15 237.69 L 250.50 232.28 L 251.85 225.73 L 253.20 217.78 L 254.55 208.17 L 255.90 196.55 L 257.25 182.53 L 258.60 165.62 L 259.95 145.25 L 261.30 120.75 L 262.65 91.32 L 264.00 56.00" fill="none" stroke="#a855f7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 48.00 262.00 L 260.00 262.00" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="264.00" cy="262.00" r="3.60" fill="#050811" stroke="#fbbf24" stroke-width="1.8"/>
+  <circle cx="264.00" cy="56.00" r="4.0" fill="#fbbf24"/>
+  <text x="48.0" y="279.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0</text>
+  <text x="264.0" y="279.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <text x="41.0" y="245.4" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0,1</text>
+  <text x="41.0" y="60.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1</text>
+  <text x="156.0" y="302.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5" text-anchor="middle">свака крива излази из траке</text>
+  <text x="146.0" y="159.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">n = 1</text>
+  <text x="124.9" y="233.7" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">2</text>
+  <text x="189.7" y="233.7" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">5</text>
+  <text x="224.4" y="233.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">11</text>
+  <text x="245.9" y="233.7" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">30</text>
+  <rect x="322.00" y="241.40" width="172.80" height="20.60" fill="#fbbf24" fill-opacity="0.22"/>
+  <path d="M 322.00 241.40 L 494.80 241.40" fill="none" stroke="#fbbf24" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 322.00 262.00 L 322.00 56.00" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 494.80 262.00 L 494.80 56.00" fill="none" stroke="#94a3b8" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <path d="M 322.00 262.00 L 323.08 260.97 L 324.16 259.94 L 325.24 258.91 L 326.32 257.88 L 327.40 256.85 L 328.48 255.82 L 329.56 254.79 L 330.64 253.76 L 331.72 252.73 L 332.80 251.70 L 333.88 250.67 L 334.96 249.64 L 336.04 248.61 L 337.12 247.58 L 338.20 246.55 L 339.28 245.52 L 340.36 244.49 L 341.44 243.46 L 342.52 242.43 L 343.60 241.40 L 344.68 240.37 L 345.76 239.34 L 346.84 238.31 L 347.92 237.28 L 349.00 236.25 L 350.08 235.22 L 351.16 234.19 L 352.24 233.16 L 353.32 232.13 L 354.40 231.10 L 355.48 230.07 L 356.56 229.04 L 357.64 228.01 L 358.72 226.98 L 359.80 225.95 L 360.88 224.92 L 361.96 223.89 L 363.04 222.86 L 364.12 221.83 L 365.20 220.80 L 366.28 219.77 L 367.36 218.74 L 368.44 217.71 L 369.52 216.68 L 370.60 215.65 L 371.68 214.62 L 372.76 213.59 L 373.84 212.56 L 374.92 211.53 L 376.00 210.50 L 377.08 209.47 L 378.16 208.44 L 379.24 207.41 L 380.32 206.38 L 381.40 205.35 L 382.48 204.32 L 383.56 203.29 L 384.64 202.26 L 385.72 201.23 L 386.80 200.20 L 387.88 199.17 L 388.96 198.14 L 390.04 197.11 L 391.12 196.08 L 392.20 195.05 L 393.28 194.02 L 394.36 192.99 L 395.44 191.96 L 396.52 190.93 L 397.60 189.90 L 398.68 188.87 L 399.76 187.84 L 400.84 186.81 L 401.92 185.78 L 403.00 184.75 L 404.08 183.72 L 405.16 182.69 L 406.24 181.66 L 407.32 180.63 L 408.40 179.60 L 409.48 178.57 L 410.56 177.54 L 411.64 176.51 L 412.72 175.48 L 413.80 174.45 L 414.88 173.42 L 415.96 172.39 L 417.04 171.36 L 418.12 170.33 L 419.20 169.30 L 420.28 168.27 L 421.36 167.24 L 422.44 166.21 L 423.52 165.18 L 424.60 164.15 L 425.68 163.12 L 426.76 162.09 L 427.84 161.06 L 428.92 160.03 L 430.00 159.00 L 431.08 157.97 L 432.16 156.94 L 433.24 155.91 L 434.32 154.88 L 435.40 153.85 L 436.48 152.82 L 437.56 151.79 L 438.64 150.76 L 439.72 149.73 L 440.80 148.70 L 441.88 147.67 L 442.96 146.64 L 444.04 145.61 L 445.12 144.58 L 446.20 143.55 L 447.28 142.52 L 448.36 141.49 L 449.44 140.46 L 450.52 139.43 L 451.60 138.40 L 452.68 137.37 L 453.76 136.34 L 454.84 135.31 L 455.92 134.28 L 457.00 133.25 L 458.08 132.22 L 459.16 131.19 L 460.24 130.16 L 461.32 129.13 L 462.40 128.10 L 463.48 127.07 L 464.56 126.04 L 465.64 125.01 L 466.72 123.98 L 467.80 122.95 L 468.88 121.92 L 469.96 120.89 L 471.04 119.86 L 472.12 118.83 L 473.20 117.80 L 474.28 116.77 L 475.36 115.74 L 476.44 114.71 L 477.52 113.68 L 478.60 112.65 L 479.68 111.62 L 480.76 110.59 L 481.84 109.56 L 482.92 108.53 L 484.00 107.50 L 485.08 106.47 L 486.16 105.44 L 487.24 104.41 L 488.32 103.38 L 489.40 102.35 L 490.48 101.32 L 491.56 100.29 L 492.64 99.26 L 493.72 98.23 L 494.80 97.20" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 322.00 262.00 L 323.08 261.99 L 324.16 261.98 L 325.24 261.95 L 326.32 261.92 L 327.40 261.87 L 328.48 261.81 L 329.56 261.75 L 330.64 261.67 L 331.72 261.58 L 332.80 261.49 L 333.88 261.38 L 334.96 261.26 L 336.04 261.13 L 337.12 260.99 L 338.20 260.84 L 339.28 260.68 L 340.36 260.51 L 341.44 260.33 L 342.52 260.14 L 343.60 259.94 L 344.68 259.73 L 345.76 259.51 L 346.84 259.28 L 347.92 259.03 L 349.00 258.78 L 350.08 258.52 L 351.16 258.25 L 352.24 257.96 L 353.32 257.67 L 354.40 257.37 L 355.48 257.05 L 356.56 256.73 L 357.64 256.39 L 358.72 256.05 L 359.80 255.69 L 360.88 255.33 L 361.96 254.95 L 363.04 254.56 L 364.12 254.17 L 365.20 253.76 L 366.28 253.34 L 367.36 252.92 L 368.44 252.48 L 369.52 252.03 L 370.60 251.57 L 371.68 251.10 L 372.76 250.62 L 373.84 250.13 L 374.92 249.63 L 376.00 249.12 L 377.08 248.60 L 378.16 248.07 L 379.24 247.53 L 380.32 246.98 L 381.40 246.42 L 382.48 245.85 L 383.56 245.27 L 384.64 244.68 L 385.72 244.07 L 386.80 243.46 L 387.88 242.84 L 388.96 242.20 L 390.04 241.56 L 391.12 240.91 L 392.20 240.24 L 393.28 239.57 L 394.36 238.88 L 395.44 238.19 L 396.52 237.48 L 397.60 236.77 L 398.68 236.04 L 399.76 235.30 L 400.84 234.56 L 401.92 233.80 L 403.00 233.03 L 404.08 232.25 L 405.16 231.47 L 406.24 230.67 L 407.32 229.86 L 408.40 229.04 L 409.48 228.21 L 410.56 227.37 L 411.64 226.52 L 412.72 225.66 L 413.80 224.79 L 414.88 223.91 L 415.96 223.02 L 417.04 222.12 L 418.12 221.21 L 419.20 220.28 L 420.28 219.35 L 421.36 218.41 L 422.44 217.46 L 423.52 216.49 L 424.60 215.52 L 425.68 214.54 L 426.76 213.54 L 427.84 212.54 L 428.92 211.52 L 430.00 210.50 L 431.08 209.46 L 432.16 208.42 L 433.24 207.36 L 434.32 206.30 L 435.40 205.22 L 436.48 204.13 L 437.56 203.04 L 438.64 201.93 L 439.72 200.81 L 440.80 199.69 L 441.88 198.55 L 442.96 197.40 L 444.04 196.24 L 445.12 195.07 L 446.20 193.89 L 447.28 192.70 L 448.36 191.50 L 449.44 190.29 L 450.52 189.07 L 451.60 187.84 L 452.68 186.60 L 453.76 185.35 L 454.84 184.09 L 455.92 182.81 L 457.00 181.53 L 458.08 180.24 L 459.16 178.94 L 460.24 177.62 L 461.32 176.30 L 462.40 174.96 L 463.48 173.62 L 464.56 172.27 L 465.64 170.90 L 466.72 169.53 L 467.80 168.14 L 468.88 166.75 L 469.96 165.34 L 471.04 163.92 L 472.12 162.50 L 473.20 161.06 L 474.28 159.61 L 475.36 158.16 L 476.44 156.69 L 477.52 155.21 L 478.60 153.72 L 479.68 152.22 L 480.76 150.71 L 481.84 149.19 L 482.92 147.66 L 484.00 146.12 L 485.08 144.57 L 486.16 143.01 L 487.24 141.44 L 488.32 139.86 L 489.40 138.27 L 490.48 136.67 L 491.56 135.06 L 492.64 133.44 L 493.72 131.80 L 494.80 130.16" fill="none" stroke="#e2e8f0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 322.00 262.00 L 323.08 262.00 L 324.16 262.00 L 325.24 262.00 L 326.32 262.00 L 327.40 262.00 L 328.48 262.00 L 329.56 262.00 L 330.64 262.00 L 331.72 262.00 L 332.80 262.00 L 333.88 262.00 L 334.96 262.00 L 336.04 262.00 L 337.12 262.00 L 338.20 262.00 L 339.28 262.00 L 340.36 262.00 L 341.44 262.00 L 342.52 262.00 L 343.60 262.00 L 344.68 262.00 L 345.76 262.00 L 346.84 262.00 L 347.92 261.99 L 349.00 261.99 L 350.08 261.99 L 351.16 261.99 L 352.24 261.99 L 353.32 261.99 L 354.40 261.98 L 355.48 261.98 L 356.56 261.98 L 357.64 261.97 L 358.72 261.97 L 359.80 261.97 L 360.88 261.96 L 361.96 261.96 L 363.04 261.95 L 364.12 261.94 L 365.20 261.93 L 366.28 261.93 L 367.36 261.92 L 368.44 261.91 L 369.52 261.89 L 370.60 261.88 L 371.68 261.87 L 372.76 261.85 L 373.84 261.84 L 374.92 261.82 L 376.00 261.80 L 377.08 261.78 L 378.16 261.76 L 379.24 261.73 L 380.32 261.70 L 381.40 261.68 L 382.48 261.65 L 383.56 261.61 L 384.64 261.58 L 385.72 261.54 L 386.80 261.50 L 387.88 261.46 L 388.96 261.41 L 390.04 261.36 L 391.12 261.31 L 392.20 261.25 L 393.28 261.19 L 394.36 261.13 L 395.44 261.06 L 396.52 260.99 L 397.60 260.92 L 398.68 260.84 L 399.76 260.75 L 400.84 260.67 L 401.92 260.57 L 403.00 260.47 L 404.08 260.37 L 405.16 260.26 L 406.24 260.14 L 407.32 260.02 L 408.40 259.89 L 409.48 259.76 L 410.56 259.61 L 411.64 259.46 L 412.72 259.31 L 413.80 259.14 L 414.88 258.97 L 415.96 258.79 L 417.04 258.60 L 418.12 258.41 L 419.20 258.20 L 420.28 257.98 L 421.36 257.76 L 422.44 257.52 L 423.52 257.28 L 424.60 257.02 L 425.68 256.75 L 426.76 256.47 L 427.84 256.18 L 428.92 255.88 L 430.00 255.56 L 431.08 255.23 L 432.16 254.89 L 433.24 254.54 L 434.32 254.17 L 435.40 253.78 L 436.48 253.39 L 437.56 252.97 L 438.64 252.54 L 439.72 252.10 L 440.80 251.63 L 441.88 251.15 L 442.96 250.65 L 444.04 250.14 L 445.12 249.61 L 446.20 249.05 L 447.28 248.48 L 448.36 247.89 L 449.44 247.27 L 450.52 246.64 L 451.60 245.98 L 452.68 245.30 L 453.76 244.60 L 454.84 243.88 L 455.92 243.13 L 457.00 242.35 L 458.08 241.56 L 459.16 240.73 L 460.24 239.88 L 461.32 239.00 L 462.40 238.10 L 463.48 237.16 L 464.56 236.20 L 465.64 235.21 L 466.72 234.19 L 467.80 233.13 L 468.88 232.05 L 469.96 230.93 L 471.04 229.78 L 472.12 228.60 L 473.20 227.38 L 474.28 226.12 L 475.36 224.83 L 476.44 223.51 L 477.52 222.14 L 478.60 220.74 L 479.68 219.29 L 480.76 217.81 L 481.84 216.29 L 482.92 214.72 L 484.00 213.12 L 485.08 211.46 L 486.16 209.77 L 487.24 208.03 L 488.32 206.24 L 489.40 204.41 L 490.48 202.52 L 491.56 200.59 L 492.64 198.61 L 493.72 196.58 L 494.80 194.50" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 322.00 262.00 L 323.08 262.00 L 324.16 262.00 L 325.24 262.00 L 326.32 262.00 L 327.40 262.00 L 328.48 262.00 L 329.56 262.00 L 330.64 262.00 L 331.72 262.00 L 332.80 262.00 L 333.88 262.00 L 334.96 262.00 L 336.04 262.00 L 337.12 262.00 L 338.20 262.00 L 339.28 262.00 L 340.36 262.00 L 341.44 262.00 L 342.52 262.00 L 343.60 262.00 L 344.68 262.00 L 345.76 262.00 L 346.84 262.00 L 347.92 262.00 L 349.00 262.00 L 350.08 262.00 L 351.16 262.00 L 352.24 262.00 L 353.32 262.00 L 354.40 262.00 L 355.48 262.00 L 356.56 262.00 L 357.64 262.00 L 358.72 262.00 L 359.80 262.00 L 360.88 262.00 L 361.96 262.00 L 363.04 262.00 L 364.12 262.00 L 365.20 262.00 L 366.28 262.00 L 367.36 262.00 L 368.44 262.00 L 369.52 262.00 L 370.60 262.00 L 371.68 262.00 L 372.76 262.00 L 373.84 262.00 L 374.92 262.00 L 376.00 262.00 L 377.08 262.00 L 378.16 262.00 L 379.24 262.00 L 380.32 262.00 L 381.40 262.00 L 382.48 262.00 L 383.56 262.00 L 384.64 262.00 L 385.72 262.00 L 386.80 262.00 L 387.88 262.00 L 388.96 262.00 L 390.04 262.00 L 391.12 262.00 L 392.20 262.00 L 393.28 262.00 L 394.36 262.00 L 395.44 262.00 L 396.52 262.00 L 397.60 262.00 L 398.68 262.00 L 399.76 262.00 L 400.84 262.00 L 401.92 262.00 L 403.00 262.00 L 404.08 262.00 L 405.16 261.99 L 406.24 261.99 L 407.32 261.99 L 408.40 261.99 L 409.48 261.99 L 410.56 261.99 L 411.64 261.99 L 412.72 261.99 L 413.80 261.98 L 414.88 261.98 L 415.96 261.98 L 417.04 261.98 L 418.12 261.97 L 419.20 261.97 L 420.28 261.96 L 421.36 261.96 L 422.44 261.95 L 423.52 261.95 L 424.60 261.94 L 425.68 261.94 L 426.76 261.93 L 427.84 261.92 L 428.92 261.91 L 430.00 261.90 L 431.08 261.89 L 432.16 261.87 L 433.24 261.86 L 434.32 261.85 L 435.40 261.83 L 436.48 261.81 L 437.56 261.79 L 438.64 261.77 L 439.72 261.74 L 440.80 261.71 L 441.88 261.68 L 442.96 261.65 L 444.04 261.61 L 445.12 261.57 L 446.20 261.53 L 447.28 261.49 L 448.36 261.43 L 449.44 261.38 L 450.52 261.32 L 451.60 261.25 L 452.68 261.18 L 453.76 261.10 L 454.84 261.02 L 455.92 260.93 L 457.00 260.83 L 458.08 260.72 L 459.16 260.61 L 460.24 260.48 L 461.32 260.34 L 462.40 260.20 L 463.48 260.04 L 464.56 259.87 L 465.64 259.68 L 466.72 259.48 L 467.80 259.27 L 468.88 259.04 L 469.96 258.79 L 471.04 258.52 L 472.12 258.24 L 473.20 257.93 L 474.28 257.59 L 475.36 257.24 L 476.44 256.86 L 477.52 256.45 L 478.60 256.01 L 479.68 255.54 L 480.76 255.03 L 481.84 254.49 L 482.92 253.92 L 484.00 253.30 L 485.08 252.64 L 486.16 251.93 L 487.24 251.18 L 488.32 250.38 L 489.40 249.52 L 490.48 248.61 L 491.56 247.63 L 492.64 246.59 L 493.72 245.48 L 494.80 244.30" fill="none" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 322.00 262.00 L 323.08 262.00 L 324.16 262.00 L 325.24 262.00 L 326.32 262.00 L 327.40 262.00 L 328.48 262.00 L 329.56 262.00 L 330.64 262.00 L 331.72 262.00 L 332.80 262.00 L 333.88 262.00 L 334.96 262.00 L 336.04 262.00 L 337.12 262.00 L 338.20 262.00 L 339.28 262.00 L 340.36 262.00 L 341.44 262.00 L 342.52 262.00 L 343.60 262.00 L 344.68 262.00 L 345.76 262.00 L 346.84 262.00 L 347.92 262.00 L 349.00 262.00 L 350.08 262.00 L 351.16 262.00 L 352.24 262.00 L 353.32 262.00 L 354.40 262.00 L 355.48 262.00 L 356.56 262.00 L 357.64 262.00 L 358.72 262.00 L 359.80 262.00 L 360.88 262.00 L 361.96 262.00 L 363.04 262.00 L 364.12 262.00 L 365.20 262.00 L 366.28 262.00 L 367.36 262.00 L 368.44 262.00 L 369.52 262.00 L 370.60 262.00 L 371.68 262.00 L 372.76 262.00 L 373.84 262.00 L 374.92 262.00 L 376.00 262.00 L 377.08 262.00 L 378.16 262.00 L 379.24 262.00 L 380.32 262.00 L 381.40 262.00 L 382.48 262.00 L 383.56 262.00 L 384.64 262.00 L 385.72 262.00 L 386.80 262.00 L 387.88 262.00 L 388.96 262.00 L 390.04 262.00 L 391.12 262.00 L 392.20 262.00 L 393.28 262.00 L 394.36 262.00 L 395.44 262.00 L 396.52 262.00 L 397.60 262.00 L 398.68 262.00 L 399.76 262.00 L 400.84 262.00 L 401.92 262.00 L 403.00 262.00 L 404.08 262.00 L 405.16 262.00 L 406.24 262.00 L 407.32 262.00 L 408.40 262.00 L 409.48 262.00 L 410.56 262.00 L 411.64 262.00 L 412.72 262.00 L 413.80 262.00 L 414.88 262.00 L 415.96 262.00 L 417.04 262.00 L 418.12 262.00 L 419.20 262.00 L 420.28 262.00 L 421.36 262.00 L 422.44 262.00 L 423.52 262.00 L 424.60 262.00 L 425.68 262.00 L 426.76 262.00 L 427.84 262.00 L 428.92 262.00 L 430.00 262.00 L 431.08 262.00 L 432.16 262.00 L 433.24 262.00 L 434.32 262.00 L 435.40 262.00 L 436.48 262.00 L 437.56 262.00 L 438.64 262.00 L 439.72 262.00 L 440.80 262.00 L 441.88 262.00 L 442.96 262.00 L 444.04 262.00 L 445.12 262.00 L 446.20 262.00 L 447.28 262.00 L 448.36 262.00 L 449.44 262.00 L 450.52 262.00 L 451.60 262.00 L 452.68 262.00 L 453.76 262.00 L 454.84 262.00 L 455.92 262.00 L 457.00 262.00 L 458.08 262.00 L 459.16 262.00 L 460.24 262.00 L 461.32 262.00 L 462.40 262.00 L 463.48 262.00 L 464.56 262.00 L 465.64 262.00 L 466.72 262.00 L 467.80 262.00 L 468.88 262.00 L 469.96 262.00 L 471.04 262.00 L 472.12 262.00 L 473.20 262.00 L 474.28 261.99 L 475.36 261.99 L 476.44 261.99 L 477.52 261.99 L 478.60 261.99 L 479.68 261.98 L 480.76 261.98 L 481.84 261.98 L 482.92 261.97 L 484.00 261.96 L 485.08 261.96 L 486.16 261.95 L 487.24 261.93 L 488.32 261.92 L 489.40 261.90 L 490.48 261.88 L 491.56 261.86 L 492.64 261.83 L 493.72 261.79 L 494.80 261.74" fill="none" stroke="#a855f7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 322.00 262.00 L 494.80 262.00" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="322.0" y="279.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0</text>
+  <text x="494.8" y="279.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">0,8</text>
+  <text x="315.0" y="245.4" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">0,1</text>
+  <text x="315.0" y="60.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1</text>
+  <text x="408.4" y="302.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12.5" text-anchor="middle">од n = 11: унутар траке</text>
+  <text x="420.0" y="159.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">n = 1</text>
+  <text x="398.9" y="233.7" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">2</text>
+  <text x="463.7" y="233.7" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" text-anchor="end">5</text>
+  <text x="501.8" y="248.3" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">11</text>
+  <text x="501.8" y="265.7" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11" font-weight="bold">30</text>
+</svg>
+</div>
+
+Златна линија је гранична функција; у тачки $x = 1$ она скаче на $1$. Трака сеже до $\varepsilon = 0.1$. Лево свака крива излази из ње. Десно криве остају у њој почев од $n = 11$, јер је $0.8^{11} = 0.086$.
+
+> 💡 **Решен пример**: колико дуго треба чекати да буде $x^n < 0.1$? За $x = 0.8$, $0.9$, $0.99$, $0.999$ до $n = 11$, $22$, $230$, $2302$ (`IntroSeries.powers_waiting`). Ниједно $n_0$ није добро за свако $x < 1$. **Провера**: услов је $n > \frac{\ln10}{-\ln x}$, а десна страна је близу $x = 1$ приближно $\frac{2.3}{1 - x}$.
+
+### Б. Шта равномерна конвергенција чува
+
+**Теорема.** Нека $f_n \to f$ равномерно на $[a, b]$ и нека су све функције $f_n$ непрекидне. Тада је и $f$ непрекидна (`IntroSeries.limit_continuous`), и важи (`IntroSeries.limit_integral`)
+
+$$\lim_{n \to \infty}\int_a^bf_n(x)\,dx = \int_a^bf(x)\,dx$$
+
+Ако функције $f_n$ имају непрекидне изводе, ако $f_n' \to g$ равномерно на $[a, b]$ и ако бројеви $f_n(c)$ конвергирају за неко $c \in [a, b]$, онда функције $f_n$ равномерно конвергирају и важи (`IntroSeries.limit_derivative`)
+
+$$\Big(\lim_{n \to \infty}f_n\Big)' = \lim_{n \to \infty}f_n' = g$$
+
+*Доказ.* Прво, поделимо $\varepsilon$ на **три дела**. Изаберимо $n$ за које је грешка у свим тачкама мања од $\frac\varepsilon3$. Та функција $f_n$ је непрекидна, па је $\lvert f_n(x) - f_n(y)\rvert < \frac\varepsilon3$ за свако $y$ довољно близу $x$. За такво $y$ важи
+
+$$\lvert f(x) - f(y)\rvert \ \le\ \lvert f(x) - f_n(x)\rvert + \lvert f_n(x) - f_n(y)\rvert + \lvert f_n(y) - f(y)\rvert \ <\ \varepsilon$$
+
+Друго, ако је грешка функције највише $M$, грешка интеграла је највише $(b - a)M$. Треће, по **Њутн–Лајбницовој формули** је $f_n(x) = f_n(c) + \int_c^xf_n'(t)\,dt$. По другом делу десна страна равномерно тежи ка збиру једне константе и интеграла $\int_c^xg(t)\,dt$, а извод тог збира је $g(x)$. ∎
+
+Свака претпоставка је потребна.
+
+* **Тачка по тачка је премало.** Гранична функција низа $x^n$ на $[0, 1]$ има скок. А брзине $v_n(t) = 2nt\,(1 - t^2)^{n-1}$, $0 \le t \le 1$, теже ка $0$ у сваком тренутку, иако свака од њих помери тело за $\int_0^1v_n(t)\,dt = 1$ (`IntroSeries.kick`). Гранична вредност путева је $1$, а пут граничне брзине је $0$. То је ударац који се не види ни у једном појединачном тренутку.
+* **Интервал мора да буде ограничен.** Зараван висине $\frac1n$ над $[0, n]$ равномерно тежи ка $0$, а њена површина остаје $1$ (`IntroSeries.flat_bump`).
+* **Изводи морају да конвергирају.** Мали таласи $\frac{\sin nx}{n}$ равномерно теже ка $0$, али њихови нагиби $\cos nx$ не: у тачки $x = \pi$ они су $-1, 1, -1, \dots$ (`IntroSeries.small_waves`).
+
+> 💡 **Интуиција**: мале грешке функције остају мале и у интегралу. Али мали талас може да буде стрм, па је за извод потребна посебна претпоставка.
+
+Кад би постојао број $C$ такав да је $\lvert v_n(t)\rvert \le C$ за све $n$ и $t$, интеграл би био спасен и без равномерне конвергенције (`IntroSeries.common_bound`). То је посебан случај Лебегове (Lebesgue) теореме о **доминантној конвергенцији**, коју користи лекција о пречицама.
+
+> ⚠️ **Честа забуна**: бесконачан збир непрекидних функција не мора да буде непрекидан. Кошијев уџбеник из 1821. године тврдио је супротно, а 1826. је Абел (Abel) навео изузетак, $\sin x - \frac{\sin2x}{2} + \frac{\sin3x}{3} - \dots$ Збир тог реда је $\frac x2$ за $-\pi < x < \pi$, али $0$ за $x = \pi$ (`IntroSeries.abel_exception`). То је тестерасти талас из [лекције](fourier_series_transform.html), §1.Б.
+
+### В. Вајерштрасов критеријум
+
+**Теорема (Вајерштрас (Weierstrass)).** Нека је $\lvert f_k(x)\rvert \le M_k$ за свако $x \in D$ и нека $\sum M_k$ конвергира. Тада $\sum f_k$ равномерно конвергира на $D$, апсолутно у свакој тачки, и важи (`IntroSeries.weierstrass_test`)
+
+$$\Big\lvert\sum_{k=n}^{\infty}f_k(x)\Big\rvert \ \le\ \sum_{k=n}^{\infty}M_k$$
+
+Десна страна не зависи од $x$, и то је цео доказ. Збир непрекидних функција је тада непрекидан и сме да се интеграли члан по члан (`IntroSeries.weierstrass_integral`). Члан по члан сме и да се диференцира, ако конвергира у једној тачки и ако су изводи $f_k'$ непрекидни и имају таква ограничења (`IntroSeries.weierstrass_derivative`).
+
+И конструкција корак по корак је један ред, $f_n = f_0 + (f_1 - f_0) + \dots + (f_n - f_{n-1})$. Ако се кораци смањују геометријски, гранична функција постоји, и знамо колико смо од ње далеко (`IntroSeries.geometric_steps`):
+
+$$\lvert f_{n+1}(x) - f_n(x)\rvert \le C\,q^n \quad (0 \le q < 1) \qquad\Longrightarrow\qquad \lvert f_n(x) - f(x)\rvert \le \frac{C\,q^n}{1 - q}$$
+
+Тако се добија непрекидност Кохове (Koch) и Хилбертове (Hilbert) криве (§6). Истом оценом се у лекцији о метричким просторима доказује теорема о непокретној тачки.
+
+Непрекидност је све што се тако добија. Нека је $d(x)$ растојање од $x$ до најближег целог броја; график је низ зубаца са нагибима $\pm1$ (`IntroSeries.toInteger`). **Такагијева (Takagi) функција** сабира све мање и све гушће зупце (`IntroSeries.takagi`):
+
+$$T(x) = \sum_{k=0}^{\infty}\frac{d(2^kx)}{2^k}$$
+
+Непрекидна је по Вајерштрасовом критеријуму, а извод нема ни у једној тачки (`IntroSeries.takagi_nowhere`). Погледајмо је између два суседна умношка броја $2^{-n}$. График сваког од првих $n$ сабирака тамо је једна дуж, са нагибом $\pm1$, а сви каснији сабирци се анулирају на оба краја. Зато је нагиб тетиве збир $n$ бројева $\pm1$, цео број исте парности као $n$ (`IntroSeries.takagi_quotient`). Кад би у некој тачки извод постојао, нагиби тетива око ње би конвергирали. Али цели бројеви који су наизменично парни и непарни не конвергирају.
+
+---
+
+## 🎯 4. Степени редови
+
+### А. Полупречник
+
+**Степени ред** је ред $\sum c_kz^k$ са реалним или комплексним $c_k$ и $z$. Његов **полупречник конвергенције** $R$ је супремум свих $r \ge 0$ за које су бројеви $\lvert c_k\rvert\,r^k$ ограничени; $R$ може бити и $0$ или $\infty$ (`IntroSeries.radius`).
+
+**Теорема.** За $\lvert z\rvert < R$ ред апсолутно конвергира, а на сваком мањем кругу $\lvert z\rvert \le r < R$ конвергира и равномерно. За $\lvert z\rvert > R$ његови чланови нису ни ограничени, па он дивергира (`IntroSeries.radius_theorem`).
+
+Доказ је **Абелова лема**, још једно поређење са геометријским редом (`IntroSeries.abel_lemma`). Ако је $\lvert c_k\rvert\,\rho^k \le C$ за свако $k$, онда за $\lvert z\rvert \le r < \rho$ важи
+
+$$\lvert c_kz^k\rvert \ \le\ C\,\Big(\frac r\rho\Big)^k$$
+
+Десна страна не зависи од $z$, па се може применити Вајерштрасов критеријум.
+
+> 📌 **Индекс параметара**:
+> * $R$: полупречник конвергенције реда.
+> * $\rho$: било који број за који су бројеви $\lvert c_k\rvert\,\rho^k$ ограничени, са ограничењем $C$.
+> * $r$: полупречник мањег затвореног круга, на ком је конвергенција равномерна.
+
+Полупречник дају две формуле (`IntroSeries.radius_ratio`, `IntroSeries.radius_root`):
+
+$$R = \lim_{k \to \infty}\Big\lvert\frac{c_k}{c_{k+1}}\Big\rvert, \qquad \frac1R = \limsup_{k \to \infty}\sqrt[k]{\lvert c_k\rvert}$$
+
+Прва важи ако гранична вредност постоји, а она сме да буде и $0$ или $\infty$. Друга, **Коши–Адамарова (Cauchy–Hadamard) формула**, важи увек, уз договор $\frac10 = \infty$ и $\frac1\infty = 0$; овде је $\limsup$ највећа међу граничним вредностима поднизова. За $c_k = k!$, $1$, $\frac{1}{k!}$ полупречник је $0$, $1$, $\infty$ (`IntroSeries.three_radii`).
+
+> 💡 **Решен пример**: нека је $c_k = \frac{k!}{k^k}$. Тада је $\frac{c_k}{c_{k+1}} = \frac{(k + 1)^k}{k^k} = \big(1 + \frac1k\big)^k$, па је полупречник $e$ (`IntroSeries.radius_e`). **Провера**: за $k = 1000$ количник је $2.717$, а формула са кореном даје $1/\sqrt[k]{c_k} = 2.706$. Обе вредности расту ка $e = 2.718$.
+
+На кружници $\lvert z\rvert = R$ све је могуће. Редови $\sum z^k$, $\sum\frac{z^k}{k}$ и $\sum\frac{z^k}{k^2}$ имају полупречник $1$. На кружници $\lvert z\rvert = 1$ први не конвергира ни у једној тачки, други конвергира свуда осим у тачки $z = 1$, а трећи свуда (`IntroSeries.on_the_circle`).
+
+### Б. Члан по члан
+
+**Теорема.** Нека је $f(z) = \sum c_kz^k$ за $\lvert z\rvert < R$, где је $R > 0$. Ред извода има исти полупречник, а унутар круга конвергенције важи (`IntroSeries.power_series_derivative`, `IntroSeries.power_series_integral`)
+
+$$f'(z) = \sum_{k=1}^{\infty}k\,c_k\,z^{k-1}, \qquad \int_0^xf(t)\,dt = \sum_{k=0}^{\infty}c_k\,\frac{x^{k+1}}{k + 1}$$
+
+> 💡 **Интуиција**: унутар круга конвергенције са степеним редом сме да се рачуна као са полиномом, само веома дугачким.
+
+Зато $f$ може да се диференцира произвољно много пута. После $k$ диференцирања ставите $z = 0$ (`IntroSeries.taylor_coefficients`):
+
+$$c_k = \frac{f^{(k)}(0)}{k!}$$
+
+То су Тејлорови коефицијенти, а функција има највише један степени ред (`IntroSeries.power_series_unique`). У [лекцији](derivative_taylor_kinematics.html), §3.Г, остало је отворено питање када Тејлорови полиноми враћају функцију. Враћају сваку функцију која је збир степеног реда. Равну функцију $e^{-1/x^2}$ не враћају: њен Тејлоров ред је $0 + 0 + 0 + \dots$ (`IntroDerivative.flat_function`).
+
+> 💡 **Решен пример**: правилан новчић први пут падне на главу у $k$-том бацању са вероватноћом $\frac{1}{2^k}$. Колико је бацања за то у просеку потребно? Диференцирајте геометријски ред и помножите га са $q$ (`IntroSeries.first_head`):
+>
+> $$\sum_{k=1}^{\infty}k\,q^k = \frac{q}{(1 - q)^2}, \qquad \sum_{k=1}^{\infty}\frac{k}{2^k} = 2$$
+>
+> **Провера**, помоћу бабушке: једно бацање је увек потребно, а са вероватноћом $\frac12$ све почиње испочетка. Зато је $m = 1 + \frac12m$, па је $m = 2$.
+
+Сада интегралите геометријске редове функција $\frac{1}{1 + t}$ и $\frac{1}{1 + t^2}$ (`IntroSeries.log_series`, `IntroSeries.arctan_series`). Трећа формула је **Њутнов биномни ред**, за свако реално $\alpha$ (`IntroSeries.binomial_series`):
+
+$$\begin{aligned} \ln(1 + x) &= x - \frac{x^2}{2} + \frac{x^3}{3} - \frac{x^4}{4} + \dots & (-1 < x \le 1) \\[8pt] \arctan x &= x - \frac{x^3}{3} + \frac{x^5}{5} - \frac{x^7}{7} + \dots & (-1 \le x \le 1) \\[8pt] (1 + x)^\alpha &= 1 + \alpha x + \binom\alpha2x^2 + \binom\alpha3x^3 + \dots & (-1 < x < 1) \end{aligned}$$
+
+У крајњој тачки $x = 1$ знаци се смењују. За свако $x \in [0, 1]$ грешка прве формуле после $n$ чланова је највише $\frac{1}{n + 1}$ (`IntroSeries.log_series_uniform`), па је конвергенција равномерна све до краја. У општем случају **Абелова теорема** каже: ако $\sum c_k$ конвергира, онда је (`IntroSeries.abel_limit`)
+
+$$\lim_{x \to 1,\ x < 1}\ \sum_{k=0}^{\infty}c_kx^k = \sum_{k=0}^{\infty}c_k$$
+
+Обрнуто не важи. Збир $1 - x + x^2 - \dots = \frac{1}{1 + x}$ тежи ка $\frac12$, а ред $1 - 1 + 1 - \dots$ дивергира (`IntroSeries.abel_no_converse`).
+
+### В. Ојлерова формула
+
+За реално $x$ остатак у Тејлоровој формули за $e^x$ тежи ка $0$, па је $e^x$ збир свог Тејлоровог реда. За комплексно $z$ тај ред је дефиниција (`IntroSeries.exp_series`, `IntroSeries.exp_remainder`):
+
+$$e^z = \sum_{k=0}^{\infty}\frac{z^k}{k!}, \qquad \Big\lvert e^z - \sum_{k=0}^{n-1}\frac{z^k}{k!}\Big\rvert \ \le\ \frac{\lvert z\rvert^n}{n!}\,e^{\lvert z\rvert}$$
+
+Правило за збир експонената не тражи ништа осим самог реда. По биномној формули производи $\frac{z^k}{k!}\cdot\frac{w^m}{m!}$ за које је $k + m = n$ имају збир $\frac{(z + w)^n}{n!}$, а Кошијев производ даје (`IntroSeries.exp_add`)
+
+$$e^z\,e^w = e^{z+w}$$
+
+И за $\sin x$ и $\cos x$, са реалним $x$, остатак у Тејлоровој формули тежи ка $0$, па је (`IntroSeries.sin_cos_series`)
+
+$$\sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \dots, \qquad \cos x = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \dots$$
+
+**Теорема (Ојлер).** За свако реално $\varphi$ важи (`IntroSeries.euler_formula`)
+
+$$e^{i\varphi} = \cos\varphi + i\sin\varphi$$
+
+*Доказ.* Степени броја $i$ су $1, i, -1, -i$, па опет испочетка. Зато парни чланови реда за $e^{i\varphi}$ чине ред за $\cos\varphi$, а непарни су $i$ пута ред за $\sin\varphi$. ∎
+
+У [лекцији](groups_rings_fields.html), §5.Г, $e^{i\varphi}$ је била само кратка ознака. Сада је то вредност експоненцијалне функције. Зато је $\lvert e^{i\varphi}\rvert = 1$ и $e^{i\pi} = -1$, а $e^{i\alpha}e^{i\beta} = e^{i(\alpha + \beta)}$ садржи обе адиционе формуле (`IntroSeries.euler_consequences`). Огледало $\varphi \mapsto -\varphi$ чува парне чланове, а непарнима мења знак, па је (`IntroSeries.euler_mirror`)
+
+$$\cos\varphi = \frac{e^{i\varphi} + e^{-i\varphi}}{2}, \qquad \sin\varphi = \frac{e^{i\varphi} - e^{-i\varphi}}{2i}$$
+
+> 💡 **Интуиција**: читајте $\varphi = t$ као време. Тачка $e^{it}$ има брзину $i\,e^{it}$, а то је њен положај окренут за прав угао (`IntroSeries.circle_motion`). Зато обилази јединичну кружницу брзином $1$ и за време $t$ пређе лук дужине $t$.
+
+Доказ користи само $i^2 = -1$. Зато реална матрица $J$ за коју је $J^2 = -I$ даје, у погодним координатама, ротацију: $e^{\varphi J} = \cos\varphi\,I + \sin\varphi\,J$. За $J^2 = 0$ ред се завршава после два члана, и добијамо смицање. За $J^2 = I$, $J \neq \pm I$, сви знаци су плус, и добијамо стискање, релативистички буст. Сва три случаја су једна формула у [лекцији](linear_systems_matrix_exponential.html), §3.А (`MatrixExp.exp_of_sq`).
+
+### Г. Зашто је полупречник 1
+
+Функција $\frac{1}{1 + x^2}$ је глатка на целој правој, а њен ред ипак има полупречник $1$ (`IntroSeries.one_over_one_add_sq`):
+
+$$\frac{1}{1 + x^2} = 1 - x^2 + x^4 - x^6 + \dots \qquad (\lvert x\rvert < 1)$$
+
+Ништа на реалној правој то не објашњава. Нека је $f(z)$ збир тог реда у његовом кругу $\lvert z\rvert < R$. Тада је и $(1 + z^2)f(z)$ збир једног степеног реда, а за реално $z$ близу $0$ једнак је $1$. Функција има само један степени ред, па у целом кругу важи (`IntroSeries.why_radius_one`)
+
+$$(1 + z^2)\,f(z) = 1$$
+
+У тачки $z = i$ лева страна би била $0$. Зато $i$ не лежи у том кругу, па је $R \le 1$.
+
+> 💡 **Интуиција**: круг конвергенције расте док не наиђе на тачку у којој функција отказује. Таква тачка може да лежи ван реалне праве, а тада реални ред стане без видљивог разлога.
+
+---
+
+## 🏁 5. Колико брзо? Две стазе до броја π
+
+За $x = 1$ ред за аркустангенс је **Лајбницов ред** (`IntroSeries.leibniz_series`). Нека је $s_n$ вредност броја $\pi$ коју даје његових првих $n$ чланова. За парно $n$ грешка је позната готово тачно (`IntroSeries.leibniz_error`):
+
+$$\pi = 4\,\Big(1 - \frac13 + \frac15 - \frac17 + \dots\Big), \qquad \frac1n - \frac{1}{4n^3} \ \le\ \pi - s_n \ \le\ \frac1n$$
+
+После $1000$ чланова недостаје $0.0009999998$ (`IntroSeries.leibniz_thousand`). Свака нова цифра тражи десет пута више чланова.
+
+**Мејчинова (Machin) формула** уместо тога узима аркустангенс малих бројева. При множењу комплексних бројева њихови углови се сабирају. Зато из прве једнакости следи друга; углови су премали да би се при томе изгубио пун обрт (`IntroSeries.machin`):
+
+$$(5 + i)^4\,(239 - i) = 114244\,(1 + i), \qquad \frac\pi4 = 4\arctan\frac15 - \arctan\frac{1}{239}$$
+
+У реду за $\arctan\frac15$ сваки члан је по апсолутној вредности мањи од $\frac{1}{25}$ претходног. Нека је $M_n$ вредност броја $\pi$ коју даје по $n$ чланова сваког од та два реда (`IntroSeries.machin_errors`):
+
+| $n$ | $3$ | $4$ | $5$ |
+| :--- | :--- | :--- | :--- |
+| $M_n - \pi$ | $2.8\cdot10^{-5}$ | $-8.8\cdot10^{-7}$ | $2.9\cdot10^{-8}$ |
+
+Том формулом је Џон Мејчин нашао сто децимала броја $\pi$. Оне су штампане 1706. године у књизи Вилијама Џоунса (William Jones) *Synopsis Palmariorum Matheseos*.
+
+> 💡 **Решен пример**: ред за $e$ је још бржи, јер његови чланови опадају као $\frac{1}{n!}$. За свако $n \ge 1$ важи (`IntroSeries.e_error`)
+>
+> $$0 \ <\ e - \Big(1 + \frac{1}{1!} + \frac{1}{2!} + \dots + \frac{1}{n!}\Big) \ <\ \frac{1}{n\cdot n!}$$
+>
+> За $n = 9$ збир је $2.7182815$, а недостаје $3.03\cdot10^{-7}$ (`IntroSeries.e_ten_terms`). **Провера**: горње ограничење је $\frac{1}{9\cdot9!} = 3.06\cdot10^{-7}$. Низ $\big(1 + \frac1n\big)^n$ даје само $2.71692$ за $n = 1000$ ([лекција](real_numbers_limits_continuity.html), §3.В).
+
+## 🧭 6. Где књига ово користи
+
+| Из ове лекције | Где је књига користи |
+| :--- | :--- |
+| геометријски ред (§1.А) | [§](fractals.html), §2.Б: површина пахуље; [§](qm_math_toolbox.html), §1.Г: Нојманов (Neumann) ред, са оператором на месту броја $q$ |
+| поређење са интегралом (§1.Б) | [§](logarithm_inverse_exponential.html), §1.Г: $H_n - \ln n$ има граничну вредност; [§](primes_logarithm_congruences.html), §2.Г: $\sum\frac1p$ по простим бројевима дивергира још спорије |
+| знаци који се смењују (§1.В) | [§](riemann_zeta.html), §1.Б: ред $\eta(s)$ продужава зета функцију изван области у којој конвергира њен сопствени ред |
+| тачка по тачка, али не равномерно (§3.А) | [§](fourier_series_transform.html), §1.Г: пребачај код скока се не смањује |
+| геометријски кораци (§3.В) | [§](fractals.html), §2.Б: Кохове полигоналне линије имају непрекидну граничну криву; [§](mapping_sphere_s2.html), §3.А: Хилбертова крива, са корацима $\sqrt2\cdot2^{-n}$ |
+| интеграција члан по члан (§3.В) | [§](residues_contours.html), §1.А: од целог реда преживи само коефицијент $a_{-1}$ |
+| полупречник и извод (§4.А, §4.Б) | [§](laplace_z_transforms.html), §1.В: Z-трансформација конвергира изван једног круга, а $n\,a^n$ се добија из извода |
+| $\sum k\,q^k$ (§4.Б) | [§](string_theory_dimensions.html), §2.А: пригушени збир $\sum n\,e^{-\varepsilon n}$ и број $-\frac{1}{12}$ |
+| експоненцијални ред и Кошијев производ (§4.В) | [§](linear_systems_matrix_exponential.html), §1: матрица $e^{tA}$, њен извод, и $e^{A+B} = e^Ae^B$ за $AB = BA$ |
+| Ојлерова формула (§4.В) | [§](fourier_series_transform.html), §1.А: таласи $e^{inx}$; [§](quaternions_octonions.html), §2.А: ротација као $e^{\theta\hat n/2}$ |
+
+## ✅ 7. Шта Lean проверава
+
+Датотека [`IntroSeries.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroSeries.lean) прати ову лекцију тврђење по тврђење: за сваку дефиницију, теорему, решен пример, контрапример и задатак тамо стоји теорема, са претпоставкама из текста. Три њена тврђења:
+
+```lean
+theorem riemann_rearrangement {s : ℝ} (h : SumsTo f s) (hf : ¬ AbsConv f)
+    (S : ℝ) : ∃ σ : ℕ ≃ ℕ, SumsTo (fun k => f (σ k)) S
+
+theorem limit_continuous {X : Type*} [TopologicalSpace X] {f : ℕ → X → E}
+    {g : X → E} {D : Set X} (h : Uniform f g D)
+    (hf : ∀ n, ContinuousOn (f n) D) : ContinuousOn g D
+
+theorem why_radius_one {c : ℕ → ℝ} {f : ℝ → ℝ} (hc : 0 < radius c)
+    (hf : ∀ x, ENNReal.ofReal ‖x‖ < radius c →
+      SumsTo (fun k => c k * x ^ k) (f x))
+    (h : ∀ᶠ x in 𝓝 0, f x = 1 / (1 + x ^ 2)) :
+    (∀ z : ℂ, ENNReal.ofReal ‖z‖ < radius c →
+      ∃ s, SumsTo (fun k => (c k : ℂ) * z ^ k) s ∧ (1 + z ^ 2) * s = 1) ∧
+    (1 : ℂ) + Complex.I ^ 2 = 0 ∧ radius c = 1
+```
+
+`SumsTo a s` је дефиниција из §1.А, а `ℕ ≃ ℕ` су пермутације места. У првој теореми је `f` низ реалних бројева; у другој је `E` било који простор са нормом. Први доказ је похлепни поступак из §2.В, корак по корак.
+
+Lean не проверава:
+
+* закон слободног пада и вероватноћу $\frac{1}{2^k}$ код новчића: то су претпоставке од којих Lean полази;
+* општи облик последње интуиције из §4.Г, за друге функције осим $\frac{1}{1 + x^2}$; он припада лекцији о Кошијевој формули;
+* слике и историју.
+
+## 📊 8. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Збир реда | $\sum a_k = \lim s_n$ | гранична вредност коначних збирова |
+| Геометријски ред | $\sum q^k = \frac{1}{1 - q}$, $\lvert q\rvert < 1$ | $S = 1 + qS$ |
+| Збирови степена | $\sum k^{-p} < \infty \Leftrightarrow p > 1$ | поређење са интегралом |
+| Знаци који се смењују | $\lvert s - s_n\rvert \le a_n$ | наредни члан ограничава грешку |
+| Апсолутна конвергенција | $\sum\lvert a_k\rvert < \infty$ | редослед није важан, множење је дозвољено |
+| Риманова теорема | $\sum a_{\sigma(k)} = S$ | без апсолутне конвергенције достижан је сваки збир |
+| Равномерна конвергенција | $\sup_x\lvert f_n(x) - f(x)\rvert \to 0$ | једно $n_0$ за све тачке |
+| Гранична вредност и интеграл | $\int_a^bf_n \to \int_a^bf$ | важи за равномерну конвергенцију на $[a, b]$ |
+| Гранична вредност и извод | $f_n' \to g \ \Rightarrow\ (\lim f_n)' = g$ | изводи морају равномерно да конвергирају |
+| Вајерштрасов критеријум | $\lvert f_k(x)\rvert \le M_k$, $\sum M_k < \infty$ | ограничење које не зависи од тачке |
+| Полупречник | $\frac1R = \limsup\sqrt[k]{\lvert c_k\rvert}$ | унутар круга све иде члан по члан |
+| Тејлорови коефицијенти | $c_k = \frac{f^{(k)}(0)}{k!}$ | једна функција, један степени ред |
+| Ојлерова формула | $e^{i\varphi} = \cos\varphi + i\sin\varphi$ | парни и непарни чланови једног реда |
+
+## 🧪 9. Проверите разумевање
+
+* Израчунајте $\frac{1}{1\cdot2} + \frac{1}{2\cdot3} + \frac{1}{3\cdot4} + \dots$ и без интеграла нађите горње ограничење за $1 + \frac14 + \frac19 + \dots$ — *Из $\frac{1}{k(k + 1)} = \frac1k - \frac{1}{k + 1}$ следи да је збир првих $n$ чланова $1 - \frac{1}{n + 1}$, па је збир реда $1$. Пошто је $\frac{1}{(k + 1)^2} < \frac{1}{k(k + 1)}$, други збир је мањи од $1 + 1 = 2$* (`IntroSeries.ex_telescope`).
+* Израчунајте $\int_0^1e^{-x^2}dx$ на четири децимале. — *Интегралите ред за $e^{-x^2}$ члан по члан: $1 - \frac13 + \frac{1}{10} - \frac{1}{42} + \frac{1}{216} - \frac{1}{1320} + \frac{1}{9360} - \dots$ Знаци се смењују. Седам чланова даје $0.74684$, а наредни члан је $\frac{1}{75600}$, па је интеграл $0.7468$* (`IntroSeries.ex_bell`).
+* Чланове реда $1 - \frac12 + \frac13 - \dots$ узимајте овако: један позитиван, четири негативна, и тако стално. Колики је збир? — *По §2.Б, са $p = 1$ и $q = 4$, он је $\ln2 + \frac12\ln\frac14 = 0$* (`IntroSeries.ex_four_negatives`).
+* Да ли $f_n(x) = \frac{nx}{1 + n^2x^2}$ равномерно тежи ка $0$ на $[0, 1]$? А на $\big[\frac12, 1\big]$? — *У свакој тачки $f_n(x) \to 0$, али је $f_n\big(\frac1n\big) = \frac12$, па на $[0, 1]$ не. На $\big[\frac12, 1\big]$ да, јер је $f_n(x) \le \frac{1}{nx} \le \frac2n$* (`IntroSeries.ex_moving_bump`).
+* Бројеви $1, 2, 6, 20, 70, \dots$ у средини Паскаловог (Pascal) троугла су $c_k = \binom{2k}{k}$. Нађите полупречник реда $\sum c_kx^k$ и његов збир за $x = \frac18$. — *$\frac{c_k}{c_{k+1}} = \frac{k + 1}{2(2k + 1)} \to \frac14$. По биномном реду збир је $\frac{1}{\sqrt{1 - 4x}}$, а за $x = \frac18$ то је $\sqrt2$* (`IntroSeries.ex_middle_binomials`).
+* Зашто је $e$ ирационалан број? — *Ако је $e = \frac pn$, онда је $n!\,\big(e - 1 - \frac{1}{1!} - \dots - \frac{1}{n!}\big)$ цео број. По §5 он лежи између $0$ и $\frac1n$, а таквог целог броја нема* (`IntroSeries.ex_e_irrational`).
+
+> 🔷 **У Lean-у**: [`summable_of_ratio_test_tendsto_lt_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecificLimits/Normed.html#summable_of_ratio_test_tendsto_lt_one) (критеријум количника) · [`TendstoUniformlyOn.continuousOn`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/UniformSpace/UniformApproximation.html#TendstoUniformlyOn.continuousOn) (равномерна гранична вредност непрекидних функција је непрекидна) · [`tendstoUniformlyOn_tsum_nat`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Normed/Group/FunctionSeries.html#tendstoUniformlyOn_tsum_nat) (Вајерштрасов критеријум) · [`FormalMultilinearSeries.radius_inv_eq_limsup`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Analytic/RadiusLiminf.html#FormalMultilinearSeries.radius_inv_eq_limsup) (Коши–Адамарова формула) · [`Complex.exp_mul_I`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Trigonometric.html#Complex.exp_mul_I) (Ојлерова формула) · [`Real.four_mul_arctan_inv_5_sub_arctan_inv_239`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Trigonometric/Arctan.html#Real.four_mul_arctan_inv_5_sub_arctan_inv_239) (Мејчинова формула). Још није у Mathlib-у: Риманова теорема о пермутацији реда и Такагијева функција; обе су у нашој датотеци. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Линеарни системи и експонент матрице](linear_systems_matrix_exponential.html) (ред за $e^z$ са матрицом) · [Логаритам](logarithm_inverse_exponential.html) (хармонијски збирови и инверзна функција за $e^z$) · [Фуријеови редови](fourier_series_transform.html) (збирови таласа) · [Зета функција](riemann_zeta.html) (збирови степена као функција) · [Резидууми](residues_contours.html) (редови са негативним степенима) · [Лапласова и Z-трансформација](laplace_z_transforms.html) (низ као степени ред) · [Фрактали](fractals.html) и [Хилбертова крива](mapping_sphere_s2.html) (криве као равномерне граничне вредности)
+
+> 📚 **Извори**: Adnađević, Kadelburg, *Matematička analiza I*, Matematički fakultet, Beograd 2008 · *John Machin*, MacTutor History of Mathematics Archive (сто децимала броја $\pi$) · *Cauchy sum theorem*, nLab (Коши 1821. и Абелов изузетак из 1826. године)
+</script>
+
+</body>
+</html>
