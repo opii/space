@@ -66,3 +66,4 @@ import SpaceLean.IntroLimits
 import SpaceLean.IntroDerivative
 import SpaceLean.IntroIntegral
 import SpaceLean.IntroSeries
+import SpaceLean.IntroGamma
