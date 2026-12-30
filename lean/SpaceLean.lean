@@ -84,3 +84,4 @@ import SpaceLean.Vacuum
 import SpaceLean.Loops
 import SpaceLean.Epispheres
 import SpaceLean.GluedSurface
+import SpaceLean.HyperbolicTriangle

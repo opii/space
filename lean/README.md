@@ -49,6 +49,8 @@ Small statements from the site **space**, checked by Lean 4 against Mathlib, plu
 - `SpaceLean/GluedSurface.lean` — the theorem of Gauss and Bonnet for every surface glued from finitely many smooth patches:
   closed or with a boundary, orientable or not, with cone points or creases; polygons with geodesic sides, every torus,
   and the discrete theorem for a mesh of triangles.
+- `SpaceLean/HyperbolicTriangle.lean` — every triangle of the hyperbolic plane: its area and the rotation left by the
+  translations along its sides are the defect; the laws of sines and cosines, and Wigner's angle from the three sides.
 - `SpaceLean/Mirrors.lean` and `SpaceLean/HilbertCurve.lean` — the plane built from its reflections (the three motions,
   pencils, epicycles, for Euclid's plane and the hyperbolic plane at once), and Hilbert's curve with its best constant.
 - `SpaceLean/Intro*.lean` — Part Zero, the introductory course: one file for each of its lessons, with the definitions and

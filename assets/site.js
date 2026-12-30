@@ -723,7 +723,8 @@
 
     /**
      * Offers a line break in a Lean name: after its namespace and, if the rest is long, after the underscore nearest
-     * to the middle. Only a "tight" table uses it (site.css).
+     * to the middle (in a name without one, before the capital letter nearest to it). Only a "tight" table uses it
+     * (site.css).
      */
     function allowNameBreaks(code) {
         const name = code.textContent;
@@ -733,8 +734,10 @@
         const from = cuts.length ? dot : 0;
         if (name.length - from > 21) {
             const off = (i) => Math.abs(i - (from + name.length) / 2);
-            const after = Array.from(name).map((c, i) => (c === '_' ? i + 1 : 0)).filter((i) => i > from + 3);
-            if (after.length) cuts.push(after.reduce((x, y) => (off(y) < off(x) ? y : x)));
+            const places = (c, shift) => Array.from(name).map((x, i) => (c.test(x) ? i + shift : 0)).filter((i) => i > from + 3);
+            const after = places(/_/, 1);
+            const cut = after.length ? after : places(/[A-Z]/, 0);
+            if (cut.length) cuts.push(cut.reduce((x, y) => (off(y) < off(x) ? y : x)));
         }
         if (!cuts.length) return;
         const ends = [...cuts, name.length];

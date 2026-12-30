@@ -13,6 +13,7 @@ import SpaceLean.Dimension
 import SpaceLean.HilbertCurve
 import SpaceLean.GaussBonnet
 import SpaceLean.GluedSurface
+import SpaceLean.HyperbolicTriangle
 import SpaceLean.Lagrange
 import SpaceLean.Variations
 import SpaceLean.Hamilton
@@ -55,7 +56,7 @@ plane both are in `SurfaceMetric.lean`.)
 | :--- | :--- | :--- | :--- |
 | `mirror-observable` · A mirror is an observable with two values | `ehg_congruence_pencils_bundles` | Lean | `RP_mirror_observable` |
 | `two-mirrors` · Two mirrors make a motion | `ehg_congruence_pencils_bundles` | Lean | `RP_two_mirrors` |
-| `triangle-defect` · The defect of a triangle is its area and its angle of rotation | `ehg_hyperbolic_horosphere` | Lean, formula | `RP_triangle_defect` |
+| `triangle-defect` · The defect of a triangle is its area and its angle of rotation | `ehg_hyperbolic_horosphere` | Lean | `RP_triangle_defect` |
 | `epicycle-curvature` · An epicycle is a curve of constant curvature | `ehg_epicycles_epispheres` | Lean | `RP_epicycle_curvature` |
 | `three-epispheres` · The three epispheres carry the three geometries of constant curvature | `ehg_epicycles_epispheres` | Lean | `RP_three_epispheres` |
 | `four-maps` · Four maps, one distance | `poincare_curves` | Lean | `RP_four_maps` |
@@ -253,12 +254,69 @@ theorem RP_two_mirrors_models {G : Type*} [AddCommGroup G] :
 
 /-! ## `triangle-defect` · The defect of a triangle is its area and its angle of rotation -/
 
-/-- **Reference Point `triangle-defect`** (Lean, formula). Two perpendicular boosts of rapidities `a`, `b`
-(translations of the hyperbolic plane along the legs of a right triangle) equal one boost along
+/-- **Reference Point `triangle-defect`** (Lean). The points of the hyperbolic plane are the vectors
+`⟪x, x⟫ = -1` of a space of dimension three with a symmetric form, `P`, `Q`, `R` are the corners of any
+triangle, and `N` is the unit normal of the line `PQ` on the side of `R` (`HypTriangle.Tri`). The unit
+of length is `k`. Then the area of the triangle is its defect `δ`, and the translations along the
+sides `P → Q → R → P`, each a product of two mirrors (`HypTriangle.carry`), leave the rotation about
+`P` by `-δ`, counted from the direction of `Q` toward `R`: against the sense of the walk. -/
+theorem RP_triangle_defect {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {B : V →L[ℝ] V →L[ℝ] ℝ} {P Q R N : V} (h : HypTriangle.Tri B P Q R N) {δ : ℝ}
+    (defect : δ = π - (HypTriangle.angle B P Q R + HypTriangle.angle B Q R P +
+      HypTriangle.angle B R P Q)) :
+    HypTriangle.areaAbout P (HypTriangle.toward B P Q) N (HypTriangle.hull P Q R) = δ ∧
+      ∀ x, HypTriangle.carry B R P (HypTriangle.carry B Q R (HypTriangle.carry B P Q x)) =
+        HypTriangle.spin B P (HypTriangle.toward B P Q) N (-δ) x := by
+  subst defect
+  exact ⟨h.area, h.around⟩
+
+/-- Companion of `triangle-defect`: area is defect for every polygon with geodesic sides in any surface of
+the constant curvature `-1 / k²`, cut into smooth patches (`Glued.Surface`), `(m - 2) π` less the sum
+of the angles at its `m` corners. For a triangle this is `k² (π - α - β - γ)`. -/
+theorem RP_triangle_defect_area {V ι ν : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [Fintype ι]
+    [DecidableEq ι] [Fintype ν] [DecidableEq ν] {B : V → V →L[ℝ] V →L[ℝ] ℝ} {r : ι → ℝ × ℝ → V}
+    {vertex : ι × Fin 4 → ν} (S : Glued.Surface B r vertex) (loops : S.rim.card = S.innerᶜ.card)
+    (disc : S.chi = 1) (geodesic : ∀ e ∉ S.inner, Glued.bending B (r e.1) e.2 = 0) {k : ℝ}
+    (hk : k ≠ 0) (curvature : ∀ i, ∀ p ∈ IntroStokes.square, (Glued.pull B (r i)).K p = -1 / k ^ 2)
+    {corners : Finset ν} (hc : corners ⊆ S.rim)
+    (straight : ∀ x ∈ S.rim \ corners, Glued.angleAt B r vertex x = π) :
+    ∑ i, Glued.area B (r i) =
+      k ^ 2 * ((corners.card - 2) * π - ∑ x ∈ corners, Glued.angleAt B r vertex x) :=
+  HypTriangle.polygon_defect S loops disc geodesic hk curvature hc straight
+
+/-- Companion of `triangle-defect`: around a polygon `P, q 0, …, q (n + 1)` that is cut from `P` into
+triangles, the defects add up. This is the axis of a gyroscope after a closed walk through the space
+of velocities, in thin triangles with a corner at rest. -/
+theorem RP_triangle_defect_polygon {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {B : V →L[ℝ] V →L[ℝ] ℝ} {P : V} (n : ℕ) {q M : ℕ → V}
+    (h : ∀ i ≤ n, HypTriangle.Tri B P (q i) (q (i + 1)) (M i))
+    (turn : ∀ i < n, M (i + 1) = cos (HypTriangle.angle B P (q i) (q (i + 1))) • M i -
+      sin (HypTriangle.angle B P (q i) (q (i + 1))) • HypTriangle.toward B P (q i)) (x : V) :
+    HypTriangle.carry B (q (n + 1)) P
+        (HypTriangle.walk B q (n + 1) (HypTriangle.carry B P (q 0) x)) =
+      HypTriangle.spin B P (HypTriangle.toward B P (q 0)) (M 0) (-∑ i ∈ Finset.range (n + 1),
+        (π - (HypTriangle.angle B P (q i) (q (i + 1)) + HypTriangle.angle B (q i) (q (i + 1)) P +
+          HypTriangle.angle B (q (i + 1)) P (q i)))) x :=
+  HypTriangle.fan n h turn x
+
+/-- Companion of `triangle-defect`: the defect is positive, and the three sides `a`, `b`, `c` give it by
+`1 + cos δ = (1 + cosh a + cosh b + cosh c)² / ((1 + cosh a)(1 + cosh b)(1 + cosh c))`, Wigner's
+rotation of two boosts in any directions. -/
+theorem RP_triangle_defect_sides {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {B : V →L[ℝ] V →L[ℝ] ℝ} {P Q R N : V} (h : HypTriangle.Tri B P Q R N) {δ : ℝ}
+    (defect : δ = π - (HypTriangle.angle B P Q R + HypTriangle.angle B Q R P +
+      HypTriangle.angle B R P Q)) :
+    0 < δ ∧ 1 + cos δ = (1 + cosh (HypTriangle.gap B Q R) + cosh (HypTriangle.gap B R P) +
+        cosh (HypTriangle.gap B P Q)) ^ 2 / ((1 + cosh (HypTriangle.gap B Q R)) *
+          (1 + cosh (HypTriangle.gap B R P)) * (1 + cosh (HypTriangle.gap B P Q))) := by
+  subst defect
+  exact ⟨by linarith [h.defect_pos], h.wigner⟩
+
+/-- Companion of `triangle-defect`, as the physics uses it: two perpendicular boosts of rapidities `a`,
+`b` (translations of the hyperbolic plane along the legs of a right triangle) equal one boost along
 the hypotenuse times a rotation, and the angle of that rotation is the defect
-`π - (π/2 + A + B)` of the triangle. The general statement for a triangle of the hyperbolic plane
-is Lučić, Theorem 30.11 and Exercise 3 of §31. -/
-theorem RP_triangle_defect (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+`π - (π/2 + A + B)` of the triangle. -/
+theorem RP_triangle_defect_boosts (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     HyperbolicQuantum.boostY b * HyperbolicQuantum.boostX a
         = HyperbolicQuantum.pureBoost (cosh a * cosh b) (sinh a) (cosh a * sinh b)
             * HyperbolicQuantum.rotS (HyperbolicQuantum.wignerAngle a b) ∧
