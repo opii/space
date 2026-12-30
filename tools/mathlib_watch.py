@@ -123,6 +123,13 @@ WATCH = [
     ("Conics and quadrics: their lists, focus and directrix; Sylvester's criterion by the corners", [],
      r'(ConicSection|Geometry/.*Conic|Quadric(Surface|Classification)|SylvesterCriterion|PrincipalMinor|LeadingMinor)',
      r'test by the corners|curves and surfaces of the second order|focus and directrix'),
+    ("Analysis of one variable: L'Hôpital's rule for |g| → ∞, the osculating circle, the length of a curve as the integral of its speed, "
+     'primitives of rational functions, separation of variables', [],
+     r'(OsculatingCircle|PlaneCurve|ArcLength\w*(Integral|Deriv)|RationalPrimitive|RationalIntegral|SeparableODE|SeparationOfVariables)',
+     r"l'hôpital's rule for|osculating circle|inscribed polygons|closed form for every rational function|separation of variables"),
+    ("Riemann's rearrangement theorem, a continuous function without a derivative (Takagi), Dirichlet's integral", [],
+     r'(Riemann\w*Rearrangement|Conditional\w*Rearrangement|Takagi|NowhereDifferentiable|DirichletIntegral|SincIntegral)',
+     r"riemann's rearrangement|takagi's function|dirichlet's integral"),
 ]
 
 
