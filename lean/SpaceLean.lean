@@ -57,3 +57,4 @@ import SpaceLean.QMExamplesOne
 import SpaceLean.QMExamplesAtoms
 import SpaceLean.QMExamplesLight
 import SpaceLean.IntroGroups
+import SpaceLean.IntroVectors

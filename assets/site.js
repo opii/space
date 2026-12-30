@@ -63,6 +63,9 @@
         { file: 'groups_rings_fields.html', chapter: 'algebra', emoji: '🎠', hue: 270,
           en: 'Groups, Rings and Fields: Symmetry and Arithmetic', sr: 'Групе, прстени и поља: симетрија и рачун',
           keys: { en: 'equivalence relation · quotient · well defined · group and subgroup · coset · Lagrange\'s theorem · dihedral group · permutation and sign · homomorphism and kernel · first isomorphism theorem · orbit and stabilizer · rotations of the cube · inverse modulo a prime · roots of unity', sr: 'релација еквиваленције · количник · добро дефинисано · група и подгрупа · косет · Лагранжева теорема · диедарска група · пермутација и знак · хомоморфизам и језгро · прва теорема о изоморфизму · орбита и стабилизатор · ротације коцке · инверз по простом модулу · корени јединице' } },
+        { file: 'vectors_lines_planes.html', chapter: 'algebra', emoji: '🏹', hue: 200,
+          en: 'Vectors, Lines and Planes: Geometry in Coordinates', sr: 'Вектори, праве и равни: геометрија у координатама',
+          keys: { en: 'Cartesian coordinates · scalar product · Cauchy–Schwarz · Gram–Schmidt · Hermitian product · vector product · mixed product · determinant · tetrahedron · distance from a plane · skew lines · great circle · spherical law of cosines · Belgrade and New York', sr: 'Декартове координате · скаларни производ · Коши–Шварц · Грам–Шмит · ермитски производ · векторски производ · мешовити производ · детерминанта · тетраедар · растојање од равни · мимоилазне праве · велики круг · сферна косинусна теорема · Београд и Њујорк' } },
         // foundations
         { file: 'ehg_map.html', chapter: 'foundations', emoji: '🏛️', hue: 215,
           en: 'Map of the Foundations (Lučić)', sr: 'Мапа заснивања (Лучић)',
