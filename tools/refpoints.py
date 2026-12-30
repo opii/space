@@ -22,8 +22,8 @@ same order, and no key is used twice; English and Serbian carry the same Referen
 the same lines; every block has its proof, one Lean status and its readers; a Lean-backed block links the theorem
 RP_<key> of lean/SpaceLean/ReferencePoints.lean and every Lean name it mentions exists in lean/SpaceLean; every
 citation #rp-<key> has a target, the right file and the right name; every lesson that a block names as its reader
-cites the block back. The Bridge and the appendices are maps of the Reference Points, not readers: their citations
-are checked but not counted.
+cites the block back; the Lean map names exactly the Reference Points with the status Lean. The Bridge and the
+appendices are maps of the Reference Points, not readers: their citations are checked but not counted.
 """
 import pathlib
 import re
@@ -270,7 +270,20 @@ def collect():
                 problems.append(f'{p["en"].stem}: {key} names {s}.html, which is not registered')
             elif s not in readers and s != p['en'].stem:
                 problems.append(f'{key} names {s}.html as a reader, but that lesson does not cite [RP]({p["en"].stem}.html#rp-{key})')
+    check_lean_map(points, problems)
     return reg, points, cited_by, rests, problems, warnings
+
+
+def check_lean_map(points, problems):
+    """The Lean map explains the column "Lean" of its table: it lists the Reference Points with the status Lean, all
+    of them and no other, in reading order."""
+    for lang, start in (('en', 'The column **Lean** says'), ('sr', 'Колона **Lean** каже')):
+        line = next((l for l in read(lang, 'lean_concept_map') if l.startswith(start)), '')
+        listed = re.findall(r'#rp-([a-z0-9-]+)\)', line.split(STATUS['formula'][lang].rstrip(':'), 1)[0])
+        proved = [key for key, p in points.items() if p[lang].status == 'lean']
+        if listed != proved:
+            problems.append(f'{lang}/lean_concept_map.md: "{start} …" lists the Reference Points [{", ".join(listed)}], '
+                            f'the pages give the status Lean to [{", ".join(proved)}]')
 
 
 def table(lang, reg, points, cited_by):

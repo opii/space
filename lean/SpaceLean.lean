@@ -13,6 +13,7 @@ import SpaceLean.Kerr
 import SpaceLean.HyperbolicQuantum
 import SpaceLean.QuantumFirst
 import SpaceLean.ForceCurvature
+import SpaceLean.SurfaceMetric
 import SpaceLean.Epicycles
 import SpaceLean.Models
 import SpaceLean.Surfaces

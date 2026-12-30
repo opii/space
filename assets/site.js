@@ -687,7 +687,7 @@
         const dot = name.lastIndexOf('.') + 1;
         const cuts = dot >= 4 && name.length - dot >= 5 ? [dot] : [];
         const from = cuts.length ? dot : 0;
-        if (name.length - from > 22) {
+        if (name.length - from > 21) {
             const off = (i) => Math.abs(i - (from + name.length) / 2);
             const after = Array.from(name).map((c, i) => (c === '_' ? i + 1 : 0)).filter((i) => i > from + 3);
             if (after.length) cuts.push(after.reduce((x, y) => (off(y) < off(x) ? y : x)));

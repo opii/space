@@ -5,6 +5,7 @@ import SpaceLean.Defects
 import SpaceLean.HyperbolicQuantum
 import SpaceLean.QuantumFirst
 import SpaceLean.ForceCurvature
+import SpaceLean.SurfaceMetric
 import SpaceLean.Epicycles
 import SpaceLean.Models
 import SpaceLean.Surfaces
@@ -39,7 +40,8 @@ in one place. A companion is named `RP_<key>_<what>`.
 What a theorem here covers is said in its comment and, in the same words, in the box on the
 page. *Lean* means that the statement itself is proved. *Lean, formula* means that Lean checks
 the computation in a model, while the geometric theorem behind it is cited from a book, because
-Mathlib has no absolute plane, no curvature of a metric and no parallel transport yet.
+Mathlib has no absolute plane, no curvature of a metric and no parallel transport yet. (For metrics
+on a piece of the plane both are in `SurfaceMetric.lean`.)
 
 | Reference Point | Lesson | Status | Theorem |
 | :--- | :--- | :--- | :--- |
@@ -50,7 +52,7 @@ Mathlib has no absolute plane, no curvature of a metric and no parallel transpor
 | `three-epispheres` · The three epispheres carry the three geometries of constant curvature | `ehg_epicycles_epispheres` | Lean, formula | `RP_three_epispheres` |
 | `four-maps` · Four maps, one distance | `poincare_curves` | Lean, formula | `RP_four_maps` |
 | `determinant-one-motion` · Poincaré's observation: a matrix of determinant one is a motion | `poincare_curves` | Lean | `RP_determinant_one_motion` |
-| `conformal-curvature` · Curvature of a conformal metric | `dg_surfaces_curvature` | Lean, formula | `RP_conformal_curvature` |
+| `conformal-curvature` · Curvature of a conformal metric | `dg_surfaces_curvature` | Lean | `RP_conformal_curvature` |
 | `gauss-bonnet-disc` · Curvature inside and turning along the edge make one full turn | `gauss_bonnet` | Lean, formula | `RP_gauss_bonnet_disc` |
 | `gauss-bonnet-closed` · The total curvature of a closed surface is fixed by its topology | `gauss_bonnet` | Lean, formula | `RP_gauss_bonnet_closed` |
 | `euler-gluing` · The Euler characteristic adds under gluing | `topological_gluing` | Lean, formula | `RP_euler_gluing` |
@@ -291,7 +293,7 @@ theorem RP_four_maps_maps (x : Fin 3 → ℝ) (hx : Models.OnSheet x) (d φ : �
 
 /-! ## `determinant-one-motion` · Poincaré's observation: a matrix of determinant one is a motion -/
 
-/-- **Reference Point `determinant-one-motion`** (Lean, formula). Write a vector of `ℝ^{1,2}` as the symmetric matrix
+/-- **Reference Point `determinant-one-motion`** (Lean). Write a vector of `ℝ^{1,2}` as the symmetric matrix
 `X = !![x₀ + x₂, x₁; x₁, x₀ - x₂]`, with `det X = -⟪x, x⟫`. For a real matrix `A` of determinant
 one the map `X ↦ A X Aᵀ` keeps the product `⟪·, ·⟫` and the upper sheet, on the half-plane it is
 the Möbius map `w ↦ (a w + b)/(c w + d)`, and `-A` gives the same map. That every product of two
@@ -419,14 +421,40 @@ theorem RP_liouville_symplectic {l : Type*} [DecidableEq l] [Fintype l] (M S : M
 
 /-! ## `conformal-curvature` · Curvature of a conformal metric -/
 
-/-- **Reference Point `conformal-curvature`** (Lean, formula). With the curvature of `F (dx² + dy²)` taken as
-`K = -(1/2F) Δ ln F` (the definition `ForceCurvature.gaussCurvConformal`; Mathlib has no curvature
-of a metric yet), Jacobi's metric `F = E - V` has
-`K = ((E - V) ΔV + |∇V|²) / (2 (E - V)³)`. -/
-theorem RP_conformal_curvature (E V Vx Vy Vxx Vyy : ℝ) (h : E - V ≠ 0) :
-    ForceCurvature.gaussCurvConformal (E - V) (-Vx) (-Vy) (-Vxx) (-Vyy)
-      = ((E - V) * (Vxx + Vyy) + (Vx ^ 2 + Vy ^ 2)) / (2 * (E - V) ^ 3) :=
-  ForceCurvature.jacobi_curvature E V Vx Vy Vxx Vyy h
+/-- **Reference Point `conformal-curvature`** (Lean). The curvature of a metric is defined from the
+metric alone, by its Christoffel symbols and Gauss's equation (`SurfaceMetric.K`); for a surface
+in space it is the product of the principal curvatures (`SurfaceMetric.egregium`). For factors of
+the class `C²` the metric `λ² (dx² + dy²)`, `λ > 0`, has `K = -Δ ln λ / λ²`; the metric
+`F (dx² + dy²)`, `F > 0`, has `K = -(1/2F) Δ ln F`; and Jacobi's metric, `F = E - V` with `V < E`,
+has `K = ((E - V) ΔV + |∇V|²) / (2 (E - V)³)`. -/
+theorem RP_conformal_curvature (p : ℝ × ℝ) :
+    (∀ l : ℝ × ℝ → ℝ, ContDiffAt ℝ 2 l p → 0 < l p →
+      (SurfaceMetric.conformal fun q => l q ^ 2).K p =
+        -(SurfaceMetric.dU (SurfaceMetric.dU fun q => log (l q)) p +
+          SurfaceMetric.dV (SurfaceMetric.dV fun q => log (l q)) p) / l p ^ 2) ∧
+    (∀ F : ℝ × ℝ → ℝ, ContDiffAt ℝ 2 F p → 0 < F p →
+      (SurfaceMetric.conformal F).K p =
+        -(1 / (2 * F p)) * (SurfaceMetric.dU (SurfaceMetric.dU fun q => log (F q)) p +
+          SurfaceMetric.dV (SurfaceMetric.dV fun q => log (F q)) p)) ∧
+    (∀ (E : ℝ) (V : ℝ × ℝ → ℝ), ContDiffAt ℝ 2 V p → V p < E →
+      (SurfaceMetric.conformal fun q => E - V q).K p =
+        ((E - V p) * (SurfaceMetric.dU (SurfaceMetric.dU V) p +
+            SurfaceMetric.dV (SurfaceMetric.dV V) p) +
+          (SurfaceMetric.dU V p ^ 2 + SurfaceMetric.dV V p ^ 2)) / (2 * (E - V p) ^ 3)) :=
+  ⟨fun _ hl h0 => SurfaceMetric.K_conformal_log hl h0,
+    fun _ hF h0 => SurfaceMetric.K_liouville hF h0.ne',
+    fun E _ hV h => SurfaceMetric.K_jacobi E hV (sub_pos.mpr h).ne'⟩
+
+/-- Companion of `conformal-curvature`: the expression `ForceCurvature.gaussCurvConformal`, into
+which the other files put the values of `F` and of its partial derivatives, is the curvature of
+the metric `F (dx² + dy²)`. So the numbers of those files (the half-plane, Klein's and Poincaré's
+maps, the pseudosphere, Kepler's plane, Fisher's metric, Hamilton's soliton) are curvatures. -/
+theorem RP_conformal_curvature_values {F : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (hF : ContDiffAt ℝ 2 F p)
+    (h0 : F p ≠ 0) :
+    (SurfaceMetric.conformal F).K p =
+      ForceCurvature.gaussCurvConformal (F p) (SurfaceMetric.dU F p) (SurfaceMetric.dV F p)
+        (SurfaceMetric.dU (SurfaceMetric.dU F) p) (SurfaceMetric.dV (SurfaceMetric.dV F) p) :=
+  SurfaceMetric.K_conformal hF h0
 
 /-! ## `gauss-bonnet-disc` · Curvature inside and turning along the edge make one full turn -/
 
@@ -436,7 +464,8 @@ surfaces. In the half-plane (`K = -1`) the triangle above the unit half-circle b
 Every other triangle is a difference of two such, with the defect `π - α - β - γ`. On the sphere
 of the radius `R` the count of the three pairs of lunes gives the area `R² (α + β + γ - π)`: its
 excess. The theorem for a disc in any surface is Pinkall & Gross, Theorem 10.6 (smooth boundary),
-and do Carmo, §4-5 (corners); Mathlib has no Gaussian curvature and no geodesic curvature yet. -/
+and do Carmo, §4-5 (corners); for a coordinate rectangle in any metric it is the companion
+`RP_gauss_bonnet_disc_rectangle`. -/
 theorem RP_gauss_bonnet_disc :
     (∀ α β : ℝ, 0 ≤ α → 0 ≤ β → α + β ≤ π →
       ∫ x in (-cos α)..(cos β), 1 / √(1 - x ^ 2) = π - α - β) ∧
@@ -468,6 +497,23 @@ theorem RP_gauss_bonnet_disc_polar (K f fr : ℝ → ℝ → ℝ) (ρ φ : ℝ �
     (hα : α = θ₂ - θ₁) (hβ : β = π - φ θ₁) (hγ : γ = φ θ₂) :
     ∫ θ in θ₁..θ₂, ∫ r in (0:ℝ)..(ρ θ), K θ r * f θ r = α + β + γ - π :=
   GaussBonnet.polar_triangle K f fr ρ φ θ₁ θ₂ α β γ hJ h0 hr hφ hθ hα hβ hγ
+
+/-- Companion of `gauss-bonnet-disc`: the theorem for every metric `E du² + 2F du dv + G dv²` of
+the class `C²` and every coordinate rectangle, with its four corners. The curvature inside
+(`dA = √(EG - F²) du dv`), the geodesic curvature of the four sides, run anticlockwise
+(`SurfaceMetric.bend` is `κ_g ds/dt`), and the four exterior angles add up to `2π`; the angles
+inside are `β` at two opposite corners and `π - β` at the other two, `β` the angle between the
+coordinate lines (`SurfaceMetric.angle`). -/
+theorem RP_gauss_bonnet_disc_rectangle (g : SurfaceMetric) {a₁ b₁ a₂ b₂ : ℝ}
+    (hg : ∀ p ∈ Set.uIcc a₁ b₁ ×ˢ Set.uIcc a₂ b₂, g.Regular p) :
+    (∫ u in a₁..b₁, ∫ v in a₂..b₂, g.K (u, v) * √(g.W (u, v))) +
+      ((∫ u in a₁..b₁, g.bend (u, a₂) (1, 0) (g.nUU (u, a₂))) +
+        (∫ v in a₂..b₂, g.bend (b₁, v) (0, 1) (g.nVV (b₁, v))) -
+        (∫ u in a₁..b₁, g.bend (u, b₂) (1, 0) (g.nUU (u, b₂))) -
+        ∫ v in a₂..b₂, g.bend (a₁, v) (0, 1) (g.nVV (a₁, v))) +
+      ((π - g.angle (a₁, a₂)) + (π - (π - g.angle (b₁, a₂))) + (π - g.angle (b₁, b₂)) +
+        (π - (π - g.angle (a₁, b₂)))) = 2 * π :=
+  SurfaceMetric.gauss_bonnet_rectangle g hg
 
 /-! ## `gauss-bonnet-closed` · The total curvature of a closed surface is fixed by its topology -/
 
@@ -571,6 +617,19 @@ theorem RP_jacobi_models :
     (∀ r : ℝ, deriv (deriv sinh) r - sinh r = 0) ∧
     (∀ r : ℝ, 0 ≤ r → 2 * π * sin r ≤ 2 * π * r ∧ 2 * π * r ≤ 2 * π * sinh r) :=
   ⟨jacobi_sphere, jacobi_plane, jacobi_hyperbolic, fun _ hr => circle_comparison hr⟩
+
+/-- Companion of `jacobi-models`: the three functions make the three models. In geodesic polar
+coordinates the metric `dr² + f² dθ²` has the curvature `K = -f_rr / f`, which is Jacobi's
+equation; with `f = sin r`, `r`, `sinh r` the curvature is `1`, `0`, `-1` everywhere. -/
+theorem RP_jacobi_models_metric (p : ℝ × ℝ) :
+    (∀ f : ℝ × ℝ → ℝ, ContDiffAt ℝ 2 f p → f p ≠ 0 →
+      (SurfaceMetric.mk (fun _ => 1) (fun _ => 0) fun q => f q ^ 2).K p =
+        -(SurfaceMetric.dU (SurfaceMetric.dU f) p / f p)) ∧
+    (sin p.1 ≠ 0 →
+      (SurfaceMetric.mk (fun _ => 1) (fun _ => 0) fun q => sin q.1 ^ 2).K p = 1) ∧
+    (p.1 ≠ 0 → (SurfaceMetric.mk (fun _ => 1) (fun _ => 0) fun q => q.1 ^ 2).K p = 0) ∧
+    (p.1 ≠ 0 → (SurfaceMetric.mk (fun _ => 1) (fun _ => 0) fun q => sinh q.1 ^ 2).K p = -1) :=
+  ⟨fun _ hf h0 => SurfaceMetric.K_polar hf h0, SurfaceMetric.K_models p⟩
 
 /-! ## `gauss-equation-sign` · Gauss's equation with a sign -/
 
@@ -714,7 +773,8 @@ theorem RP_winding_integral_values {z : ℂ} (hz : z ≠ 0) (w : ℂ) :
 `θ`: the transported vector `(sin (s cos θ), cos (s cos θ))` solves the equations of parallel
 transport `a' = cos θ · b`, `b' = -cos θ · a`, and after one lap its angle `2π - 2π cos θ` is the
 area `∫₀^θ 2π sin u du` of the polar cap. The theorem for a disc in any surface is Pinkall &
-Gross, Theorem 10.13. -/
+Gross, Theorem 10.13; for a coordinate rectangle in any metric it is the companion
+`RP_holonomy_curvature_loop`. -/
 theorem RP_holonomy_curvature (θ : ℝ) :
     (∀ s : ℝ,
       HasDerivAt (fun s => sin (cos θ * s)) (cos θ * cos (cos θ * s)) s ∧
@@ -722,6 +782,23 @@ theorem RP_holonomy_curvature (θ : ℝ) :
     2 * π - 2 * π * cos θ = ∫ u in (0 : ℝ)..θ, 2 * π * sin u :=
   ⟨fun s => Transport.latitude_transport θ s,
     Transport.holonomy_eq_cap_area θ⟩
+
+/-- Companion of `holonomy-curvature`: the theorem for every metric `E du² + 2F du dv + G dv²` of
+the class `C²` and every coordinate rectangle. A tangent vector is carried parallel along the four
+sides, run anticlockwise (`Z₁` along the bottom, `Z₂` up the right side, `Z₃` back along the top,
+`Z₄` down the left side). It comes back turned by the angle `∬ K dA`: in an orthonormal frame,
+where `SurfaceMetric.frame` writes it as a complex number, it is multiplied by `exp (i ∬ K dA)`. -/
+theorem RP_holonomy_curvature_loop (g : SurfaceMetric) {a₁ b₁ a₂ b₂ : ℝ}
+    (hg : ∀ p ∈ Set.uIcc a₁ b₁ ×ˢ Set.uIcc a₂ b₂, g.Regular p) {Z₁ Z₂ Z₃ Z₄ : ℝ → ℝ × ℝ}
+    (h₁ : ∀ t ∈ Set.uIcc a₁ b₁, g.Parallel (fun s => (s, a₂)) (fun _ => (1, 0)) Z₁ t)
+    (h₂ : ∀ t ∈ Set.uIcc a₂ b₂, g.Parallel (fun s => (b₁, s)) (fun _ => (0, 1)) Z₂ t)
+    (h₃ : ∀ t ∈ Set.uIcc a₁ b₁, g.Parallel (fun s => (s, b₂)) (fun _ => (1, 0)) Z₃ t)
+    (h₄ : ∀ t ∈ Set.uIcc a₂ b₂, g.Parallel (fun s => (a₁, s)) (fun _ => (0, 1)) Z₄ t)
+    (c₁ : Z₂ a₂ = Z₁ b₁) (c₂ : Z₃ b₁ = Z₂ b₂) (c₃ : Z₄ b₂ = Z₃ a₁) :
+    g.frame (a₁, a₂) (Z₄ a₂) =
+      Complex.exp (Complex.I * (∫ u in a₁..b₁, ∫ v in a₂..b₂, g.K (u, v) * √(g.W (u, v)) : ℝ)) *
+        g.frame (a₁, a₂) (Z₁ a₁) :=
+  SurfaceMetric.holonomy_rectangle g hg h₁ h₂ h₃ h₄ c₁ c₂ c₃
 
 /-! ## `torsion-loop` · Torsion is the translation by which a loop fails to close -/
 

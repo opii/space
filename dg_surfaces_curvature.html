@@ -375,7 +375,7 @@ $$\nabla_X(\lambda Y) = (d_X\lambda)\,Y + \lambda\,\nabla_X Y, \qquad d_X\langle
 
 $$\nabla_X(JY) = J\,\nabla_X Y, \qquad \nabla_U V = \nabla_V U$$
 
-In words: a **Leibniz rule**; **metric compatibility** (scalar products differentiate like products); the quarter-turn $J$ is **parallel**; and the connection is **torsion-free** — $\nabla_U V = \nabla_V U$ is the tangential part of $f_{uv} = f_{vu}$. Endomorphism fields are differentiated by the Leibniz rule as well (Thm 9.3): $(\nabla_X B)Y = \nabla_X(BY) - B\,\nabla_X Y$.
+In words: a **Leibniz rule**; **metric compatibility** (scalar products differentiate like products); the quarter-turn $J$ is **parallel**; and the connection is **torsion-free** — $\nabla_U V = \nabla_V U$ is the tangential part of $f_{uv} = f_{vu}$. Endomorphism fields are differentiated by the Leibniz rule as well (Thm 9.3): $(\nabla_X B)Y = \nabla_X(BY) - B\,\nabla_X Y$. In coordinates Lean proves the compatibility (`SurfaceMetric.compatible_U`) and the symmetry $\nabla_U V = \nabla_V U$ (`SurfaceMetric.torsion_free`).
 
 For an oriented orthonormal frame $X_1$, $X_2 = JX_1$, the whole connection is packed into one 1-form, $\omega(Z) = \langle\nabla_Z X_1, X_2\rangle$ — the **angular velocity** of the frame, as the book puts it:
 
@@ -386,7 +386,7 @@ Metric compatibility and torsion-freeness alone give
 
 $$\begin{gathered} \langle\nabla_U U, U\rangle = \tfrac12 E_u, \quad \langle \nabla_U U, V\rangle = F_u - \tfrac12 E_v, \\[4pt] \langle\nabla_U V, U\rangle = \tfrac12 E_v, \quad \langle \nabla_U V, V\rangle = \tfrac12 G_u \end{gathered}$$
 
-and likewise $\langle\nabla_V V, V\rangle = \tfrac12 G_v$, $\langle\nabla_V V, U\rangle = F_v - \tfrac12 G_u$. Solving with $g^{-1}$ yields $\nabla_U U$, $\nabla_U V = \nabla_V U$ and $\nabla_V V$ — the classical **Christoffel symbols** — and the Leibniz rule then gives $\nabla_X Y$ for all fields. **Conclusion: isometric surfaces have the same Levi-Civita connection**, however different they look in space.
+and likewise $\langle\nabla_V V, V\rangle = \tfrac12 G_v$, $\langle\nabla_V V, U\rangle = F_v - \tfrac12 G_u$. Solving with $g^{-1}$ yields $\nabla_U U$, $\nabla_U V = \nabla_V U$ and $\nabla_V V$ — the classical **Christoffel symbols** — and the Leibniz rule then gives $\nabla_X Y$ for all fields. The six products leave no other choice (`SurfaceMetric.christoffel`). **Conclusion: isometric surfaces have the same Levi-Civita connection**, however different they look in space.
 
 ### D. The Codazzi Equation (Thm 9.7)
 
@@ -407,12 +407,14 @@ and the identity of Thm 6.24 with $X = AU$, $Y = AV$, together with $\det(AU, AV
 
 $$K = \frac{\langle \nabla_U\nabla_V V - \nabla_V\nabla_U V,\ U\rangle}{EG - F^2}$$
 
+Lean takes this as the definition of the curvature of a metric, `SurfaceMetric.K`: only $E$, $F$, $G$ and their first and second derivatives enter it (`SurfaceMetric.gauss_formula`). From it follow the equation above, for every field $Z$ (`SurfaceMetric.gauss_commutator`), and Gauss's equation for a surface in a Euclidean space of any dimension (`SurfaceMetric.gauss_equation`).
+
 > 💡 **Intuition**: carry a tangent vector around a tiny loop, keeping it "as constant as possible" ($\nabla Z = 0$ along the way). It returns rotated by an angle of about $K$ times the enclosed area. Adding this up over a region gives the holonomy $\int K\,dA$ of parallel transport — the heart of the Gauss–Bonnet theorem on the [next page](dg_gauss_bonnet_closed.html).
 
 ### F. Theorema Egregium (§9.3)
 **Theorem (Gauss, 1827; Thm 9.9).** If two surfaces $f, \tilde f : M \to \mathbb{R}^3$ induce the same Riemannian metric, they have the same Gaussian curvature $K : M \to \mathbb{R}$.
 
-*Proof*: the metric determines $\nabla$ (Thm 9.10); $\det$ and $J$ are built from the metric (§6.4); and the Gauss equation expresses $K$ through $\nabla$, $\det$ and $J$ alone. ∎
+*Proof*: the metric determines $\nabla$ (Thm 9.10); $\det$ and $J$ are built from the metric (§6.4); and the Gauss equation expresses $K$ through $\nabla$, $\det$ and $J$ alone. ∎ Lean proves the theorem in coordinates, for patches with continuous third derivatives: the curvature computed with the normal is that of the metric (`SurfaceMetric.egregium`), so two patches with one metric have one curvature (`SurfaceMetric.egregium_isometric`).
 
 "Egregium" means "most excellent". $K = \kappa_1\kappa_2$ was defined **extrinsically**, through the normal that lives outside the surface — yet it is **intrinsic**: a flat creature living in the surface, able only to measure lengths, could determine it. The individual $\kappa_1$, $\kappa_2$ and $H$ are *not* intrinsic: the plane and the cylinder are isometric, yet one has $H = 0$ and the other $H = \tfrac{1}{2r}$.
 
@@ -421,11 +423,11 @@ For a **conformal** metric $ds^2 = \lambda^2(du^2 + dv^2)$ (so $E = G = \lambda^
 
 $$K = -\frac{\Delta \log\lambda}{\lambda^2}, \qquad \Delta = \partial_u^2 + \partial_v^2$$
 
-* **Hyperbolic plane / pseudosphere**: $\lambda = 1/v$, $\Delta\log\lambda = \Delta(-\log v) = 1/v^2$, hence $K = -1$ — the value the normal gave us in 3.G, now without any reference to $\mathbb{R}^3$.
-* **Catenoid and helicoid**: $\lambda = \cosh v$, $\Delta\log\cosh v = 1/\cosh^2 v$, hence $K = -1/\cosh^4 v$ for *both*. The twisted staircase has, point for point, exactly the curvature of the soap film.
+* **Hyperbolic plane / pseudosphere**: $\lambda = 1/v$, $\Delta\log\lambda = \Delta(-\log v) = 1/v^2$, hence $K = -1$ (`SurfaceMetric.K_half_plane`) — the value the normal gave us in 3.G, now without any reference to $\mathbb{R}^3$.
+* **Catenoid and helicoid**: $\lambda = \cosh v$, $\Delta\log\cosh v = 1/\cosh^2 v$, hence $K = -1/\cosh^4 v$ for *both* (`SurfaceMetric.K_catenoid`). The twisted staircase has, point for point, exactly the curvature of the soap film.
 * **Plane and cylinder**: $\lambda = 1$, hence $K = 0$.
 
-> ⚓ **Reference Point {conformal-curvature} · Curvature of a conformal metric.** Let $\lambda > 0$ be a twice differentiable function on an open set $U \subset \mathbb{R}^2$. The metric $ds^2 = \lambda^2(du^2 + dv^2)$ on $U$ has the Gaussian curvature
+> ⚓ **Reference Point {conformal-curvature} · Curvature of a conformal metric.** Let $\lambda > 0$ be a twice continuously differentiable function on an open set $U \subset \mathbb{R}^2$. The metric $ds^2 = \lambda^2(du^2 + dv^2)$ on $U$ has the Gaussian curvature
 >
 > $$K = -\frac{\Delta\log\lambda}{\lambda^2} = -\frac{1}{2F}\,\Delta\log F, \qquad F = \lambda^2, \qquad \Delta = \partial_u^2 + \partial_v^2$$
 >
@@ -433,10 +435,10 @@ $$K = -\frac{\Delta \log\lambda}{\lambda^2}, \qquad \Delta = \partial_u^2 + \par
 >
 > $$K = \frac{(E - V)\,\Delta V + \lvert\nabla V\rvert^2}{2\,(E - V)^3}$$
 >
-> *Proof*: the Christoffel symbols of 4.C inserted into the Gauss equation of 4.E; by Theorem 9.9 the result depends on the metric alone. *Lean, formula*: [`RP_conformal_curvature`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) (from `ForceCurvature.jacobi_curvature`, which derives the second formula from the first; Lean takes the first as the definition `ForceCurvature.gaussCurvConformal`, because Mathlib has no curvature of a metric yet). *Physics reads it as*: the orbits of the energy $E$ in the potential $V$ are the geodesics of Jacobi's metric $(E - V)(dx^2 + dy^2)$, and this $K$ decides whether neighbouring orbits meet again ([§](force_fields_curvature_relativity.html), §1; [§](lagrangian_mechanics_inertia.html), §6; [§](hamiltonian_quantum_transition.html), §5).
+> *Proof*: the Christoffel symbols of 4.C inserted into the Gauss equation of 4.E; by Theorem 9.9 the result depends on the metric alone. *Lean*: [`RP_conformal_curvature`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) proves the formulas with $\lambda$, $F$ and $V$ (`SurfaceMetric.K_conformal_log`, `SurfaceMetric.K_liouville`, `SurfaceMetric.K_jacobi`) for the curvature of 4.E, which is computed from the metric by its Christoffel symbols. The other lessons put the values of $F$ and of its derivatives into the expression `ForceCurvature.gaussCurvConformal`; that it is this curvature is `RP_conformal_curvature_values`. *Physics reads it as*: the orbits of the energy $E$ in the potential $V$ are the geodesics of Jacobi's metric $(E - V)(dx^2 + dy^2)$, and this $K$ decides whether neighbouring orbits meet again ([§](force_fields_curvature_relativity.html), §1; [§](lagrangian_mechanics_inertia.html), §6; [§](hamiltonian_quantum_transition.html), §5).
 
 ### H. Consequences You Can Hold in Your Hands
-* **No perfect map of the Earth.** A sphere of radius $R$ has $K = 1/R^2$; a sheet of paper has $K = 0$. An isometry would preserve $K$, so no map of any piece of the globe, however small, gets all distances right. Every atlas compromises: Mercator's projection keeps angles but inflates areas near the poles, equal-area projections distort shapes.
+* **No perfect map of the Earth.** A sphere of radius $R$ has $K = 1/R^2$ (`SurfaceMetric.K_sphere`); a sheet of paper has $K = 0$. An isometry would preserve $K$, so no map of any piece of the globe, however small, gets all distances right. Every atlas compromises: Mercator's projection keeps angles but inflates areas near the poles, equal-area projections distort shapes.
 * **The pizza trick.** A slice is flat, so $K = \kappa_1\kappa_2 = 0$, and bending without stretching keeps it $0$. Fold the crust into a U — now $\kappa_1 \ne 0$ across the slice — and the curvature along the slice is forced to be $\kappa_2 = 0$: the tip cannot droop. Corrugated metal sheets are stiff for the same reason.
 * **The stuck leather patch.** On the smoothed dodecahedron (Fig. 9.2) $K$ is positive near the rounded corners and zero on the faces and along the rounded edges. A sliding patch would have to carry its curvature pattern with it — impossible, so it is stuck. On the pseudosphere ($K \equiv -1$), the cone and the cylinder ($K \equiv 0$) nothing prevents sliding.
 
@@ -480,7 +482,7 @@ $$K = -\frac{\Delta \log\lambda}{\lambda^2}, \qquad \Delta = \partial_u^2 + \par
 * Which surfaces in $\mathbb{R}^3$ have only umbilic points? — *Pieces of planes and round spheres (Thm 8.12).*
 * Why does a folded pizza slice not droop? — *Bending keeps $K = \kappa_1\kappa_2 = 0$; folding makes $\kappa_1 \ne 0$ across the slice, so the curvature along it must be $0$.*
 
-> 🔷 **In Lean**: Mathlib has the metric as an inner product on every tangent space ([`Bundle.RiemannianMetric`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/VectorBundle/Riemannian.html#Bundle.RiemannianMetric)) and proves the abstract form of Theorem 9.10: a torsion-free connection compatible with the metric is unique ([`CovariantDerivative.IsLeviCivitaConnection.uniqueness`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection.uniqueness)). Not yet in Mathlib: Gaussian curvature and the Theorema Egregium. See the [Lean map](lean_concept_map.html).
+> 🔷 **In Lean**: Mathlib has the metric as an inner product on every tangent space ([`Bundle.RiemannianMetric`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/VectorBundle/Riemannian.html#Bundle.RiemannianMetric)) and proves the abstract form of Theorem 9.10: a torsion-free connection compatible with the metric is unique ([`CovariantDerivative.IsLeviCivitaConnection.uniqueness`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection.uniqueness)). This site's [`SurfaceMetric.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/SurfaceMetric.lean) builds the Gaussian curvature of a metric on a piece of the plane and proves the Theorema Egregium there. Not yet in Mathlib: Gaussian curvature and the Theorema Egregium. See the [Lean map](lean_concept_map.html).
 
 > 🔗 **Connections on this site**: the hyperbolic metric $(du^2+dv^2)/v^2$ of the pseudosphere is the half-plane model on the [Poincaré page](poincare_curves.html); the tractrix and Beltrami's pseudosphere appear on the [pursuit page](pursuit_geometry.html); total curvature and the Euler characteristic meet in the [Gauss–Bonnet theorem](gauss_bonnet.html) and its full proof on the [page on closed surfaces](dg_gauss_bonnet_closed.html); the "differentiate, then project" connection reappears as the Berry connection on the [Born–Oppenheimer page](qm_born_oppenheimer_berry.html); constant-curvature geometries lead to [Thurston's eight geometries](thurston_geometries.html).
 
@@ -861,7 +863,7 @@ $$\nabla_X(\lambda Y) = (d_X\lambda)\,Y + \lambda\,\nabla_X Y, \qquad d_X\langle
 
 $$\nabla_X(JY) = J\,\nabla_X Y, \qquad \nabla_U V = \nabla_V U$$
 
-Речима: **Лајбницово правило**; **сагласност са метриком** (скаларни производи се диференцирају као производи); четвртина обртаја $J$ је **паралелна**; и конексија је **без торзије** — $\nabla_U V = \nabla_V U$ је тангентни део од $f_{uv} = f_{vu}$. И поља ендоморфизама диференцирају се по Лајбницовом правилу (теорема 9.3): $(\nabla_X B)Y = \nabla_X(BY) - B\,\nabla_X Y$.
+Речима: **Лајбницово правило**; **сагласност са метриком** (скаларни производи се диференцирају као производи); четвртина обртаја $J$ је **паралелна**; и конексија је **без торзије** — $\nabla_U V = \nabla_V U$ је тангентни део од $f_{uv} = f_{vu}$. И поља ендоморфизама диференцирају се по Лајбницовом правилу (теорема 9.3): $(\nabla_X B)Y = \nabla_X(BY) - B\,\nabla_X Y$. У координатама Lean доказује сагласност (`SurfaceMetric.compatible_U`) и симетрију $\nabla_U V = \nabla_V U$ (`SurfaceMetric.torsion_free`).
 
 За оријентисани ортонормирани репер $X_1$, $X_2 = JX_1$ цела конексија је спакована у једну 1-форму, $\omega(Z) = \langle\nabla_Z X_1, X_2\rangle$ — **угаону брзину** репера, како то каже књига:
 
@@ -872,7 +874,7 @@ $$\nabla_Z X_1 = \omega(Z)\,X_2, \qquad \nabla_Z X_2 = -\omega(Z)\,X_1$$
 
 $$\begin{gathered} \langle\nabla_U U, U\rangle = \tfrac12 E_u, \quad \langle \nabla_U U, V\rangle = F_u - \tfrac12 E_v, \\[4pt] \langle\nabla_U V, U\rangle = \tfrac12 E_v, \quad \langle \nabla_U V, V\rangle = \tfrac12 G_u \end{gathered}$$
 
-и слично $\langle\nabla_V V, V\rangle = \tfrac12 G_v$, $\langle\nabla_V V, U\rangle = F_v - \tfrac12 G_u$. Решавање помоћу $g^{-1}$ даје $\nabla_U U$, $\nabla_U V = \nabla_V U$ и $\nabla_V V$ — класичне **Кристофелове (Christoffel) симболе** — а Лајбницово правило затим даје $\nabla_X Y$ за сва поља. **Закључак: изометричне површи имају исту Леви-Чивитину конексију**, ма колико различито изгледале у простору.
+и слично $\langle\nabla_V V, V\rangle = \tfrac12 G_v$, $\langle\nabla_V V, U\rangle = F_v - \tfrac12 G_u$. Решавање помоћу $g^{-1}$ даје $\nabla_U U$, $\nabla_U V = \nabla_V U$ и $\nabla_V V$ — класичне **Кристофелове (Christoffel) симболе** — а Лајбницово правило затим даје $\nabla_X Y$ за сва поља. Тих шест производа не оставља други избор (`SurfaceMetric.christoffel`). **Закључак: изометричне површи имају исту Леви-Чивитину конексију**, ма колико различито изгледале у простору.
 
 ### Г. Кодацијева (Codazzi) једначина (теорема 9.7)
 
@@ -893,12 +895,14 @@ $$\nabla_U\nabla_V Z - \nabla_V \nabla_U Z = \langle AV, Z\rangle\, AU - \langle
 
 $$K = \frac{\langle \nabla_U\nabla_V V - \nabla_V\nabla_U V,\ U\rangle}{EG - F^2}$$
 
+Lean ово узима као дефиницију кривине метрике, `SurfaceMetric.K`: у њу улазе само $E$, $F$, $G$ и њихови први и други изводи (`SurfaceMetric.gauss_formula`). Из ње следе горња једначина, за свако поље $Z$ (`SurfaceMetric.gauss_commutator`), и Гаусова једначина за површ у еуклидском простору било које димензије (`SurfaceMetric.gauss_equation`).
+
 > 💡 **Интуиција**: пренесите тангентни вектор око сићушне петље, држећи га „што је могуће константнијим“ ($\nabla Z = 0$ дуж пута). Вратиће се заротиран за угао приближно једнак $K$ пута обухваћена површина. Сабирање овога по области даје холономију $\int K\,dA$ паралелног преноса — срце Гаус–Бонеове теореме на [следећој страници](dg_gauss_bonnet_closed.html).
 
 ### Ђ. Theorema Egregium (§9.3)
 **Теорема (Гаус, 1827; теорема 9.9).** Ако две површи $f, \tilde f : M \to \mathbb{R}^3$ индукују исту Риманову метрику, оне имају исту Гаусову кривину $K : M \to \mathbb{R}$.
 
-*Доказ*: метрика одређује $\nabla$ (теорема 9.10); $\det$ и $J$ изграђени су од метрике (§6.4); а Гаусова једначина изражава $K$ само преко $\nabla$, $\det$ и $J$. ∎
+*Доказ*: метрика одређује $\nabla$ (теорема 9.10); $\det$ и $J$ изграђени су од метрике (§6.4); а Гаусова једначина изражава $K$ само преко $\nabla$, $\det$ и $J$. ∎ Lean доказује теорему у координатама, за делове површи са непрекидним трећим изводима: кривина израчуната помоћу нормале једнака је кривини метрике (`SurfaceMetric.egregium`), па два дела површи са истом метриком имају исту кривину (`SurfaceMetric.egregium_isometric`).
 
 „Egregium“ значи „најизврснија“. $K = \kappa_1\kappa_2$ је дефинисана **екстринзички**, преко нормале која живи изван површи — а ипак је **интринзичка**: пљосната бића која живе у површи и умеју само да мере дужине могла би да је одреде. Појединачне $\kappa_1$, $\kappa_2$ и $H$ *нису* интринзичке: раван и цилиндар су изометрични, а ипак једно има $H = 0$, а друго $H = \tfrac{1}{2r}$.
 
@@ -907,11 +911,11 @@ $$K = \frac{\langle \nabla_U\nabla_V V - \nabla_V\nabla_U V,\ U\rangle}{EG - F^2
 
 $$K = -\frac{\Delta \log\lambda}{\lambda^2}, \qquad \Delta = \partial_u^2 + \partial_v^2$$
 
-* **Хиперболичка раван / псеудосфера**: $\lambda = 1/v$, $\Delta\log\lambda = \Delta(-\log v) = 1/v^2$, дакле $K = -1$ — вредност коју нам је нормала дала у 3.Е, сада без икаквог позивања на $\mathbb{R}^3$.
-* **Катеноид и хеликоид**: $\lambda = \cosh v$, $\Delta\log\cosh v = 1/\cosh^2 v$, дакле $K = -1/\cosh^4 v$ за *оба*. Увијено степениште има, тачку по тачку, тачно кривину сапунске опне.
+* **Хиперболичка раван / псеудосфера**: $\lambda = 1/v$, $\Delta\log\lambda = \Delta(-\log v) = 1/v^2$, дакле $K = -1$ (`SurfaceMetric.K_half_plane`) — вредност коју нам је нормала дала у 3.Е, сада без икаквог позивања на $\mathbb{R}^3$.
+* **Катеноид и хеликоид**: $\lambda = \cosh v$, $\Delta\log\cosh v = 1/\cosh^2 v$, дакле $K = -1/\cosh^4 v$ за *оба* (`SurfaceMetric.K_catenoid`). Увијено степениште има, тачку по тачку, тачно кривину сапунске опне.
 * **Раван и цилиндар**: $\lambda = 1$, дакле $K = 0$.
 
-> ⚓ **Ослонац {conformal-curvature} · Кривина конформне метрике.** Нека је $\lambda > 0$ двапут диференцијабилна функција на отвореном скупу $U \subset \mathbb{R}^2$. Метрика $ds^2 = \lambda^2(du^2 + dv^2)$ на $U$ има Гаусову кривину
+> ⚓ **Ослонац {conformal-curvature} · Кривина конформне метрике.** Нека је $\lambda > 0$ двапут непрекидно диференцијабилна функција на отвореном скупу $U \subset \mathbb{R}^2$. Метрика $ds^2 = \lambda^2(du^2 + dv^2)$ на $U$ има Гаусову кривину
 >
 > $$K = -\frac{\Delta\log\lambda}{\lambda^2} = -\frac{1}{2F}\,\Delta\log F, \qquad F = \lambda^2, \qquad \Delta = \partial_u^2 + \partial_v^2$$
 >
@@ -919,10 +923,10 @@ $$K = -\frac{\Delta \log\lambda}{\lambda^2}, \qquad \Delta = \partial_u^2 + \par
 >
 > $$K = \frac{(E - V)\,\Delta V + \lvert\nabla V\rvert^2}{2\,(E - V)^3}$$
 >
-> *Доказ*: Кристофелови симболи из 4.В уврштени у Гаусову једначину из 4.Д; по теореми 9.9 резултат зависи само од метрике. *Lean, формула*: [`RP_conformal_curvature`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) (из `ForceCurvature.jacobi_curvature`, која другу формулу изводи из прве; Lean прву узима као дефиницију `ForceCurvature.gaussCurvConformal`, јер Mathlib још нема кривину метрике). *Физика га чита као*: орбите енергије $E$ у потенцијалу $V$ су геодезијске линије Јакобијеве метрике $(E - V)(dx^2 + dy^2)$, а ово $K$ одлучује да ли се суседне орбите поново срећу ([§](force_fields_curvature_relativity.html), §1; [§](lagrangian_mechanics_inertia.html), §6; [§](hamiltonian_quantum_transition.html), §5).
+> *Доказ*: Кристофелови симболи из 4.В уврштени у Гаусову једначину из 4.Д; по теореми 9.9 резултат зависи само од метрике. *Lean*: [`RP_conformal_curvature`](https://github.com/opii/space/blob/main/lean/SpaceLean/ReferencePoints.lean) доказује формуле са $\lambda$, $F$ и $V$ (`SurfaceMetric.K_conformal_log`, `SurfaceMetric.K_liouville`, `SurfaceMetric.K_jacobi`) за кривину из 4.Д, која се из метрике рачуна помоћу Кристофелових симбола. Остале лекције уносе вредности функције $F$ и њених извода у израз `ForceCurvature.gaussCurvConformal`; да је он управо та кривина, доказује `RP_conformal_curvature_values`. *Физика га чита као*: орбите енергије $E$ у потенцијалу $V$ су геодезијске линије Јакобијеве метрике $(E - V)(dx^2 + dy^2)$, а ово $K$ одлучује да ли се суседне орбите поново срећу ([§](force_fields_curvature_relativity.html), §1; [§](lagrangian_mechanics_inertia.html), §6; [§](hamiltonian_quantum_transition.html), §5).
 
 ### Ж. Последице које можете држати у рукама
-* **Нема савршене карте Земље.** Сфера полупречника $R$ има $K = 1/R^2$; лист папира има $K = 0$. Изометрија би чувала $K$, па ниједна карта ма ког дела глобуса, ма колико малог, не може све растојања да прикаже тачно. Сваки атлас прави компромис: Меркаторова (Mercator) пројекција чува углове, али надувава површине близу полова, а пројекције које чувају површину изобличавају облике.
+* **Нема савршене карте Земље.** Сфера полупречника $R$ има $K = 1/R^2$ (`SurfaceMetric.K_sphere`); лист папира има $K = 0$. Изометрија би чувала $K$, па ниједна карта ма ког дела глобуса, ма колико малог, не може све растојања да прикаже тачно. Сваки атлас прави компромис: Меркаторова (Mercator) пројекција чува углове, али надувава површине близу полова, а пројекције које чувају површину изобличавају облике.
 * **Трик са пицом.** Парче пице је равно, па је $K = \kappa_1\kappa_2 = 0$, а савијање без истезања то задржава на $0$. Савијте кору у облик слова U — сада је $\kappa_1 \ne 0$ попреко парчета — и кривина дуж парчета принудно је $\kappa_2 = 0$: врх не може да клоне. Валовити лимови су крути из истог разлога.
 * **Заглављена кожна закрпа.** На заобљеном додекаедру (сл. 9.2) $K$ је позитивна близу заобљених темена, а једнака нули на странама и дуж заобљених ивица. Закрпа која клизи морала би да носи свој образац кривине са собом — немогуће, па је заглављена. На псеудосфери ($K \equiv -1$), конусу и цилиндру ($K \equiv 0$) ништа не спречава клизање.
 
@@ -966,7 +970,7 @@ $$K = -\frac{\Delta \log\lambda}{\lambda^2}, \qquad \Delta = \partial_u^2 + \par
 * Које површи у $\mathbb{R}^3$ имају само умбиличке тачке? — *Делови равни и округлих сфера (теорема 8.12).*
 * Зашто савијено парче пице не клоне? — *Савијање чува $K = \kappa_1\kappa_2 = 0$; савијање коре даје $\kappa_1 \ne 0$ попреко парчета, па кривина дуж њега мора бити $0$.*
 
-> 🔷 **У Lean-у**: Mathlib има метрику као скаларни производ на сваком тангентном простору ([`Bundle.RiemannianMetric`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/VectorBundle/Riemannian.html#Bundle.RiemannianMetric)) и доказује апстрактни облик теореме 9.10: конексија без торзије сагласна са метриком је јединствена ([`CovariantDerivative.IsLeviCivitaConnection.uniqueness`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection.uniqueness)). Још није у Mathlib-у: Гаусова кривина и Theorema Egregium. Погледајте [мапу Lean-а](lean_concept_map.html).
+> 🔷 **У Lean-у**: Mathlib има метрику као скаларни производ на сваком тангентном простору ([`Bundle.RiemannianMetric`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/VectorBundle/Riemannian.html#Bundle.RiemannianMetric)) и доказује апстрактни облик теореме 9.10: конексија без торзије сагласна са метриком је јединствена ([`CovariantDerivative.IsLeviCivitaConnection.uniqueness`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection.uniqueness)). [`SurfaceMetric.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/SurfaceMetric.lean) овог сајта гради Гаусову кривину метрике на делу равни и ту доказује Theorema Egregium. Још није у Mathlib-у: Гаусова кривина и Theorema Egregium. Погледајте [мапу Lean-а](lean_concept_map.html).
 
 > 🔗 **Везе на овом сајту**: хиперболичка метрика $(du^2+dv^2)/v^2$ псеудосфере је модел полуравни са [странице о Поенкареовом диску](poincare_curves.html); трактриса и Белтрамијева (Beltrami) псеудосфера појављују се на [страници о потери](pursuit_geometry.html); тотална кривина и Ојлерова карактеристика срећу се у [Гаус–Бонеовој теореми](gauss_bonnet.html) и њеном потпуном доказу на [страници о затвореним површима](dg_gauss_bonnet_closed.html); конексија „диференцирај, па пројектуј“ поново се јавља као Беријева конексија на [страници о Борн–Опенхајмеру](qm_born_oppenheimer_berry.html); геометрије константне кривине воде до [Терстонових (Thurston) осам геометрија](thurston_geometries.html).
 

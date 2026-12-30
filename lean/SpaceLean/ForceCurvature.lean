@@ -48,7 +48,7 @@ namespace ForceCurvature
 /-- Liouville's formula for the Gaussian curvature of a plane metric `F(x, y) (dx² + dy²)`:
 `K = -(1/(2F)) (∂ₓ² + ∂ᵧ²) ln F`, written with the partial derivatives of `F`
 (`(ln F)ₓₓ = (Fₓₓ F - Fₓ²)/F²`). Mathlib has no curvature of a metric yet, so this file takes the
-formula as the definition. -/
+formula as the definition; `SurfaceMetric.K_conformal` proves it from the Christoffel symbols. -/
 noncomputable def gaussCurvConformal (F Fx Fy Fxx Fyy : ℝ) : ℝ :=
   -(1 / (2 * F)) * ((Fxx * F - Fx ^ 2) / F ^ 2 + (Fyy * F - Fy ^ 2) / F ^ 2)
 
