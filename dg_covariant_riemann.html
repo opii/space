@@ -118,7 +118,7 @@ The **Levi-Civita** connection is singled out by two more requirements — it ha
 
 $$\nabla_X Y - \nabla_Y X = [X, Y], \qquad X\langle Y, Z\rangle = \langle\nabla_X Y, Z\rangle + \langle Y, \nabla_X Z\rangle$$
 
-> 🎯 **Fundamental theorem of Riemannian geometry**: on every Riemannian manifold there is **exactly one** connection with these properties. Its uniqueness is proved by solving the two conditions for $\langle\nabla_X Y, Z\rangle$ (Koszul's formula); existence follows by using that formula as the definition.
+> 🎯 **Fundamental theorem of Riemannian geometry**: on every Riemannian manifold there is **exactly one** connection with these properties. Its uniqueness is proved by solving the two conditions for $\langle\nabla_X Y, Z\rangle$ (Koszul's formula); existence follows by using that formula as the definition. Lean proves it for a metric of any signature in a chart: the formula is `Riemann.koszul_formula`, the two conditions are `Riemann.torsion_free` and `Riemann.compatible`, and the uniqueness is `Riemann.levi_civita_unique`.
 
 ### C. In Coordinates: Christoffel Symbols
 Write $\partial_i = \partial/\partial x^i$. The covariant derivative of a basis vector is again a combination of basis vectors, with coefficients called **Christoffel symbols**:
@@ -148,7 +148,7 @@ For the sphere of radius $R$, $ds^2 = R^2\big(d\theta^2 + \sin^2\theta\,d\varphi
 
 $$\Gamma^\theta_{\varphi\varphi} = -\sin\theta\cos\theta, \qquad \Gamma^\varphi_{\theta\varphi} = \Gamma^\varphi_{\varphi\theta} = \cot\theta$$
 
-all others being zero. Note that $R$ drops out: scaling a metric does not change its connection.
+all others being zero. Note that $R$ drops out: scaling a metric does not change its connection (`Riemann.Γ_smul`).
 
 ### F. Torsion: What the First Requirement Rules Out
 A covariant derivative in the sense of §3.B, with or without a metric, is also called a **linear connection**, and every linear connection has a **torsion**:
@@ -184,7 +184,7 @@ A vector field $V(t)$ along a curve $\gamma(t)$ is **parallel** if it does not c
 
 $$\frac{dV^k}{dt} + \Gamma^k_{ij}\,\frac{d\gamma^i}{dt}\,V^j = 0$$
 
-So every starting vector has exactly one parallel continuation, and because $\nabla$ is compatible with the metric, lengths and angles are preserved. **Along a vector field** $X$ one transports along its integral curves; a field $Y$ is parallel along $X$ when $\nabla_X Y = 0$.
+So every starting vector has exactly one parallel continuation, and because $\nabla$ is compatible with the metric, lengths and angles are preserved (`Riemann.parallel_exists`, `Riemann.parallel_product`). **Along a vector field** $X$ one transports along its integral curves; a field $Y$ is parallel along $X$ when $\nabla_X Y = 0$.
 
 The system is linear, so along a curve on which its coefficients are constant the solution is the exponential of a matrix ([lesson](linear_systems_matrix_exponential.html), §4.B): `MatrixExp.latitude_exp` for a latitude of the sphere, `MatrixExp.horocycle_exp` for a horocycle. A Serbian source for this section and the next is Blažić & Bokan, *Uvod u diferencijalnu geometriju*, §4.5–4.9: a linear connection (*linearna povezanost*), parallel transport (*paralelno pomeranje*), geodesics, the Levi-Civita connection and the curvature tensor.
 
@@ -254,7 +254,7 @@ In flat space, second derivatives commute. On a curved space they do not, and th
 
 $$R(X, Y)Z = \nabla_X\nabla_Y Z - \nabla_Y\nabla_X Z - \nabla_{[X, Y]}Z$$
 
-The last term removes the part of the commutator caused merely by the vector fields not commuting; what remains depends only on the values of $X, Y, Z$ at a single point — $R$ is a **tensor**.
+The last term removes the part of the commutator caused merely by the vector fields not commuting; what remains depends only on the values of $X, Y, Z$ at a single point — $R$ is a **tensor** (`Riemann.commutator`).
 
 > 💡 **Meaning**: transport $Z$ around a tiny parallelogram spanned by $\varepsilon X$ and $\varepsilon Y$. It comes back changed by an amount $\varepsilon^2 R(X, Y)Z + O(\varepsilon^3)$ (the sign depends on the direction of travel). The Riemann tensor is **infinitesimal holonomy** — the latitude example of §4 in miniature.
 
@@ -267,21 +267,21 @@ Lowering the first index, $R_{lkij} = g_{lm}R^m{}_{kij}$, the tensor has the sym
 
 $$\begin{gathered} R_{lkij} = -R_{lkji} = -R_{klij} = R_{ijlk}, \\[4pt] R(X, Y)Z + R(Y, Z)X + R(Z, X)Y = 0 \ \text{(Bianchi)} \end{gathered}$$
 
-so in dimension $n$ it has only $\frac{n^2(n^2 - 1)}{12}$ independent components: $1$ for surfaces, $6$ in dimension 3, $20$ for four-dimensional spacetime.
+so in dimension $n$ it has only $\frac{n^2(n^2 - 1)}{12}$ independent components: $1$ for surfaces, $6$ in dimension 3, $20$ for four-dimensional spacetime. Lean proves the four symmetries: `Riemann.R_skew`, `Riemann.R_metric_skew`, `Riemann.R_pair`, `Riemann.bianchi`.
 
 ### C. Sectional Curvature
 For two vectors spanning a plane, the **sectional curvature** is the Gaussian curvature of the surface swept out by geodesics in that plane:
 
 $$K(X, Y) = \frac{\langle R(X, Y)Y, X\rangle}{\lvert X\rvert^2\lvert Y\rvert^2 - \langle X, Y\rangle^2}$$
 
-On a surface there is only one plane at each point, so $R$ is completely determined by the Gaussian curvature: $R(X, Y)Z = K\big(\langle Y, Z\rangle X - \langle X, Z\rangle Y\big)$. That is the book's formula $\nabla_U\nabla_V Z - \nabla_V\nabla_U Z = -K\det(U, V)\,JZ$ from [Surfaces & Curvature](dg_surfaces_curvature.html), written without the rotation $J$.
+On a surface there is only one plane at each point, so $R$ is completely determined by the Gaussian curvature: $R(X, Y)Z = K\big(\langle Y, Z\rangle X - \langle X, Z\rangle Y\big)$. That is the book's formula $\nabla_U\nabla_V Z - \nabla_V\nabla_U Z = -K\det(U, V)\,JZ$ from [Surfaces & Curvature](dg_surfaces_curvature.html), written without the rotation $J$. In any dimension $R$ has this form, with one number $K$, exactly when all planes have the curvature $K$ (`Riemann.hasConstCurv_iff`).
 
 ### D. Ricci Tensor and Scalar Curvature
 Averaging the sectional curvatures gives two smaller objects:
 
 $$\operatorname{Ric}_{kj} = R^i{}_{kij}, \qquad S = g^{kj}\operatorname{Ric}_{kj}$$
 
-On a surface, $\operatorname{Ric} = K\,g$ and $S = 2K$. The Ricci tensor drives [Hamilton's and Perelman's Ricci flow](perelman_poincare.html), $\partial_t g = -2\operatorname{Ric}$, and appears in [Einstein's field equations](schwarzschild_kerr_relativity.html), $\operatorname{Ric} - \frac{1}{2}S\,g = \frac{8\pi G}{c^4}T$.
+On a surface, $\operatorname{Ric} = K\,g$ and $S = 2K$. The Ricci tensor drives [Hamilton's and Perelman's Ricci flow](perelman_poincare.html), $\partial_t g = -2\operatorname{Ric}$, and appears in [Einstein's field equations](schwarzschild_kerr_relativity.html), $\operatorname{Ric} - \frac{1}{2}S\,g = \frac{8\pi G}{c^4}T$. It is symmetric, and multiplying the metric by a constant changes neither $R$ nor $\operatorname{Ric}$ (`Riemann.Ric_symm`, `Riemann.R_smul`, `Riemann.Ric_smul`).
 
 ---
 
@@ -292,7 +292,7 @@ Using §3.D,
 
 $$R^r{}_{\theta r\theta} = \partial_r\Gamma^r_{\theta\theta} - \partial_\theta\Gamma^r_{r\theta} + \Gamma^r_{rm}\Gamma^m_{\theta\theta} - \Gamma^r_{\theta m}\Gamma^m_{r\theta} = -1 - 0 + 0 - (-r)\cdot\frac{1}{r} = 0$$
 
-Non-zero Christoffel symbols, zero curvature: the curvature is a property of the **space**, the Christoffel symbols only of the coordinates.
+Non-zero Christoffel symbols, zero curvature: the curvature is a property of the **space**, the Christoffel symbols only of the coordinates. In Lean: a map that carries one metric into another carries its curvature tensor along (`Riemann.R_natural`).
 
 ### B. The Sphere of Radius $R$: $K = 1/R^2$
 Using §3.E,
@@ -321,7 +321,7 @@ Two nearby freely falling particles move on neighbouring geodesics. Their separa
 
 $$\frac{D^2 J}{dt^2} = -R(J, \gamma')\,\gamma'$$
 
-In positive curvature neighbouring geodesics converge (meridians meet at the poles), in negative curvature they spread apart. In general relativity this is the **tidal force**: near a mass $M$, two particles separated radially by $\Delta r$ drift apart with relative acceleration about $\frac{2GM}{r^3}\Delta r$ — the "spaghettification" near a [black hole](schwarzschild_kerr_relativity.html).
+In positive curvature neighbouring geodesics converge (meridians meet at the poles), in negative curvature they spread apart; Lean derives the equation from any smooth family of geodesics (`Riemann.jacobi_of_family`). In general relativity this is the **tidal force**: near a mass $M$, two particles separated radially by $\Delta r$ drift apart with relative acceleration about $\frac{2GM}{r^3}\Delta r$ — the "spaghettification" near a [black hole](schwarzschild_kerr_relativity.html).
 
 ---
 
@@ -404,7 +404,7 @@ The Earth turns with $\Omega = 7.29\times 10^{-5}\ \text{s}^{-1}$. At latitude $
 * Why are the Coriolis and centrifugal forces "fictitious" while tidal forces are real? — *The rotating frame has Christoffel symbols but zero Riemann tensor, so a change of coordinates removes them everywhere; tidal forces are curvature.*
 * How many independent components does the Riemann tensor of a surface have? — *One: $\frac{n^2(n^2 - 1)}{12} = 1$ for $n = 2$, namely the Gaussian curvature.*
 
-> 🔷 **In Lean**: Mathlib has the [`CovariantDerivative`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Basic.html#CovariantDerivative) of a vector bundle and the Levi-Civita connection [`CovariantDerivative.IsLeviCivitaConnection`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection): torsion-free, through the Lie bracket [`VectorField.mlieBracket`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorField/LieBracket.html#VectorField.mlieBracket), and compatible with the metric; it proves its uniqueness and the Koszul formula [`CovariantDerivative.IsLeviCivitaConnection.apply_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection.apply_eq). The torsion of §3.F is [`CovariantDerivative.torsion`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Torsion.html#CovariantDerivative.torsion), a bilinear map at each point, and it vanishes exactly when $\nabla_XY - \nabla_YX = [X, Y]$ ([`CovariantDerivative.torsion_eq_zero_iff`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Torsion.html#CovariantDerivative.torsion_eq_zero_iff)). Not yet in Mathlib: the Riemann curvature tensor and parallel transport. See the [Lean map](lean_concept_map.html).
+> 🔷 **In Lean**: Mathlib has the [`CovariantDerivative`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Basic.html#CovariantDerivative) of a vector bundle and the Levi-Civita connection [`CovariantDerivative.IsLeviCivitaConnection`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection): torsion-free, through the Lie bracket [`VectorField.mlieBracket`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorField/LieBracket.html#VectorField.mlieBracket), and compatible with the metric; it proves its uniqueness and the Koszul formula [`CovariantDerivative.IsLeviCivitaConnection.apply_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection.apply_eq). The torsion of §3.F is [`CovariantDerivative.torsion`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Torsion.html#CovariantDerivative.torsion), a bilinear map at each point, and it vanishes exactly when $\nabla_XY - \nabla_YX = [X, Y]$ ([`CovariantDerivative.torsion_eq_zero_iff`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Torsion.html#CovariantDerivative.torsion_eq_zero_iff)). Not yet in Mathlib: the Riemann curvature tensor and parallel transport; for a metric in a chart both are in our [`Riemann.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Riemann.lean). See the [Lean map](lean_concept_map.html).
 
 > 🔗 **Connections on this site**: [Surfaces & Curvature](dg_surfaces_curvature.html) (Levi-Civita on surfaces, Theorema Egregium) · [Gauss–Bonnet & Closed Surfaces](dg_gauss_bonnet_closed.html) (holonomy) · [Thurston's geometries](thurston_geometries.html) (Lie brackets, Nil) · [The Ricci Flow & the Poincaré Conjecture](perelman_poincare.html) (Ricci flow) · [Schwarzschild & Kerr](schwarzschild_kerr_relativity.html) (Einstein equations, tides) · [Berry phase](qm_born_oppenheimer_berry.html) (connections in quantum mechanics).
 
@@ -524,7 +524,7 @@ $$\nabla_{fX}Y = f\,\nabla_X Y, \qquad \nabla_X(fY) = X(f)\,Y + f\,\nabla_X Y$$
 
 $$\nabla_X Y - \nabla_Y X = [X, Y], \qquad X\langle Y, Z\rangle = \langle\nabla_X Y, Z\rangle + \langle Y, \nabla_X Z\rangle$$
 
-> 🎯 **Основна теорема Риманове геометрије**: на свакој Римановој многострукости постоји **тачно једна** конексија са овим особинама. Јединственост се доказује решавањем ова два услова по $\langle\nabla_X Y, Z\rangle$ (Кошулова (Koszul) формула); постојање следи када се та формула узме као дефиниција.
+> 🎯 **Основна теорема Риманове геометрије**: на свакој Римановој многострукости постоји **тачно једна** конексија са овим особинама. Јединственост се доказује решавањем ова два услова по $\langle\nabla_X Y, Z\rangle$ (Кошулова (Koszul) формула); постојање следи када се та формула узме као дефиниција. Lean то доказује за метрику било које сигнатуре у карти: формула је `Riemann.koszul_formula`, два услова су `Riemann.torsion_free` и `Riemann.compatible`, а јединственост је `Riemann.levi_civita_unique`.
 
 ### В. У координатама: Кристофелови симболи
 Пишемо $\partial_i = \partial/\partial x^i$. Коваријантни извод базног вектора је опет комбинација базних вектора, са коефицијентима који се зову **Кристофелови симболи**:
@@ -554,7 +554,7 @@ $$\Gamma^r_{\theta\theta} = -r, \qquad \Gamma^\theta_{r\theta} = \Gamma^\theta_{
 
 $$\Gamma^\theta_{\varphi\varphi} = -\sin\theta\cos\theta, \qquad \Gamma^\varphi_{\theta\varphi} = \Gamma^\varphi_{\varphi\theta} = \cot\theta$$
 
-док су сви остали нула. Приметите да $R$ отпада: скалирање метрике не мења њену конексију.
+док су сви остали нула. Приметите да $R$ отпада: скалирање метрике не мења њену конексију (`Riemann.Γ_smul`).
 
 ### Ђ. Торзија: шта први захтев искључује
 Коваријантни извод у смислу §3.Б, са метриком или без ње, зове се и **линеарна конексија**, а свака линеарна конексија има **торзију**:
@@ -590,7 +590,7 @@ $$T(e_r, e_\theta) = -[e_r, e_\theta] = \frac1r\,e_\theta, \qquad T^\theta{}_{r\
 
 $$\frac{dV^k}{dt} + \Gamma^k_{ij}\,\frac{d\gamma^i}{dt}\,V^j = 0$$
 
-Зато сваки почетни вектор има тачно једно паралелно продужење, а пошто је $\nabla$ сагласан са метриком, дужине и углови се чувају. **Дуж векторског поља** $X$ преноси се дуж његових интегралних кривих; поље $Y$ је паралелно дуж $X$ када је $\nabla_X Y = 0$.
+Зато сваки почетни вектор има тачно једно паралелно продужење, а пошто је $\nabla$ сагласан са метриком, дужине и углови се чувају (`Riemann.parallel_exists`, `Riemann.parallel_product`). **Дуж векторског поља** $X$ преноси се дуж његових интегралних кривих; поље $Y$ је паралелно дуж $X$ када је $\nabla_X Y = 0$.
 
 Систем је линеаран, па је дуж криве на којој су му коефицијенти константни решење експонент матрице ([лекција](linear_systems_matrix_exponential.html), §4.Б): `MatrixExp.latitude_exp` за паралелу сфере, `MatrixExp.horocycle_exp` за орицикл. Извор на српском за овај и следећи одељак је Блажић и Бокан, *Uvod u diferencijalnu geometriju*, §4.5–4.9: линеарна конексија (*linearna povezanost*), паралелни пренос (*paralelno pomeranje*), геодезијске, Леви-Чивитина конексија и тензор кривине.
 
@@ -660,7 +660,7 @@ $$\frac{d^2x^k}{dt^2} + \Gamma^k_{ij}\,\frac{dx^i}{dt}\frac{dx^j}{dt} = 0$$
 
 $$R(X, Y)Z = \nabla_X\nabla_Y Z - \nabla_Y\nabla_X Z - \nabla_{[X, Y]}Z$$
 
-Последњи члан уклања део комутатора који потиче само од тога што векторска поља не комутирају; оно што остаје зависи само од вредности $X, Y, Z$ у једној тачки — $R$ је **тензор**.
+Последњи члан уклања део комутатора који потиче само од тога што векторска поља не комутирају; оно што остаје зависи само од вредности $X, Y, Z$ у једној тачки — $R$ је **тензор** (`Riemann.commutator`).
 
 > 💡 **Значење**: пренесите $Z$ око сићушног паралелограма разапетог векторима $\varepsilon X$ и $\varepsilon Y$. Вратиће се промењен за $\varepsilon^2 R(X, Y)Z + O(\varepsilon^3)$ (знак зависи од смера обиласка). Риманов тензор је **инфинитезимална холономија** — пример паралеле из §4 у малом.
 
@@ -673,21 +673,21 @@ $$R^l{}_{kij} = \partial_i\Gamma^l_{jk} - \partial_j\Gamma^l_{ik} + \Gamma^l_{im
 
 $$\begin{gathered} R_{lkij} = -R_{lkji} = -R_{klij} = R_{ijlk}, \\[4pt] R(X, Y)Z + R(Y, Z)X + R(Z, X)Y = 0 \ \text{(Bianchi)} \end{gathered}$$
 
-(последња је Бјанкијев (Bianchi) идентитет), па у димензији $n$ има само $\frac{n^2(n^2 - 1)}{12}$ независних компоненти: $1$ за површи, $6$ у димензији 3, $20$ за четвородимензионално простор-време.
+(последња је Бјанкијев (Bianchi) идентитет), па у димензији $n$ има само $\frac{n^2(n^2 - 1)}{12}$ независних компоненти: $1$ за површи, $6$ у димензији 3, $20$ за четвородимензионално простор-време. Lean доказује четири симетрије: `Riemann.R_skew`, `Riemann.R_metric_skew`, `Riemann.R_pair`, `Riemann.bianchi`.
 
 ### В. Секциона кривина
 За два вектора који разапињу раван, **секциона кривина** је Гаусова кривина површи коју у тој равни формирају геодезијске линије:
 
 $$K(X, Y) = \frac{\langle R(X, Y)Y, X\rangle}{\lvert X\rvert^2\lvert Y\rvert^2 - \langle X, Y\rangle^2}$$
 
-На површи у свакој тачки постоји само једна раван, па је $R$ потпуно одређен Гаусовом кривином: $R(X, Y)Z = K\big(\langle Y, Z\rangle X - \langle X, Z\rangle Y\big)$. То је формула из књиге $\nabla_U\nabla_V Z - \nabla_V\nabla_U Z = -K\det(U, V)\,JZ$ са странице [Површи и кривина](dg_surfaces_curvature.html), записана без ротације $J$.
+На површи у свакој тачки постоји само једна раван, па је $R$ потпуно одређен Гаусовом кривином: $R(X, Y)Z = K\big(\langle Y, Z\rangle X - \langle X, Z\rangle Y\big)$. То је формула из књиге $\nabla_U\nabla_V Z - \nabla_V\nabla_U Z = -K\det(U, V)\,JZ$ са странице [Површи и кривина](dg_surfaces_curvature.html), записана без ротације $J$. У било којој димензији $R$ има тај облик, са једним бројем $K$, тачно када све равни имају кривину $K$ (`Riemann.hasConstCurv_iff`).
 
 ### Г. Ричијев тензор и скаларна кривина
 Усредњавањем секционих кривина добијају се два мања објекта:
 
 $$\operatorname{Ric}_{kj} = R^i{}_{kij}, \qquad S = g^{kj}\operatorname{Ric}_{kj}$$
 
-На површи је $\operatorname{Ric} = K\,g$ и $S = 2K$. Ричијев тензор покреће [Хамилтонов и Перелманов Ричијев ток](perelman_poincare.html), $\partial_t g = -2\operatorname{Ric}$, и јавља се у [Ајнштајновим једначинама поља](schwarzschild_kerr_relativity.html), $\operatorname{Ric} - \frac{1}{2}S\,g = \frac{8\pi G}{c^4}T$.
+На површи је $\operatorname{Ric} = K\,g$ и $S = 2K$. Ричијев тензор покреће [Хамилтонов и Перелманов Ричијев ток](perelman_poincare.html), $\partial_t g = -2\operatorname{Ric}$, и јавља се у [Ајнштајновим једначинама поља](schwarzschild_kerr_relativity.html), $\operatorname{Ric} - \frac{1}{2}S\,g = \frac{8\pi G}{c^4}T$. Симетричан је, а множење метрике константом не мења ни $R$ ни $\operatorname{Ric}$ (`Riemann.Ric_symm`, `Riemann.R_smul`, `Riemann.Ric_smul`).
 
 ---
 
@@ -698,7 +698,7 @@ $$\operatorname{Ric}_{kj} = R^i{}_{kij}, \qquad S = g^{kj}\operatorname{Ric}_{kj
 
 $$R^r{}_{\theta r\theta} = \partial_r\Gamma^r_{\theta\theta} - \partial_\theta\Gamma^r_{r\theta} + \Gamma^r_{rm}\Gamma^m_{\theta\theta} - \Gamma^r_{\theta m}\Gamma^m_{r\theta} = -1 - 0 + 0 - (-r)\cdot\frac{1}{r} = 0$$
 
-Кристофелови симболи различити од нуле, кривина нула: кривина је особина **простора**, а Кристофелови симболи само координата.
+Кристофелови симболи различити од нуле, кривина нула: кривина је особина **простора**, а Кристофелови симболи само координата. У Lean-у: пресликавање које једну метрику преводи у другу преводи и њен тензор кривине (`Riemann.R_natural`).
 
 ### Б. Сфера полупречника $R$: $K = 1/R^2$
 Помоћу §3.Д,
@@ -727,7 +727,7 @@ $$K = \frac{g_{xx}\,R^x{}_{yxy}}{g_{xx}\,g_{yy}} = \frac{-1/y^2}{1/y^2} = -1$$
 
 $$\frac{D^2 J}{dt^2} = -R(J, \gamma')\,\gamma'$$
 
-При позитивној кривини суседне геодезијске линије се приближавају (меридијани се сустичу на половима), при негативној се разилазе. У општој теорији релативности то је **плимска сила**: близу масе $M$ две честице раздвојене радијално за $\Delta r$ разилазе се релативним убрзањем од око $\frac{2GM}{r^3}\Delta r$ — „шпагетификација“ близу [црне рупе](schwarzschild_kerr_relativity.html).
+При позитивној кривини суседне геодезијске линије се приближавају (меридијани се сустичу на половима), при негативној се разилазе; Lean изводи једначину из било које глатке фамилије геодезијских линија (`Riemann.jacobi_of_family`). У општој теорији релативности то је **плимска сила**: близу масе $M$ две честице раздвојене радијално за $\Delta r$ разилазе се релативним убрзањем од око $\frac{2GM}{r^3}\Delta r$ — „шпагетификација“ близу [црне рупе](schwarzschild_kerr_relativity.html).
 
 ---
 
@@ -810,7 +810,7 @@ $$m\,\ddot x = F - 2m\,\Omega\times\dot x - m\,\Omega\times(\Omega\times x) - m\
 * Зашто су Кориолисова и центрифугална сила „фиктивне“, а плимске силе праве? — *Ротирајући систем има Кристофелове симболе, али Риманов тензор нула, па их промена координата уклања свуда; плимске силе су кривина.*
 * Колико независних компоненти има Риманов тензор површи? — *Једну: $\frac{n^2(n^2 - 1)}{12} = 1$ за $n = 2$, а то је Гаусова кривина.*
 
-> 🔷 **У Lean-у**: Mathlib има коваријантни извод [`CovariantDerivative`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Basic.html#CovariantDerivative) векторског раслојења и Леви-Чивитину конексију [`CovariantDerivative.IsLeviCivitaConnection`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection): без торзије, преко Лијеве заграде [`VectorField.mlieBracket`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorField/LieBracket.html#VectorField.mlieBracket), и сагласну са метриком; доказује њену јединственост и Кошулову (Koszul) формулу [`CovariantDerivative.IsLeviCivitaConnection.apply_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection.apply_eq). Торзија из §3.Ђ је [`CovariantDerivative.torsion`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Torsion.html#CovariantDerivative.torsion), билинеарно пресликавање у свакој тачки, а једнака је нули тачно када је $\nabla_XY - \nabla_YX = [X, Y]$ ([`CovariantDerivative.torsion_eq_zero_iff`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Torsion.html#CovariantDerivative.torsion_eq_zero_iff)). Још није у Mathlib-у: Риманов тензор кривине и паралелни пренос. Погледајте [мапу Lean-а](lean_concept_map.html).
+> 🔷 **У Lean-у**: Mathlib има коваријантни извод [`CovariantDerivative`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Basic.html#CovariantDerivative) векторског раслојења и Леви-Чивитину конексију [`CovariantDerivative.IsLeviCivitaConnection`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection): без торзије, преко Лијеве заграде [`VectorField.mlieBracket`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorField/LieBracket.html#VectorField.mlieBracket), и сагласну са метриком; доказује њену јединственост и Кошулову (Koszul) формулу [`CovariantDerivative.IsLeviCivitaConnection.apply_eq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.html#CovariantDerivative.IsLeviCivitaConnection.apply_eq). Торзија из §3.Ђ је [`CovariantDerivative.torsion`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Torsion.html#CovariantDerivative.torsion), билинеарно пресликавање у свакој тачки, а једнака је нули тачно када је $\nabla_XY - \nabla_YX = [X, Y]$ ([`CovariantDerivative.torsion_eq_zero_iff`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Torsion.html#CovariantDerivative.torsion_eq_zero_iff)). Још није у Mathlib-у: Риманов тензор кривине и паралелни пренос; за метрику у карти оба су у нашој датотеци [`Riemann.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Riemann.lean). Погледајте [мапу Lean-а](lean_concept_map.html).
 
 > 🔗 **Везе на овом сајту**: [Површи и кривина](dg_surfaces_curvature.html) (Леви-Чивита на површима, Theorema Egregium) · [Гаус–Боне и затворене површи](dg_gauss_bonnet_closed.html) (холономија) · [Терстонове геометрије](thurston_geometries.html) (Лијеве заграде, Nil) · [Ричијев ток и Поенкареова хипотеза](perelman_poincare.html) (Ричијев ток) · [Шварцшилд и Кер](schwarzschild_kerr_relativity.html) (Ајнштајнове једначине, плима) · [Беријева фаза](qm_born_oppenheimer_berry.html) (конексије у квантној механици).
 

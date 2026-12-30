@@ -17,6 +17,7 @@ import SpaceLean.Variations
 import SpaceLean.Hamilton
 import SpaceLean.Flows
 import SpaceLean.RicciFlow
+import SpaceLean.Riemann
 import SpaceLean.NormalForms
 import SpaceLean.MatrixExp
 import SpaceLean.Logarithm
@@ -66,9 +67,9 @@ plane both are in `SurfaceMetric.lean`.)
 | `holonomy-curvature` · Holonomy is the enclosed curvature | `mirrors_transport_lie_riemann` | Lean, formula | `RP_holonomy_curvature` |
 | `torsion-loop` · Torsion is the translation by which a loop fails to close | `rotating_frames_torsion_crystals` | Lean, formula | `RP_torsion_loop` |
 | `small-loop` · Curvature is the holonomy of a small loop | `bundles_connection` | Lean, formula | `RP_small_loop` |
-| `jacobi-models` · Jacobi's equation and the three models | `ehg_exponential_map_curvatures` | Lean, formula | `RP_jacobi_models` |
-| `gauss-equation-sign` · Gauss's equation with a sign | `ehg_exponential_map_curvatures` | Lean, formula | `RP_gauss_equation_sign` |
-| `ricci-einstein` · The Ricci flow only rescales an Einstein metric | `perelman_poincare` | Lean, formula | `RP_ricci_einstein` |
+| `jacobi-models` · Jacobi's equation and the three models | `ehg_exponential_map_curvatures` | Lean | `RP_jacobi_models` |
+| `gauss-equation-sign` · Gauss's equation with a sign | `ehg_exponential_map_curvatures` | Lean | `RP_gauss_equation_sign` |
+| `ricci-einstein` · The Ricci flow only rescales an Einstein metric | `perelman_poincare` | Lean | `RP_ricci_einstein` |
 | `longest-path` · The straight timelike path is the longest | `lorentzian_geometry` | Lean | `RP_longest_path` |
 | `spectral-theorem` · A self-adjoint operator has an orthonormal basis of eigenvectors | `normal_forms_jordan_schur` | Lean | `RP_spectral_theorem` |
 | `exponential-solution` · The exponential is the one solution of a linear system | `linear_systems_matrix_exponential` | Lean | `RP_exponential_solution` |
@@ -853,16 +854,44 @@ theorem RP_hilbert_curve_grid (n : ℕ) :
 
 /-! ## `jacobi-models` · Jacobi's equation and the three models -/
 
-/-- **Reference Point `jacobi-models`** (Lean, formula). The functions `sin r`, `r`, `sinh r` solve Jacobi's
-equation `J'' + K J = 0` for `K = 1, 0, -1`, and the circles of radius `r ≥ 0` in the three model
-planes compare as `2π sin r ≤ 2π r ≤ 2π sinh r`. That these functions are the Jacobi fields of a
-space of constant curvature is cited (do Carmo, *Riemannian Geometry*, Chapter 5). -/
-theorem RP_jacobi_models :
-    (∀ r : ℝ, deriv (deriv sin) r + sin r = 0) ∧
-    (∀ r : ℝ, deriv (deriv fun t : ℝ => t) r = 0) ∧
-    (∀ r : ℝ, deriv (deriv sinh) r - sinh r = 0) ∧
-    (∀ r : ℝ, 0 ≤ r → 2 * π * sin r ≤ 2 * π * r ∧ 2 * π * r ≤ 2 * π * sinh r) :=
-  ⟨jacobi_sphere, jacobi_plane, jacobi_hyperbolic, fun _ hr => circle_comparison hr⟩
+/-- **Reference Point `jacobi-models`** (Lean). A metric `g` on an open set `U` of a chart, of any
+dimension, with the constant sectional curvature `K`; a geodesic `γ` of unit speed, and a parallel
+field `P` along `γ`, normal to `γ'`. Then `s_K(r) P(r)` is the Jacobi field that starts from zero
+with the derivative `P(0)`, and there is no other. The function `s_K` solves `s'' + K s = 0`,
+`s(0) = 0`, `s'(0) = 1`, and it is `sin r`, `r`, `sinh r` for `K = 1, 0, -1`. -/
+theorem RP_jacobi_models {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {g : E → E →L[ℝ] E →L[ℝ] ℝ} {U : Set E} (hg : Riemann.IsMetric g U)
+    {K : ℝ} (hK : Riemann.HasConstCurv g U K) {γ P : ℝ → E} {a b : ℝ} (h0 : (0 : ℝ) ∈ Set.Ioo a b)
+    (hγ : Riemann.IsGeodesic g U γ (Set.Ioo a b)) (h1 : g (γ 0) (deriv γ 0) (deriv γ 0) = 1)
+    (hP : Riemann.IsParallel g γ P (Set.Ioo a b)) (hn : g (γ 0) (P 0) (deriv γ 0) = 0) :
+    (Riemann.IsJacobi g γ (fun r => Riemann.sK K r • P r) (Set.Ioo a b) ∧
+      Riemann.Dt (Riemann.Γ g) γ (fun r => Riemann.sK K r • P r) 0 = P 0 ∧
+      ∀ J, Riemann.IsJacobi g γ J (Set.Ioo a b) → J 0 = 0 →
+        Riemann.Dt (Riemann.Γ g) γ J 0 = P 0 →
+        ∀ r ∈ Set.Ioo a b, J r = Riemann.sK K r • P r) ∧
+    (∀ r, HasDerivAt (Riemann.sK K) (Riemann.cK K r) r ∧
+      HasDerivAt (Riemann.cK K) (-(K * Riemann.sK K r)) r) ∧
+    (Riemann.sK K 0 = 0 ∧ Riemann.cK K 0 = 1) ∧
+    ∀ r, Riemann.sK 1 r = sin r ∧ Riemann.sK 0 r = r ∧ Riemann.sK (-1) r = sinh r :=
+  ⟨Riemann.jacobi_models hg hK h0 hγ h1 hP hn,
+    fun r => ⟨Riemann.sK_deriv K r, Riemann.cK_deriv K r⟩,
+    ⟨Riemann.sK_zero K, Riemann.cK_zero K⟩, Riemann.sK_three⟩
+
+/-- Companion of `jacobi-models`: the geodesic circle of the radius `r`, drawn by the geodesics that
+leave `p` in the directions `cos θ · u + sin θ · v`, has the length `2π |s_K(r)|`; and
+`2π sin r ≤ 2π r ≤ 2π sinh r` for `r ≥ 0`. -/
+theorem RP_jacobi_models_circle {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {g : E → E →L[ℝ] E →L[ℝ] ℝ} {U : Set E} (hg : Riemann.IsMetric g U)
+    {K : ℝ} (hK : Riemann.HasConstCurv g U K) {a b : ℝ} (h0 : (0 : ℝ) ∈ Set.Ioo a b)
+    {f : ℝ × ℝ → E} (hf : ContDiffOn ℝ 3 f (Set.univ ×ˢ Set.Ioo a b))
+    (hgeo : ∀ θ, Riemann.IsGeodesic g U (fun r => f (θ, r)) (Set.Ioo a b)) {p u v : E}
+    (hp : ∀ θ, f (θ, 0) = p) (hv : ∀ θ, deriv (fun r => f (θ, r)) 0 = cos θ • u + sin θ • v)
+    (huu : g p u u = 1) (hvv : g p v v = 1) (huv : g p u v = 0) :
+    (∀ r ∈ Set.Ioo a b, ∫ θ in (0 : ℝ)..(2 * π), √(g (f (θ, r)) (deriv (fun q => f (q, r)) θ)
+      (deriv (fun q => f (q, r)) θ)) = 2 * π * |Riemann.sK K r|) ∧
+    ∀ r : ℝ, 0 ≤ r → 2 * π * sin r ≤ 2 * π * r ∧ 2 * π * r ≤ 2 * π * sinh r :=
+  ⟨fun _ hr => Riemann.circle_length hg hK h0 hf hgeo hp hv huu hvv huv hr,
+    fun _ hr => circle_comparison hr⟩
 
 /-- Companion of `jacobi-models`: the three functions make the three models. In geodesic polar
 coordinates the metric `dr² + f² dθ²` has the curvature `K = -f_rr / f`, which is Jacobi's
@@ -879,13 +908,54 @@ theorem RP_jacobi_models_metric (p : ℝ × ℝ) :
 
 /-! ## `gauss-equation-sign` · Gauss's equation with a sign -/
 
-/-- **Reference Point `gauss-equation-sign`** (Lean, formula). For a bilinear form `B`, a point `p` and a unit
-direction `v ⊥ p`: the curve `cos u · p + R sin u · v` stays on the quadric `B(x, x) = R²` and
-`cosh u · p + R sinh u · v` on `B(x, x) = -R²`; two such curves from `p` are `R sin u |v - v'|` and
-`R sinh u |v - v'|` apart; and these spreads, as functions of the arc length `s = R u`, solve
-`J'' + J/R² = 0` and `J'' - J/R² = 0`. That the curves are the geodesics and that the curvature
-is `±1/R²` is cited (O'Neill, *Semi-Riemannian Geometry*, Chapter 4). -/
-theorem RP_gauss_equation_sign {V : Type*} [AddCommGroup V] [Module ℝ V] (B : LinearMap.BilinForm ℝ V)
+/-- **Reference Point `gauss-equation-sign`** (Lean). Let `B` be a nondegenerate scalar product, of any
+signature, on a space of one dimension more than the parameters, and let `f` be a piece of the
+quadric `B(x, x) = ε R²`, `ε = ±1`, with the metric `g'` that it gets from `B`. Then `g'` has the
+constant sectional curvature `ε/R²`, and a geodesic of unit speed from `p = f(c(0))` in the
+direction `v` is `cos(s/R) p + R sin(s/R) v` for `ε = 1` and `cosh(s/R) p + R sinh(s/R) v` for
+`ε = -1`. -/
+theorem RP_gauss_equation_sign {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    {B : E →L[ℝ] E →L[ℝ] ℝ} (hs : ∀ X Y, B X Y = B Y X) (hn : ∀ X, (∀ Y, B X Y = 0) → X = 0)
+    (hdim : Module.finrank ℝ E = Module.finrank ℝ F + 1) {ε R : ℝ} (hε : ε = 1 ∨ ε = -1)
+    (hR : 0 < R) {g' : F → F →L[ℝ] F →L[ℝ] ℝ} {U : Set F} {f : F → E}
+    (hg : Riemann.IsMetric g' U) (hf : Riemann.IsIsometric g' U (fun _ => B) Set.univ f)
+    (hq : ∀ z ∈ U, B (f z) (f z) = ε * R ^ 2) :
+    Riemann.HasConstCurv g' U (ε / R ^ 2) ∧
+    ∀ (c : ℝ → F) (a b : ℝ), (0 : ℝ) ∈ Set.Ioo a b → Riemann.IsGeodesic g' U c (Set.Ioo a b) →
+      g' (c 0) (deriv c 0) (deriv c 0) = 1 → ∀ s ∈ Set.Ioo a b,
+      (ε = 1 → f (c s) = cos (s / R) • f (c 0) +
+        (R * sin (s / R)) • deriv (fun s => f (c s)) 0) ∧
+      (ε = -1 → f (c s) = cosh (s / R) • f (c 0) +
+        (R * sinh (s / R)) • deriv (fun s => f (c s)) 0) := by
+  refine ⟨?_, fun c a b h0 hc h1 s h => ⟨fun e => ?_, fun e => ?_⟩⟩
+  · have hc : ε * R ^ 2 ≠ 0 := by rcases hε with rfl | rfl <;> simp [hR.ne']
+    have h := Riemann.quadric_curvature hs hn hc hdim hg hf hq
+    have e : (ε * R ^ 2)⁻¹ = ε / R ^ 2 := by
+      rcases hε with rfl | rfl <;> simp [neg_div, inv_neg]
+    rwa [e] at h
+  · exact Riemann.sphere_geodesic hs hn hR hdim hg hf (fun z hz => by rw [hq z hz, e, one_mul])
+      h0 hc h1 s h
+  · exact Riemann.shell_geodesic hs hn hR hdim hg hf
+      (fun z hz => by rw [hq z hz, e, neg_one_mul]) h0 hc h1 s h
+
+/-- Companion of `gauss-equation-sign`: every immersed piece of the quadric has such a metric. -/
+theorem RP_gauss_equation_sign_metric {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    {B : E →L[ℝ] E →L[ℝ] ℝ} (hs : ∀ X Y, B X Y = B Y X) (hn : ∀ X, (∀ Y, B X Y = 0) → X = 0)
+    (hdim : Module.finrank ℝ E = Module.finrank ℝ F + 1) {k : ℝ} (hk : k ≠ 0) {U : Set F}
+    (hU : IsOpen U) {f : F → E} (hf : ContDiffOn ℝ 3 f U) (hq : ∀ z ∈ U, B (f z) (f z) = k)
+    (hi : ∀ z ∈ U, Function.Injective (fderiv ℝ f z)) :
+    Riemann.IsMetric (Riemann.pullback (fun _ => B) f) U ∧
+      Riemann.IsIsometric (Riemann.pullback (fun _ => B) f) U (fun _ => B) Set.univ f :=
+  Riemann.quadric_metric hs hn hk hdim hU hf hq hi
+
+/-- Companion of `gauss-equation-sign`: how far apart the geodesics of the quadric run. For a bilinear
+form `B`, a point `p` and a unit direction `v ⊥ p` the two curves of the Reference Point, with
+`u = s/R`, stay on `B(x, x) = ±R²`; two of them from `p` are `R sin u |v - v'|` and
+`R sinh u |v - v'|` apart; and these spreads, as functions of `s`, solve `J'' + J/R² = 0` and
+`J'' - J/R² = 0`. -/
+theorem RP_gauss_equation_sign_spread {V : Type*} [AddCommGroup V] [Module ℝ V] (B : LinearMap.BilinForm ℝ V)
     {p v v' : V} {R : ℝ} (hR : R ≠ 0) (hpv : B p v = 0) (hvp : B v p = 0) (hv : B v v = 1)
     (u : ℝ) :
     (B p p = R ^ 2 →
@@ -910,14 +980,29 @@ theorem RP_gauss_equation_sign {V : Type*} [AddCommGroup V] [Module ℝ V] (B : 
 
 /-! ## `ricci-einstein` · The Ricci flow only rescales an Einstein metric -/
 
-/-- **Reference Point `ricci-einstein`** (Lean, formula). The factor of an Einstein metric under the Ricci
-flow: `1 - 2λt` has the derivative `-2λ`, which is `∂g/∂t = -2 Ric` when `Ric(g₀) = λ g₀`, and
-for `λ ≠ 0` it vanishes at `t = 1/(2λ)`. That the Ricci tensor does not change when the metric is
-multiplied by a constant is cited (lesson `dg_covariant_riemann`, §5); Mathlib has no Ricci tensor of a metric yet. -/
-theorem RP_ricci_einstein (lam t : ℝ) :
-    HasDerivAt (fun s : ℝ => 1 - 2 * lam * s) (-2 * lam) t ∧
-    (lam ≠ 0 → 1 - 2 * lam * (1 / (2 * lam)) = 0) :=
-  ⟨RicciFlow.einstein_scale lam t, RicciFlow.einstein_life lam⟩
+/-- **Reference Point `ricci-einstein`** (Lean). Let `g₀` be a metric on an open set `U` of a chart, of any
+dimension and signature, with `Ric(g₀) = λ g₀`. Then `g(t) = (1 - 2λt) g₀` satisfies
+`∂g/∂t = -2 Ric(g(t))` at every time with `1 - 2λt ≠ 0`; for `λ ≠ 0` the factor is zero at
+`T = 1/(2λ)`; and a metric that does not move at all solves the Ricci flow exactly when its Ricci
+tensor is zero. -/
+theorem RP_ricci_einstein {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {g₀ : E → E →L[ℝ] E →L[ℝ] ℝ} {U : Set E} (hg : Riemann.IsMetric g₀ U) :
+    (∀ lam : ℝ, (∀ x ∈ U, Riemann.Ric g₀ x = lam • g₀ x) →
+      Riemann.IsRicciFlow (fun t => (1 - 2 * lam * t) • g₀) U {t | 1 - 2 * lam * t ≠ 0}) ∧
+    (∀ lam : ℝ, lam ≠ 0 → 1 - 2 * lam * (1 / (2 * lam)) = 0) ∧
+    (Riemann.IsRicciFlow (fun _ => g₀) U Set.univ ↔ ∀ x ∈ U, Riemann.Ric g₀ x = 0) :=
+  ⟨fun _ h => Riemann.einstein_flow hg h, fun lam => RicciFlow.einstein_life lam,
+    Riemann.flow_fixed_iff hg⟩
+
+/-- Companion of `ricci-einstein`: in a space of `n` dimensions with the constant sectional curvature `K`
+the constant is `λ = (n - 1)K`, and a constant factor of the metric does not change the Ricci
+tensor. -/
+theorem RP_ricci_einstein_constant {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {g : E → E →L[ℝ] E →L[ℝ] ℝ} {U : Set E} :
+    (∀ K : ℝ, Riemann.HasConstCurv g U K →
+      ∀ x ∈ U, Riemann.Ric g x = ((Module.finrank ℝ E - 1) * K) • g x) ∧
+    ∀ c : ℝ, c ≠ 0 → Riemann.Ric (c • g) = Riemann.Ric g :=
+  ⟨fun _ hK _ hx => hK.ric hx, fun _ hc => Riemann.Ric_smul g hc⟩
 
 /-- Companion of `ricci-einstein`: the round sphere `Sⁿ` of the radius `r₀`, where `λ = (n - 1)/r₀²`. Its
 squared radius is `r₀² - 2(n - 1)t`, and it is gone at `r₀²/(2(n - 1))`. -/

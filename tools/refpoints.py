@@ -71,7 +71,7 @@ def lean_names():
     """{name: file} for every declared name of lean/SpaceLean, with its namespace."""
     names = {}
     decl = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable)\s+)*'
-                      r'(?:theorem|lemma|def|abbrev|structure|inductive|class)\s+([A-Za-z_][\w\'.]*)')
+                      r'(?:theorem|lemma|def|abbrev|structure|inductive|class)\s+([^\W\d][\w\'.]*)')
     for f in sorted(LEAN.glob('*.lean')):
         stack = []
         for line in f.read_text(encoding='utf-8').split('\n'):

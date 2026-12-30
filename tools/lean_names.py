@@ -17,7 +17,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from refpoints import lean_names   # noqa: E402
 from registry import ROOT          # noqa: E402
 
-TOKEN = re.compile(r'`([A-Za-z_][\w\'.₀-₉]*)`')
+TOKEN = re.compile(r'`([^\W\d][\w\'.₀-₉]*)`')
 
 
 def quoted(text, names, spaces, bare):
