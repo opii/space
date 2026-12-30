@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Implicit Functions and Lagrange's Multipliers — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="implicit_function_lagrange_multipliers.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🎚️ Implicit Functions and Lagrange's Multipliers
+
+> 🧭 **[Analysis 2: Functions of Several Variables](index.html#ch-analysis-two)** — how to work with a solution that no formula gives, and how to find a largest value under conditions. Start at the [map of the course](intro_map.html).
+
+Nobody wants to solve the equation $x^3 + y^3 = 3xy$ for $y$, and nobody has to: two derivatives say where $y$ is a function of $x$, and with which slope. After this lesson you can do the same for systems of equations, and find the tangent space of a surface or of a group of matrices without a picture. You can also find the largest value of a function whose variables must obey conditions. The last example is the law by which heat spreads energy over the levels of an atom.
+
+## 🧰 0. Math You Will Meet Here
+
+* **The differential** $Df(p)$: the linear map that replaces $f$ near $p$, with the Jacobian matrix, the chain rule and the gradient ([lesson](differential_chain_rule_jacobian.html), §2–§4).
+* **Contractions and compact sets**: Banach's fixed point theorem, and the largest value of a continuous function on a closed and bounded set ([lesson](metric_spaces_compactness.html), §2.B and §3).
+* **Matrices**: the kernel, the inverse, the determinant as a factor of volume, and the trace as the speed of its change ([lesson](matrices_linear_maps_determinant.html), §2.C and §4).
+* **Symmetric matrices** and the principal axes of an ellipse ([lesson](eigenvalues_quadratic_forms_conics.html), §2.B).
+
+---
+
+## 🔁 1. The Inverse Function
+
+### A. The Theorem
+
+Let $f$ map an open set $D \subseteq \mathbb{R}^n$ into $\mathbb{R}^n$. Then $f(x) = y$ is a system of $n$ equations with $n$ unknowns: $y$ is given, $x$ is wanted. If $f$ is linear, the system has exactly one solution for every $y$ if and only if its determinant is not zero (`IntroImplicit.invertible_iff_det`). Near a point a differentiable map is almost linear, and the same test works there.
+
+**Theorem (the inverse function).** Let $f$ be of class $C^k$ on $D$, $k \ge 1$, and let $\det Df(a) \neq 0$ at a point $a \in D$. Then there are open sets $U \subseteq D$ around $a$ and $V$ around $f(a)$ such that $f$ maps $U$ one-to-one onto $V$. The inverse map $g\colon V \to U$ is of class $C^k$, and for all $x \in U$ (`IntroImplicit.inverse_function`)
+
+$$Dg(f(x)) = Df(x)^{-1}$$
+
+The formula is the chain rule for $g(f(x)) = x$ ([lesson](differential_chain_rule_jacobian.html), §3.A). The chain rule also shows that the condition is needed: if $\det Df(a) = 0$, no inverse of $f$ near $a$ is differentiable at $f(a)$ (`IntroImplicit.determinant_needed`). For example, $x^3$ is one-to-one on the whole line, but its derivative at $0$ is $0$, and the cube root has no derivative there (`IntroImplicit.cube_root`).
+
+### B. The Proof Is a Computation
+
+Let $A = Df(a)$, and let $y$ be near $f(a)$. Take a guess $x$ and correct it by the step that the linear approximation asks for:
+
+$$T(x) = x + A^{-1}\big(y - f(x)\big)$$
+
+The solutions of $f(x) = y$ are the fixed points of $T$. The differential of $T$ is $I - A^{-1}Df(x)$. It is zero at $a$ and continuous, so its norm is at most $\frac12$ on some closed ball around $a$. Therefore $T$ shrinks every distance in this ball at least by half, by the bound for displacements ([lesson](derivative_taylor_kinematics.html), §2.A). If $y$ is near enough to $f(a)$, then $T$ also maps the ball into itself. So by **Banach's fixed point theorem** ([lesson](metric_spaces_compactness.html), §2.B) the ball contains exactly one solution $x = g(y)$, and the sequence $a, T(a), T(T(a)), \dots$ tends to it (`IntroImplicit.inverse_contraction`).
+
+It remains to differentiate $g$. Let $x = g(y)$ and $x_0 = g(y_0)$. Subtract the two fixed point equations: $x - x_0$ is $A^{-1}(y - y_0)$ plus a vector of at most half the length of $x - x_0$. So $\lVert x - x_0\rVert \le 2\,\lVert A^{-1}(y - y_0)\rVert$, and in $y - y_0 = Df(x_0)(x - x_0) + o(\lVert x - x_0\rVert)$ the error is also $o(\lVert y - y_0\rVert)$. Solve this equation for $x - x_0$: the differential of $g$ at $y_0$ is $Df(x_0)^{-1}$. (The inverse exists, because $\lVert I - A^{-1}Df(x_0)\rVert \le \frac12$.) The entries of an inverse matrix are quotients of determinants ([lesson](matrices_linear_maps_determinant.html), §4.D). So the formula $Dg(y) = Df(g(y))^{-1}$ gives $g$ one derivative after another, up to the order $k$. ∎
+
+> 💡 **Intuition**: the differential is a sketch of the neighbourhood, almost right. Walk where the sketch sends you, look where you are, and correct.
+
+**Newton's method** draws a new sketch at every step:
+
+$$x_{j+1} = x_j - Df(x_j)^{-1}\big(f(x_j) - y\big)$$
+
+Let $f$ be of class $C^2$ near a solution $p$ of $f(x) = y$, and let $\det Df(p) \neq 0$. From every start near enough to $p$ the points $x_j$ tend to $p$, and $\lVert x_{j+1} - p\rVert \le C\,\lVert x_j - p\rVert^2$ with one constant $C$ (`IntroImplicit.newton`). So the number of correct digits about doubles at every step. For the equation $x^2 = c$ this is Heron's step ([lesson](real_numbers_limits_continuity.html), §3.D; `IntroImplicit.newton_heron`).
+
+> 💡 **Worked example**: the system $x^2 + y = 3$, $x + y^2 = 5$ has the solution $(1, 2)$. Where does the solution go when $3$ becomes $3.1$? At $(1, 2)$
+>
+> $$Df = \begin{pmatrix} 2x & 1 \\ 1 & 2y \end{pmatrix} = \begin{pmatrix} 2 & 1 \\ 1 & 4 \end{pmatrix}, \quad \det Df = 7, \quad Df^{-1} = \frac17\begin{pmatrix} 4 & -1 \\ -1 & 2 \end{pmatrix}$$
+>
+> The solution moves by about $Df^{-1}(0.1, 0) = (0.0571, -0.0143)$, to $(1.0571, 1.9857)$ (`IntroImplicit.system_example`). **Sanity check**: this was the first step of Newton's method. The second step gives $(1.05542, 1.98610)$, and all these digits are correct (`IntroImplicit.system_solution`).
+
+### C. Near Is Not Everywhere
+
+The theorem speaks about a neighbourhood only. The following map passes the test at every point (`IntroImplicit.exp_map_jacobian`):
+
+$$f(x, y) = (e^x\cos y,\ e^x\sin y), \qquad \det Df = \begin{vmatrix} e^x\cos y & -e^x\sin y \\ e^x\sin y & e^x\cos y \end{vmatrix} = e^{2x}$$
+
+But $f(x, y + 2\pi) = f(x, y)$, so the map is not one-to-one (`IntroImplicit.exp_map_not_global`). It is the exponential function of a complex variable, and its many local inverses are the sheets of the complex logarithm ([lesson](logarithm_inverse_exponential.html), §2.C). On a line this cannot happen: if $f' \neq 0$ on an interval, then $f$ is one-to-one on the whole interval, by Rolle's theorem (`IntroImplicit.one_variable_global`).
+
+> ⚠️ **Common confusion**: $f'(a) \neq 0$ at one point is not enough. The theorem also asks for a continuous derivative. The function $x + 2x^2\sin\frac1x$, with the value $0$ at $0$, has the derivative $1$ at $0$. But at the points $\frac{1}{2\pi j}$, as near to $0$ as we like, its derivative is $-1$, and the function is one-to-one in no interval around $0$ (`IntroImplicit.continuity_needed`).
+
+---
+
+## 🍃 2. The Implicit Function
+
+### A. One Equation in the Plane
+
+An equation $F(x, y) = 0$ usually describes a curve. Where is this curve the graph of a function $y = g(x)$? Let $F_x$ and $F_y$ be the partial derivatives of $F$.
+
+**Theorem (the implicit function).** Let $F$ be of class $C^k$ near $(a, b)$, $k \ge 1$, with $F(a, b) = 0$ and $F_y(a, b) \neq 0$. Then in some rectangle around $(a, b)$ the solutions of $F(x, y) = 0$ form the graph of a function $y = g(x)$ of class $C^k$, and (`IntroImplicit.implicit_two`)
+
+$$g'(x) = -\frac{F_x(x, g(x))}{F_y(x, g(x))}$$
+
+*Proof.* **Complete the equation to a map of the plane**, $\Phi(x, y) = (x, F(x, y))$. Its Jacobian matrix has the rows $(1, 0)$ and $(F_x, F_y)$, so its determinant is $F_y \neq 0$. By §1.A the map $\Phi$ has an inverse near $(a, b)$. The inverse keeps the first coordinate, so it sends $(x, 0)$ to a point $(x, g(x))$, and this is the only solution over $x$ near $(a, b)$. Now differentiate $F(x, g(x)) = 0$. The chain rule gives $F_x + F_y\,g' = 0$. ∎
+
+> 💡 **Intuition**: near the point the equation is almost $F_x\,dx + F_y\,dy = 0$, the equation of a straight line. It can be solved for $dy$ unless $F_y = 0$.
+
+### B. The Folium of Descartes
+
+The curve $x^3 + y^3 = 3xy$ is the **folium of Descartes**. Descartes discussed it in 1638, when finding its tangents was a problem for the masters. With $F = x^3 + y^3 - 3xy$ the answer takes one line (`IntroImplicit.folium_partials`, `IntroImplicit.folium_slope`):
+
+$$F_x = 3(x^2 - y), \quad F_y = 3(y^2 - x), \qquad y' = -\frac{x^2 - y}{y^2 - x} \quad (y^2 \neq x)$$
+
+> 💡 **Worked example**: at $\big(\frac32, \frac32\big)$ the slope is $-1$. The tangent is perpendicular to the line $y = x$. This fits the symmetry, for the mirror in this line keeps the curve. At $\big(\frac23, \frac43\big)$ the slope is $\frac45$. **Sanity check**: for $x = 0.67$ this tangent predicts $y = 1.33600$, and the curve has $y = 1.33599$ (`IntroImplicit.folium_check`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">The folium of Descartes: where y is a function of x</text>
+  <path d="M 20.00 191.00 L 330.00 191.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 148.00 304.00 L 148.00 48.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.6"/>
+  <text x="328.0" y="207.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">x</text>
+  <text x="140.0" y="58.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">y</text>
+  <path d="M 226.00 194.12 L 226.00 187.88" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="226.0" y="207.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <path d="M 304.00 194.12 L 304.00 187.88" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="304.0" y="207.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">2</text>
+  <path d="M 144.88 113.00 L 151.12 113.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="140.0" y="117.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1</text>
+  <path d="M 58.30 280.70 L 291.00 48.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 5" stroke-opacity="0.8"/>
+  <text x="297.0" y="57.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">y = x</text>
+  <path d="M 148.00 191.00 L 148.92 191.00 L 149.84 190.99 L 150.76 190.97 L 151.68 190.94 L 152.60 190.91 L 153.51 190.87 L 154.43 190.82 L 155.35 190.77 L 156.27 190.71 L 157.19 190.64 L 158.11 190.56 L 159.03 190.48 L 159.95 190.39 L 160.88 190.29 L 161.80 190.19 L 162.72 190.07 L 163.64 189.95 L 164.56 189.83 L 165.48 189.69 L 166.41 189.55 L 167.33 189.40 L 168.25 189.25 L 169.18 189.08 L 170.10 188.91 L 171.02 188.73 L 171.95 188.55 L 172.87 188.35 L 173.80 188.15 L 174.72 187.94 L 175.65 187.73 L 176.58 187.50 L 177.50 187.27 L 178.43 187.03 L 179.35 186.79 L 180.28 186.54 L 181.21 186.27 L 182.13 186.01 L 183.06 185.73 L 183.99 185.44 L 184.92 185.15 L 185.84 184.85 L 186.77 184.55 L 187.70 184.23 L 188.62 183.91 L 189.55 183.58 L 190.48 183.24 L 191.40 182.90 L 192.33 182.54 L 193.26 182.18 L 194.18 181.81 L 195.11 181.44 L 196.03 181.05 L 196.96 180.66 L 197.88 180.26 L 198.80 179.85 L 199.73 179.44 L 200.65 179.01 L 201.57 178.58 L 202.49 178.14 L 203.41 177.70 L 204.33 177.24 L 205.25 176.78 L 206.17 176.31 L 207.08 175.83 L 208.00 175.34 L 208.91 174.85 L 209.82 174.35 L 210.73 173.84 L 211.64 173.32 L 212.55 172.80 L 213.45 172.26 L 214.36 171.72 L 215.26 171.17 L 216.16 170.62 L 217.06 170.05 L 217.95 169.48 L 218.84 168.90 L 219.74 168.31 L 220.62 167.72 L 221.51 167.12 L 222.39 166.50 L 223.27 165.89 L 224.15 165.26 L 225.02 164.63 L 225.90 163.99 L 226.76 163.34 L 227.63 162.68 L 228.49 162.02 L 229.35 161.35 L 230.20 160.67 L 231.05 159.99 L 231.89 159.30 L 232.74 158.60 L 233.57 157.89 L 234.41 157.18 L 235.23 156.46 L 236.06 155.74 L 236.87 155.00 L 237.69 154.26 L 238.49 153.52 L 239.30 152.76 L 240.09 152.00 L 240.88 151.24 L 241.67 150.47 L 242.45 149.69 L 243.22 148.90 L 243.99 148.11 L 244.75 147.32 L 245.50 146.51 L 246.25 145.71 L 246.99 144.89 L 247.72 144.07 L 248.45 143.25 L 249.16 142.42 L 249.87 141.59 L 250.58 140.75 L 251.27 139.91 L 251.95 139.06 L 252.63 138.20 L 253.30 137.35 L 253.96 136.49 L 254.61 135.62 L 255.25 134.75 L 255.88 133.88 L 256.51 133.00 L 257.12 132.12 L 257.72 131.24 L 258.31 130.35 L 258.90 129.47 L 259.47 128.57 L 260.03 127.68 L 260.58 126.79 L 261.12 125.89 L 261.65 124.99 L 262.16 124.09 L 262.67 123.19 L 263.16 122.28 L 263.64 121.38 L 264.11 120.47 L 264.57 119.57 L 265.01 118.66 L 265.45 117.75 L 265.87 116.85 L 266.27 115.94 L 266.67 115.04 L 267.04 114.13 L 267.41 113.23 L 267.76 112.33 L 268.10 111.43 L 268.43 110.53 L 268.74 109.64 L 269.04 108.74 L 269.32 107.85 L 269.59 106.97 L 269.84 106.08 L 270.08 105.20 L 270.30 104.33 L 270.51 103.45 L 270.70 102.58 L 270.88 101.72 L 271.05 100.86 L 271.19 100.01 L 271.33 99.16 L 271.44 98.32 L 271.54 97.48 L 271.63 96.65 L 271.70 95.82 L 271.75 95.01 L 271.79 94.20 L 271.81 93.39 L 271.82 92.60 L 271.81 91.81 L 271.78 91.03 L 271.74 90.26 L 271.68 89.50 L 271.60 88.75 L 271.51 88.00 L 271.40 87.27 L 271.28 86.54 L 271.14 85.83 L 270.98 85.13 L 270.81 84.43 L 270.62 83.75 L 270.42 83.08 L 270.19 82.42 L 269.96 81.77 L 269.70 81.13 L 269.43 80.50 L 269.15 79.89 L 268.85 79.29 L 268.53 78.70 L 268.20 78.12 L 267.85 77.56 L 267.49 77.01 L 267.11 76.47 L 266.72 75.95 L 266.31 75.44 L 265.89 74.95 L 265.45 74.47 L 265.00 74.00 L 264.53 73.55 L 264.05 73.11 L 263.56 72.69 L 263.05 72.28 L 262.53 71.89 L 261.99 71.51 L 261.44 71.15 L 260.88 70.80 L 260.30 70.47 L 259.71 70.15 L 259.11 69.85 L 258.50 69.57 L 257.87 69.30 L 257.23 69.04 L 256.58 68.81 L 255.92 68.58 L 255.25 68.38 L 254.57 68.19 L 253.87 68.02 L 253.17 67.86 L 252.46 67.72 L 251.73 67.60 L 251.00 67.49 L 250.25 67.40 L 249.50 67.32 L 248.74 67.26 L 247.97 67.22 L 247.19 67.19 L 246.40 67.18 L 245.61 67.19 L 244.80 67.21 L 243.99 67.25 L 243.18 67.30 L 242.35 67.37 L 241.52 67.46 L 240.68 67.56 L 239.84 67.67 L 238.99 67.81 L 238.14 67.95 L 237.28 68.12 L 236.42 68.30 L 235.55 68.49 L 234.67 68.70 L 233.80 68.92 L 232.92 69.16 L 232.03 69.41 L 231.15 69.68 L 230.26 69.96 L 229.36 70.26 L 228.47 70.57 L 227.57 70.90 L 226.67 71.24 L 225.77 71.59 L 224.87 71.96 L 223.96 72.33 L 223.06 72.73 L 222.15 73.13 L 221.25 73.55 L 220.34 73.99 L 219.43 74.43 L 218.53 74.89 L 217.62 75.36 L 216.72 75.84 L 215.81 76.33 L 214.91 76.84 L 214.01 77.35 L 213.11 77.88 L 212.21 78.42 L 211.32 78.97 L 210.43 79.53 L 209.53 80.10 L 208.65 80.69 L 207.76 81.28 L 206.88 81.88 L 206.00 82.49 L 205.12 83.12 L 204.25 83.75 L 203.38 84.39 L 202.51 85.04 L 201.65 85.70 L 200.80 86.37 L 199.94 87.05 L 199.09 87.73 L 198.25 88.42 L 197.41 89.13 L 196.58 89.84 L 195.75 90.55 L 194.93 91.28 L 194.11 92.01 L 193.29 92.75 L 192.49 93.50 L 191.68 94.25 L 190.89 95.01 L 190.10 95.78 L 189.31 96.55 L 188.53 97.33 L 187.76 98.12 L 187.00 98.91 L 186.24 99.70 L 185.48 100.51 L 184.74 101.31 L 184.00 102.13 L 183.26 102.94 L 182.54 103.77 L 181.82 104.59 L 181.11 105.43 L 180.40 106.26 L 179.70 107.11 L 179.01 107.95 L 178.33 108.80 L 177.65 109.65 L 176.98 110.51 L 176.32 111.37 L 175.66 112.24 L 175.01 113.10 L 174.37 113.98 L 173.74 114.85 L 173.11 115.73 L 172.50 116.61 L 171.88 117.49 L 171.28 118.38 L 170.69 119.26 L 170.10 120.16 L 169.52 121.05 L 168.95 121.94 L 168.38 122.84 L 167.83 123.74 L 167.28 124.64 L 166.74 125.55 L 166.20 126.45 L 165.68 127.36 L 165.16 128.27 L 164.65 129.18 L 164.15 130.09 L 163.66 131.00 L 163.17 131.92 L 162.69 132.83 L 162.22 133.75 L 161.76 134.67 L 161.30 135.59 L 160.86 136.51 L 160.42 137.43 L 159.99 138.35 L 159.56 139.27 L 159.15 140.20 L 158.74 141.12 L 158.34 142.04 L 157.95 142.97 L 157.56 143.89 L 157.19 144.82 L 156.82 145.74 L 156.46 146.67 L 156.10 147.60 L 155.76 148.52 L 155.42 149.45 L 155.09 150.38 L 154.77 151.30 L 154.45 152.23 L 154.15 153.16 L 153.85 154.08 L 153.56 155.01 L 153.27 155.94 L 152.99 156.87 L 152.73 157.79 L 152.46 158.72 L 152.21 159.65 L 151.97 160.57 L 151.73 161.50 L 151.50 162.42 L 151.27 163.35 L 151.06 164.28 L 150.85 165.20 L 150.65 166.13 L 150.45 167.05 L 150.27 167.98 L 150.09 168.90 L 149.92 169.82 L 149.75 170.75 L 149.60 171.67 L 149.45 172.59 L 149.31 173.52 L 149.17 174.44 L 149.05 175.36 L 148.93 176.28 L 148.81 177.20 L 148.71 178.12 L 148.61 179.05 L 148.52 179.97 L 148.44 180.89 L 148.36 181.81 L 148.29 182.73 L 148.23 183.65 L 148.18 184.57 L 148.13 185.49 L 148.09 186.40 L 148.06 187.32 L 148.03 188.24 L 148.01 189.16 L 148.00 190.08 L 148.00 191.00" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 148.00 191.00 L 147.77 191.00 L 147.53 191.00 L 147.30 191.00 L 147.06 191.00 L 146.83 190.99 L 146.60 190.99 L 146.36 190.99 L 146.13 190.99 L 145.89 190.98 L 145.66 190.98 L 145.43 190.97 L 145.19 190.97 L 144.96 190.96 L 144.72 190.95 L 144.49 190.95 L 144.26 190.94 L 144.02 190.93 L 143.79 190.92 L 143.55 190.92 L 143.32 190.91 L 143.09 190.90 L 142.85 190.89 L 142.62 190.88 L 142.38 190.87 L 142.15 190.85 L 141.92 190.84 L 141.68 190.83 L 141.45 190.82 L 141.21 190.80 L 140.98 190.79 L 140.75 190.78 L 140.51 190.76 L 140.28 190.75 L 140.04 190.73 L 139.81 190.71 L 139.58 190.70 L 139.34 190.68 L 139.11 190.66 L 138.87 190.64 L 138.64 190.63 L 138.41 190.61 L 138.17 190.59 L 137.94 190.57 L 137.70 190.55 L 137.47 190.53 L 137.23 190.50 L 137.00 190.48 L 136.77 190.46 L 136.53 190.44 L 136.30 190.41 L 136.06 190.39 L 135.83 190.37 L 135.60 190.34 L 135.36 190.32 L 135.13 190.29 L 134.89 190.27 L 134.66 190.24 L 134.43 190.21 L 134.19 190.19 L 133.96 190.16 L 133.72 190.13 L 133.49 190.10 L 133.25 190.07 L 133.02 190.04 L 132.79 190.01 L 132.55 189.98 L 132.32 189.95 L 132.08 189.92 L 131.85 189.89 L 131.61 189.85 L 131.38 189.82 L 131.15 189.79 L 130.91 189.75 L 130.68 189.72 L 130.44 189.68 L 130.21 189.65 L 129.97 189.61 L 129.74 189.58 L 129.50 189.54 L 129.27 189.50 L 129.04 189.46 L 128.80 189.43 L 128.57 189.39 L 128.33 189.35 L 128.10 189.31 L 127.86 189.27 L 127.63 189.23 L 127.39 189.19 L 127.16 189.15 L 126.92 189.10 L 126.69 189.06 L 126.46 189.02 L 126.22 188.97 L 125.99 188.93 L 125.75 188.89 L 125.52 188.84 L 125.28 188.80 L 125.05 188.75 L 124.81 188.70 L 124.58 188.66 L 124.34 188.61 L 124.11 188.56 L 123.87 188.51 L 123.64 188.47 L 123.40 188.42 L 123.17 188.37 L 122.93 188.32 L 122.70 188.27 L 122.46 188.22 L 122.23 188.16 L 121.99 188.11 L 121.76 188.06 L 121.52 188.01 L 121.28 187.95 L 121.05 187.90 L 120.81 187.85 L 120.58 187.79 L 120.34 187.74 L 120.11 187.68 L 119.87 187.62 L 119.64 187.57 L 119.40 187.51 L 119.16 187.45 L 118.93 187.40 L 118.69 187.34 L 118.46 187.28 L 118.22 187.22 L 117.99 187.16 L 117.75 187.10 L 117.51 187.04 L 117.28 186.98 L 117.04 186.91 L 116.80 186.85 L 116.57 186.79 L 116.33 186.72 L 116.10 186.66 L 115.86 186.60 L 115.62 186.53 L 115.39 186.47 L 115.15 186.40 L 114.91 186.33 L 114.68 186.27 L 114.44 186.20 L 114.20 186.13 L 113.97 186.07 L 113.73 186.00 L 113.49 185.93 L 113.26 185.86 L 113.02 185.79 L 112.78 185.72 L 112.54 185.65 L 112.31 185.57 L 112.07 185.50 L 111.83 185.43 L 111.59 185.36 L 111.36 185.28 L 111.12 185.21 L 110.88 185.14 L 110.64 185.06 L 110.41 184.98 L 110.17 184.91 L 109.93 184.83 L 109.69 184.76 L 109.45 184.68 L 109.22 184.60 L 108.98 184.52 L 108.74 184.44 L 108.50 184.36 L 108.26 184.28 L 108.02 184.20 L 107.78 184.12 L 107.55 184.04 L 107.31 183.96 L 107.07 183.88 L 106.83 183.80 L 106.59 183.71 L 106.35 183.63 L 106.11 183.54 L 105.87 183.46 L 105.63 183.37 L 105.39 183.29 L 105.15 183.20 L 104.91 183.12 L 104.67 183.03 L 104.43 182.94 L 104.19 182.85 L 103.95 182.76 L 103.71 182.67 L 103.47 182.58 L 103.23 182.49 L 102.99 182.40 L 102.75 182.31 L 102.51 182.22 L 102.27 182.13 L 102.03 182.04 L 101.79 181.94 L 101.55 181.85 L 101.31 181.75 L 101.06 181.66 L 100.82 181.56 L 100.58 181.47 L 100.34 181.37 L 100.10 181.28 L 99.86 181.18 L 99.61 181.08 L 99.37 180.98 L 99.13 180.88 L 98.89 180.78 L 98.64 180.68 L 98.40 180.58 L 98.16 180.48 L 97.91 180.38 L 97.67 180.28 L 97.43 180.18 L 97.18 180.07 L 96.94 179.97 L 96.70 179.87 L 96.45 179.76 L 96.21 179.66 L 95.97 179.55 L 95.72 179.45 L 95.48 179.34 L 95.23 179.23 L 94.99 179.13 L 94.74 179.02 L 94.50 178.91 L 94.25 178.80 L 94.01 178.69 L 93.76 178.58 L 93.52 178.47 L 93.27 178.36 L 93.03 178.25 L 92.78 178.13 L 92.53 178.02 L 92.29 177.91 L 92.04 177.79 L 91.79 177.68 L 91.55 177.56 L 91.30 177.45 L 91.05 177.33 L 90.81 177.22 L 90.56 177.10 L 90.31 176.98 L 90.06 176.86 L 89.81 176.74 L 89.57 176.63 L 89.32 176.51 L 89.07 176.39 L 88.82 176.26 L 88.57 176.14 L 88.32 176.02 L 88.07 175.90 L 87.82 175.78 L 87.57 175.65 L 87.32 175.53 L 87.07 175.40 L 86.82 175.28 L 86.57 175.15 L 86.32 175.03 L 86.07 174.90 L 85.82 174.77 L 85.57 174.64 L 85.32 174.51 L 85.07 174.39 L 84.81 174.26 L 84.56 174.13 L 84.31 173.99 L 84.06 173.86 L 83.80 173.73 L 83.55 173.60 L 83.30 173.47 L 83.04 173.33 L 82.79 173.20 L 82.54 173.06 L 82.28 172.93 L 82.03 172.79 L 81.77 172.66 L 81.52 172.52 L 81.26 172.38 L 81.01 172.24 L 80.75 172.10 L 80.50 171.96 L 80.24 171.82 L 79.99 171.68 L 79.73 171.54 L 79.47 171.40 L 79.22 171.26 L 78.96 171.12 L 78.70 170.97 L 78.44 170.83 L 78.19 170.68 L 77.93 170.54 L 77.67 170.39 L 77.41 170.25 L 77.15 170.10 L 76.89 169.95 L 76.63 169.80 L 76.37 169.65 L 76.11 169.51 L 75.85 169.36 L 75.59 169.20 L 75.33 169.05 L 75.07 168.90 L 74.81 168.75 L 74.55 168.60 L 74.28 168.44 L 74.02 168.29 L 73.76 168.13 L 73.50 167.98 L 73.23 167.82 L 72.97 167.67 L 72.71 167.51 L 72.44 167.35 L 72.18 167.19 L 71.91 167.03 L 71.65 166.87 L 71.38 166.71 L 71.12 166.55 L 70.85 166.39 L 70.58 166.23 L 70.32 166.06 L 70.05 165.90 L 69.78 165.74 L 69.51 165.57 L 69.25 165.41 L 68.98 165.24 L 68.71 165.07 L 68.44 164.90 L 68.17 164.74 L 67.90 164.57 L 67.63 164.40 L 67.36 164.23 L 67.09 164.06 L 66.82 163.89 L 66.55 163.71 L 66.28 163.54 L 66.00 163.37 L 65.73 163.19 L 65.46 163.02 L 65.19 162.84 L 64.91 162.67 L 64.64 162.49 L 64.36 162.31 L 64.09 162.13 L 63.81 161.96 L 63.54 161.78 L 63.26 161.60 L 62.99 161.41 L 62.71 161.23 L 62.43 161.05 L 62.15 160.87 L 61.88 160.68 L 61.60 160.50 L 61.32 160.31 L 61.04 160.13 L 60.76 159.94 L 60.48 159.76 L 60.20 159.57 L 59.92 159.38 L 59.64 159.19 L 59.36 159.00 L 59.07 158.81 L 58.79 158.62 L 58.51 158.42 L 58.22 158.23 L 57.94 158.04 L 57.66 157.84 L 57.37 157.65 L 57.09 157.45 L 56.80 157.26 L 56.51 157.06 L 56.23 156.86 L 55.94 156.66 L 55.65 156.46 L 55.36 156.26 L 55.08 156.06 L 54.79 155.86 L 54.50 155.66 L 54.21 155.45 L 53.92 155.25 L 53.63 155.04 L 53.34 154.84 L 53.04 154.63 L 52.75 154.42 L 52.46 154.22 L 52.16 154.01 L 51.87 153.80 L 51.58 153.59 L 51.28 153.38 L 50.99 153.16 L 50.69 152.95 L 50.39 152.74 L 50.10 152.52 L 49.80 152.31 L 49.50 152.09 L 49.20 151.88 L 48.90 151.66 L 48.60 151.44 L 48.30 151.22 L 48.00 151.00 L 47.70 150.78 L 47.40 150.56 L 47.09 150.33 L 46.79 150.11 L 46.49 149.89 L 46.18 149.66 L 45.88 149.44 L 45.57 149.21 L 45.27 148.98 L 44.96 148.75 L 44.65 148.52 L 44.34 148.29 L 44.03 148.06 L 43.72 147.83 L 43.41 147.60 L 43.10 147.36 L 42.79 147.13 L 42.48 146.89 L 42.17 146.66 L 41.86 146.42 L 41.54 146.18 L 41.23 145.94 L 40.91 145.70 L 40.60 145.46 L 40.28 145.22 L 39.96 144.98 L 39.65 144.73 L 39.33 144.49 L 39.01 144.24 L 38.69 144.00 L 38.37 143.75 L 38.05 143.50 L 37.73 143.25 L 37.40 143.00 L 37.08 142.75 L 36.76 142.50 L 36.43 142.24 L 36.11 141.99 L 35.78 141.74 L 35.45 141.48 L 35.13 141.22 L 34.80 140.96 L 34.47 140.71 L 34.14 140.45 L 33.81 140.18 L 33.48 139.92 L 33.14 139.66 L 32.81 139.40 L 32.48 139.13 L 32.14 138.86 L 31.81 138.60 L 31.47 138.33 L 31.13 138.06 L 30.80 137.79 L 30.46 137.52 L 30.12 137.25 L 29.78 136.97 L 29.44 136.70 L 29.10 136.42 L 28.75 136.15 L 28.41 135.87 L 28.07 135.59 L 27.72 135.31 L 27.37 135.03 L 27.03 134.75 L 26.68 134.46 L 26.33 134.18 L 25.98 133.89 L 25.63 133.61 L 25.28 133.32 L 24.93 133.03 L 24.57 132.74 L 24.22 132.45 L 23.86 132.16 L 23.51 131.87 L 23.15 131.57 L 22.79 131.28 L 22.43 130.98 L 22.07 130.68 L 21.71 130.38 L 21.35 130.08 L 20.99 129.78 L 20.63 129.48 L 20.26 129.17" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 148.00 191.23 L 148.00 191.47 L 148.00 191.70 L 148.00 191.94 L 148.01 192.17 L 148.01 192.40 L 148.01 192.64 L 148.01 192.87 L 148.02 193.11 L 148.02 193.34 L 148.03 193.57 L 148.03 193.81 L 148.04 194.04 L 148.05 194.28 L 148.05 194.51 L 148.06 194.74 L 148.07 194.98 L 148.08 195.21 L 148.08 195.45 L 148.09 195.68 L 148.10 195.91 L 148.11 196.15 L 148.12 196.38 L 148.13 196.62 L 148.15 196.85 L 148.16 197.08 L 148.17 197.32 L 148.18 197.55 L 148.20 197.79 L 148.21 198.02 L 148.22 198.25 L 148.24 198.49 L 148.25 198.72 L 148.27 198.96 L 148.29 199.19 L 148.30 199.42 L 148.32 199.66 L 148.34 199.89 L 148.36 200.13 L 148.37 200.36 L 148.39 200.59 L 148.41 200.83 L 148.43 201.06 L 148.45 201.30 L 148.47 201.53 L 148.50 201.77 L 148.52 202.00 L 148.54 202.23 L 148.56 202.47 L 148.59 202.70 L 148.61 202.94 L 148.63 203.17 L 148.66 203.40 L 148.68 203.64 L 148.71 203.87 L 148.73 204.11 L 148.76 204.34 L 148.79 204.57 L 148.81 204.81 L 148.84 205.04 L 148.87 205.28 L 148.90 205.51 L 148.93 205.75 L 148.96 205.98 L 148.99 206.21 L 149.02 206.45 L 149.05 206.68 L 149.08 206.92 L 149.11 207.15 L 149.15 207.39 L 149.18 207.62 L 149.21 207.85 L 149.25 208.09 L 149.28 208.32 L 149.32 208.56 L 149.35 208.79 L 149.39 209.03 L 149.42 209.26 L 149.46 209.50 L 149.50 209.73 L 149.54 209.96 L 149.57 210.20 L 149.61 210.43 L 149.65 210.67 L 149.69 210.90 L 149.73 211.14 L 149.77 211.37 L 149.81 211.61 L 149.85 211.84 L 149.90 212.08 L 149.94 212.31 L 149.98 212.54 L 150.03 212.78 L 150.07 213.01 L 150.11 213.25 L 150.16 213.48 L 150.20 213.72 L 150.25 213.95 L 150.30 214.19 L 150.34 214.42 L 150.39 214.66 L 150.44 214.89 L 150.49 215.13 L 150.53 215.36 L 150.58 215.60 L 150.63 215.83 L 150.68 216.07 L 150.73 216.30 L 150.78 216.54 L 150.84 216.77 L 150.89 217.01 L 150.94 217.24 L 150.99 217.48 L 151.05 217.72 L 151.10 217.95 L 151.15 218.19 L 151.21 218.42 L 151.26 218.66 L 151.32 218.89 L 151.38 219.13 L 151.43 219.36 L 151.49 219.60 L 151.55 219.84 L 151.60 220.07 L 151.66 220.31 L 151.72 220.54 L 151.78 220.78 L 151.84 221.01 L 151.90 221.25 L 151.96 221.49 L 152.02 221.72 L 152.09 221.96 L 152.15 222.20 L 152.21 222.43 L 152.28 222.67 L 152.34 222.90 L 152.40 223.14 L 152.47 223.38 L 152.53 223.61 L 152.60 223.85 L 152.67 224.09 L 152.73 224.32 L 152.80 224.56 L 152.87 224.80 L 152.93 225.03 L 153.00 225.27 L 153.07 225.51 L 153.14 225.74 L 153.21 225.98 L 153.28 226.22 L 153.35 226.46 L 153.43 226.69 L 153.50 226.93 L 153.57 227.17 L 153.64 227.41 L 153.72 227.64 L 153.79 227.88 L 153.86 228.12 L 153.94 228.36 L 154.02 228.59 L 154.09 228.83 L 154.17 229.07 L 154.24 229.31 L 154.32 229.55 L 154.40 229.78 L 154.48 230.02 L 154.56 230.26 L 154.64 230.50 L 154.72 230.74 L 154.80 230.98 L 154.88 231.22 L 154.96 231.45 L 155.04 231.69 L 155.12 231.93 L 155.20 232.17 L 155.29 232.41 L 155.37 232.65 L 155.46 232.89 L 155.54 233.13 L 155.63 233.37 L 155.71 233.61 L 155.80 233.85 L 155.88 234.09 L 155.97 234.33 L 156.06 234.57 L 156.15 234.81 L 156.24 235.05 L 156.33 235.29 L 156.42 235.53 L 156.51 235.77 L 156.60 236.01 L 156.69 236.25 L 156.78 236.49 L 156.87 236.73 L 156.96 236.97 L 157.06 237.21 L 157.15 237.45 L 157.25 237.69 L 157.34 237.94 L 157.44 238.18 L 157.53 238.42 L 157.63 238.66 L 157.72 238.90 L 157.82 239.14 L 157.92 239.39 L 158.02 239.63 L 158.12 239.87 L 158.22 240.11 L 158.32 240.36 L 158.42 240.60 L 158.52 240.84 L 158.62 241.09 L 158.72 241.33 L 158.82 241.57 L 158.93 241.82 L 159.03 242.06 L 159.13 242.30 L 159.24 242.55 L 159.34 242.79 L 159.45 243.03 L 159.55 243.28 L 159.66 243.52 L 159.77 243.77 L 159.87 244.01 L 159.98 244.26 L 160.09 244.50 L 160.20 244.75 L 160.31 244.99 L 160.42 245.24 L 160.53 245.48 L 160.64 245.73 L 160.75 245.97 L 160.87 246.22 L 160.98 246.47 L 161.09 246.71 L 161.21 246.96 L 161.32 247.21 L 161.44 247.45 L 161.55 247.70 L 161.67 247.95 L 161.78 248.19 L 161.90 248.44 L 162.02 248.69 L 162.14 248.94 L 162.26 249.19 L 162.37 249.43 L 162.49 249.68 L 162.61 249.93 L 162.74 250.18 L 162.86 250.43 L 162.98 250.68 L 163.10 250.93 L 163.22 251.18 L 163.35 251.43 L 163.47 251.68 L 163.60 251.93 L 163.72 252.18 L 163.85 252.43 L 163.97 252.68 L 164.10 252.93 L 164.23 253.18 L 164.36 253.43 L 164.49 253.68 L 164.61 253.93 L 164.74 254.19 L 164.87 254.44 L 165.01 254.69 L 165.14 254.94 L 165.27 255.20 L 165.40 255.45 L 165.53 255.70 L 165.67 255.96 L 165.80 256.21 L 165.94 256.46 L 166.07 256.72 L 166.21 256.97 L 166.34 257.23 L 166.48 257.48 L 166.62 257.74 L 166.76 257.99 L 166.90 258.25 L 167.04 258.50 L 167.18 258.76 L 167.32 259.01 L 167.46 259.27 L 167.60 259.53 L 167.74 259.78 L 167.88 260.04 L 168.03 260.30 L 168.17 260.56 L 168.32 260.81 L 168.46 261.07 L 168.61 261.33 L 168.75 261.59 L 168.90 261.85 L 169.05 262.11 L 169.20 262.37 L 169.35 262.63 L 169.49 262.89 L 169.64 263.15 L 169.80 263.41 L 169.95 263.67 L 170.10 263.93 L 170.25 264.19 L 170.40 264.45 L 170.56 264.72 L 170.71 264.98 L 170.87 265.24 L 171.02 265.50 L 171.18 265.77 L 171.33 266.03 L 171.49 266.29 L 171.65 266.56 L 171.81 266.82 L 171.97 267.09 L 172.13 267.35 L 172.29 267.62 L 172.45 267.88 L 172.61 268.15 L 172.77 268.42 L 172.94 268.68 L 173.10 268.95 L 173.26 269.22 L 173.43 269.49 L 173.59 269.75 L 173.76 270.02 L 173.93 270.29 L 174.10 270.56 L 174.26 270.83 L 174.43 271.10 L 174.60 271.37 L 174.77 271.64 L 174.94 271.91 L 175.11 272.18 L 175.29 272.45 L 175.46 272.72 L 175.63 273.00 L 175.81 273.27 L 175.98 273.54 L 176.16 273.81 L 176.33 274.09 L 176.51 274.36 L 176.69 274.64 L 176.87 274.91 L 177.04 275.19 L 177.22 275.46 L 177.40 275.74 L 177.59 276.01 L 177.77 276.29 L 177.95 276.57 L 178.13 276.85 L 178.32 277.12 L 178.50 277.40 L 178.69 277.68 L 178.87 277.96 L 179.06 278.24 L 179.24 278.52 L 179.43 278.80 L 179.62 279.08 L 179.81 279.36 L 180.00 279.64 L 180.19 279.93 L 180.38 280.21 L 180.58 280.49 L 180.77 280.78 L 180.96 281.06 L 181.16 281.34 L 181.35 281.63 L 181.55 281.91 L 181.74 282.20 L 181.94 282.49 L 182.14 282.77 L 182.34 283.06 L 182.54 283.35 L 182.74 283.64 L 182.94 283.92 L 183.14 284.21 L 183.34 284.50 L 183.55 284.79 L 183.75 285.08 L 183.96 285.37 L 184.16 285.66 L 184.37 285.96 L 184.58 286.25 L 184.78 286.54 L 184.99 286.84 L 185.20 287.13 L 185.41 287.42 L 185.62 287.72 L 185.84 288.01 L 186.05 288.31 L 186.26 288.61 L 186.48 288.90 L 186.69 289.20 L 186.91 289.50 L 187.12 289.80 L 187.34 290.10 L 187.56 290.40 L 187.78 290.70 L 188.00 291.00 L 188.22 291.30 L 188.44 291.60 L 188.67 291.91 L 188.89 292.21 L 189.11 292.51 L 189.34 292.82 L 189.56 293.12 L 189.79 293.43 L 190.02 293.73 L 190.25 294.04 L 190.48 294.35 L 190.71 294.66 L 190.94 294.97 L 191.17 295.28 L 191.40 295.59 L 191.64 295.90 L 191.87 296.21 L 192.11 296.52 L 192.34 296.83 L 192.58 297.14 L 192.82 297.46 L 193.06 297.77 L 193.30 298.09 L 193.54 298.40 L 193.78 298.72 L 194.02 299.04 L 194.27 299.35 L 194.51 299.67 L 194.76 299.99 L 195.00 300.31 L 195.25 300.63 L 195.50 300.95 L 195.75 301.27 L 196.00 301.60 L 196.25 301.92 L 196.50 302.24 L 196.76 302.57 L 197.01 302.89 L 197.26 303.22 L 197.52 303.55 L 197.78 303.87" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 230.80 39.80 L 299.20 108.20" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="265.00" cy="74.00" r="4.5" fill="#fbbf24"/>
+  <path d="M 162.24 117.21 L 237.76 56.79" fill="none" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="200.00" cy="87.00" r="4.5" fill="#f472b6"/>
+  <path d="M 271.82 141.09 L 271.82 44.37" fill="none" stroke="#a855f7" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="271.82" cy="92.73" r="4.5" fill="#a855f7"/>
+  <circle cx="148.00" cy="191.00" r="7.00" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+  <path d="M 345.00 74.00 L 359.00 74.00" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <text x="368.0" y="78.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13">x<tspan dy="-5.5" font-size="9.4">3</tspan><tspan dy="5.5"> + y</tspan><tspan dy="-5.5" font-size="9.4">3</tspan><tspan dy="5.5"> = 3xy</tspan></text>
+  <path d="M 345.00 108.00 L 359.00 108.00" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <text x="368.0" y="112.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">slope −1</text>
+  <text x="368.0" y="129.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">at (3/2, 3/2)</text>
+  <path d="M 345.00 157.00 L 359.00 157.00" fill="none" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/>
+  <text x="368.0" y="161.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">slope 4/5</text>
+  <text x="368.0" y="178.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">at (2/3, 4/3)</text>
+  <path d="M 345.00 206.00 L 359.00 206.00" fill="none" stroke="#a855f7" stroke-width="3" stroke-linecap="round"/>
+  <text x="368.0" y="210.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="13">vertical tangent</text>
+  <text x="368.0" y="227.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="13">at (∛4, ∛2)</text>
+  <circle cx="352.00" cy="255.00" r="5.00" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="368.0" y="259.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">two branches cross</text>
+  <text x="368.0" y="276.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">at (0, 0)</text>
+</svg>
+</div>
+
+The folium and the three tangents of this section. Near every point of the curve except two, the purple one and the crossing, the theorem gives $y$ as a function of $x$.
+
+On the curve $F_y = 0$ happens at these two points only. At the purple one, $(\sqrt[3]4, \sqrt[3]2) \approx (1.5874, 1.2599)$, we have $F_x \neq 0$. So the letters can be exchanged: there $x$ is a function of $y$ with the derivative $0$, and the tangent is vertical (`IntroImplicit.folium_vertical`). At the origin $F_x = F_y = 0$, and the theorem is silent. Near the origin the curve is not a graph, neither over the $x$-axis nor over the $y$-axis (`IntroImplicit.folium_no_graph`). Two branches cross there, one along each axis (`IntroImplicit.folium_branches`).
+
+The crossing has a good side. A line $y = tx$ through it meets the curve in at most one more point, so one number $t \neq -1$ runs through the whole curve (`IntroImplicit.folium_parametrization`):
+
+$$x = \frac{3t}{1 + t^3}, \qquad y = \frac{3t^2}{1 + t^3}$$
+
+### C. Several Equations
+
+**Theorem.** Let $G(x, y)$ be of class $C^k$, $k \ge 1$, near a point $(a, b)$ with $G(a, b) = 0$. Here $x \in \mathbb{R}^n$, $y \in \mathbb{R}^m$, the values of $G$ lie in $\mathbb{R}^m$, and $G_x$, $G_y$ are the two blocks of the Jacobian matrix, with $n$ and $m$ columns. If $\det G_y(a, b) \neq 0$, then for every $x$ near $a$ there is exactly one solution $y = g(x)$ near $b$. The function $g$ is of class $C^k$, and (`IntroImplicit.implicit_function`)
+
+$$Dg(x) = -G_y(x, g(x))^{-1}\,G_x(x, g(x))$$
+
+The proof is the same, with $\Phi(x, y) = (x, G(x, y))$. Lean proves the theorem in every complete normed space, with "$G_y(a, b)$ is invertible" in place of the determinant.
+
+> 💡 **Intuition**: count. The $m$ equations fix $m$ unknowns, and the other $n$ stay free. The determinant tests whether the equations can hold exactly these $m$ unknowns.
+
+For example, let $t_0$ be a real eigenvalue of a real matrix $A$, that is, a solution of the equation $\det(A - tI) = 0$. If $t_0$ is a simple root, then the derivative of the left side by $t$ is not zero there. So every matrix near $A$ has exactly one eigenvalue near $t_0$, and this eigenvalue is a smooth function of the entries of the matrix (`IntroImplicit.simple_eigenvalue`). Quantum mechanics computes the energies of a slightly changed atom in this way ([lesson](qm_atoms_perturbation.html), §2.D).
+
+---
+
+## 🗻 3. Level Sets and Their Tangent Spaces
+
+### A. Regular Points
+
+Let $F = (F_1, \dots, F_m)$ be of class $C^k$, $k \ge 1$, on an open set of $\mathbb{R}^n$, with values in $\mathbb{R}^m$. A point $p$ is **regular** if the gradients $\nabla F_1(p), \dots, \nabla F_m(p)$ are linearly independent. This is the same as saying that $DF(p)$ is onto (`IntroImplicit.regular_iff_rows`). For one function it means $\nabla F(p) \neq 0$ (`IntroImplicit.regular_iff_gradient`).
+
+**Theorem.** Near a regular point $p$ the level set $F = F(p)$ is a graph: some $m$ of the coordinates are functions of class $C^k$ of the other $n - m$ (`IntroImplicit.level_set_is_graph`).
+
+*Proof.* The matrix of $DF(p)$ has $m$ independent rows, so elimination finds $m$ pivots ([lesson](matrices_linear_maps_determinant.html), §3.A). The $m$ columns with the pivots form a block with a determinant that is not zero. Apply §2.C, with the coordinates of these columns as the unknowns. ∎
+
+So the level set is a smooth piece of dimension $n - m$ there. In space one condition gives a surface, and two conditions give a curve.
+
+> ⚠️ **Common confusion**: "regular" is said about the equation, not about the set. The line $y = x$ also has the equation $(y - x)^2 = 0$, and for this equation none of its points is regular (`IntroImplicit.equation_not_set`).
+
+### B. The Tangent Space Is a Kernel
+
+A **tangent vector** of a set $M$ at its point $p$ is the velocity at $p$ of a path that stays in $M$.
+
+**Theorem.** Let $p$ be a regular point of the level set $M = \{F = c\}$. Then the tangent vectors of $M$ at $p$ form a vector space, the **tangent space** (`IntroImplicit.tangent_is_kernel`, `IntroImplicit.tangent_dimension`):
+
+$$T_pM = \ker DF(p), \qquad \dim T_pM = n - m$$
+
+*Proof.* One half is known ([lesson](differential_chain_rule_jacobian.html), §4.B): along a path $\gamma$ in $M$ the value $F(\gamma(t))$ is constant, so $DF(p)\,\dot\gamma(0) = 0$. For the other half let $DF(p)\,v = 0$. By §3.A the set $M$ is a graph $y = g(x)$ near $p = (a, b)$. In the same coordinates write $v = (u, w)$. Then $F_xu + F_yw = 0$, and by §2.C this says $w = Dg(a)\,u$. So $v$ is the velocity of the path $\big(a + tu,\ g(a + tu)\big)$ in $M$. ∎
+
+With one condition the tangent space consists of the vectors perpendicular to $\nabla F(p)$.
+
+> 💡 **Worked example**: on the sphere $\lVert x\rVert^2 = R^2$, $R > 0$, the gradient at $p$ is $2p$. So the tangent vectors at $p$ are the vectors perpendicular to the radius, in every dimension (`IntroImplicit.sphere_tangent`). On the torus $\big(\sqrt{x^2 + y^2} - R\big)^2 + z^2 = r^2$ with $0 < r < R$ the gradient has the length $2r$ at every point, so all points are regular (`IntroImplicit.torus_regular`). On the cone $x^2 + y^2 - z^2 = 0$ the gradient is $0$ at the tip. **Sanity check**: at the tip $(1, 0, 1)$ and $(1, 0, -1)$ are tangent vectors, but their sum $(2, 0, 0)$ is not. So the tangent vectors form no vector space there (`IntroImplicit.cone_tip`).
+
+### C. The Matrices of Determinant One
+
+One level set returns in the whole book: the $n \times n$ matrices with $\det A = 1$. The derivative of the determinant is a trace ([lesson](matrices_linear_maps_determinant.html), §4.F). For $\det A = 1$ and every matrix $H$ (`IntroImplicit.det_differential`)
+
+$$\det(A + hH) = \det A\,\det(I + hA^{-1}H) = 1 + h\operatorname{tr}(A^{-1}H) + O(h^2)$$
+
+For $H = A$ this trace is $n$, not $0$. So every point is regular, and the tangent spaces at $A$ and at $I$ are (`IntroImplicit.det_one_tangent`, `IntroImplicit.trace_zero_dimension`)
+
+$$T_A = \{H : \operatorname{tr}(A^{-1}H) = 0\}, \quad T_I = \{H : \operatorname{tr}H = 0\}, \quad \dim T_A = n^2 - 1$$
+
+> 💡 **Intuition**: the trace of $H$ is the speed at which the flow $\dot x = Hx$ changes volumes. A path of maps that all keep volume can leave $I$ only with a velocity of trace zero.
+
+For $n = 2$ the dimension is three, and a basis of $T_I$ is (`IntroImplicit.three_generators`)
+
+$$\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}, \qquad \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, \qquad \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$$
+
+They are the velocities at the start of a rotation, a shear and a squeeze, the three types of [lesson](affine_maps_mirrors_shears.html), §4.
+
+> 💡 **Worked example**: the matrix $H = \begin{pmatrix} 1 & 2 \\ 3 & -1 \end{pmatrix}$ has the trace $0$, so it is a tangent vector at $I$. **Sanity check**: $\det(I + hH) = 1 - 7h^2$ has no term of the first order (`IntroImplicit.det_near_one`).
+
+**Rotations.** The orthogonal matrices are the level set $A^{\mathsf T}A = I$. Regard $A \mapsto A^{\mathsf T}A$ as a map into the space of symmetric matrices. Then all orthogonal matrices are regular points, and the differential at $I$ is $H \mapsto H^{\mathsf T} + H$. So the tangent space at $I$ consists of the **skew** matrices, $H^{\mathsf T} = -H$ (`IntroImplicit.rotations_tangent`). They have $\frac{n(n - 1)}{2}$ free entries: one in the plane, three in space (`IntroImplicit.skew_dimension`). In space $Hx = \omega \times x$ with exactly one vector $\omega$, the **angular velocity** (`IntroImplicit.skew_is_cross`).
+
+---
+
+## ⚖️ 4. Lagrange's Multipliers
+
+### A. The Theorem
+
+Where is $f$ largest, if the point may not leave the level set $M$ given by $F_1 = c_1, \dots, F_m = c_m$?
+
+**Theorem (Lagrange).** Let $F_1, \dots, F_m$ be of class $C^1$ near a point $p$ of $M$, with linearly independent gradients at $p$, and let $f$ be differentiable at $p$. If $f(p)$ is the largest or the smallest value of $f$ on the part of $M$ near $p$, then (`IntroImplicit.lagrange`)
+
+$$\nabla f(p) = \lambda_1\nabla F_1(p) + \dots + \lambda_m\nabla F_m(p)$$
+
+with exactly one choice of the numbers $\lambda_i$, the **multipliers**.
+
+*Proof.* Let $v$ be a tangent vector, the velocity of a path $\gamma$ in $M$. The function $f(\gamma(t))$ has an extremum at $t = 0$, so by **Fermat's theorem** ([lesson](derivative_taylor_kinematics.html), §2.A) its derivative $\langle\nabla f(p), v\rangle$ is zero (`IntroImplicit.zero_on_tangent`). By §3.B the tangent vectors are all the vectors perpendicular to every $\nabla F_i(p)$. Now **split the gradient**: $\nabla f(p) = s + w$, where $s$ is a combination of the $\nabla F_i(p)$ and $w$ is perpendicular to all of them. Then $w$ is a tangent vector, so $0 = \langle\nabla f(p), w\rangle = \lVert w\rVert^2$, and $w = 0$ (`IntroImplicit.forms_zero_on_kernel`). The numbers $\lambda_i$ are unique, because the gradients are independent. ∎
+
+The scalar product only turns differentials into gradients. Written as $Df(p) = \sum\lambda_i\,DF_i(p)$, the theorem holds in every complete normed space (`IntroImplicit.lagrange_differentials`).
+
+> 💡 **Intuition**: where a level set of $f$ crosses $M$, one can still walk along $M$ to higher values. At the highest point the two can only touch (`IntroImplicit.level_sets_touch`). In mechanics $-\nabla f$ is a force, and $\sum\lambda_i\nabla F_i$ is the push of the surface $M$ that balances it.
+
+> ⚠️ **Common confusion**: the equation gives candidates only. On the curve $y = x^3$ the function $y$ satisfies it at the origin with $\lambda = 1$, and has no extremum there (`IntroImplicit.candidate_only`). And points that are not regular must be examined separately: on $y^2 = x^3$ the function $x$ is smallest at the origin, where the gradient of $y^2 - x^3$ is zero and no multiplier exists (`IntroImplicit.regular_needed`).
+
+So the work has three steps. Check that a largest value exists, for example because $M$ is closed and bounded. Collect the solutions of Lagrange's equations and the points that are not regular. Compare the values of $f$ there.
+
+### B. Extreme Distances and Eigenvalues
+
+> 💡 **Worked example**: which points of the ellipse $2x^2 + 2xy + 2y^2 = 3$ are nearest to the origin, and which are farthest? Take $f = x^2 + y^2$, the square of the distance. Lagrange's equations are
+>
+> $$2x = \lambda(4x + 2y), \qquad 2y = \lambda(2x + 4y)$$
+>
+> Their sum and their difference give $(1 - 3\lambda)(x + y) = 0$ and $(1 - \lambda)(x - y) = 0$. So either $\lambda = \frac13$ and $x = y$, or $\lambda = 1$ and $x = -y$. The first equation times $x$ plus the second one times $y$ gives $2f = 6\lambda$, that is, $f = 3\lambda$. The extreme distances are $1$ and $\sqrt3$ (`IntroImplicit.ellipse_candidates`, `IntroImplicit.ellipse_extremes`). **Sanity check**: these are the semi-axes that [lesson](eigenvalues_quadratic_forms_conics.html), §2.B, found from the eigenvalues $3$ and $1$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">At the extreme distances the circles touch the ellipse</text>
+  <circle cx="172.00" cy="180.00" r="68.00" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+  <circle cx="172.00" cy="180.00" r="117.78" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+  <circle cx="172.00" cy="180.00" r="93.62" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <path d="M 220.08 131.92 L 222.25 134.11 L 224.38 136.34 L 226.47 138.60 L 228.53 140.89 L 230.54 143.20 L 232.52 145.54 L 234.46 147.90 L 236.35 150.28 L 238.20 152.69 L 240.00 155.11 L 241.76 157.55 L 243.47 160.01 L 245.13 162.48 L 246.74 164.96 L 248.29 167.45 L 249.80 169.95 L 251.25 172.45 L 252.65 174.97 L 254.00 177.48 L 255.28 180.00 L 256.51 182.52 L 257.68 185.03 L 258.80 187.55 L 259.85 190.05 L 260.85 192.55 L 261.78 195.04 L 262.65 197.52 L 263.46 199.99 L 264.21 202.45 L 264.89 204.89 L 265.51 207.31 L 266.07 209.72 L 266.56 212.10 L 266.98 214.46 L 267.34 216.80 L 267.64 219.11 L 267.87 221.40 L 268.03 223.66 L 268.13 225.89 L 268.17 228.08 L 268.13 230.25 L 268.03 232.38 L 267.87 234.47 L 267.64 236.53 L 267.34 238.54 L 266.98 240.52 L 266.56 242.46 L 266.07 244.35 L 265.51 246.20 L 264.89 248.00 L 264.21 249.76 L 263.46 251.47 L 262.65 253.13 L 261.78 254.74 L 260.85 256.29 L 259.85 257.80 L 258.80 259.25 L 257.68 260.65 L 256.51 262.00 L 255.28 263.28 L 254.00 264.51 L 252.65 265.68 L 251.25 266.80 L 249.80 267.85 L 248.29 268.85 L 246.74 269.78 L 245.13 270.65 L 243.47 271.46 L 241.76 272.21 L 240.00 272.89 L 238.20 273.51 L 236.35 274.07 L 234.46 274.56 L 232.52 274.98 L 230.54 275.34 L 228.53 275.64 L 226.47 275.87 L 224.38 276.03 L 222.25 276.13 L 220.08 276.17 L 217.89 276.13 L 215.66 276.03 L 213.40 275.87 L 211.11 275.64 L 208.80 275.34 L 206.46 274.98 L 204.10 274.56 L 201.72 274.07 L 199.31 273.51 L 196.89 272.89 L 194.45 272.21 L 191.99 271.46 L 189.52 270.65 L 187.04 269.78 L 184.55 268.85 L 182.05 267.85 L 179.55 266.80 L 177.03 265.68 L 174.52 264.51 L 172.00 263.28 L 169.48 262.00 L 166.97 260.65 L 164.45 259.25 L 161.95 257.80 L 159.45 256.29 L 156.96 254.74 L 154.48 253.13 L 152.01 251.47 L 149.55 249.76 L 147.11 248.00 L 144.69 246.20 L 142.28 244.35 L 139.90 242.46 L 137.54 240.52 L 135.20 238.54 L 132.89 236.53 L 130.60 234.47 L 128.34 232.38 L 126.11 230.25 L 123.92 228.08 L 121.75 225.89 L 119.62 223.66 L 117.53 221.40 L 115.47 219.11 L 113.46 216.80 L 111.48 214.46 L 109.54 212.10 L 107.65 209.72 L 105.80 207.31 L 104.00 204.89 L 102.24 202.45 L 100.53 199.99 L 98.87 197.52 L 97.26 195.04 L 95.71 192.55 L 94.20 190.05 L 92.75 187.55 L 91.35 185.03 L 90.00 182.52 L 88.72 180.00 L 87.49 177.48 L 86.32 174.97 L 85.20 172.45 L 84.15 169.95 L 83.15 167.45 L 82.22 164.96 L 81.35 162.48 L 80.54 160.01 L 79.79 157.55 L 79.11 155.11 L 78.49 152.69 L 77.93 150.28 L 77.44 147.90 L 77.02 145.54 L 76.66 143.20 L 76.36 140.89 L 76.13 138.60 L 75.97 136.34 L 75.87 134.11 L 75.83 131.92 L 75.87 129.75 L 75.97 127.62 L 76.13 125.53 L 76.36 123.47 L 76.66 121.46 L 77.02 119.48 L 77.44 117.54 L 77.93 115.65 L 78.49 113.80 L 79.11 112.00 L 79.79 110.24 L 80.54 108.53 L 81.35 106.87 L 82.22 105.26 L 83.15 103.71 L 84.15 102.20 L 85.20 100.75 L 86.32 99.35 L 87.49 98.00 L 88.72 96.72 L 90.00 95.49 L 91.35 94.32 L 92.75 93.20 L 94.20 92.15 L 95.71 91.15 L 97.26 90.22 L 98.87 89.35 L 100.53 88.54 L 102.24 87.79 L 104.00 87.11 L 105.80 86.49 L 107.65 85.93 L 109.54 85.44 L 111.48 85.02 L 113.46 84.66 L 115.47 84.36 L 117.53 84.13 L 119.62 83.97 L 121.75 83.87 L 123.92 83.83 L 126.11 83.87 L 128.34 83.97 L 130.60 84.13 L 132.89 84.36 L 135.20 84.66 L 137.54 85.02 L 139.90 85.44 L 142.28 85.93 L 144.69 86.49 L 147.11 87.11 L 149.55 87.79 L 152.01 88.54 L 154.48 89.35 L 156.96 90.22 L 159.45 91.15 L 161.95 92.15 L 164.45 93.20 L 166.97 94.32 L 169.48 95.49 L 172.00 96.72 L 174.52 98.00 L 177.03 99.35 L 179.55 100.75 L 182.05 102.20 L 184.55 103.71 L 187.04 105.26 L 189.52 106.87 L 191.99 108.53 L 194.45 110.24 L 196.89 112.00 L 199.31 113.80 L 201.72 115.65 L 204.10 117.54 L 206.46 119.48 L 208.80 121.46 L 211.11 123.47 L 213.40 125.53 L 215.66 127.62 L 217.89 129.75 L 220.08 131.92" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="172.00" cy="180.00" r="3" fill="#e2e8f0"/>
+  <text x="164.0" y="185.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0</text>
+  <path d="M 220.08 131.92 L 254.17 97.83" fill="none" stroke="#f472b6" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M 263.36 88.64 L 258.03 101.69 L 250.31 93.97 Z" fill="#f472b6"/>
+  <path d="M 220.08 131.92 L 228.14 123.86" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 234.51 117.49 L 230.82 126.53 L 225.47 121.18 Z" fill="#fbbf24"/>
+  <circle cx="220.08" cy="131.92" r="4.5" fill="#e2e8f0"/>
+  <path d="M 255.28 263.28 L 271.08 279.08" fill="none" stroke="#f472b6" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M 280.27 288.27 L 267.21 282.94 L 274.94 275.21 Z" fill="#f472b6"/>
+  <path d="M 255.28 263.28 L 273.90 281.90" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 280.27 288.27 L 271.23 284.58 L 276.58 279.23 Z" fill="#fbbf24"/>
+  <circle cx="255.28" cy="263.28" r="4.5" fill="#e2e8f0"/>
+  <path d="M 80.54 160.01 L 44.06 171.53" fill="none" stroke="#f472b6" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M 31.66 175.45 L 42.41 166.32 L 45.70 176.74 Z" fill="#f472b6"/>
+  <path d="M 80.54 160.01 L 61.89 155.93" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 53.10 154.01 L 62.70 152.24 L 61.09 159.62 Z" fill="#fbbf24"/>
+  <circle cx="80.54" cy="160.01" r="4.5" fill="#e2e8f0"/>
+  <path d="M 172.00 180.00 L 216.72 135.28" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <path d="M 172.00 180.00 L 251.56 259.56" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <text x="186.4" y="151.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">1</text>
+  <text x="200.6" y="199.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">√3</text>
+  <path d="M 319.00 72.00 L 333.00 72.00" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <text x="342.0" y="76.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13">2x<tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"> + 2xy + 2y</tspan><tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"> = 3</tspan></text>
+  <path d="M 319.00 104.00 L 333.00 104.00" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="342.0" y="108.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">circles around 0</text>
+  <path d="M 318.00 136.00 L 326.00 136.00" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 335.00 136.00 L 326.00 139.78 L 326.00 132.22 Z" fill="#fbbf24"/>
+  <text x="342.0" y="140.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">∇f,  f = x<tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"> + y</tspan><tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"></tspan></text>
+  <path d="M 318.00 163.00 L 323.00 163.00" fill="none" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 335.00 163.00 L 323.00 168.04 L 323.00 157.96 Z" fill="#f472b6"/>
+  <text x="342.0" y="167.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">∇F,  F = 2x<tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"> + 2xy + 2y</tspan><tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"></tspan></text>
+  <text x="319.0" y="205.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">distance 1:</text>
+  <text x="418.0" y="205.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">∇f = ⅓ ∇F</text>
+  <text x="319.0" y="229.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">distance √3:</text>
+  <text x="418.0" y="229.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">∇f = ∇F</text>
+  <text x="319.0" y="253.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">other points:</text>
+  <text x="418.0" y="253.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">∇f ≠ λ ∇F</text>
+</svg>
+</div>
+
+At the extreme distances the circle touches the ellipse, and the two gradients lie on one line. At any other point of the ellipse, such as the one on the left, the circle crosses the ellipse, and the gradients have different directions.
+
+Eigenvalues appear here for a reason. Let $A$ be a symmetric matrix, and look for the largest value of $\langle x, Ax\rangle$ on the unit sphere $\langle x, x\rangle = 1$. It exists, because the sphere is closed and bounded. The two gradients are $2Ax$ and $2x$, so at the place of the largest value (`IntroImplicit.symmetric_eigenvector`)
+
+$$Ax = \lambda x, \qquad \lambda = \langle x, Ax\rangle = \max_{\lVert v\rVert = 1}\langle v, Av\rangle$$
+
+**The multiplier is an eigenvalue.** So every symmetric matrix has a real eigenvector, and the proof needs neither a characteristic polynomial nor complex numbers. In [lesson](eigenvalues_quadratic_forms_conics.html), §2.C, the largest value came from the spectral theorem, [RP](normal_forms_jordan_schur.html#rp-spectral-theorem). Here it is the first step to a proof of that theorem.
+
+### C. The Largest Product
+
+Let the numbers $x_1, \dots, x_n \ge 0$ have the sum $s > 0$. How large can their product be? The set of such points is closed and bounded, so a largest product exists. It is positive, so all $x_i$ are positive there, and near this point the only condition is the one on the sum. The derivative of the product by $x_i$ is the product of the other $n - 1$ numbers, the derivative of the sum is $1$. So by Lagrange all these products of $n - 1$ numbers are equal to $\lambda$, and therefore all $x_i$ are equal (`IntroImplicit.product_candidates`). The result is (`IntroImplicit.largest_product`)
+
+$$x_1x_2\cdots x_n \ \le\ \Big(\frac sn\Big)^n, \qquad \lambda = \Big(\frac sn\Big)^{n-1}$$
+
+with equality for equal numbers only. This is a second proof of the inequality of the means. The first one, by smoothing, is in [lesson](real_numbers_limits_continuity.html), §3.B.
+
+### D. What the Multiplier Says
+
+Now let the condition change a little. Let $x(c)$ be the extremal point for the condition $F = c$, with the multiplier $\lambda$, and let $x(c)$ be differentiable in $c$. Then (`IntroImplicit.multiplier_rate_one`)
+
+$$\frac{d}{dc}f(x(c)) = \lambda$$
+
+*Proof.* By the chain rule the left side is $\langle\nabla f, x'(c)\rangle = \lambda\,\langle\nabla F, x'(c)\rangle = \lambda\,\frac{d}{dc}F(x(c))$, and $F(x(c)) = c$. ∎ For several conditions $\lambda_i$ is the partial derivative by $c_i$ (`IntroImplicit.multiplier_rate`).
+
+> 💡 **Intuition**: the multiplier is the price of the condition. It says what one more unit of $c$ is worth.
+
+> 💡 **Worked example**: two adjacent sides of a rectangle have the sum $s = 10$. By §4.C the area is at most $25$, with $\lambda = \frac s2 = 5$. So one more unit of $s$ is worth about $5$ units of area. **Sanity check**: for $s = 11$ the largest area is $5.5^2 = 30.25$ (`IntroImplicit.rectangle`).
+
+### E. Gibbs's Weights
+
+An atom in a warm gas has levels with the energies $E_1, \dots, E_n$, not all equal. It is found on the level $i$ with the probability $p_i \ge 0$, the **weight** of the level, and the weights have the sum $1$. Only the mean energy $U = \sum p_iE_i$ is known. Which weights have the largest **entropy**?
+
+$$S(p) = -\sum_ip_i\ln p_i \qquad (0\ln0 = 0)$$
+
+There are two conditions, so there are two multipliers $\alpha$ and $\beta$. If all $p_i > 0$, Lagrange's equations are $-\ln p_i - 1 = \alpha + \beta E_i$. So $p_i$ is $e^{-\beta E_i}$ times a constant, and the sum $1$ gives the constant (`IntroImplicit.gibbs_from_lagrange`):
+
+$$p_i = \frac{e^{-\beta E_i}}{Z}, \qquad Z = \sum_je^{-\beta E_j}$$
+
+These are **Gibbs's weights**. Their entropy is $S = \beta U + \ln Z$ (`IntroImplicit.gibbs_entropy`). By the inequality $\ln x \le x - 1$ it is larger than the entropy of all other weights with the same mean, also of those with zeros (`IntroImplicit.gibbs_largest`). As $\beta$ runs from $-\infty$ to $\infty$, the mean falls from the largest energy to the smallest, with the speed $\frac{dU}{d\beta} = -\sum p_i(E_i - U)^2$ (`IntroImplicit.inverse_temperature`, `IntroImplicit.mean_decreases`). So every $U$ strictly between these two energies belongs to exactly one $\beta$ (`IntroImplicit.mean_fixes_beta`).
+
+> 📌 **Parameter Index**: $E_i$ is the energy of the level $i$ and $p_i$ its weight; $U$ is the mean energy; $Z$ makes the sum of the weights $1$; $\beta$ is the multiplier of the mean energy. By §4.D it is a rate, $\frac{dS}{dU} = \beta$ (`IntroImplicit.entropy_rate`). In physics $\beta = \frac{1}{kT}$, with the temperature $T$ and Boltzmann's constant $k$.
+
+> 💡 **Worked example**: let the energies be $0, 1, 2$ and the mean $\frac47$. The weights $\frac47, \frac27, \frac17$ have this mean, and each is half of the one before. So they are Gibbs's weights with $\beta = \ln2 \approx 0.6931$ and $Z = \frac74$, and their entropy is $0.9557$ (`IntroImplicit.three_levels`). **Sanity check**: all weights with this mean form a segment. At its ends $\big(\frac37, \frac47, 0\big)$ and $\big(\frac57, 0, \frac27\big)$ the entropy is only $0.6829$ and $0.5983$ (`IntroImplicit.level_segment`).
+
+---
+
+## 🧭 5. Where the Book Uses This
+
+| From this lesson | Where the book uses it |
+| :--- | :--- |
+| the inverse function, near and far (§1) | [§](ehg_exponential_map_curvatures.html), §1: the geodesics from a point give coordinates near it, and on a sphere they all meet again (§3.B there); [§](logarithm_inverse_exponential.html), §2.C: the sheets of the logarithm |
+| the implicit function, simple eigenvalues (§2.C) | [§](qm_atoms_perturbation.html), §2.D: an energy level as a function of a small perturbation |
+| where the condition fails (§2.B) | [§](energy_landscapes_morse.html), §4.A: two soap films between two rings merge and vanish |
+| regular level sets (§3.A) | [§](manifolds_differential_forms.html), §1.D: a crossing and the tip of a cone are no manifolds; [§](energy_landscapes_morse.html), §2.D: the part of a landscape under water changes its topology only at critical values |
+| the tangent space (§3.B) | [§](manifolds_differential_forms.html), §2.A: velocities of paths; [§](dg_surfaces_curvature.html), §3.B: the unit normal of a surface |
+| determinant one, trace zero (§3.C) | [§](poincare_curves.html), §4.A, and [RP](poincare_curves.html#rp-determinant-one-motion): the motions of the hyperbolic plane; [§](linear_systems_matrix_exponential.html), §3.A: one formula for the three flows |
+| skew matrices (§3.C) | [§](thurston_geometries.html), §1.B: the Lie algebra of a group; [§](lagrangian_mechanics_inertia.html), §4.A: the energy of a turning body |
+| Lagrange's multipliers (§4.A) | [§](dg_curves_elastica.html), §2.D: the tension of an elastic wire; [§](dg_plane_curves.html), §2.E: Dido's problem; [§](dg_variations_willmore.html), §3.D: the pressure in a bubble |
+| eigenvalues as multipliers (§4.B) | [§](normal_modes_small_oscillations.html), §2.A: Rayleigh's quotient; [§](qm_math_toolbox.html), §4.E: the lowest energy of a quantum system |
+| the multiplier as a rate, Gibbs's weights (§4.D, §4.E) | [§](qm_mean_field_fock.html), §1.F: the chemical potential; [§](qm_statistics_open_systems.html), §2.B: the Gibbs state |
+
+## ✅ 6. What Lean Checks
+
+The file [`IntroImplicit.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroImplicit.lean) proves the theorems, the examples, the counterexamples and the answers of the exercises, with the hypotheses of the text. Three of its statements:
+
+```lean
+theorem inverse_function [FiniteDimensional ℝ E] {k : ℕ∞ω} (hk : k ≠ 0)
+    {f : E → E} {D : Set E} (hD : IsOpen D) (hf : ContDiffOn ℝ k f D) {a : E}
+    (ha : a ∈ D) (hdet : (fderiv ℝ f a).det ≠ 0) :
+    ∃ U V : Set E, IsOpen U ∧ IsOpen V ∧ a ∈ U ∧ f a ∈ V ∧ U ⊆ D ∧
+      BijOn f U V ∧ ∃ g : E → E, (∀ x ∈ U, g (f x) = x) ∧
+        ContDiffOn ℝ k g V ∧ ∀ x ∈ U, (fderiv ℝ f x).det ≠ 0 ∧
+          HasFDerivAt g (fderiv ℝ f x).inverse (f x)
+
+theorem tangent_is_kernel [CompleteSpace E] {f : E → F} {p : E}
+    (hf : ContDiffAt ℝ 1 f p) (hp : Function.Surjective (fderiv ℝ f p)) :
+    velocities {x | f x = f p} p = {v | fderiv ℝ f p v = 0}
+
+theorem lagrange {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    [CompleteSpace H] {m : ℕ} {F : Fin m → H → ℝ} {f : H → ℝ} {p : H}
+    (hF : ∀ i, ContDiffAt ℝ 1 (F i) p)
+    (hind : LinearIndependent ℝ fun i => ∇ (F i) p)
+    (hf : DifferentiableAt ℝ f p)
+    (hext : IsLocalExtrOn f {x | ∀ i, F i x = F i p} p) :
+    ∃! l : Fin m → ℝ, ∇ f p = ∑ i, l i • ∇ (F i) p
+```
+
+Here `E`, `F` and `H` are normed spaces, `F` has a finite dimension, and `H` has a scalar product. `fderiv ℝ f p` is the differential $Df(p)$, and `HasFDerivAt g L y` says that the linear map `L` is the differential of `g` at `y`. `ContDiffOn ℝ k f D` means that `f` is of class $C^k$ on `D`, and `BijOn f U V` that `f` maps `U` one-to-one onto `V`. In the second statement `velocities M p` is our notation for the set of the velocities at `p` of the paths that stay in `M`. In the third one `IsLocalExtrOn` says that `f` has at `p` a largest or a smallest value among the nearby points with the same values of all `F i`, and `∃!` means "there is exactly one".
+
+Not checked by Lean:
+
+* the figures, the history, and the words about force, price and heat;
+* the physics: $\beta = \frac{1}{kT}$, Kepler's equation as the law of a planet, the data of the comet, and that light takes the shortest way;
+* two proofs as they are told here: for the class $C^k$ of the inverse function and for the implicit function Lean takes the theorems of Mathlib. The contraction of §1.B is checked.
+
+## 📊 7. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Inverse function | $Dg(f(x)) = Df(x)^{-1}$ | for $\det Df(a) \neq 0$, near $a$ |
+| The contraction | $T(x) = x + A^{-1}(y - f(x))$ | the fixed point solves $f(x) = y$ |
+| Newton's method | $\lVert x_{j+1} - p\rVert \le C\,\lVert x_j - p\rVert^2$ | the correct digits double |
+| Implicit function | $g' = -F_x/F_y$ | where $F_y \neq 0$ |
+| Several equations | $Dg = -G_y^{-1}G_x$ | $m$ equations fix $m$ unknowns |
+| Regular point | $DF(p)$ is onto | the level set is a graph near $p$ |
+| Tangent space | $T_pM = \ker DF(p)$ | dimension $n - m$ |
+| Determinant one | $\operatorname{tr}(A^{-1}H) = 0$ | the velocities that keep volume |
+| Rotations | $H^{\mathsf T} = -H$ | in space $Hx = \omega \times x$ |
+| Lagrange's multipliers | $\nabla f = \sum\lambda_i\nabla F_i$ | the level sets touch |
+| Symmetric matrix | $Ax = \lambda x$ | the multiplier is an eigenvalue |
+| Largest product | $x_1\cdots x_n \le (s/n)^n$ | equal shares are best |
+| The multiplier | $\frac{d}{dc}f(x(c)) = \lambda$ | the price of the condition |
+| Gibbs's weights | $p_i = e^{-\beta E_i}/Z$ | the largest entropy for a given mean |
+
+## 🧪 8. Check Your Understanding
+
+* Kepler's equation $E - e\sin E = M$ connects the place of a planet on its ellipse, given by an angle $E$, with the time: $M$ grows evenly. The number $e$ is the eccentricity, $0 \le e < 1$. We have no formula for $E$. Why is $E$ still a smooth function of $M$, and where does it grow fastest? — *The derivative of the left side by $E$ is $1 - e\cos E > 0$. So the left side increases and takes every value exactly once, and by §2.A $\frac{dE}{dM} = \frac{1}{1 - e\cos E}$. This is largest for $E = 0$, at the point nearest to the Sun. There $E$ grows $\frac{1}{1 - e}$ times as fast as $M$, for Halley's comet with $e = 0.968$ about $31$ times* (`IntroImplicit.ex_kepler`).
+* The sum $s = x + y$ and the product $p = xy$ are given. Near which pairs are $x$ and $y$ smooth functions of $s$ and $p$? What happens to the roots of $t^2 - 2t + 1$ when the constant term $1$ becomes $1 - 10^{-6}$? — *The Jacobian matrix has the rows $(1, 1)$ and $(y, x)$ and the determinant $x - y$. So near every pair with $x \neq y$, and there $\frac{\partial x}{\partial p} = -\frac{1}{x - y}$. Near a pair of equal numbers the map is not one-to-one, because an exchange of $x$ and $y$ changes neither $s$ nor $p$. The new roots are $1 \pm 10^{-3}$: they moved a thousand times farther than the coefficient. This is why §2.C asks for a simple root* (`IntroImplicit.ex_roots`).
+* Find Lagrange's candidates for $x + y$ on the hyperbola $xy = 1$. Which of them gives the largest value? — *Neither. The candidates are $(1, 1)$ with the value $2$ and $(-1, -1)$ with the value $-2$. But $2$ is the smallest value on the branch $x > 0$, and $-2$ is the largest on the branch $x < 0$: the minimum is larger than the maximum. The hyperbola is not bounded, and on all of it $x + y$ has neither a largest nor a smallest value* (`IntroImplicit.ex_hyperbola`).
+* Light goes from $(0, 1)$ to the mirror $y = 0$ and from there to $(3, 2)$, by the shortest way. Where does it meet the mirror? — *The gradient of the length is the sum of two unit vectors along the two parts of the way. By Lagrange it is perpendicular to the mirror, so the two angles are equal: $\frac{x}{\sqrt{x^2 + 1}} = \frac{3 - x}{\sqrt{(3 - x)^2 + 4}}$, and $x = 1$. The length is $3\sqrt2$, the distance from $(0, 1)$ to the mirror image $(3, -2)$* (`IntroImplicit.ex_light`).
+* Two levels have the energies $0$ and $1$, and the mean is $\frac45$. Find the weights and $\beta$. — *The conditions leave only the weights $\frac15$ and $\frac45$, so $e^{-\beta} = 4$ and $\beta = -\ln4 \approx -1.386$. The multiplier is negative: more energy means less entropy. In general the mean is $\frac{1}{e^\beta + 1}$, the function of Fermi and Dirac in [lesson](qm_statistics_open_systems.html), §3.D, and it is above $\frac12$ exactly when $\beta < 0$* (`IntroImplicit.ex_two_levels`).
+* The matrices with $A^{\mathsf T}\eta A = \eta$, where $\eta = \operatorname{diag}(1, -1)$, keep the form $x^2 - t^2$. Which velocities at $I$ are possible? — *Differentiate at $I$: $H^{\mathsf T}\eta + \eta H = 0$, so $H = \begin{pmatrix} 0 & b \\ b & 0 \end{pmatrix}$. This is one number, as for the rotations of the plane, but $H$ is symmetric and not skew. The matrices with the rows $(\cosh t, \sinh t)$ and $(\sinh t, \cosh t)$ start with $b = 1$. They are the boosts of [lesson](lorentzian_geometry.html), §3* (`IntroImplicit.ex_boosts`).
+
+> 🔷 **In Lean**: Mathlib has the inverse function theorem ([`ContDiffAt.toOpenPartialHomeomorph`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/InverseFunctionTheorem/ContDiff.html#ContDiffAt.toOpenPartialHomeomorph)), the implicit function theorem ([`ContDiffAt.implicitFunction`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/ImplicitContDiff.html#ContDiffAt.implicitFunction)) and Lagrange's multipliers ([`IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/LagrangeMultipliers.html#IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt)). Not yet in Mathlib: that a regular level set is a manifold whose tangent space is the kernel of the differential, Newton's method for smooth maps, and multipliers for conditions that are inequalities. The file of this lesson proves the first statement with graphs and velocities, and the second one. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Manifolds and Differential Forms](manifolds_differential_forms.html) (sets that look like $\mathbb{R}^n$ near every point) · [Curves & Euler's Elastica](dg_curves_elastica.html) (a multiplier for a condition on a whole curve) · [Soap Films & Willmore Surfaces](dg_variations_willmore.html) (the pressure as a multiplier) · [Poincaré Models: Four Maps](poincare_curves.html) (the group of determinant one at work) · [Small Oscillations and Normal Modes](normal_modes_small_oscillations.html) (eigenvalues as extreme values) · [Quantum Statistics & Open Systems](qm_statistics_open_systems.html) (Gibbs's weights for operators) · [Atoms, Molecules & Feshbach–Schur](qm_atoms_perturbation.html) (a level that depends on a small perturbation)
+
+> 📚 **Sources**: Adnađević, Kadelburg, *Matematička analiza II*, Matematički fakultet, Beograd 2008 · MacTutor History of Mathematics, *Folium of Descartes* · JPL, *Small-Body Database* (the orbit of Halley's comet)
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🎚️ Имплицитне функције и Лагранжеви множиоци
+
+> 🧭 **[Анализа 2: функције више променљивих](index.html#ch-analysis-two)** — како се ради са решењем за које нема формуле и како се налази највећа вредност под условима. Почните од [мапе курса](intro_map.html).
+
+Једначину $x^3 + y^3 = 3xy$ нико не жели да решава по $y$, а и не мора: два извода кажу где је $y$ функција од $x$ и са којим нагибом. После ове лекције моћи ћете исто то да урадите за системе једначина и да без слике нађете тангентни простор површи или групе матрица. Моћи ћете и да нађете највећу вредност функције чије променљиве морају да испуне дате услове. Последњи пример је закон по коме топлота распоређује енергију по нивоима атома.
+
+## 🧰 0. Математика коју ћете овде срести
+
+* **Диференцијал** $Df(p)$: линеарно пресликавање које замењује $f$ у близини тачке $p$, са Јакобијевом (Jacobi) матрицом, изводом сложене функције и градијентом ([лекција](differential_chain_rule_jacobian.html), §2–§4).
+* **Контракције и компактни скупови**: Банахова (Banach) теорема о непокретној тачки и највећа вредност непрекидне функције на затвореном и ограниченом скупу ([лекција](metric_spaces_compactness.html), §2.Б и §3).
+* **Матрице**: језгро, инверзна матрица, детерминанта као фактор запремине и траг као брзина промене запремине ([лекција](matrices_linear_maps_determinant.html), §2.В и §4).
+* **Симетричне матрице** и главне осе елипсе ([лекција](eigenvalues_quadratic_forms_conics.html), §2.Б).
+
+---
+
+## 🔁 1. Инверзна функција
+
+### А. Теорема
+
+Нека $f$ пресликава отворен скуп $D \subseteq \mathbb{R}^n$ у $\mathbb{R}^n$. Тада је $f(x) = y$ систем од $n$ једначина са $n$ непознатих: $y$ је дато, а $x$ се тражи. Ако је $f$ линеарно, систем има јединствено решење за свако $y$ тачно када му детерминанта није нула (`IntroImplicit.invertible_iff_det`). У близини тачке диференцијабилно пресликавање је скоро линеарно, па тамо важи исти критеријум.
+
+**Теорема (о инверзној функцији).** Нека је $f$ класе $C^k$ на $D$, где је $k \ge 1$, и нека је $\det Df(a) \neq 0$ у тачки $a \in D$. Тада постоје отворени скупови $U \subseteq D$ око тачке $a$ и $V$ око тачке $f(a)$ такви да $f$ пресликава $U$ бијективно на $V$. Инверзно пресликавање $g\colon V \to U$ је класе $C^k$, а за свако $x \in U$ важи (`IntroImplicit.inverse_function`)
+
+$$Dg(f(x)) = Df(x)^{-1}$$
+
+Формула је правило за извод сложене функције, примењено на $g(f(x)) = x$ ([лекција](differential_chain_rule_jacobian.html), §3.А). То правило показује и да је услов потребан: ако је $\det Df(a) = 0$, ниједан инверз пресликавања $f$ у близини тачке $a$ није диференцијабилан у тачки $f(a)$ (`IntroImplicit.determinant_needed`). На пример, функција $x^3$ је инјективна на целој правој, али јој је извод у тачки $0$ једнак $0$, а кубни корен тамо нема извод (`IntroImplicit.cube_root`).
+
+### Б. Доказ је уједно рачун
+
+Нека је $A = Df(a)$ и нека је $y$ близу тачке $f(a)$. Узмимо неку процену $x$ и поправимо је кораком који тражи линеарна апроксимација:
+
+$$T(x) = x + A^{-1}\big(y - f(x)\big)$$
+
+Решења једначине $f(x) = y$ су непокретне тачке пресликавања $T$. Диференцијал пресликавања $T$ је $I - A^{-1}Df(x)$. Он је у тачки $a$ једнак нули и непрекидан је, па му је норма највише $\frac12$ на некој затвореној лопти око $a$. Зато $T$ свако растојање у тој лопти смањује бар на половину, по неједнакости за померај ([лекција](derivative_taylor_kinematics.html), §2.А). Ако је $y$ довољно близу тачке $f(a)$, онда $T$ уз то пресликава лопту у саму себе. Дакле, по **Банаховој теореми о непокретној тачки** ([лекција](metric_spaces_compactness.html), §2.Б) лопта садржи тачно једно решење $x = g(y)$, а низ $a, T(a), T(T(a)), \dots$ тежи ка њему (`IntroImplicit.inverse_contraction`).
+
+Остаје да диференцирамо $g$. Нека је $x = g(y)$ и $x_0 = g(y_0)$. Две једначине за непокретну тачку одузмимо једну од друге: $x - x_0$ је $A^{-1}(y - y_0)$ плус вектор чија је дужина највише половина дужине вектора $x - x_0$. Зато је $\lVert x - x_0\rVert \le 2\,\lVert A^{-1}(y - y_0)\rVert$, па је у једнакости $y - y_0 = Df(x_0)(x - x_0) + o(\lVert x - x_0\rVert)$ грешка уједно и $o(\lVert y - y_0\rVert)$. Решимо ту једнакост по $x - x_0$: диференцијал пресликавања $g$ у тачки $y_0$ је $Df(x_0)^{-1}$. (Инверзна матрица постоји, јер је $\lVert I - A^{-1}Df(x_0)\rVert \le \frac12$.) Елементи инверзне матрице су количници детерминанти ([лекција](matrices_linear_maps_determinant.html), §4.Г). Зато формула $Dg(y) = Df(g(y))^{-1}$ даје пресликавању $g$ један извод за другим, све до реда $k$. ∎
+
+> 💡 **Интуиција**: диференцијал је скица околине, скоро тачна. Пођите куда вас скица шаље, погледајте где сте и исправите грешку.
+
+**Њутнов (Newton) метод** у сваком кораку црта нову скицу:
+
+$$x_{j+1} = x_j - Df(x_j)^{-1}\big(f(x_j) - y\big)$$
+
+Нека је $f$ класе $C^2$ у околини решења $p$ једначине $f(x) = y$ и нека је $\det Df(p) \neq 0$. За сваку почетну тачку довољно близу решења $p$ низ $x_j$ тежи ка $p$, и важи $\lVert x_{j+1} - p\rVert \le C\,\lVert x_j - p\rVert^2$ са једном истом константом $C$ (`IntroImplicit.newton`). Зато се број тачних цифара у сваком кораку отприлике удвостручи. За једначину $x^2 = c$ то је Херонов (Heron) корак ([лекција](real_numbers_limits_continuity.html), §3.Г; `IntroImplicit.newton_heron`).
+
+> 💡 **Решен пример**: систем $x^2 + y = 3$, $x + y^2 = 5$ има решење $(1, 2)$. Куда се помера решење када $3$ постане $3.1$? У тачки $(1, 2)$ је
+>
+> $$Df = \begin{pmatrix} 2x & 1 \\ 1 & 2y \end{pmatrix} = \begin{pmatrix} 2 & 1 \\ 1 & 4 \end{pmatrix}, \quad \det Df = 7, \quad Df^{-1} = \frac17\begin{pmatrix} 4 & -1 \\ -1 & 2 \end{pmatrix}$$
+>
+> Решење се помери приближно за $Df^{-1}(0.1, 0) = (0.0571, -0.0143)$, у тачку $(1.0571, 1.9857)$ (`IntroImplicit.system_example`). **Провера**: ово је био први корак Њутновог метода. Други корак даје $(1.05542, 1.98610)$, и све те цифре су тачне (`IntroImplicit.system_solution`).
+
+### В. Близу није свуда
+
+Теорема говори само о околини једне тачке. Следеће пресликавање задовољава њен услов у свакој тачки (`IntroImplicit.exp_map_jacobian`):
+
+$$f(x, y) = (e^x\cos y,\ e^x\sin y), \qquad \det Df = \begin{vmatrix} e^x\cos y & -e^x\sin y \\ e^x\sin y & e^x\cos y \end{vmatrix} = e^{2x}$$
+
+Ипак важи $f(x, y + 2\pi) = f(x, y)$, па пресликавање није инјективно (`IntroImplicit.exp_map_not_global`). То је експоненцијална функција комплексне променљиве, а њени многобројни локални инверзи су листови комплексног логаритма ([лекција](logarithm_inverse_exponential.html), §2.В). На правој то не може да се догоди: ако је $f' \neq 0$ на неком интервалу, онда је функција $f$ инјективна на целом интервалу, по Роловој (Rolle) теореми (`IntroImplicit.one_variable_global`).
+
+> ⚠️ **Честа забуна**: услов $f'(a) \neq 0$ у једној тачки није довољан. Теорема тражи и да извод буде непрекидан. Функција $x + 2x^2\sin\frac1x$, са вредношћу $0$ у тачки $0$, има извод $1$ у тачки $0$. Али у тачкама $\frac{1}{2\pi j}$, произвољно близу тачке $0$, извод јој је $-1$, и она ни у једном интервалу око $0$ није инјективна (`IntroImplicit.continuity_needed`).
+
+---
+
+## 🍃 2. Имплицитна функција
+
+### А. Једна једначина у равни
+
+Једначина $F(x, y) = 0$ обично описује неку криву. Где је та крива график функције $y = g(x)$? Нека су $F_x$ и $F_y$ парцијални изводи функције $F$.
+
+**Теорема (о имплицитној функцији).** Нека је $F$ класе $C^k$ у околини тачке $(a, b)$, за неко $k \ge 1$, и нека је $F(a, b) = 0$ и $F_y(a, b) \neq 0$. Тада у неком правоугаонику око тачке $(a, b)$ решења једначине $F(x, y) = 0$ чине график функције $y = g(x)$ класе $C^k$, и важи (`IntroImplicit.implicit_two`)
+
+$$g'(x) = -\frac{F_x(x, g(x))}{F_y(x, g(x))}$$
+
+*Доказ.* **Допунимо једначину до пресликавања равни**, $\Phi(x, y) = (x, F(x, y))$. Његова Јакобијева матрица има врсте $(1, 0)$ и $(F_x, F_y)$, па јој је детерминанта $F_y \neq 0$. По §1.А пресликавање $\Phi$ у близини тачке $(a, b)$ има инверз. Инверз чува прву координату, па тачку $(x, 0)$ шаље у неку тачку $(x, g(x))$, а то је једино решење за дато $x$ у близини тачке $(a, b)$. Сада диференцирајмо једнакост $F(x, g(x)) = 0$. Извод сложене функције даје $F_x + F_y\,g' = 0$. ∎
+
+> 💡 **Интуиција**: у близини тачке једначина је скоро $F_x\,dx + F_y\,dy = 0$, а то је једначина праве. Она може да се реши по $dy$, осим када је $F_y = 0$.
+
+### Б. Декартов лист
+
+Крива $x^3 + y^3 = 3xy$ је **Декартов (Descartes) лист**. Декарт се њоме бавио 1638. године, када је тражење њених тангенти било задатак за мајсторе. Са $F = x^3 + y^3 - 3xy$ одговор стаје у један ред (`IntroImplicit.folium_partials`, `IntroImplicit.folium_slope`):
+
+$$F_x = 3(x^2 - y), \quad F_y = 3(y^2 - x), \qquad y' = -\frac{x^2 - y}{y^2 - x} \quad (y^2 \neq x)$$
+
+> 💡 **Решен пример**: у тачки $\big(\frac32, \frac32\big)$ нагиб је $-1$. Тангента је нормална на праву $y = x$. То се слаже са симетријом, јер огледало у тој правој чува криву. У тачки $\big(\frac23, \frac43\big)$ нагиб је $\frac45$. **Провера**: за $x = 0.67$ та тангента предвиђа $y = 1.33600$, а на кривој је $y = 1.33599$ (`IntroImplicit.folium_check`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">Декартов лист: где је y функција од x</text>
+  <path d="M 20.00 191.00 L 330.00 191.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M 148.00 304.00 L 148.00 48.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-opacity="0.6"/>
+  <text x="328.0" y="207.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">x</text>
+  <text x="140.0" y="58.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">y</text>
+  <path d="M 226.00 194.12 L 226.00 187.88" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="226.0" y="207.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">1</text>
+  <path d="M 304.00 194.12 L 304.00 187.88" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="304.0" y="207.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">2</text>
+  <path d="M 144.88 113.00 L 151.12 113.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <text x="140.0" y="117.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">1</text>
+  <path d="M 58.30 280.70 L 291.00 48.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 5" stroke-opacity="0.8"/>
+  <text x="297.0" y="57.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="12">y = x</text>
+  <path d="M 148.00 191.00 L 148.92 191.00 L 149.84 190.99 L 150.76 190.97 L 151.68 190.94 L 152.60 190.91 L 153.51 190.87 L 154.43 190.82 L 155.35 190.77 L 156.27 190.71 L 157.19 190.64 L 158.11 190.56 L 159.03 190.48 L 159.95 190.39 L 160.88 190.29 L 161.80 190.19 L 162.72 190.07 L 163.64 189.95 L 164.56 189.83 L 165.48 189.69 L 166.41 189.55 L 167.33 189.40 L 168.25 189.25 L 169.18 189.08 L 170.10 188.91 L 171.02 188.73 L 171.95 188.55 L 172.87 188.35 L 173.80 188.15 L 174.72 187.94 L 175.65 187.73 L 176.58 187.50 L 177.50 187.27 L 178.43 187.03 L 179.35 186.79 L 180.28 186.54 L 181.21 186.27 L 182.13 186.01 L 183.06 185.73 L 183.99 185.44 L 184.92 185.15 L 185.84 184.85 L 186.77 184.55 L 187.70 184.23 L 188.62 183.91 L 189.55 183.58 L 190.48 183.24 L 191.40 182.90 L 192.33 182.54 L 193.26 182.18 L 194.18 181.81 L 195.11 181.44 L 196.03 181.05 L 196.96 180.66 L 197.88 180.26 L 198.80 179.85 L 199.73 179.44 L 200.65 179.01 L 201.57 178.58 L 202.49 178.14 L 203.41 177.70 L 204.33 177.24 L 205.25 176.78 L 206.17 176.31 L 207.08 175.83 L 208.00 175.34 L 208.91 174.85 L 209.82 174.35 L 210.73 173.84 L 211.64 173.32 L 212.55 172.80 L 213.45 172.26 L 214.36 171.72 L 215.26 171.17 L 216.16 170.62 L 217.06 170.05 L 217.95 169.48 L 218.84 168.90 L 219.74 168.31 L 220.62 167.72 L 221.51 167.12 L 222.39 166.50 L 223.27 165.89 L 224.15 165.26 L 225.02 164.63 L 225.90 163.99 L 226.76 163.34 L 227.63 162.68 L 228.49 162.02 L 229.35 161.35 L 230.20 160.67 L 231.05 159.99 L 231.89 159.30 L 232.74 158.60 L 233.57 157.89 L 234.41 157.18 L 235.23 156.46 L 236.06 155.74 L 236.87 155.00 L 237.69 154.26 L 238.49 153.52 L 239.30 152.76 L 240.09 152.00 L 240.88 151.24 L 241.67 150.47 L 242.45 149.69 L 243.22 148.90 L 243.99 148.11 L 244.75 147.32 L 245.50 146.51 L 246.25 145.71 L 246.99 144.89 L 247.72 144.07 L 248.45 143.25 L 249.16 142.42 L 249.87 141.59 L 250.58 140.75 L 251.27 139.91 L 251.95 139.06 L 252.63 138.20 L 253.30 137.35 L 253.96 136.49 L 254.61 135.62 L 255.25 134.75 L 255.88 133.88 L 256.51 133.00 L 257.12 132.12 L 257.72 131.24 L 258.31 130.35 L 258.90 129.47 L 259.47 128.57 L 260.03 127.68 L 260.58 126.79 L 261.12 125.89 L 261.65 124.99 L 262.16 124.09 L 262.67 123.19 L 263.16 122.28 L 263.64 121.38 L 264.11 120.47 L 264.57 119.57 L 265.01 118.66 L 265.45 117.75 L 265.87 116.85 L 266.27 115.94 L 266.67 115.04 L 267.04 114.13 L 267.41 113.23 L 267.76 112.33 L 268.10 111.43 L 268.43 110.53 L 268.74 109.64 L 269.04 108.74 L 269.32 107.85 L 269.59 106.97 L 269.84 106.08 L 270.08 105.20 L 270.30 104.33 L 270.51 103.45 L 270.70 102.58 L 270.88 101.72 L 271.05 100.86 L 271.19 100.01 L 271.33 99.16 L 271.44 98.32 L 271.54 97.48 L 271.63 96.65 L 271.70 95.82 L 271.75 95.01 L 271.79 94.20 L 271.81 93.39 L 271.82 92.60 L 271.81 91.81 L 271.78 91.03 L 271.74 90.26 L 271.68 89.50 L 271.60 88.75 L 271.51 88.00 L 271.40 87.27 L 271.28 86.54 L 271.14 85.83 L 270.98 85.13 L 270.81 84.43 L 270.62 83.75 L 270.42 83.08 L 270.19 82.42 L 269.96 81.77 L 269.70 81.13 L 269.43 80.50 L 269.15 79.89 L 268.85 79.29 L 268.53 78.70 L 268.20 78.12 L 267.85 77.56 L 267.49 77.01 L 267.11 76.47 L 266.72 75.95 L 266.31 75.44 L 265.89 74.95 L 265.45 74.47 L 265.00 74.00 L 264.53 73.55 L 264.05 73.11 L 263.56 72.69 L 263.05 72.28 L 262.53 71.89 L 261.99 71.51 L 261.44 71.15 L 260.88 70.80 L 260.30 70.47 L 259.71 70.15 L 259.11 69.85 L 258.50 69.57 L 257.87 69.30 L 257.23 69.04 L 256.58 68.81 L 255.92 68.58 L 255.25 68.38 L 254.57 68.19 L 253.87 68.02 L 253.17 67.86 L 252.46 67.72 L 251.73 67.60 L 251.00 67.49 L 250.25 67.40 L 249.50 67.32 L 248.74 67.26 L 247.97 67.22 L 247.19 67.19 L 246.40 67.18 L 245.61 67.19 L 244.80 67.21 L 243.99 67.25 L 243.18 67.30 L 242.35 67.37 L 241.52 67.46 L 240.68 67.56 L 239.84 67.67 L 238.99 67.81 L 238.14 67.95 L 237.28 68.12 L 236.42 68.30 L 235.55 68.49 L 234.67 68.70 L 233.80 68.92 L 232.92 69.16 L 232.03 69.41 L 231.15 69.68 L 230.26 69.96 L 229.36 70.26 L 228.47 70.57 L 227.57 70.90 L 226.67 71.24 L 225.77 71.59 L 224.87 71.96 L 223.96 72.33 L 223.06 72.73 L 222.15 73.13 L 221.25 73.55 L 220.34 73.99 L 219.43 74.43 L 218.53 74.89 L 217.62 75.36 L 216.72 75.84 L 215.81 76.33 L 214.91 76.84 L 214.01 77.35 L 213.11 77.88 L 212.21 78.42 L 211.32 78.97 L 210.43 79.53 L 209.53 80.10 L 208.65 80.69 L 207.76 81.28 L 206.88 81.88 L 206.00 82.49 L 205.12 83.12 L 204.25 83.75 L 203.38 84.39 L 202.51 85.04 L 201.65 85.70 L 200.80 86.37 L 199.94 87.05 L 199.09 87.73 L 198.25 88.42 L 197.41 89.13 L 196.58 89.84 L 195.75 90.55 L 194.93 91.28 L 194.11 92.01 L 193.29 92.75 L 192.49 93.50 L 191.68 94.25 L 190.89 95.01 L 190.10 95.78 L 189.31 96.55 L 188.53 97.33 L 187.76 98.12 L 187.00 98.91 L 186.24 99.70 L 185.48 100.51 L 184.74 101.31 L 184.00 102.13 L 183.26 102.94 L 182.54 103.77 L 181.82 104.59 L 181.11 105.43 L 180.40 106.26 L 179.70 107.11 L 179.01 107.95 L 178.33 108.80 L 177.65 109.65 L 176.98 110.51 L 176.32 111.37 L 175.66 112.24 L 175.01 113.10 L 174.37 113.98 L 173.74 114.85 L 173.11 115.73 L 172.50 116.61 L 171.88 117.49 L 171.28 118.38 L 170.69 119.26 L 170.10 120.16 L 169.52 121.05 L 168.95 121.94 L 168.38 122.84 L 167.83 123.74 L 167.28 124.64 L 166.74 125.55 L 166.20 126.45 L 165.68 127.36 L 165.16 128.27 L 164.65 129.18 L 164.15 130.09 L 163.66 131.00 L 163.17 131.92 L 162.69 132.83 L 162.22 133.75 L 161.76 134.67 L 161.30 135.59 L 160.86 136.51 L 160.42 137.43 L 159.99 138.35 L 159.56 139.27 L 159.15 140.20 L 158.74 141.12 L 158.34 142.04 L 157.95 142.97 L 157.56 143.89 L 157.19 144.82 L 156.82 145.74 L 156.46 146.67 L 156.10 147.60 L 155.76 148.52 L 155.42 149.45 L 155.09 150.38 L 154.77 151.30 L 154.45 152.23 L 154.15 153.16 L 153.85 154.08 L 153.56 155.01 L 153.27 155.94 L 152.99 156.87 L 152.73 157.79 L 152.46 158.72 L 152.21 159.65 L 151.97 160.57 L 151.73 161.50 L 151.50 162.42 L 151.27 163.35 L 151.06 164.28 L 150.85 165.20 L 150.65 166.13 L 150.45 167.05 L 150.27 167.98 L 150.09 168.90 L 149.92 169.82 L 149.75 170.75 L 149.60 171.67 L 149.45 172.59 L 149.31 173.52 L 149.17 174.44 L 149.05 175.36 L 148.93 176.28 L 148.81 177.20 L 148.71 178.12 L 148.61 179.05 L 148.52 179.97 L 148.44 180.89 L 148.36 181.81 L 148.29 182.73 L 148.23 183.65 L 148.18 184.57 L 148.13 185.49 L 148.09 186.40 L 148.06 187.32 L 148.03 188.24 L 148.01 189.16 L 148.00 190.08 L 148.00 191.00" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 148.00 191.00 L 147.77 191.00 L 147.53 191.00 L 147.30 191.00 L 147.06 191.00 L 146.83 190.99 L 146.60 190.99 L 146.36 190.99 L 146.13 190.99 L 145.89 190.98 L 145.66 190.98 L 145.43 190.97 L 145.19 190.97 L 144.96 190.96 L 144.72 190.95 L 144.49 190.95 L 144.26 190.94 L 144.02 190.93 L 143.79 190.92 L 143.55 190.92 L 143.32 190.91 L 143.09 190.90 L 142.85 190.89 L 142.62 190.88 L 142.38 190.87 L 142.15 190.85 L 141.92 190.84 L 141.68 190.83 L 141.45 190.82 L 141.21 190.80 L 140.98 190.79 L 140.75 190.78 L 140.51 190.76 L 140.28 190.75 L 140.04 190.73 L 139.81 190.71 L 139.58 190.70 L 139.34 190.68 L 139.11 190.66 L 138.87 190.64 L 138.64 190.63 L 138.41 190.61 L 138.17 190.59 L 137.94 190.57 L 137.70 190.55 L 137.47 190.53 L 137.23 190.50 L 137.00 190.48 L 136.77 190.46 L 136.53 190.44 L 136.30 190.41 L 136.06 190.39 L 135.83 190.37 L 135.60 190.34 L 135.36 190.32 L 135.13 190.29 L 134.89 190.27 L 134.66 190.24 L 134.43 190.21 L 134.19 190.19 L 133.96 190.16 L 133.72 190.13 L 133.49 190.10 L 133.25 190.07 L 133.02 190.04 L 132.79 190.01 L 132.55 189.98 L 132.32 189.95 L 132.08 189.92 L 131.85 189.89 L 131.61 189.85 L 131.38 189.82 L 131.15 189.79 L 130.91 189.75 L 130.68 189.72 L 130.44 189.68 L 130.21 189.65 L 129.97 189.61 L 129.74 189.58 L 129.50 189.54 L 129.27 189.50 L 129.04 189.46 L 128.80 189.43 L 128.57 189.39 L 128.33 189.35 L 128.10 189.31 L 127.86 189.27 L 127.63 189.23 L 127.39 189.19 L 127.16 189.15 L 126.92 189.10 L 126.69 189.06 L 126.46 189.02 L 126.22 188.97 L 125.99 188.93 L 125.75 188.89 L 125.52 188.84 L 125.28 188.80 L 125.05 188.75 L 124.81 188.70 L 124.58 188.66 L 124.34 188.61 L 124.11 188.56 L 123.87 188.51 L 123.64 188.47 L 123.40 188.42 L 123.17 188.37 L 122.93 188.32 L 122.70 188.27 L 122.46 188.22 L 122.23 188.16 L 121.99 188.11 L 121.76 188.06 L 121.52 188.01 L 121.28 187.95 L 121.05 187.90 L 120.81 187.85 L 120.58 187.79 L 120.34 187.74 L 120.11 187.68 L 119.87 187.62 L 119.64 187.57 L 119.40 187.51 L 119.16 187.45 L 118.93 187.40 L 118.69 187.34 L 118.46 187.28 L 118.22 187.22 L 117.99 187.16 L 117.75 187.10 L 117.51 187.04 L 117.28 186.98 L 117.04 186.91 L 116.80 186.85 L 116.57 186.79 L 116.33 186.72 L 116.10 186.66 L 115.86 186.60 L 115.62 186.53 L 115.39 186.47 L 115.15 186.40 L 114.91 186.33 L 114.68 186.27 L 114.44 186.20 L 114.20 186.13 L 113.97 186.07 L 113.73 186.00 L 113.49 185.93 L 113.26 185.86 L 113.02 185.79 L 112.78 185.72 L 112.54 185.65 L 112.31 185.57 L 112.07 185.50 L 111.83 185.43 L 111.59 185.36 L 111.36 185.28 L 111.12 185.21 L 110.88 185.14 L 110.64 185.06 L 110.41 184.98 L 110.17 184.91 L 109.93 184.83 L 109.69 184.76 L 109.45 184.68 L 109.22 184.60 L 108.98 184.52 L 108.74 184.44 L 108.50 184.36 L 108.26 184.28 L 108.02 184.20 L 107.78 184.12 L 107.55 184.04 L 107.31 183.96 L 107.07 183.88 L 106.83 183.80 L 106.59 183.71 L 106.35 183.63 L 106.11 183.54 L 105.87 183.46 L 105.63 183.37 L 105.39 183.29 L 105.15 183.20 L 104.91 183.12 L 104.67 183.03 L 104.43 182.94 L 104.19 182.85 L 103.95 182.76 L 103.71 182.67 L 103.47 182.58 L 103.23 182.49 L 102.99 182.40 L 102.75 182.31 L 102.51 182.22 L 102.27 182.13 L 102.03 182.04 L 101.79 181.94 L 101.55 181.85 L 101.31 181.75 L 101.06 181.66 L 100.82 181.56 L 100.58 181.47 L 100.34 181.37 L 100.10 181.28 L 99.86 181.18 L 99.61 181.08 L 99.37 180.98 L 99.13 180.88 L 98.89 180.78 L 98.64 180.68 L 98.40 180.58 L 98.16 180.48 L 97.91 180.38 L 97.67 180.28 L 97.43 180.18 L 97.18 180.07 L 96.94 179.97 L 96.70 179.87 L 96.45 179.76 L 96.21 179.66 L 95.97 179.55 L 95.72 179.45 L 95.48 179.34 L 95.23 179.23 L 94.99 179.13 L 94.74 179.02 L 94.50 178.91 L 94.25 178.80 L 94.01 178.69 L 93.76 178.58 L 93.52 178.47 L 93.27 178.36 L 93.03 178.25 L 92.78 178.13 L 92.53 178.02 L 92.29 177.91 L 92.04 177.79 L 91.79 177.68 L 91.55 177.56 L 91.30 177.45 L 91.05 177.33 L 90.81 177.22 L 90.56 177.10 L 90.31 176.98 L 90.06 176.86 L 89.81 176.74 L 89.57 176.63 L 89.32 176.51 L 89.07 176.39 L 88.82 176.26 L 88.57 176.14 L 88.32 176.02 L 88.07 175.90 L 87.82 175.78 L 87.57 175.65 L 87.32 175.53 L 87.07 175.40 L 86.82 175.28 L 86.57 175.15 L 86.32 175.03 L 86.07 174.90 L 85.82 174.77 L 85.57 174.64 L 85.32 174.51 L 85.07 174.39 L 84.81 174.26 L 84.56 174.13 L 84.31 173.99 L 84.06 173.86 L 83.80 173.73 L 83.55 173.60 L 83.30 173.47 L 83.04 173.33 L 82.79 173.20 L 82.54 173.06 L 82.28 172.93 L 82.03 172.79 L 81.77 172.66 L 81.52 172.52 L 81.26 172.38 L 81.01 172.24 L 80.75 172.10 L 80.50 171.96 L 80.24 171.82 L 79.99 171.68 L 79.73 171.54 L 79.47 171.40 L 79.22 171.26 L 78.96 171.12 L 78.70 170.97 L 78.44 170.83 L 78.19 170.68 L 77.93 170.54 L 77.67 170.39 L 77.41 170.25 L 77.15 170.10 L 76.89 169.95 L 76.63 169.80 L 76.37 169.65 L 76.11 169.51 L 75.85 169.36 L 75.59 169.20 L 75.33 169.05 L 75.07 168.90 L 74.81 168.75 L 74.55 168.60 L 74.28 168.44 L 74.02 168.29 L 73.76 168.13 L 73.50 167.98 L 73.23 167.82 L 72.97 167.67 L 72.71 167.51 L 72.44 167.35 L 72.18 167.19 L 71.91 167.03 L 71.65 166.87 L 71.38 166.71 L 71.12 166.55 L 70.85 166.39 L 70.58 166.23 L 70.32 166.06 L 70.05 165.90 L 69.78 165.74 L 69.51 165.57 L 69.25 165.41 L 68.98 165.24 L 68.71 165.07 L 68.44 164.90 L 68.17 164.74 L 67.90 164.57 L 67.63 164.40 L 67.36 164.23 L 67.09 164.06 L 66.82 163.89 L 66.55 163.71 L 66.28 163.54 L 66.00 163.37 L 65.73 163.19 L 65.46 163.02 L 65.19 162.84 L 64.91 162.67 L 64.64 162.49 L 64.36 162.31 L 64.09 162.13 L 63.81 161.96 L 63.54 161.78 L 63.26 161.60 L 62.99 161.41 L 62.71 161.23 L 62.43 161.05 L 62.15 160.87 L 61.88 160.68 L 61.60 160.50 L 61.32 160.31 L 61.04 160.13 L 60.76 159.94 L 60.48 159.76 L 60.20 159.57 L 59.92 159.38 L 59.64 159.19 L 59.36 159.00 L 59.07 158.81 L 58.79 158.62 L 58.51 158.42 L 58.22 158.23 L 57.94 158.04 L 57.66 157.84 L 57.37 157.65 L 57.09 157.45 L 56.80 157.26 L 56.51 157.06 L 56.23 156.86 L 55.94 156.66 L 55.65 156.46 L 55.36 156.26 L 55.08 156.06 L 54.79 155.86 L 54.50 155.66 L 54.21 155.45 L 53.92 155.25 L 53.63 155.04 L 53.34 154.84 L 53.04 154.63 L 52.75 154.42 L 52.46 154.22 L 52.16 154.01 L 51.87 153.80 L 51.58 153.59 L 51.28 153.38 L 50.99 153.16 L 50.69 152.95 L 50.39 152.74 L 50.10 152.52 L 49.80 152.31 L 49.50 152.09 L 49.20 151.88 L 48.90 151.66 L 48.60 151.44 L 48.30 151.22 L 48.00 151.00 L 47.70 150.78 L 47.40 150.56 L 47.09 150.33 L 46.79 150.11 L 46.49 149.89 L 46.18 149.66 L 45.88 149.44 L 45.57 149.21 L 45.27 148.98 L 44.96 148.75 L 44.65 148.52 L 44.34 148.29 L 44.03 148.06 L 43.72 147.83 L 43.41 147.60 L 43.10 147.36 L 42.79 147.13 L 42.48 146.89 L 42.17 146.66 L 41.86 146.42 L 41.54 146.18 L 41.23 145.94 L 40.91 145.70 L 40.60 145.46 L 40.28 145.22 L 39.96 144.98 L 39.65 144.73 L 39.33 144.49 L 39.01 144.24 L 38.69 144.00 L 38.37 143.75 L 38.05 143.50 L 37.73 143.25 L 37.40 143.00 L 37.08 142.75 L 36.76 142.50 L 36.43 142.24 L 36.11 141.99 L 35.78 141.74 L 35.45 141.48 L 35.13 141.22 L 34.80 140.96 L 34.47 140.71 L 34.14 140.45 L 33.81 140.18 L 33.48 139.92 L 33.14 139.66 L 32.81 139.40 L 32.48 139.13 L 32.14 138.86 L 31.81 138.60 L 31.47 138.33 L 31.13 138.06 L 30.80 137.79 L 30.46 137.52 L 30.12 137.25 L 29.78 136.97 L 29.44 136.70 L 29.10 136.42 L 28.75 136.15 L 28.41 135.87 L 28.07 135.59 L 27.72 135.31 L 27.37 135.03 L 27.03 134.75 L 26.68 134.46 L 26.33 134.18 L 25.98 133.89 L 25.63 133.61 L 25.28 133.32 L 24.93 133.03 L 24.57 132.74 L 24.22 132.45 L 23.86 132.16 L 23.51 131.87 L 23.15 131.57 L 22.79 131.28 L 22.43 130.98 L 22.07 130.68 L 21.71 130.38 L 21.35 130.08 L 20.99 129.78 L 20.63 129.48 L 20.26 129.17" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 148.00 191.23 L 148.00 191.47 L 148.00 191.70 L 148.00 191.94 L 148.01 192.17 L 148.01 192.40 L 148.01 192.64 L 148.01 192.87 L 148.02 193.11 L 148.02 193.34 L 148.03 193.57 L 148.03 193.81 L 148.04 194.04 L 148.05 194.28 L 148.05 194.51 L 148.06 194.74 L 148.07 194.98 L 148.08 195.21 L 148.08 195.45 L 148.09 195.68 L 148.10 195.91 L 148.11 196.15 L 148.12 196.38 L 148.13 196.62 L 148.15 196.85 L 148.16 197.08 L 148.17 197.32 L 148.18 197.55 L 148.20 197.79 L 148.21 198.02 L 148.22 198.25 L 148.24 198.49 L 148.25 198.72 L 148.27 198.96 L 148.29 199.19 L 148.30 199.42 L 148.32 199.66 L 148.34 199.89 L 148.36 200.13 L 148.37 200.36 L 148.39 200.59 L 148.41 200.83 L 148.43 201.06 L 148.45 201.30 L 148.47 201.53 L 148.50 201.77 L 148.52 202.00 L 148.54 202.23 L 148.56 202.47 L 148.59 202.70 L 148.61 202.94 L 148.63 203.17 L 148.66 203.40 L 148.68 203.64 L 148.71 203.87 L 148.73 204.11 L 148.76 204.34 L 148.79 204.57 L 148.81 204.81 L 148.84 205.04 L 148.87 205.28 L 148.90 205.51 L 148.93 205.75 L 148.96 205.98 L 148.99 206.21 L 149.02 206.45 L 149.05 206.68 L 149.08 206.92 L 149.11 207.15 L 149.15 207.39 L 149.18 207.62 L 149.21 207.85 L 149.25 208.09 L 149.28 208.32 L 149.32 208.56 L 149.35 208.79 L 149.39 209.03 L 149.42 209.26 L 149.46 209.50 L 149.50 209.73 L 149.54 209.96 L 149.57 210.20 L 149.61 210.43 L 149.65 210.67 L 149.69 210.90 L 149.73 211.14 L 149.77 211.37 L 149.81 211.61 L 149.85 211.84 L 149.90 212.08 L 149.94 212.31 L 149.98 212.54 L 150.03 212.78 L 150.07 213.01 L 150.11 213.25 L 150.16 213.48 L 150.20 213.72 L 150.25 213.95 L 150.30 214.19 L 150.34 214.42 L 150.39 214.66 L 150.44 214.89 L 150.49 215.13 L 150.53 215.36 L 150.58 215.60 L 150.63 215.83 L 150.68 216.07 L 150.73 216.30 L 150.78 216.54 L 150.84 216.77 L 150.89 217.01 L 150.94 217.24 L 150.99 217.48 L 151.05 217.72 L 151.10 217.95 L 151.15 218.19 L 151.21 218.42 L 151.26 218.66 L 151.32 218.89 L 151.38 219.13 L 151.43 219.36 L 151.49 219.60 L 151.55 219.84 L 151.60 220.07 L 151.66 220.31 L 151.72 220.54 L 151.78 220.78 L 151.84 221.01 L 151.90 221.25 L 151.96 221.49 L 152.02 221.72 L 152.09 221.96 L 152.15 222.20 L 152.21 222.43 L 152.28 222.67 L 152.34 222.90 L 152.40 223.14 L 152.47 223.38 L 152.53 223.61 L 152.60 223.85 L 152.67 224.09 L 152.73 224.32 L 152.80 224.56 L 152.87 224.80 L 152.93 225.03 L 153.00 225.27 L 153.07 225.51 L 153.14 225.74 L 153.21 225.98 L 153.28 226.22 L 153.35 226.46 L 153.43 226.69 L 153.50 226.93 L 153.57 227.17 L 153.64 227.41 L 153.72 227.64 L 153.79 227.88 L 153.86 228.12 L 153.94 228.36 L 154.02 228.59 L 154.09 228.83 L 154.17 229.07 L 154.24 229.31 L 154.32 229.55 L 154.40 229.78 L 154.48 230.02 L 154.56 230.26 L 154.64 230.50 L 154.72 230.74 L 154.80 230.98 L 154.88 231.22 L 154.96 231.45 L 155.04 231.69 L 155.12 231.93 L 155.20 232.17 L 155.29 232.41 L 155.37 232.65 L 155.46 232.89 L 155.54 233.13 L 155.63 233.37 L 155.71 233.61 L 155.80 233.85 L 155.88 234.09 L 155.97 234.33 L 156.06 234.57 L 156.15 234.81 L 156.24 235.05 L 156.33 235.29 L 156.42 235.53 L 156.51 235.77 L 156.60 236.01 L 156.69 236.25 L 156.78 236.49 L 156.87 236.73 L 156.96 236.97 L 157.06 237.21 L 157.15 237.45 L 157.25 237.69 L 157.34 237.94 L 157.44 238.18 L 157.53 238.42 L 157.63 238.66 L 157.72 238.90 L 157.82 239.14 L 157.92 239.39 L 158.02 239.63 L 158.12 239.87 L 158.22 240.11 L 158.32 240.36 L 158.42 240.60 L 158.52 240.84 L 158.62 241.09 L 158.72 241.33 L 158.82 241.57 L 158.93 241.82 L 159.03 242.06 L 159.13 242.30 L 159.24 242.55 L 159.34 242.79 L 159.45 243.03 L 159.55 243.28 L 159.66 243.52 L 159.77 243.77 L 159.87 244.01 L 159.98 244.26 L 160.09 244.50 L 160.20 244.75 L 160.31 244.99 L 160.42 245.24 L 160.53 245.48 L 160.64 245.73 L 160.75 245.97 L 160.87 246.22 L 160.98 246.47 L 161.09 246.71 L 161.21 246.96 L 161.32 247.21 L 161.44 247.45 L 161.55 247.70 L 161.67 247.95 L 161.78 248.19 L 161.90 248.44 L 162.02 248.69 L 162.14 248.94 L 162.26 249.19 L 162.37 249.43 L 162.49 249.68 L 162.61 249.93 L 162.74 250.18 L 162.86 250.43 L 162.98 250.68 L 163.10 250.93 L 163.22 251.18 L 163.35 251.43 L 163.47 251.68 L 163.60 251.93 L 163.72 252.18 L 163.85 252.43 L 163.97 252.68 L 164.10 252.93 L 164.23 253.18 L 164.36 253.43 L 164.49 253.68 L 164.61 253.93 L 164.74 254.19 L 164.87 254.44 L 165.01 254.69 L 165.14 254.94 L 165.27 255.20 L 165.40 255.45 L 165.53 255.70 L 165.67 255.96 L 165.80 256.21 L 165.94 256.46 L 166.07 256.72 L 166.21 256.97 L 166.34 257.23 L 166.48 257.48 L 166.62 257.74 L 166.76 257.99 L 166.90 258.25 L 167.04 258.50 L 167.18 258.76 L 167.32 259.01 L 167.46 259.27 L 167.60 259.53 L 167.74 259.78 L 167.88 260.04 L 168.03 260.30 L 168.17 260.56 L 168.32 260.81 L 168.46 261.07 L 168.61 261.33 L 168.75 261.59 L 168.90 261.85 L 169.05 262.11 L 169.20 262.37 L 169.35 262.63 L 169.49 262.89 L 169.64 263.15 L 169.80 263.41 L 169.95 263.67 L 170.10 263.93 L 170.25 264.19 L 170.40 264.45 L 170.56 264.72 L 170.71 264.98 L 170.87 265.24 L 171.02 265.50 L 171.18 265.77 L 171.33 266.03 L 171.49 266.29 L 171.65 266.56 L 171.81 266.82 L 171.97 267.09 L 172.13 267.35 L 172.29 267.62 L 172.45 267.88 L 172.61 268.15 L 172.77 268.42 L 172.94 268.68 L 173.10 268.95 L 173.26 269.22 L 173.43 269.49 L 173.59 269.75 L 173.76 270.02 L 173.93 270.29 L 174.10 270.56 L 174.26 270.83 L 174.43 271.10 L 174.60 271.37 L 174.77 271.64 L 174.94 271.91 L 175.11 272.18 L 175.29 272.45 L 175.46 272.72 L 175.63 273.00 L 175.81 273.27 L 175.98 273.54 L 176.16 273.81 L 176.33 274.09 L 176.51 274.36 L 176.69 274.64 L 176.87 274.91 L 177.04 275.19 L 177.22 275.46 L 177.40 275.74 L 177.59 276.01 L 177.77 276.29 L 177.95 276.57 L 178.13 276.85 L 178.32 277.12 L 178.50 277.40 L 178.69 277.68 L 178.87 277.96 L 179.06 278.24 L 179.24 278.52 L 179.43 278.80 L 179.62 279.08 L 179.81 279.36 L 180.00 279.64 L 180.19 279.93 L 180.38 280.21 L 180.58 280.49 L 180.77 280.78 L 180.96 281.06 L 181.16 281.34 L 181.35 281.63 L 181.55 281.91 L 181.74 282.20 L 181.94 282.49 L 182.14 282.77 L 182.34 283.06 L 182.54 283.35 L 182.74 283.64 L 182.94 283.92 L 183.14 284.21 L 183.34 284.50 L 183.55 284.79 L 183.75 285.08 L 183.96 285.37 L 184.16 285.66 L 184.37 285.96 L 184.58 286.25 L 184.78 286.54 L 184.99 286.84 L 185.20 287.13 L 185.41 287.42 L 185.62 287.72 L 185.84 288.01 L 186.05 288.31 L 186.26 288.61 L 186.48 288.90 L 186.69 289.20 L 186.91 289.50 L 187.12 289.80 L 187.34 290.10 L 187.56 290.40 L 187.78 290.70 L 188.00 291.00 L 188.22 291.30 L 188.44 291.60 L 188.67 291.91 L 188.89 292.21 L 189.11 292.51 L 189.34 292.82 L 189.56 293.12 L 189.79 293.43 L 190.02 293.73 L 190.25 294.04 L 190.48 294.35 L 190.71 294.66 L 190.94 294.97 L 191.17 295.28 L 191.40 295.59 L 191.64 295.90 L 191.87 296.21 L 192.11 296.52 L 192.34 296.83 L 192.58 297.14 L 192.82 297.46 L 193.06 297.77 L 193.30 298.09 L 193.54 298.40 L 193.78 298.72 L 194.02 299.04 L 194.27 299.35 L 194.51 299.67 L 194.76 299.99 L 195.00 300.31 L 195.25 300.63 L 195.50 300.95 L 195.75 301.27 L 196.00 301.60 L 196.25 301.92 L 196.50 302.24 L 196.76 302.57 L 197.01 302.89 L 197.26 303.22 L 197.52 303.55 L 197.78 303.87" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 230.80 39.80 L 299.20 108.20" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="265.00" cy="74.00" r="4.5" fill="#fbbf24"/>
+  <path d="M 162.24 117.21 L 237.76 56.79" fill="none" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="200.00" cy="87.00" r="4.5" fill="#f472b6"/>
+  <path d="M 271.82 141.09 L 271.82 44.37" fill="none" stroke="#a855f7" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="271.82" cy="92.73" r="4.5" fill="#a855f7"/>
+  <circle cx="148.00" cy="191.00" r="7.00" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+  <path d="M 345.00 74.00 L 359.00 74.00" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <text x="368.0" y="78.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13">x<tspan dy="-5.5" font-size="9.4">3</tspan><tspan dy="5.5"> + y</tspan><tspan dy="-5.5" font-size="9.4">3</tspan><tspan dy="5.5"> = 3xy</tspan></text>
+  <path d="M 345.00 108.00 L 359.00 108.00" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <text x="368.0" y="112.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">нагиб −1</text>
+  <text x="368.0" y="129.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">у тачки (3/2, 3/2)</text>
+  <path d="M 345.00 157.00 L 359.00 157.00" fill="none" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/>
+  <text x="368.0" y="161.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">нагиб 4/5</text>
+  <text x="368.0" y="178.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">у тачки (2/3, 4/3)</text>
+  <path d="M 345.00 206.00 L 359.00 206.00" fill="none" stroke="#a855f7" stroke-width="3" stroke-linecap="round"/>
+  <text x="368.0" y="210.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="13">вертикална тангента</text>
+  <text x="368.0" y="227.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="13">у тачки (∛4, ∛2)</text>
+  <circle cx="352.00" cy="255.00" r="5.00" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="368.0" y="259.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">две гране се секу</text>
+  <text x="368.0" y="276.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">у тачки (0, 0)</text>
+</svg>
+</div>
+
+Декартов лист и три тангенте из овог одељка. У близини сваке тачке криве осим две, љубичасте и оне у којој се две гране секу, теорема даје $y$ као функцију од $x$.
+
+На кривој је $F_y = 0$ само у те две тачке. У љубичастој тачки, $(\sqrt[3]4, \sqrt[3]2) \approx (1.5874, 1.2599)$, важи $F_x \neq 0$. Зато слова могу да замене улоге: тамо је $x$ функција од $y$ са изводом $0$, а тангента је вертикална (`IntroImplicit.folium_vertical`). У координатном почетку је $F_x = F_y = 0$, и теорема не каже ништа. У његовој близини крива није график, ни над $x$-осом ни над $y$-осом (`IntroImplicit.folium_no_graph`). Тамо се секу две гране, по једна дуж сваке осе (`IntroImplicit.folium_branches`).
+
+Тај самопресек има и добру страну. Права $y = tx$ кроз њега сече криву у највише још једној тачки, па цела крива може да се опише једним бројем $t \neq -1$ (`IntroImplicit.folium_parametrization`):
+
+$$x = \frac{3t}{1 + t^3}, \qquad y = \frac{3t^2}{1 + t^3}$$
+
+### В. Више једначина
+
+**Теорема.** Нека је $G(x, y)$ класе $C^k$, где је $k \ge 1$, у околини тачке $(a, b)$ у којој је $G(a, b) = 0$. Овде је $x \in \mathbb{R}^n$ и $y \in \mathbb{R}^m$, вредности пресликавања $G$ леже у $\mathbb{R}^m$, а $G_x$ и $G_y$ су два блока Јакобијеве матрице, са $n$ и $m$ колона. Ако је $\det G_y(a, b) \neq 0$, онда за свако $x$ близу $a$ постоји тачно једно решење $y = g(x)$ близу $b$. Функција $g$ је класе $C^k$, и важи (`IntroImplicit.implicit_function`)
+
+$$Dg(x) = -G_y(x, g(x))^{-1}\,G_x(x, g(x))$$
+
+Доказ је исти, са $\Phi(x, y) = (x, G(x, y))$. Lean доказује теорему у сваком комплетном нормираном простору, где уместо услова о детерминанти стоји „$G_y(a, b)$ је инвертибилно“.
+
+> 💡 **Интуиција**: пребројте. Тих $m$ једначина одређује $m$ непознатих, а осталих $n$ остаје слободно. Детерминанта проверава да ли једначине заиста могу да одреде баш тих $m$ непознатих.
+
+На пример, нека је $t_0$ реална сопствена вредност реалне матрице $A$, то јест решење једначине $\det(A - tI) = 0$. Ако је $t_0$ прост корен, извод леве стране по $t$ тамо није нула. Зато свака матрица близу $A$ има тачно једну сопствену вредност близу $t_0$, а та сопствена вредност је глатка функција елемената матрице (`IntroImplicit.simple_eigenvalue`). Квантна механика на тај начин рачуна енергије мало измењеног атома ([лекција](qm_atoms_perturbation.html), §2.Г).
+
+---
+
+## 🗻 3. Скупови нивоа и њихови тангентни простори
+
+### А. Регуларне тачке
+
+Нека је $F = (F_1, \dots, F_m)$ класе $C^k$, где је $k \ge 1$, на отвореном скупу у $\mathbb{R}^n$, са вредностима у $\mathbb{R}^m$. Тачка $p$ је **регуларна** ако су градијенти $\nabla F_1(p), \dots, \nabla F_m(p)$ линеарно независни. То је исто као да кажемо да је $DF(p)$ сурјективно (`IntroImplicit.regular_iff_rows`). За једну функцију услов гласи $\nabla F(p) \neq 0$ (`IntroImplicit.regular_iff_gradient`).
+
+**Теорема.** У близини регуларне тачке $p$ скуп нивоа $F = F(p)$ је график: неких $m$ координата су функције класе $C^k$ од преосталих $n - m$ (`IntroImplicit.level_set_is_graph`).
+
+*Доказ.* Матрица пресликавања $DF(p)$ има $m$ независних врста, па елиминација налази $m$ пивота ([лекција](matrices_linear_maps_determinant.html), §3.А). Тих $m$ колона са пивотима чини блок чија детерминанта није нула. Применимо §2.В, са координатама тих колона као непознатима. ∎
+
+Дакле, скуп нивоа је тамо гладак комад димензије $n - m$. У простору један услов даје површ, а два услова криву.
+
+> ⚠️ **Честа забуна**: реч „регуларна“ односи се на једначину, а не на скуп. Права $y = x$ има и једначину $(y - x)^2 = 0$, а за ту једначину ниједна њена тачка није регуларна (`IntroImplicit.equation_not_set`).
+
+### Б. Тангентни простор је језгро
+
+**Тангентни вектор** скупа $M$ у његовој тачки $p$ је брзина коју у тачки $p$ има нека крива која остаје у $M$.
+
+**Теорема.** Нека је $p$ регуларна тачка скупа нивоа $M = \{F = c\}$. Тада тангентни вектори скупа $M$ у тачки $p$ чине векторски простор, **тангентни простор** (`IntroImplicit.tangent_is_kernel`, `IntroImplicit.tangent_dimension`):
+
+$$T_pM = \ker DF(p), \qquad \dim T_pM = n - m$$
+
+*Доказ.* Једна половина је позната ([лекција](differential_chain_rule_jacobian.html), §4.Б): дуж криве $\gamma$ у скупу $M$ вредност $F(\gamma(t))$ је константна, па је $DF(p)\,\dot\gamma(0) = 0$. За другу половину нека је $DF(p)\,v = 0$. По §3.А скуп $M$ је график $y = g(x)$ у близини тачке $p = (a, b)$. У истим координатама запишимо $v = (u, w)$. Тада је $F_xu + F_yw = 0$, а по §2.В то каже да је $w = Dg(a)\,u$. Зато је $v$ брзина криве $\big(a + tu,\ g(a + tu)\big)$ у скупу $M$. ∎
+
+За један услов тангентни простор чине сви вектори нормални на $\nabla F(p)$.
+
+> 💡 **Решен пример**: на сфери $\lVert x\rVert^2 = R^2$, где је $R > 0$, градијент у тачки $p$ је $2p$. Зато су тангентни вектори у тачки $p$ вектори нормални на полупречник, у свакој димензији (`IntroImplicit.sphere_tangent`). На торусу $\big(\sqrt{x^2 + y^2} - R\big)^2 + z^2 = r^2$, где је $0 < r < R$, градијент у свакој тачки има дужину $2r$, па су све тачке регуларне (`IntroImplicit.torus_regular`). На конусу $x^2 + y^2 - z^2 = 0$ градијент је у врху једнак $0$. **Провера**: у врху су $(1, 0, 1)$ и $(1, 0, -1)$ тангентни вектори, али њихов збир $(2, 0, 0)$ није. Зато тамо тангентни вектори не чине векторски простор (`IntroImplicit.cone_tip`).
+
+### В. Матрице детерминанте један
+
+Један скуп нивоа се враћа кроз целу књигу: матрице формата $n \times n$ за које је $\det A = 1$. Извод детерминанте је траг ([лекција](matrices_linear_maps_determinant.html), §4.Ђ). За $\det A = 1$ и сваку матрицу $H$ важи (`IntroImplicit.det_differential`)
+
+$$\det(A + hH) = \det A\,\det(I + hA^{-1}H) = 1 + h\operatorname{tr}(A^{-1}H) + O(h^2)$$
+
+За $H = A$ тај траг је $n$, а не $0$. Зато је свака тачка регуларна, а тангентни простори у тачкама $A$ и $I$ су (`IntroImplicit.det_one_tangent`, `IntroImplicit.trace_zero_dimension`)
+
+$$T_A = \{H : \operatorname{tr}(A^{-1}H) = 0\}, \quad T_I = \{H : \operatorname{tr}H = 0\}, \quad \dim T_A = n^2 - 1$$
+
+> 💡 **Интуиција**: траг матрице $H$ је брзина којом ток $\dot x = Hx$ мења запремине. Ако сва пресликавања дуж неке криве чувају запремину, та крива може да пође из $I$ само брзином чији је траг нула.
+
+За $n = 2$ димензија је три, а једну базу простора $T_I$ чине (`IntroImplicit.three_generators`)
+
+$$\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}, \qquad \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, \qquad \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$$
+
+То су почетне брзине ротације, смицања и стискања, три типа пресликавања из [лекције](affine_maps_mirrors_shears.html), §4.
+
+> 💡 **Решен пример**: матрица $H = \begin{pmatrix} 1 & 2 \\ 3 & -1 \end{pmatrix}$ има траг $0$, па је тангентни вектор у тачки $I$. **Провера**: у изразу $\det(I + hH) = 1 - 7h^2$ нема члана првог реда (`IntroImplicit.det_near_one`).
+
+**Ротације.** Ортогоналне матрице су скуп нивоа $A^{\mathsf T}A = I$. Посматрајмо $A \mapsto A^{\mathsf T}A$ као пресликавање у простор симетричних матрица. Тада су све ортогоналне матрице регуларне тачке, а диференцијал у $I$ је $H \mapsto H^{\mathsf T} + H$. Зато тангентни простор у $I$ чине **кососиметричне** матрице, $H^{\mathsf T} = -H$ (`IntroImplicit.rotations_tangent`). Оне имају $\frac{n(n - 1)}{2}$ слободних елемената: један у равни, три у простору (`IntroImplicit.skew_dimension`). У простору је $Hx = \omega \times x$ за тачно један вектор $\omega$, **угаону брзину** (`IntroImplicit.skew_is_cross`).
+
+---
+
+## ⚖️ 4. Лагранжеви множиоци
+
+### А. Теорема
+
+Где је функција $f$ највећа ако тачка не сме да напусти скуп нивоа $M$, задат условима $F_1 = c_1, \dots, F_m = c_m$?
+
+**Теорема (Лагранж (Lagrange)).** Нека су $F_1, \dots, F_m$ класе $C^1$ у околини тачке $p$ скупа $M$, са линеарно независним градијентима у $p$, и нека је $f$ диференцијабилна у тачки $p$. Ако је $f(p)$ највећа или најмања вредност функције $f$ на делу скупа $M$ близу $p$, онда је (`IntroImplicit.lagrange`)
+
+$$\nabla f(p) = \lambda_1\nabla F_1(p) + \dots + \lambda_m\nabla F_m(p)$$
+
+при чему су бројеви $\lambda_i$, **множиоци**, једнозначно одређени.
+
+*Доказ.* Нека је $v$ тангентни вектор, брзина неке криве $\gamma$ у скупу $M$. Функција $f(\gamma(t))$ има екстремум за $t = 0$, па је по **Фермаовој (Fermat) теореми** ([лекција](derivative_taylor_kinematics.html), §2.А) њен извод $\langle\nabla f(p), v\rangle$ једнак нули (`IntroImplicit.zero_on_tangent`). По §3.Б тангентни вектори су управо вектори нормални на све градијенте $\nabla F_i(p)$. Сада **разложимо градијент**: $\nabla f(p) = s + w$, где је $s$ комбинација градијената $\nabla F_i(p)$, а $w$ је нормалан на све њих. Тада је $w$ тангентни вектор, па је $0 = \langle\nabla f(p), w\rangle = \lVert w\rVert^2$, дакле $w = 0$ (`IntroImplicit.forms_zero_on_kernel`). Бројеви $\lambda_i$ су једнозначно одређени, јер су градијенти независни. ∎
+
+Скаларни производ само претвара диференцијале у градијенте. Записана као $Df(p) = \sum\lambda_i\,DF_i(p)$, теорема важи у сваком комплетном нормираном простору (`IntroImplicit.lagrange_differentials`).
+
+> 💡 **Интуиција**: тамо где скуп нивоа функције $f$ сече $M$, дуж $M$ још може да се иде ка већим вредностима. У највишој тачки та два скупа могу само да се додирују (`IntroImplicit.level_sets_touch`). У механици је $-\nabla f$ сила, а $\sum\lambda_i\nabla F_i$ је реакција површи $M$, која ту силу уравнотежава.
+
+> ⚠️ **Честа забуна**: једначина даје само кандидате. На кривој $y = x^3$ функција $y$ задовољава једначину у координатном почетку, са $\lambda = 1$, а тамо нема екстремум (`IntroImplicit.candidate_only`). Тачке које нису регуларне морају да се испитају посебно: на кривој $y^2 = x^3$ функција $x$ је најмања у координатном почетку, где је градијент функције $y^2 - x^3$ нула, а множилац не постоји (`IntroImplicit.regular_needed`).
+
+Посао, дакле, има три корака. Проверите да највећа вредност постоји, на пример зато што је скуп $M$ затворен и ограничен. Сакупите решења Лагранжевих једначина и тачке које нису регуларне. Упоредите вредности функције $f$ у њима.
+
+### Б. Крајња растојања и сопствене вредности
+
+> 💡 **Решен пример**: које су тачке елипсе $2x^2 + 2xy + 2y^2 = 3$ најближе координатном почетку, а које су најдаље од њега? Узмимо $f = x^2 + y^2$, квадрат растојања. Лагранжеве једначине су
+>
+> $$2x = \lambda(4x + 2y), \qquad 2y = \lambda(2x + 4y)$$
+>
+> Њихов збир и њихова разлика дају $(1 - 3\lambda)(x + y) = 0$ и $(1 - \lambda)(x - y) = 0$. Зато је или $\lambda = \frac13$ и $x = y$, или $\lambda = 1$ и $x = -y$. Прва једначина помножена са $x$ плус друга помножена са $y$ даје $2f = 6\lambda$, то јест $f = 3\lambda$. Крајња растојања су $1$ и $\sqrt3$ (`IntroImplicit.ellipse_candidates`, `IntroImplicit.ellipse_extremes`). **Провера**: то су полуосе које је [лекција](eigenvalues_quadratic_forms_conics.html), §2.Б, нашла из сопствених вредности $3$ и $1$.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="30.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="15" font-weight="bold" text-anchor="middle">На крајњим растојањима кругови додирују елипсу</text>
+  <circle cx="172.00" cy="180.00" r="68.00" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+  <circle cx="172.00" cy="180.00" r="117.78" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+  <circle cx="172.00" cy="180.00" r="93.62" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <path d="M 220.08 131.92 L 222.25 134.11 L 224.38 136.34 L 226.47 138.60 L 228.53 140.89 L 230.54 143.20 L 232.52 145.54 L 234.46 147.90 L 236.35 150.28 L 238.20 152.69 L 240.00 155.11 L 241.76 157.55 L 243.47 160.01 L 245.13 162.48 L 246.74 164.96 L 248.29 167.45 L 249.80 169.95 L 251.25 172.45 L 252.65 174.97 L 254.00 177.48 L 255.28 180.00 L 256.51 182.52 L 257.68 185.03 L 258.80 187.55 L 259.85 190.05 L 260.85 192.55 L 261.78 195.04 L 262.65 197.52 L 263.46 199.99 L 264.21 202.45 L 264.89 204.89 L 265.51 207.31 L 266.07 209.72 L 266.56 212.10 L 266.98 214.46 L 267.34 216.80 L 267.64 219.11 L 267.87 221.40 L 268.03 223.66 L 268.13 225.89 L 268.17 228.08 L 268.13 230.25 L 268.03 232.38 L 267.87 234.47 L 267.64 236.53 L 267.34 238.54 L 266.98 240.52 L 266.56 242.46 L 266.07 244.35 L 265.51 246.20 L 264.89 248.00 L 264.21 249.76 L 263.46 251.47 L 262.65 253.13 L 261.78 254.74 L 260.85 256.29 L 259.85 257.80 L 258.80 259.25 L 257.68 260.65 L 256.51 262.00 L 255.28 263.28 L 254.00 264.51 L 252.65 265.68 L 251.25 266.80 L 249.80 267.85 L 248.29 268.85 L 246.74 269.78 L 245.13 270.65 L 243.47 271.46 L 241.76 272.21 L 240.00 272.89 L 238.20 273.51 L 236.35 274.07 L 234.46 274.56 L 232.52 274.98 L 230.54 275.34 L 228.53 275.64 L 226.47 275.87 L 224.38 276.03 L 222.25 276.13 L 220.08 276.17 L 217.89 276.13 L 215.66 276.03 L 213.40 275.87 L 211.11 275.64 L 208.80 275.34 L 206.46 274.98 L 204.10 274.56 L 201.72 274.07 L 199.31 273.51 L 196.89 272.89 L 194.45 272.21 L 191.99 271.46 L 189.52 270.65 L 187.04 269.78 L 184.55 268.85 L 182.05 267.85 L 179.55 266.80 L 177.03 265.68 L 174.52 264.51 L 172.00 263.28 L 169.48 262.00 L 166.97 260.65 L 164.45 259.25 L 161.95 257.80 L 159.45 256.29 L 156.96 254.74 L 154.48 253.13 L 152.01 251.47 L 149.55 249.76 L 147.11 248.00 L 144.69 246.20 L 142.28 244.35 L 139.90 242.46 L 137.54 240.52 L 135.20 238.54 L 132.89 236.53 L 130.60 234.47 L 128.34 232.38 L 126.11 230.25 L 123.92 228.08 L 121.75 225.89 L 119.62 223.66 L 117.53 221.40 L 115.47 219.11 L 113.46 216.80 L 111.48 214.46 L 109.54 212.10 L 107.65 209.72 L 105.80 207.31 L 104.00 204.89 L 102.24 202.45 L 100.53 199.99 L 98.87 197.52 L 97.26 195.04 L 95.71 192.55 L 94.20 190.05 L 92.75 187.55 L 91.35 185.03 L 90.00 182.52 L 88.72 180.00 L 87.49 177.48 L 86.32 174.97 L 85.20 172.45 L 84.15 169.95 L 83.15 167.45 L 82.22 164.96 L 81.35 162.48 L 80.54 160.01 L 79.79 157.55 L 79.11 155.11 L 78.49 152.69 L 77.93 150.28 L 77.44 147.90 L 77.02 145.54 L 76.66 143.20 L 76.36 140.89 L 76.13 138.60 L 75.97 136.34 L 75.87 134.11 L 75.83 131.92 L 75.87 129.75 L 75.97 127.62 L 76.13 125.53 L 76.36 123.47 L 76.66 121.46 L 77.02 119.48 L 77.44 117.54 L 77.93 115.65 L 78.49 113.80 L 79.11 112.00 L 79.79 110.24 L 80.54 108.53 L 81.35 106.87 L 82.22 105.26 L 83.15 103.71 L 84.15 102.20 L 85.20 100.75 L 86.32 99.35 L 87.49 98.00 L 88.72 96.72 L 90.00 95.49 L 91.35 94.32 L 92.75 93.20 L 94.20 92.15 L 95.71 91.15 L 97.26 90.22 L 98.87 89.35 L 100.53 88.54 L 102.24 87.79 L 104.00 87.11 L 105.80 86.49 L 107.65 85.93 L 109.54 85.44 L 111.48 85.02 L 113.46 84.66 L 115.47 84.36 L 117.53 84.13 L 119.62 83.97 L 121.75 83.87 L 123.92 83.83 L 126.11 83.87 L 128.34 83.97 L 130.60 84.13 L 132.89 84.36 L 135.20 84.66 L 137.54 85.02 L 139.90 85.44 L 142.28 85.93 L 144.69 86.49 L 147.11 87.11 L 149.55 87.79 L 152.01 88.54 L 154.48 89.35 L 156.96 90.22 L 159.45 91.15 L 161.95 92.15 L 164.45 93.20 L 166.97 94.32 L 169.48 95.49 L 172.00 96.72 L 174.52 98.00 L 177.03 99.35 L 179.55 100.75 L 182.05 102.20 L 184.55 103.71 L 187.04 105.26 L 189.52 106.87 L 191.99 108.53 L 194.45 110.24 L 196.89 112.00 L 199.31 113.80 L 201.72 115.65 L 204.10 117.54 L 206.46 119.48 L 208.80 121.46 L 211.11 123.47 L 213.40 125.53 L 215.66 127.62 L 217.89 129.75 L 220.08 131.92" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="172.00" cy="180.00" r="3" fill="#e2e8f0"/>
+  <text x="164.0" y="185.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">0</text>
+  <path d="M 220.08 131.92 L 254.17 97.83" fill="none" stroke="#f472b6" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M 263.36 88.64 L 258.03 101.69 L 250.31 93.97 Z" fill="#f472b6"/>
+  <path d="M 220.08 131.92 L 228.14 123.86" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 234.51 117.49 L 230.82 126.53 L 225.47 121.18 Z" fill="#fbbf24"/>
+  <circle cx="220.08" cy="131.92" r="4.5" fill="#e2e8f0"/>
+  <path d="M 255.28 263.28 L 271.08 279.08" fill="none" stroke="#f472b6" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M 280.27 288.27 L 267.21 282.94 L 274.94 275.21 Z" fill="#f472b6"/>
+  <path d="M 255.28 263.28 L 273.90 281.90" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 280.27 288.27 L 271.23 284.58 L 276.58 279.23 Z" fill="#fbbf24"/>
+  <circle cx="255.28" cy="263.28" r="4.5" fill="#e2e8f0"/>
+  <path d="M 80.54 160.01 L 44.06 171.53" fill="none" stroke="#f472b6" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M 31.66 175.45 L 42.41 166.32 L 45.70 176.74 Z" fill="#f472b6"/>
+  <path d="M 80.54 160.01 L 61.89 155.93" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 53.10 154.01 L 62.70 152.24 L 61.09 159.62 Z" fill="#fbbf24"/>
+  <circle cx="80.54" cy="160.01" r="4.5" fill="#e2e8f0"/>
+  <path d="M 172.00 180.00 L 216.72 135.28" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <path d="M 172.00 180.00 L 251.56 259.56" fill="none" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 4"/>
+  <text x="186.4" y="151.4" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13" text-anchor="end">1</text>
+  <text x="200.6" y="199.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">√3</text>
+  <path d="M 319.00 72.00 L 333.00 72.00" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <text x="342.0" y="76.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="13">2x<tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"> + 2xy + 2y</tspan><tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"> = 3</tspan></text>
+  <path d="M 319.00 104.00 L 333.00 104.00" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="342.0" y="108.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="13">кругови око 0</text>
+  <path d="M 318.00 136.00 L 326.00 136.00" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M 335.00 136.00 L 326.00 139.78 L 326.00 132.22 Z" fill="#fbbf24"/>
+  <text x="342.0" y="140.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="13">∇f,  f = x<tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"> + y</tspan><tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"></tspan></text>
+  <path d="M 318.00 163.00 L 323.00 163.00" fill="none" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 335.00 163.00 L 323.00 168.04 L 323.00 157.96 Z" fill="#f472b6"/>
+  <text x="342.0" y="167.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="13">∇F,  F = 2x<tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"> + 2xy + 2y</tspan><tspan dy="-5.5" font-size="9.4">2</tspan><tspan dy="5.5"></tspan></text>
+  <text x="319.0" y="205.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">растојање 1:</text>
+  <text x="418.0" y="205.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">∇f = ⅓ ∇F</text>
+  <text x="319.0" y="229.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">растојање √3:</text>
+  <text x="418.0" y="229.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">∇f = ∇F</text>
+  <text x="319.0" y="253.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">друге тачке:</text>
+  <text x="418.0" y="253.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="13">∇f ≠ λ ∇F</text>
+</svg>
+</div>
+
+На крајњим растојањима круг додирује елипсу, а два градијента леже на једној правој. У свакој другој тачки елипсе, као што је она на левој страни слике, круг сече елипсу, а градијенти имају различите правце.
+
+Сопствене вредности се овде не јављају случајно. Нека је $A$ симетрична матрица и потражимо највећу вредност израза $\langle x, Ax\rangle$ на јединичној сфери $\langle x, x\rangle = 1$. Она постоји, јер је сфера затворена и ограничена. Два градијента су $2Ax$ и $2x$, па је на месту највеће вредности (`IntroImplicit.symmetric_eigenvector`)
+
+$$Ax = \lambda x, \qquad \lambda = \langle x, Ax\rangle = \max_{\lVert v\rVert = 1}\langle v, Av\rangle$$
+
+**Множилац је сопствена вредност.** Зато свака симетрична матрица има реалан сопствени вектор, а за доказ нису потребни ни карактеристични полином ни комплексни бројеви. У [лекцији](eigenvalues_quadratic_forms_conics.html), §2.В, највећа вредност је следила из спектралне теореме ([ослонац](normal_forms_jordan_schur.html#rp-spectral-theorem)). Овде је она први корак ка доказу те теореме.
+
+### В. Највећи производ
+
+Нека бројеви $x_1, \dots, x_n \ge 0$ имају збир $s > 0$. Колики највише може да буде њихов производ? Скуп таквих тачака је затворен и ограничен, па највећи производ постоји. Он је позитиван, па су у тој тачки сви $x_i$ позитивни, а у њеној близини једини услов је онај о збиру. Извод производа по $x_i$ је производ осталих $n - 1$ бројева, а извод збира је $1$. Зато су по Лагранжевој теореми сви ти производи од по $n - 1$ бројева једнаки $\lambda$, па су и сви $x_i$ једнаки (`IntroImplicit.product_candidates`). Добијамо (`IntroImplicit.largest_product`)
+
+$$x_1x_2\cdots x_n \ \le\ \Big(\frac sn\Big)^n, \qquad \lambda = \Big(\frac sn\Big)^{n-1}$$
+
+са једнакошћу само за једнаке бројеве. То је други доказ неједнакости средина. Први, изравнавањем, налази се у [лекцији](real_numbers_limits_continuity.html), §3.Б.
+
+### Г. Шта каже множилац
+
+Нека се сада услов мало промени. Нека је $x(c)$ тачка екстремума за услов $F = c$, са множиоцем $\lambda$, и нека $x(c)$ диференцијабилно зависи од $c$. Тада је (`IntroImplicit.multiplier_rate_one`)
+
+$$\frac{d}{dc}f(x(c)) = \lambda$$
+
+*Доказ.* По правилу за извод сложене функције лева страна је $\langle\nabla f, x'(c)\rangle = \lambda\,\langle\nabla F, x'(c)\rangle = \lambda\,\frac{d}{dc}F(x(c))$, а $F(x(c)) = c$. ∎ За више услова $\lambda_i$ је парцијални извод по $c_i$ (`IntroImplicit.multiplier_rate`).
+
+> 💡 **Интуиција**: множилац је цена услова. Он каже колико вреди још једна јединица броја $c$.
+
+> 💡 **Решен пример**: две суседне странице правоугаоника имају збир $s = 10$. По §4.В његова површина је највише $25$, са $\lambda = \frac s2 = 5$. Зато још једна јединица збира $s$ вреди око $5$ јединица површине. **Провера**: за $s = 11$ највећа површина је $5.5^2 = 30.25$ (`IntroImplicit.rectangle`).
+
+### Д. Гибсове тежине
+
+Атом у топлом гасу има нивое са енергијама $E_1, \dots, E_n$, које нису све једнаке. На нивоу $i$ налази се са вероватноћом $p_i \ge 0$; то је **тежина** тог нивоа, а збир тежина је $1$. Позната је само средња енергија $U = \sum p_iE_i$. Које тежине имају највећу **ентропију**?
+
+$$S(p) = -\sum_ip_i\ln p_i \qquad (0\ln0 = 0)$$
+
+Услова има два, па има и два множиоца, $\alpha$ и $\beta$. Ако су све тежине позитивне, $p_i > 0$, Лагранжеве једначине су $-\ln p_i - 1 = \alpha + \beta E_i$. Зато је $p_i$ производ броја $e^{-\beta E_i}$ и неке константе, а константу одређује то што је збир $1$ (`IntroImplicit.gibbs_from_lagrange`):
+
+$$p_i = \frac{e^{-\beta E_i}}{Z}, \qquad Z = \sum_je^{-\beta E_j}$$
+
+То су **Гибсове (Gibbs) тежине**. Њихова ентропија је $S = \beta U + \ln Z$ (`IntroImplicit.gibbs_entropy`). По неједнакости $\ln x \le x - 1$ она је већа од ентропије свих других тежина са истом средњом енергијом, па и оних међу којима има нула (`IntroImplicit.gibbs_largest`). Док $\beta$ иде од $-\infty$ до $\infty$, средња енергија опада од највеће енергије до најмање, брзином $\frac{dU}{d\beta} = -\sum p_i(E_i - U)^2$ (`IntroImplicit.inverse_temperature`, `IntroImplicit.mean_decreases`). Зато свако $U$ строго између те две енергије припада тачно једном $\beta$ (`IntroImplicit.mean_fixes_beta`).
+
+> 📌 **Индекс параметара**: $E_i$ је енергија нивоа $i$, а $p_i$ његова тежина; $U$ је средња енергија; $Z$ чини да збир тежина буде $1$; $\beta$ је множилац средње енергије. По §4.Г он је брзина промене, $\frac{dS}{dU} = \beta$ (`IntroImplicit.entropy_rate`). У физици је $\beta = \frac{1}{kT}$, где је $T$ температура, а $k$ Болцманова (Boltzmann) константа.
+
+> 💡 **Решен пример**: нека су енергије $0, 1, 2$, а средња енергија $\frac47$. Тежине $\frac47, \frac27, \frac17$ имају ту средњу енергију, а свака је половина претходне. Зато су то Гибсове тежине са $\beta = \ln2 \approx 0.6931$ и $Z = \frac74$, а ентропија им је $0.9557$ (`IntroImplicit.three_levels`). **Провера**: све тежине са том средњом енергијом чине дуж. На њеним крајевима $\big(\frac37, \frac47, 0\big)$ и $\big(\frac57, 0, \frac27\big)$ ентропија је само $0.6829$ и $0.5983$ (`IntroImplicit.level_segment`).
+
+---
+
+## 🧭 5. Где књига ово користи
+
+| Из ове лекције | Где је књига користи |
+| :--- | :--- |
+| инверзна функција, близу и далеко (§1) | [§](ehg_exponential_map_curvatures.html), §1: геодезијске линије из једне тачке дају координате у њеној близини, а на сфери се све поново сретну (§3.Б тамо); [§](logarithm_inverse_exponential.html), §2.В: листови логаритма |
+| имплицитна функција, просте сопствене вредности (§2.В) | [§](qm_atoms_perturbation.html), §2.Г: енергетски ниво као функција мале пертурбације |
+| где услов не важи (§2.Б) | [§](energy_landscapes_morse.html), §4.А: две опне од сапунице између два прстена спајају се и нестају |
+| регуларни скупови нивоа (§3.А) | [§](manifolds_differential_forms.html), §1.Г: две праве које се секу и конус са врхом нису многострукости; [§](energy_landscapes_morse.html), §2.Г: део пејзажа под водом мења топологију само у критичним вредностима |
+| тангентни простор (§3.Б) | [§](manifolds_differential_forms.html), §2.А: брзине кривих; [§](dg_surfaces_curvature.html), §3.Б: јединична нормала површи |
+| детерминанта један, траг нула (§3.В) | [§](poincare_curves.html), §4.А, и [ослонац](poincare_curves.html#rp-determinant-one-motion): кретања хиперболичке равни; [§](linear_systems_matrix_exponential.html), §3.А: једна формула за сва три тока |
+| кососиметричне матрице (§3.В) | [§](thurston_geometries.html), §1.Б: Лијева (Lie) алгебра групе; [§](lagrangian_mechanics_inertia.html), §4.А: енергија тела које се окреће |
+| Лагранжеви множиоци (§4.А) | [§](dg_curves_elastica.html), §2.Г: напетост еластичне жице; [§](dg_plane_curves.html), §2.Д: Дидонин (Dido) проблем; [§](dg_variations_willmore.html), §3.Г: притисак у мехуру |
+| сопствене вредности као множиоци (§4.Б) | [§](normal_modes_small_oscillations.html), §2.А: Рејлијев (Rayleigh) количник; [§](qm_math_toolbox.html), §4.Д: најнижа енергија квантног система |
+| множилац као брзина промене, Гибсове тежине (§4.Г, §4.Д) | [§](qm_mean_field_fock.html), §1.Ђ: хемијски потенцијал; [§](qm_statistics_open_systems.html), §2.Б: Гибсово стање |
+
+## ✅ 6. Шта Lean проверава
+
+Датотека [`IntroImplicit.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/IntroImplicit.lean) доказује теореме, примере, контрапримере и решења задатака, под претпоставкама из текста. Три њена тврђења:
+
+```lean
+theorem inverse_function [FiniteDimensional ℝ E] {k : ℕ∞ω} (hk : k ≠ 0)
+    {f : E → E} {D : Set E} (hD : IsOpen D) (hf : ContDiffOn ℝ k f D) {a : E}
+    (ha : a ∈ D) (hdet : (fderiv ℝ f a).det ≠ 0) :
+    ∃ U V : Set E, IsOpen U ∧ IsOpen V ∧ a ∈ U ∧ f a ∈ V ∧ U ⊆ D ∧
+      BijOn f U V ∧ ∃ g : E → E, (∀ x ∈ U, g (f x) = x) ∧
+        ContDiffOn ℝ k g V ∧ ∀ x ∈ U, (fderiv ℝ f x).det ≠ 0 ∧
+          HasFDerivAt g (fderiv ℝ f x).inverse (f x)
+
+theorem tangent_is_kernel [CompleteSpace E] {f : E → F} {p : E}
+    (hf : ContDiffAt ℝ 1 f p) (hp : Function.Surjective (fderiv ℝ f p)) :
+    velocities {x | f x = f p} p = {v | fderiv ℝ f p v = 0}
+
+theorem lagrange {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    [CompleteSpace H] {m : ℕ} {F : Fin m → H → ℝ} {f : H → ℝ} {p : H}
+    (hF : ∀ i, ContDiffAt ℝ 1 (F i) p)
+    (hind : LinearIndependent ℝ fun i => ∇ (F i) p)
+    (hf : DifferentiableAt ℝ f p)
+    (hext : IsLocalExtrOn f {x | ∀ i, F i x = F i p} p) :
+    ∃! l : Fin m → ℝ, ∇ f p = ∑ i, l i • ∇ (F i) p
+```
+
+Овде су `E`, `F` и `H` нормирани простори, `F` има коначну димензију, а `H` има скаларни производ. `fderiv ℝ f p` је диференцијал $Df(p)$, а `HasFDerivAt g L y` каже да је линеарно пресликавање `L` диференцијал пресликавања `g` у тачки `y`. `ContDiffOn ℝ k f D` значи да је `f` класе $C^k$ на `D`, а `BijOn f U V` да `f` пресликава `U` бијективно на `V`. У другом тврђењу је `velocities M p` наша ознака за скуп брзина које у тачки `p` имају криве које остају у `M`. У трећем `IsLocalExtrOn` каже да `f` у тачки `p` има највећу или најмању вредност међу блиским тачкама са истим вредностима свих `F i`, а `∃!` значи „постоји тачно један“.
+
+Lean не проверава:
+
+* слике, историју и речи о сили, цени и топлоти;
+* физику: $\beta = \frac{1}{kT}$, Кеплерову (Kepler) једначину као закон кретања планете, податке о комети и то да светлост иде најкраћим путем;
+* два доказа онако како су овде испричани: за класу $C^k$ инверзне функције и за имплицитну функцију Lean узима теореме из Mathlib-а. Контракција из §1.Б је проверена.
+
+## 📊 7. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Инверзна функција | $Dg(f(x)) = Df(x)^{-1}$ | за $\det Df(a) \neq 0$, близу $a$ |
+| Контракција | $T(x) = x + A^{-1}(y - f(x))$ | непокретна тачка је решење једначине $f(x) = y$ |
+| Њутнов метод | $\lVert x_{j+1} - p\rVert \le C\,\lVert x_j - p\rVert^2$ | број тачних цифара се удвостручује |
+| Имплицитна функција | $g' = -F_x/F_y$ | где је $F_y \neq 0$ |
+| Више једначина | $Dg = -G_y^{-1}G_x$ | $m$ једначина одређује $m$ непознатих |
+| Регуларна тачка | $DF(p)$ је сурјективно | скуп нивоа је график близу $p$ |
+| Тангентни простор | $T_pM = \ker DF(p)$ | димензија $n - m$ |
+| Детерминанта један | $\operatorname{tr}(A^{-1}H) = 0$ | брзине које чувају запремину |
+| Ротације | $H^{\mathsf T} = -H$ | у простору $Hx = \omega \times x$ |
+| Лагранжеви множиоци | $\nabla f = \sum\lambda_i\nabla F_i$ | скупови нивоа се додирују |
+| Симетрична матрица | $Ax = \lambda x$ | множилац је сопствена вредност |
+| Највећи производ | $x_1\cdots x_n \le (s/n)^n$ | најбољи су једнаки делови |
+| Множилац | $\frac{d}{dc}f(x(c)) = \lambda$ | цена услова |
+| Гибсове тежине | $p_i = e^{-\beta E_i}/Z$ | највећа ентропија при датој средњој енергији |
+
+## 🧪 8. Проверите разумевање
+
+* Кеплерова једначина $E - e\sin E = M$ повезује положај планете на њеној елипси, задат углом $E$, са временом: $M$ расте равномерно. Број $e$ је ексцентрицитет, $0 \le e < 1$. Формулу за $E$ немамо. Зашто је $E$ ипак глатка функција од $M$ и где расте најбрже? — *Извод леве стране по $E$ је $1 - e\cos E > 0$. Зато лева страна расте и сваку вредност узима тачно једном, а по §2.А је $\frac{dE}{dM} = \frac{1}{1 - e\cos E}$. То је највеће за $E = 0$, у тачки најближој Сунцу. Тамо $E$ расте $\frac{1}{1 - e}$ пута брже од $M$, а за Халејеву (Halley) комету, са $e = 0.968$, око $31$ пут* (`IntroImplicit.ex_kepler`).
+* Дати су збир $s = x + y$ и производ $p = xy$. У близини којих парова су $x$ и $y$ глатке функције од $s$ и $p$? Шта се догоди са коренима полинома $t^2 - 2t + 1$ када слободни члан $1$ постане $1 - 10^{-6}$? — *Јакобијева матрица има врсте $(1, 1)$ и $(y, x)$ и детерминанту $x - y$. Дакле, у близини сваког пара у коме је $x \neq y$, и тамо је $\frac{\partial x}{\partial p} = -\frac{1}{x - y}$. У близини пара једнаких бројева пресликавање није инјективно, јер замена бројева $x$ и $y$ не мења ни $s$ ни $p$. Нови корени су $1 \pm 10^{-3}$: померили су се хиљаду пута више него тај коефицијент. Зато §2.В тражи да корен буде прост* (`IntroImplicit.ex_roots`).
+* Нађите Лагранжеве кандидате за $x + y$ на хиперболи $xy = 1$. Који од њих даје највећу вредност? — *Ниједан. Кандидати су $(1, 1)$ са вредношћу $2$ и $(-1, -1)$ са вредношћу $-2$. Али $2$ је најмања вредност на грани $x > 0$, а $-2$ је највећа на грани $x < 0$: минимум је већи од максимума. Хипербола није ограничена, и на целој њој $x + y$ нема ни највећу ни најмању вредност* (`IntroImplicit.ex_hyperbola`).
+* Светлост најкраћим путем иде од $(0, 1)$ до огледала $y = 0$, па од њега до $(3, 2)$. Где погађа огледало? — *Градијент дужине је збир два јединична вектора дуж два дела пута. По Лагранжевој теореми он је нормалан на огледало, па су два угла једнака: $\frac{x}{\sqrt{x^2 + 1}} = \frac{3 - x}{\sqrt{(3 - x)^2 + 4}}$, одакле је $x = 1$. Дужина је $3\sqrt2$, колико износи растојање од $(0, 1)$ до слике у огледалу, $(3, -2)$* (`IntroImplicit.ex_light`).
+* Два нивоа имају енергије $0$ и $1$, а средња енергија је $\frac45$. Нађите тежине и $\beta$. — *Услови остављају само тежине $\frac15$ и $\frac45$, па је $e^{-\beta} = 4$ и $\beta = -\ln4 \approx -1.386$. Множилац је негативан: више енергије значи мању ентропију. У општем случају средња енергија је $\frac{1}{e^\beta + 1}$, што је Ферми–Диракова (Fermi–Dirac) функција из [лекције](qm_statistics_open_systems.html), §3.Г, а изнад $\frac12$ је тачно када је $\beta < 0$* (`IntroImplicit.ex_two_levels`).
+* Матрице за које је $A^{\mathsf T}\eta A = \eta$, где је $\eta = \operatorname{diag}(1, -1)$, чувају форму $x^2 - t^2$. Које су брзине могуће у тачки $I$? — *Диференцирајмо у тачки $I$: $H^{\mathsf T}\eta + \eta H = 0$, па је $H = \begin{pmatrix} 0 & b \\ b & 0 \end{pmatrix}$. То је један број, као код ротација равни, али матрица $H$ је симетрична, а не кососиметрична. Матрице са врстама $(\cosh t, \sinh t)$ и $(\sinh t, \cosh t)$ полазе из јединичне матрице брзином за коју је $b = 1$. То су бустови из [лекције](lorentzian_geometry.html), §3* (`IntroImplicit.ex_boosts`).
+
+> 🔷 **У Lean-у**: Mathlib има теорему о инверзној функцији ([`ContDiffAt.toOpenPartialHomeomorph`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/InverseFunctionTheorem/ContDiff.html#ContDiffAt.toOpenPartialHomeomorph)), теорему о имплицитној функцији ([`ContDiffAt.implicitFunction`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/ImplicitContDiff.html#ContDiffAt.implicitFunction)) и Лагранжеве множиоце ([`IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/LagrangeMultipliers.html#IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt)). Још није у Mathlib-у: да је регуларан скуп нивоа многострукост чији је тангентни простор језгро диференцијала, Њутнов метод за глатка пресликавања и множиоци за услове који су неједнакости. Датотека ове лекције доказује прво тврђење, помоћу графика и брзина, и друго. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Многострукости и диференцијалне форме](manifolds_differential_forms.html) (скупови који у близини сваке тачке изгледају као $\mathbb{R}^n$) · [Криве и Ојлерова еластика](dg_curves_elastica.html) (множилац за услов о целој кривој) · [Опне од сапунице и Вилморове површи](dg_variations_willmore.html) (притисак као множилац) · [Поенкареови модели: четири карте](poincare_curves.html) (група детерминанте један на делу) · [Мала колебања и нормални модови](normal_modes_small_oscillations.html) (сопствене вредности као екстремне вредности) · [Квантна статистика и отворени системи](qm_statistics_open_systems.html) (Гибсове тежине за операторе) · [Атоми, молекули и Фешбах–Шур](qm_atoms_perturbation.html) (ниво који зависи од мале пертурбације)
+
+> 📚 **Извори**: Adnađević, Kadelburg, *Matematička analiza II*, Matematički fakultet, Beograd 2008 · MacTutor History of Mathematics, *Folium of Descartes* · JPL, *Small-Body Database* (орбита Халејеве комете)
+</script>
+
+</body>
+</html>

@@ -100,6 +100,9 @@
         { file: 'differential_chain_rule_jacobian.html', chapter: 'analysis-two', emoji: '⛷️', hue: 225,
           en: 'The Differential, the Chain Rule and the Jacobian', sr: 'Диференцијал, извод сложене функције и јакобијан',
           keys: { en: 'partial derivative · differential · Jacobian matrix · Jacobian · chain rule · polar coordinates · gradient · level lines · mixed partial derivatives · Hessian · minimum, maximum, saddle · divergence · Laplacian · volume along a flow', sr: 'парцијални извод · диференцијал · Јакобијева матрица · јакобијан · извод сложене функције · поларне координате · градијент · нивоске линије · мешовити парцијални изводи · хесијан · минимум, максимум, седло · дивергенција · лапласијан · запремина дуж тока' } },
+        { file: 'implicit_function_lagrange_multipliers.html', chapter: 'analysis-two', emoji: '🎚️', hue: 45,
+          en: 'Implicit Functions and Lagrange\'s Multipliers', sr: 'Имплицитне функције и Лагранжеви множиоци',
+          keys: { en: 'implicit function · inverse function theorem · Newton\'s method · folium of Descartes · level set · regular point · tangent space · determinant one and trace zero · skew matrices · Lagrange multipliers · extrema under conditions · largest product · Gibbs weights · maximum entropy', sr: 'имплицитна функција · теорема о инверзној функцији · Њутнов метод · Декартов лист · скуп нивоа · регуларна тачка · тангентни простор · детерминанта један и траг нула · кососиметричне матрице · Лагранжеви множиоци · условни екстремуми · највећи производ · Гибсове тежине · највећа ентропија' } },
         // foundations
         { file: 'ehg_map.html', chapter: 'foundations', emoji: '🏛️', hue: 215,
           en: 'Map of the Foundations (Lučić)', sr: 'Мапа заснивања (Лучић)',
