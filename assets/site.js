@@ -106,6 +106,9 @@
         { file: 'multiple_integrals_change_of_variables.html', chapter: 'analysis-two', emoji: '🥧', hue: 80,
           en: 'Multiple Integrals and Change of Variables', sr: 'Вишеструки интеграли и смена променљивих',
           keys: { en: 'double integral · Fubini\'s theorem · order of integration · change of variables · Jacobian · polar coordinates · cylindrical coordinates · spherical coordinates · volume under a flow · Liouville\'s theorem · Beta and Gamma · centre of mass · moment of inertia · Newton\'s shell theorem', sr: 'двоструки интеграл · Фубинијева теорема · редослед интеграције · смена променљивих · јакобијан · поларне координате · цилиндричне координате · сферне координате · запремина дуж тока · Лиувилова теорема · бета-функција и гама-функција · центар масе · момент инерције · Њутнова теорема за љуску' } },
+        { file: 'line_surface_integrals_green_stokes.html', chapter: 'analysis-two', emoji: '🌬️', hue: 190,
+          en: 'Line and Surface Integrals: Green, Gauss, Stokes', sr: 'Криволинијски и површински интеграли: Грин, Гаус, Стокс',
+          keys: { en: 'line integral · work · circulation · potential · curl · Green\'s formula · area of a polygon · element of area · surface integral · flux · Gauss–Ostrogradsky · divergence theorem · Stokes\'s formula · solid angle · Laplacian in polar coordinates · Schwarz\'s lantern', sr: 'криволинијски интеграл · рад · циркулација · потенцијал · ротор · Гринова формула · површина многоугла · елемент површине · површински интеграл · флукс · Гаус–Остроградски · теорема о дивергенцији · Стоксова формула · просторни угао · лапласијан у поларним координатама · Шварцов фењер' } },
         // foundations
         { file: 'ehg_map.html', chapter: 'foundations', emoji: '🏛️', hue: 215,
           en: 'Map of the Foundations (Lučić)', sr: 'Мапа заснивања (Лучић)',

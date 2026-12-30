@@ -130,6 +130,20 @@ WATCH = [
     ("Riemann's rearrangement theorem, a continuous function without a derivative (Takagi), Dirichlet's integral", [],
      r'(Riemann\w*Rearrangement|Conditional\w*Rearrangement|Takagi|NowhereDifferentiable|DirichletIntegral|SincIntegral)',
      r"riemann's rearrangement|takagi's function|dirichlet's integral"),
+    ('Metric spaces and differential equations: a solution on a whole interval under one Lipschitz constant, constants between two norms, '
+     'a segment is not a square, a curve that fills a square', [],
+     r'(PicardLindelof/Global|GlobalSolution|NormEquivalen|SpaceFilling|HilbertCurve|PeanoCurve|InvarianceOfD)',
+     r'solution on a whole interval|constants between two norms|segment is not a square|segment onto the square'),
+    ('Calculus of several variables: the Hessian test, regular level sets with their tangent spaces, Newton\'s method for smooth maps, '
+     'multipliers for inequalities (Karush, Kuhn, Tucker)', [],
+     r'(HessianTest|SecondDerivativeTest|Hessian|RegularLevelSet|RegularValue|NewtonMethod|NewtonRaphson|Kantorovich|KarushKuhnTucker|KKT)',
+     r"hessian matrix|regular level set|newton's method for smooth|conditions that are inequalities"),
+    ("Integrals of several variables: cylindrical and spherical coordinates, volume along a flow, Newton's shell theorem", [],
+     r'(SphericalCoord|CylindricalCoord|SphericalPolar|ShellTheorem|LiouvilleTheorem/Flow|FlowVolume)',
+     r"cylindrical and spherical|volume (under|along) a flow|newton's theorem"),
+    ('Vector analysis: the curl, surface integrals, the formulas of Green, Gauss and Stokes with a curved rim, the Laplacian in polar coordinates', [],
+     r'(VectorCalculus|/Curl|SurfaceIntegral|GreenTheorem|GreensTheorem|StokesTheorem|PolarLaplacian)',
+     r'the curl|integrals over surfaces|formulas of green|laplacian in polar'),
 ]
 
 
