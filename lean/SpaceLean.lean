@@ -60,3 +60,4 @@ import SpaceLean.IntroGroups
 import SpaceLean.IntroVectors
 import SpaceLean.IntroMatrices
 import SpaceLean.IntroAffine
+import SpaceLean.IntroConics

@@ -72,6 +72,9 @@
         { file: 'affine_maps_mirrors_shears.html', chapter: 'algebra', emoji: '🦋', hue: 325,
           en: 'Affine Maps: Mirrors, Rotations, Shears', sr: 'Афина пресликавања: огледала, ротације, смицања',
           keys: { en: 'affine map · mirror and reflection · rotation · shear · squeeze · translation · homogeneous coordinates · fixed point · three types by the trace · orbit · glide reflection · three mirrors · Galileo\'s transformation · Lorentz boost', sr: 'афино пресликавање · огледало и рефлексија · ротација · смицање · стискање · транслација · хомогене координате · непокретна тачка · три типа по трагу · орбита · клизајућа рефлексија · три огледала · Галилејева трансформација · Лоренцов буст' } },
+        { file: 'eigenvalues_quadratic_forms_conics.html', chapter: 'algebra', emoji: '☄️', hue: 15,
+          en: 'Eigenvalues, Quadratic Forms and Conics', sr: 'Сопствене вредности, квадратне форме и конике',
+          keys: { en: 'eigenvalue and eigenvector · characteristic polynomial · diagonal form · symmetric matrix · quadratic form · principal axes · law of inertia, signature · positive definite · ellipse, hyperbola, parabola · focus, directrix, eccentricity · orbit, perihelion · quadric, hyperboloid, paraboloid · saddle, ruled surface · Gaussian curvature', sr: 'сопствена вредност и сопствени вектор · карактеристични полином · дијагонални облик · симетрична матрица · квадратна форма · главне осе · закон инерције, сигнатура · позитивно дефинитна форма · елипса, хипербола, парабола · жижа, директриса, ексцентрицитет · орбита, перихел · квадрика, хиперболоид, параболоид · седло, праволинијска површ · Гаусова кривина' } },
         // foundations
         { file: 'ehg_map.html', chapter: 'foundations', emoji: '🏛️', hue: 215,
           en: 'Map of the Foundations (Lučić)', sr: 'Мапа заснивања (Лучић)',
