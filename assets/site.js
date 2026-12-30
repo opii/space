@@ -69,6 +69,9 @@
         { file: 'matrices_linear_maps_determinant.html', chapter: 'algebra', emoji: '📦', hue: 30,
           en: 'Matrices, Linear Maps and the Determinant', sr: 'Матрице, линеарна пресликавања и детерминанта',
           keys: { en: 'vector space · basis and dimension · linear map · matrix · kernel and image · rank and nullity · change of basis · trace and divergence · Gaussian elimination · linear equations · determinant · Cramer\'s rule · factor of volume · covector and dual basis', sr: 'векторски простор · база и димензија · линеарно пресликавање · матрица · језгро и слика · ранг и дефект · промена базе · траг и дивергенција · Гаусова елиминација · линеарне једначине · детерминанта · Крамерово правило · фактор запремине · ковектор и дуална база' } },
+        { file: 'affine_maps_mirrors_shears.html', chapter: 'algebra', emoji: '🦋', hue: 325,
+          en: 'Affine Maps: Mirrors, Rotations, Shears', sr: 'Афина пресликавања: огледала, ротације, смицања',
+          keys: { en: 'affine map · mirror and reflection · rotation · shear · squeeze · translation · homogeneous coordinates · fixed point · three types by the trace · orbit · glide reflection · three mirrors · Galileo\'s transformation · Lorentz boost', sr: 'афино пресликавање · огледало и рефлексија · ротација · смицање · стискање · транслација · хомогене координате · непокретна тачка · три типа по трагу · орбита · клизајућа рефлексија · три огледала · Галилејева трансформација · Лоренцов буст' } },
         // foundations
         { file: 'ehg_map.html', chapter: 'foundations', emoji: '🏛️', hue: 215,
           en: 'Map of the Foundations (Lučić)', sr: 'Мапа заснивања (Лучић)',

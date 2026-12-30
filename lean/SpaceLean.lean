@@ -59,3 +59,4 @@ import SpaceLean.QMExamplesLight
 import SpaceLean.IntroGroups
 import SpaceLean.IntroVectors
 import SpaceLean.IntroMatrices
+import SpaceLean.IntroAffine
