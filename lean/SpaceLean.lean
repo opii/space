@@ -75,3 +75,4 @@ import SpaceLean.IntroImplicit
 import SpaceLean.IntroMultiple
 import SpaceLean.HilbertCurve
 import SpaceLean.IntroStokes
+import SpaceLean.Mirrors

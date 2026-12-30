@@ -28,6 +28,7 @@ import SpaceLean.Transforms
 import SpaceLean.NormalModes
 import SpaceLean.Fourier
 import SpaceLean.IntroAffine
+import SpaceLean.Mirrors
 
 /-!
 # Reference Points: the statements of the spine on which the physics hangs (lesson `bridges_map`, the Bridge)
@@ -43,13 +44,13 @@ in one place. A companion is named `RP_<key>_<what>`.
 What a theorem here covers is said in its comment and, in the same words, in the box on the
 page. *Lean* means that the statement itself is proved. *Lean, formula* means that Lean checks
 the computation in a model, while the geometric theorem behind it is cited from a book, because
-Mathlib has no absolute plane, no curvature of a metric and no parallel transport yet. (For metrics
-on a piece of the plane both are in `SurfaceMetric.lean`.)
+Mathlib has no curvature of a metric and no parallel transport yet. (For metrics on a piece of the
+plane both are in `SurfaceMetric.lean`.)
 
 | Reference Point | Lesson | Status | Theorem |
 | :--- | :--- | :--- | :--- |
 | `mirror-observable` · A mirror is an observable with two values | `ehg_congruence_pencils_bundles` | Lean | `RP_mirror_observable` |
-| `two-mirrors` · Two mirrors make a motion | `ehg_congruence_pencils_bundles` | Lean, formula | `RP_two_mirrors` |
+| `two-mirrors` · Two mirrors make a motion | `ehg_congruence_pencils_bundles` | Lean | `RP_two_mirrors` |
 | `triangle-defect` · The defect of a triangle is its area and its angle of rotation | `ehg_hyperbolic_horosphere` | Lean, formula | `RP_triangle_defect` |
 | `epicycle-curvature` · An epicycle is a curve of constant curvature | `ehg_epicycles_epispheres` | Lean, formula | `RP_epicycle_curvature` |
 | `three-epispheres` · The three epispheres carry the three geometries of constant curvature | `ehg_epicycles_epispheres` | Lean, formula | `RP_three_epispheres` |
@@ -134,12 +135,107 @@ end Mirror
 
 /-! ## `two-mirrors` · Two mirrors make a motion -/
 
-/-- **Reference Point `two-mirrors`** (Lean, formula). Two mirrors in three models: in the Euclidean plane
-the mirrors at the angles `α`, `β` give the rotation by `2(β - α)`; two point mirrors at `a`, `b`
-give the translation by `2(b - a)`; in the hyperbolic plane (the hyperboloid model) two line
-mirrors with a common perpendicular, at the distance `d`, give the boost of rapidity `2d`. The
-synthetic theorem for an absolute plane is Lučić, §15–§16. -/
-theorem RP_two_mirrors {G : Type*} [AddCommGroup G] :
+/-- **Reference Point `two-mirrors`** (Lean). `X` is an absolute plane: Euclid's plane, the
+hyperbolic plane, or one of them with another unit of length. A mirror is told by distances alone:
+an isometry that is not the identity and keeps two different points. (1) Every isometry is a
+product of two mirrors or of three, and never both: the products of two are the direct isometries.
+(2) If the lines `a`, `b` are perpendicular to the line `s` at `A` and `B`, the product carries `A`
+to `C = S_b A`, `B` is the midpoint of `A C`, and `s` slides along itself by `2 A B`. (3) For lines
+of one pencil, `S_b S_a = S_c S_d` exactly when the reflection in a line of the same pencil carries
+`a` to `c` and `b` to `d`. -/
+theorem RP_two_mirrors {X : Type*} [MetricSpace X] [Mirrors.AbsolutePlane X] :
+    (∀ f : X → X, Isometry f →
+      ((∃ a b, Mirrors.IsMirror a ∧ Mirrors.IsMirror b ∧ f = b ∘ a) ↔
+        ¬ ∃ a b c, Mirrors.IsMirror a ∧ Mirrors.IsMirror b ∧ Mirrors.IsMirror c ∧
+          f = c ∘ b ∘ a)) ∧
+    (∀ a b s : X → X, Mirrors.IsMirror a → Mirrors.IsMirror b → Mirrors.IsMirror s →
+      Mirrors.Perp a s → Mirrors.Perp b s →
+      ∀ A B : X, a A = A ∧ s A = A → b B = B ∧ s B = B →
+        b (a A) = b A ∧ (dist A B = dist B (b A) ∧ dist A (b A) = 2 * dist A B) ∧
+        ∀ Z, s Z = Z → s (b (a Z)) = b (a Z) ∧ dist Z (b (a Z)) = 2 * dist A B) ∧
+    (∀ P : Set (X → X), Mirrors.IsPencil P → ∀ a ∈ P, ∀ b ∈ P, ∀ c ∈ P, ∀ d ∈ P,
+      (b ∘ a = c ∘ d ↔ ∃ m ∈ P, m '' Mirrors.axis a = Mirrors.axis c ∧
+        m '' Mirrors.axis b = Mirrors.axis d)) :=
+  ⟨fun _ hf => Mirrors.direct_or_indirect hf,
+    fun _ _ _ ha hb hs h1 h2 _ _ hA hB => Mirrors.translation_points ha hb hs h1 h2 hA hB,
+    fun _ hP _ ha _ hb _ hc _ hd => Mirrors.same_motion_iff hP ha hb hc hd⟩
+
+/-- **What *direct* means.** In every absolute plane a product of mirrors is a product of two
+exactly when their number is even. In coordinates the products of two mirrors are the isometries
+that keep the orientation: in Euclid's plane the maps `z ↦ u z + v` with `|u| = 1`, in the half-plane
+the maps `z ↦ (a z + b) / (c z + d)` with `a d - b c = 1`. -/
+theorem RP_two_mirrors_direct {X : Type*} [MetricSpace X] [Mirrors.AbsolutePlane X] :
+    (∀ l : List (X → X), (∀ m ∈ l, Mirrors.IsMirror m) → (Even l.length ↔
+      ∃ a b, Mirrors.IsMirror a ∧ Mirrors.IsMirror b ∧ Mirrors.product l = b ∘ a)) ∧
+    (∀ f : ℂ → ℂ, (∃ a b, Mirrors.IsMirror a ∧ Mirrors.IsMirror b ∧ f = b ∘ a) ↔
+      ∃ u v : ℂ, ‖u‖ = 1 ∧ ∀ z, f z = u * z + v) ∧
+    ∀ f : UpperHalfPlane → UpperHalfPlane,
+      (∃ a b, Mirrors.IsMirror a ∧ Mirrors.IsMirror b ∧ f = b ∘ a) ↔
+        ∃ g : SpecialLinearGroup (Fin 2) ℝ, ∀ z, f z = g • z :=
+  ⟨fun _ hl => Mirrors.even_iff_two hl, fun _ => Mirrors.euclid_two_iff,
+    fun _ => Mirrors.half_two_iff⟩
+
+/-- **Euclid's plane.** Mirrors through `O` at the angles `α` and `β` make the rotation about `O` by
+`2 (β - α)`; mirrors perpendicular to `s` at `A` and `B` make the translation by `2 (B - A)`. -/
+theorem RP_two_mirrors_euclid {a b : ℂ → ℂ} (ha : Mirrors.IsMirror a) (hb : Mirrors.IsMirror b) :
+    (∀ (O : ℂ) (α β : ℝ),
+      Mirrors.axis a = {z | ∃ t : ℝ, z = O + t * Complex.exp (α * Complex.I)} →
+      Mirrors.axis b = {z | ∃ t : ℝ, z = O + t * Complex.exp (β * Complex.I)} →
+      ∀ z, b (a z) = O + Complex.exp ((2 * (β - α) : ℝ) * Complex.I) * (z - O)) ∧
+    ∀ s, Mirrors.IsMirror s → Mirrors.Perp a s → Mirrors.Perp b s → ∀ A B : ℂ,
+      a A = A ∧ s A = A → b B = B ∧ s B = B → ∀ z, b (a z) = z + 2 * (B - A) :=
+  ⟨fun _ _ _ hα hβ => Mirrors.euclid_rotation ha hb hα hβ,
+    fun _ hs h1 h2 _ _ hA hB => Mirrors.euclid_translation ha hb hs h1 h2 hA hB⟩
+
+/-- **The hyperbolic plane.** In the disc coordinate at `O` (`Mirrors.polar`) mirrors through `O` at
+the angles `α` and `β` make the rotation by `2 (β - α)`. Mirrors perpendicular to `s` at `A` and `B`
+make, up to an isometry that carries `s` to the imaginary axis, the dilation `z ↦ e^{2d} z` with
+`d = A B`. Two different mirrors with a common end `Ω` make the third motion, the horocyclic
+rotation: up to an isometry `z ↦ z + 2`, it keeps no point of the plane and on the edge only `Ω`. -/
+theorem RP_two_mirrors_half {a b : UpperHalfPlane → UpperHalfPlane} (ha : Mirrors.IsMirror a)
+    (hb : Mirrors.IsMirror b) :
+    (∀ (O : UpperHalfPlane) (α β : ℝ),
+      Mirrors.axis a = {z | ∃ t : ℝ, Mirrors.polar O z = t * Complex.exp (α * Complex.I)} →
+      Mirrors.axis b = {z | ∃ t : ℝ, Mirrors.polar O z = t * Complex.exp (β * Complex.I)} →
+      ∀ z, Mirrors.polar O (b (a z))
+        = Complex.exp ((2 * (β - α) : ℝ) * Complex.I) * Mirrors.polar O z) ∧
+    (∀ s, Mirrors.IsMirror s → Mirrors.Perp a s → Mirrors.Perp b s → ∀ A B : UpperHalfPlane,
+      a A = A ∧ s A = A → b B = B ∧ s B = B →
+        ∃ e : UpperHalfPlane ≃ᵢ UpperHalfPlane, (∀ z, s z = z ↔ (e z).re = 0) ∧
+          ∀ z, (e (b (a z)) : ℂ) = Real.exp (2 * dist A B) * e z) ∧
+    (a ≠ b → ∀ Ω, Ω ∈ Mirrors.edge a → Ω ∈ Mirrors.edge b →
+      (∀ z, b (a z) ≠ z) ∧ Mirrors.edge (b ∘ a) = {Ω} ∧
+        ∃ e : UpperHalfPlane ≃ᵢ UpperHalfPlane, ∀ z, (e (b (a z)) : ℂ) = e z + 2) :=
+  ⟨fun _ _ _ hα hβ => Mirrors.half_rotation ha hb hα hβ,
+    fun _ hs h1 h2 _ _ hA hB => Mirrors.half_translation ha hb hs h1 h2 hA hB,
+    fun h Ω h1 h2 => ⟨((Mirrors.three_motions ha hb h).2.2 Ω h1 h2).1,
+      ((Mirrors.three_motions ha hb h).2.2 Ω h1 h2).2,
+      (Mirrors.horocyclic ha hb h h1 h2).imp fun _ he z => (he z).2.2⟩⟩
+
+/-- **The pencil, and why the reflection is taken in one of its lines.** Two different lines lie in
+exactly one pencil. Two different perpendiculars `a`, `b` of a line `s` are carried by `S_s` to
+themselves, and yet `S_b S_a ≠ S_a S_b`. If one of the two lines moves, `a ≠ c` or `b ≠ d`, any
+mirror that carries `a` to `c` and `b` to `d` will do. -/
+theorem RP_two_mirrors_pencil {X : Type*} [MetricSpace X] [Mirrors.AbsolutePlane X] :
+    (∀ a b : X → X, Mirrors.IsMirror a → Mirrors.IsMirror b → a ≠ b →
+      ∃! P : Set (X → X), Mirrors.IsPencil P ∧ a ∈ P ∧ b ∈ P) ∧
+    (∀ a b s : X → X, Mirrors.IsMirror a → Mirrors.IsMirror b → Mirrors.IsMirror s → a ≠ b →
+      Mirrors.Perp a s → Mirrors.Perp b s →
+        s '' Mirrors.axis a = Mirrors.axis a ∧ s '' Mirrors.axis b = Mirrors.axis b ∧
+          b ∘ a ≠ a ∘ b) ∧
+    (∀ P : Set (X → X), Mirrors.IsPencil P → ∀ a ∈ P, ∀ b ∈ P, ∀ c ∈ P, ∀ d ∈ P,
+      a ≠ c ∨ b ≠ d →
+      (b ∘ a = c ∘ d ↔ ∃ m, Mirrors.IsMirror m ∧ m '' Mirrors.axis a = Mirrors.axis c ∧
+        m '' Mirrors.axis b = Mirrors.axis d)) :=
+  ⟨fun _ _ ha hb hab => Mirrors.one_pencil ha hb hab,
+    fun _ _ _ ha hb hs hab h1 h2 => Mirrors.axis_needed ha hb hs hab h1 h2,
+    fun _ hP _ ha _ hb _ hc _ hd h => Mirrors.same_motion_moved hP ha hb hc hd h⟩
+
+/-- **The same computation with matrices**, as the physics uses it: in the Euclidean plane the
+mirrors at the angles `α`, `β` give the rotation by `2(β - α)`; two point mirrors at `a`, `b` give
+the translation by `2(b - a)`; in the hyperbolic plane (the hyperboloid model) two line mirrors
+with a common perpendicular, at the distance `d`, give the boost of rapidity `2d`. -/
+theorem RP_two_mirrors_models {G : Type*} [AddCommGroup G] :
     (∀ α β : ℝ, Reflections.reflMat β * Reflections.reflMat α
       = Reflections.rotMat (2 * (β - α))) ∧
     (∀ a b x : G, Equiv.pointReflection b (Equiv.pointReflection a x)
