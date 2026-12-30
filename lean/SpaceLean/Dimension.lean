@@ -19,7 +19,7 @@ import Mathlib
   consecutive cells share a side, that no cell is visited twice, and that
   `|cell i - cell j|² ≤ 6 |i - j|`.
 
-The limit curve, its continuity and the best constant `√6` are cited in lesson `mapping_sphere_s2`, not formalized.
+The same for every order, the limit curve and its best constant `√6` are in `HilbertCurve.lean`.
 -/
 
 open Real Set Filter

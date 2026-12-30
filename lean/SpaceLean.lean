@@ -73,3 +73,4 @@ import SpaceLean.IntroMetric
 import SpaceLean.IntroDifferential
 import SpaceLean.IntroImplicit
 import SpaceLean.IntroMultiple
+import SpaceLean.HilbertCurve

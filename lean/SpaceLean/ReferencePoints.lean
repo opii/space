@@ -10,6 +10,7 @@ import SpaceLean.Epicycles
 import SpaceLean.Models
 import SpaceLean.Surfaces
 import SpaceLean.Dimension
+import SpaceLean.HilbertCurve
 import SpaceLean.GaussBonnet
 import SpaceLean.Lagrange
 import SpaceLean.Variations
@@ -59,7 +60,7 @@ on a piece of the plane both are in `SurfaceMetric.lean`.)
 | `gauss-bonnet-closed` · The total curvature of a closed surface is fixed by its topology | `gauss_bonnet` | Lean, formula | `RP_gauss_bonnet_closed` |
 | `euler-gluing` · The Euler characteristic adds under gluing | `topological_gluing` | Lean, formula | `RP_euler_gluing` |
 | `holder-dimension` · A Hölder map raises the dimension at most 1/α times | `fractals` | Lean | `RP_holder_dimension` |
-| `hilbert-curve` · The Hilbert curve is continuous, onto and Hölder with the exponent ½ | `mapping_sphere_s2` | Lean, formula | `RP_hilbert_curve` |
+| `hilbert-curve` · The Hilbert curve is continuous, onto and Hölder with the exponent ½ | `mapping_sphere_s2` | Lean | `RP_hilbert_curve` |
 | `stokes` · Stokes' theorem: the integral of a derivative is an integral over the boundary | `manifolds_differential_forms` | Lean, formula | `RP_stokes` |
 | `holonomy-curvature` · Holonomy is the enclosed curvature | `mirrors_transport_lie_riemann` | Lean, formula | `RP_holonomy_curvature` |
 | `torsion-loop` · Torsion is the translation by which a loop fails to close | `rotating_frames_torsion_crystals` | Lean, formula | `RP_torsion_loop` |
@@ -716,21 +717,43 @@ theorem RP_holder_dimension_curve {C r : ℝ≥0} {f : ℝ → ℝ × ℝ} (h : 
 
 /-! ## `hilbert-curve` · The Hilbert curve is continuous, onto and Hölder with the exponent ½ -/
 
-/-- **Reference Point `hilbert-curve`** (Lean, formula). The Hilbert polygon of order three on the grid of
-`8 × 8` cells: consecutive cells share a side, no cell is visited twice and all of them lie in
-the grid, so each of the `64` cells is visited exactly once; and cells whose indices differ by
-`k` lie at the squared distance at most `6 k`. With the time `d / 64` and the side `1 / 8` the
-last statement reads `|H(s) - H(t)|² ≤ 6 |s - t|`. The limit curve, its continuity and the
-constant `√6` for every order are cited on the page. -/
+/-- **Reference Point `hilbert-curve`** (Lean). `HilbertCurve.polygon n` is the polygon through the
+centres of the `4^n` cells in the order of the standard algorithm, `HilbertCurve.curve` is the limit
+of the construction by four half-size copies. The polygons converge to the curve uniformly on
+`[0, 1]`; the curve is continuous, fills the unit square, maps the interval number `k` of the length
+`4^{-n}` onto one cell of the side `2^{-n}`, and satisfies `|H(s) - H(t)| ≤ √6 |s - t|^{1/2}`. -/
 theorem RP_hilbert_curve :
-    (∀ d < 63, Dimension.sqDist (Dimension.hilbert 3 d) (Dimension.hilbert 3 (d + 1)) = 1)
-      ∧ ((List.range 64).map (Dimension.hilbert 3)).Nodup
-      ∧ (∀ d < 64, (Dimension.hilbert 3 d).1 < 8 ∧ (Dimension.hilbert 3 d).2 < 8)
-      ∧ (∀ i < 64, ∀ j < 64,
-          Dimension.sqDist (Dimension.hilbert 3 i) (Dimension.hilbert 3 j)
-            ≤ 6 * (max i j - min i j)) :=
-  ⟨Dimension.hilbert_adjacent.2.2, Dimension.hilbert_bijective.1, Dimension.hilbert_bijective.2,
-    Dimension.hilbert_local⟩
+    TendstoUniformlyOn HilbertCurve.polygon HilbertCurve.curve Filter.atTop (Set.Icc 0 1)
+      ∧ ContinuousOn HilbertCurve.curve (Set.Icc 0 1)
+      ∧ HilbertCurve.curve '' Set.Icc 0 1 = Set.Icc (0 : ℝ) 1 ×ℂ Set.Icc (0 : ℝ) 1
+      ∧ (∀ n k : ℕ, k < 4 ^ n →
+          HilbertCurve.curve '' Set.Icc ((k : ℝ) / 4 ^ n) ((k + 1) / 4 ^ n)
+            = HilbertCurve.box n (Dimension.hilbert n k))
+      ∧ ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ t ∈ Set.Icc (0 : ℝ) 1,
+          ‖HilbertCurve.curve s - HilbertCurve.curve t‖ ≤ √6 * √|s - t| :=
+  ⟨HilbertCurve.polygon_tendsto, HilbertCurve.curve_continuousOn, HilbertCurve.curve_onto,
+    fun _ _ hk => HilbertCurve.curve_interval hk, fun _ hs _ ht => HilbertCurve.holder hs ht⟩
+
+/-- Companion of `hilbert-curve`: the constant `√6` cannot be smaller, because the times `23/48` and
+`25/48` attain it, and the curve has no derivative at any moment. -/
+theorem RP_hilbert_curve_sharp :
+    ‖HilbertCurve.curve (23 / 48) - HilbertCurve.curve (25 / 48)‖
+        = √6 * √|(23 / 48 : ℝ) - 25 / 48|
+      ∧ ∀ t ∈ Set.Icc (0 : ℝ) 1,
+          ¬ DifferentiableWithinAt ℝ HilbertCurve.curve (Set.Icc 0 1) t :=
+  ⟨HilbertCurve.best_constant.2.2, fun _ ht => HilbertCurve.nowhere_differentiable ht⟩
+
+/-- Companion of `hilbert-curve` on the grid, for every order `n`: the standard algorithm visits each
+of the `2^n × 2^n` cells exactly once, consecutive cells share a side, and the squared distance
+between the cells number `i < j` is at most `6 (j - i) - 4`. -/
+theorem RP_hilbert_curve_grid (n : ℕ) :
+    Set.BijOn (Dimension.hilbert n) (Set.Iio (4 ^ n)) (Set.Iio (2 ^ n) ×ˢ Set.Iio (2 ^ n))
+      ∧ (∀ k, k + 1 < 4 ^ n →
+          Dimension.sqDist (Dimension.hilbert n k) (Dimension.hilbert n (k + 1)) = 1)
+      ∧ ∀ i j, i < j → j < 4 ^ n →
+          Dimension.sqDist (Dimension.hilbert n i) (Dimension.hilbert n j) + 4 ≤ 6 * (j - i) :=
+  ⟨HilbertCurve.hilbert_bijective n, HilbertCurve.adjacent n,
+    fun _ _ hij hj => HilbertCurve.grid_local hij hj⟩
 
 /-! ## `jacobi-models` · Jacobi's equation and the three models -/
 
