@@ -91,3 +91,4 @@ import SpaceLean.Elastica
 import SpaceLean.Linking
 import SpaceLean.Ribbon
 import SpaceLean.OrderGeometry
+import SpaceLean.AbsoluteGeometry

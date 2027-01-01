@@ -62,6 +62,9 @@ Small statements from the site **space**, checked by Lean 4 against Mathlib, plu
 - `SpaceLean/OrderGeometry.lean` — a plane given by the axioms of incidence and order alone, with the theorem of
   Sylvester and Gallai, the two sides of a line, models (the Cartesian plane, a hemisphere) and counterexamples, the
   even–odd rule for polygons, orientation, and the five regular polyhedra.
+- `SpaceLean/AbsoluteGeometry.lean` — continuity and the parallel axiom after Lučić's book: seven forms of the
+  parallel axiom equivalent in every absolute plane, Dedekind's theorem, the boundary ray of the parallels, the
+  theorem of Bravais, Pythagoras' theorem by the altitude, the power of a point, inversion and Heron's formula.
 - `SpaceLean/Mirrors.lean` and `SpaceLean/HilbertCurve.lean` — the plane built from its reflections (the three motions,
   pencils, epicycles, for Euclid's plane and the hyperbolic plane at once), and Hilbert's curve with its best constant.
 - `SpaceLean/Intro*.lean` — Part Zero, the introductory course: one file for each of its lessons, with the definitions and
