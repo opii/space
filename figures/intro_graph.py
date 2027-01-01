@@ -38,6 +38,7 @@ NAME = {'groups_rings_fields': ('groups, rings, fields', 'групе, прсте
         'line_surface_integrals_green_stokes': ('line, surface integrals', 'Грин, Стокс'),
         'complex_numbers_holomorphic_functions': ('holomorphic functions', 'холоморфне функције'),
         'cauchy_theorem_formula_series': ("Cauchy's theorem", 'Кошијева теорема'),
+        'residues_contours': ('residues', 'резидууми'),
         'conformal_maps_riemann_dirichlet': ('conformal maps', 'конформна пресликавања')}
 SHORT = {'foundations': ('Foundations', 'Заснивање'), 'curves-surfaces': ('Curves & surfaces', 'Криве и површи'),
          'topology': ('Topology & dimension', 'Топологија и димензија'), 'connections': ('Connections & curvature', 'Конексије и кривина'),
