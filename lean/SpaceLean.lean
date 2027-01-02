@@ -95,3 +95,4 @@ import SpaceLean.OrderGeometry
 import SpaceLean.AbsoluteGeometry
 import SpaceLean.Landscapes
 import SpaceLean.Buoyancy
+import SpaceLean.ShipStability
