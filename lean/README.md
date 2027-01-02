@@ -70,7 +70,11 @@ Small statements from the site **space**, checked by Lean 4 against Mathlib, plu
 - `SpaceLean/Intro*.lean` — Part Zero, the introductory course: one file for each of its lessons, with the definitions and
   theorems of the lesson stated in full (most of them are Mathlib's, restated in the words of the lesson) and with its
   worked examples. What the files do not check is listed in the lesson, under "What Lean Checks", and on the map of the
-  course (`intro_map`, §5).
+  course (`intro_map`, §5). Some of them prove what Mathlib does not have: `IntroCauchy.lean` Laurent's series and the
+  theorem of Casorati and Weierstrass, `IntroConformal.lean` Rouché's theorem and the conformal bijections of the disc,
+  and `IntroResidues.lean` the residue theorem (for a circle, for a closed path with corners in a convex region, where
+  each residue counts with its winding number, and for a half-disc), the argument principle with poles, Jordan's lemma,
+  and Euler's sum of the inverse squares from residues alone.
 - `SpaceLean/ReferencePoints.lean` — the Reference Points of the textbook (⚓ on the pages, the map in lesson `bridges_map`): one
   theorem `RP_<key>` for the Reference Point with the key `<key>` (`RP_two_mirrors` for `two-mirrors`), proved from the lemmas of the other files, so that `lake build`
   checks the whole list in one place. `../tools/refpoints.py` checks that the pages and this file agree.

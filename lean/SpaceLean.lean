@@ -78,6 +78,7 @@ import SpaceLean.IntroStokes
 import SpaceLean.Mirrors
 import SpaceLean.IntroHolomorphic
 import SpaceLean.IntroCauchy
+import SpaceLean.IntroResidues
 import SpaceLean.IntroConformal
 import SpaceLean.Riemann
 import SpaceLean.Vacuum
