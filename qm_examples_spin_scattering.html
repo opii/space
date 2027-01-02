@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Mechanics by Examples: Spin, Angular Momentum and Scattering — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="qm_examples_spin_scattering.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# 🪀 Quantum Mechanics by Examples: Spin, Angular Momentum and Scattering
+
+> 🧭 **[Quantum Mechanics](index.html#ch-quantum)** — ten computations, from a silver atom in a magnet to two carbon nuclei that cannot be told apart, each carried through to a number with its unit and read as a picture of geometry. Start at the [map of the book](qm_map.html).
+
+> ⚓ **Rests on**: [RP · A mirror is an observable with two values](ehg_congruence_pencils_bundles.html#rp-mirror-observable) · [RP · Two mirrors make a motion](ehg_congruence_pencils_bundles.html#rp-two-mirrors) · [RP · A self-adjoint operator has an orthonormal basis of eigenvectors](normal_forms_jordan_schur.html#rp-spectral-theorem) · [RP · The Fourier transform is unitary and turns the derivative into a multiplication](fourier_series_transform.html#rp-plancherel)
+
+The guides of this chapter follow Gustafson and Sigal, whose book proves theorems about operators. A student also needs the other half: spin in a magnet, the addition of two angular momenta, a potential that changes suddenly, a particle that scatters. These ten examples follow the order of a second book, N. Zettili, *Quantum Mechanics: Concepts and Applications* (2nd ed., Wiley 2009), chapters 5, 7, 10 and 11. The examples, their numbers and their checks are computed here, and each comes with the picture that differential geometry has for it: a point of a sphere, a cone, a triangle, a chord.
+
+## 🧰 0. Math You Will Meet Here
+* **The Bloch sphere**: a state of a spin one half is a direction ([lesson](qm_concepts.html), §1.B), and spin is two mirrors ([lesson](qm_concepts.html), §6).
+* **Angular momentum from commutators**: the values $j(j+1)\hbar^2$ and $m\hbar$ ([lesson](qm_spectrum_scattering.html), §1.H).
+* **The two values of** $\mathbf{L}\cdot\mathbf{S}$ from the squares of three vectors ([lesson](spin_orbit_coupling.html), §3).
+* **The Fourier transform** of a potential, and Yukawa's integral ([lesson](residues_contours.html), §6.C).
+* **A swap is a mirror**: the two signs of identical particles ([lesson](many_particle_born_oppenheimer.html), §2).
+
+---
+
+## 🧾 1. The Recipe and the Units
+
+Each example has the same order: **Problem**; the statement it uses, with its place in the book; the computation; a number with its unit; a **Sanity check**; the name of the Lean theorem right after the statement it checks.
+
+> 📌 **Parameter Index**:
+> * $\mu_B = 9.27401\cdot10^{-24}$ J/T $= 5.78838\cdot10^{-5}$ eV/T: the Bohr magneton
+> * $u = 1.66054\cdot10^{-27}$ kg: the atomic mass unit; $k_B = 1.380649\cdot10^{-23}$ J/K $= 8.61733\cdot10^{-5}$ eV/K
+> * $h = 4.135668\cdot10^{-15}$ eV·s; $hc = 1239.84$ eV·nm; $\hbar c = 197.327$ MeV·fm
+> * $\alpha\hbar c = \frac{e^2}{4\pi\varepsilon_0} = 1.43996$ MeV·fm: the strength of Coulomb's force between two unit charges
+> * $m_n c^2 = 939.565$ MeV, $m_e c^2 = 510.999$ keV; one barn is $100$ fm²
+
+## 🧭 2. Spin: a Direction on a Sphere
+
+### A. Example 1: A Tilted Stern–Gerlach Magnet
+**Problem.** Silver atoms leave a magnet "up" along the axis $z$. A second magnet is tilted by $\theta = 60°$. What fraction goes "up" in it, and how far apart are the two beams?
+
+**Statement** (Zettili, §5.6). The spin along a direction $\mathbf{n}$ is $\frac\hbar2\,\mathbf{n}\cdot\boldsymbol{\sigma}$, and $(\mathbf{n}\cdot\boldsymbol{\sigma})^2 = 1$: by [RP](ehg_congruence_pencils_bundles.html#rp-mirror-observable) it is a mirror, an observable with the two values $\pm1$. For $\mathbf{n}$ at the angle $\theta$ from $z$ in the plane $xz$,
+
+$$\mathbf{n}\cdot\boldsymbol{\sigma} = \begin{pmatrix} \cos\theta & \sin\theta \\ \sin\theta & -\cos\theta \end{pmatrix}, \qquad \chi_+ = \begin{pmatrix} \cos\frac\theta2 \\[2pt] \sin\frac\theta2 \end{pmatrix}$$
+
+and $\chi_+$ is its eigenvector with the value $+1$ (`QMExamplesSpin.tilted_eigenvector`). By Born's rule
+
+$$P_+ = \cos^2\frac\theta2 = \frac{1 + \cos\theta}{2}, \qquad P_- = \sin^2\frac\theta2$$
+
+(`QMExamplesSpin.tilted_probability`). **Number**: at $60°$, $P_+ = \frac34$ and $P_- = \frac14$ (`QMExamplesSpin.sixty_degrees`).
+
+The beams. The force on an atom is $\pm\mu_B\,\frac{\partial B}{\partial z}$. Take a gradient of $1000$ T/m and a magnet $3.5$ cm long (our round numbers), and atoms of silver ($m = 107.868\,u = 1.7912\cdot10^{-25}$ kg) from an oven at $1300$ K with the speed $\sqrt{3k_BT/m} = 548.3$ m/s. The acceleration is $5.178\cdot10^4$ m/s², the time in the magnet $6.38\cdot10^{-5}$ s, and each beam is displaced by
+
+$$\frac12\cdot\frac{\mu_B}{m}\frac{\partial B}{\partial z}\cdot\Big(\frac{L}{v}\Big)^2 = 1.055\cdot10^{-4}$$
+
+metres, that is $0.1055$ mm (`QMExamplesSpin.sg_deflection`): the two beams are $0.211$ mm apart at the end of the magnet.
+
+**Sanity check.** Stern and Gerlach (1922) saw a separation of about $0.2$ mm on their plate. And a chain $z \to x \to z$ of three magnets gives $\frac12 \cdot \frac12 = \frac14$ of the atoms "down" along $z$, although all of them were "up" along $z$ at the start: the measurement along $x$ has erased the first answer.
+
+> 💡 **Intuition**: A state of a spin one half is a point of the sphere, and the probability is the squared cosine of *half* the angle between two points. The half is that of [RP](ehg_congruence_pencils_bundles.html#rp-two-mirrors): a rotation by $\theta$ is two mirrors at the angle $\frac\theta2$, and the spinor sees the mirrors. Opposite points of the sphere, $\theta = 180°$, are orthogonal states.
+
+### B. Example 2: A Spin One Through the Same Magnet
+**Problem.** An atom with $j = 1$ is in the state $m = 1$ along $z$. Find the three probabilities along an axis tilted by $\beta$.
+
+**Statement** (Zettili, §7.2). The rotation about $y$ acts on the states of $j = 1$ by $e^{\beta G}$, $G = -\frac{i}{\hbar}J_y$. In the basis $m = 1, 0, -1$ the matrix $G$ is real, and $\sqrt2\,G$ has whole entries (`QMExamplesSpin.H`). Its cube is $G^3 = -G$ (`QMExamplesSpin.H_cube`), so the series of the exponential has only three different terms:
+
+$$e^{\beta G} = 1 + \sin\beta\;G + (1 - \cos\beta)\,G^2 = \begin{pmatrix} \frac{1 + \cos\beta}{2} & -\frac{\sin\beta}{\sqrt2} & \frac{1 - \cos\beta}{2} \\[3pt] \frac{\sin\beta}{\sqrt2} & \cos\beta & -\frac{\sin\beta}{\sqrt2} \\[3pt] \frac{1 - \cos\beta}{2} & \frac{\sin\beta}{\sqrt2} & \frac{1 + \cos\beta}{2} \end{pmatrix}$$
+
+(`QMExamplesSpin.rotation_generator`: the derivative of the right side is $G$ times itself). The first column gives
+
+$$P_1 = \cos^4\frac\beta2, \qquad P_0 = \frac{\sin^2\beta}{2}, \qquad P_{-1} = \sin^4\frac\beta2$$
+
+(`QMExamplesSpin.spin_one_first`). **Number**: at a right angle, $\frac14$, $\frac12$, $\frac14$ (`QMExamplesSpin.spin_one_right_angle`).
+
+**Sanity check.** The three add up to one for every $\beta$ (`QMExamplesSpin.spin_one_sum`). At $\beta = 2\pi$ the matrix is the identity, while a spin one half comes back with the sign $-1$.
+
+> 💡 **Intuition**: A spin one is two spins one half pointing the same way. $P_1 = \big(\cos^2\frac\beta2\big)^2$ says that both pass; $P_{-1}$ that both fail; $P_0$ is the rest.
+
+### C. Example 3: The Cones of the Vector Model
+**Problem.** At what angles to the axis does an angular momentum $j$ stand?
+
+**Statement** (Zettili, §5.5). In a state $\lvert j, m\rangle$ the length is $\sqrt{j(j+1)}\,\hbar$ and the projection $m\hbar$, so
+
+$$\cos\theta = \frac{m}{\sqrt{j(j+1)}}, \qquad \langle J_x^2 + J_y^2\rangle = \big(j(j+1) - m^2\big)\hbar^2 > 0$$
+
+(`QMExamplesSpin.never_on_axis`). **Numbers**: for a spin one half $\cos^2\theta = \frac13$, $\theta = 54.74°$; for $j = 2$ the angles are $35.26°$, $65.91°$, $90°$ and their mirror images (`QMExamplesSpin.cone_values`).
+
+**Sanity check.** $54.74° + 35.26° = 90°$: the two cosines squared are $\frac13$ and $\frac23$ (`QMExamplesSpin.cones_complementary`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">A spin is a direction; a measurement sees half the angle</text>
+  <path d="M 220.00 165.00 L 219.96 167.67 L 219.83 170.34 L 219.62 173.00 L 219.33 175.65 L 218.95 178.30 L 218.49 180.93 L 217.95 183.54 L 217.33 186.14 L 216.62 188.71 L 215.84 191.27 L 214.97 193.79 L 214.03 196.29 L 213.01 198.76 L 211.91 201.19 L 210.74 203.59 L 209.49 205.95 L 208.16 208.27 L 206.77 210.55 L 205.30 212.78 L 203.77 214.96 L 202.16 217.10 L 200.49 219.18 L 198.76 221.21 L 196.96 223.19 L 195.10 225.10 L 193.19 226.96 L 191.21 228.76 L 189.18 230.49 L 187.10 232.16 L 184.96 233.77 L 182.78 235.30 L 180.55 236.77 L 178.27 238.16 L 175.95 239.49 L 173.59 240.74 L 171.19 241.91 L 168.76 243.01 L 166.29 244.03 L 163.79 244.97 L 161.27 245.84 L 158.71 246.62 L 156.14 247.33 L 153.54 247.95 L 150.93 248.49 L 148.30 248.95 L 145.65 249.33 L 143.00 249.62 L 140.34 249.83 L 137.67 249.96 L 135.00 250.00 L 132.33 249.96 L 129.66 249.83 L 127.00 249.62 L 124.35 249.33 L 121.70 248.95 L 119.07 248.49 L 116.46 247.95 L 113.86 247.33 L 111.29 246.62 L 108.73 245.84 L 106.21 244.97 L 103.71 244.03 L 101.24 243.01 L 98.81 241.91 L 96.41 240.74 L 94.05 239.49 L 91.73 238.16 L 89.45 236.77 L 87.22 235.30 L 85.04 233.77 L 82.90 232.16 L 80.82 230.49 L 78.79 228.76 L 76.81 226.96 L 74.90 225.10 L 73.04 223.19 L 71.24 221.21 L 69.51 219.18 L 67.84 217.10 L 66.23 214.96 L 64.70 212.78 L 63.23 210.55 L 61.84 208.27 L 60.51 205.95 L 59.26 203.59 L 58.09 201.19 L 56.99 198.76 L 55.97 196.29 L 55.03 193.79 L 54.16 191.27 L 53.38 188.71 L 52.67 186.14 L 52.05 183.54 L 51.51 180.93 L 51.05 178.30 L 50.67 175.65 L 50.38 173.00 L 50.17 170.34 L 50.04 167.67 L 50.00 165.00 L 50.04 162.33 L 50.17 159.66 L 50.38 157.00 L 50.67 154.35 L 51.05 151.70 L 51.51 149.07 L 52.05 146.46 L 52.67 143.86 L 53.38 141.29 L 54.16 138.73 L 55.03 136.21 L 55.97 133.71 L 56.99 131.24 L 58.09 128.81 L 59.26 126.41 L 60.51 124.05 L 61.84 121.73 L 63.23 119.45 L 64.70 117.22 L 66.23 115.04 L 67.84 112.90 L 69.51 110.82 L 71.24 108.79 L 73.04 106.81 L 74.90 104.90 L 76.81 103.04 L 78.79 101.24 L 80.82 99.51 L 82.90 97.84 L 85.04 96.23 L 87.22 94.70 L 89.45 93.23 L 91.73 91.84 L 94.05 90.51 L 96.41 89.26 L 98.81 88.09 L 101.24 86.99 L 103.71 85.97 L 106.21 85.03 L 108.73 84.16 L 111.29 83.38 L 113.86 82.67 L 116.46 82.05 L 119.07 81.51 L 121.70 81.05 L 124.35 80.67 L 127.00 80.38 L 129.66 80.17 L 132.33 80.04 L 135.00 80.00 L 137.67 80.04 L 140.34 80.17 L 143.00 80.38 L 145.65 80.67 L 148.30 81.05 L 150.93 81.51 L 153.54 82.05 L 156.14 82.67 L 158.71 83.38 L 161.27 84.16 L 163.79 85.03 L 166.29 85.97 L 168.76 86.99 L 171.19 88.09 L 173.59 89.26 L 175.95 90.51 L 178.27 91.84 L 180.55 93.23 L 182.78 94.70 L 184.96 96.23 L 187.10 97.84 L 189.18 99.51 L 191.21 101.24 L 193.19 103.04 L 195.10 104.90 L 196.96 106.81 L 198.76 108.79 L 200.49 110.82 L 202.16 112.90 L 203.77 115.04 L 205.30 117.22 L 206.77 119.45 L 208.16 121.73 L 209.49 124.05 L 210.74 126.41 L 211.91 128.81 L 213.01 131.24 L 214.03 133.71 L 214.97 136.21 L 215.84 138.73 L 216.62 141.29 L 217.33 143.86 L 217.95 146.46 L 218.49 149.07 L 218.95 151.70 L 219.33 154.35 L 219.62 157.00 L 219.83 159.66 L 219.96 162.33 L 220.00 165.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M 135.00 165.00 L 135.00 80.00" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 135.00 80.00 L 138.04 86.30" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 135.00 80.00 L 131.96 86.30" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 135.00 165.00 L 208.61 122.50" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 208.61 122.50 L 204.68 128.29" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 208.61 122.50 L 201.63 123.01" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 135.00 135.00 L 136.05 135.02 L 137.09 135.07 L 138.14 135.16 L 139.18 135.29 L 140.21 135.46 L 141.24 135.66 L 142.26 135.89 L 143.27 136.16 L 144.27 136.47 L 145.26 136.81 L 146.24 137.18 L 147.20 137.59 L 148.15 138.04 L 149.08 138.51 L 150.00 139.02 L 150.90 139.56 L 151.78 140.13 L 152.63 140.73 L 153.47 141.36 L 154.28 142.02 L 155.07 142.71 L 155.84 143.42 L 156.58 144.16 L 157.29 144.93 L 157.98 145.72 L 158.64 146.53 L 159.27 147.37 L 159.87 148.22 L 160.44 149.10 L 160.98 150.00" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="149.0" y="129.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">θ</text>
+  <text x="127.0" y="72.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">prepared</text>
+  <text x="214.6" y="116.5" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11">analyser</text>
+  <text x="135.0" y="272.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">P = cos<tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0">(θ/2)</tspan></text>
+  <path d="M 400.00 258.08 L 401.46 258.07 L 402.92 258.03 L 404.38 257.98 L 405.84 257.90 L 407.30 257.79 L 408.76 257.67 L 410.21 257.52 L 411.67 257.35 L 413.12 257.15 L 414.56 256.93 L 416.00 256.69 L 417.44 256.43 L 418.88 256.15 L 420.30 255.84 L 421.73 255.51 L 423.15 255.16 L 424.56 254.78 L 425.97 254.38 L 427.37 253.97 L 428.76 253.52 L 430.15 253.06 L 431.53 252.58 L 432.90 252.07 L 434.27 251.54 L 435.62 251.00 L 436.97 250.43 L 438.30 249.83 L 439.63 249.22 L 440.95 248.59 L 442.26 247.94 L 443.56 247.26 L 444.84 246.57 L 446.12 245.85 L 447.38 245.12 L 448.63 244.36 L 449.88 243.59 L 451.10 242.80 L 452.32 241.99 L 453.52 241.15 L 454.71 240.30 L 455.89 239.44 L 457.05 238.55 L 458.20 237.64 L 459.33 236.72 L 460.45 235.78 L 461.56 234.82 L 462.64 233.85 L 463.72 232.85 L 464.78 231.84 L 465.82 230.82 L 466.84 229.78 L 467.85 228.72 L 468.85 227.64 L 469.82 226.56 L 470.78 225.45 L 471.72 224.33 L 472.64 223.20 L 473.55 222.05 L 474.44 220.89 L 475.30 219.71 L 476.15 218.52 L 476.99 217.32 L 477.80 216.10 L 478.59 214.88 L 479.36 213.63 L 480.12 212.38 L 480.85 211.12 L 481.57 209.84 L 482.26 208.56 L 482.94 207.26 L 483.59 205.95 L 484.22 204.63 L 484.83 203.30 L 485.43 201.97 L 486.00 200.62 L 486.54 199.27 L 487.07 197.90 L 487.58 196.53 L 488.06 195.15 L 488.52 193.76 L 488.97 192.37 L 489.38 190.97 L 489.78 189.56 L 490.16 188.15 L 490.51 186.73 L 490.84 185.30 L 491.15 183.88 L 491.43 182.44 L 491.69 181.00 L 491.93 179.56 L 492.15 178.12 L 492.35 176.67 L 492.52 175.21 L 492.67 173.76 L 492.79 172.30 L 492.90 170.84 L 492.98 169.38 L 493.03 167.92 L 493.07 166.46 L 493.08 165.00 L 493.07 163.54 L 493.03 162.08 L 492.98 160.62 L 492.90 159.16 L 492.79 157.70 L 492.67 156.24 L 492.52 154.79 L 492.35 153.33 L 492.15 151.88 L 491.93 150.44 L 491.69 149.00 L 491.43 147.56 L 491.15 146.12 L 490.84 144.70 L 490.51 143.27 L 490.16 141.85 L 489.78 140.44 L 489.38 139.03 L 488.97 137.63 L 488.52 136.24 L 488.06 134.85 L 487.58 133.47 L 487.07 132.10 L 486.54 130.73 L 486.00 129.38 L 485.43 128.03 L 484.83 126.70 L 484.22 125.37 L 483.59 124.05 L 482.94 122.74 L 482.26 121.44 L 481.57 120.16 L 480.85 118.88 L 480.12 117.62 L 479.36 116.37 L 478.59 115.12 L 477.80 113.90 L 476.99 112.68 L 476.15 111.48 L 475.30 110.29 L 474.44 109.11 L 473.55 107.95 L 472.64 106.80 L 471.72 105.67 L 470.78 104.55 L 469.82 103.44 L 468.85 102.36 L 467.85 101.28 L 466.84 100.22 L 465.82 99.18 L 464.78 98.16 L 463.72 97.15 L 462.64 96.15 L 461.56 95.18 L 460.45 94.22 L 459.33 93.28 L 458.20 92.36 L 457.05 91.45 L 455.89 90.56 L 454.71 89.70 L 453.52 88.85 L 452.32 88.01 L 451.10 87.20 L 449.88 86.41 L 448.63 85.64 L 447.38 84.88 L 446.12 84.15 L 444.84 83.43 L 443.56 82.74 L 442.26 82.06 L 440.95 81.41 L 439.63 80.78 L 438.30 80.17 L 436.97 79.57 L 435.62 79.00 L 434.27 78.46 L 432.90 77.93 L 431.53 77.42 L 430.15 76.94 L 428.76 76.48 L 427.37 76.03 L 425.97 75.62 L 424.56 75.22 L 423.15 74.84 L 421.73 74.49 L 420.30 74.16 L 418.88 73.85 L 417.44 73.57 L 416.00 73.31 L 414.56 73.07 L 413.12 72.85 L 411.67 72.65 L 410.21 72.48 L 408.76 72.33 L 407.30 72.21 L 405.84 72.10 L 404.38 72.02 L 402.92 71.97 L 401.46 71.93 L 400.00 71.92" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M 400.00 264.08 L 400.00 65.92" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <path d="M 400.00 165.00 L 453.74 89.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 400.00 89.00 L 453.74 89.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <text x="392.0" y="93.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">m = 2</text>
+  <path d="M 400.00 165.00 L 484.97 127.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 400.00 127.00 L 484.97 127.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <text x="392.0" y="131.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">m = 1</text>
+  <path d="M 400.00 165.00 L 493.08 165.00" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 400.00 165.00 L 493.08 165.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <text x="392.0" y="169.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">m = 0</text>
+  <path d="M 400.00 165.00 L 484.97 203.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 400.00 203.00 L 484.97 203.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <text x="392.0" y="207.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">m = −1</text>
+  <path d="M 400.00 165.00 L 453.74 241.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 400.00 241.00 L 453.74 241.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <text x="392.0" y="245.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">m = −2</text>
+  <text x="404.0" y="59.9" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">the axis is never reached</text>
+  <text x="420.0" y="280.1" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">j = 2: five cones, radius √6</text>
+  <text x="270.0" y="306.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.8" text-anchor="middle">Left: 60° gives 3/4 and 1/4. Right: cos θ = m/√(j(j+1)).</text>
+</svg>
+</div>
+
+> 💡 **Intuition**: The states of $j$ are $2j + 1$ circles of latitude on a sphere of radius $\sqrt{j(j+1)}$, at the whole or half heights $m$. The pole is never reached, because the radius is longer than the greatest height $j$: two components of an angular momentum cannot both be zero when the third is sharp.
+
+## ➕ 3. Adding Angular Momenta
+
+### A. Example 4: Two Spins and the Line of 21 cm
+**Problem.** In the ground state of hydrogen the spins of the electron and of the proton are coupled by $H = \frac{A}{\hbar^2}\,\mathbf{S}_1\cdot\mathbf{S}_2$. Find the levels, and from the measured line the constant $A$.
+
+**Statement** (Zettili, §7.3). With $\mathbf{F} = \mathbf{S}_1 + \mathbf{S}_2$ the three squares commute, and by [RP](normal_forms_jordan_schur.html#rp-spectral-theorem) they have a common basis of eigenvectors, in which
+
+$$\mathbf{S}_1\cdot\mathbf{S}_2 = \frac{\mathbf{F}^2 - \mathbf{S}_1^2 - \mathbf{S}_2^2}{2} = \frac{\hbar^2}{2}\Big(F(F+1) - \frac32\Big)$$
+
+For $F = 1$ (three states) this is $\frac14\hbar^2$, for $F = 0$ (one state) $-\frac34\hbar^2$ (`QMExamplesSpin.casimir_values`): the levels are $\frac A4$ and $-\frac{3A}{4}$, and the gap is $A$.
+
+**Number.** The line is measured at $\nu = 1420.405751768$ MHz. So $\lambda = \frac c\nu = 21.106$ cm, $A = h\nu = 5.8743\cdot10^{-6}$ eV (`QMExamplesSpin.line_21cm`), and $\frac{A}{k_B} = 0.0682$ K.
+
+**Sanity check.** In the basis $\uparrow\uparrow, \uparrow\downarrow, \downarrow\uparrow, \downarrow\downarrow$ the matrix of $\boldsymbol{\sigma}_1\cdot\boldsymbol{\sigma}_2$ is twice the swap of the two spins less one (`QMExamplesSpin.M`); it satisfies $M^2 = 3 - 2M$, so its values are $1$ and $-3$, and its trace is zero, so they come three times and once (`QMExamplesSpin.swap_square`, `QMExamplesSpin.swap_trace`). At $100$ K, in a cloud of interstellar hydrogen, the Boltzmann factor $e^{-A/k_BT} = 0.99932$ is almost one: three quarters of the atoms are in the upper level, simply because it has three states.
+
+> 💡 **Intuition**: $\mathbf{S}_1\cdot\mathbf{S}_2$ measures the angle between two vectors of the vector model: $\cos = \frac{1/4}{3/4} = \frac13$ in the triplet, an angle of $70.53°$, twice the $35.26°$ of Example 3 (`QMExamplesSpin.triplet_angle`); and $\cos = -1$ in the singlet. Two spins one half are never parallel, but they can be exactly opposite.
+
+### B. Example 5: Landé's Factor and the Yellow Lines of Sodium
+**Problem.** Into how many lines does each of the two D lines of sodium split in a weak magnetic field of $1$ T, and how far apart are they?
+
+**Statement** (Zettili, §7.4, the projection theorem). Inside a level of given $j$ every vector operator is proportional to $\mathbf{J}$; for the spin the factor is $\frac{\langle\mathbf{S}\cdot\mathbf{J}\rangle}{j(j+1)\hbar^2}$, and by the law of cosines in the triangle $\mathbf{L} = \mathbf{J} - \mathbf{S}$
+
+$$\mathbf{S}\cdot\mathbf{J} = \frac{\mathbf{J}^2 + \mathbf{S}^2 - \mathbf{L}^2}{2}$$
+
+(`QMExamplesSpin.projection_cosine`). The magnetic moment is $-\frac{\mu_B}{\hbar}(\mathbf{L} + 2\mathbf{S}) = -\frac{\mu_B}{\hbar}(\mathbf{J} + \mathbf{S})$, so a level shifts by $g_J\,m\,\mu_B B$ with
+
+$$g_J = 1 + \frac{j(j+1) - l(l+1) + s(s+1)}{2j(j+1)}$$
+
+(`QMExamplesSpin.lande`). **Numbers**: $g = 2$ for $^2S_{1/2}$, $\frac23$ for $^2P_{1/2}$, $\frac43$ for $^2P_{3/2}$ (`QMExamplesSpin.lande_values`). A line moves by $(g'm' - g\,m)\,\mu_B B$ with $m' - m = 0, \pm1$:
+
+$$D_1:\ \pm\tfrac23,\ \pm\tfrac43 \qquad\qquad D_2:\ \pm\tfrac13,\ \pm1,\ \pm\tfrac53$$
+
+(`QMExamplesSpin.d1_lines`, `QMExamplesSpin.d2_lines`): four lines and six. At $1$ T the unit $\mu_B B = 5.788\cdot10^{-5}$ eV moves a line at $589.592$ nm by $\frac{\lambda^2}{hc}\,\mu_B B = 0.01623$ nm, so the four lines of $D_1$ stand at $\pm0.0108$ nm and $\pm0.0216$ nm.
+
+**Sanity check.** For $s = 0$ the formula gives $g = 1$ and three lines, the normal Zeeman effect ([lesson](qm_examples_atoms_many_body.html), §3.A). The two D lines are $0.597$ nm apart, $36.8$ units: the field is weak against the fine structure, as the theorem needs.
+
+> 💡 **Intuition**: The spin turns quickly about $\mathbf{J}$, and only its projection on $\mathbf{J}$ survives. That projection is an angle of the triangle with the sides $l$, $s$, $j$, and the law of cosines reads it from the three lengths.
+
+### C. Example 6: Which Jumps a Photon Allows
+**Problem.** Between which states does the dipole $\mathbf{r}$ have a matrix element? Compute the angular part for the states $l = 0$, $1$, $2$ with $m = 0$.
+
+**Statement** (Zettili, §7.4 and §10.5.4). The component $z$ of the unit vector is $\cos\theta$, which is the harmonic $l = 1$, $m = 0$. With $Y_{00} = \frac{1}{\sqrt{4\pi}}$ and $Y_{10} = \sqrt{\frac{3}{4\pi}}\cos\theta$:
+
+$$\begin{gathered} \langle Y_{10}\rvert\cos\theta\lvert Y_{00}\rangle = \frac{\sqrt3}{2}\int_0^\pi \cos^2\theta\,\sin\theta\,d\theta = \frac{1}{\sqrt3} \\[4pt] \langle Y_{00}\rvert\cos\theta\lvert Y_{00}\rangle = 0, \qquad \langle Y_{20}\rvert\cos\theta\lvert Y_{00}\rangle = 0 \end{gathered}$$
+
+(`QMExamplesSpin.dipole_allowed`, `QMExamplesSpin.dipole_parity`, `QMExamplesSpin.dipole_two_zero`, with `QMExamplesSpin.dipole_cube`). **Number**: $\frac{1}{\sqrt3} = 0.577$. The rule is $\Delta l = \pm1$, $\Delta m = 0, \pm1$.
+
+**Sanity check.** The three components of the unit vector have the same square of the matrix element, $\frac13$ each, and $3 \cdot \frac13 = 1 = \langle Y_{00}\rvert\,\mathbf{n}\cdot\mathbf{n}\,\lvert Y_{00}\rangle$. The state $2p$ of hydrogen decays to $1s$ in $1.596$ ns ([lesson](qm_examples_atoms_many_body.html), §3.C); the state $2s$ cannot use this door and lives far longer.
+
+> 💡 **Intuition**: Two rules of geometry. Parity: the map $\mathbf{n} \mapsto -\mathbf{n}$ of the sphere changes the sign of $\cos\theta$, so between two states of the same parity the integral is zero. The triangle: $l$, $1$, $l'$ must be the sides of a triangle, so a vector cannot carry $l = 0$ to $l = 2$.
+
+## ⚡ 4. A Sudden Change
+
+### A. Example 7: The Beta Decay of Tritium
+**Problem.** The nucleus of tritium emits an electron and becomes a nucleus of helium 3. What happens to the atomic electron, which was in the ground state?
+
+**Statement** (Zettili, §10.4.2, the sudden approximation). If the Hamiltonian changes in a time short against $\hbar/\Delta E$, the state has no time to change, and is found in the state $\psi_n$ of the new Hamiltonian with the probability
+
+$$P_n = \lvert\langle\psi_n, \psi\rangle\rvert^2$$
+
+The ground states for the charges $Z$ and $Z'$ are $2Z^{3/2}e^{-Zr}$ and $2Z'^{3/2}e^{-Z'r}$ (radial parts, in atomic units). With $\int_0^\infty r^2e^{-pr}\,dr = \frac{2}{p^3}$,
+
+$$\langle 1s', 1s\rangle = \Big(\frac{2\sqrt{ZZ'}}{Z + Z'}\Big)^3, \qquad P_{1s} = \Big(\frac{4ZZ'}{(Z + Z')^2}\Big)^3$$
+
+(`QMExamplesSpin.overlap_sq`). **Numbers**: for $Z = 1$, $Z' = 2$, $P_{1s} = \frac{512}{729} = 0.7023$ (`QMExamplesSpin.tritium_1s`). The state $2s$ of the new ion is $2(1 - r)e^{-r}$, the amplitude is $4\big(\frac{2}{2^3} - \frac{6}{2^4}\big) = -\frac12$ and $P_{2s} = \frac14$ (`QMExamplesSpin.tritium_2s`). The remaining $1 - 0.7023 - 0.25 = 0.0477$ goes to the higher states and to ionization.
+
+**Sanity check.** Is it sudden? The electron of the decay has on the average $5.7$ keV, a speed of $0.148\,c$, twenty times the speed $\alpha c$ of the atomic electron: it is gone before the atom can answer. A numerical integration of the two overlaps gives the same values.
+
+> 💡 **Intuition**: The old state and the new ground state are two unit vectors of the same space, at the angle $\arccos 0.8381 = 33.06°$. Each $P_n$ is a squared cosine, and that they add up to one is the theorem of Pythagoras in a space of infinitely many dimensions.
+
+## 🎯 5. Scattering
+
+### A. Example 8: Born's Approximation and Rutherford's Formula
+**Problem.** Alpha particles of $5.30$ MeV are scattered by a foil of gold. Find the cross section at $60°$.
+
+**Statement** (Zettili, §11.3, the first Born approximation). For a weak central potential the amplitude is
+
+$$f(\theta) = -\frac{2\mu}{\hbar^2}\,\frac1q\int_0^\infty r\,V(r)\,\sin qr\,dr, \qquad q = 2k\sin\frac\theta2$$
+
+By [RP](fourier_series_transform.html#rp-plancherel) this is the Fourier transform of the potential, taken at the transferred momentum $\hbar\mathbf{q} = \hbar(\mathbf{k} - \mathbf{k}')$ (`QMExamplesSpin.chord`). For the screened potential $V = C\,\frac{e^{-r/R}}{r}$ the integral is elementary (`QMExamplesSpin.born_antiderivative`; it is Yukawa's integral of [lesson](residues_contours.html), §6.C, read backwards):
+
+$$\begin{gathered} f = -\frac{2\mu C}{\hbar^2}\cdot\frac{1}{q^2 + R^{-2}} \\[4pt] R \to \infty: \qquad \frac{d\sigma}{d\Omega} = \lvert f\rvert^2 = \Big(\frac{C}{4E}\Big)^2\frac{1}{\sin^4\frac\theta2} \end{gathered}$$
+
+(`QMExamplesSpin.rutherford`), with $C = Z_1Z_2\,\alpha\hbar c$ and $E = \frac{\hbar^2k^2}{2\mu}$.
+
+**Number.** $C = 2 \cdot 79 \cdot 1.43996 = 227.51$ MeV·fm, $\frac{C}{4E} = 10.732$ fm, and at $60°$
+
+$$\frac{d\sigma}{d\Omega} = \frac{10.732^2}{\sin^4 30°} = 1842.7$$
+
+fm² per steradian, that is $18.43$ barns per steradian (`QMExamplesSpin.rutherford_example`).
+
+**Sanity check.** Straight back, at $180°$, the value is $1.152$ barns per steradian, sixteen times less. A head-on alpha particle stops at $\frac CE = 42.9$ fm from the centre, far outside a gold nucleus of about $7$ fm ($1.2\,A^{1/3}$ fm): it meets only Coulomb's force of a point, which is how Rutherford knew that the nucleus is small. The recoil of the gold nucleus, with the mass ratio $\frac{4}{197} = 0.02$, was left out. For Coulomb's potential the first Born approximation gives the same cross section as the exact solution and as classical mechanics.
+
+> 💡 **Intuition**: The incoming and the outgoing momentum are two points of a sphere of radius $k$, and $q$ is the chord between them: $2k\sin\frac\theta2$, by the triangle with two equal sides. Scattering by a small angle asks the potential for its slow Fourier components, and the $\frac{1}{q^4}$ of Rutherford is the square of the transform $\frac{1}{q^2}$ of $\frac1r$.
+
+### B. Example 9: A Hard Sphere, Partial Waves and the Optical Theorem
+**Problem.** Neutrons of $5$ keV meet a nucleus, taken as a hard sphere of radius $a = 6$ fm. Find the cross section.
+
+**Statement** (Zettili, §11.4). With the phase shifts $\delta_l$,
+
+$$f(\theta) = \frac1k\sum_{l \ge 0}(2l + 1)\,e^{i\delta_l}\sin\delta_l\,P_l(\cos\theta), \qquad \sigma = \frac{4\pi}{k^2}\sum_{l \ge 0}(2l + 1)\sin^2\delta_l$$
+
+and the **optical theorem** $\operatorname{Im} f(0) = \frac{k\,\sigma}{4\pi}$ (`QMExamplesSpin.optical_theorem`, for every finite sum). For $l = 0$ the radial function $\sin(kr + \delta_0)$ must vanish at $r = a$: $\delta_0 = -ka$.
+
+**Number.** $k = \frac{\sqrt{2m_nc^2E}}{\hbar c} = 0.015534$ fm⁻¹, $ka = 0.0932$, and
+
+$$\sigma_0 = \frac{4\pi}{k^2}\sin^2 ka = 451.08$$
+
+fm², that is $4.511$ barns, against $4\pi a^2 = 452.39$ fm² in the limit of zero energy and the classical $\pi a^2 = 1.131$ barns (`QMExamplesSpin.hard_sphere_bound`, `QMExamplesSpin.hard_sphere_example`). The next wave has $\delta_1 \approx -\frac{(ka)^3}{3} = -2.68\cdot10^{-4}$ and adds $0.0113$ fm², $2.5\cdot10^{-5}$ of the first.
+
+**Sanity check.** With one wave both sides of the optical theorem are $\frac{\sin^2\delta_0}{k}$. A slow particle sees four times the classical disc: the whole surface of the sphere, not its shadow.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Two circles of scattering theory</text>
+  <path d="M 215.00 160.00 L 214.96 162.51 L 214.84 165.02 L 214.64 167.53 L 214.37 170.03 L 214.02 172.51 L 213.58 174.99 L 213.07 177.45 L 212.49 179.90 L 211.82 182.32 L 211.08 184.72 L 210.27 187.10 L 209.38 189.45 L 208.42 191.77 L 207.39 194.06 L 206.28 196.32 L 205.10 198.54 L 203.86 200.72 L 202.55 202.87 L 201.17 204.97 L 199.72 207.02 L 198.21 209.03 L 196.64 210.99 L 195.01 212.90 L 193.32 214.76 L 191.57 216.57 L 189.76 218.32 L 187.90 220.01 L 185.99 221.64 L 184.03 223.21 L 182.02 224.72 L 179.97 226.17 L 177.87 227.55 L 175.72 228.86 L 173.54 230.10 L 171.32 231.28 L 169.06 232.39 L 166.77 233.42 L 164.45 234.38 L 162.10 235.27 L 159.72 236.08 L 157.32 236.82 L 154.90 237.49 L 152.45 238.07 L 149.99 238.58 L 147.51 239.02 L 145.03 239.37 L 142.53 239.64 L 140.02 239.84 L 137.51 239.96 L 135.00 240.00 L 132.49 239.96 L 129.98 239.84 L 127.47 239.64 L 124.97 239.37 L 122.49 239.02 L 120.01 238.58 L 117.55 238.07 L 115.10 237.49 L 112.68 236.82 L 110.28 236.08 L 107.90 235.27 L 105.55 234.38 L 103.23 233.42 L 100.94 232.39 L 98.68 231.28 L 96.46 230.10 L 94.28 228.86 L 92.13 227.55 L 90.03 226.17 L 87.98 224.72 L 85.97 223.21 L 84.01 221.64 L 82.10 220.01 L 80.24 218.32 L 78.43 216.57 L 76.68 214.76 L 74.99 212.90 L 73.36 210.99 L 71.79 209.03 L 70.28 207.02 L 68.83 204.97 L 67.45 202.87 L 66.14 200.72 L 64.90 198.54 L 63.72 196.32 L 62.61 194.06 L 61.58 191.77 L 60.62 189.45 L 59.73 187.10 L 58.92 184.72 L 58.18 182.32 L 57.51 179.90 L 56.93 177.45 L 56.42 174.99 L 55.98 172.51 L 55.63 170.03 L 55.36 167.53 L 55.16 165.02 L 55.04 162.51 L 55.00 160.00 L 55.04 157.49 L 55.16 154.98 L 55.36 152.47 L 55.63 149.97 L 55.98 147.49 L 56.42 145.01 L 56.93 142.55 L 57.51 140.10 L 58.18 137.68 L 58.92 135.28 L 59.73 132.90 L 60.62 130.55 L 61.58 128.23 L 62.61 125.94 L 63.72 123.68 L 64.90 121.46 L 66.14 119.28 L 67.45 117.13 L 68.83 115.03 L 70.28 112.98 L 71.79 110.97 L 73.36 109.01 L 74.99 107.10 L 76.68 105.24 L 78.43 103.43 L 80.24 101.68 L 82.10 99.99 L 84.01 98.36 L 85.97 96.79 L 87.98 95.28 L 90.03 93.83 L 92.13 92.45 L 94.28 91.14 L 96.46 89.90 L 98.68 88.72 L 100.94 87.61 L 103.23 86.58 L 105.55 85.62 L 107.90 84.73 L 110.28 83.92 L 112.68 83.18 L 115.10 82.51 L 117.55 81.93 L 120.01 81.42 L 122.49 80.98 L 124.97 80.63 L 127.47 80.36 L 129.98 80.16 L 132.49 80.04 L 135.00 80.00 L 137.51 80.04 L 140.02 80.16 L 142.53 80.36 L 145.03 80.63 L 147.51 80.98 L 149.99 81.42 L 152.45 81.93 L 154.90 82.51 L 157.32 83.18 L 159.72 83.92 L 162.10 84.73 L 164.45 85.62 L 166.77 86.58 L 169.06 87.61 L 171.32 88.72 L 173.54 89.90 L 175.72 91.14 L 177.87 92.45 L 179.97 93.83 L 182.02 95.28 L 184.03 96.79 L 185.99 98.36 L 187.90 99.99 L 189.76 101.68 L 191.57 103.43 L 193.32 105.24 L 195.01 107.10 L 196.64 109.01 L 198.21 110.97 L 199.72 112.98 L 201.17 115.03 L 202.55 117.13 L 203.86 119.28 L 205.10 121.46 L 206.28 123.68 L 207.39 125.94 L 208.42 128.23 L 209.38 130.55 L 210.27 132.90 L 211.08 135.28 L 211.82 137.68 L 212.49 140.10 L 213.07 142.55 L 213.58 145.01 L 214.02 147.49 L 214.37 149.97 L 214.64 152.47 L 214.84 154.98 L 214.96 157.49 L 215.00 160.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M 135.00 160.00 L 215.00 160.00" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 215.00 160.00 L 208.70 163.04" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 215.00 160.00 L 208.70 156.96" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 135.00 160.00 L 162.36 84.82" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 162.36 84.82 L 163.07 91.79" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 162.36 84.82 L 157.34 89.71" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 215.00 160.00 L 162.36 84.82" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 162.36 84.82 L 168.47 88.24" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 162.36 84.82 L 163.48 91.73" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 161.00 160.00 L 160.98 158.94 L 160.91 157.88 L 160.81 156.83 L 160.66 155.78 L 160.46 154.74 L 160.23 153.71 L 159.95 152.69 L 159.63 151.68 L 159.27 150.68 L 158.87 149.70 L 158.43 148.74 L 157.96 147.79 L 157.44 146.87 L 156.89 145.97 L 156.30 145.09 L 155.67 144.23 L 155.01 143.40 L 154.32 142.60 L 153.60 141.83 L 152.84 141.09 L 152.06 140.38 L 151.24 139.70 L 150.40 139.05 L 149.54 138.45 L 148.65 137.87 L 147.74 137.33 L 146.80 136.83 L 145.85 136.37 L 144.88 135.95 L 143.89 135.57" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="165.0" y="148.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">θ</text>
+  <text x="175.0" y="176.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">k</text>
+  <text x="136.4" y="118.8" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">k'</text>
+  <text x="213.0" y="94.8" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11">q = 2k sin(θ/2)</text>
+  <text x="153.0" y="264.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Born: the amplitude is the transform of V at q</text>
+  <path d="M 319.40 225.00 L 480.60 225.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 400.00 231.50 L 400.00 79.40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 465.00 160.00 L 464.97 157.96 L 464.87 155.92 L 464.71 153.88 L 464.49 151.85 L 464.20 149.83 L 463.85 147.82 L 463.43 145.82 L 462.96 143.84 L 462.42 141.87 L 461.82 139.91 L 461.16 137.98 L 460.44 136.07 L 459.65 134.19 L 458.81 132.32 L 457.92 130.49 L 456.96 128.69 L 455.95 126.91 L 454.88 125.17 L 453.76 123.46 L 452.59 121.79 L 451.36 120.16 L 450.08 118.57 L 448.76 117.01 L 447.38 115.50 L 445.96 114.04 L 444.50 112.62 L 442.99 111.24 L 441.43 109.92 L 439.84 108.64 L 438.21 107.41 L 436.54 106.24 L 434.83 105.12 L 433.09 104.05 L 431.31 103.04 L 429.51 102.08 L 427.68 101.19 L 425.81 100.35 L 423.93 99.56 L 422.02 98.84 L 420.09 98.18 L 418.13 97.58 L 416.16 97.04 L 414.18 96.57 L 412.18 96.15 L 410.17 95.80 L 408.15 95.51 L 406.12 95.29 L 404.08 95.13 L 402.04 95.03 L 400.00 95.00 L 397.96 95.03 L 395.92 95.13 L 393.88 95.29 L 391.85 95.51 L 389.83 95.80 L 387.82 96.15 L 385.82 96.57 L 383.84 97.04 L 381.87 97.58 L 379.91 98.18 L 377.98 98.84 L 376.07 99.56 L 374.19 100.35 L 372.32 101.19 L 370.49 102.08 L 368.69 103.04 L 366.91 104.05 L 365.17 105.12 L 363.46 106.24 L 361.79 107.41 L 360.16 108.64 L 358.57 109.92 L 357.01 111.24 L 355.50 112.62 L 354.04 114.04 L 352.62 115.50 L 351.24 117.01 L 349.92 118.57 L 348.64 120.16 L 347.41 121.79 L 346.24 123.46 L 345.12 125.17 L 344.05 126.91 L 343.04 128.69 L 342.08 130.49 L 341.19 132.32 L 340.35 134.19 L 339.56 136.07 L 338.84 137.98 L 338.18 139.91 L 337.58 141.87 L 337.04 143.84 L 336.57 145.82 L 336.15 147.82 L 335.80 149.83 L 335.51 151.85 L 335.29 153.88 L 335.13 155.92 L 335.03 157.96 L 335.00 160.00 L 335.03 162.04 L 335.13 164.08 L 335.29 166.12 L 335.51 168.15 L 335.80 170.17 L 336.15 172.18 L 336.57 174.18 L 337.04 176.16 L 337.58 178.13 L 338.18 180.09 L 338.84 182.02 L 339.56 183.93 L 340.35 185.81 L 341.19 187.68 L 342.08 189.51 L 343.04 191.31 L 344.05 193.09 L 345.12 194.83 L 346.24 196.54 L 347.41 198.21 L 348.64 199.84 L 349.92 201.43 L 351.24 202.99 L 352.62 204.50 L 354.04 205.96 L 355.50 207.38 L 357.01 208.76 L 358.57 210.08 L 360.16 211.36 L 361.79 212.59 L 363.46 213.76 L 365.17 214.88 L 366.91 215.95 L 368.69 216.96 L 370.49 217.92 L 372.32 218.81 L 374.19 219.65 L 376.07 220.44 L 377.98 221.16 L 379.91 221.82 L 381.87 222.42 L 383.84 222.96 L 385.82 223.43 L 387.82 223.85 L 389.83 224.20 L 391.85 224.49 L 393.88 224.71 L 395.92 224.87 L 397.96 224.97 L 400.00 225.00 L 402.04 224.97 L 404.08 224.87 L 406.12 224.71 L 408.15 224.49 L 410.17 224.20 L 412.18 223.85 L 414.18 223.43 L 416.16 222.96 L 418.13 222.42 L 420.09 221.82 L 422.02 221.16 L 423.93 220.44 L 425.81 219.65 L 427.68 218.81 L 429.51 217.92 L 431.31 216.96 L 433.09 215.95 L 434.83 214.88 L 436.54 213.76 L 438.21 212.59 L 439.84 211.36 L 441.43 210.08 L 442.99 208.76 L 444.50 207.38 L 445.96 205.96 L 447.38 204.50 L 448.76 202.99 L 450.08 201.43 L 451.36 199.84 L 452.59 198.21 L 453.76 196.54 L 454.88 194.83 L 455.95 193.09 L 456.96 191.31 L 457.92 189.51 L 458.81 187.68 L 459.65 185.81 L 460.44 183.93 L 461.16 182.02 L 461.82 180.09 L 462.42 178.13 L 462.96 176.16 L 463.43 174.18 L 463.85 172.18 L 464.20 170.17 L 464.49 168.15 L 464.71 166.12 L 464.87 164.08 L 464.97 162.04 L 465.00 160.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M 400.00 225.00 L 464.01 148.71" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="464.01" cy="148.71" r="4" fill="#f472b6"/>
+  <circle cx="400.00" cy="160.00" r="2.5" fill="#94a3b8"/>
+  <path d="M 420.80 225.00 L 420.79 224.40 L 420.76 223.79 L 420.72 223.19 L 420.66 222.59 L 420.58 221.99 L 420.48 221.39 L 420.37 220.79 L 420.24 220.20 L 420.09 219.62 L 419.93 219.03 L 419.74 218.46 L 419.55 217.89 L 419.33 217.32 L 419.10 216.76 L 418.85 216.21 L 418.59 215.66 L 418.31 215.13 L 418.01 214.60 L 417.70 214.08 L 417.38 213.57 L 417.04 213.07 L 416.68 212.58 L 416.32 212.10 L 415.93 211.63 L 415.54 211.17 L 415.13 210.73 L 414.71 210.29 L 414.27 209.87 L 413.83 209.46 L 413.37 209.07" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="426.0" y="214.6" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">δ</text>
+  <text x="472.0" y="152.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">k f<tspan dy="3.4" font-size="8.6">l</tspan><tspan dy="-3.4"></tspan></text>
+  <text x="345.4" y="173.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5">chord = sin δ</text>
+  <text x="400.0" y="69.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">unitarity: k f<tspan dy="2.9" font-size="7.6">l</tspan><tspan dy="-2.9"> lies on this circle</tspan></text>
+  <text x="270.0" y="306.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.8" text-anchor="middle">Left: the sphere of momenta. Right: Im(k f) = |k f|<tspan dy="-4.5" font-size="7.8">2</tspan><tspan dy="4.5">, the optical theorem.</tspan></text>
+</svg>
+</div>
+
+> 💡 **Intuition**: The number $k f_l = e^{i\delta_l}\sin\delta_l$ lies on the circle of centre $\frac i2$ and radius $\frac12$ (`QMExamplesSpin.unitarity_circle`). The chord from the origin has the length $\lvert\sin\delta_l\rvert$ and makes the angle $\delta_l$ with the real axis, by the theorem of Thales; the height of the point is the square of the chord, and that sentence is the optical theorem. Absorption moves the point inside the circle.
+
+### C. Example 10: Two Nuclei That Cannot Be Told Apart
+**Problem.** Two carbon nuclei collide at the energy $3$ MeV in the frame of their centre of mass. Find the cross section at $90°$ for carbon 12 on carbon 12, for carbon 12 on carbon 13, and for carbon 13 on carbon 13.
+
+**Statement** (Zettili, §11.5). If the two particles are identical, a detector at $\theta$ cannot tell the particle scattered by $\theta$ from the other one, scattered by $\pi - \theta$. The swap is a mirror with the values $\pm1$ ([RP](ehg_congruence_pencils_bundles.html#rp-mirror-observable); [lesson](many_particle_born_oppenheimer.html), §2.A), and the amplitudes are added before squaring:
+
+$$\frac{d\sigma}{d\Omega} = \lvert f(\theta) \pm f(\pi - \theta)\rvert^2$$
+
+with $+$ for a symmetric state in space and $-$ for an antisymmetric one; for different particles the squares are added. At $90°$ the two amplitudes are equal:
+
+$$\lvert f + f\rvert^2 = 4\lvert f\rvert^2, \qquad \lvert f - f\rvert^2 = 0, \qquad \lvert f\rvert^2 + \lvert f\rvert^2 = 2\lvert f\rvert^2$$
+
+(`QMExamplesSpin.identical_ninety`). Carbon 12 has spin $0$: always $+$. Carbon 13 has spin $\frac12$: without polarization a quarter of the pairs are in the singlet, symmetric in space, and three quarters in the triplet, so the factor is $\frac14 \cdot 4 + \frac34 \cdot 0 = 1$ (`QMExamplesSpin.unpolarized_half`).
+
+**Number.** By Example 8, $\lvert f\rvert^2 = \big(\frac{36 \cdot 1.43996}{4 \cdot 3}\big)^2\frac{1}{\sin^4 45°} = 74.65$ fm². So the three cross sections are $2.986$, $1.493$ and $0.746$ barns per steradian (`QMExamplesSpin.carbon_example`): four, two and one.
+
+**Sanity check.** The nuclei come no closer than $\frac{36 \cdot 1.43996}{3} = 17.3$ fm, three times the distance at which they would touch, so only Coulomb's force acts. In the laboratory, where one nucleus was at rest, the two leave at a right angle to each other (`QMExamplesSpin.right_angle_lab`), each at $45°$ to the beam. The small difference of the masses of the two isotopes was left out.
+
+> 💡 **Intuition**: The swap of the two particles is the mirror $\theta \mapsto \pi - \theta$ of the sphere of directions, and $90°$ is its fixed circle. There a boson is counted twice in the amplitude, and a pair of fermions with parallel spins not at all. The right angle in the laboratory is Thales again: the two velocities are $\mathbf{u} + \mathbf{w}$ and $\mathbf{u} - \mathbf{w}$ with $\lvert\mathbf{w}\rvert = \lvert\mathbf{u}\rvert$.
+
+## 📜 6. Sources
+
+* N. Zettili, *Quantum Mechanics: Concepts and Applications*, 2nd ed., Wiley 2009: §5.5 and §5.6 (the vector model, spin), §7.2–7.4 (rotations, addition of angular momenta, tensor operators), §10.4.2 and §10.5.4 (the sudden approximation, dipole transitions), §11.3–11.5 (Born's approximation, partial waves, identical particles). The order and the statements are the book's; the examples with their numbers are computed here.
+* Constants: CODATA 2022. The frequency of the hydrogen line, $1420.405751768$ MHz, and the wavelengths of the D lines, $589.592$ nm and $588.995$ nm, are measured values. W. Gerlach and O. Stern published their experiment in *Zeitschrift für Physik* in 1922; the gradient and the length of the magnet in Example 1 are ours.
+
+## ✅ 7. What Lean Checks
+
+The file [`QMExamplesSpin.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMExamplesSpin.lean) proves the statements named above. **Proved**: the eigenvector of the tilted spin and the two probabilities; the cube of the generator for spin one, the derivative of the rotation, the three probabilities and their sum; that the axis is never reached; the values of $\mathbf{S}_1\cdot\mathbf{S}_2$ and the matrix identity behind them; the law of cosines for $\mathbf{S}\cdot\mathbf{J}$, Landé's factors and the ten lines; the three angular integrals of the dipole; the square of the overlap of two ground states; the chord of the sphere of momenta, a primitive of Born's integrand, Rutherford's formula from Born's amplitude; the circle of unitarity, the optical theorem for a finite sum, the bound $4\pi a^2$; the three factors at $90°$ and the right angle in the laboratory; the numbers between bounds. **Cited, not proved**: Born's rule and the projection theorem; the sudden approximation and Born's approximation as theorems about the Schrödinger equation; the expansion in partial waves; the radial functions of hydrogen; that Born's approximation is exact for Coulomb's potential.
+
+## 📊 8. Summary Table
+
+| Example | Formula | Number | Picture |
+| :--- | :--- | :--- | :--- |
+| Tilted magnet | $P_+ = \cos^2\frac\theta2$ | $\frac34$ at $60°$; beams $0.21$ mm apart | half the angle on the sphere |
+| Spin one | $\cos^4\frac\beta2,\ \frac{\sin^2\beta}{2},\ \sin^4\frac\beta2$ | $\frac14, \frac12, \frac14$ | two spins one half |
+| Vector model | $\cos\theta = \frac{m}{\sqrt{j(j+1)}}$ | $54.74°$; $35.26°$ | circles of latitude |
+| Two spins | $\frac{\hbar^2}{2}\big(F(F+1) - \frac32\big)$ | $21.106$ cm, $5.8743$ μeV | the angle between two vectors |
+| Landé | $g_J = 1 + \frac{j(j+1) - l(l+1) + s(s+1)}{2j(j+1)}$ | $2, \frac23, \frac43$; $4$ and $6$ lines | projection, law of cosines |
+| Dipole rule | $\Delta l = \pm1$ | $\frac{1}{\sqrt3}$ | parity and the triangle |
+| Sudden change | $P_n = \lvert\langle\psi_n, \psi\rangle\rvert^2$ | $0.7023$ and $\frac14$ | an angle of $33.06°$ |
+| Born, Rutherford | $\big(\frac{C}{4E}\big)^2\sin^{-4}\frac\theta2$ | $18.43$ b/sr | the chord $q = 2k\sin\frac\theta2$ |
+| Hard sphere | $\frac{4\pi}{k^2}\sin^2ka$ | $4.511$ b | the circle of unitarity |
+| Identical nuclei | $\lvert f(\theta) \pm f(\pi - \theta)\rvert^2$ | $2.986$, $1.493$, $0.746$ b/sr | the mirror $\theta \mapsto \pi - \theta$ |
+
+## 🧪 9. Check Your Understanding
+
+* A spin one half is "up" along $z$. Find the probability of "up" along an axis at $90°$, and at $120°$. — *$\cos^2 45° = \frac12$ and $\cos^2 60° = \frac14$.*
+* At what angle to the axis does an angular momentum $j = 1$ stand in the state $m = 1$? — *$\cos\theta = \frac{1}{\sqrt2}$: $45°$.*
+* Find Landé's factors of the levels $^2D_{5/2}$ and $^2D_{3/2}$. — *$g = 1 + \frac{35/4 - 6 + 3/4}{2 \cdot 35/4} = \frac65$ and $g = 1 + \frac{15/4 - 6 + 3/4}{2 \cdot 15/4} = \frac45$.*
+* The nucleus of an ion with one electron changes its charge from $2$ to $3$. With what probability does the electron stay in the ground state? — *$\big(\frac{4 \cdot 6}{25}\big)^3 = 0.8847$: the heavier the nucleus, the less one unit of charge matters.*
+* Find Rutherford's cross section straight back for alpha particles of $7.7$ MeV on gold. — *$\big(\frac{227.51}{4 \cdot 7.7}\big)^2 = 54.56$ fm² $= 0.5456$ barns per steradian.*
+* Find the cross section of a hard sphere of radius $5$ fm for very slow particles, and say why it is not $\pi a^2$. — *$4\pi a^2 = 314.2$ fm² $= 3.142$ barns. A wave much longer than the sphere does not cast a sharp shadow; it feels the whole surface.*
+
+> 🔷 **In Lean**: Mathlib has the half-angle formula ([`Real.cos_sq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Trigonometric.html#Real.cos_sq)) and the law of cosines as the square of a difference ([`norm_sub_sq_real`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Basic.html#norm_sub_sq_real)). This repository adds [`QMExamplesSpin.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMExamplesSpin.lean): the statements and the numbers of the ten examples. Not yet in Mathlib: Clebsch–Gordan coefficients and the Wigner–Eckart theorem, partial waves and the optical theorem, Born's series. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [The concepts of quantum mechanics](qm_concepts.html) · [Spin–orbit coupling](spin_orbit_coupling.html) · [Spectrum, bound states and scattering](qm_spectrum_scattering.html) · [Many particles and Born–Oppenheimer](many_particle_born_oppenheimer.html) · [Examples: atoms, molecules and many bodies](qm_examples_atoms_many_body.html) · [Residues and contours](residues_contours.html) · [The map of the book](qm_map.html).
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# 🪀 Квантна механика кроз примере: спин, момент импулса и расејање
+
+> 🧭 **[Квантна механика](index.html#ch-quantum)** — десет рачуна, од атома сребра у магнету до два језгра угљеника која се не могу разликовати, сваки доведен до броја са јединицом и прочитан као слика из геометрије. Почните од [мапе књиге](qm_map.html).
+
+> ⚓ **Ослања се на**: [ослонац · Огледало је опсервабла са две вредности](ehg_congruence_pencils_bundles.html#rp-mirror-observable) · [ослонац · Два огледала чине кретање](ehg_congruence_pencils_bundles.html#rp-two-mirrors) · [ослонац · Самоадјунгован оператор има ортонормирану базу сопствених вектора](normal_forms_jordan_schur.html#rp-spectral-theorem) · [ослонац · Фуријеова трансформација је унитарна и претвара извод у множење](fourier_series_transform.html#rp-plancherel)
+
+Водичи ове главе прате Густафсона и Сигала, чија књига доказује теореме о операторима. Студенту треба и друга половина: спин у магнету, сабирање два момента импулса, потенцијал који се нагло промени, честица која се расејава. Ових десет примера прати редослед друге књиге, N. Zettili, *Quantum Mechanics: Concepts and Applications* (2. изд., Wiley 2009), поглавља 5, 7, 10 и 11. Примери, њихови бројеви и њихове провере израчунати су овде, а сваки долази са сликом коју за њега има диференцијална геометрија: тачка сфере, конус, троугао, тетива.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Блохова сфера**: стање спина једне половине је правац ([лекција](qm_concepts.html), §1.Б), а спин је два огледала ([лекција](qm_concepts.html), §6).
+* **Момент импулса из комутатора**: вредности $j(j+1)\hbar^2$ и $m\hbar$ ([лекција](qm_spectrum_scattering.html), §1.Ж).
+* **Две вредности од** $\mathbf{L}\cdot\mathbf{S}$ из квадрата три вектора ([лекција](spin_orbit_coupling.html), §3).
+* **Фуријеова трансформација** потенцијала, и Јукавин интеграл ([лекција](residues_contours.html), §6.В).
+* **Замена је огледало**: два знака идентичних честица ([лекција](many_particle_born_oppenheimer.html), §2).
+
+---
+
+## 🧾 1. Рецепт и јединице
+
+Сваки пример има исти редослед: **Задатак**; тврђење које користи, са местом у књизи; рачун; број са јединицом; **Провера**; име Lean теореме одмах после тврђења које проверава.
+
+> 📌 **Индекс параметара**:
+> * $\mu_B = 9.27401\cdot10^{-24}$ J/T $= 5.78838\cdot10^{-5}$ eV/T: Боров магнетон
+> * $u = 1.66054\cdot10^{-27}$ kg: атомска јединица масе; $k_B = 1.380649\cdot10^{-23}$ J/K $= 8.61733\cdot10^{-5}$ eV/K
+> * $h = 4.135668\cdot10^{-15}$ eV·s; $hc = 1239.84$ eV·nm; $\hbar c = 197.327$ MeV·fm
+> * $\alpha\hbar c = \frac{e^2}{4\pi\varepsilon_0} = 1.43996$ MeV·fm: јачина Кулонове силе између два јединична наелектрисања
+> * $m_n c^2 = 939.565$ MeV, $m_e c^2 = 510.999$ keV; један барн је $100$ fm²
+
+## 🧭 2. Спин: правац на сфери
+
+### А. Пример 1: нагнут Штерн–Герлахов магнет
+**Задатак.** Атоми сребра излазе из магнета „горе“ дуж осе $z$. Други магнет је нагнут за $\theta = 60°$. Који део иде „горе“ у њему, и колико су два снопа раздвојена?
+
+**Тврђење** (Zettili, §5.6). Спин дуж правца $\mathbf{n}$ је $\frac\hbar2\,\mathbf{n}\cdot\boldsymbol{\sigma}$, и $(\mathbf{n}\cdot\boldsymbol{\sigma})^2 = 1$: по [ослонцу](ehg_congruence_pencils_bundles.html#rp-mirror-observable) то је огледало, опсервабла са две вредности $\pm1$. За $\mathbf{n}$ под углом $\theta$ од $z$ у равни $xz$,
+
+$$\mathbf{n}\cdot\boldsymbol{\sigma} = \begin{pmatrix} \cos\theta & \sin\theta \\ \sin\theta & -\cos\theta \end{pmatrix}, \qquad \chi_+ = \begin{pmatrix} \cos\frac\theta2 \\[2pt] \sin\frac\theta2 \end{pmatrix}$$
+
+и $\chi_+$ је њен сопствени вектор са вредношћу $+1$ (`QMExamplesSpin.tilted_eigenvector`). По Борновом правилу
+
+$$P_+ = \cos^2\frac\theta2 = \frac{1 + \cos\theta}{2}, \qquad P_- = \sin^2\frac\theta2$$
+
+(`QMExamplesSpin.tilted_probability`). **Број**: за $60°$, $P_+ = \frac34$ и $P_- = \frac14$ (`QMExamplesSpin.sixty_degrees`).
+
+Снопови. Сила на атом је $\pm\mu_B\,\frac{\partial B}{\partial z}$. Узмимо градијент од $1000$ T/m и магнет дуг $3.5$ cm (наши округли бројеви), и атоме сребра ($m = 107.868\,u = 1.7912\cdot10^{-25}$ kg) из пећи на $1300$ K са брзином $\sqrt{3k_BT/m} = 548.3$ m/s. Убрзање је $5.178\cdot10^4$ m/s², време у магнету $6.38\cdot10^{-5}$ s, и сваки сноп је померен за
+
+$$\frac12\cdot\frac{\mu_B}{m}\frac{\partial B}{\partial z}\cdot\Big(\frac{L}{v}\Big)^2 = 1.055\cdot10^{-4}$$
+
+метара, то јест $0.1055$ mm (`QMExamplesSpin.sg_deflection`): два снопа су на крају магнета раздвојена $0.211$ mm.
+
+**Провера.** Штерн (Stern) и Герлах (Gerlach) су 1922. на својој плочи видели раздвајање од око $0.2$ mm. А ланац $z \to x \to z$ од три магнета даје $\frac12 \cdot \frac12 = \frac14$ атома „доле“ дуж $z$, иако су на почетку сви били „горе“ дуж $z$: мерење дуж $x$ избрисало је први одговор.
+
+> 💡 **Интуиција**: Стање спина једне половине је тачка сфере, а вероватноћа је квадрат косинуса *половине* угла између две тачке. Та половина је она из [ослонца](ehg_congruence_pencils_bundles.html#rp-two-mirrors): ротација за $\theta$ су два огледала под углом $\frac\theta2$, а спинор види огледала. Супротне тачке сфере, $\theta = 180°$, јесу ортогонална стања.
+
+### Б. Пример 2: спин један кроз исти магнет
+**Задатак.** Атом са $j = 1$ је у стању $m = 1$ дуж $z$. Нађите три вероватноће дуж осе нагнуте за $\beta$.
+
+**Тврђење** (Zettili, §7.2). Ротација око $y$ делује на стања са $j = 1$ као $e^{\beta G}$, $G = -\frac{i}{\hbar}J_y$. У бази $m = 1, 0, -1$ матрица $G$ је реална, а $\sqrt2\,G$ има целе елементе (`QMExamplesSpin.H`). Њен куб је $G^3 = -G$ (`QMExamplesSpin.H_cube`), па ред експоненцијалне функције има само три различита члана:
+
+$$e^{\beta G} = 1 + \sin\beta\;G + (1 - \cos\beta)\,G^2 = \begin{pmatrix} \frac{1 + \cos\beta}{2} & -\frac{\sin\beta}{\sqrt2} & \frac{1 - \cos\beta}{2} \\[3pt] \frac{\sin\beta}{\sqrt2} & \cos\beta & -\frac{\sin\beta}{\sqrt2} \\[3pt] \frac{1 - \cos\beta}{2} & \frac{\sin\beta}{\sqrt2} & \frac{1 + \cos\beta}{2} \end{pmatrix}$$
+
+(`QMExamplesSpin.rotation_generator`: извод десне стране је $G$ пута она сама). Прва колона даје
+
+$$P_1 = \cos^4\frac\beta2, \qquad P_0 = \frac{\sin^2\beta}{2}, \qquad P_{-1} = \sin^4\frac\beta2$$
+
+(`QMExamplesSpin.spin_one_first`). **Број**: под правим углом, $\frac14$, $\frac12$, $\frac14$ (`QMExamplesSpin.spin_one_right_angle`).
+
+**Провера.** Збир три вероватноће је један за свако $\beta$ (`QMExamplesSpin.spin_one_sum`). За $\beta = 2\pi$ матрица је јединична, док се спин једна половина враћа са знаком $-1$.
+
+> 💡 **Интуиција**: Спин један су два спина једне половине која показују на исту страну. $P_1 = \big(\cos^2\frac\beta2\big)^2$ каже да оба пролазе; $P_{-1}$ да ниједан не пролази; $P_0$ је остатак.
+
+### В. Пример 3: конуси векторског модела
+**Задатак.** Под којим угловима према оси стоји момент импулса $j$?
+
+**Тврђење** (Zettili, §5.5). У стању $\lvert j, m\rangle$ дужина је $\sqrt{j(j+1)}\,\hbar$, а пројекција $m\hbar$, па је
+
+$$\cos\theta = \frac{m}{\sqrt{j(j+1)}}, \qquad \langle J_x^2 + J_y^2\rangle = \big(j(j+1) - m^2\big)\hbar^2 > 0$$
+
+(`QMExamplesSpin.never_on_axis`). **Бројеви**: за спин једну половину $\cos^2\theta = \frac13$, $\theta = 54.74°$; за $j = 2$ углови су $35.26°$, $65.91°$, $90°$ и њихове слике у огледалу (`QMExamplesSpin.cone_values`).
+
+**Провера.** $54.74° + 35.26° = 90°$: квадрати два косинуса су $\frac13$ и $\frac23$ (`QMExamplesSpin.cones_complementary`).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Спин је правац; мерење види половину угла</text>
+  <path d="M 220.00 165.00 L 219.96 167.67 L 219.83 170.34 L 219.62 173.00 L 219.33 175.65 L 218.95 178.30 L 218.49 180.93 L 217.95 183.54 L 217.33 186.14 L 216.62 188.71 L 215.84 191.27 L 214.97 193.79 L 214.03 196.29 L 213.01 198.76 L 211.91 201.19 L 210.74 203.59 L 209.49 205.95 L 208.16 208.27 L 206.77 210.55 L 205.30 212.78 L 203.77 214.96 L 202.16 217.10 L 200.49 219.18 L 198.76 221.21 L 196.96 223.19 L 195.10 225.10 L 193.19 226.96 L 191.21 228.76 L 189.18 230.49 L 187.10 232.16 L 184.96 233.77 L 182.78 235.30 L 180.55 236.77 L 178.27 238.16 L 175.95 239.49 L 173.59 240.74 L 171.19 241.91 L 168.76 243.01 L 166.29 244.03 L 163.79 244.97 L 161.27 245.84 L 158.71 246.62 L 156.14 247.33 L 153.54 247.95 L 150.93 248.49 L 148.30 248.95 L 145.65 249.33 L 143.00 249.62 L 140.34 249.83 L 137.67 249.96 L 135.00 250.00 L 132.33 249.96 L 129.66 249.83 L 127.00 249.62 L 124.35 249.33 L 121.70 248.95 L 119.07 248.49 L 116.46 247.95 L 113.86 247.33 L 111.29 246.62 L 108.73 245.84 L 106.21 244.97 L 103.71 244.03 L 101.24 243.01 L 98.81 241.91 L 96.41 240.74 L 94.05 239.49 L 91.73 238.16 L 89.45 236.77 L 87.22 235.30 L 85.04 233.77 L 82.90 232.16 L 80.82 230.49 L 78.79 228.76 L 76.81 226.96 L 74.90 225.10 L 73.04 223.19 L 71.24 221.21 L 69.51 219.18 L 67.84 217.10 L 66.23 214.96 L 64.70 212.78 L 63.23 210.55 L 61.84 208.27 L 60.51 205.95 L 59.26 203.59 L 58.09 201.19 L 56.99 198.76 L 55.97 196.29 L 55.03 193.79 L 54.16 191.27 L 53.38 188.71 L 52.67 186.14 L 52.05 183.54 L 51.51 180.93 L 51.05 178.30 L 50.67 175.65 L 50.38 173.00 L 50.17 170.34 L 50.04 167.67 L 50.00 165.00 L 50.04 162.33 L 50.17 159.66 L 50.38 157.00 L 50.67 154.35 L 51.05 151.70 L 51.51 149.07 L 52.05 146.46 L 52.67 143.86 L 53.38 141.29 L 54.16 138.73 L 55.03 136.21 L 55.97 133.71 L 56.99 131.24 L 58.09 128.81 L 59.26 126.41 L 60.51 124.05 L 61.84 121.73 L 63.23 119.45 L 64.70 117.22 L 66.23 115.04 L 67.84 112.90 L 69.51 110.82 L 71.24 108.79 L 73.04 106.81 L 74.90 104.90 L 76.81 103.04 L 78.79 101.24 L 80.82 99.51 L 82.90 97.84 L 85.04 96.23 L 87.22 94.70 L 89.45 93.23 L 91.73 91.84 L 94.05 90.51 L 96.41 89.26 L 98.81 88.09 L 101.24 86.99 L 103.71 85.97 L 106.21 85.03 L 108.73 84.16 L 111.29 83.38 L 113.86 82.67 L 116.46 82.05 L 119.07 81.51 L 121.70 81.05 L 124.35 80.67 L 127.00 80.38 L 129.66 80.17 L 132.33 80.04 L 135.00 80.00 L 137.67 80.04 L 140.34 80.17 L 143.00 80.38 L 145.65 80.67 L 148.30 81.05 L 150.93 81.51 L 153.54 82.05 L 156.14 82.67 L 158.71 83.38 L 161.27 84.16 L 163.79 85.03 L 166.29 85.97 L 168.76 86.99 L 171.19 88.09 L 173.59 89.26 L 175.95 90.51 L 178.27 91.84 L 180.55 93.23 L 182.78 94.70 L 184.96 96.23 L 187.10 97.84 L 189.18 99.51 L 191.21 101.24 L 193.19 103.04 L 195.10 104.90 L 196.96 106.81 L 198.76 108.79 L 200.49 110.82 L 202.16 112.90 L 203.77 115.04 L 205.30 117.22 L 206.77 119.45 L 208.16 121.73 L 209.49 124.05 L 210.74 126.41 L 211.91 128.81 L 213.01 131.24 L 214.03 133.71 L 214.97 136.21 L 215.84 138.73 L 216.62 141.29 L 217.33 143.86 L 217.95 146.46 L 218.49 149.07 L 218.95 151.70 L 219.33 154.35 L 219.62 157.00 L 219.83 159.66 L 219.96 162.33 L 220.00 165.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M 135.00 165.00 L 135.00 80.00" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 135.00 80.00 L 138.04 86.30" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 135.00 80.00 L 131.96 86.30" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 135.00 165.00 L 208.61 122.50" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 208.61 122.50 L 204.68 128.29" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 208.61 122.50 L 201.63 123.01" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 135.00 135.00 L 136.05 135.02 L 137.09 135.07 L 138.14 135.16 L 139.18 135.29 L 140.21 135.46 L 141.24 135.66 L 142.26 135.89 L 143.27 136.16 L 144.27 136.47 L 145.26 136.81 L 146.24 137.18 L 147.20 137.59 L 148.15 138.04 L 149.08 138.51 L 150.00 139.02 L 150.90 139.56 L 151.78 140.13 L 152.63 140.73 L 153.47 141.36 L 154.28 142.02 L 155.07 142.71 L 155.84 143.42 L 156.58 144.16 L 157.29 144.93 L 157.98 145.72 L 158.64 146.53 L 159.27 147.37 L 159.87 148.22 L 160.44 149.10 L 160.98 150.00" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="149.0" y="129.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">θ</text>
+  <text x="127.0" y="72.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11" text-anchor="end">припремљен</text>
+  <text x="214.6" y="116.5" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11">анализатор</text>
+  <text x="135.0" y="272.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="12" text-anchor="middle">P = cos<tspan dy="-5.0" font-size="8.6">2</tspan><tspan dy="5.0">(θ/2)</tspan></text>
+  <path d="M 400.00 258.08 L 401.46 258.07 L 402.92 258.03 L 404.38 257.98 L 405.84 257.90 L 407.30 257.79 L 408.76 257.67 L 410.21 257.52 L 411.67 257.35 L 413.12 257.15 L 414.56 256.93 L 416.00 256.69 L 417.44 256.43 L 418.88 256.15 L 420.30 255.84 L 421.73 255.51 L 423.15 255.16 L 424.56 254.78 L 425.97 254.38 L 427.37 253.97 L 428.76 253.52 L 430.15 253.06 L 431.53 252.58 L 432.90 252.07 L 434.27 251.54 L 435.62 251.00 L 436.97 250.43 L 438.30 249.83 L 439.63 249.22 L 440.95 248.59 L 442.26 247.94 L 443.56 247.26 L 444.84 246.57 L 446.12 245.85 L 447.38 245.12 L 448.63 244.36 L 449.88 243.59 L 451.10 242.80 L 452.32 241.99 L 453.52 241.15 L 454.71 240.30 L 455.89 239.44 L 457.05 238.55 L 458.20 237.64 L 459.33 236.72 L 460.45 235.78 L 461.56 234.82 L 462.64 233.85 L 463.72 232.85 L 464.78 231.84 L 465.82 230.82 L 466.84 229.78 L 467.85 228.72 L 468.85 227.64 L 469.82 226.56 L 470.78 225.45 L 471.72 224.33 L 472.64 223.20 L 473.55 222.05 L 474.44 220.89 L 475.30 219.71 L 476.15 218.52 L 476.99 217.32 L 477.80 216.10 L 478.59 214.88 L 479.36 213.63 L 480.12 212.38 L 480.85 211.12 L 481.57 209.84 L 482.26 208.56 L 482.94 207.26 L 483.59 205.95 L 484.22 204.63 L 484.83 203.30 L 485.43 201.97 L 486.00 200.62 L 486.54 199.27 L 487.07 197.90 L 487.58 196.53 L 488.06 195.15 L 488.52 193.76 L 488.97 192.37 L 489.38 190.97 L 489.78 189.56 L 490.16 188.15 L 490.51 186.73 L 490.84 185.30 L 491.15 183.88 L 491.43 182.44 L 491.69 181.00 L 491.93 179.56 L 492.15 178.12 L 492.35 176.67 L 492.52 175.21 L 492.67 173.76 L 492.79 172.30 L 492.90 170.84 L 492.98 169.38 L 493.03 167.92 L 493.07 166.46 L 493.08 165.00 L 493.07 163.54 L 493.03 162.08 L 492.98 160.62 L 492.90 159.16 L 492.79 157.70 L 492.67 156.24 L 492.52 154.79 L 492.35 153.33 L 492.15 151.88 L 491.93 150.44 L 491.69 149.00 L 491.43 147.56 L 491.15 146.12 L 490.84 144.70 L 490.51 143.27 L 490.16 141.85 L 489.78 140.44 L 489.38 139.03 L 488.97 137.63 L 488.52 136.24 L 488.06 134.85 L 487.58 133.47 L 487.07 132.10 L 486.54 130.73 L 486.00 129.38 L 485.43 128.03 L 484.83 126.70 L 484.22 125.37 L 483.59 124.05 L 482.94 122.74 L 482.26 121.44 L 481.57 120.16 L 480.85 118.88 L 480.12 117.62 L 479.36 116.37 L 478.59 115.12 L 477.80 113.90 L 476.99 112.68 L 476.15 111.48 L 475.30 110.29 L 474.44 109.11 L 473.55 107.95 L 472.64 106.80 L 471.72 105.67 L 470.78 104.55 L 469.82 103.44 L 468.85 102.36 L 467.85 101.28 L 466.84 100.22 L 465.82 99.18 L 464.78 98.16 L 463.72 97.15 L 462.64 96.15 L 461.56 95.18 L 460.45 94.22 L 459.33 93.28 L 458.20 92.36 L 457.05 91.45 L 455.89 90.56 L 454.71 89.70 L 453.52 88.85 L 452.32 88.01 L 451.10 87.20 L 449.88 86.41 L 448.63 85.64 L 447.38 84.88 L 446.12 84.15 L 444.84 83.43 L 443.56 82.74 L 442.26 82.06 L 440.95 81.41 L 439.63 80.78 L 438.30 80.17 L 436.97 79.57 L 435.62 79.00 L 434.27 78.46 L 432.90 77.93 L 431.53 77.42 L 430.15 76.94 L 428.76 76.48 L 427.37 76.03 L 425.97 75.62 L 424.56 75.22 L 423.15 74.84 L 421.73 74.49 L 420.30 74.16 L 418.88 73.85 L 417.44 73.57 L 416.00 73.31 L 414.56 73.07 L 413.12 72.85 L 411.67 72.65 L 410.21 72.48 L 408.76 72.33 L 407.30 72.21 L 405.84 72.10 L 404.38 72.02 L 402.92 71.97 L 401.46 71.93 L 400.00 71.92" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M 400.00 264.08 L 400.00 65.92" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <path d="M 400.00 165.00 L 453.74 89.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 400.00 89.00 L 453.74 89.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <text x="392.0" y="93.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">m = 2</text>
+  <path d="M 400.00 165.00 L 484.97 127.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 400.00 127.00 L 484.97 127.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <text x="392.0" y="131.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">m = 1</text>
+  <path d="M 400.00 165.00 L 493.08 165.00" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 400.00 165.00 L 493.08 165.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <text x="392.0" y="169.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">m = 0</text>
+  <path d="M 400.00 165.00 L 484.97 203.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 400.00 203.00 L 484.97 203.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <text x="392.0" y="207.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">m = −1</text>
+  <path d="M 400.00 165.00 L 453.74 241.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 400.00 241.00 L 453.74 241.00" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <text x="392.0" y="245.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="end">m = −2</text>
+  <text x="404.0" y="59.9" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">оса се никад не достиже</text>
+  <text x="420.0" y="280.1" fill="#a855f7" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">j = 2: пет конуса, полупречник √6</text>
+  <text x="270.0" y="306.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.8" text-anchor="middle">Лево: 60° даје 3/4 и 1/4. Десно: cos θ = m/√(j(j+1)).</text>
+</svg>
+</div>
+
+> 💡 **Интуиција**: Стања са датим $j$ су $2j + 1$ упоредника на сфери полупречника $\sqrt{j(j+1)}$, на целим или полуцелим висинама $m$. Пол се никад не достиже, јер је полупречник дужи од највеће висине $j$: две компоненте момента импулса не могу обе бити нула кад је трећа оштра.
+
+## ➕ 3. Сабирање момената импулса
+
+### А. Пример 4: два спина и линија од 21 cm
+**Задатак.** У основном стању водоника спинови електрона и протона спрегнути су са $H = \frac{A}{\hbar^2}\,\mathbf{S}_1\cdot\mathbf{S}_2$. Нађите нивое, и из измерене линије константу $A$.
+
+**Тврђење** (Zettili, §7.3). Са $\mathbf{F} = \mathbf{S}_1 + \mathbf{S}_2$ три квадрата комутирају, и по [ослонцу](normal_forms_jordan_schur.html#rp-spectral-theorem) имају заједничку базу сопствених вектора, у којој је
+
+$$\mathbf{S}_1\cdot\mathbf{S}_2 = \frac{\mathbf{F}^2 - \mathbf{S}_1^2 - \mathbf{S}_2^2}{2} = \frac{\hbar^2}{2}\Big(F(F+1) - \frac32\Big)$$
+
+За $F = 1$ (три стања) то је $\frac14\hbar^2$, за $F = 0$ (једно стање) $-\frac34\hbar^2$ (`QMExamplesSpin.casimir_values`): нивои су $\frac A4$ и $-\frac{3A}{4}$, а размак је $A$.
+
+**Број.** Линија је измерена на $\nu = 1420.405751768$ MHz. Дакле $\lambda = \frac c\nu = 21.106$ cm, $A = h\nu = 5.8743\cdot10^{-6}$ eV (`QMExamplesSpin.line_21cm`), и $\frac{A}{k_B} = 0.0682$ K.
+
+**Провера.** У бази $\uparrow\uparrow, \uparrow\downarrow, \downarrow\uparrow, \downarrow\downarrow$ матрица од $\boldsymbol{\sigma}_1\cdot\boldsymbol{\sigma}_2$ је двострука замена два спина умањена за један (`QMExamplesSpin.M`); она задовољава $M^2 = 3 - 2M$, па су њене вредности $1$ и $-3$, а траг јој је нула, па се јављају три пута и једном (`QMExamplesSpin.swap_square`, `QMExamplesSpin.swap_trace`). На $100$ K, у облаку међузвезданог водоника, Болцманов чинилац $e^{-A/k_BT} = 0.99932$ је скоро један: три четвртине атома су у горњем нивоу, просто зато што он има три стања.
+
+> 💡 **Интуиција**: $\mathbf{S}_1\cdot\mathbf{S}_2$ мери угао између два вектора векторског модела: $\cos = \frac{1/4}{3/4} = \frac13$ у триплету, угао од $70.53°$, двапут $35.26°$ из примера 3 (`QMExamplesSpin.triplet_angle`); и $\cos = -1$ у синглету. Два спина једне половине никад нису паралелна, али могу бити тачно супротна.
+
+### Б. Пример 5: Ландеов чинилац и жуте линије натријума
+**Задатак.** На колико линија се цепа свака од две D линије натријума у слабом магнетном пољу од $1$ T, и колико су оне раздвојене?
+
+**Тврђење** (Zettili, §7.4, теорема о пројекцији). Унутар нивоа са датим $j$ сваки векторски оператор је сразмеран $\mathbf{J}$; за спин је чинилац $\frac{\langle\mathbf{S}\cdot\mathbf{J}\rangle}{j(j+1)\hbar^2}$, а по косинусној теореми у троуглу $\mathbf{L} = \mathbf{J} - \mathbf{S}$
+
+$$\mathbf{S}\cdot\mathbf{J} = \frac{\mathbf{J}^2 + \mathbf{S}^2 - \mathbf{L}^2}{2}$$
+
+(`QMExamplesSpin.projection_cosine`). Магнетни момент је $-\frac{\mu_B}{\hbar}(\mathbf{L} + 2\mathbf{S}) = -\frac{\mu_B}{\hbar}(\mathbf{J} + \mathbf{S})$, па се ниво помера за $g_J\,m\,\mu_B B$ са
+
+$$g_J = 1 + \frac{j(j+1) - l(l+1) + s(s+1)}{2j(j+1)}$$
+
+(`QMExamplesSpin.lande`). **Бројеви**: $g = 2$ за $^2S_{1/2}$, $\frac23$ за $^2P_{1/2}$, $\frac43$ за $^2P_{3/2}$ (`QMExamplesSpin.lande_values`). Линија се помера за $(g'm' - g\,m)\,\mu_B B$ са $m' - m = 0, \pm1$:
+
+$$D_1:\ \pm\tfrac23,\ \pm\tfrac43 \qquad\qquad D_2:\ \pm\tfrac13,\ \pm1,\ \pm\tfrac53$$
+
+(`QMExamplesSpin.d1_lines`, `QMExamplesSpin.d2_lines`): четири линије и шест. При $1$ T јединица $\mu_B B = 5.788\cdot10^{-5}$ eV помера линију на $589.592$ nm за $\frac{\lambda^2}{hc}\,\mu_B B = 0.01623$ nm, па четири линије од $D_1$ стоје на $\pm0.0108$ nm и $\pm0.0216$ nm.
+
+**Провера.** За $s = 0$ формула даје $g = 1$ и три линије, нормални Земанов ефекат ([лекција](qm_examples_atoms_many_body.html), §3.А). Две D линије су раздвојене $0.597$ nm, $36.8$ јединица: поље је слабо према финој структури, како теорема тражи.
+
+> 💡 **Интуиција**: Спин се брзо окреће око $\mathbf{J}$, и преживљава само његова пројекција на $\mathbf{J}$. Та пројекција је угао троугла са страницама $l$, $s$, $j$, а косинусна теорема га чита из три дужине.
+
+### В. Пример 6: које скокове фотон дозвољава
+**Задатак.** Између којих стања дипол $\mathbf{r}$ има матрични елемент? Израчунајте угаони део за стања $l = 0$, $1$, $2$ са $m = 0$.
+
+**Тврђење** (Zettili, §7.4 и §10.5.4). Компонента $z$ јединичног вектора је $\cos\theta$, а то је хармоник $l = 1$, $m = 0$. Са $Y_{00} = \frac{1}{\sqrt{4\pi}}$ и $Y_{10} = \sqrt{\frac{3}{4\pi}}\cos\theta$:
+
+$$\begin{gathered} \langle Y_{10}\rvert\cos\theta\lvert Y_{00}\rangle = \frac{\sqrt3}{2}\int_0^\pi \cos^2\theta\,\sin\theta\,d\theta = \frac{1}{\sqrt3} \\[4pt] \langle Y_{00}\rvert\cos\theta\lvert Y_{00}\rangle = 0, \qquad \langle Y_{20}\rvert\cos\theta\lvert Y_{00}\rangle = 0 \end{gathered}$$
+
+(`QMExamplesSpin.dipole_allowed`, `QMExamplesSpin.dipole_parity`, `QMExamplesSpin.dipole_two_zero`, са `QMExamplesSpin.dipole_cube`). **Број**: $\frac{1}{\sqrt3} = 0.577$. Правило је $\Delta l = \pm1$, $\Delta m = 0, \pm1$.
+
+**Провера.** Три компоненте јединичног вектора имају исти квадрат матричног елемента, по $\frac13$, и $3 \cdot \frac13 = 1 = \langle Y_{00}\rvert\,\mathbf{n}\cdot\mathbf{n}\,\lvert Y_{00}\rangle$. Стање $2p$ водоника распада се у $1s$ за $1.596$ ns ([лекција](qm_examples_atoms_many_body.html), §3.В); стање $2s$ не може да користи та врата и живи далеко дуже.
+
+> 💡 **Интуиција**: Два правила геометрије. Парност: пресликавање $\mathbf{n} \mapsto -\mathbf{n}$ сфере мења знак од $\cos\theta$, па је између два стања исте парности интеграл нула. Троугао: $l$, $1$, $l'$ морају бити странице троугла, па вектор не може да пренесе $l = 0$ у $l = 2$.
+
+## ⚡ 4. Нагла промена
+
+### А. Пример 7: бета распад трицијума
+**Задатак.** Језгро трицијума емитује електрон и постаје језгро хелијума 3. Шта се дешава са атомским електроном, који је био у основном стању?
+
+**Тврђење** (Zettili, §10.4.2, нагла апроксимација). Ако се хамилтонијан промени за време кратко према $\hbar/\Delta E$, стање нема времена да се промени, и налази се у стању $\psi_n$ новог хамилтонијана са вероватноћом
+
+$$P_n = \lvert\langle\psi_n, \psi\rangle\rvert^2$$
+
+Основна стања за наелектрисања $Z$ и $Z'$ су $2Z^{3/2}e^{-Zr}$ и $2Z'^{3/2}e^{-Z'r}$ (радијални делови, у атомским јединицама). Са $\int_0^\infty r^2e^{-pr}\,dr = \frac{2}{p^3}$,
+
+$$\langle 1s', 1s\rangle = \Big(\frac{2\sqrt{ZZ'}}{Z + Z'}\Big)^3, \qquad P_{1s} = \Big(\frac{4ZZ'}{(Z + Z')^2}\Big)^3$$
+
+(`QMExamplesSpin.overlap_sq`). **Бројеви**: за $Z = 1$, $Z' = 2$, $P_{1s} = \frac{512}{729} = 0.7023$ (`QMExamplesSpin.tritium_1s`). Стање $2s$ новог јона је $2(1 - r)e^{-r}$, амплитуда је $4\big(\frac{2}{2^3} - \frac{6}{2^4}\big) = -\frac12$ и $P_{2s} = \frac14$ (`QMExamplesSpin.tritium_2s`). Преосталих $1 - 0.7023 - 0.25 = 0.0477$ одлази у виша стања и у јонизацију.
+
+**Провера.** Да ли је нагло? Електрон из распада има у просеку $5.7$ keV, брзину $0.148\,c$, двадесет пута већу од брзине $\alpha c$ атомског електрона: оде пре него што атом стигне да одговори. Нумеричка интеграција два преклапања даје исте вредности.
+
+> 💡 **Интуиција**: Старо стање и ново основно стање су два јединична вектора истог простора, под углом $\arccos 0.8381 = 33.06°$. Свако $P_n$ је квадрат косинуса, а то што им је збир један јесте Питагорина теорема у простору бесконачно много димензија.
+
+## 🎯 5. Расејање
+
+### А. Пример 8: Борнова апроксимација и Радерфордова формула
+**Задатак.** Алфа честице од $5.30$ MeV расејавају се на фолији злата. Нађите попречни пресек под углом $60°$.
+
+**Тврђење** (Zettili, §11.3, прва Борнова апроксимација). За слаб централни потенцијал амплитуда је
+
+$$f(\theta) = -\frac{2\mu}{\hbar^2}\,\frac1q\int_0^\infty r\,V(r)\,\sin qr\,dr, \qquad q = 2k\sin\frac\theta2$$
+
+По [ослонцу](fourier_series_transform.html#rp-plancherel) то је Фуријеова трансформација потенцијала, узета у пренетом импулсу $\hbar\mathbf{q} = \hbar(\mathbf{k} - \mathbf{k}')$ (`QMExamplesSpin.chord`). За заклоњени потенцијал $V = C\,\frac{e^{-r/R}}{r}$ интеграл је елементаран (`QMExamplesSpin.born_antiderivative`; то је Јукавин интеграл из [лекције](residues_contours.html), §6.В, прочитан уназад):
+
+$$\begin{gathered} f = -\frac{2\mu C}{\hbar^2}\cdot\frac{1}{q^2 + R^{-2}} \\[4pt] R \to \infty: \qquad \frac{d\sigma}{d\Omega} = \lvert f\rvert^2 = \Big(\frac{C}{4E}\Big)^2\frac{1}{\sin^4\frac\theta2} \end{gathered}$$
+
+(`QMExamplesSpin.rutherford`), са $C = Z_1Z_2\,\alpha\hbar c$ и $E = \frac{\hbar^2k^2}{2\mu}$.
+
+**Број.** $C = 2 \cdot 79 \cdot 1.43996 = 227.51$ MeV·fm, $\frac{C}{4E} = 10.732$ fm, и под углом $60°$
+
+$$\frac{d\sigma}{d\Omega} = \frac{10.732^2}{\sin^4 30°} = 1842.7$$
+
+fm² по стерадијану, то јест $18.43$ барна по стерадијану (`QMExamplesSpin.rutherford_example`).
+
+**Провера.** Право уназад, под $180°$, вредност је $1.152$ барна по стерадијану, шеснаест пута мање. Алфа честица у чеоном судару стаје на $\frac CE = 42.9$ fm од центра, далеко изван језгра злата од око $7$ fm ($1.2\,A^{1/3}$ fm): она сусреће само Кулонову силу тачке, и по томе је Радерфорд (Rutherford) знао да је језгро мало. Узмак језгра злата, са односом маса $\frac{4}{197} = 0.02$, изостављен је. За Кулонов потенцијал прва Борнова апроксимација даје исти попречни пресек као тачно решење и као класична механика.
+
+> 💡 **Интуиција**: Улазни и излазни импулс су две тачке сфере полупречника $k$, а $q$ је тетива између њих: $2k\sin\frac\theta2$, из троугла са две једнаке странице. Расејање под малим углом пита потенцијал за његове споре Фуријеове компоненте, а Радерфордово $\frac{1}{q^4}$ је квадрат трансформације $\frac{1}{q^2}$ од $\frac1r$.
+
+### Б. Пример 9: тврда сфера, парцијални таласи и оптичка теорема
+**Задатак.** Неутрони од $5$ keV сусрећу језгро, узето као тврда сфера полупречника $a = 6$ fm. Нађите попречни пресек.
+
+**Тврђење** (Zettili, §11.4). Са фазним помацима $\delta_l$,
+
+$$f(\theta) = \frac1k\sum_{l \ge 0}(2l + 1)\,e^{i\delta_l}\sin\delta_l\,P_l(\cos\theta), \qquad \sigma = \frac{4\pi}{k^2}\sum_{l \ge 0}(2l + 1)\sin^2\delta_l$$
+
+и **оптичка теорема** $\operatorname{Im} f(0) = \frac{k\,\sigma}{4\pi}$ (`QMExamplesSpin.optical_theorem`, за сваки коначан збир). За $l = 0$ радијална функција $\sin(kr + \delta_0)$ мора да се анулира у $r = a$: $\delta_0 = -ka$.
+
+**Број.** $k = \frac{\sqrt{2m_nc^2E}}{\hbar c} = 0.015534$ fm⁻¹, $ka = 0.0932$, и
+
+$$\sigma_0 = \frac{4\pi}{k^2}\sin^2 ka = 451.08$$
+
+fm², то јест $4.511$ барна, према $4\pi a^2 = 452.39$ fm² у лимесу нулте енергије и класичних $\pi a^2 = 1.131$ барна (`QMExamplesSpin.hard_sphere_bound`, `QMExamplesSpin.hard_sphere_example`). Следећи талас има $\delta_1 \approx -\frac{(ka)^3}{3} = -2.68\cdot10^{-4}$ и додаје $0.0113$ fm², $2.5\cdot10^{-5}$ првог.
+
+**Провера.** Са једним таласом обе стране оптичке теореме су $\frac{\sin^2\delta_0}{k}$. Спора честица види четири пута већи диск од класичног: целу површину сфере, а не њену сенку.
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Два круга теорије расејања</text>
+  <path d="M 215.00 160.00 L 214.96 162.51 L 214.84 165.02 L 214.64 167.53 L 214.37 170.03 L 214.02 172.51 L 213.58 174.99 L 213.07 177.45 L 212.49 179.90 L 211.82 182.32 L 211.08 184.72 L 210.27 187.10 L 209.38 189.45 L 208.42 191.77 L 207.39 194.06 L 206.28 196.32 L 205.10 198.54 L 203.86 200.72 L 202.55 202.87 L 201.17 204.97 L 199.72 207.02 L 198.21 209.03 L 196.64 210.99 L 195.01 212.90 L 193.32 214.76 L 191.57 216.57 L 189.76 218.32 L 187.90 220.01 L 185.99 221.64 L 184.03 223.21 L 182.02 224.72 L 179.97 226.17 L 177.87 227.55 L 175.72 228.86 L 173.54 230.10 L 171.32 231.28 L 169.06 232.39 L 166.77 233.42 L 164.45 234.38 L 162.10 235.27 L 159.72 236.08 L 157.32 236.82 L 154.90 237.49 L 152.45 238.07 L 149.99 238.58 L 147.51 239.02 L 145.03 239.37 L 142.53 239.64 L 140.02 239.84 L 137.51 239.96 L 135.00 240.00 L 132.49 239.96 L 129.98 239.84 L 127.47 239.64 L 124.97 239.37 L 122.49 239.02 L 120.01 238.58 L 117.55 238.07 L 115.10 237.49 L 112.68 236.82 L 110.28 236.08 L 107.90 235.27 L 105.55 234.38 L 103.23 233.42 L 100.94 232.39 L 98.68 231.28 L 96.46 230.10 L 94.28 228.86 L 92.13 227.55 L 90.03 226.17 L 87.98 224.72 L 85.97 223.21 L 84.01 221.64 L 82.10 220.01 L 80.24 218.32 L 78.43 216.57 L 76.68 214.76 L 74.99 212.90 L 73.36 210.99 L 71.79 209.03 L 70.28 207.02 L 68.83 204.97 L 67.45 202.87 L 66.14 200.72 L 64.90 198.54 L 63.72 196.32 L 62.61 194.06 L 61.58 191.77 L 60.62 189.45 L 59.73 187.10 L 58.92 184.72 L 58.18 182.32 L 57.51 179.90 L 56.93 177.45 L 56.42 174.99 L 55.98 172.51 L 55.63 170.03 L 55.36 167.53 L 55.16 165.02 L 55.04 162.51 L 55.00 160.00 L 55.04 157.49 L 55.16 154.98 L 55.36 152.47 L 55.63 149.97 L 55.98 147.49 L 56.42 145.01 L 56.93 142.55 L 57.51 140.10 L 58.18 137.68 L 58.92 135.28 L 59.73 132.90 L 60.62 130.55 L 61.58 128.23 L 62.61 125.94 L 63.72 123.68 L 64.90 121.46 L 66.14 119.28 L 67.45 117.13 L 68.83 115.03 L 70.28 112.98 L 71.79 110.97 L 73.36 109.01 L 74.99 107.10 L 76.68 105.24 L 78.43 103.43 L 80.24 101.68 L 82.10 99.99 L 84.01 98.36 L 85.97 96.79 L 87.98 95.28 L 90.03 93.83 L 92.13 92.45 L 94.28 91.14 L 96.46 89.90 L 98.68 88.72 L 100.94 87.61 L 103.23 86.58 L 105.55 85.62 L 107.90 84.73 L 110.28 83.92 L 112.68 83.18 L 115.10 82.51 L 117.55 81.93 L 120.01 81.42 L 122.49 80.98 L 124.97 80.63 L 127.47 80.36 L 129.98 80.16 L 132.49 80.04 L 135.00 80.00 L 137.51 80.04 L 140.02 80.16 L 142.53 80.36 L 145.03 80.63 L 147.51 80.98 L 149.99 81.42 L 152.45 81.93 L 154.90 82.51 L 157.32 83.18 L 159.72 83.92 L 162.10 84.73 L 164.45 85.62 L 166.77 86.58 L 169.06 87.61 L 171.32 88.72 L 173.54 89.90 L 175.72 91.14 L 177.87 92.45 L 179.97 93.83 L 182.02 95.28 L 184.03 96.79 L 185.99 98.36 L 187.90 99.99 L 189.76 101.68 L 191.57 103.43 L 193.32 105.24 L 195.01 107.10 L 196.64 109.01 L 198.21 110.97 L 199.72 112.98 L 201.17 115.03 L 202.55 117.13 L 203.86 119.28 L 205.10 121.46 L 206.28 123.68 L 207.39 125.94 L 208.42 128.23 L 209.38 130.55 L 210.27 132.90 L 211.08 135.28 L 211.82 137.68 L 212.49 140.10 L 213.07 142.55 L 213.58 145.01 L 214.02 147.49 L 214.37 149.97 L 214.64 152.47 L 214.84 154.98 L 214.96 157.49 L 215.00 160.00" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M 135.00 160.00 L 215.00 160.00" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 215.00 160.00 L 208.70 163.04" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 215.00 160.00 L 208.70 156.96" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 135.00 160.00 L 162.36 84.82" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 162.36 84.82 L 163.07 91.79" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 162.36 84.82 L 157.34 89.71" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 215.00 160.00 L 162.36 84.82" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 162.36 84.82 L 168.47 88.24" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 162.36 84.82 L 163.48 91.73" fill="none" stroke="#f472b6" stroke-width="2.0" stroke-linecap="round"/>
+  <path d="M 161.00 160.00 L 160.98 158.94 L 160.91 157.88 L 160.81 156.83 L 160.66 155.78 L 160.46 154.74 L 160.23 153.71 L 159.95 152.69 L 159.63 151.68 L 159.27 150.68 L 158.87 149.70 L 158.43 148.74 L 157.96 147.79 L 157.44 146.87 L 156.89 145.97 L 156.30 145.09 L 155.67 144.23 L 155.01 143.40 L 154.32 142.60 L 153.60 141.83 L 152.84 141.09 L 152.06 140.38 L 151.24 139.70 L 150.40 139.05 L 149.54 138.45 L 148.65 137.87 L 147.74 137.33 L 146.80 136.83 L 145.85 136.37 L 144.88 135.95 L 143.89 135.57" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="165.0" y="148.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">θ</text>
+  <text x="175.0" y="176.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">k</text>
+  <text x="136.4" y="118.8" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" font-weight="bold" text-anchor="middle">k'</text>
+  <text x="213.0" y="94.8" fill="#f472b6" font-family="'Inter', sans-serif" font-size="11">q = 2k sin(θ/2)</text>
+  <text x="153.0" y="264.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">Борн: амплитуда је трансформација од V у q</text>
+  <path d="M 319.40 225.00 L 480.60 225.00" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 400.00 231.50 L 400.00 79.40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+  <path d="M 465.00 160.00 L 464.97 157.96 L 464.87 155.92 L 464.71 153.88 L 464.49 151.85 L 464.20 149.83 L 463.85 147.82 L 463.43 145.82 L 462.96 143.84 L 462.42 141.87 L 461.82 139.91 L 461.16 137.98 L 460.44 136.07 L 459.65 134.19 L 458.81 132.32 L 457.92 130.49 L 456.96 128.69 L 455.95 126.91 L 454.88 125.17 L 453.76 123.46 L 452.59 121.79 L 451.36 120.16 L 450.08 118.57 L 448.76 117.01 L 447.38 115.50 L 445.96 114.04 L 444.50 112.62 L 442.99 111.24 L 441.43 109.92 L 439.84 108.64 L 438.21 107.41 L 436.54 106.24 L 434.83 105.12 L 433.09 104.05 L 431.31 103.04 L 429.51 102.08 L 427.68 101.19 L 425.81 100.35 L 423.93 99.56 L 422.02 98.84 L 420.09 98.18 L 418.13 97.58 L 416.16 97.04 L 414.18 96.57 L 412.18 96.15 L 410.17 95.80 L 408.15 95.51 L 406.12 95.29 L 404.08 95.13 L 402.04 95.03 L 400.00 95.00 L 397.96 95.03 L 395.92 95.13 L 393.88 95.29 L 391.85 95.51 L 389.83 95.80 L 387.82 96.15 L 385.82 96.57 L 383.84 97.04 L 381.87 97.58 L 379.91 98.18 L 377.98 98.84 L 376.07 99.56 L 374.19 100.35 L 372.32 101.19 L 370.49 102.08 L 368.69 103.04 L 366.91 104.05 L 365.17 105.12 L 363.46 106.24 L 361.79 107.41 L 360.16 108.64 L 358.57 109.92 L 357.01 111.24 L 355.50 112.62 L 354.04 114.04 L 352.62 115.50 L 351.24 117.01 L 349.92 118.57 L 348.64 120.16 L 347.41 121.79 L 346.24 123.46 L 345.12 125.17 L 344.05 126.91 L 343.04 128.69 L 342.08 130.49 L 341.19 132.32 L 340.35 134.19 L 339.56 136.07 L 338.84 137.98 L 338.18 139.91 L 337.58 141.87 L 337.04 143.84 L 336.57 145.82 L 336.15 147.82 L 335.80 149.83 L 335.51 151.85 L 335.29 153.88 L 335.13 155.92 L 335.03 157.96 L 335.00 160.00 L 335.03 162.04 L 335.13 164.08 L 335.29 166.12 L 335.51 168.15 L 335.80 170.17 L 336.15 172.18 L 336.57 174.18 L 337.04 176.16 L 337.58 178.13 L 338.18 180.09 L 338.84 182.02 L 339.56 183.93 L 340.35 185.81 L 341.19 187.68 L 342.08 189.51 L 343.04 191.31 L 344.05 193.09 L 345.12 194.83 L 346.24 196.54 L 347.41 198.21 L 348.64 199.84 L 349.92 201.43 L 351.24 202.99 L 352.62 204.50 L 354.04 205.96 L 355.50 207.38 L 357.01 208.76 L 358.57 210.08 L 360.16 211.36 L 361.79 212.59 L 363.46 213.76 L 365.17 214.88 L 366.91 215.95 L 368.69 216.96 L 370.49 217.92 L 372.32 218.81 L 374.19 219.65 L 376.07 220.44 L 377.98 221.16 L 379.91 221.82 L 381.87 222.42 L 383.84 222.96 L 385.82 223.43 L 387.82 223.85 L 389.83 224.20 L 391.85 224.49 L 393.88 224.71 L 395.92 224.87 L 397.96 224.97 L 400.00 225.00 L 402.04 224.97 L 404.08 224.87 L 406.12 224.71 L 408.15 224.49 L 410.17 224.20 L 412.18 223.85 L 414.18 223.43 L 416.16 222.96 L 418.13 222.42 L 420.09 221.82 L 422.02 221.16 L 423.93 220.44 L 425.81 219.65 L 427.68 218.81 L 429.51 217.92 L 431.31 216.96 L 433.09 215.95 L 434.83 214.88 L 436.54 213.76 L 438.21 212.59 L 439.84 211.36 L 441.43 210.08 L 442.99 208.76 L 444.50 207.38 L 445.96 205.96 L 447.38 204.50 L 448.76 202.99 L 450.08 201.43 L 451.36 199.84 L 452.59 198.21 L 453.76 196.54 L 454.88 194.83 L 455.95 193.09 L 456.96 191.31 L 457.92 189.51 L 458.81 187.68 L 459.65 185.81 L 460.44 183.93 L 461.16 182.02 L 461.82 180.09 L 462.42 178.13 L 462.96 176.16 L 463.43 174.18 L 463.85 172.18 L 464.20 170.17 L 464.49 168.15 L 464.71 166.12 L 464.87 164.08 L 464.97 162.04 L 465.00 160.00" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M 400.00 225.00 L 464.01 148.71" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="464.01" cy="148.71" r="4" fill="#f472b6"/>
+  <circle cx="400.00" cy="160.00" r="2.5" fill="#94a3b8"/>
+  <path d="M 420.80 225.00 L 420.79 224.40 L 420.76 223.79 L 420.72 223.19 L 420.66 222.59 L 420.58 221.99 L 420.48 221.39 L 420.37 220.79 L 420.24 220.20 L 420.09 219.62 L 419.93 219.03 L 419.74 218.46 L 419.55 217.89 L 419.33 217.32 L 419.10 216.76 L 418.85 216.21 L 418.59 215.66 L 418.31 215.13 L 418.01 214.60 L 417.70 214.08 L 417.38 213.57 L 417.04 213.07 L 416.68 212.58 L 416.32 212.10 L 415.93 211.63 L 415.54 211.17 L 415.13 210.73 L 414.71 210.29 L 414.27 209.87 L 413.83 209.46 L 413.37 209.07" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="426.0" y="214.6" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12">δ</text>
+  <text x="472.0" y="152.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12">k f<tspan dy="3.4" font-size="8.6">l</tspan><tspan dy="-3.4"></tspan></text>
+  <text x="345.4" y="173.0" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5">тетива = sin δ</text>
+  <text x="400.0" y="69.0" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">унитарност: k f<tspan dy="2.9" font-size="7.6">l</tspan><tspan dy="-2.9"> лежи на овом кругу</tspan></text>
+  <text x="270.0" y="306.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.8" text-anchor="middle">Лево: сфера импулса. Десно: Im(k f) = |k f|<tspan dy="-4.5" font-size="7.8">2</tspan><tspan dy="4.5">, оптичка теорема.</tspan></text>
+</svg>
+</div>
+
+> 💡 **Интуиција**: Број $k f_l = e^{i\delta_l}\sin\delta_l$ лежи на кругу са центром $\frac i2$ и полупречником $\frac12$ (`QMExamplesSpin.unitarity_circle`). Тетива из координатног почетка има дужину $\lvert\sin\delta_l\rvert$ и заклапа угао $\delta_l$ са реалном осом, по Талесовој теореми; висина тачке је квадрат тетиве, а та реченица је оптичка теорема. Апсорпција помера тачку унутар круга.
+
+### В. Пример 10: два језгра која се не могу разликовати
+**Задатак.** Два језгра угљеника сударају се са енергијом $3$ MeV у систему центра масе. Нађите попречни пресек под $90°$ за угљеник 12 на угљенику 12, за угљеник 12 на угљенику 13 и за угљеник 13 на угљенику 13.
+
+**Тврђење** (Zettili, §11.5). Ако су две честице идентичне, детектор под углом $\theta$ не може да разликује честицу расејану за $\theta$ од оне друге, расејане за $\pi - \theta$. Замена је огледало са вредностима $\pm1$ ([ослонац](ehg_congruence_pencils_bundles.html#rp-mirror-observable); [лекција](many_particle_born_oppenheimer.html), §2.А), и амплитуде се сабирају пре квадрирања:
+
+$$\frac{d\sigma}{d\Omega} = \lvert f(\theta) \pm f(\pi - \theta)\rvert^2$$
+
+са $+$ за стање симетрично у простору и $-$ за антисиметрично; за различите честице сабирају се квадрати. Под $90°$ две амплитуде су једнаке:
+
+$$\lvert f + f\rvert^2 = 4\lvert f\rvert^2, \qquad \lvert f - f\rvert^2 = 0, \qquad \lvert f\rvert^2 + \lvert f\rvert^2 = 2\lvert f\rvert^2$$
+
+(`QMExamplesSpin.identical_ninety`). Угљеник 12 има спин $0$: увек $+$. Угљеник 13 има спин $\frac12$: без поларизације четвртина парова је у синглету, симетричном у простору, а три четвртине у триплету, па је чинилац $\frac14 \cdot 4 + \frac34 \cdot 0 = 1$ (`QMExamplesSpin.unpolarized_half`).
+
+**Број.** По примеру 8, $\lvert f\rvert^2 = \big(\frac{36 \cdot 1.43996}{4 \cdot 3}\big)^2\frac{1}{\sin^4 45°} = 74.65$ fm². Дакле три попречна пресека су $2.986$, $1.493$ и $0.746$ барна по стерадијану (`QMExamplesSpin.carbon_example`): четири, два и један.
+
+**Провера.** Језгра се не приближавају више од $\frac{36 \cdot 1.43996}{3} = 17.3$ fm, три пута више од растојања на коме би се додирнула, па делује само Кулонова сила. У лабораторији, где је једно језгро мировало, два језгра одлазе под правим углом једно према другом (`QMExamplesSpin.right_angle_lab`), свако под $45°$ према снопу. Мала разлика маса два изотопа изостављена је.
+
+> 💡 **Интуиција**: Замена две честице је огледало $\theta \mapsto \pi - \theta$ сфере праваца, а $90°$ је његов непокретни круг. Тамо се бозон у амплитуди броји двапут, а пар фермиона са паралелним спиновима ниједном. Прав угао у лабораторији је опет Талес: две брзине су $\mathbf{u} + \mathbf{w}$ и $\mathbf{u} - \mathbf{w}$ са $\lvert\mathbf{w}\rvert = \lvert\mathbf{u}\rvert$.
+
+## 📜 6. Извори
+
+* N. Zettili, *Quantum Mechanics: Concepts and Applications*, 2. изд., Wiley 2009: §5.5 и §5.6 (векторски модел, спин), §7.2–7.4 (ротације, сабирање момената импулса, тензорски оператори), §10.4.2 и §10.5.4 (нагла апроксимација, диполни прелази), §11.3–11.5 (Борнова апроксимација, парцијални таласи, идентичне честице). Редослед и тврђења су из књиге; примери са својим бројевима израчунати су овде.
+* Константе: CODATA 2022. Фреквенција линије водоника, $1420.405751768$ MHz, и таласне дужине D линија, $589.592$ nm и $588.995$ nm, измерене су вредности. В. Герлах и О. Штерн су свој експеримент објавили у часопису *Zeitschrift für Physik* 1922; градијент и дужина магнета у примеру 1 су наши.
+
+## ✅ 7. Шта Lean проверава
+
+Датотека [`QMExamplesSpin.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMExamplesSpin.lean) доказује горе именована тврђења. **Доказано**: сопствени вектор нагнутог спина и две вероватноће; куб генератора за спин један, извод ротације, три вероватноће и њихов збир; да се оса никад не достиже; вредности од $\mathbf{S}_1\cdot\mathbf{S}_2$ и матрични идентитет иза њих; косинусна теорема за $\mathbf{S}\cdot\mathbf{J}$, Ландеови чиниоци и десет линија; три угаона интеграла дипола; квадрат преклапања два основна стања; тетива сфере импулса, примитивна функција Борновог интегранда, Радерфордова формула из Борнове амплитуде; круг унитарности, оптичка теорема за коначан збир, граница $4\pi a^2$; три чиниоца под $90°$ и прав угао у лабораторији; бројеви између граница. **Наведено, није доказано**: Борново правило и теорема о пројекцији; нагла апроксимација и Борнова апроксимација као теореме о Шредингеровој једначини; развој по парцијалним таласима; радијалне функције водоника; да је Борнова апроксимација тачна за Кулонов потенцијал.
+
+## 📊 8. Табела сажетка
+
+| Пример | Формула | Број | Слика |
+| :--- | :--- | :--- | :--- |
+| Нагнут магнет | $P_+ = \cos^2\frac\theta2$ | $\frac34$ за $60°$; снопови раздвојени $0.21$ mm | половина угла на сфери |
+| Спин један | $\cos^4\frac\beta2,\ \frac{\sin^2\beta}{2},\ \sin^4\frac\beta2$ | $\frac14, \frac12, \frac14$ | два спина једне половине |
+| Векторски модел | $\cos\theta = \frac{m}{\sqrt{j(j+1)}}$ | $54.74°$; $35.26°$ | упоредници |
+| Два спина | $\frac{\hbar^2}{2}\big(F(F+1) - \frac32\big)$ | $21.106$ cm, $5.8743$ μeV | угао између два вектора |
+| Ланде | $g_J = 1 + \frac{j(j+1) - l(l+1) + s(s+1)}{2j(j+1)}$ | $2, \frac23, \frac43$; $4$ и $6$ линија | пројекција, косинусна теорема |
+| Диполно правило | $\Delta l = \pm1$ | $\frac{1}{\sqrt3}$ | парност и троугао |
+| Нагла промена | $P_n = \lvert\langle\psi_n, \psi\rangle\rvert^2$ | $0.7023$ и $\frac14$ | угао од $33.06°$ |
+| Борн, Радерфорд | $\big(\frac{C}{4E}\big)^2\sin^{-4}\frac\theta2$ | $18.43$ b/sr | тетива $q = 2k\sin\frac\theta2$ |
+| Тврда сфера | $\frac{4\pi}{k^2}\sin^2ka$ | $4.511$ b | круг унитарности |
+| Идентична језгра | $\lvert f(\theta) \pm f(\pi - \theta)\rvert^2$ | $2.986$, $1.493$, $0.746$ b/sr | огледало $\theta \mapsto \pi - \theta$ |
+
+## 🧪 9. Проверите разумевање
+
+* Спин једна половина је „горе“ дуж $z$. Нађите вероватноћу за „горе“ дуж осе под $90°$, и под $120°$. — *$\cos^2 45° = \frac12$ и $\cos^2 60° = \frac14$.*
+* Под којим углом према оси стоји момент импулса $j = 1$ у стању $m = 1$? — *$\cos\theta = \frac{1}{\sqrt2}$: $45°$.*
+* Нађите Ландеове чиниоце нивоа $^2D_{5/2}$ и $^2D_{3/2}$. — *$g = 1 + \frac{35/4 - 6 + 3/4}{2 \cdot 35/4} = \frac65$ и $g = 1 + \frac{15/4 - 6 + 3/4}{2 \cdot 15/4} = \frac45$.*
+* Језгро јона са једним електроном мења наелектрисање са $2$ на $3$. Са којом вероватноћом електрон остаје у основном стању? — *$\big(\frac{4 \cdot 6}{25}\big)^3 = 0.8847$: што је језгро теже, то једна јединица наелектрисања мање значи.*
+* Нађите Радерфордов попречни пресек право уназад за алфа честице од $7.7$ MeV на злату. — *$\big(\frac{227.51}{4 \cdot 7.7}\big)^2 = 54.56$ fm² $= 0.5456$ барна по стерадијану.*
+* Нађите попречни пресек тврде сфере полупречника $5$ fm за веома споре честице, и реците зашто није $\pi a^2$. — *$4\pi a^2 = 314.2$ fm² $= 3.142$ барна. Талас много дужи од сфере не баца оштру сенку; он осећа целу површину.*
+
+> 🔷 **У Lean-у**: Mathlib има формулу половине угла ([`Real.cos_sq`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Complex/Trigonometric.html#Real.cos_sq)) и косинусну теорему као квадрат разлике ([`norm_sub_sq_real`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Basic.html#norm_sub_sq_real)). Ово складиште додаје [`QMExamplesSpin.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/QMExamplesSpin.lean): тврђења и бројеве десет примера. Још није у Mathlib-у: Клебш–Горданови коефицијенти и Вигнер–Екартова теорема, парцијални таласи и оптичка теорема, Борнов ред. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Појмови квантне механике](qm_concepts.html) · [Спин–орбитна спрега](spin_orbit_coupling.html) · [Спектар, везана стања и расејање](qm_spectrum_scattering.html) · [Много честица и Борн–Опенхајмер](many_particle_born_oppenheimer.html) · [Примери: атоми, молекули и много тела](qm_examples_atoms_many_body.html) · [Резидууми и контурни интеграли](residues_contours.html) · [Мапа књиге](qm_map.html).
+</script>
+
+</body>
+</html>

@@ -166,6 +166,8 @@ WATCH = [
      [], r'(PotentialFlow|KuttaJoukowski|Joukowsk|Blasius|ResidueAtInfinity)', r'potential flow|kutta|joukowsk|blasius|residue at infinity'),
     ('Vortex filaments and the law of Biot and Savart; beams and the torsion of thin-walled tubes',
      [], r'(BiotSavart|VortexFilament|EulerBernoulli|BeamTheory|Torsion(Constant|OfTube)|PrincipalValue)', r'biot.savart|vortex filament|euler.bernoulli beam|lifting line|cauchy principal value'),
+    ('Clebsch–Gordan coefficients and the Wigner–Eckart theorem; partial waves, the optical theorem and the Born series',
+     [], r'(ClebschGordan|WignerEckart|PartialWave|OpticalTheorem|BornSeries|ScatteringAmplitude)', r'clebsch.gordan|wigner.eckart|partial wave|optical theorem|born series|scattering amplitude'),
 ]
 
 
