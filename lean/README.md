@@ -65,6 +65,10 @@ Small statements from the site **space**, checked by Lean 4 against Mathlib, plu
 - `SpaceLean/AbsoluteGeometry.lean` — continuity and the parallel axiom after Lučić's book: seven forms of the
   parallel axiom equivalent in every absolute plane, Dedekind's theorem, the boundary ray of the parallels, the
   theorem of Bravais, Pythagoras' theorem by the altitude, the power of a point, inversion and Heron's formula.
+- `SpaceLean/Landscapes.lean` — energy landscapes: critical points and the algebra of the Morse inequalities, the
+  mountain pass of the double well, the soap film between two rings (two catenoids, one or none; the fat one
+  stable and the thin one unstable, by Jacobi's trick), avoided crossings with the probability of Landau and
+  Zener, and Witten's deformation in one variable; the numbers of the lesson between bounds.
 - `SpaceLean/Mirrors.lean` and `SpaceLean/HilbertCurve.lean` — the plane built from its reflections (the three motions,
   pencils, epicycles, for Euclid's plane and the hyperbolic plane at once), and Hilbert's curve with its best constant.
 - `SpaceLean/Intro*.lean` — Part Zero, the introductory course: one file for each of its lessons, with the definitions and

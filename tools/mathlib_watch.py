@@ -154,6 +154,10 @@ WATCH = [
     ("Conformal maps: Riemann's mapping theorem, Rouché's theorem, the conformal bijections of the disc, Dirichlet's problem and Harnack's inequality", [33505],
      r'Analysis/Complex/.*(RiemannMapping|Rouche|ArgumentPrinciple|Biholomorph|Conformal\w*(Disc|Equiv)|Dirichlet|Harnack|CrossRatio|Moebius)',
      r"rouch|riemann's mapping|conformal bijections|dirichlet's problem"),
+    ('Morse theory and minimal surfaces: the Morse lemma, the Morse inequalities, the second variation of area, '
+     'the derivative of the real hyperbolic tangent', [],
+     r'(MorseLemma|MorseTheory|MorseFunction|MorseInequal|MinimalSurface|SecondVariation|Trigonometric/.*Tanh)',
+     r'morse lemma|morse inequalities|second variation of area|hyperbolic tangent'),
 ]
 
 
