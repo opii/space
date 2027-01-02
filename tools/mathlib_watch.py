@@ -162,6 +162,8 @@ WATCH = [
      [], r'(Hydrostatic|Buoyan|Metacent|Archimedes(Law|Principle))', r'hydrostatic|buoyancy|metacentre|metacenter'),
     ('Curves and surfaces of design: Bézier and B-spline curves, ruled and developable surfaces; water waves',
      [], r'(Bezier|BSpline|Casteljau|Developable|RuledSurface|WaterWave)', r'b[eé]zier|b-spline|developable|ruled surface|water waves'),
+    ("Plane potential flow: Blasius' formula, the theorem of Kutta and Joukowski, the residue at infinity",
+     [], r'(PotentialFlow|KuttaJoukowski|Joukowsk|Blasius|ResidueAtInfinity)', r'potential flow|kutta|joukowsk|blasius|residue at infinity'),
 ]
 
 
