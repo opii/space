@@ -164,6 +164,8 @@ WATCH = [
      [], r'(Bezier|BSpline|Casteljau|Developable|RuledSurface|WaterWave)', r'b[eé]zier|b-spline|developable|ruled surface|water waves'),
     ("Plane potential flow: Blasius' formula, the theorem of Kutta and Joukowski, the residue at infinity",
      [], r'(PotentialFlow|KuttaJoukowski|Joukowsk|Blasius|ResidueAtInfinity)', r'potential flow|kutta|joukowsk|blasius|residue at infinity'),
+    ('Vortex filaments and the law of Biot and Savart; beams and the torsion of thin-walled tubes',
+     [], r'(BiotSavart|VortexFilament|EulerBernoulli|BeamTheory|Torsion(Constant|OfTube)|PrincipalValue)', r'biot.savart|vortex filament|euler.bernoulli beam|lifting line|cauchy principal value'),
 ]
 
 

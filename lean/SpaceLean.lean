@@ -98,3 +98,4 @@ import SpaceLean.Buoyancy
 import SpaceLean.ShipStability
 import SpaceLean.HullForm
 import SpaceLean.WingSection
+import SpaceLean.WingStructure
