@@ -160,6 +160,8 @@ WATCH = [
      r'morse lemma|morse inequalities|second variation of area|hyperbolic tangent'),
     ('Hydrostatics: buoyancy, the centre of buoyancy and the metacentre',
      [], r'(Hydrostatic|Buoyan|Metacent|Archimedes(Law|Principle))', r'hydrostatic|buoyancy|metacentre|metacenter'),
+    ('Curves and surfaces of design: Bézier and B-spline curves, ruled and developable surfaces; water waves',
+     [], r'(Bezier|BSpline|Casteljau|Developable|RuledSurface|WaterWave)', r'b[eé]zier|b-spline|developable|ruled surface|water waves'),
 ]
 
 
