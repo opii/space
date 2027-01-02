@@ -19,6 +19,15 @@ Implicit functions and Lagrange's multipliers
   kernel of the differential (`tangent_is_kernel`). Spheres, the torus, the
   tip of a cone, the matrices of determinant one (`det_one_tangent`) and the
   rotations (`rotations_tangent`).
+* Level sets as leaves and fibres: every point lies on exactly one level set
+  (`fibres_partition`); near a regular point the level sets are parallel
+  slices (`leaves_are_parallel`); the flow of `∇f/‖∇f‖²` carries each of
+  them onto the next ones (`gradient_flow_moves_levels`,
+  `flow_carries_fibres`); the spheres around a point
+  (`punctured_space_is_product`); and the landscape `x³ - 3x + y²`, whose
+  level set crosses itself at the pass (`pass_level_crosses`), has two
+  pieces below the value of the pass and one piece above it
+  (`fibre_below_pass`, `fibre_above_pass`).
 * Lagrange's multipliers: the theorem in the two steps of its proof
   (`zero_on_tangent`, `forms_zero_on_kernel`, `lagrange`), the multiplier as
   a rate (`multiplier_rate`), the points of an ellipse nearest to its centre
@@ -1584,6 +1593,526 @@ theorem cone_tip :
     simp
 
 end Examples
+
+/-! ## Level sets as leaves and fibres -/
+
+section Fibres
+
+/-- **The level sets fill the domain**: every point lies on exactly one of
+them, the one over its own value. -/
+theorem fibres_partition {X Y : Type*} (f : X → Y) (p : X) :
+    ∃! c, p ∈ f ⁻¹' {c} :=
+  ⟨f p, rfl, fun _ h => h.symm⟩
+
+/-- **Leaves are parallel.** Let `f` be of class `C¹` near `p`, with values
+in a space of finite dimension and with a differential at `p` that is onto.
+Then there are coordinates near `p` in which `f` is the first coordinate: a
+homeomorphism `Φ` of an open set around `p` onto an open set of
+`F × ker Df(p)`, with `(Φ x).1 = f x`. In these coordinates the level sets
+of `f` are the parallel slices `c = const`: near a regular point they form a
+foliation, of the codimension `dim F`. -/
+theorem leaves_are_parallel {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [CompleteSpace E] [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [FiniteDimensional ℝ F] {f : E → F} {p : E}
+    (hf : ContDiffAt ℝ 1 f p) (hp : Function.Surjective (fderiv ℝ f p)) :
+    ∃ Φ : OpenPartialHomeomorph E (F × (fderiv ℝ f p).ker),
+      p ∈ Φ.source ∧ Φ p = (f p, 0) ∧ ∀ x, (Φ x).1 = f x := by
+  have : CompleteSpace F := FiniteDimensional.completeSpace ℝ F
+  have hs : HasStrictFDerivAt f (fderiv ℝ f p) p :=
+    hf.hasStrictFDerivAt_fderiv one_ne_zero
+  have hr : (fderiv ℝ f p).range = ⊤ := LinearMap.range_eq_top.2 hp
+  exact ⟨hs.implicitToOpenPartialHomeomorph f _ hr,
+    hs.mem_implicitToOpenPartialHomeomorph_source hr,
+    hs.implicitToOpenPartialHomeomorph_self hr,
+    fun x => hs.implicitToOpenPartialHomeomorph_fst hr x⟩
+
+/-- **Across the leaves at the speed one.** Let a path `γ` have the velocity
+`∇f/‖∇f‖²` on `[a, b]`, where the gradient is not zero. Then `f` grows along
+it at the speed one: at the time `t` the path is on the level set over
+`f(γ a) + (t - a)`. So this flow carries each level set into the next
+ones. -/
+theorem gradient_flow_moves_levels {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] [CompleteSpace H] {f : H → ℝ} {γ : ℝ → H}
+    {a b : ℝ} (hf : ∀ t ∈ Icc a b, DifferentiableAt ℝ f (γ t))
+    (h0 : ∀ t ∈ Icc a b, ∇ f (γ t) ≠ 0)
+    (hγ : ∀ t ∈ Icc a b,
+      HasDerivAt γ ((‖∇ f (γ t)‖ ^ 2)⁻¹ • ∇ f (γ t)) t) :
+    ∀ t ∈ Icc a b, f (γ t) = f (γ a) + (t - a) := by
+  have hd : ∀ t ∈ Icc a b, HasDerivAt (fun s => f (γ s) - s) 0 t := by
+    intro t ht
+    have h1 : HasDerivAt (fun s => f (γ s))
+        (fderiv ℝ f (γ t) ((‖∇ f (γ t)‖ ^ 2)⁻¹ • ∇ f (γ t))) t :=
+      (hf t ht).hasFDerivAt.comp_hasDerivAt t (hγ t ht)
+    have h2 : fderiv ℝ f (γ t) ((‖∇ f (γ t)‖ ^ 2)⁻¹ • ∇ f (γ t)) = 1 := by
+      have hn : ‖∇ f (γ t)‖ ^ 2 ≠ 0 :=
+        pow_ne_zero 2 (norm_ne_zero_iff.2 (h0 t ht))
+      have h : ∀ v, ⟪∇ f (γ t), v⟫ = fderiv ℝ f (γ t) v := fun v => by
+        rw [gradient, InnerProductSpace.toDual_symm_apply]
+      rw [map_smul, ← h, real_inner_self_eq_norm_sq, smul_eq_mul,
+        inv_mul_cancel₀ hn]
+    rw [h2] at h1
+    have h3 := h1.fun_sub (hasDerivAt_id' t)
+    rwa [sub_self] at h3
+  have hc : ∀ t ∈ Icc a b, f (γ t) - t = f (γ a) - a :=
+    constant_of_has_deriv_right_zero
+      (fun t ht => (hd t ht).continuousAt.continuousWithinAt)
+      (fun t ht => (hd t (Ico_subset_Icc_self ht)).hasDerivWithinAt)
+  intro t ht
+  linarith [hc t ht]
+
+/-- **The flow carries fibres onto fibres.** Let `f` have no critical point,
+and let `φ` be a flow of the field `∇f/‖∇f‖²` that runs for all times:
+`φ 0` is the identity, `φ (s + t) = φ s ∘ φ t`, and every path `s ↦ φ s x`
+has the velocity of the field. Then `f (φ t x) = f x + t`, and `φ t` maps
+the level set over `c` one-to-one onto the level set over `c + t`. So all
+level sets of `f` are copies of one of them. -/
+theorem flow_carries_fibres {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] [CompleteSpace H] {f : H → ℝ} {φ : ℝ → H → H}
+    (hf : ∀ x, DifferentiableAt ℝ f x) (h0 : ∀ x, ∇ f x ≠ 0)
+    (hφ0 : ∀ x, φ 0 x = x) (hφs : ∀ s t x, φ (s + t) x = φ s (φ t x))
+    (hφ : ∀ x t, HasDerivAt (fun s => φ s x)
+      ((‖∇ f (φ t x)‖ ^ 2)⁻¹ • ∇ f (φ t x)) t) (c t : ℝ) :
+    (∀ x s, f (φ s x) = f x + s) ∧
+      BijOn (φ t) (f ⁻¹' {c}) (f ⁻¹' {c + t}) := by
+  have key : ∀ x s, f (φ s x) = f x + s := by
+    intro x s
+    rcases le_total 0 s with hs | hs
+    · have h := gradient_flow_moves_levels (f := f) (γ := fun r => φ r x)
+        (a := 0) (b := s) (fun r _ => hf _) (fun r _ => h0 _)
+        (fun r _ => hφ x r) s (right_mem_Icc.2 hs)
+      simp only [hφ0, sub_zero] at h
+      exact h
+    · have h := gradient_flow_moves_levels (f := f) (γ := fun r => φ r x)
+        (a := s) (b := 0) (fun r _ => hf _) (fun r _ => h0 _)
+        (fun r _ => hφ x r) 0 (right_mem_Icc.2 hs)
+      simp only [hφ0] at h
+      linarith
+  refine ⟨key, fun x hx => ?_, fun x _ y _ hxy => ?_, fun y hy => ?_⟩
+  · have hx' : f x = c := hx
+    change f (φ t x) = c + t
+    rw [key, hx']
+  · have h1 := congrArg (φ (-t)) hxy
+    rwa [← hφs, ← hφs, neg_add_cancel, hφ0, hφ0] at h1
+  · have hy' : f y = c + t := hy
+    refine ⟨φ (-t) y, ?_, ?_⟩
+    · change f (φ (-t) y) = c
+      rw [key, hy']
+      ring
+    · rw [← hφs, add_neg_cancel, hφ0]
+
+/-- **The model: spheres around a point.** The space without the origin is
+the product of the unit sphere and a half-line, and the second coordinate is
+the distance from the origin. So the level sets of the distance are copies of
+one sphere: the distance is a bundle with the sphere as its fibre. -/
+theorem punctured_space_is_product (E : Type*) [NormedAddCommGroup E]
+    [NormedSpace ℝ E] :
+    ∃ Φ : ({0}ᶜ : Set E) ≃ₜ sphere (0 : E) 1 × Ioi (0 : ℝ),
+      (∀ x, ((Φ x).2 : ℝ) = ‖(x : E)‖) ∧
+      ∀ u r, ((Φ.symm (u, r) : ({0}ᶜ : Set E)) : E) = (r : ℝ) • (u : E) :=
+  ⟨homeomorphUnitSphereProd E, fun x => by simp, fun u r => by simp⟩
+
+/-- The landscape `x³ - 3x + y²` of the lesson on the differential: a valley
+at `(1, 0)` with the value `-2` and a pass at `(-1, 0)` with the value `2`. -/
+def landscape (p : ℝ × ℝ) : ℝ := p.1 ^ 3 - 3 * p.1 + p.2 ^ 2
+
+/-- **The level set through the pass** is `y² = (x + 1)²(2 - x)`. -/
+theorem pass_level (p : ℝ × ℝ) :
+    landscape p = 2 ↔ p.2 ^ 2 = (p.1 + 1) ^ 2 * (2 - p.1) := by
+  unfold landscape
+  constructor <;> intro h <;> linear_combination h
+
+/-- One branch of the level set through the pass, with the sign `e = ±1`:
+the curve `t ↦ (-1 + ta, e·ta·√(3 - ta))` stays in the set and leaves the
+pass with the velocity `(a, e·a·√3)`. -/
+theorem pass_branch (a e : ℝ) (he : e ^ 2 = 1) :
+    (a, e * a * √3) ∈ velocities {p : ℝ × ℝ | landscape p = 2} (-1, 0) := by
+  refine ⟨fun t => (-1 + t * a, e * (t * a) * √(3 - t * a)), by simp, ?_, ?_⟩
+  · have h3 : ∀ᶠ t : ℝ in 𝓝 0, 0 < 3 - t * a := by
+      have hc : Continuous fun t : ℝ => 3 - t * a := by fun_prop
+      have := hc.tendsto 0
+      simp only [zero_mul, sub_zero] at this
+      exact this.eventually (lt_mem_nhds (by norm_num : (0 : ℝ) < 3))
+    filter_upwards [h3] with t ht
+    rw [pass_level]
+    simp only
+    rw [mul_pow, Real.sq_sqrt ht.le, mul_pow, he]
+    ring
+  · have h1 : HasDerivAt (fun t : ℝ => -1 + t * a) a 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).mul_const a).const_add (-1)
+    have h2 : HasDerivAt (fun t : ℝ => e * (t * a)) (e * a) 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).mul_const a).const_mul e
+    have h3 : HasDerivAt (fun t : ℝ => 3 - t * a) (-a) 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).mul_const a).const_sub 3
+    have h4 : HasDerivAt (fun t : ℝ => √(3 - t * a))
+        (-a / (2 * √(3 - 0 * a))) 0 := h3.sqrt (by norm_num)
+    have h5 := h2.mul h4
+    simp only [zero_mul, sub_zero, mul_zero, add_zero] at h5
+    exact h1.prodMk h5
+
+/-- **A singular fibre.** At the pass `(-1, 0)` the differential of the
+landscape is zero, and the velocities of the curves that stay in the level
+set through the pass are the two lines `y = ±√3·x`: the set crosses itself
+there. It holds `(1, √3)` and `(1, -√3)`, but not their sum. -/
+theorem pass_level_crosses :
+    let M : Set (ℝ × ℝ) := {p | landscape p = 2}
+    velocities M (-1, 0) = {v | v.2 ^ 2 = 3 * v.1 ^ 2} ∧
+      (1, √3) ∈ velocities M (-1, 0) ∧ (1, -√3) ∈ velocities M (-1, 0) ∧
+      ((1, √3) + (1, -√3) : ℝ × ℝ) ∉ velocities M (-1, 0) ∧
+      HasFDerivAt landscape (0 : ℝ × ℝ →L[ℝ] ℝ) (-1, 0) := by
+  intro M
+  have h3 : (√3 : ℝ) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hset : velocities M (-1, 0) = {v | v.2 ^ 2 = 3 * v.1 ^ 2} := by
+    ext v
+    constructor
+    · rintro ⟨γ, h0, hγ, hd⟩
+      have hs := hasDerivAt_iff_tendsto_slope_zero.1 hd
+      simp only [zero_add, h0] at hs
+      have hx : Tendsto (fun t : ℝ => t⁻¹ * ((γ t).1 + 1)) (𝓝[≠] 0)
+          (𝓝 v.1) := by
+        have := (continuous_fst.tendsto v).comp hs
+        refine this.congr fun t => ?_
+        simp only [Function.comp_apply, Prod.smul_fst, Prod.fst_sub,
+          smul_eq_mul]
+        ring
+      have hy : Tendsto (fun t : ℝ => t⁻¹ * (γ t).2) (𝓝[≠] 0) (𝓝 v.2) := by
+        have := (continuous_snd.tendsto v).comp hs
+        refine this.congr fun t => ?_
+        simp
+      have hc : Tendsto (fun t : ℝ => 2 - (γ t).1) (𝓝[≠] 0) (𝓝 3) := by
+        have h1 : Tendsto γ (𝓝[≠] 0) (𝓝 (γ 0)) :=
+          hd.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+        have hq : Continuous fun q : ℝ × ℝ => 2 - q.1 := by fun_prop
+        have h2 : Tendsto (fun t : ℝ => 2 - (γ t).1) (𝓝[≠] 0)
+            (𝓝 (2 - (γ 0).1)) := (hq.tendsto (γ 0)).comp h1
+        rw [h0] at h2
+        norm_num at h2
+        exact h2
+      have hl : Tendsto (fun t : ℝ => (t⁻¹ * (γ t).2) ^ 2) (𝓝[≠] 0)
+          (𝓝 (v.2 ^ 2)) := hy.pow 2
+      have hr : Tendsto
+          (fun t : ℝ => (t⁻¹ * ((γ t).1 + 1)) ^ 2 * (2 - (γ t).1))
+          (𝓝[≠] 0) (𝓝 (v.1 ^ 2 * 3)) := (hx.pow 2).mul hc
+      have heq : (fun t : ℝ => (t⁻¹ * (γ t).2) ^ 2) =ᶠ[𝓝[≠] 0]
+          fun t : ℝ => (t⁻¹ * ((γ t).1 + 1)) ^ 2 * (2 - (γ t).1) := by
+        filter_upwards [hγ.filter_mono nhdsWithin_le_nhds] with t ht
+        have ht' := (pass_level (γ t)).1 ht
+        rw [mul_pow, mul_pow, ht']
+        ring
+      have := tendsto_nhds_unique (hl.congr' heq) hr
+      change v.2 ^ 2 = 3 * v.1 ^ 2
+      linarith
+    · intro hv
+      have hv' : v.2 ^ 2 = 3 * v.1 ^ 2 := hv
+      have hsq : v.2 ^ 2 = (v.1 * √3) ^ 2 := by rw [mul_pow, h3, hv']; ring
+      rcases sq_eq_sq_iff_eq_or_eq_neg.1 hsq with h | h
+      · have := pass_branch v.1 1 (by norm_num)
+        rwa [show (1 : ℝ) * v.1 * √3 = v.2 by rw [h]; ring] at this
+      · have := pass_branch v.1 (-1) (by norm_num)
+        rwa [show (-1 : ℝ) * v.1 * √3 = v.2 by rw [h]; ring] at this
+  refine ⟨hset, ?_, ?_, ?_, ?_⟩
+  · rw [hset]
+    change (√3 : ℝ) ^ 2 = 3 * (1 : ℝ) ^ 2
+    rw [h3]; norm_num
+  · rw [hset]
+    change (-√3 : ℝ) ^ 2 = 3 * (1 : ℝ) ^ 2
+    rw [neg_sq, h3]; norm_num
+  · rw [hset]
+    change ¬ ((√3 + -√3 : ℝ) ^ 2 = 3 * ((1 : ℝ) + 1) ^ 2)
+    norm_num
+  · have h1 : HasFDerivAt (fun x : ℝ × ℝ => x.1) (.fst ℝ ℝ ℝ) (-1, 0) :=
+      hasFDerivAt_fst
+    have h2 : HasFDerivAt (fun x : ℝ × ℝ => x.2) (.snd ℝ ℝ ℝ) (-1, 0) :=
+      hasFDerivAt_snd
+    have h := ((h1.pow 3).sub (h1.const_mul 3)).add (h2.pow 2)
+    refine h.congr_fderiv ?_
+    ext <;> norm_num
+
+/-- Left of `-1` the cubic `x³ - 3x` grows. -/
+theorem cubic_grows_left {x y : ℝ} (hxy : x < y) (hy : y ≤ -1) :
+    x ^ 3 - 3 * x < y ^ 3 - 3 * y := by
+  have h1 : 0 < (y - x) * (x ^ 2 + x * y + y ^ 2 - 3) :=
+    mul_pos (sub_pos.2 hxy) (by
+      nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ -1 - x)
+          (by linarith : (0 : ℝ) ≤ -1 - y),
+        mul_pos (by linarith : (0 : ℝ) < -1 - x)
+          (by linarith : (0 : ℝ) < 2 - x),
+        mul_nonneg (by linarith : (0 : ℝ) ≤ -1 - y)
+          (by linarith : (0 : ℝ) ≤ 2 - y)])
+  nlinarith [h1]
+
+/-- Between `-1` and `1` the cubic `x³ - 3x` falls. -/
+theorem cubic_falls_between {x y : ℝ} (hx : -1 ≤ x) (hxy : x < y)
+    (hy : y ≤ 1) : y ^ 3 - 3 * y < x ^ 3 - 3 * x := by
+  have h1 : (y - x) * (x ^ 2 + x * y + y ^ 2 - 3) < 0 :=
+    mul_neg_of_pos_of_neg (sub_pos.2 hxy) (by
+      nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 1 + x)
+          (by linarith : (0 : ℝ) ≤ 1 - y),
+        mul_nonneg (by linarith : (0 : ℝ) ≤ 1 + x)
+          (by linarith : (0 : ℝ) ≤ 1 - x),
+        mul_nonneg (by linarith : (0 : ℝ) ≤ 1 + y)
+          (by linarith : (0 : ℝ) ≤ 1 - y)])
+  nlinarith [h1]
+
+/-- Right of `1` the cubic `x³ - 3x` grows. -/
+theorem cubic_grows_right {x y : ℝ} (hx : 1 ≤ x) (hxy : x < y) :
+    x ^ 3 - 3 * x < y ^ 3 - 3 * y := by
+  have h1 : 0 < (y - x) * (x ^ 2 + x * y + y ^ 2 - 3) :=
+    mul_pos (sub_pos.2 hxy) (by
+      nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ x - 1)
+          (by linarith : (0 : ℝ) ≤ y - 1),
+        mul_nonneg (by linarith : (0 : ℝ) ≤ x - 1)
+          (by linarith : (0 : ℝ) ≤ x + 2),
+        mul_pos (by linarith : (0 : ℝ) < y - 1)
+          (by linarith : (0 : ℝ) < y + 2)])
+  nlinarith [h1]
+
+/-- **A piece of a level set is connected.** Let `I` be an interval of the
+`x`-axis on which `x³ - 3x ≤ c`, with equality at a point `a` of `I`. Then
+the part of the level set `landscape = c` over `I` is connected: it is made
+of the two graphs `y = ±√(c - x³ + 3x)`, which meet at `(a, 0)`. -/
+theorem landscape_piece_connected {c a : ℝ} {I : Set ℝ}
+    (hI : IsPreconnected I) (ha : a ∈ I) (hga : a ^ 3 - 3 * a = c)
+    (hle : ∀ x ∈ I, x ^ 3 - 3 * x ≤ c) :
+    IsConnected {p : ℝ × ℝ | p.1 ∈ I ∧ landscape p = c} := by
+  have hup : Continuous fun x : ℝ => (x, √(c - (x ^ 3 - 3 * x))) := by
+    fun_prop
+  have hdn : Continuous fun x : ℝ => (x, -√(c - (x ^ 3 - 3 * x))) := by
+    fun_prop
+  have hM : {p : ℝ × ℝ | p.1 ∈ I ∧ landscape p = c} =
+      (fun x : ℝ => (x, √(c - (x ^ 3 - 3 * x)))) '' I ∪
+      (fun x : ℝ => (x, -√(c - (x ^ 3 - 3 * x)))) '' I := by
+    ext p
+    constructor
+    · rintro ⟨hx, hp⟩
+      have hp' : p.1 ^ 3 - 3 * p.1 + p.2 ^ 2 = c := hp
+      have hy : p.2 ^ 2 = c - (p.1 ^ 3 - 3 * p.1) := by linarith
+      rcases le_or_gt 0 p.2 with h | h
+      · refine Or.inl ⟨p.1, hx, ?_⟩
+        change (p.1, √(c - (p.1 ^ 3 - 3 * p.1))) = p
+        rw [← hy, Real.sqrt_sq h]
+      · refine Or.inr ⟨p.1, hx, ?_⟩
+        change (p.1, -√(c - (p.1 ^ 3 - 3 * p.1))) = p
+        rw [← hy, ← neg_sq, Real.sqrt_sq (by linarith), neg_neg]
+    · rintro (⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩)
+      · refine ⟨hx, ?_⟩
+        change x ^ 3 - 3 * x + (√(c - (x ^ 3 - 3 * x))) ^ 2 = c
+        rw [Real.sq_sqrt (by linarith [hle x hx])]
+        ring
+      · refine ⟨hx, ?_⟩
+        change x ^ 3 - 3 * x + (-√(c - (x ^ 3 - 3 * x))) ^ 2 = c
+        rw [neg_sq, Real.sq_sqrt (by linarith [hle x hx])]
+        ring
+  have h0 : √(c - (a ^ 3 - 3 * a)) = 0 := by
+    rw [hga, sub_self, Real.sqrt_zero]
+  have hA : ((a, 0) : ℝ × ℝ) ∈
+      (fun x : ℝ => (x, √(c - (x ^ 3 - 3 * x)))) '' I :=
+    ⟨a, ha, by simp only [h0]⟩
+  have hB : ((a, 0) : ℝ × ℝ) ∈
+      (fun x : ℝ => (x, -√(c - (x ^ 3 - 3 * x)))) '' I :=
+    ⟨a, ha, by simp only [h0, neg_zero]⟩
+  rw [hM]
+  exact ⟨⟨(a, 0), Or.inl hA⟩,
+    IsPreconnected.union (a, 0) hA hB
+      (hI.image _ hup.continuousOn) (hI.image _ hdn.continuousOn)⟩
+
+/-- The level set through the pass is one piece, which crosses itself. -/
+theorem pass_level_connected :
+    IsConnected {p : ℝ × ℝ | landscape p = 2} := by
+  have h : {p : ℝ × ℝ | landscape p = 2} =
+      {p : ℝ × ℝ | p.1 ∈ Iic (2 : ℝ) ∧ landscape p = 2} := by
+    ext p
+    refine ⟨fun hp => ⟨?_, hp⟩, fun hp => hp.2⟩
+    have h1 := (pass_level p).1 hp
+    by_contra hx
+    have hx' : 2 < p.1 := not_le.1 hx
+    nlinarith [sq_nonneg p.2, mul_pos (by nlinarith : (0 : ℝ) < (p.1 + 1) ^ 2)
+      (sub_pos.2 hx')]
+  rw [h]
+  refine landscape_piece_connected isPreconnected_Iic (a := 2)
+    (mem_Iic.2 le_rfl) (by norm_num) fun x hx => ?_
+  nlinarith [mul_nonneg (sq_nonneg (x + 1)) (sub_nonneg.2 (mem_Iic.1 hx))]
+
+/-- **Below the pass the fibre has two pieces.** For `-2 < c < 2` the level
+set `landscape = c` is the union of two connected sets: a branch `A` on the
+left of the line `x = -1` and an oval `B` around the valley, which is
+bounded. The line `x = -1` separates them, so the level set is not
+connected. -/
+theorem fibre_below_pass {c : ℝ} (h1 : -2 < c) (h2 : c < 2) :
+    ∃ A B : Set (ℝ × ℝ), {p : ℝ × ℝ | landscape p = c} = A ∪ B ∧
+      IsConnected A ∧ IsConnected B ∧ (∀ p ∈ A, p.1 < -1) ∧
+      (∀ p ∈ B, -1 < p.1 ∧ p.1 < 2 ∧ |p.2| < 2) ∧
+      ¬ IsPreconnected {p : ℝ × ℝ | landscape p = c} := by
+  have hg : Continuous fun x : ℝ => x ^ 3 - 3 * x := by fun_prop
+  obtain ⟨x₁, hx₁, hg₁⟩ : ∃ x ∈ Ioo (-2 : ℝ) (-1), x ^ 3 - 3 * x = c :=
+    intermediate_value_Ioo (by norm_num) hg.continuousOn
+      ⟨by norm_num; exact h1, by norm_num; exact h2⟩
+  obtain ⟨x₂, hx₂, hg₂⟩ : ∃ x ∈ Ioo (-1 : ℝ) 1, x ^ 3 - 3 * x = c :=
+    intermediate_value_Ioo' (by norm_num) hg.continuousOn
+      ⟨by norm_num; exact h1, by norm_num; exact h2⟩
+  obtain ⟨x₃, hx₃, hg₃⟩ : ∃ x ∈ Ioo (1 : ℝ) 2, x ^ 3 - 3 * x = c :=
+    intermediate_value_Ioo (by norm_num) hg.continuousOn
+      ⟨by norm_num; exact h1, by norm_num; exact h2⟩
+  have hM : {p : ℝ × ℝ | landscape p = c} =
+      {p : ℝ × ℝ | p.1 ∈ Iic x₁ ∧ landscape p = c} ∪
+      {p : ℝ × ℝ | p.1 ∈ Icc x₂ x₃ ∧ landscape p = c} := by
+    ext p
+    constructor
+    · intro hp
+      have hp' : p.1 ^ 3 - 3 * p.1 + p.2 ^ 2 = c := hp
+      have hle : p.1 ^ 3 - 3 * p.1 ≤ c := by nlinarith [sq_nonneg p.2]
+      rcases le_or_gt p.1 x₁ with h | h
+      · exact Or.inl ⟨h, hp⟩
+      · refine Or.inr ⟨⟨?_, ?_⟩, hp⟩
+        · by_contra hlt
+          rw [not_le] at hlt
+          rcases le_or_gt p.1 (-1) with h' | h'
+          · linarith [cubic_grows_left h h']
+          · linarith [cubic_falls_between h'.le hlt hx₂.2.le]
+        · by_contra hlt
+          rw [not_le] at hlt
+          linarith [cubic_grows_right hx₃.1.le hlt]
+    · rintro (⟨-, hp⟩ | ⟨-, hp⟩) <;> exact hp
+  have hA : IsConnected {p : ℝ × ℝ | p.1 ∈ Iic x₁ ∧ landscape p = c} := by
+    refine landscape_piece_connected isPreconnected_Iic (mem_Iic.2 le_rfl)
+      hg₁ fun x hx => ?_
+    rcases (mem_Iic.1 hx).eq_or_lt with h | h
+    · rw [h, hg₁]
+    · linarith [cubic_grows_left h hx₁.2.le]
+  have h23 : x₂ ≤ x₃ := by linarith [hx₂.2, hx₃.1]
+  have hB : IsConnected
+      {p : ℝ × ℝ | p.1 ∈ Icc x₂ x₃ ∧ landscape p = c} := by
+    refine landscape_piece_connected isPreconnected_Icc
+      (left_mem_Icc.2 h23) hg₂ fun x hx => ?_
+    rcases le_or_gt x 1 with h | h
+    · rcases hx.1.eq_or_lt with h' | h'
+      · rw [← h', hg₂]
+      · linarith [cubic_falls_between hx₂.1.le h' h]
+    · rcases hx.2.eq_or_lt with h' | h'
+      · rw [h', hg₃]
+      · linarith [cubic_grows_right h.le h']
+  have hleft : ∀ p ∈ {p : ℝ × ℝ | p.1 ∈ Iic x₁ ∧ landscape p = c},
+      p.1 < -1 := fun p hp => lt_of_le_of_lt hp.1 hx₁.2
+  have hright : ∀ p ∈ {p : ℝ × ℝ | p.1 ∈ Icc x₂ x₃ ∧ landscape p = c},
+      -1 < p.1 ∧ p.1 < 2 ∧ |p.2| < 2 := by
+    rintro p ⟨hx, hp⟩
+    have hp' : p.1 ^ 3 - 3 * p.1 + p.2 ^ 2 = c := hp
+    have hx1 : -1 < p.1 := lt_of_lt_of_le hx₂.1 hx.1
+    refine ⟨hx1, lt_of_le_of_lt hx.2 hx₃.2, ?_⟩
+    refine abs_lt_of_sq_lt_sq ?_ (by norm_num)
+    nlinarith [mul_nonneg (sq_nonneg (p.1 - 1))
+      (by linarith : (0 : ℝ) ≤ p.1 + 2)]
+  refine ⟨_, _, hM, hA, hB, hleft, hright, fun hpre => ?_⟩
+  have hu : IsOpen {p : ℝ × ℝ | p.1 < -1} :=
+    isOpen_lt continuous_fst continuous_const
+  have hv : IsOpen {p : ℝ × ℝ | -1 < p.1} :=
+    isOpen_lt continuous_const continuous_fst
+  have hsub : {p : ℝ × ℝ | landscape p = c} ⊆
+      {p : ℝ × ℝ | p.1 < -1} ∪ {p : ℝ × ℝ | -1 < p.1} := by
+    rw [hM]
+    rintro p (hp | hp)
+    · exact Or.inl (hleft p hp)
+    · exact Or.inr (hright p hp).1
+  have hp₁ : ((x₁, 0) : ℝ × ℝ) ∈ {p : ℝ × ℝ | landscape p = c} := by
+    change x₁ ^ 3 - 3 * x₁ + (0 : ℝ) ^ 2 = c
+    rw [hg₁.symm]; ring
+  have hp₂ : ((x₂, 0) : ℝ × ℝ) ∈ {p : ℝ × ℝ | landscape p = c} := by
+    change x₂ ^ 3 - 3 * x₂ + (0 : ℝ) ^ 2 = c
+    rw [hg₂.symm]; ring
+  obtain ⟨z, -, hz1, hz2⟩ := hpre _ _ hu hv hsub
+    ⟨(x₁, 0), hp₁, hx₁.2⟩ ⟨(x₂, 0), hp₂, hx₂.1⟩
+  exact lt_asymm (show z.1 < -1 from hz1) (show -1 < z.1 from hz2)
+
+/-- **Above the pass the fibre is one piece.** For `c > 2` the level set
+`landscape = c` is connected. So when the value passes `2`, the value of the
+pass, the two pieces of `fibre_below_pass` become one. -/
+theorem fibre_above_pass {c : ℝ} (hc : 2 < c) :
+    IsConnected {p : ℝ × ℝ | landscape p = c} := by
+  have hg : Continuous fun x : ℝ => x ^ 3 - 3 * x := by fun_prop
+  obtain ⟨x₀, hx₀, hg₀⟩ : ∃ x ∈ Ioo 2 c, x ^ 3 - 3 * x = c :=
+    intermediate_value_Ioo hc.le hg.continuousOn
+      ⟨by norm_num; exact hc, by
+        nlinarith [mul_pos (by linarith : (0 : ℝ) < c)
+          (by nlinarith : (0 : ℝ) < c ^ 2 - 4)]⟩
+  have hM : {p : ℝ × ℝ | landscape p = c} =
+      {p : ℝ × ℝ | p.1 ∈ Iic x₀ ∧ landscape p = c} := by
+    ext p
+    refine ⟨fun hp => ⟨?_, hp⟩, fun hp => hp.2⟩
+    have hp' : p.1 ^ 3 - 3 * p.1 + p.2 ^ 2 = c := hp
+    by_contra hx
+    have hx' : x₀ < p.1 := not_le.1 hx
+    nlinarith [cubic_grows_right (by linarith [hx₀.1] : (1 : ℝ) ≤ x₀) hx',
+      sq_nonneg p.2]
+  rw [hM]
+  refine landscape_piece_connected isPreconnected_Iic (mem_Iic.2 le_rfl)
+    hg₀ fun x hx => ?_
+  rcases le_or_gt x 2 with h | h
+  · nlinarith [mul_nonneg (sq_nonneg (x + 1)) (sub_nonneg.2 h)]
+  · rcases (mem_Iic.1 hx).eq_or_lt with h' | h'
+    · rw [h', hg₀]
+    · linarith [cubic_grows_right (by linarith : (1 : ℝ) ≤ x) h']
+
+/-- **At the valley the oval is a point.** The level set over `-2`, the value
+of the valley, is the point `(1, 0)` together with a branch on the left of
+the line `x = -2`. -/
+theorem valley_level (p : ℝ × ℝ) :
+    landscape p = -2 ↔
+      p = (1, 0) ∨ (p.1 ≤ -2 ∧ p.2 ^ 2 = (p.1 - 1) ^ 2 * (-2 - p.1)) := by
+  unfold landscape
+  constructor
+  · intro h
+    have h' : p.2 ^ 2 = (p.1 - 1) ^ 2 * (-2 - p.1) := by
+      linear_combination h
+    rcases le_or_gt p.1 (-2) with hx | hx
+    · exact Or.inr ⟨hx, h'⟩
+    · left
+      have h1 : 0 ≤ (p.1 - 1) ^ 2 * (p.1 + 2) :=
+        mul_nonneg (sq_nonneg _) (by linarith)
+      have h2 : p.2 ^ 2 = 0 := by nlinarith [sq_nonneg p.2]
+      have h3 : (p.1 - 1) ^ 2 * (p.1 + 2) = 0 := by nlinarith
+      have h4 : p.1 = 1 := by
+        rcases mul_eq_zero.1 h3 with h | h
+        · have := (pow_eq_zero_iff two_ne_zero).1 h
+          linarith
+        · linarith
+      exact Prod.ext h4 ((pow_eq_zero_iff two_ne_zero).1 h2)
+  · rintro (rfl | ⟨-, h⟩)
+    · norm_num
+    · linear_combination h
+
+/-- **Below the valley the fibre is one piece again.** For `c < -2` the level
+set `landscape = c` is connected and lies on the left of the line
+`x = -2`: the oval is gone. -/
+theorem fibre_below_valley {c : ℝ} (hc : c < -2) :
+    IsConnected {p : ℝ × ℝ | landscape p = c} ∧
+      ∀ p : ℝ × ℝ, landscape p = c → p.1 < -2 := by
+  have hg : Continuous fun x : ℝ => x ^ 3 - 3 * x := by fun_prop
+  obtain ⟨x₁, hx₁, hg₁⟩ : ∃ x ∈ Ioo c (-2), x ^ 3 - 3 * x = c :=
+    intermediate_value_Ioo hc.le hg.continuousOn
+      ⟨by
+        nlinarith [mul_pos (by linarith : (0 : ℝ) < -c)
+          (by nlinarith : (0 : ℝ) < c ^ 2 - 4)], by norm_num; exact hc⟩
+  have hx : ∀ p : ℝ × ℝ, landscape p = c → p.1 ≤ x₁ := by
+    intro p hp
+    have hp' : p.1 ^ 3 - 3 * p.1 + p.2 ^ 2 = c := hp
+    by_contra hlt
+    rw [not_le] at hlt
+    rcases le_or_gt p.1 (-1) with h | h
+    · nlinarith [cubic_grows_left hlt h, sq_nonneg p.2]
+    · nlinarith [mul_nonneg (sq_nonneg (p.1 - 1))
+        (by linarith : (0 : ℝ) ≤ p.1 + 2), sq_nonneg p.2]
+  have hM : {p : ℝ × ℝ | landscape p = c} =
+      {p : ℝ × ℝ | p.1 ∈ Iic x₁ ∧ landscape p = c} := by
+    ext p
+    exact ⟨fun hp => ⟨hx p hp, hp⟩, fun hp => hp.2⟩
+  refine ⟨?_, fun p hp => lt_of_le_of_lt (hx p hp) hx₁.2⟩
+  rw [hM]
+  refine landscape_piece_connected isPreconnected_Iic (mem_Iic.2 le_rfl)
+    hg₁ fun x hx' => ?_
+  rcases (mem_Iic.1 hx').eq_or_lt with h | h
+  · rw [h, hg₁]
+  · linarith [cubic_grows_left h (by linarith [hx₁.2] : x₁ ≤ -1)]
+
+end Fibres
 
 /-! ## Matrices of determinant one, and rotations -/
 
