@@ -19,6 +19,8 @@ APPS = [c for c in reg.chapters if c.tier == 'applications']
 SHORT = {'foundations': ('Foundations', 'Заснивање'), 'curves-surfaces': ('Curves & surfaces', 'Криве и површи'),
          'topology': ('Topology & dimension', 'Топологија и димензија'), 'connections': ('Connections & curvature', 'Конексије и кривина'),
          'models': ('Model geometries', 'Моделске геометрије'), 'projective-spinor': ('Projective & spinor', 'Пројективна и спинорска'),
+         'linear-systems': ('Linear systems', 'Линеарни системи'), 'fourier': ('Fourier analysis', 'Фуријеова анализа'),
+         'logarithm-primes': ('Logarithm & zeta', 'Логаритам и зета'),
          'toolkit': ('Variational toolkit', 'Варијациони апарат'), 'mechanics': ('Classical mechanics', 'Класична механика'),
          'relativity': ('Relativity', 'Релативност'), 'quantum': ('Quantum mechanics', 'Квантна механика'),
          'fields': ('Fields & gravity', 'Поља и гравитација')}
@@ -69,11 +71,21 @@ for k, lang in enumerate(('en', 'sr')):
     groups = collections.OrderedDict()
     for i, (_, ch, _) in enumerate(nodes):
         groups.setdefault(ch, []).append(i)
-    for ch, idx in groups.items():
+    # the labels of neighbouring chapters keep a distance, also where a chapter has one Reference Point
+    GAP = 11.5
+    label_y = [(node_y[idx[0]] + node_y[idx[-1]]) / 2 for idx in groups.values()]
+    for j in range(1, len(label_y)):
+        label_y[j] = max(label_y[j], label_y[j - 1] + GAP)
+    over = label_y[-1] - (node_y[-1] + 3)
+    if over > 0:
+        label_y[-1] -= over
+        for j in range(len(label_y) - 2, -1, -1):
+            label_y[j] = min(label_y[j], label_y[j + 1] - GAP)
+    for (ch, idx), ly in zip(groups.items(), label_y):
         ya, yb = node_y[idx[0]], node_y[idx[-1]]
         bx = LX - 58
         s.append(f'  <line x1="{bx}" y1="{ya - 7:.1f}" x2="{bx}" y2="{yb + 7:.1f}" stroke="#94a3b8" stroke-width="1.2" opacity="0.7"/>')
-        s.append(f'  <text x="{bx - 8}" y="{(ya + yb) / 2 + 4:.1f}" fill="#94a3b8" {F} font-size="10.5" text-anchor="end">{SHORT[ch][k].replace("&", "&amp;")}</text>')
+        s.append(f'  <text x="{bx - 8}" y="{ly + 4:.1f}" fill="#94a3b8" {F} font-size="10.5" text-anchor="end">{SHORT[ch][k].replace("&", "&amp;")}</text>')
     for i, (label, _, _) in enumerate(nodes):
         y = node_y[i]
         s.append(f'  <circle cx="{LX}" cy="{y:.1f}" r="5" fill="#fbbf24"/>')

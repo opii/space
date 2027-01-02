@@ -18,6 +18,8 @@ APPS = [c for c in reg.chapters if c.tier == 'applications']
 SHORT = {'foundations': ('Foundations', 'Заснивање'), 'curves-surfaces': ('Curves & surfaces', 'Криве и површи'),
          'topology': ('Topology & dimension', 'Топологија и димензија'), 'connections': ('Connections & curvature', 'Конексије и кривина'),
          'models': ('Model geometries', 'Моделске геометрије'), 'projective-spinor': ('Projective & spinor', 'Пројективна и спинорска'),
+         'linear-systems': ('Linear systems', 'Линеарни системи'), 'fourier': ('Fourier analysis', 'Фуријеова анализа'),
+         'logarithm-primes': ('Logarithm & zeta', 'Логаритам и зета'),
          'toolkit': ('Variational toolkit', 'Варијациони апарат'), 'mechanics': ('Classical mechanics', 'Класична механика'),
          'relativity': ('Relativity', 'Релативност'), 'quantum': ('Quantum mechanics', 'Квантна механика'),
          'fields': ('Fields & gravity', 'Поља и гравитација')}
@@ -38,8 +40,9 @@ for lesson in reg.lessons:
             both[(src.id, dst.id)] += 1
 F = "font-family=\"'Inter', sans-serif\""
 LX, RX = 214, 336
-spine_y = {c.id: 76 + 32 * i for i, c in enumerate(SPINE)}
-mid = (76 + 76 + 32 * (len(SPINE) - 1)) / 2
+STEP = min(32.0, (276 - 76) / max(len(SPINE) - 1, 1))     # the chapters of the spine stay inside the frame
+spine_y = {c.id: round(76 + STEP * i, 1) for i, c in enumerate(SPINE)}
+mid = (76 + 76 + STEP * (len(SPINE) - 1)) / 2
 apps_y = {c.id: mid + 56 * (i - (len(APPS) - 1) / 2) for i, c in enumerate(APPS)}
 TOP = max(both.values())
 TITLE = {'en': 'HOW THE TWO PARTS ARE LINKED', 'sr': 'КАКО СУ ДВА ДЕЛА ПОВЕЗАНА'}
@@ -57,7 +60,7 @@ for k, lang in enumerate(('en', 'sr')):
     for c in SPINE:
         y = spine_y[c.id]
         s.append(f'  <circle cx="{LX}" cy="{y}" r="6" fill="#e2e8f0"/>')
-        s.append(f'  <text x="{LX - 14}" y="{y + 4}" fill="#e2e8f0" {F} font-size="11.5" text-anchor="end">{SHORT[c.id][k].replace("&", "&amp;")}</text>')
+        s.append(f'  <text x="{LX - 14}" y="{y + 4:.1f}" fill="#e2e8f0" {F} font-size="11.5" text-anchor="end">{SHORT[c.id][k].replace("&", "&amp;")}</text>')
     for c in APPS:
         y = apps_y[c.id]
         s.append(f'  <circle cx="{RX}" cy="{y:.0f}" r="8" fill="{COLOUR[c.id]}"/>')
