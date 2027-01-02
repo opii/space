@@ -530,6 +530,8 @@
     });
 
     const STORAGE_KEY = 'gft-lang';
+    const REGION_ZONES = ['Europe/Belgrade', 'Europe/Podgorica', 'Europe/Sarajevo', 'Europe/Zagreb',
+        'Europe/Skopje', 'Europe/Ljubljana'];
     let lang = detectLanguage();
 
     function detectLanguage() {
@@ -539,8 +541,13 @@
             const s = localStorage.getItem(STORAGE_KEY);
             if (s === 'en' || s === 'sr') return s;
         } catch (e) { /* storage unavailable */ }
+        // A first visit: Serbian for a browser that asks for Serbian, Croatian, Bosnian or Montenegrin, and for
+        // a device in a time zone of the region; English otherwise.
         const nav = (navigator.languages || [navigator.language || '']).join(',').toLowerCase();
-        return /(^|,)sr\b/.test(nav) ? 'sr' : 'en';
+        if (/(^|,)(sr|hr|bs|cnr|sh)\b/.test(nav)) return 'sr';
+        let zone = '';
+        try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* no Intl */ }
+        return REGION_ZONES.includes(zone) ? 'sr' : 'en';
     }
 
     const t = () => I18N[lang];
