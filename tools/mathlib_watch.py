@@ -158,6 +158,8 @@ WATCH = [
      'the derivative of the real hyperbolic tangent', [],
      r'(MorseLemma|MorseTheory|MorseFunction|MorseInequal|MinimalSurface|SecondVariation|Trigonometric/.*Tanh)',
      r'morse lemma|morse inequalities|second variation of area|hyperbolic tangent'),
+    ('Hydrostatics: buoyancy, the centre of buoyancy and the metacentre',
+     [], r'(Hydrostatic|Buoyan|Metacent|Archimedes(Law|Principle))', r'hydrostatic|buoyancy|metacentre|metacenter'),
 ]
 
 

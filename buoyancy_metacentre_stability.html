@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buoyancy and the Metacentre: Why a Ship Stays Upright — Differential Geometry with Physical Applications</title>
+    <meta name="description" content="A bilingual textbook of differential geometry with physical applications, for students of mathematics.">
+    <meta name="theme-color" content="#f7f6f2">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts (all three families include Cyrillic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+
+    <!-- KaTeX (math) + Marked (Markdown), pinned versions -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+
+    <!-- Shared design system + page runtime (navigation, language switch, rendering) -->
+    <link rel="stylesheet" href="assets/site.css">
+    <script defer src="assets/site.js"></script>
+</head>
+<body data-page="buoyancy_metacentre_stability.html">
+    <noscript><div class="noscript">This site needs JavaScript to render its Markdown and math. · Овај сајт захтева JavaScript за приказ текста и формула.</div></noscript>
+
+<!-- ============================ ENGLISH ============================ -->
+<script type="text/markdown" data-lang="en">
+# ⛵ Buoyancy and the Metacentre: Why a Ship Stays Upright
+
+> 🧭 **[Ships and Wings: Buoyancy, Stability and Lift](index.html#ch-ships-wings)** — Archimedes' law as a formula of Gauss, and the one point that decides whether a floating body returns from a heel: the metacentre, the centre of curvature of the path of the centre of buoyancy.
+
+> ⚓ **Rests on**: [RP · Stokes' theorem: the integral of a derivative is an integral over the boundary](manifolds_differential_forms.html#rp-stokes) · [RP · A self-adjoint operator has an orthonormal basis of eigenvectors](normal_forms_jordan_schur.html#rp-spectral-theorem)
+
+A steel ship floats although its centre of gravity lies above the centre of the water it displaces, a position that looks as unstable as a pencil on its point. It stays upright because the centre of the displaced water does not stay where it was: when the ship heels, a wedge of hull goes under on one side and a wedge comes out on the other, and the centre moves towards the low side. This lesson computes that motion. The answer is one length, the second moment of the waterplane divided by the displaced volume, and one point, the metacentre; everything a ship's officer does with weights, tanks and cranes is read from them.
+
+## 🧰 0. Math You Will Meet Here
+* **The formula of Gauss and Ostrogradsky**: the flux of a field out of a body is the integral of its divergence ([lesson](line_surface_integrals_green_stokes.html), §5).
+* **Centroids and second moments**: the centre of an area or a volume, the moment $\int y^2\,dA$, the theorem on parallel axes ([lesson](multiple_integrals_change_of_variables.html), §5).
+* **The osculating circle**: the centre and the radius of curvature of a plane curve ([lesson](derivative_taylor_kinematics.html), §5).
+* **Symmetric matrices**: principal axes of a quadratic form ([lesson](eigenvalues_quadratic_forms_conics.html)).
+* **The harmonic oscillator**: $\ddot\varphi = -\omega^2\varphi$ and its period ([lesson](normal_modes_small_oscillations.html)).
+
+---
+
+## 🌊 1. Archimedes' Law Is a Formula of Gauss
+
+### A. The Pressure of Water at Rest
+Take the axis $z$ upwards and the free surface of the water in the plane $z = 0$. In water of density $\rho$ at rest the pressure grows with depth,
+
+$$p(z) = p_0 - \rho g z, \qquad z \le 0$$
+
+where $p_0$ is the pressure of the air. On a piece $dA$ of the wetted surface of a body, with the unit normal $n$ pointing out of the body, the water presses with the force $-p\,n\,dA$. The constant $p_0$ presses on the whole body, from the air as well, and cancels; what is left is the field $-\rho g z$.
+
+### B. The Law
+Let $K$ be the part of the body under water, closed on top by the piece of the plane $z = 0$ that the body cuts out, its **waterplane**. On the waterplane $z = 0$, so it adds nothing, and the vertical force of the water is a flux through a closed surface:
+
+$$U = \oint_{\partial K} \rho g z\, n_z\, dA = \rho g \int_K \frac{\partial z}{\partial z}\, dV = \rho g V$$
+
+Here $V$ is the volume of $K$, the **displaced volume**, and the middle step is the formula of Gauss and Ostrogradsky, the case of [RP](manifolds_differential_forms.html#rp-stokes) for a body in space, for the field $(0, 0, z)$, whose divergence is $1$. The same formula for the field $(z, 0, 0)$, of divergence $0$, says that the water pushes the body nowhere sideways. Lean: for a body cut into blocks `Buoyancy.archimedes` and `Buoyancy.no_side_force` are the two fluxes, both by `IntroStokes.gauss`, and `Buoyancy.waterplane_no_flux` is the remark on the waterplane.
+
+> 💡 **Intuition**: Replace the underwater part of the body by water. That water would be at rest, so the pressure around it carries exactly its weight; the pressure does not know what is inside the surface.
+
+> 📌 **Parameter Index**: $\rho$ is the density of the water, $g$ the acceleration of gravity, $V$ the displaced volume, $D = \rho V$ the displaced mass (the **displacement**), $U = gD$ the **buoyancy**. A body floats at rest when $U$ equals its weight: its mass is $D$.
+
+> 💡 **Worked example**: Ice of density $917\ \mathrm{kg/m^3}$ floats in sea water of $1025\ \mathrm{kg/m^3}$. Its weight $917\,g\,V_{\mathrm{ice}}$ equals $1025\,g\,V$, so the part under water is $V/V_{\mathrm{ice}} = 917/1025 = 0.895$: nine tenths of an iceberg are not seen (`Buoyancy.iceberg`). *Sanity check*: in fresh water the fraction is $0.917$, larger, since lighter water must be displaced in a larger volume.
+
+### C. Where the Force Acts
+A force has a line of action as well as a size. The moment of the pressure about the axis $x$ is again a flux, now of the field $(0, -z^2, yz)$, whose divergence is $y$:
+
+$$M_x = \oint_{\partial K} \rho g\,\big(yz\, n_z - z^2 n_y\big)\, dA = \rho g \int_K y\, dV = \rho g V\, y_F, \quad y_F = \frac1V\int_K y\, dV$$
+
+This is the moment of the single force $\rho g V$ placed at the point $F$, the centroid of the displaced volume, called the **centre of buoyancy** (`Buoyancy.buoyancy_moment`; the centroid is `IntroMultiple.centre` with the density $1$). The weight acts at the **centre of gravity** $G$ of the ship. So a floating body is at rest exactly when the two forces are equal and lie on one vertical line:
+
+$$gD = \rho g V, \qquad x_F = x_G, \quad y_F = y_G$$
+
+> 💡 **Intuition**: The water knows only the shape of the hull below the waterline, and the weight knows only how the masses are stowed. $F$ belongs to the naval architect, $G$ to the officer who loads the ship.
+
+## ⚖️ 2. The Heel and the Metacentre
+
+### A. The Notation
+We follow the notation of the Serbian course named in §7, and give the letters of the English books beside it.
+
+| Point or length | Here | English books |
+| :--- | :--- | :--- |
+| keel, the lowest point of the centre line | $K$ | $K$ |
+| centre of buoyancy, upright and at the heel $\varphi$ | $F_o$, $F_\varphi$ | $B$, $B_\varphi$ |
+| centre of gravity | $G$ | $G$ |
+| metacentre | $M_o$ | $M$ |
+| metacentric radius | $\overline{M_oF_o}$ | $BM$ |
+| metacentric height | $\overline{M_oG}$ | $GM$ |
+| righting arm | $h$ | $GZ$ |
+| draught | $T$ | $T$ or $d$ |
+
+### B. A Heel Keeps the Volume
+The weight of the ship does not change when it heels, so the displaced volume does not change either. Let the new plane of the water stand at the height $ax + by + c$ over the point $(x, y)$ of the old waterplane $A$. To the first order in the angle (and exactly, while the sides of the hull are vertical near the water) the volume gained is
+
+$$\int_A (ax + by + c)\, dA = 0 \iff a\,x_C + b\,y_C + c = 0$$
+
+where $C = (x_C, y_C)$ is the centroid of the waterplane: **the new waterplane passes through the centroid of the old one** (`Buoyancy.tilt_through_centroid`). Two neighbouring waterplanes of equal volume meet along a line through $C$.
+
+> 💡 **Intuition**: This is the computation that finds the neutral axis of a bent beam: the fibres on one side are stretched, on the other compressed, and the line between them passes through the centroid of the section because the total force is zero. Here the total is the volume.
+
+### C. The Transfer of the Wedge
+Let the ship be symmetric and heel by a small angle $\varphi$ about the axis $x$, the centre line of the waterplane. Over the point at the distance $y$ from the axis the water now stands $\varphi y$ higher: on one side a wedge of hull has gone under, on the other an equal wedge has come out. The moment of the volume about the axis has changed by
+
+$$V\,\Delta y_F = \int_A y \cdot \varphi y\, dA = \varphi\, I_x, \qquad I_x = \int_A y^2\, dA$$
+
+and the moment about the waterplane by $\int_A \tfrac12(\varphi y)^2\, dA$ (`Buoyancy.wedge_transfer`, `Buoyancy.wedge_rise`). So the centre of buoyancy moves to the low side and a little upwards:
+
+$$\Delta y_F = a\,\varphi, \qquad \Delta z_F = \tfrac12\, a\,\varphi^2, \qquad a = \frac{I_x}{V}$$
+
+$I_x$ is the **second moment of the waterplane** about its centre line: the moment of inertia of a thin plate of that shape and of unit density ([lesson](multiple_integrals_change_of_variables.html), §5.B).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">The wedge moves the centre of buoyancy; the metacentre stays</text>
+  <rect x="14" y="172.0" width="282" height="108.0" fill="#38bdf8" fill-opacity="0.10"/>
+  <path d="M 14.00 172.00 L 296.00 172.00" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="20.0" y="188.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11">water</text>
+  <path d="M 34.99 195.54 L 237.83 249.89 L 262.29 158.61 L 59.45 104.26 Z" fill="#e2e8f0" fill-opacity="0.06" stroke="#e2e8f0" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 150.00 172.00 L 251.42 199.18 L 258.70 172.00 Z" fill="#f472b6" fill-opacity="0.45" stroke="#f472b6" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M 150.00 172.00 L 48.58 144.82 L 41.30 172.00 Z" fill="#fbbf24" fill-opacity="0.45" stroke="#fbbf24" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M 48.58 144.82 L 251.42 199.18" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 3"/>
+  <path d="M 136.41 222.71 L 168.48 103.03" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <path d="M 161.97 205.78 L 161.97 107.74" fill="none" stroke="#a855f7" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 152.72 161.86 L 161.97 161.86" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="143.21" cy="197.36" r="3.2" fill="#38bdf8"/>
+  <circle cx="161.97" cy="199.78" r="3.2" fill="#a855f7"/>
+  <circle cx="161.32" cy="129.74" r="3.2" fill="#f472b6"/>
+  <circle cx="152.72" cy="161.86" r="3.2" fill="#fbbf24"/>
+  <text x="135.2" y="201.4" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">F<tspan dy="3.4" font-size="8.6">o</tspan><tspan dy="-3.4"></tspan></text>
+  <text x="169.0" y="211.8" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12">F<tspan dy="3.4" font-size="8.6">φ</tspan><tspan dy="-3.4"></tspan></text>
+  <text x="153.3" y="131.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">M<tspan dy="3.4" font-size="8.6">o</tspan><tspan dy="-3.4"></tspan></text>
+  <text x="144.7" y="165.9" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">G</text>
+  <text x="170.0" y="156.9" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5">righting arm</text>
+  <text x="256.2" y="203.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">wedge under</text>
+  <text x="57.8" y="136.3" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">wedge out</text>
+  <text x="155.0" y="300.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">pontoon 10 m × 2.5 m, heel 15°</text>
+  <text x="418.0" y="56.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle">Heights on the centre line (m)</text>
+  <path d="M 336.00 286.00 L 336.00 96.00" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M 331.00 286.00 L 341.00 286.00" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="336.00" cy="286.00" r="3" fill="#94a3b8"/>
+  <text x="348.0" y="290.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5">0.00  K · keel</text>
+  <path d="M 331.00 236.00 L 341.00 236.00" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="336.00" cy="236.00" r="3" fill="#38bdf8"/>
+  <text x="348.0" y="240.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5">1.25  F<tspan dy="2.9" font-size="7.6">o</tspan><tspan dy="-2.9"> · centre of buoyancy</tspan></text>
+  <path d="M 331.00 166.00 L 341.00 166.00" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="336.00" cy="166.00" r="3" fill="#fbbf24"/>
+  <text x="348.0" y="170.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5">3.00  G · centre of gravity</text>
+  <path d="M 331.00 143.24 L 341.00 143.24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="336.00" cy="143.24" r="3" fill="#a855f7"/>
+  <text x="348.0" y="147.2" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5">3.57  G with a free surface</text>
+  <path d="M 331.00 102.67 L 341.00 102.67" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="336.00" cy="102.67" r="3" fill="#f472b6"/>
+  <text x="348.0" y="106.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5">4.58  M<tspan dy="2.9" font-size="7.6">o</tspan><tspan dy="-2.9"> · metacentre</tspan></text>
+  <path d="M 322.00 166.00 L 322.00 102.67" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+  <text x="418.0" y="78.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">metacentric height 1.58 m</text>
+</svg>
+</div>
+
+### D. The Metacentre Is a Centre of Curvature
+Eliminate $\varphi$: near $F_o$ the centre of buoyancy moves along the curve
+
+$$z - z_{F_o} = \frac{(y - y_{F_o})^2}{2a}$$
+
+a parabola whose slope at $F_\varphi$ is $dz/dy = \varphi$, the slope of the new waterline. The buoyancy is vertical, that is, perpendicular to the waterline: **the line of action of the buoyancy is the normal of the curve of centres of buoyancy**. Neighbouring normals of a curve meet at its centre of curvature ([lesson](derivative_taylor_kinematics.html), §5; `IntroDerivative.osculating_circle`), and the radius of curvature of $z = y^2/(2a)$ at its vertex is $a$. That point is the **metacentre** $M_o$, and
+
+$$\overline{M_oF_o} = \frac{I_x}{V}$$
+
+is the **metacentric radius**. To the first order the ship behaves as if its buoyancy were hung at $M_o$: the hull rocks on the curve of its centres of buoyancy as a pendulum of length $\overline{M_oF_o}$ swings on its circle.
+
+> 💡 **Intuition**: A rocking chair does not tip because the centre of curvature of its runners lies above its centre of gravity. The runner of a ship is not made of wood: it is the curve along which the centre of the displaced water travels.
+
+> 💡 **Worked example**: A pontoon is a box of length $L = 60$ m and breadth $B = 10$ m at the draught $T = 2.5$ m. Its waterplane is a rectangle with $I_x = LB^3/12$ (`Buoyancy.rectangle_moment`) and $V = LBT = 1500\ \mathrm{m^3}$, so $\overline{M_oF_o} = B^2/(12T) = 3.33$ m. For the box the curve can be computed exactly: with $\tau = \tan\varphi$ the centre of the underwater trapezium is at $y_F = \frac{B^2}{12T}\tau$, $z_F = -\frac T2 + \frac{B^2}{24T}\tau^2$, measured from the middle of the waterline (`Buoyancy.box_centre`). *Sanity check*: at $15°$ the figure gives $y_F = 0.893$ m, and the centroid of the trapezium computed from its four corners is the same point.
+
+## 📐 3. The Metacentric Height
+
+### A. The Righting Arm
+Heel the ship by $\varphi$. The weight acts down at $G$, the buoyancy up along the vertical through $F_\varphi$, which for a small angle passes through $M_o$. The two equal forces form a couple with the arm $h$, the horizontal distance between the two verticals:
+
+$$h = \overline{M_oG}\,\sin\varphi \approx \overline{M_oG}\,\varphi, \qquad M_{st} = gD\,h \approx gD\,\overline{M_oG}\,\varphi$$
+
+$M_{st}$ is the **righting moment** and $\overline{M_oG}$, positive when $M_o$ lies above $G$, is the **metacentric height**. The three heights on the centre line add up:
+
+$$\overline{M_oG} = \overline{F_oK} + \overline{M_oF_o} - \overline{GK}$$
+
+The equilibrium is stable when $\overline{M_oG} > 0$, unstable when $\overline{M_oG} < 0$. Lean: for the curve of the box the derivative of the arm at $\varphi = 0$ is $a + z_{F_o} - z_G$, the metacentric height (`Buoyancy.initial_stability`).
+
+> 💡 **Intuition**: Not "the centre of gravity below the centre of buoyancy" but "the centre of gravity below the metacentre". The first is the condition for a submarine under water, which has no waterplane: $I_x = 0$ and $M_o = F_o$.
+
+> 💡 **Worked example**: The pontoon has $\overline{F_oK} = T/2 = 1.25$ m and $\overline{M_oF_o} = 3.33$ m. With the centre of gravity $\overline{GK} = 3.00$ m above the keel, $\overline{M_oG} = 1.25 + 3.33 - 3.00 = 1.58$ m (`Buoyancy.pontoon_numbers`), although $G$ lies $1.75$ m above $F_o$. Its mass in fresh water is $D = 1500$ t, so a heel of $5° = 0.0873$ rad is opposed by $M_{st} = 9.81 \cdot 1500 \cdot 1.58 \cdot 0.0873 \approx 2030\ \mathrm{kN\,m}$. *Sanity check*: that is the moment of $20$ t placed $10.4$ m off the centre line, more than the half breadth: no load on board heels it that far.
+
+### B. Breadth Counts as a Square
+For the box $\overline{M_oF_o} = B^2/(12T)$: doubling the breadth at the same draught makes the metacentric radius four times larger. More generally, the second moment rewards area that lies far from the axis. A strip of length $L$ and breadth $w$ whose middle line is at the distance $d$ from the axis has
+
+$$I = \frac{Lw^3}{12} + Lw\,d^2$$
+
+which is the theorem on parallel axes (`Buoyancy.hull_moment`; `IntroMultiple.parallel_axes`).
+
+> 💡 **Worked example**: One hull $60 \times 4$ m has $I_x = 60 \cdot 4^3/12 = 320\ \mathrm{m^4}$. Two hulls $60 \times 2$ m with middle lines $8$ m apart, a catamaran of the same waterplane area, have $I_x = 2\,(40 + 1920) = 3920\ \mathrm{m^4}$, that is $12.25$ times more (`Buoyancy.catamaran_example`). *Sanity check*: the own moments of the two narrow hulls, $80\ \mathrm{m^4}$, are a fiftieth of the total; the distance does the work.
+
+### C. A Floating Beam
+A beam of rectangular section, breadth $B$ and height $H$, of density $s$ times that of the water, floats at the draught $T = sH$ with $G$ at half the height. Its metacentric height is
+
+$$\overline{M_oG} = \frac{sH}{2} + \frac{B^2}{12\,sH} - \frac H2 > 0 \iff \frac{B^2}{H^2} > 6\,s\,(1 - s)$$
+
+(`Buoyancy.box_upright_iff`). For a square section the condition is $6s^2 - 6s + 1 > 0$: the beam floats with a face up only when
+
+$$s < \frac{3 - \sqrt3}{6} \approx 0.211 \qquad \lor \qquad s > \frac{3 + \sqrt3}{6} \approx 0.789$$
+
+(`Buoyancy.square_upright_iff`). A square beam of wood of density $0.5$ has $\overline{M_oG} = -H/12$ and turns; the position it turns to is computed in the next lesson.
+
+> 💡 **Intuition**: The condition is symmetric under $s \to 1 - s$: a beam that is $20\,\%$ under water and a beam that is $20\,\%$ above water are the same picture turned upside down, with air and water exchanged.
+
+## 🧭 4. Two Metacentres and Every Axis Between
+
+A ship can also heel about the transverse axis $y$ (this is **trim**) or about any axis $n$ through the centroid $C$ of the waterplane, and the computation of §2.C does not change: the metacentric radius for the axis $n$ is $I_n/V$. If the axis makes the angle $\theta$ with the centre line,
+
+$$\begin{gathered} I_n = I_x\cos^2\theta + I_y\sin^2\theta - 2I_{xy}\sin\theta\cos\theta \\[4pt] \Big|\,I_n - \frac{I_x + I_y}{2}\Big| \le \sqrt{\Big(\frac{I_x - I_y}{2}\Big)^2 + I_{xy}^2} \end{gathered}$$
+
+$I_n$ is a quadratic form in the direction of the axis, with the symmetric matrix of the second moments, so by [RP](normal_forms_jordan_schur.html#rp-spectral-theorem) it has two perpendicular principal axes, on which it takes its least and its greatest value; the inequality says that every other axis lies between them (`Buoyancy.axis_moment`). For a ship with a plane of symmetry the principal axes are the centre line and the transverse axis:
+
+$$\overline{M_oF_o} = \frac{I_x}{V} \;\le\; \frac{I_n}{V} \;\le\; \frac{I_y}{V} = \overline{M_LF_o}$$
+
+> 💡 **Intuition**: Let the ship heel in every direction and mark the centre of buoyancy each time: the marks form a surface, a bowl under the ship, and the buoyancy is always its normal. The two metacentric radii are the two principal radii of curvature of that bowl at its lowest point ([lesson](dg_surfaces_curvature.html)): a ship is a body resting on a bowl that is narrow across and very flat along.
+
+> 💡 **Worked example**: For the pontoon $\overline{M_LF_o} = L^2/(12T) = 120$ m, thirty-six times the transverse radius, since $(L/B)^2 = 36$. The longitudinal metacentric height is $1.25 + 120 - 3 = 118.25$ m. Moving $10$ t by $40$ m along the deck trims the pontoon by $\psi = 10 \cdot 40/(1500 \cdot 118.25) = 0.00226$ rad, a difference of $60\,\psi = 0.135$ m between the draughts at the two ends (`Buoyancy.trim_example`). *Sanity check*: the same $400$ t·m across the deck would heel it by $0.168$ rad, almost $10°$; a ship is never in danger along its length.
+
+## 🏗️ 5. Weights That Move
+
+### A. A Weight Moved Across: the Inclining Experiment
+A mass $m$ moved across the deck by the distance $l$ heels the ship until the righting moment balances the moment of the weight:
+
+$$gD\,\overline{M_oG}\,\sin\varphi = m g\, l\cos\varphi \iff \tan\varphi = \frac{m\,l}{D\,\overline{M_oG}}$$
+
+(`Buoyancy.shift_heel`). Read from right to left, this is how the centre of gravity of a finished ship is found, since it cannot be computed reliably from drawings: a known weight is moved by a known distance, the heel is measured with a long plumb line, and $\overline{M_oG} = m\,l/(D\tan\varphi)$ gives the height of $G$ under the metacentre, whose place is known from the shape of the hull. This is the **inclining experiment**.
+
+> 💡 **Worked example**: On the pontoon $10$ t are moved $8$ m across. Then $\tan\varphi = 80/(1500 \cdot 1.583) = 0.0337$, a heel of $1.93°$; a plumb line $3$ m long moves by $10.1$ cm. Backwards: the measured $\tan\varphi = 16/475$ returns $\overline{M_oG} = 19/12 = 1.583$ m (`Buoyancy.inclining_example`).
+
+### B. A Weight Lifted, a Weight Hung
+A mass $m$ raised by $l_z$ raises the centre of gravity by $m\,l_z/D$, and the metacentric height falls by the same amount. A weight that hangs on a rope is worse than it looks. In a heeled ship the rope stays vertical, so the weight moves to the low side; its moment about the centre line is
+
+$$(q_1 + l\sin\varphi)\cos\varphi + (q_2 - l\cos\varphi)\sin\varphi = q_1\cos\varphi + q_2\sin\varphi$$
+
+where $(q_1, q_2)$ is the point of suspension and $l$ the length of the rope (`Buoyancy.hanging_load`): **a hanging weight acts as if it sat at its point of suspension**, however low it hangs.
+
+> 💡 **Intuition**: The rope does to the weight what the water does to the ship: the force passes through a fixed upper point. The point of suspension is the metacentre of the hanging weight.
+
+> 💡 **Worked example**: A crane on the pontoon lifts $20$ t whose hook point is $11$ m above the place where the load lay. At the moment the load leaves the deck the metacentric height falls by $20 \cdot 11/1500 = 0.147$ m, before the load has risen a centimetre (`Buoyancy.crane_example`).
+
+### C. Liquids: the Free Surface
+Liquid in a tank that is not full behaves like a hanging weight. When the ship heels, the surface of the liquid stays horizontal, a wedge of liquid moves to the low side, and the computation of §2.C, done inside the tank, moves the centre of the liquid by $\varphi\,I'_x/v$, where $I'_x$ is the second moment of the free surface about its own centre line and $v$ the volume of the liquid. The liquid acts from its own metacentre, $I'_x/v$ above its centre, and the centre of gravity of the ship rises, in effect, by
+
+$$\overline{A_oG} = \frac{\rho_t}{\rho}\,\frac{I'_x}{V}$$
+
+where $\rho_t$ is the density of the liquid. The loss does not depend on the amount of liquid, only on the shape of its surface. For a tank of length $l$ and breadth $b$, $I'_x = l\,b^3/12$; divided by longitudinal bulkheads into $n$ equal tanks it has $n\cdot l\,(b/n)^3/12 = I'_x/n^2$, while transverse bulkheads change nothing (`Buoyancy.bulkheads`, `Buoyancy.cross_bulkheads`).
+
+> 💡 **Worked example**: A tank $20 \times 8$ m on the pontoon, partly filled with fresh water, has $I'_x = 20 \cdot 8^3/12 = 853\ \mathrm{m^4}$ and takes away $853/1500 = 0.569$ m: the metacentric height falls from $1.583$ to $1.014$ m. One bulkhead along the middle leaves a loss of $0.142$ m only (`Buoyancy.tank_example`). *Sanity check*: a finger of water over the whole deck of a ferry has the second moment of the whole waterplane, so it takes away the whole metacentric radius; this is why water on the car deck of a ferry is so dangerous.
+
+## 🕰️ 6. Rolling: Stiff and Tender
+
+Left alone at a small heel, the ship turns back under the righting moment. With the moment of inertia $J_x = D\,j_x^2$ about the longitudinal axis ($j_x$ is the radius of gyration; the water moved with the hull and the damping are left out),
+
+$$\begin{gathered} D\,j_x^2\,\ddot\varphi = -gD\,\overline{M_oG}\,\varphi \ \implies\ \varphi(t) = \varphi_0\cos\omega t \\[4pt] \omega^2 = \frac{g\,\overline{M_oG}}{j_x^2}, \qquad T_\varphi = \frac{2\pi\,j_x}{\sqrt{g\,\overline{M_oG}}} \end{gathered}$$
+
+(`Buoyancy.roll_solution`, `Buoyancy.roll_period`). This is a pendulum of length $j_x^2/\overline{M_oG}$. The period falls as the square root of the metacentric height grows (`Buoyancy.period_ratio`). A ship with a large $\overline{M_oG}$ is **stiff**: safe against capsizing, but it snaps back so fast that cargo breaks loose and people fall. A ship with a small one is **tender**: slow, comfortable, and close to the edge. Designers choose in between, and the rule reads both ways: a measured period gives $\overline{M_oG} = (2\pi j_x/T_\varphi)^2/g$, the rolling test, a quick check beside the inclining experiment.
+
+> 💡 **Worked example**: For the pontoon take $j_x = 0.35\,B = 3.5$ m. Then $T_\varphi = 2\pi \cdot 3.5/\sqrt{9.81 \cdot 1.583} = 5.58$ s (`Buoyancy.roll_example`). With the free surface of §5.C the metacentric height is $1.014$ m and the period grows to $6.97$ s. *Sanity check*: the ratio $6.97/5.58 = 1.25$ equals $\sqrt{1.583/1.014}$. A crew that feels the roll getting slower is feeling the metacentric height getting smaller.
+
+> 💡 **Worked example**: The pontoon turns at $v = 6$ m/s on a circle of radius $R = 150$ m. The force that bends its path acts on the hull at about half the draught, $l_o = \overline{GK} - T/2 = 1.75$ m below $G$, and heels it outwards by $\varphi = v^2 l_o/(g R\,\overline{M_oG}) = 36 \cdot 1.75/(9.81 \cdot 150 \cdot 1.583) = 0.027$ rad, about $1.5°$ (`Buoyancy.turn_example`). *Sanity check*: the heel grows with the square of the speed, so the same turn at $12$ m/s gives $6°$.
+
+## 📜 7. History and Sources
+
+* **Archimedes** stated the law and studied the stability of floating segments of a paraboloid in *On Floating Bodies*, in the third century BC.
+* **Pierre Bouguer** introduced the metacentre and its name in *Traité du navire* (1746). **Leonhard Euler** gave the criterion of stability through the restoring moment in *Scientia navalis* (1749). The two worked independently.
+* The inclining experiment was proposed by **Paul Hoste** in 1697; a practical method is described in Bouguer's treatise.
+* A Serbian source for this lesson is the set of lecture slides *Plovnost i stabilitet broda 1* (2010; lectures by Igor Bačkalov, project exercises by Milan Kalajdžić), sections 1.1 (*Statički stabilitet*), 1.2 (*Dinamički stabilitet*) and 2 (*Uzdužni stabilitet*); the notation $F$, $G$, $M_o$, $K$ is theirs. The books that course names: B. Ribar, *Teorija broda*; A. Biran, *Ship Hydrostatics and Stability* (2003); E. V. Lewis (ed.), *Principles of Naval Architecture*; K. J. Rawson, E. C. Tupper, *Basic Ship Theory*.
+* The slides quote $0.15$ m as the least metacentric height recommended by the International Maritime Organization for a loaded ship; cargo ships have about $1$ m, large passenger ships more.
+
+## ✅ 8. What Lean Checks
+
+The file [`Buoyancy.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Buoyancy.lean) proves the statements of this lesson that carry a name. **Proved**: Archimedes' law, the absence of a side force and the moment of the buoyancy, for every body cut into finitely many curved blocks; that a tilted plane keeps the volume exactly when it passes through the centroid; the transfer of the wedge; the curve of centres of buoyancy of the box, exactly; the conditions for a floating beam; the bound for every axis; the rules for a shifted and a hanging weight and for bulkheads; the harmonic motion; and every number of the examples, between two bounds. **Cited, not proved**: that pressure in water at rest is $p_0 - \rho g z$ (a law of physics); the formula $\overline{M_oF_o} = I_x/V$ for a hull of arbitrary shape as a statement about the derivative of the centroid of a moving region (the lesson proves it for the box and gives the first-order computation in general); the equation of rolling, which is Newton's law with the water's own inertia left out.
+
+## 📊 9. Summary Table
+
+| Concept | Formula | Meaning |
+| :--- | :--- | :--- |
+| Archimedes' law | $U = \rho g V$ | the flux of $(0, 0, z)$ is the volume |
+| Centre of buoyancy | $F = \frac1V\int_K r\,dV$ | the buoyancy acts at the centroid of the displaced volume |
+| Heel at constant volume | $a\,x_C + b\,y_C + c = 0$ | the new waterplane passes through the centroid of the old one |
+| Metacentric radius | $\overline{M_oF_o} = I_x/V$ | radius of curvature of the curve of centres of buoyancy |
+| Metacentric height | $\overline{M_oG} = \overline{F_oK} + \overline{M_oF_o} - \overline{GK}$ | positive: the ship returns |
+| Righting moment | $M_{st} \approx gD\,\overline{M_oG}\,\varphi$ | the couple of weight and buoyancy |
+| Box | $\overline{M_oF_o} = B^2/(12T)$ | breadth counts as a square |
+| Every axis | $\overline{M_nF_o} = I_n/V$ | least across, greatest along |
+| Shifted weight | $\tan\varphi = m\,l/(D\,\overline{M_oG})$ | the inclining experiment |
+| Free surface | $\overline{A_oG} = \rho_t I'_x/(\rho V)$ | the liquid acts from its own metacentre |
+| Rolling | $T_\varphi = 2\pi j_x/\sqrt{g\,\overline{M_oG}}$ | stiff ships roll fast |
+
+## 🧪 10. Check Your Understanding
+
+* A raft $4 \times 2$ m floats at the draught $0.1$ m. Find both metacentric radii. — *$\overline{M_oF_o} = 2^2/(12 \cdot 0.1) = 3.33$ m and $\overline{M_LF_o} = 4^2/1.2 = 13.3$ m: a raft is hard to capsize because it is wide and shallow.*
+* A plank $0.30 \times 0.05$ m in section, of density $0.5$, floats flat. Is it stable, and would it be stable on its edge? — *Flat: $\overline{M_oG} = 0.0125 + 0.09/0.3 - 0.025 = 0.2875$ m, stable. On edge $B^2/H^2 = 1/36$ is far below $6 \cdot 0.25 = 1.5$, unstable (`Buoyancy.plank_example`).*
+* On the pontoon of the lesson $15$ t are moved $6$ m across. What is the heel? — *$\tan\varphi = 90/(1500 \cdot 1.583) = 0.0379$, so $\varphi = 2.17°$.*
+* A tank $10 \times 6$ m holds oil of density $0.9$ on a ship of $V = 3000\ \mathrm{m^3}$ in sea water of density $1.025$. How much metacentric height is lost, and how much with two longitudinal bulkheads? — *$I'_x = 10 \cdot 216/12 = 180\ \mathrm{m^4}$; the loss is $0.9 \cdot 180/(1.025 \cdot 3000) = 0.053$ m; with three tanks instead of one it is nine times less, $0.006$ m.*
+* A ship with $j_x = 6$ m rolls with a period of $14$ s. What is its metacentric height? — *$\overline{M_oG} = (2\pi \cdot 6/14)^2/9.81 = 0.74$ m.*
+* Why does a submarine under water need its centre of gravity below its centre of buoyancy, while a ship does not? — *Under water there is no waterplane, $I_x = 0$, so the metacentre coincides with the centre of buoyancy and $\overline{M_oG} = \overline{F_oG}$ must itself be positive.*
+
+> 🔷 **In Lean**: Mathlib has the divergence theorem on a box ([`MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/DivergenceTheorem.html#MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable)) and the second-derivative test for a minimum ([`isLocalMin_of_deriv_deriv_pos`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/DerivativeTest.html#isLocalMin_of_deriv_deriv_pos)). This repository adds [`Buoyancy.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Buoyancy.lean): Archimedes' law for a body cut into blocks, the transfer of the wedge, the heeled box and the numbers of the lesson. Not yet in Mathlib: hydrostatics, centres of buoyancy and the metacentre. See the [Lean map](lean_concept_map.html).
+
+> 🔗 **Connections on this site**: [Line and surface integrals](line_surface_integrals_green_stokes.html) · [Multiple integrals](multiple_integrals_change_of_variables.html) · [Derivative and the osculating circle](derivative_taylor_kinematics.html) · [Eigenvalues and quadratic forms](eigenvalues_quadratic_forms_conics.html) · [Lyapunov stability](lyapunov_stability.html) · [Small oscillations](normal_modes_small_oscillations.html) · [Lagrangian mechanics](lagrangian_mechanics_inertia.html).
+</script>
+
+<!-- ======================= СРПСКИ (ћирилица) ======================= -->
+<script type="text/markdown" data-lang="sr">
+# ⛵ Потисак и метацентар: зашто брод стоји усправно
+
+> 🧭 **[Бродови и крила: потисак, стабилитет и узгон](index.html#ch-ships-wings)** — Архимедов закон као Гаусова формула, и једна тачка која одлучује да ли се пловеће тело враћа из нагиба: метацентар, центар кривине путање тежишта истиснућа.
+
+> ⚓ **Ослања се на**: [ослонац · Стоксова теорема: интеграл извода је интеграл по рубу](manifolds_differential_forms.html#rp-stokes) · [ослонац · Самоадјунгован оператор има ортонормирану базу сопствених вектора](normal_forms_jordan_schur.html#rp-spectral-theorem)
+
+Челични брод плови иако му је тежиште масе изнад тежишта воде коју истискује, што изгледа нестабилно као оловка на врху. Остаје усправан зато што тежиште истиснуте воде не остаје где је било: када се брод нагне, један клин трупа урони на једној страни, а други изрони на другој, и тежиште се помери ка нижој страни. Ова лекција рачуна то померање. Одговор је једна дужина, момент инерције површине водне линије подељен запремином истиснућа, и једна тачка, метацентар; све што официр на броду ради са теретом, танковима и дизалицама чита се из њих.
+
+## 🧰 0. Математика коју ћете овде срести
+* **Формула Гауса и Остроградског**: проток поља из тела је интеграл његове дивергенције ([лекција](line_surface_integrals_green_stokes.html), §5).
+* **Тежишта и моменти инерције површине**: тежиште површине или запремине, момент $\int y^2\,dA$, теорема о паралелним осама ([лекција](multiple_integrals_change_of_variables.html), §5).
+* **Оскулаторна кружница**: центар и полупречник кривине равне криве ([лекција](derivative_taylor_kinematics.html), §5).
+* **Симетричне матрице**: главне осе квадратне форме ([лекција](eigenvalues_quadratic_forms_conics.html)).
+* **Хармонијски осцилатор**: $\ddot\varphi = -\omega^2\varphi$ и његов период ([лекција](normal_modes_small_oscillations.html)).
+
+---
+
+## 🌊 1. Архимедов закон је Гаусова формула
+
+### А. Притисак воде која мирује
+Узмимо осу $z$ навише, а слободну површину воде у равни $z = 0$. У води густине $\rho$ која мирује притисак расте са дубином,
+
+$$p(z) = p_0 - \rho g z, \qquad z \le 0$$
+
+где је $p_0$ притисак ваздуха. На део $dA$ оквашене површине тела, са јединичном нормалом $n$ усмереном из тела, вода притиска силом $-p\,n\,dA$. Константа $p_0$ притиска цело тело, и из ваздуха, па се поништава; остаје поље $-\rho g z$.
+
+### Б. Закон
+Нека је $K$ део тела под водом, затворен одозго делом равни $z = 0$ који тело исеца, својом **површином водне линије**. На њој је $z = 0$, па она не доприноси ничим, а вертикална сила воде је проток кроз затворену површ:
+
+$$U = \oint_{\partial K} \rho g z\, n_z\, dA = \rho g \int_K \frac{\partial z}{\partial z}\, dV = \rho g V$$
+
+Овде је $V$ запремина тела $K$, **запремина истиснућа**, а средњи корак је формула Гауса и Остроградског, случај [ослонца](manifolds_differential_forms.html#rp-stokes) за тело у простору, за поље $(0, 0, z)$, чија је дивергенција $1$. Иста формула за поље $(z, 0, 0)$, дивергенције $0$, каже да вода тело не гура нигде у страну. Lean: за тело исечено на блокове `Buoyancy.archimedes` и `Buoyancy.no_side_force` су та два протока, оба преко `IntroStokes.gauss`, а `Buoyancy.waterplane_no_flux` је напомена о површини водне линије.
+
+> 💡 **Интуиција**: Замените подводни део тела водом. Та вода би мировала, дакле притисак око ње носи тачно њену тежину; притисак не зна шта је унутар површи.
+
+> 📌 **Индекс параметара**: $\rho$ је густина воде, $g$ убрзање теже, $V$ запремина истиснућа, $D = \rho V$ маса истиснућа (**депласман**), $U = gD$ **потисак**. Тело плови у миру када је $U$ једнако његовој тежини: његова маса је $D$.
+
+> 💡 **Решен пример**: Лед густине $917\ \mathrm{kg/m^3}$ плови у морској води од $1025\ \mathrm{kg/m^3}$. Његова тежина $917\,g\,V_{\mathrm{ice}}$ једнака је $1025\,g\,V$, па је део под водом $V/V_{\mathrm{ice}} = 917/1025 = 0.895$: девет десетина леденог брега се не види (`Buoyancy.iceberg`). *Провера*: у слаткој води тај део је $0.917$, већи, јер се лакша вода мора истиснути у већој запремини.
+
+### В. Где сила делује
+Сила има и нападну линију, не само величину. Момент притиска око осе $x$ опет је проток, сада поља $(0, -z^2, yz)$, чија је дивергенција $y$:
+
+$$M_x = \oint_{\partial K} \rho g\,\big(yz\, n_z - z^2 n_y\big)\, dA = \rho g \int_K y\, dV = \rho g V\, y_F, \quad y_F = \frac1V\int_K y\, dV$$
+
+То је момент једне силе $\rho g V$ постављене у тачку $F$, тежиште запремине истиснућа, које се зове **тежиште истиснућа** (`Buoyancy.buoyancy_moment`; тежиште је `IntroMultiple.centre` са густином $1$). Тежина делује у **тежишту масе** $G$ брода. Дакле, пловеће тело мирује тачно када су две силе једнаке и леже на једној вертикали:
+
+$$gD = \rho g V, \qquad x_F = x_G, \quad y_F = y_G$$
+
+> 💡 **Интуиција**: Вода зна само облик трупа испод водне линије, а тежина само како су масе сложене. $F$ припада бродограђевинском инжењеру, $G$ официру који товари брод.
+
+## ⚖️ 2. Нагиб и метацентар
+
+### А. Ознаке
+Држимо се ознака курса на српском наведеног у §7, а поред њих дајемо слова из књига на енглеском.
+
+| Тачка или дужина | Овде | Књиге на енглеском |
+| :--- | :--- | :--- |
+| кобилица, најнижа тачка централне линије | $K$ | $K$ |
+| тежиште истиснућа, усправно и при нагибу $\varphi$ | $F_o$, $F_\varphi$ | $B$, $B_\varphi$ |
+| тежиште масе | $G$ | $G$ |
+| метацентар | $M_o$ | $M$ |
+| метацентарски радијус | $\overline{M_oF_o}$ | $BM$ |
+| метацентарска висина | $\overline{M_oG}$ | $GM$ |
+| крак стабилитета | $h$ | $GZ$ |
+| газ | $T$ | $T$ или $d$ |
+
+### Б. Нагиб чува запремину
+Тежина брода се не мења када се он нагне, па се не мења ни запремина истиснућа. Нека нова раван воде стоји на висини $ax + by + c$ изнад тачке $(x, y)$ старе површине водне линије $A$. У првом реду по углу (и тачно, докле су бокови трупа вертикални близу воде) добијена запремина је
+
+$$\int_A (ax + by + c)\, dA = 0 \iff a\,x_C + b\,y_C + c = 0$$
+
+где је $C = (x_C, y_C)$ тежиште водне линије: **нова водна линија пролази кроз тежиште старе** (`Buoyancy.tilt_through_centroid`). Две суседне водне линије једнаке запремине секу се дуж праве кроз $C$.
+
+> 💡 **Интуиција**: Ово је рачун који налази неутралну осу савијене греде: влакна на једној страни су истегнута, на другој сабијена, а права између њих пролази кроз тежиште пресека јер је укупна сила нула. Овде је укупна величина запремина.
+
+### В. Померање клина
+Нека је брод симетричан и нека се нагне за мали угао $\varphi$ око осе $x$, централне линије водне линије. Изнад тачке на растојању $y$ од осе вода сада стоји за $\varphi y$ више: на једној страни клин трупа је уронио, на другој је једнак клин изронио. Момент запремине око осе променио се за
+
+$$V\,\Delta y_F = \int_A y \cdot \varphi y\, dA = \varphi\, I_x, \qquad I_x = \int_A y^2\, dA$$
+
+а момент око водне линије за $\int_A \tfrac12(\varphi y)^2\, dA$ (`Buoyancy.wedge_transfer`, `Buoyancy.wedge_rise`). Дакле, тежиште истиснућа се помера ка нижој страни и мало навише:
+
+$$\Delta y_F = a\,\varphi, \qquad \Delta z_F = \tfrac12\, a\,\varphi^2, \qquad a = \frac{I_x}{V}$$
+
+$I_x$ је **момент инерције површине водне линије** око њене централне линије: момент инерције танке плоче тог облика и јединичне густине ([лекција](multiple_integrals_change_of_variables.html), §5.Б).
+
+<div style="text-align: center; margin: 2rem 0;">
+<svg viewBox="0 0 540 320" width="480" height="285" xmlns="http://www.w3.org/2000/svg" style="background:#050811; border-radius:20px; border:2px solid rgba(56,189,248,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <text x="270.0" y="26.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Клин помера тежиште истиснућа; метацентар остаје</text>
+  <rect x="14" y="172.0" width="282" height="108.0" fill="#38bdf8" fill-opacity="0.10"/>
+  <path d="M 14.00 172.00 L 296.00 172.00" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="20.0" y="188.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="11">вода</text>
+  <path d="M 34.99 195.54 L 237.83 249.89 L 262.29 158.61 L 59.45 104.26 Z" fill="#e2e8f0" fill-opacity="0.06" stroke="#e2e8f0" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M 150.00 172.00 L 251.42 199.18 L 258.70 172.00 Z" fill="#f472b6" fill-opacity="0.45" stroke="#f472b6" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M 150.00 172.00 L 48.58 144.82 L 41.30 172.00 Z" fill="#fbbf24" fill-opacity="0.45" stroke="#fbbf24" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M 48.58 144.82 L 251.42 199.18" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 3"/>
+  <path d="M 136.41 222.71 L 168.48 103.03" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <path d="M 161.97 205.78 L 161.97 107.74" fill="none" stroke="#a855f7" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 152.72 161.86 L 161.97 161.86" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="143.21" cy="197.36" r="3.2" fill="#38bdf8"/>
+  <circle cx="161.97" cy="199.78" r="3.2" fill="#a855f7"/>
+  <circle cx="161.32" cy="129.74" r="3.2" fill="#f472b6"/>
+  <circle cx="152.72" cy="161.86" r="3.2" fill="#fbbf24"/>
+  <text x="135.2" y="201.4" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">F<tspan dy="3.4" font-size="8.6">o</tspan><tspan dy="-3.4"></tspan></text>
+  <text x="169.0" y="211.8" fill="#a855f7" font-family="'Inter', sans-serif" font-size="12">F<tspan dy="3.4" font-size="8.6">φ</tspan><tspan dy="-3.4"></tspan></text>
+  <text x="153.3" y="131.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">M<tspan dy="3.4" font-size="8.6">o</tspan><tspan dy="-3.4"></tspan></text>
+  <text x="144.7" y="165.9" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="12" text-anchor="end">G</text>
+  <text x="170.0" y="156.9" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5">крак стабилитета</text>
+  <text x="256.2" y="203.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">уроњени клин</text>
+  <text x="57.8" y="136.3" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">изроњени клин</text>
+  <text x="155.0" y="300.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="11" text-anchor="middle">понтон 10 m × 2,5 m, нагиб 15°</text>
+  <text x="418.0" y="56.0" fill="#e2e8f0" font-family="'Inter', sans-serif" font-size="11.5" font-weight="bold" text-anchor="middle">Висине на централној линији (m)</text>
+  <path d="M 336.00 286.00 L 336.00 96.00" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M 331.00 286.00 L 341.00 286.00" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="336.00" cy="286.00" r="3" fill="#94a3b8"/>
+  <text x="348.0" y="290.0" fill="#94a3b8" font-family="'Inter', sans-serif" font-size="10.5">0,00  K · кобилица</text>
+  <path d="M 331.00 236.00 L 341.00 236.00" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="336.00" cy="236.00" r="3" fill="#38bdf8"/>
+  <text x="348.0" y="240.0" fill="#38bdf8" font-family="'Inter', sans-serif" font-size="10.5">1,25  F<tspan dy="2.9" font-size="7.6">o</tspan><tspan dy="-2.9"> · тежиште истиснућа</tspan></text>
+  <path d="M 331.00 166.00 L 341.00 166.00" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="336.00" cy="166.00" r="3" fill="#fbbf24"/>
+  <text x="348.0" y="170.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5">3,00  G · тежиште масе</text>
+  <path d="M 331.00 143.24 L 341.00 143.24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="336.00" cy="143.24" r="3" fill="#a855f7"/>
+  <text x="348.0" y="147.2" fill="#a855f7" font-family="'Inter', sans-serif" font-size="10.5">3,57  G са слободном површином</text>
+  <path d="M 331.00 102.67 L 341.00 102.67" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="336.00" cy="102.67" r="3" fill="#f472b6"/>
+  <text x="348.0" y="106.7" fill="#f472b6" font-family="'Inter', sans-serif" font-size="10.5">4,58  M<tspan dy="2.9" font-size="7.6">o</tspan><tspan dy="-2.9"> · метацентар</tspan></text>
+  <path d="M 322.00 166.00 L 322.00 102.67" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+  <text x="418.0" y="78.0" fill="#fbbf24" font-family="'Inter', sans-serif" font-size="10.5" text-anchor="middle">метацентарска висина 1,58 m</text>
+</svg>
+</div>
+
+### Г. Метацентар је центар кривине
+Елиминишимо $\varphi$: близу $F_o$ тежиште истиснућа се креће по кривој
+
+$$z - z_{F_o} = \frac{(y - y_{F_o})^2}{2a}$$
+
+параболи чији је нагиб у $F_\varphi$ једнак $dz/dy = \varphi$, нагибу нове водне линије. Потисак је вертикалан, то јест нормалан на водну линију: **нападна линија потиска је нормала криве тежишта истиснућа**. Суседне нормале криве секу се у њеном центру кривине ([лекција](derivative_taylor_kinematics.html), §5; `IntroDerivative.osculating_circle`), а полупречник кривине параболе $z = y^2/(2a)$ у темену је $a$. Та тачка је **метацентар** $M_o$, а
+
+$$\overline{M_oF_o} = \frac{I_x}{V}$$
+
+је **метацентарски радијус**. У првом реду брод се понаша као да му је потисак окачен у $M_o$: труп се љуља на кривој својих тежишта истиснућа као што се клатно дужине $\overline{M_oF_o}$ њише по свом кругу.
+
+> 💡 **Интуиција**: Столица за љуљање се не преврће јер је центар кривине њених салинаца изнад њеног тежишта. Салинац брода није од дрвета: то је крива по којој путује тежиште истиснуте воде.
+
+> 💡 **Решен пример**: Понтон је кутија дужине $L = 60$ m и ширине $B = 10$ m на газу $T = 2.5$ m. Његова водна линија је правоугаоник са $I_x = LB^3/12$ (`Buoyancy.rectangle_moment`) и $V = LBT = 1500\ \mathrm{m^3}$, па је $\overline{M_oF_o} = B^2/(12T) = 3.33$ m. За кутију се крива може израчунати тачно: са $\tau = \tan\varphi$ тежиште подводног трапеза је у $y_F = \frac{B^2}{12T}\tau$, $z_F = -\frac T2 + \frac{B^2}{24T}\tau^2$, мерено од средине водне линије (`Buoyancy.box_centre`). *Провера*: при $15°$ слика даје $y_F = 0.893$ m, а тежиште трапеза израчунато из његова четири темена је иста тачка.
+
+## 📐 3. Метацентарска висина
+
+### А. Крак стабилитета
+Нагнимо брод за $\varphi$. Тежина делује наниже у $G$, потисак навише дуж вертикале кроз $F_\varphi$, која за мали угао пролази кроз $M_o$. Две једнаке силе чине спрег са краком $h$, хоризонталним растојањем двеју вертикала:
+
+$$h = \overline{M_oG}\,\sin\varphi \approx \overline{M_oG}\,\varphi, \qquad M_{st} = gD\,h \approx gD\,\overline{M_oG}\,\varphi$$
+
+$M_{st}$ је **момент стабилитета**, а $\overline{M_oG}$, позитивна када је $M_o$ изнад $G$, јесте **метацентарска висина**. Три висине на централној линији се сабирају:
+
+$$\overline{M_oG} = \overline{F_oK} + \overline{M_oF_o} - \overline{GK}$$
+
+Равнотежа је стабилна када је $\overline{M_oG} > 0$, нестабилна када је $\overline{M_oG} < 0$. Lean: за криву кутије извод крака у $\varphi = 0$ је $a + z_{F_o} - z_G$, метацентарска висина (`Buoyancy.initial_stability`).
+
+> 💡 **Интуиција**: Не „тежиште масе испод тежишта истиснућа“, него „тежиште масе испод метацентра“. Прво је услов за подморницу под водом, која нема водну линију: $I_x = 0$ и $M_o = F_o$.
+
+> 💡 **Решен пример**: Понтон има $\overline{F_oK} = T/2 = 1.25$ m и $\overline{M_oF_o} = 3.33$ m. Са тежиштем масе $\overline{GK} = 3.00$ m изнад кобилице, $\overline{M_oG} = 1.25 + 3.33 - 3.00 = 1.58$ m (`Buoyancy.pontoon_numbers`), иако је $G$ за $1.75$ m изнад $F_o$. Његова маса у слаткој води је $D = 1500$ t, па се нагибу од $5° = 0.0873$ rad супротставља $M_{st} = 9.81 \cdot 1500 \cdot 1.58 \cdot 0.0873 \approx 2030\ \mathrm{kN\,m}$. *Провера*: то је момент терета од $20$ t постављеног $10.4$ m од централне линије, више од половине ширине: ниједан терет на броду не нагиње га толико.
+
+### Б. Ширина се рачуна на квадрат
+За кутију је $\overline{M_oF_o} = B^2/(12T)$: двострука ширина при истом газу даје четири пута већи метацентарски радијус. Општије, момент инерције површине награђује површину која је далеко од осе. Трака дужине $L$ и ширине $w$ чија је средња линија на растојању $d$ од осе има
+
+$$I = \frac{Lw^3}{12} + Lw\,d^2$$
+
+што је теорема о паралелним осама (`Buoyancy.hull_moment`; `IntroMultiple.parallel_axes`).
+
+> 💡 **Решен пример**: Један труп $60 \times 4$ m има $I_x = 60 \cdot 4^3/12 = 320\ \mathrm{m^4}$. Два трупа $60 \times 2$ m са средњим линијама на $8$ m растојања, катамаран исте површине водне линије, имају $I_x = 2\,(40 + 1920) = 3920\ \mathrm{m^4}$, то јест $12.25$ пута више (`Buoyancy.catamaran_example`). *Провера*: сопствени моменти два уска трупа, $80\ \mathrm{m^4}$, чине педесети део укупног; посао обавља растојање.
+
+### В. Греда која плови
+Греда правоугаоног пресека, ширине $B$ и висине $H$, густине $s$ пута веће од густине воде, плови на газу $T = sH$ са $G$ на половини висине. Њена метацентарска висина је
+
+$$\overline{M_oG} = \frac{sH}{2} + \frac{B^2}{12\,sH} - \frac H2 > 0 \iff \frac{B^2}{H^2} > 6\,s\,(1 - s)$$
+
+(`Buoyancy.box_upright_iff`). За квадратни пресек услов је $6s^2 - 6s + 1 > 0$: греда плови са страницом навише само када је
+
+$$s < \frac{3 - \sqrt3}{6} \approx 0.211 \qquad \lor \qquad s > \frac{3 + \sqrt3}{6} \approx 0.789$$
+
+(`Buoyancy.square_upright_iff`). Квадратна греда од дрвета густине $0.5$ има $\overline{M_oG} = -H/12$ и окреће се; положај у који се окрене рачуна се у наредној лекцији.
+
+> 💡 **Интуиција**: Услов је симетричан при $s \to 1 - s$: греда која је $20\,\%$ под водом и греда која је $20\,\%$ изнад воде иста су слика окренута наопако, са замењеним ваздухом и водом.
+
+## 🧭 4. Два метацентра и свака оса између њих
+
+Брод се може нагнути и око попречне осе $y$ (то је **трим**) или око било које осе $n$ кроз тежиште $C$ водне линије, а рачун из §2.В се не мења: метацентарски радијус за осу $n$ је $I_n/V$. Ако оса заклапа угао $\theta$ са централном линијом,
+
+$$\begin{gathered} I_n = I_x\cos^2\theta + I_y\sin^2\theta - 2I_{xy}\sin\theta\cos\theta \\[4pt] \Big|\,I_n - \frac{I_x + I_y}{2}\Big| \le \sqrt{\Big(\frac{I_x - I_y}{2}\Big)^2 + I_{xy}^2} \end{gathered}$$
+
+$I_n$ је квадратна форма по правцу осе, са симетричном матрицом момената инерције површине, па по [ослонцу](normal_forms_jordan_schur.html#rp-spectral-theorem) има две нормалне главне осе, на којима узима најмању и највећу вредност; неједнакост каже да је свака друга оса између њих (`Buoyancy.axis_moment`). За брод са равни симетрије главне осе су централна линија и попречна оса:
+
+$$\overline{M_oF_o} = \frac{I_x}{V} \;\le\; \frac{I_n}{V} \;\le\; \frac{I_y}{V} = \overline{M_LF_o}$$
+
+> 💡 **Интуиција**: Нека се брод нагиње у сваком правцу и сваки пут обележимо тежиште истиснућа: ознаке чине површ, чинију испод брода, а потисак је увек њена нормала. Два метацентарска радијуса су два главна полупречника кривине те чиније у њеној најнижој тачки ([лекција](dg_surfaces_curvature.html)): брод је тело које лежи на чинији уској попреко и врло равној уздуж.
+
+> 💡 **Решен пример**: За понтон је $\overline{M_LF_o} = L^2/(12T) = 120$ m, тридесет шест пута више од попречног радијуса, јер је $(L/B)^2 = 36$. Уздужна метацентарска висина је $1.25 + 120 - 3 = 118.25$ m. Померање $10$ t за $40$ m дуж палубе тримује понтон за $\psi = 10 \cdot 40/(1500 \cdot 118.25) = 0.00226$ rad, што је разлика од $60\,\psi = 0.135$ m између газова на два краја (`Buoyancy.trim_example`). *Провера*: истих $400$ t·m попреко палубе нагнуло би га за $0.168$ rad, скоро $10°$; брод никада није у опасности по дужини.
+
+## 🏗️ 5. Терети који се померају
+
+### А. Терет померен попреко: проба накретања
+Маса $m$ померена попреко палубе за растојање $l$ нагиње брод док момент стабилитета не уравнотежи момент терета:
+
+$$gD\,\overline{M_oG}\,\sin\varphi = m g\, l\cos\varphi \iff \tan\varphi = \frac{m\,l}{D\,\overline{M_oG}}$$
+
+(`Buoyancy.shift_heel`). Читано здесна налево, овако се налази тежиште масе готовог брода, јер се оно не може поуздано израчунати из цртежа: познат терет се помери за познато растојање, нагиб се измери дугим виском, а $\overline{M_oG} = m\,l/(D\tan\varphi)$ даје висину тачке $G$ испод метацентра, чије је место познато из облика трупа. То је **проба накретања**.
+
+> 💡 **Решен пример**: На понтону се $10$ t помери $8$ m попреко. Тада је $\tan\varphi = 80/(1500 \cdot 1.583) = 0.0337$, нагиб од $1.93°$; висак дуг $3$ m помери се за $10.1$ cm. Уназад: измерено $\tan\varphi = 16/475$ враћа $\overline{M_oG} = 19/12 = 1.583$ m (`Buoyancy.inclining_example`).
+
+### Б. Подигнут терет, окачен терет
+Маса $m$ подигнута за $l_z$ подиже тежиште масе за $m\,l_z/D$, а метацентарска висина пада за исти износ. Терет који виси на ужету гори је него што изгледа. У нагнутом броду уже остаје вертикално, па се терет помера ка нижој страни; његов момент око централне линије је
+
+$$(q_1 + l\sin\varphi)\cos\varphi + (q_2 - l\cos\varphi)\sin\varphi = q_1\cos\varphi + q_2\sin\varphi$$
+
+где је $(q_1, q_2)$ тачка вешања, а $l$ дужина ужета (`Buoyancy.hanging_load`): **окачен терет делује као да лежи у својој тачки вешања**, ма колико ниско висио.
+
+> 💡 **Интуиција**: Уже чини терету оно што вода чини броду: сила пролази кроз непокретну горњу тачку. Тачка вешања је метацентар окаченог терета.
+
+> 💡 **Решен пример**: Дизалица на понтону подиже $20$ t чија је тачка вешања $11$ m изнад места где је терет лежао. У тренутку када терет напусти палубу метацентарска висина пада за $20 \cdot 11/1500 = 0.147$ m, пре него што се терет подигао и за центиметар (`Buoyancy.crane_example`).
+
+### В. Течности: слободна површина
+Течност у танку који није пун понаша се као окачен терет. Када се брод нагне, површина течности остаје хоризонтална, клин течности се помера ка нижој страни, а рачун из §2.В, изведен унутар танка, помера тежиште течности за $\varphi\,I'_x/v$, где је $I'_x$ момент инерције слободне површине око њене централне линије, а $v$ запремина течности. Течност делује из сопственог метацентра, $I'_x/v$ изнад свог тежишта, а тежиште масе брода се, по учинку, подиже за
+
+$$\overline{A_oG} = \frac{\rho_t}{\rho}\,\frac{I'_x}{V}$$
+
+где је $\rho_t$ густина течности. Губитак не зависи од количине течности, само од облика њене површине. За танк дужине $l$ и ширине $b$ је $I'_x = l\,b^3/12$; подељен уздужним преградама на $n$ једнаких танкова има $n\cdot l\,(b/n)^3/12 = I'_x/n^2$, док попречне преграде не мењају ништа (`Buoyancy.bulkheads`, `Buoyancy.cross_bulkheads`).
+
+> 💡 **Решен пример**: Танк $20 \times 8$ m на понтону, делимично напуњен слатком водом, има $I'_x = 20 \cdot 8^3/12 = 853\ \mathrm{m^4}$ и односи $853/1500 = 0.569$ m: метацентарска висина пада са $1.583$ на $1.014$ m. Једна преграда по средини оставља губитак од само $0.142$ m (`Buoyancy.tank_example`). *Провера*: прст воде преко целе палубе трајекта има момент инерције целе водне линије, па односи цео метацентарски радијус; зато је вода на палуби за возила трајекта тако опасна.
+
+## 🕰️ 6. Ваљање: крут и мек брод
+
+Остављен при малом нагибу, брод се враћа под дејством момента стабилитета. Са моментом инерције $J_x = D\,j_x^2$ око уздужне осе ($j_x$ је полупречник инерције; вода која се креће са трупом и пригушење су изостављени),
+
+$$\begin{gathered} D\,j_x^2\,\ddot\varphi = -gD\,\overline{M_oG}\,\varphi \ \implies\ \varphi(t) = \varphi_0\cos\omega t \\[4pt] \omega^2 = \frac{g\,\overline{M_oG}}{j_x^2}, \qquad T_\varphi = \frac{2\pi\,j_x}{\sqrt{g\,\overline{M_oG}}} \end{gathered}$$
+
+(`Buoyancy.roll_solution`, `Buoyancy.roll_period`). То је клатно дужине $j_x^2/\overline{M_oG}$. Период опада како расте квадратни корен метацентарске висине (`Buoyancy.period_ratio`). Брод са великим $\overline{M_oG}$ је **крут**: сигуран од превртања, али се враћа тако нагло да се терет откида, а људи падају. Брод са малим је **мек**: спор, удобан и близу ивице. Пројектанти бирају између, а правило се чита у оба смера: измерен период даје $\overline{M_oG} = (2\pi j_x/T_\varphi)^2/g$, пробу ваљања, брзу проверу поред пробе накретања.
+
+> 💡 **Решен пример**: За понтон узмимо $j_x = 0.35\,B = 3.5$ m. Тада је $T_\varphi = 2\pi \cdot 3.5/\sqrt{9.81 \cdot 1.583} = 5.58$ s (`Buoyancy.roll_example`). Са слободном површином из §5.В метацентарска висина је $1.014$ m, а период расте на $6.97$ s. *Провера*: однос $6.97/5.58 = 1.25$ једнак је $\sqrt{1.583/1.014}$. Посада која осећа да ваљање постаје спорије осећа да метацентарска висина постаје мања.
+
+> 💡 **Решен пример**: Понтон скреће брзином $v = 6$ m/s по кругу полупречника $R = 150$ m. Сила која му савија путању делује на труп на око половине газа, $l_o = \overline{GK} - T/2 = 1.75$ m испод $G$, и нагиње га ка споља за $\varphi = v^2 l_o/(g R\,\overline{M_oG}) = 36 \cdot 1.75/(9.81 \cdot 150 \cdot 1.583) = 0.027$ rad, око $1.5°$ (`Buoyancy.turn_example`). *Провера*: нагиб расте са квадратом брзине, па исти заокрет при $12$ m/s даје $6°$.
+
+## 📜 7. Историја и извори
+
+* **Архимед** је исказао закон и проучио стабилност пловећих одсечака параболоида у делу *О пловећим телима*, у трећем веку пре нове ере.
+* **Пјер Буге (Pierre Bouguer)** увео је метацентар и његово име у делу *Traité du navire* (1746). **Леонард Ојлер (Leonhard Euler)** дао је критеријум стабилности преко повратног момента у делу *Scientia navalis* (1749). Њих двојица су радили независно.
+* Пробу накретања предложио је **Пол Ост (Paul Hoste)** 1697. године; практичан поступак описан је у Бугеовом делу.
+* Извор на српском за ову лекцију су слајдови предавања *Plovnost i stabilitet broda 1* (2010; предавања Игор Бачкалов, пројектне вежбе Милан Калајџић), одељци 1.1 (*Statički stabilitet*), 1.2 (*Dinamički stabilitet*) и 2 (*Uzdužni stabilitet*); ознаке $F$, $G$, $M_o$, $K$ су њихове. Књиге које тај курс наводи: B. Ribar, *Teorija broda*; A. Biran, *Ship Hydrostatics and Stability* (2003); E. V. Lewis (ed.), *Principles of Naval Architecture*; K. J. Rawson, E. C. Tupper, *Basic Ship Theory*.
+* Слајдови наводе $0.15$ m као најмању метацентарску висину коју Међународна поморска организација препоручује за натоварен брод; теретни бродови имају око $1$ m, велики путнички више.
+
+## ✅ 8. Шта Lean проверава
+
+Датотека [`Buoyancy.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Buoyancy.lean) доказује исказе ове лекције који носе име. **Доказано**: Архимедов закон, одсуство бочне силе и момент потиска, за свако тело исечено на коначно много закривљених блокова; да нагнута раван чува запремину тачно када пролази кроз тежиште; померање клина; крива тежишта истиснућа кутије, тачно; услови за греду која плови; граница за сваку осу; правила за померен и окачен терет и за преграде; хармонијско кретање; и сваки број из примера, између две границе. **Наведено, није доказано**: да је притисак у води која мирује $p_0 - \rho g z$ (закон физике); формула $\overline{M_oF_o} = I_x/V$ за труп произвољног облика као исказ о изводу тежишта области која се мења (лекција је доказује за кутију и даје рачун првог реда у општем случају); једначина ваљања, која је Њутнов закон са изостављеном инерцијом воде.
+
+## 📊 9. Збирна табела
+
+| Појам | Формула | Значење |
+| :--- | :--- | :--- |
+| Архимедов закон | $U = \rho g V$ | проток поља $(0, 0, z)$ је запремина |
+| Тежиште истиснућа | $F = \frac1V\int_K r\,dV$ | потисак делује у тежишту запремине истиснућа |
+| Нагиб при сталној запремини | $a\,x_C + b\,y_C + c = 0$ | нова водна линија пролази кроз тежиште старе |
+| Метацентарски радијус | $\overline{M_oF_o} = I_x/V$ | полупречник кривине криве тежишта истиснућа |
+| Метацентарска висина | $\overline{M_oG} = \overline{F_oK} + \overline{M_oF_o} - \overline{GK}$ | позитивна: брод се враћа |
+| Момент стабилитета | $M_{st} \approx gD\,\overline{M_oG}\,\varphi$ | спрег тежине и потиска |
+| Кутија | $\overline{M_oF_o} = B^2/(12T)$ | ширина се рачуна на квадрат |
+| Свака оса | $\overline{M_nF_o} = I_n/V$ | најмањи попреко, највећи уздуж |
+| Померен терет | $\tan\varphi = m\,l/(D\,\overline{M_oG})$ | проба накретања |
+| Слободна површина | $\overline{A_oG} = \rho_t I'_x/(\rho V)$ | течност делује из сопственог метацентра |
+| Ваљање | $T_\varphi = 2\pi j_x/\sqrt{g\,\overline{M_oG}}$ | крути бродови се ваљају брзо |
+
+## 🧪 10. Проверите разумевање
+
+* Сплав $4 \times 2$ m плови на газу $0.1$ m. Нађите оба метацентарска радијуса. — *$\overline{M_oF_o} = 2^2/(12 \cdot 0.1) = 3.33$ m и $\overline{M_LF_o} = 4^2/1.2 = 13.3$ m: сплав се тешко преврће јер је широк и плитак.*
+* Даска пресека $0.30 \times 0.05$ m, густине $0.5$, плови положено. Да ли је стабилна, и да ли би била стабилна на ивици? — *Положено: $\overline{M_oG} = 0.0125 + 0.09/0.3 - 0.025 = 0.2875$ m, стабилна. На ивици је $B^2/H^2 = 1/36$ далеко испод $6 \cdot 0.25 = 1.5$, нестабилна (`Buoyancy.plank_example`).*
+* На понтону из лекције $15$ t се помери $6$ m попреко. Колики је нагиб? — *$\tan\varphi = 90/(1500 \cdot 1.583) = 0.0379$, па је $\varphi = 2.17°$.*
+* Танк $10 \times 6$ m држи уље густине $0.9$ на броду са $V = 3000\ \mathrm{m^3}$ у морској води густине $1.025$. Колико се метацентарске висине губи, а колико са две уздужне преграде? — *$I'_x = 10 \cdot 216/12 = 180\ \mathrm{m^4}$; губитак је $0.9 \cdot 180/(1.025 \cdot 3000) = 0.053$ m; са три танка уместо једног девет пута је мањи, $0.006$ m.*
+* Брод са $j_x = 6$ m ваља се са периодом од $14$ s. Колика му је метацентарска висина? — *$\overline{M_oG} = (2\pi \cdot 6/14)^2/9.81 = 0.74$ m.*
+* Зашто подморници под водом тежиште масе мора бити испод тежишта истиснућа, а броду не мора? — *Под водом нема водне линије, $I_x = 0$, па се метацентар поклапа са тежиштем истиснућа и сама $\overline{M_oG} = \overline{F_oG}$ мора бити позитивна.*
+
+> 🔷 **У Lean-у**: Mathlib има теорему о дивергенцији на квадру ([`MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/DivergenceTheorem.html#MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable)) и тест другог извода за минимум ([`isLocalMin_of_deriv_deriv_pos`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Calculus/DerivativeTest.html#isLocalMin_of_deriv_deriv_pos)). Овај репозиторијум додаје [`Buoyancy.lean`](https://github.com/opii/space/blob/main/lean/SpaceLean/Buoyancy.lean): Архимедов закон за тело исечено на блокове, померање клина, нагнуту кутију и бројеве из лекције. Још није у Mathlib-у: хидростатика, тежишта истиснућа и метацентар. Погледајте [мапу Lean-а](lean_concept_map.html).
+
+> 🔗 **Везе на овом сајту**: [Криволинијски и површински интеграли](line_surface_integrals_green_stokes.html) · [Вишеструки интеграли](multiple_integrals_change_of_variables.html) · [Извод и оскулаторна кружница](derivative_taylor_kinematics.html) · [Сопствене вредности и квадратне форме](eigenvalues_quadratic_forms_conics.html) · [Љапуновљева стабилност](lyapunov_stability.html) · [Мала колебања](normal_modes_small_oscillations.html) · [Лагранжева механика](lagrangian_mechanics_inertia.html).
+</script>
+
+</body>
+</html>

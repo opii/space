@@ -44,6 +44,7 @@
         { id: 'toolkit', tier: 'spine', en: 'The Variational and Spectral Toolkit', sr: 'Варијациони и спектрални апарат' },
         { id: 'bridge', tier: 'bridge', letter: { en: 'B', sr: 'М' }, en: 'The Bridge', sr: 'Мост' },
         { id: 'mechanics', tier: 'applications', en: 'Classical Mechanics: Forces as Curvature', sr: 'Класична механика: силе као кривина' },
+        { id: 'ships-wings', tier: 'applications', en: 'Ships and Wings: Buoyancy, Stability and Lift', sr: 'Бродови и крила: потисак, стабилитет и узгон' },
         { id: 'relativity', tier: 'applications', en: 'Special and General Relativity', sr: 'Специјална и општа релативност' },
         { id: 'quantum', tier: 'applications', en: 'Quantum Mechanics', sr: 'Квантна механика' },
         { id: 'fields', tier: 'applications', en: 'Fields, Gauge Forces and Quantum Gravity', sr: 'Поља, калибрационе силе и квантна гравитација' },
@@ -297,6 +298,10 @@
         { file: 'force_fields_curvature_relativity.html', chapter: 'mechanics', emoji: '🪐', hue: 45,
           en: 'Force Fields as Curvature: Orbits, Focusing & Kaluza–Klein', sr: 'Поља сила као кривина: орбите, фокусирање и Калуца–Клајн',
           keys: { en: 'Jacobi–Maupertuis metric · Kepler\'s three signs · Levi-Civita squaring · fly-by deflection · Raychaudhuri focusing · Schwarzschild interior · optical metric · Gibbons–Werner · velocity space · rotating disk · Kaluza–Klein · Lorentz force', sr: 'Јакоби–Мопертуијева метрика · три Кеплерова знака · Леви-Чивитино квадрирање · скретање при пролету · Рајчаудуријево фокусирање · Шварцшилдово унутрашње решење · оптичка метрика · Гибонс–Вернер · простор брзина · ротирајући диск · Калуца–Клајн · Лоренцова сила' } },
+        // ships and wings
+        { file: 'buoyancy_metacentre_stability.html', chapter: 'ships-wings', emoji: '⛵', hue: 200,
+          en: 'Buoyancy and the Metacentre: Why a Ship Stays Upright', sr: 'Потисак и метацентар: зашто брод стоји усправно',
+          keys: { en: 'Archimedes\' law · Gauss–Ostrogradsky · centre of buoyancy · waterplane · transfer of the wedge · metacentre · metacentric height · righting arm · pontoon · catamaran · floating beam · trim · inclining experiment · hanging weight · free surface · bulkheads · rolling period · stiff and tender ship · Bouguer · Euler', sr: 'Архимедов закон · Гаус–Остроградски · тежиште истиснућа · водна линија · померање клина · метацентар · метацентарска висина · крак стабилитета · понтон · катамаран · греда која плови · трим · проба накретања · окачен терет · слободна површина · преграде · период ваљања · крут и мек брод · Буге · Ојлер · потисак · стабилитет брода' } },
         // relativity
         { file: 'hyperbolic_reflections_born_oppenheimer.html', chapter: 'relativity', emoji: '🌠', hue: 230,
           en: 'Hyperbolic Mirrors: Boosts, Quanta & Born–Oppenheimer', sr: 'Хиперболичка огледала: бустови, кванти и Борн–Опенхајмер',

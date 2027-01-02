@@ -46,6 +46,7 @@ SHORT = {'foundations': ('Foundations', 'Заснивање'), 'curves-surfaces'
          'linear-systems': ('Linear systems', 'Линеарни системи'), 'fourier': ('Fourier analysis', 'Фуријеова анализа'),
          'logarithm-primes': ('Logarithm & zeta', 'Логаритам и зета'),
          'toolkit': ('Variational toolkit', 'Варијациони апарат'), 'mechanics': ('Classical mechanics', 'Класична механика'),
+         'ships-wings': ('Ships and wings', 'Брод и крило'),
          'relativity': ('Relativity', 'Релативност'), 'quantum': ('Quantum mechanics', 'Квантна механика'),
          'fields': ('Fields & gravity', 'Поља и гравитација')}
 assert all(l.stem in NAME for l in LESSONS) and all(c.id in SHORT for c in BOOK) and all(c.id in PART for c in INTRO), 'a label is missing'

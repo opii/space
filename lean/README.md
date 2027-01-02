@@ -66,6 +66,7 @@ Small statements from the site **space**, checked by Lean 4 against Mathlib, plu
   parallel axiom equivalent in every absolute plane, Dedekind's theorem, the boundary ray of the parallels, the
   theorem of Bravais, Pythagoras' theorem by the altitude, the power of a point, inversion and Heron's formula.
 - `SpaceLean/Landscapes.lean` — energy landscapes: critical points and the algebra of the Morse inequalities, the
+- `SpaceLean/Buoyancy.lean` — buoyancy and the metacentre: Archimedes' law from the formula of Gauss and Ostrogradsky for a body cut into blocks, the transfer of the wedge, the heeled box with its parabola of centres of buoyancy, a floating beam, weights that move, free surfaces, rolling; the numbers of the lesson between bounds.
   mountain pass of the double well, the soap film between two rings (two catenoids, one or none; the fat one
   stable and the thin one unstable, by Jacobi's trick), avoided crossings with the probability of Landau and
   Zener, and Witten's deformation in one variable; the numbers of the lesson between bounds.
